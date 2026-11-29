@@ -171,6 +171,12 @@ async function deliver(args: {
         });
   const row = (k: string, v: string) =>
     `<tr><td style="padding:4px 12px 4px 0;color:#777;vertical-align:top;">${k}</td><td>${v}</td></tr>`;
+  // Готовото Viber съобщение с попълнени име, час и линк — клоузърът само копира (29.11.2026).
+  const parvoIme = d.name.split(/\s+/)[0] || d.name;
+  const viberMsg =
+    args.leadInvited && args.kind !== "cancelled"
+      ? `Здравейте, ${parvoIme}! 😊 Потвърждавам разговора ни: ${d.when} (българско време).${d.meet ? ` Ще се чуем тук: ${d.meet}` : ""} Ако часът стане неудобен, пишете ми. До скоро!`
+      : null;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p><strong>${head} · ${escapeHtml(d.name)} · ${escapeHtml(d.when)}</strong></p>
 <p>${lead}</p>
@@ -185,7 +191,11 @@ ${d.meet && args.kind !== "cancelled" ? row("Meet:", `<a href="${escapeHtml(d.me
 ${
   args.why && args.kind !== "cancelled"
     ? args.leadInvited
-      ? `<p style="margin-top:14px;">✅ ${escapeHtml(args.why)} — <strong>човекът получава покана с Meet линка на имейла си</strong>. Нищо не пращаш ръчно. За лично потвърждение ползвай готовото съобщение от „Съобщения за срещите“.</p>`
+      ? `<p style="margin-top:14px;">✅ ${escapeHtml(args.why)} — <strong>човекът получава покана с Meet линка на имейла си</strong>. Нищо не пращаш ръчно.</p>${
+          viberMsg
+            ? `<p style="margin:10px 0 4px;">📋 Ако искаш да потвърдиш и лично, копирай и прати във Viber:</p><div style="border:1px solid #c9cfdd;border-radius:10px;padding:10px 12px;background:#f6f8fc;white-space:pre-wrap;">${escapeHtml(viberMsg)}</div>`
+            : ""
+        }`
       : `<p style="margin-top:14px;">⚠️ Cal.com не записа този час (${escapeHtml(args.why)}), затова <strong>човекът не е получил покана по имейл</strong> — прати му Meet линка с готовото съобщение от „Съобщения за срещите“.</p>`
     : ""
 }
@@ -202,6 +212,7 @@ ${
     `${head} · ${d.name} · ${d.when} (София)`,
     lead,
     d.details,
+    viberMsg ? `📋 Съобщение за Viber (копирай): ${viberMsg}` : null,
     add ? `Добави в Google Календар: ${add}` : null,
     add
       ? "Само първия път: ако Gmail покаже „This event isn’t in your calendar yet“, натисни „Add to calendar“ — следващите срещи влизат сами."
