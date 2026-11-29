@@ -52,6 +52,12 @@ describe("ivailopetev.com — домейнът на уебинара", () => {
     expect(uebinarHostAction("ivailopetev.com", "/viber")).toMatchObject({ kind: "redirect", status: 307 });
     expect((uebinarHostAction("ivailopetev.com", "/viber") as { to: string }).to).toContain("invite.viber.com");
     expect(uebinarHostAction("ivailopetev.com", "/vlez")).toEqual({ kind: "redirect", to: "https://notifierbg.com/bg/join/xzwxpbyr", status: 307 });
+    // ?email=… се предава към Notifier — страницата предпопълва имейла (Алекс, 29.11.2026)
+    expect(uebinarHostAction("ivailopetev.com", "/vlez", "?email=ivan%40abv.bg")).toEqual({
+      kind: "redirect",
+      to: "https://notifierbg.com/bg/join/xzwxpbyr?email=ivan%40abv.bg",
+      status: 307,
+    });
     // /razgovor (лентата „Запишете си разговор“ в презентацията) → календарът, UTM-ите остават
     expect(uebinarHostAction("ivailopetev.com", "/razgovor")).toEqual({ kind: "redirect", to: "https://promarketing.pw/booking", status: 307 });
     expect(uebinarHostAction("ivailopetev.com", "/razgovor/", "?utm_source=uebinar")).toEqual({

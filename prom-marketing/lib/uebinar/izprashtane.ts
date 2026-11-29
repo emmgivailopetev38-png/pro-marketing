@@ -108,7 +108,7 @@ export async function pratiImeil(sb: Sb, c: Zapisan, n: number): Promise<Izhod> 
   if (claimErr || !claim) return "veche";
   const id = (claim as { id: string }).id;
   const link = otpisvaneLink(c.id);
-  const m = sglobiImeil(n, c.full_name, link);
+  const m = sglobiImeil(n, c.full_name, link, email);
   const r = await prati({
     from: podatel(),
     to: email,

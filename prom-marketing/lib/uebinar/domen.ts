@@ -92,7 +92,8 @@ export function uebinarHostAction(host: string, pathname: string, search = "", v
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) return { kind: "next" };
   // Кратките линкове от SMS-ите и писмата (виж linkove.ts); докато ги няма — лендингът.
   if (pathname === "/viber") return { kind: "redirect", to: UEBINAR_LINKOVE.viberKanal ?? `${UEBINAR_ORIGIN}/`, status: 307 };
-  if (pathname === "/vlez") return { kind: "redirect", to: UEBINAR_LINKOVE.zoom ?? `${UEBINAR_ORIGIN}/`, status: 307 };
+  // /vlez предава параметрите (?email=…) към страницата за влизане на Notifier — тя предпопълва имейла (Алекс, 29.11.2026).
+  if (pathname === "/vlez") return { kind: "redirect", to: `${UEBINAR_LINKOVE.zoom ?? `${UEBINAR_ORIGIN}/`}${search}`, status: 307 };
   // „Запишете си разговор“ от презентацията → календарът (UTM-ите от адреса се пазят).
   if (pathname === "/razgovor" || pathname === "/razgovor/") {
     return { kind: "redirect", to: `${UEBINAR_LINKOVE.razgovor ?? `${GLAVEN_ORIGIN}/booking`}${search}`, status: 307 };

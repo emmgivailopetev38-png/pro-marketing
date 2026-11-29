@@ -78,6 +78,17 @@ describe("текстовете", () => {
     expect(bez.tekst.startsWith("Здравей,\n")).toBe(true);
   });
 
+  it("№10 и №11 носят имейла на получателя в линка за влизане", () => {
+    for (const n of [10, 11]) {
+      const m = sglobiImeil(n, "Иван Иванов", "https://x", "ivan@abv.bg");
+      expect(m.tekst, `№${n}`).toContain("https://ivailopetev.com/vlez?email=ivan%40abv.bg");
+      expect(m.html, `№${n}`).toContain('href="https://ivailopetev.com/vlez?email=ivan%40abv.bg"');
+    }
+    const bez = sglobiImeil(10, "Иван Иванов", "https://x");
+    expect(bez.tekst).toContain("ivailopetev.com/vlez");
+    expect(bez.tekst).not.toContain("?email=");
+  });
+
   it("SMS-ите са до 159 знака (с личния линк ~22 знака)", () => {
     for (const [k, v] of Object.entries(SMS_TEKSTOVE)) {
       expect(v.replace("[link]", "https://notf.bg/abcd12").length, k).toBeLessThanOrEqual(159);
