@@ -101,12 +101,15 @@ export function dalzhimiImeili(zapisanIso: string, now: number, prateno: Prateno
 /* Viber постовете са в ./viber-postove.ts (кратки, с видео и картинки — 26.11.2026). */
 
 /** Писмото, готово за пращане: тема, текст и HTML (линковете стават линкове). */
-export function sglobiImeil(n: number, fullName: string | null | undefined, otpisvane: string): { tema: string; tekst: string; html: string } {
+export function sglobiImeil(n: number, fullName: string | null | undefined, otpisvane: string, email?: string | null): { tema: string; tekst: string; html: string } {
   const def = IMEILI_TEKSTOVE.find((x) => x.n === n);
   if (!def) throw new Error(`Няма писмо №${n}`);
   const ime = splitName(fullName ?? "").firstName;
   let tekst = def.tekst.replace(/\{календар\}/g, KALENDAR);
   tekst = ime ? tekst.replace(/\{име\}/g, ime) : tekst.replace(/,? ?\{име\},?/g, ",").replace(/^Здравей,,/m, "Здравей,");
+  // Линкът за влизане носи имейла на получателя: Notifier го предпопълва и човекът отива направо в Zoom (Алекс, 29.11.2026).
+  const em = (email ?? "").trim();
+  if (em) tekst = tekst.replace(/ivailopetev\.com\/vlez\b/g, `https://ivailopetev.com/vlez?email=${encodeURIComponent(em)}`);
   const footer = `Получаваш това писмо, защото се записа за безплатното обучение „${NA_ZHIVO.name}“ на ivailopetev.com. Ако не искаш повече писма за него: ${otpisvane}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#1c1917;max-width:560px">${tekst
     .split(/\n{2,}/)
