@@ -19,10 +19,11 @@ describe("подаръците за останалите до края", () => {
     expect(NA_ZHIVO.bonusi.items[2].kind).toContain("Томбола");
   });
 
-  it("само томболата няма страница; „следващ подарък“ я прескача", () => {
-    expect(PODARACI.filter((p) => !p.href).map((p) => p.id)).toEqual(["tombola"]);
+  it("всички подаръци имат страница; томболата води към календара на печелившите (29.11)", () => {
+    expect(PODARACI.filter((p) => !p.href)).toEqual([]);
+    expect(PODARACI.find((p) => p.id === "tombola")?.href).toContain("/konsultacia");
     expect(sledvasht("test")?.id).toBe("demo");
-    expect(sledvasht("demo")?.id).toBe("ceni");
+    expect(sledvasht("demo")?.id).toBe("tombola");
     expect(sledvasht("danaci")).toBeNull();
   });
 

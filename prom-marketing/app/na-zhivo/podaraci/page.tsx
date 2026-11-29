@@ -37,6 +37,27 @@ export default function Page() {
       </header>
 
       <main id="top">
+        {/* Пак вътре (29.11.2026, Ивайло): подаръците носят стойността и връщат човека към системата и разговора. */}
+        <section className="pd-sec pd-vsl">
+          <h2 className="pd-h2">
+            <small>Пак вътре · 10 минути</small>Гледай системата още веднъж
+          </h2>
+          <p className="pd-body" style={{ maxWidth: "46rem" }}>
+            Цялата система от обучението, събрана в 10 минути: как AI намира фирмите без сайт, прави примерния сайт и праща
+            съобщението на собственика. Пусни го, когато искаш да си припомниш стъпките.
+          </p>
+          <div className="pd-video" style={{ marginTop: "1rem" }}>
+            <video src="/vsl/pari-s-ai-2026-11-29.mp4" controls playsInline preload="metadata" />
+          </div>
+          <p className="pd-ai-note">🤖 Видеото е с AI генериран глас (гласов клонинг на Ивайло) · EU AI Act чл. 50</p>
+          <p style={{ marginTop: "1rem" }}>
+            Ако искаш да минем пътя заедно, с програмата и екипа:{" "}
+            <Link href="https://ivailopetev.com/razgovor" className="nz-btn pd-btn-sm">
+              Запиши си разговор
+            </Link>
+          </p>
+        </section>
+
         <ul className="pd-grid">
           {PODARACI.map((p) => (
             <li key={p.id}>

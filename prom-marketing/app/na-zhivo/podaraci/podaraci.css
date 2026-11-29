@@ -354,3 +354,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pd-card, .pd-opt, .pd-q, .pd-res, .pd-gauge .bar, .pd-live i { transition: none !important; animation: none !important; }
 }
+
+/* Пак вътре (29.11): видеото на системата + бележката за AI гласа и поканата към разговор. */
+.pd-ai-note { margin-top: 10px; font-size: 13px; color: var(--pd-muted, #6b7390); }
+.pd-foot-cta { font-size: 15px; color: var(--pd-ink, #1c2240); }
+.pd-foot-cta a { font-weight: 700; text-decoration: underline; }
