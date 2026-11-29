@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { BookingEmbed } from "@/components/booking/BookingEmbed";
+import { TeamCalendars } from "@/components/booking/TeamCalendars";
+import { publicCloserSlots } from "@/lib/team/public-booking";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
 import { AGENT_PHONE_DISPLAY, AGENT_PHONE_LINE, AGENT_PHONE_TEL } from "@/lib/site/agent-phone";
 import { ivailoEventSlug, ivailoShare } from "@/lib/team/split-rules";
@@ -16,10 +18,16 @@ export const metadata: Metadata = {
     "Запази разговор с екипа на Ивайло Петев — обсъждаме процесите ви и какво AI автоматизация може да направи за бизнеса ви.",
 };
 
-export default function BookingPage() {
+export default async function BookingPage() {
   const toIvailo = Math.random() < ivailoShare();
   const slug = toIvailo ? ivailoEventSlug() : GEORGI_SLUG;
   const minutes = toIvailo ? 45 : 60;
+  // Вторият календар (29.11.2026): клоузърите извън Cal.com, по графика им в CRM-а.
+  // Грешка тук никога не чупи страницата — остава само календарът на Георги.
+  const others = toIvailo
+    ? []
+    : (await publicCloserSlots().catch(() => [])).filter((c) => c.slots.length > 0);
+  const startWith = others.length && Math.random() < 0.5 ? 1 : 0;
   return (
     <>
     <main className="relative min-h-screen overflow-hidden bg-[#030308] text-[#f5f7ff]">
@@ -60,7 +68,13 @@ export default function BookingPage() {
           {toIvailo ? (
             <BookingEmbed calLink={`promarketing/${slug}`} />
           ) : (
-            <BookingEmbed calLink={`promarketing/${slug}`} guests={["george.mandadzhiev@gmail.com"]} />
+            <TeamCalendars
+              calLink={`promarketing/${slug}`}
+              guests={["george.mandadzhiev@gmail.com"]}
+              firstName="Георги"
+              others={others}
+              startWith={startWith}
+            />
           )}
         </div>
 
