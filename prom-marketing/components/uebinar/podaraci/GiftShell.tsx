@@ -117,6 +117,10 @@ export function GiftNext({ id }: { id: PodarakId }) {
 export function GiftFoot() {
   return (
     <footer className="pd-foot">
+      <p className="pd-foot-cta">
+        Ако искаш да минеш пътя до първия клиент с мен и екипа,{" "}
+        <Link href="https://ivailopetev.com/razgovor">запиши си разговор</Link>.
+      </p>
       <p>Подаръците са за участниците в обучението „Допълнителен доход с AI“ с Ивайло Петев. Моля, не ги публикувай.</p>
       <p>Информацията е общ ориентир — не е данъчна, правна или финансова консултация и не обещава доход.</p>
       <p>
