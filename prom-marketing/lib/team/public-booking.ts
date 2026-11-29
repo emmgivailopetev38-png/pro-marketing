@@ -140,7 +140,7 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   // Срещата отива в календара на клоузъра, на човека и на Ивайло (свободно време, за Fathom).
   await Promise.all([
     sendCloserInvite({ bookingId: booking.id, why: "записа се сам от /booking", recipient: { name: closer.full_name, email: closer.email! } }).catch(() => null),
-    sendLeadInvite(booking.id).catch(() => null),
+    sendLeadInvite(booking.id, { vsl: (input.sourceUrl ?? "").includes("/razgovor") ? "pari-s-ai" : null }).catch(() => null),
     sendOwnerInvite(booking.id, { closerName: closer.full_name, bookedBy: "сайта (/booking)" }).catch(() => null),
   ]);
 

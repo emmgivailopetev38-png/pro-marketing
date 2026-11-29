@@ -445,7 +445,7 @@ function ownerCalendarEmail(): string {
   );
 }
 
-async function deliverParty(b: BookingRow, kind: PartyKind, method: IcsMethod, state: PartyInviteState, mode: "new" | "moved" | "cancelled") {
+async function deliverParty(b: BookingRow, kind: PartyKind, method: IcsMethod, state: PartyInviteState, mode: "new" | "moved" | "cancelled", vslSlug?: string | null) {
   const name = (b.attendee_name ?? "").trim() || "";
   const meet = (b.meeting_url ?? "").trim() || closerMeetUrl();
   const when = fmtSofia(state.start);
@@ -510,8 +510,11 @@ ${cancelled ? "" : `<p style="color:#777;font-size:13px;">Срещата вли�
   }
 
   const summary = "Среща с ProMarketing · Ивайло Петев";
+  // „Пари с AI“ (записване от /razgovor): преди срещата човекът гледа видеото — екипът го праща и във Viber.
+  const vslUrl = vslSlug ? `${SITE}/${vslSlug}${name ? `?ime=${encodeURIComponent(name.split(/\s+/)[0])}` : ""}` : null;
   const description = [
     meet ? `Линк за срещата (Google Meet): ${meet}` : null,
+    vslUrl ? `Преди срещата (видео, 10 мин): ${vslUrl}` : null,
     "Влезте от компютър или телефон 2–3 минути по-рано. Помислете какво искате да обсъдим — така срещата е най-полезна.",
     "— ProMarketing · petevai.com · promarketing.pw",
   ]
@@ -536,6 +539,8 @@ ${cancelled ? "" : `<p style="color:#777;font-size:13px;">Срещата вли�
     ? `<p>${hello}</p><p>Срещата ни за <strong>${escapeHtml(when)}</strong> отпада — махнахме я и от календара Ви. Ако искате нов час, отговорете на това писмо.</p>`
     : `<p>${hello}</p><p>${mode === "moved" ? "Срещата ни е с нов час" : "Срещата ни е записана"}: <strong>${escapeHtml(when)}</strong> (българско време), ${CLOSER_MEETING_MINUTES} минути.</p>${
         meet ? `<p>Линк за срещата: <a href="${escapeHtml(meet)}">${escapeHtml(meet)}</a></p>` : ""
+      }${
+        vslUrl ? `<p>🎥 Преди срещата изгледайте краткото видео (10 минути): <a href="${escapeHtml(vslUrl)}">${escapeHtml(vslUrl)}</a> — така разговорът започва направо от важното.</p>` : ""
       }<p>Поканата е прикачена — добавете я в календара си. Помислете какво искате да обсъдим, за да е срещата максимално полезна за Вас.</p>`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">${body}<p>Поздрави,<br/>Ивайло Петев · ProMarketing<br/><span style="color:#777">petevai.com · promarketing.pw</span></p></div>`;
   const subject = cancelled ? `Срещата отпада · ${when}` : mode === "moved" ? `Нов час за срещата · ${when}` : `Срещата ни · ${when}`;
@@ -551,7 +556,7 @@ ${cancelled ? "" : `<p style="color:#777;font-size:13px;">Срещата вли�
 async function sendParty(
   bookingId: string,
   kind: PartyKind,
-  extra?: { closerName?: string | null; bookedBy?: string | null }
+  extra?: { closerName?: string | null; bookedBy?: string | null; vsl?: string | null }
 ): Promise<{ ok: boolean; error: string | null }> {
   try {
     const b = await loadBooking(bookingId);
@@ -571,7 +576,7 @@ async function sendParty(
       cancelled_at: null,
       ...(kind === "owner" ? { closer: extra?.closerName ?? prev?.closer ?? null, booked_by: extra?.bookedBy ?? prev?.booked_by ?? null } : {}),
     };
-    const r = await deliverParty(b, kind, "REQUEST", state, moved ? "moved" : "new");
+    const r = await deliverParty(b, kind, "REQUEST", state, moved ? "moved" : "new", extra?.vsl ?? null);
     if (r.error) return { ok: false, error: r.error };
     await saveParty(b.id, kind, state);
     return { ok: true, error: null };
@@ -595,8 +600,8 @@ async function cancelParty(bookingId: string, kind: PartyKind): Promise<void> {
 }
 
 /** Покана към човека (клиента) за среща извън Cal.com. Без истински имейл — нищо. Никога не хвърля. */
-export async function sendLeadInvite(bookingId: string): Promise<{ ok: boolean; error: string | null }> {
-  return sendParty(bookingId, "lead");
+export async function sendLeadInvite(bookingId: string, extra?: { vsl?: string | null }): Promise<{ ok: boolean; error: string | null }> {
+  return sendParty(bookingId, "lead", extra);
 }
 
 /** Отменената/преместената среща → поканата на човека се маха от календара му. */
