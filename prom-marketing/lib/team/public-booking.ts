@@ -1,0 +1,195 @@
+import "server-only";
+import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { upsertBooking } from "@/lib/crm/repository";
+import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
+import { assignContactToCloser, listClosers, meetUrlFor } from "./closer";
+import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-calendar";
+import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
+import { freeSlots, readGrafik } from "./grafik-rules";
+import { loadCalendar } from "./kalendar";
+import { isLive } from "./kalendar-rules";
+import { notifyOwnerBooking } from "./notify";
+import { fmtSofia, sofiaLocalToIso } from "./time";
+import type { TeamMember } from "./types";
+
+/**
+ * Вторият календар на /booking (29.11.2026, Ивайло: „2 човека на час — при
+ * Георги и при Тео да се записват срещи, след 12 до 18“).
+ *
+ * Георги (първият клоузър) е в Cal.com — неговият календар остава вграденият.
+ * Другите клоузъри нямат Cal.com: часовете им идват от „🗓 Моят график“ в CRM-а,
+ * минус техните записани срещи. Записването прави картон (или намира стария),
+ * дава го на клоузъра, пише срещата и праща покани (.ics) до човека, до
+ * клоузъра и до Ивайло — същите като при „Записах среща“ в /ekip.
+ */
+
+/** Колко преди срещата най-късно може да се запише — като Cal.com (минимално предизвестие 120 мин). */
+export const LEAD_MINUTES = 120;
+const DAYS_AHEAD = 14;
+
+export interface PublicCloser {
+  id: string;
+  /** само първото име — публично не показваме фамилии */
+  name: string;
+  slots: string[];
+}
+
+function firstName(m: Pick<TeamMember, "full_name">): string {
+  return (m.full_name ?? "").trim().split(/\s+/)[0] || "Консултант";
+}
+
+/** Клоузърите извън Cal.com, които имат график. Първият (Cal.com) не е тук. */
+async function bookableClosers(): Promise<TeamMember[]> {
+  const closers = await listClosers();
+  return closers.slice(1).filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim());
+}
+
+export async function publicCloserSlots(now: Date = new Date()): Promise<PublicCloser[]> {
+  const closers = await bookableClosers();
+  if (!closers.length) return [];
+  const data = await loadCalendar(now, 0, DAYS_AHEAD + 1);
+  return closers.map((m) => ({
+    id: m.id,
+    name: firstName(m),
+    slots: freeSlots(
+      readGrafik(m.availability ?? null),
+      data.meetings
+        .filter((x) => x.closerId === m.id && isLive(x.status))
+        .map((x) => ({ at: x.at, minutes: Math.max(x.minutes, CLOSER_MEETING_MINUTES) })),
+      now,
+      { days: DAYS_AHEAD, limit: 200, minutes: CLOSER_MEETING_MINUTES, leadMinutes: LEAD_MINUTES }
+    ),
+  }));
+}
+
+export interface PublicBookingInput {
+  closerId: string;
+  /** „2026-11-30T12:00“, София */
+  slot: string;
+  name: string;
+  email: string;
+  phone: string;
+  business?: string | null;
+  note?: string | null;
+  sourceUrl?: string | null;
+  fbp?: string | null;
+  fbc?: string | null;
+  ip?: string | null;
+  userAgent?: string | null;
+}
+
+export type PublicBookingResult =
+  | { ok: true; bookingId: string; when: string; closer: string; meetUrl: string | null }
+  | { ok: false; error: string; code: "taken" | "invalid" | "server" };
+
+export async function bookWithCloser(input: PublicBookingInput, now: Date = new Date()): Promise<PublicBookingResult> {
+  const startIso = sofiaLocalToIso(input.slot);
+  if (!startIso) return { ok: false, error: "Невалиден час.", code: "invalid" };
+
+  const closers = await bookableClosers();
+  const closer = closers.find((m) => m.id === input.closerId);
+  if (!closer) return { ok: false, error: "Този календар вече не приема записвания.", code: "invalid" };
+
+  // Часът трябва да е свободен точно сега (някой може да го е взел, докато човекът попълва).
+  const fresh = (await publicCloserSlots(now)).find((c) => c.id === closer.id);
+  if (!fresh?.slots.includes(input.slot)) {
+    return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
+  }
+
+  const email = input.email.trim().toLowerCase();
+  const name = input.name.trim();
+  const phone = input.phone.trim();
+  const business = (input.business ?? "").trim() || null;
+  const note = (input.note ?? "").trim() || null;
+  const meetUrl = meetUrlFor(closer, null);
+  const when = fmtSofia(startIso);
+
+  const contact = await upsertContactAndLog({
+    full_name: name,
+    email,
+    phone,
+    company: business,
+    source: "booking_site",
+    initial_stage: "discovery",
+    bump_stage_to: "discovery",
+  });
+  if (!contact.contact_id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
+
+  // Картонът е на клоузъра ПРЕДИ срещата — иначе записът я дава на клоузъра по подразбиране.
+  await assignContactToCloser({
+    contactId: contact.contact_id,
+    closer,
+    reason: `Среща на ${when} (записа се сам от /booking)`,
+    createdBy: "сайта",
+  }).catch(() => false);
+
+  const booking = await upsertBooking({
+    attendee_name: name,
+    attendee_email: email,
+    attendee_phone: phone,
+    scheduled_at: startIso,
+    duration_minutes: CLOSER_MEETING_MINUTES,
+    status: "accepted",
+    business: business ?? undefined,
+    meeting_url: meetUrl ?? undefined,
+    notes: [note, `Записа се сам от /booking · води ${closer.full_name}`].filter(Boolean).join(" · "),
+    source: "booking",
+  });
+  if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
+
+  // Срещата отива в календара на клоузъра, на човека и на Ивайло (свободно време, за Fathom).
+  await Promise.all([
+    sendCloserInvite({ bookingId: booking.id, why: "записа се сам от /booking", recipient: { name: closer.full_name, email: closer.email! } }).catch(() => null),
+    sendLeadInvite(booking.id).catch(() => null),
+    sendOwnerInvite(booking.id, { closerName: closer.full_name, bookedBy: "сайта (/booking)" }).catch(() => null),
+  ]);
+
+  await notifyOwnerBooking({
+    actorName: `Сайтът (/booking → ${closer.full_name})`,
+    contactId: contact.contact_id,
+    contactName: name,
+    phone,
+    email,
+    business,
+    note: [note, meetUrl ? `Meet: ${meetUrl}` : null, `📅 Календар: покани до ${closer.full_name}, човека и теб`].filter(Boolean).join("\n"),
+    scheduledAtIso: startIso,
+    calendarInviteSent: true,
+  }).catch(() => {});
+
+  // Същите три събития като при Cal.com, със същите id-та като в браузъра → Meta ги слива.
+  if (isCapiConfigured()) {
+    const [fn, ...rest] = name.split(/\s+/);
+    const uid = `crm_${booking.id}`;
+    const user_data = {
+      email,
+      phone,
+      firstName: fn,
+      lastName: rest.join(" ") || null,
+      external_id: uid,
+      fbp: input.fbp ?? null,
+      fbc: input.fbc ?? null,
+      client_ip: input.ip ?? null,
+      client_user_agent: input.userAgent ?? null,
+    };
+    const custom_data = { content_name: "Cal.com consultation", content_category: "lead", status: "accepted" };
+    const events: Array<[string, string]> = [
+      ["Schedule", `cal_sched_${uid}`],
+      ["Lead", `cal_lead_${uid}`],
+      ["CompleteRegistration", `cal_${uid}`],
+    ];
+    await Promise.all(
+      events.map(([event_name, event_id]) =>
+        sendCapiEvent({
+          event_name,
+          event_id,
+          event_source_url: input.sourceUrl || `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw"}/booking`,
+          action_source: "website",
+          user_data,
+          custom_data,
+        }).catch(() => null)
+      )
+    );
+  }
+
+  return { ok: true, bookingId: booking.id, when, closer: firstName(closer), meetUrl };
+}
