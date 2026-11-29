@@ -27,7 +27,7 @@ export default function Page() {
       <main id="top" className="pd-doc">
         <section className="pd-sec">
           {v ? (
-            <div className="pd-video">
+            <div className="pd-video pd-video-vert">
               {v.vid === "iframe" ? (
                 <iframe
                   src={v.src}
@@ -49,6 +49,7 @@ export default function Page() {
               <p>{DEMO.kogaIdva}</p>
             </div>
           )}
+          {v ? <p className="pd-ai-note">🤖 Гласът е AI клонинг на Ивайло (EU AI Act чл. 50) · екраните са реални, от софтуера</p> : null}
         </section>
 
         <section className="pd-sec">

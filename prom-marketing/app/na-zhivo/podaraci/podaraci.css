@@ -359,3 +359,6 @@
 .pd-ai-note { margin-top: 10px; font-size: 13px; color: var(--pd-muted, #6b7390); }
 .pd-foot-cta { font-size: 15px; color: var(--pd-ink, #1c2240); }
 .pd-foot-cta a { font-weight: 700; text-decoration: underline; }
+
+/* Демо видеото (подарък 2) е вертикално 9:16 — да не се разтяга в 16:9 рамката. */
+.pd-video-vert { aspect-ratio: 9 / 16; max-width: 400px; margin-left: auto; margin-right: auto; }
