@@ -131,11 +131,15 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   });
   if (!contact.contact_id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
 
+  // Откъде дойде записът — /razgovor (уебинара) или /booking. Влиза в бележките и в поканите.
+  const otRazgovor = (input.sourceUrl ?? "").includes("/razgovor");
+  const otKade = otRazgovor ? "/razgovor" : "/booking";
+
   // Картонът е на клоузъра ПРЕДИ срещата — иначе записът я дава на клоузъра по подразбиране.
   await assignContactToCloser({
     contactId: contact.contact_id,
     closer,
-    reason: `Среща на ${when} (записа се сам от /booking)`,
+    reason: `Среща на ${when} (записа се сам от ${otKade})`,
     createdBy: "сайта",
   }).catch(() => false);
 
@@ -148,15 +152,15 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     status: "accepted",
     business: business ?? undefined,
     meeting_url: meetUrl ?? undefined,
-    notes: [note, `Записа се сам от /booking · води ${closer.full_name}`].filter(Boolean).join(" · "),
+    notes: [note, `Записа се сам от ${otKade} · води ${closer.full_name}`].filter(Boolean).join(" · "),
     source: "booking",
   });
   if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
 
   // Срещата отива в календара на клоузъра, на човека и на Ивайло (свободно време, за Fathom).
   await Promise.all([
-    sendCloserInvite({ bookingId: booking.id, why: "записа се сам от /booking", recipient: { name: closer.full_name, email: closer.email! } }).catch(() => null),
-    sendLeadInvite(booking.id, { vsl: (input.sourceUrl ?? "").includes("/razgovor") ? "pari-s-ai" : null }).catch(() => null),
+    sendCloserInvite({ bookingId: booking.id, why: `записа се сам от ${otKade}`, leadInvited: true, recipient: { name: closer.full_name, email: closer.email! } }).catch(() => null),
+    sendLeadInvite(booking.id, { vsl: otRazgovor ? "pari-s-ai" : null }).catch(() => null),
     sendOwnerInvite(booking.id, { closerName: closer.full_name, bookedBy: "сайта (/booking)" }).catch(() => null),
   ]);
 

@@ -85,7 +85,7 @@ async function meetForRecipient(email: string | null | undefined): Promise<strin
   return meetUrlFor(closer, closers[0]?.id ?? null);
 }
 
-function describe(b: BookingRow, startIso: string, why: string | null, meetFallback: string | null) {
+function describe(b: BookingRow, startIso: string, why: string | null, meetFallback: string | null, leadInvited = false) {
   const name = (b.attendee_name ?? "").trim() || b.attendee_phone || "Без име";
   const business = (b.business ?? "").trim();
   const email = realEmail(b.attendee_email);
@@ -102,7 +102,11 @@ function describe(b: BookingRow, startIso: string, why: string | null, meetFallb
     note ? `Бележка: ${note}` : null,
     meet ? `Meet: ${meet}` : null,
     `Картон: ${card}`,
-    why ? `Не мина през Cal.com: ${why}. Човекът не е получил покана по имейл — прати му линка.` : null,
+    why
+      ? leadInvited
+        ? `Как е записана: ${why}. Човекът получава покана с Meet линка по имейл — нищо не пращаш ръчно.`
+        : `Не мина през Cal.com: ${why}. Човекът не е получил покана по имейл — прати му линка.`
+      : null,
     "— от CRM-а на ProMarketing",
   ]
     .filter(Boolean)
@@ -128,10 +132,12 @@ async function deliver(args: {
   startIso: string;
   to: IcsPerson;
   why: string | null;
+  /** Човекът получава (или вече има) наша покана по имейл — бележката към клоузъра е „нищо ръчно“. */
+  leadInvited?: boolean;
   kind: "new" | "moved" | "cancelled";
   test: boolean;
 }): Promise<{ id: string | null; error: string | null }> {
-  const d = describe(args.b, args.startIso, args.kind === "cancelled" ? null : args.why, await meetForRecipient(args.to.email));
+  const d = describe(args.b, args.startIso, args.kind === "cancelled" ? null : args.why, await meetForRecipient(args.to.email), !!args.leadInvited);
   const ics = buildInviteIcs({
     uid: args.uid,
     sequence: args.seq,
@@ -178,7 +184,9 @@ ${d.meet && args.kind !== "cancelled" ? row("Meet:", `<a href="${escapeHtml(d.me
 </table>
 ${
   args.why && args.kind !== "cancelled"
-    ? `<p style="margin-top:14px;">⚠️ Cal.com не записа този час (${escapeHtml(args.why)}), затова <strong>човекът не е получил покана по имейл</strong> — прати му Meet линка с готовото съобщение от „Съобщения за срещите“.</p>`
+    ? args.leadInvited
+      ? `<p style="margin-top:14px;">✅ ${escapeHtml(args.why)} — <strong>човекът получава покана с Meet линка на имейла си</strong>. Нищо не пращаш ръчно. За лично потвърждение ползвай готовото съобщение от „Съобщения за срещите“.</p>`
+      : `<p style="margin-top:14px;">⚠️ Cal.com не записа този час (${escapeHtml(args.why)}), затова <strong>човекът не е получил покана по имейл</strong> — прати му Meet линка с готовото съобщение от „Съобщения за срещите“.</p>`
     : ""
 }
 <p style="margin-top:16px;">📇 <a href="${d.card}">Картонът в /ekip</a>${
@@ -223,6 +231,8 @@ ${
 export async function sendCloserInvite(args: {
   bookingId: string;
   why?: string | null;
+  /** true = човекът получава (или има) наша покана по имейл; без стойност се чете от срещата. */
+  leadInvited?: boolean | null;
   recipient?: IcsPerson | null;
   test?: boolean;
 }): Promise<CloserInviteResult> {
@@ -240,6 +250,9 @@ export async function sendCloserInvite(args: {
     const moved = !!prev && !prev.cancelled_at && new Date(prev.start).getTime() !== new Date(b.scheduled_at).getTime();
     const seq = prev ? prev.seq + 1 : 0;
     const why = args.why ?? prev?.why ?? null;
+    // При „прати наново“ истината е в самата среща: има ли вече пратена покана до човека.
+    const leadParty = readParty(b.raw_payload, "lead");
+    const leadInvited = args.leadInvited ?? (!!leadParty?.sent_at && !leadParty.cancelled_at);
     const uid = prev?.uid ?? inviteUid(b.id, test);
     const r = await deliver({
       b,
@@ -249,6 +262,7 @@ export async function sendCloserInvite(args: {
       startIso: b.scheduled_at,
       to,
       why,
+      leadInvited,
       kind: moved ? "moved" : "new",
       test,
     });
