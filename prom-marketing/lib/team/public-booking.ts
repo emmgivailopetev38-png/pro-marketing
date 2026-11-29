@@ -38,16 +38,28 @@ function firstName(m: Pick<TeamMember, "full_name">): string {
   return (m.full_name ?? "").trim().split(/\s+/)[0] || "Консултант";
 }
 
-/** Клоузърите извън Cal.com, които имат график. Първият (Cal.com) не е тук. */
+/** Всички клоузъри с график и имейл в CRM-а — за /razgovor (вкл. Георги). */
+async function allBookableClosers(): Promise<TeamMember[]> {
+  const closers = await listClosers();
+  return closers.filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim());
+}
+
+/** Клоузърите извън Cal.com, които имат график. Първият (Cal.com) не е тук — за /booking. */
 async function bookableClosers(): Promise<TeamMember[]> {
   const closers = await listClosers();
   return closers.slice(1).filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim());
 }
 
-export async function publicCloserSlots(now: Date = new Date()): Promise<PublicCloser[]> {
-  const closers = await bookableClosers();
+/**
+ * `all` взема и първия клоузър (Георги) — за /razgovor, където операторът се
+ * избира от системата. `maxHours` реже слотовете напред (Стефчо, 29.11:
+ * „да могат да запазват само за 72 ч напред максимум“).
+ */
+export async function publicCloserSlots(now: Date = new Date(), opts?: { all?: boolean; maxHours?: number }): Promise<PublicCloser[]> {
+  const closers = opts?.all ? await allBookableClosers() : await bookableClosers();
   if (!closers.length) return [];
   const data = await loadCalendar(now, 0, DAYS_AHEAD + 1);
+  const cut = opts?.maxHours ? now.getTime() + opts.maxHours * 3_600_000 : null;
   return closers.map((m) => ({
     id: m.id,
     name: firstName(m),
@@ -58,7 +70,11 @@ export async function publicCloserSlots(now: Date = new Date()): Promise<PublicC
         .map((x) => ({ at: x.at, minutes: Math.max(x.minutes, CLOSER_MEETING_MINUTES) })),
       now,
       { days: DAYS_AHEAD, limit: 200, minutes: CLOSER_MEETING_MINUTES, leadMinutes: LEAD_MINUTES }
-    ),
+    ).filter((s) => {
+      if (!cut) return true;
+      const iso = sofiaLocalToIso(s);
+      return !!iso && new Date(iso).getTime() <= cut;
+    }),
   }));
 }
 
@@ -86,12 +102,12 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   const startIso = sofiaLocalToIso(input.slot);
   if (!startIso) return { ok: false, error: "Невалиден час.", code: "invalid" };
 
-  const closers = await bookableClosers();
+  const closers = await allBookableClosers();
   const closer = closers.find((m) => m.id === input.closerId);
   if (!closer) return { ok: false, error: "Този календар вече не приема записвания.", code: "invalid" };
 
   // Часът трябва да е свободен точно сега (някой може да го е взел, докато човекът попълва).
-  const fresh = (await publicCloserSlots(now)).find((c) => c.id === closer.id);
+  const fresh = (await publicCloserSlots(now, { all: true })).find((c) => c.id === closer.id);
   if (!fresh?.slots.includes(input.slot)) {
     return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
   }
