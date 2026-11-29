@@ -362,7 +362,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         // клоузърът я получава направо от нас, за всеки час (lib/team/closer-calendar.ts).
         let calendarLine = calUid ? "📅 Календар: през Cal.com (покана и до човека)" : "📅 Календар: срещата НЕ е в календар";
         if (!calUid && closer?.email && booking.id) {
-          const inv = await sendCloserInvite({ bookingId: booking.id, why: calWhy, recipient: { name: closer.full_name, email: closer.email } });
+          const inv = await sendCloserInvite({ bookingId: booking.id, why: calWhy, leadInvited: !!(wantInvite && email), recipient: { name: closer.full_name, email: closer.email } });
           // Човекът получава покана с Meet линка в календара си (24.11.2026) — без Cal.com досега не получаваше нищо.
           // Само ако записващият е оставил отметката за покана и човекът има имейл.
           const leadInv = wantInvite ? await sendLeadInvite(booking.id) : { ok: false, error: "без покана" };
