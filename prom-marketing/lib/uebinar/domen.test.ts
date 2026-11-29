@@ -58,11 +58,16 @@ describe("ivailopetev.com — домейнът на уебинара", () => {
       to: "https://notifierbg.com/bg/join/xzwxpbyr?email=ivan%40abv.bg",
       status: 307,
     });
-    // /razgovor (лентата „Запишете си разговор“ в презентацията) → календарът, UTM-ите остават
-    expect(uebinarHostAction("ivailopetev.com", "/razgovor")).toEqual({ kind: "redirect", to: "https://promarketing.pw/booking", status: 307 });
+    // /razgovor (лентата „Запишете си разговор“ в презентацията) → чистата страница с календара, UTM-ите остават
+    expect(uebinarHostAction("ivailopetev.com", "/razgovor")).toEqual({ kind: "rewrite", to: "/na-zhivo/razgovor" });
     expect(uebinarHostAction("ivailopetev.com", "/razgovor/", "?utm_source=uebinar")).toEqual({
+      kind: "rewrite",
+      to: "/na-zhivo/razgovor?utm_source=uebinar",
+    });
+    // Вътрешният път се връща на чистия адрес (както при /podaraci).
+    expect(uebinarHostAction("ivailopetev.com", "/na-zhivo/razgovor")).toEqual({
       kind: "redirect",
-      to: "https://promarketing.pw/booking?utm_source=uebinar",
+      to: "https://ivailopetev.com/razgovor",
       status: 307,
     });
     const kal = uebinarHostAction("ivailopetev.com", "/kalendar") as { kind: string; to: string };
