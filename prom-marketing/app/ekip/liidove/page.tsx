@@ -41,13 +41,17 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "liidove")) redirect(homeFor(actor.member));
   const sp = await searchParams;
-  const [nav, view] = await Promise.all([ekipNav(actor), loadLeads({ status: sp.s ?? null, q: sp.q ?? null, who: sp.who ?? null, ot: sp.ot ?? null })]);
   const canOpen = allowed(actor, "zvanene");
   // Консултантът не вижда суми (30.11.2026).
   const bezPari = actor.kind === "member" && isKonsultant(actor.member);
   // „📅 Запиши среща“ на реда (30.11.2026): за който записва срещи — сетър, клоузър, собственик.
   const canBook = canOpen || allowed(actor, "prodazhbi");
-  const allClosers = canBook ? await listClosers().catch(() => []) : [];
+  // Клоузърите се четат успоредно с лийдовете, не след тях (една обиколка по-малко).
+  const [nav, view, allClosers] = await Promise.all([
+    ekipNav(actor),
+    loadLeads({ status: sp.s ?? null, q: sp.q ?? null, who: sp.who ?? null, ot: sp.ot ?? null }),
+    canBook ? listClosers().catch(() => []) : Promise.resolve([]),
+  ]);
   // Изборът „кой води“ — както в опашката: при двама и повече и когато не записва самият клоузър.
   const closerOptions =
     allClosers.length > 1 && !allClosers.some((c) => c.id === actor.member?.id) ? allClosers.map((c) => ({ id: c.id, name: c.full_name })) : [];

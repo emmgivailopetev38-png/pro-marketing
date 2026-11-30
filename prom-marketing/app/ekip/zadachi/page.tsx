@@ -24,7 +24,7 @@ export default async function ZadachiPage() {
     <div className="mx-auto max-w-2xl pb-24">
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="zadachi" unread={nav.unread} />
       <main className="space-y-5 px-4 py-4">
-        <section className="grid grid-cols-4 gap-2 text-center">
+        <section className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <Stat label="отворени" value={n.open} color="var(--color-accent-cyan)" />
           <Stat label="просрочени" value={n.overdue} color="rgb(253 164 175)" />
           <Stat label="за днес" value={n.today} color="rgb(252 211 77)" />

@@ -60,12 +60,14 @@ export async function zarediNapomnyaniya(): Promise<NapomnyaniyaSpisak> {
     uebinar: typeof r.metadata?.uebinar === "string" ? r.metadata.uebinar : null,
   }));
   const ids = [...new Set(regs.map((r) => r.contact_id))];
+  // Парчетата по 200 се четат успоредно (30.11.2026: бяха едно след друго); редът е същият.
+  const parcheta: string[][] = [];
+  for (let i = 0; i < ids.length; i += 200) parcheta.push(ids.slice(i, i + 200));
+  const otgovori = await Promise.all(
+    parcheta.map((part) => sb.from("contacts").select("id, full_name, phone, stage, followup_status").in("id", part))
+  );
   const kontakti: KontaktRow[] = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await sb
-      .from("contacts")
-      .select("id, full_name, phone, stage, followup_status")
-      .in("id", ids.slice(i, i + 200));
+  for (const { data, error } of otgovori) {
     if (error) throw new Error(error.message);
     kontakti.push(...((data ?? []) as KontaktRow[]));
   }

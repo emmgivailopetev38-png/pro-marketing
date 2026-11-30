@@ -26,8 +26,8 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
   manager: ["ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
-  setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
-  sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  setter: ["zvanene", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  sales: ["prodazhbi", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   marketing: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   // Напомнянията (30.11.2026, Росенка): звъни САМО на записаните за уебинара преди него.
@@ -54,8 +54,10 @@ export function canSee(member: Who | null | undefined, module: TeamModule): bool
   if (module === "ekipat") return member.role === "manager";
   // „Бизнесът“ (рекламите, цената на лийд, парите на бизнеса) — същото ниво: мениджър и собственик.
   if (module === "biznes") return member.role === "manager";
-  // Таблото на уебинара — също ниво: мениджър (вкл. консултантът с роля „мениджър“) и собственикът.
-  if (module === "tablo") return member.role === "manager";
+  // Таблото на уебинара — целият екип по продажбите (30.11.2026, Ивайло): мениджър (вкл. консултантът),
+  // клоузър (sales) и сетър. Изпълнение, маркетинг, напомняния — не, дори с отметка.
+  // Парите в таблото (разход, цени, приход) пак вижда само собственикът (bezPari в /ekip/tablo).
+  if (module === "tablo" && member.role !== "manager" && member.role !== "sales" && member.role !== "setter") return false;
   const override = member.permissions?.modules?.[module];
   if (typeof override === "boolean") return override;
   return DEFAULTS[member.role]?.includes(module) ?? false;

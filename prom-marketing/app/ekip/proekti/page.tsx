@@ -31,7 +31,7 @@ export default async function EkipProjectsPage() {
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="proekti" unread={nav.unread} />
 
       <main className="space-y-6 px-4 py-4">
-        <section className="grid grid-cols-4 gap-2 text-center">
+        <section className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <Stat label="мои" value={n.mine} accent="cyan" />
           <Stat label="задачи" value={n.openTasks} accent="amber" />
           <Stat label="просрочени" value={n.overdue} accent="rose" />
