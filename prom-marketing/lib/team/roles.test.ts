@@ -72,3 +72,21 @@ describe("roles: кой какво вижда", () => {
     expect(permissionsFromForm(modulesFromForm(fd), "sales")).toEqual({ modules: { ceni: false } });
   });
 });
+
+describe("roles: консултантът (org konsultant, 30.11.2026)", () => {
+  const k = { role: "manager" as const, permissions: null, org: "konsultant" };
+  it("вижда само екипа, таблото, разговорите, календара, лийдовете и тренировката", () => {
+    expect(visibleModules(k).sort()).toEqual(["ekipat", "kalendar", "liidove", "razgovori", "tablo", "trenirovka"].sort());
+  });
+  it("никога пари, цени, оферти, бизнес — дори с отметка", () => {
+    const withTicks = { ...k, permissions: { modules: { ceni: true, oferti: true, komisioni: true, biznes: true, materiali: true, zvanene: true } } };
+    for (const m of ["ceni", "oferti", "komisioni", "biznes", "materiali", "saobshtenia", "demo", "proekti", "zvanene", "klasacia"] as TeamModule[]) {
+      expect(canSee(withTicks, m)).toBe(false);
+    }
+  });
+  it("таблото на уебинара е ниво: мениджър и собственик, не сетър", () => {
+    expect(canSee({ role: "manager", permissions: null }, "tablo")).toBe(true);
+    expect(canSee({ role: "setter", permissions: { modules: { tablo: true } } }, "tablo")).toBe(false);
+    expect(canSee({ role: "owner", permissions: null }, "tablo")).toBe(true);
+  });
+});

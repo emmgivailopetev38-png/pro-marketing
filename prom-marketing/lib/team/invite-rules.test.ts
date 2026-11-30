@@ -57,3 +57,12 @@ describe("нивото мениджър", () => {
     expect(canSee({ role: "setter", permissions: { modules: { biznes: true } } }, "biznes")).toBe(false);
   });
 });
+
+describe("покана за консултант (30.11.2026)", () => {
+  it("изрично само неговите модули", () => {
+    const mods = partnerModules("manager", "konsultant");
+    expect(Object.entries(mods).filter(([, v]) => v).map(([k]) => k).sort()).toEqual(["ekipat", "kalendar", "liidove", "razgovori", "tablo", "trenirovka"]);
+    expect(mods.ceni).toBe(false);
+    expect(mods.komisioni).toBe(false);
+  });
+});

@@ -53,15 +53,27 @@ export const TEAM_MODULES = [
   "demo",
   "razgovori",
   "trenirovka",
+  "tablo",
 ] as const;
 export type TeamModule = (typeof TEAM_MODULES)[number];
 
 /** Партньорите, чиито хора работят в CRM-а. „promarketing“ = нашите. */
-export const TEAM_ORGS = ["promarketing", "revstream"] as const;
+export const TEAM_ORGS = ["promarketing", "revstream", "konsultant"] as const;
 export type TeamOrg = (typeof TEAM_ORGS)[number];
-export const TEAM_ORG_LABEL: Record<string, string> = { promarketing: "ProMarketing", revstream: "RevStream" };
+export const TEAM_ORG_LABEL: Record<string, string> = { promarketing: "ProMarketing", revstream: "RevStream", konsultant: "Консултант" };
 export function orgOf(m: { org?: string | null } | null | undefined): string {
   return (m?.org ?? "").trim() || "promarketing";
+}
+
+/**
+ * „Консултант“ (30.11.2026, Стефчо — консултантът по фунията): гледа работата на
+ * екипа, разговорите и уебинарното табло, но НИКОГА пари — суми, комисионни, цени,
+ * оферти, бизнесът. Модулите му са само тези; отметка не може да добави друг.
+ */
+export const KONSULTANT_ORG = "konsultant";
+export const KONSULTANT_MODULES: readonly TeamModule[] = ["ekipat", "tablo", "razgovori", "kalendar", "liidove", "trenirovka"];
+export function isKonsultant(m: { org?: string | null } | null | undefined): boolean {
+  return orgOf(m) === KONSULTANT_ORG;
 }
 
 export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
@@ -86,6 +98,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   oferti: "Оферти · PDF за клиента",
   razgovori: "Разговори · записите и разборите на срещите",
   trenirovka: "Тренировка · разговор с AI лийд",
+  tablo: "Таблото на уебинара · записани, дошли, разговори (мениджър)",
 };
 
 export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
@@ -110,6 +123,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   oferti: "/ekip/oferti",
   razgovori: "/ekip/razgovori",
   trenirovka: "/ekip/trenirovka",
+  tablo: "/ekip/tablo",
 };
 
 export interface TeamPermissions {

@@ -12,6 +12,7 @@ import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-cale
 import { findContactByEmailOrPhone } from "./cancelled";
 import { fmtSofia, sofiaLocalToIso } from "./time";
 import type { TeamActor } from "./session";
+import { isKonsultant } from "./types";
 
 /**
  * „🕐 Премести“ на предстояща среща (30.11.2026 — Теодор премести среща за утре, а в /ekip
@@ -39,7 +40,8 @@ async function context(actor: TeamActor, bookingId: string, now: Date): Promise<
   const closerIds = new Set(data.closers.map((c) => c.id));
   if (actor.kind === "member") {
     const role = actor.member.role;
-    const may = role === "sales" ? m.closerId === actor.member.id : role === "setter" || role === "manager" ? isTeamMeeting(m, closerIds) : false;
+    // Консултантът само гледа — не мести срещи (30.11.2026).
+    const may = isKonsultant(actor.member) ? false : role === "sales" ? m.closerId === actor.member.id : role === "setter" || role === "manager" ? isTeamMeeting(m, closerIds) : false;
     if (!may) return { ok: false, error: role === "sales" ? "Местиш само срещите, които водиш ти." : "Тази среща не е на екипа — мести я Ивайло." };
   }
   if (!MOVABLE.has(m.status)) return { ok: false, error: "Срещата вече има отбелязан изход (или не е активна) — опресни страницата." };

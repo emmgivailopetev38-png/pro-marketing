@@ -4,7 +4,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { loadManagerBoard } from "@/lib/team/manager";
-import { dealSplit, feeInstallment, type Viewer } from "@/lib/team/manager-rules";
+import { dealSplit, feeInstallment, seesAnyMoney, type Viewer } from "@/lib/team/manager-rules";
 import { TEAM_ORG_LABEL, TEAM_ROLE_SHORT } from "@/lib/team/types";
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
@@ -41,6 +41,9 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
   const [nav, board, funia] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days), zarediFuniyata().catch(() => null)]);
   const isOwner = actor.kind === "owner";
+  // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
+  const pari = seesAnyMoney(viewer);
+  const dnes = board.people.map((p) => ({ p, d: p.daily[0] ?? { calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0 } }));
   const th = "px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]";
   const td = "px-2 py-2 text-sm tabular-nums";
   const example = board.statement ? dealSplit(3900, board.statement.terms, { setter: true, closer: true }) : null;
@@ -76,13 +79,63 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
           <Link href="/ekip/liidove" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
             📋 Всички лийдове
           </Link>
-          <Link href="/ekip/biznes" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
-            📊 Бизнесът · реклами и цена на лийд
-          </Link>
-          <Link href="/ekip/materiali" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
-            🎬 Видеа, отзиви и как работи системата
-          </Link>
+          {allowed(actor, "tablo") && (
+            <Link href="/ekip/tablo" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
+              📈 Таблото на уебинара
+            </Link>
+          )}
+          {allowed(actor, "razgovori") && (
+            <Link href="/ekip/razgovori" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
+              🎥 Разговорите
+            </Link>
+          )}
+          {allowed(actor, "biznes") && (
+            <Link href="/ekip/biznes" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
+              📊 Бизнесът · реклами и цена на лийд
+            </Link>
+          )}
+          {allowed(actor, "materiali") && (
+            <Link href="/ekip/materiali" className="rounded-full border border-white/15 px-3 py-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-white">
+              🎬 Видеа, отзиви и как работи системата
+            </Link>
+          )}
         </nav>
+
+        {/* Днес по човек (30.11.2026, Ивайло: „не знам къде да видя Сезер колко човека е чул“) — същите сметки като таблицата, денят от EOD */}
+        {dnes.length > 0 && (
+          <section className="rounded-2xl border border-[var(--color-accent-cyan)]/25 bg-[var(--color-accent-cyan)]/[0.04] p-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">⚡ Днес · кой какво е свършил</h2>
+            <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">От полунощ, на живо от бутоните в картите. Сравни с 7 / 30 дни от бутоните горе вдясно.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {dnes.map(({ p, d }) => (
+                <div key={p.id} className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
+                  <p className="text-sm font-semibold">
+                    {p.name} <span className="text-[11px] font-normal text-[var(--color-text-tertiary)]">· {TEAM_ROLE_SHORT[p.role]}</span>
+                  </p>
+                  <div className="mt-1.5 grid grid-cols-3 gap-1 text-center">
+                    <div>
+                      <p className="text-xl font-bold tabular-nums">{d.calls}</p>
+                      <p className="text-[10px] text-[var(--color-text-tertiary)]">📞 обаждания</p>
+                    </div>
+                    <div>
+                      <p className="text-xl font-bold tabular-nums text-emerald-300">{d.reached}</p>
+                      <p className="text-[10px] text-[var(--color-text-tertiary)]">✅ чул (вдигнали)</p>
+                    </div>
+                    <div>
+                      <p className="text-xl font-bold tabular-nums text-[var(--color-accent-cyan)]">{d.booked}</p>
+                      <p className="text-[10px] text-[var(--color-text-tertiary)]">📅 записа срещи</p>
+                    </div>
+                  </div>
+                  {d.held + d.noShow > 0 && (
+                    <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">
+                      води днес: дошли {d.held} · не {d.noShow}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Уебинарът по стъпки + групите за звънене след него (26.11.2026) */}
         {funia && <UebinarFunia f={funia} kratka />}
@@ -165,7 +218,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                       <td className={td}>{p.offers}</td>
                       <td className={td}>
                         {p.won}
-                        {p.won ? <span className="text-emerald-300"> · {eur(p.wonValue)}</span> : null}
+                        {p.won && pari ? <span className="text-emerald-300"> · {eur(p.wonValue)}</span> : null}
                       </td>
                     </tr>
                   ))}
@@ -185,7 +238,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
               <li><b>Записа срещи</b> — срещите, които човекът е записал („Записах среща“). <b>Booking rate</b> = записани / вдигнали.</li>
               <li><b>Води: дошли · не</b> — срещите, които човекът ВОДИ (клоузърът на картона), с час в периода. <b>Явяване</b> = дошли / (дошли + не дошли). Среща без отбелязан изход не влиза — отбележи я.</li>
               <li><b>DQ</b> — неквалифицирани: бутонът „🚫 Неквалифициран (DQ)“ в картата (на разговора) и в срещата (проведена, но не е за програмата). DQ % = DQ / вдигнали. Целта е DQ да е колкото може по-нисък — значи рекламата води правилните хора.</li>
-              <li><b>Сделки</b> — „Спечелен“ в картона за периода, със сумата.</li>
+              <li><b>Сделки</b> — „Спечелен“ в картона за периода{pari ? ", със сумата" : ""}.</li>
             </ul>
           </details>
         </section>
@@ -357,6 +410,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
           </section>
         )}
 
+        {pari && (
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">💳 Линкове за плащане · „Пари с AI“ {eur(PROGRAM_PRICE_EUR)} с ДДС</h2>
           <ul className="mt-2 divide-y divide-white/5">
@@ -378,6 +432,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
           </p>
           <TbiBox />
         </section>
+        )}
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🧭 Как върви един лийд</h2>
