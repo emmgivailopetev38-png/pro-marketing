@@ -4,7 +4,7 @@ import { updateBooking } from "@/lib/crm/repository";
 import { sameInstant } from "@/lib/crm/booking-status";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { loadCalendar, type CalendarData } from "./kalendar";
-import { isLive, isMovable, isTeamMeeting, MOVE_PAST_HOURS, type CalMeeting } from "./kalendar-rules";
+import { isLive, isTeamMeeting, type CalMeeting } from "./kalendar-rules";
 import { fitsGrafik, freeSlots, grafikMessage, type Grafik } from "./grafik-rules";
 import { tooEarly } from "./sreshti-zastapvane";
 import { realEmail } from "./closer-calendar-rules";
@@ -34,7 +34,7 @@ interface Ctx {
 }
 
 async function context(actor: TeamActor, bookingId: string, now: Date): Promise<{ ok: true; ctx: Ctx } | { ok: false; error: string }> {
-  const data = await loadCalendar(now, MOVE_PAST_HOURS / 24 + 0.1, 45);
+  const data = await loadCalendar(now, 2.1, 45, true);
   const m = data.meetings.find((x) => x.id === bookingId);
   if (!m) return { ok: false, error: "Срещата не е намерена (или вече е отменена) — опресни страницата." };
   const closerIds = new Set(data.closers.map((c) => c.id));
@@ -45,8 +45,7 @@ async function context(actor: TeamActor, bookingId: string, now: Date): Promise<
     if (!may) return { ok: false, error: role === "sales" ? "Местиш само срещите, които водиш ти." : "Тази среща не е на екипа — мести я Ивайло." };
   }
   if (!MOVABLE.has(m.status)) return { ok: false, error: "Срещата вече има отбелязан изход (или не е активна) — опресни страницата." };
-  if (!isMovable(m.status, m.at, now)) return { ok: false, error: `Срещата мина преди повече от ${MOVE_PAST_HOURS} часа — отбележи резултата ѝ, а нов час запиши от картата.` };
-  const c = m.closerId ? data.closers.find((x) => x.id === m.closerId) ?? null : null;
+    const c = m.closerId ? data.closers.find((x) => x.id === m.closerId) ?? null : null;
   const member = c ? data.members.find((x) => x.id === c.id) ?? null : null;
   return { ok: true, ctx: { data, m, closer: c ? { id: c.id, name: c.name, grafik: c.grafik, email: member?.email ?? null } : null } };
 }

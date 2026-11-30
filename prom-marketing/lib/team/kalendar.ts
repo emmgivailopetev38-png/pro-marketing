@@ -7,6 +7,7 @@ import { sortClosers } from "./closer-rules";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { phoneKey9 } from "./manager-rules";
 import { feedToken, isLive, type CalMeeting } from "./kalendar-rules";
+import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import type { TeamMember } from "./types";
 
@@ -29,9 +30,14 @@ function bookedByOf(raw: unknown): string | null {
   return r.source === "voice" || r.source === "voice_public" ? "Ели" : null;
 }
 
-export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhead = 45): Promise<CalendarData> {
+/**
+ * withHanging: и по-старите минали срещи без изход (accepted/pending) — без таван назад
+ * (30.11.2026: висящите от 13.11, 17.11 и 23.11 не се виждаха никъде).
+ */
+export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhead = 45, withHanging = false): Promise<CalendarData> {
   const sb = createServiceClient();
-  const [members, bookings, owned] = await Promise.all([
+  const fromIso = new Date(now.getTime() - daysBack * DAY).toISOString();
+  const [members, bookings, owned, older] = await Promise.all([
     listMembers(),
     allRows<{
       id: string;
@@ -49,7 +55,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
       sb
         .from("bookings")
         .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload")
-        .gte("scheduled_at", new Date(now.getTime() - daysBack * DAY).toISOString())
+        .gte("scheduled_at", fromIso)
         .lte("scheduled_at", new Date(now.getTime() + daysAhead * DAY).toISOString())
         .not("status", "in", "(cancelled,rejected)")
         .order("scheduled_at", { ascending: true })
@@ -59,7 +65,17 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
     allRows<{ phone: string | null; email: string | null; owner_id: string | null }>((from, to) =>
       sb.from("contacts").select("phone, email, owner_id").not("owner_id", "is", null).order("id", { ascending: true }).range(from, to)
     ),
+    withHanging
+      ? sb
+          .from("bookings")
+          .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload")
+          .in("status", [...HANGING_STATUSES])
+          .lt("scheduled_at", fromIso)
+          .order("scheduled_at", { ascending: true })
+          .limit(500)
+      : Promise.resolve({ data: [] }),
   ]);
+  const rows = [...((older.data ?? []) as typeof bookings.rows), ...bookings.rows];
 
   const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
   const defaultId = closerList[0]?.id ?? null;
@@ -73,7 +89,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
     if (c.email) ownerByEmail.set(c.email.trim().toLowerCase(), c.owner_id);
   }
 
-  const meetings: CalMeeting[] = bookings.rows
+  const meetings: CalMeeting[] = rows
     .filter((b) => !(b.raw_payload && typeof b.raw_payload === "object" && (b.raw_payload as Record<string, unknown>).moved_to))
     .map((b) => {
       const k = phoneKey9(b.attendee_phone);

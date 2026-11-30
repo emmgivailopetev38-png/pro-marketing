@@ -11,6 +11,9 @@ import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
 import { GrafikGrid } from "@/components/ekip/GrafikGrid";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
+import { hangingScope, isHanging } from "@/lib/team/visyashti-rules";
+import { isKonsultant } from "@/lib/team/types";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +27,20 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   no_show: { label: "🙈 не се яви", cls: "text-rose-300" },
 };
 
-function Meeting({ m, past, canOpen, canMove = false }: { m: CalMeeting; past: boolean; canOpen: boolean; canMove?: boolean }) {
+function Meeting({
+  m,
+  past,
+  canOpen,
+  canMove = false,
+  outcome = false,
+}: {
+  m: CalMeeting;
+  past: boolean;
+  canOpen: boolean;
+  canMove?: boolean;
+  /** висяща среща: трите бутона за изхода направо тук (30.11.2026) */
+  outcome?: boolean;
+}) {
   const st = STATUS[m.status] ?? (past ? { label: "⚠️ без отбелязан изход", cls: "text-amber-300" } : null);
   const add = googleCalendarTemplateUrl({
     startISO: m.at,
@@ -85,6 +101,7 @@ function Meeting({ m, past, canOpen, canMove = false }: { m: CalMeeting; past: b
           </Link>
         )}
       </div>
+      {outcome && <MeetingOutcome bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
     </li>
   );
 }
@@ -99,7 +116,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   if (!allowed(actor, "kalendar")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const now = new Date();
-  const [nav, data] = await Promise.all([ekipNav(actor), loadCalendar(now)]);
+  const [nav, data] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true)]);
   const viewer: CalViewer =
     actor.kind === "owner" ? { kind: "owner", id: null, name: actor.name, role: "owner" } : { kind: "member", id: actor.member.id, name: actor.member.full_name, role: actor.member.role };
   const closerIds = new Set(data.closers.map((c) => c.id));
@@ -110,8 +127,19 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
 
   const nowIso = now.toISOString();
   const upcoming = groupByDay(list.filter((m) => m.at >= nowIso && isLive(m.status)));
-  const past = list.filter((m) => m.at < nowIso).sort((a, b) => b.at.localeCompare(a.at));
+  const weekAgoIso = new Date(now.getTime() - 7 * 86_400_000).toISOString();
+  const past = list.filter((m) => m.at < nowIso && m.at >= weekAgoIso).sort((a, b) => b.at.localeCompare(a.at));
   const unmarked = past.filter((m) => isLive(m.status)).length;
+  // ⚠️ Висящите — минали срещи без изход, БЕЗ таван назад (30.11.2026: 13.11, 17.11, 23.11 не се виждаха никъде).
+  // Ивайло и мениджърът — всички; клоузърът — своите. Най-старите първи.
+  const hScope = hangingScope(actor.kind === "owner" ? { kind: "owner" } : { kind: "member", role: actor.member.role });
+  const hanging =
+    hScope === "none"
+      ? []
+      : data.meetings
+          .filter((m) => isHanging(m.status, m.at, now) && (hScope === "all" || m.closerId === actor.member?.id))
+          .sort((a, b) => a.at.localeCompare(b.at));
+  const canMarkHere = actor.kind === "owner" || !isKonsultant(actor.member);
   // Целият екип (25.11.2026): клоузърите (водят срещи) и сетърите (звънят) — всеки със своя график.
   const people = [
     ...data.closers.map((c) => ({ id: c.id, name: c.name, org: c.org, grafik: c.grafik, role: "sales" as const })),
@@ -283,6 +311,26 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
           )}
         </section>
 
+        {hanging.length > 0 && (
+          <section className="rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-amber-200">⚠️ Минали срещи без изход · {hanging.length}</h2>
+            <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
+              {hScope === "all" ? "Всички висящи на екипа, най-старите първи." : "Твоите висящи, най-старите първи."} Отбележи изхода (проведена · не се яви · DQ) — или „🕐
+              Премести“, ако не се е състояла (новият час е поне 30 мин напред).
+            </p>
+            <ul className="mt-3 space-y-2">
+              {hanging.map((m) => (
+                <li key={m.id} className="list-none">
+                  <p className="mb-1 text-[11px] font-semibold text-amber-300">⚠️ от {shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
+                  <ul>
+                    <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m)} outcome={canMarkHere} />
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <details className={card}>
           <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.15em]">
             🎥 Минали срещи · последните 7 дни · {past.length}
@@ -293,7 +341,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               <li key={m.id} className="list-none">
                 <p className="mb-1 text-[11px] text-[var(--color-text-tertiary)]">{shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
                 <ul>
-                  <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m) && isMovable(m.status, m.at, now)} />
+                  <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m) && isMovable(m.status)} />
                 </ul>
               </li>
             ))}

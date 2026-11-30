@@ -7,6 +7,8 @@ export interface EkipNavItem {
   href: string;
   label: string;
   module: string;
+  /** „⚠️ N“ — напр. висящи срещи без изход до „📅 Календар“ */
+  warn?: number;
 }
 
 const SHORT: Record<string, string> = {
@@ -112,6 +114,11 @@ export function EkipHeader({
                       >
                         <span className="truncate">{label(n)}</span>
                         {badge > 0 && <span className="ml-2 rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+                        {!!n.warn && (
+                          <span className="ml-2 rounded-full bg-amber-400/20 px-1.5 text-[10px] font-bold text-amber-300" title="Минали срещи без отбелязан изход">
+                            ⚠️ {n.warn}
+                          </span>
+                        )}
                       </Link>
                     </li>
                   );
@@ -195,6 +202,7 @@ export function EkipHeader({
                 >
                   {label(n)}
                   {badge > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-[10px] text-white">{badge}</span>}
+                  {!!n.warn && <span className="ml-1.5 rounded-full bg-amber-400/20 px-1.5 text-[10px] text-amber-300">⚠️ {n.warn}</span>}
                 </Link>
               );
             })}
