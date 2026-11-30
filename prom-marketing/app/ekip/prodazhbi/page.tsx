@@ -16,6 +16,7 @@ import { MeetingRecording } from "@/components/ekip/MeetingRecording";
 import { NapredakStrip } from "@/components/ekip/NapredakStrip";
 import { readSwitch } from "@/lib/voice/auto-call";
 import { UebinarFunia } from "@/components/ekip/UebinarFunia";
+import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
 
 export const dynamic = "force-dynamic";
@@ -191,7 +192,11 @@ export default async function ProdazhbiPage() {
                       )}
                     </span>
                   </div>
-                  {m.note && <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-text-tertiary)]">📝 {m.note}</p>}
+                  {m.note && (
+                    <div className="mt-0.5">
+                      <PokazhiVsichko prefix="📝 " text={m.note} lines={2} className="text-[11px] leading-snug text-[var(--color-text-tertiary)]" />
+                    </div>
+                  )}
                   {isMovable(m.status, m.at, new Date(nowMs)) && (
                     <div className="mt-1.5">
                       <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />

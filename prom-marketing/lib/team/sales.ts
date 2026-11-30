@@ -126,7 +126,8 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
   };
   for (const b of (bookings ?? []) as BookingRow[]) {
     const c = (b.attendee_email && byEmail.get(b.attendee_email.toLowerCase())) || (b.attendee_phone && byPhone.get(b.attendee_phone.replace(/\D/g, "").slice(-9))) || null;
-    const note = bookingNote(b);
+    // Цялата бележка — картата я свива с „Виж всичко ▾“ (до 30.11.2026 се режеше на 280 знака).
+    const note = bookingNote(b, Number.POSITIVE_INFINITY);
     const url = b.meeting_url && /^https?:\/\//.test(b.meeting_url) ? b.meeting_url : null;
     const upcoming = new Date(b.scheduled_at).getTime() >= now.getTime() - 3_600_000 && isLiveBooking(b.status);
     if (c && upcoming && !nextMeeting.has(c.id)) nextMeeting.set(c.id, { at: b.scheduled_at, note, url });

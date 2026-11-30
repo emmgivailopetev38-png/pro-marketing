@@ -15,6 +15,7 @@ import { ago } from "@/lib/team/time";
 import { useClosers } from "./ClosersContext";
 import { ZapishiSreshta } from "./ZapishiSreshta";
 import { FreeSlots } from "./FreeSlots";
+import { PokazhiVsichko } from "./PokazhiVsichko";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
 
@@ -298,7 +299,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             n.kind === "imeil" ? (
               // Отговорът на човека на наше писмо — неговите думи, затова друг цвят и без „кой“.
               <li key={`${n.at}-${i}`} className="rounded-lg border border-amber-400/30 bg-amber-400/[0.07] px-3 py-2 text-xs">
-                <p className="line-clamp-4 whitespace-pre-line text-[var(--color-text-primary)]">📩 {n.body}</p>
+                <PokazhiVsichko prefix="📩 " text={n.body} className="text-[var(--color-text-primary)]" />
                 <p className="mt-0.5 text-[10px] text-[var(--color-text-tertiary)]">
                   Писа ни · {when(n.at)}
                   {n.context ? ` · ${n.context}` : ""}
@@ -306,7 +307,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
               </li>
             ) : (
               <li key={`${n.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-3 py-2 text-xs">
-                <p className="line-clamp-4 whitespace-pre-line text-[var(--color-text-primary)]">📝 {n.body}</p>
+                <PokazhiVsichko prefix="📝 " text={n.body} className="text-[var(--color-text-primary)]" />
                 <p className="mt-0.5 text-[10px] text-[var(--color-text-tertiary)]">
                   {n.by ?? "—"} · {when(n.at)}
                   {n.context ? ` · ${n.context}` : ""}
@@ -377,7 +378,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       {lead.eli && (
         <div className="mt-2 rounded-md border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
           <p>{lead.eli.line}</p>
-          {lead.eli.summary && <p className="mt-1 text-violet-200/80">{lead.eli.summary}</p>}
+          {lead.eli.summary && (
+            <div className="mt-1">
+              <PokazhiVsichko text={lead.eli.summary} lines={3} className="text-violet-200/80" />
+            </div>
+          )}
         </div>
       )}
 

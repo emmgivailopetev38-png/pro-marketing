@@ -12,6 +12,7 @@ import type { EkipActionResult } from "@/lib/team/types";
 import { ago } from "@/lib/team/time";
 import { briefLines, type BriefSegment } from "@/lib/team/brief-rules";
 import { PayLinks } from "./PayLinks";
+import { PokazhiVsichko } from "./PokazhiVsichko";
 
 /**
  * Един картон в таблото на продавача. Отгоре кой е и докъде е, после
@@ -171,9 +172,9 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
           </p>
         )}
         {row.next_meeting_note && (
-          <p className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-2 py-1 text-[11px] leading-snug text-emerald-100">
-            📝 При записването: {row.next_meeting_note}
-          </p>
+          <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-2 py-1 text-[11px] leading-snug text-emerald-100">
+            <PokazhiVsichko prefix="📝 При записването: " text={row.next_meeting_note} lines={3} />
+          </div>
         )}
         {row.promises.length > 0 && (
           <ul className="space-y-0.5">
