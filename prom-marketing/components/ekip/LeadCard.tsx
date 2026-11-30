@@ -13,6 +13,7 @@ import { canGiveUp } from "@/lib/team/queue-rules";
 import { MessageBox } from "./MessageBox";
 import { ago } from "@/lib/team/time";
 import { useClosers } from "./ClosersContext";
+import { ZapishiSreshta } from "./ZapishiSreshta";
 import { FreeSlots } from "./FreeSlots";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
@@ -264,6 +265,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           📞 {lead.phone}
         </a>
         <CopyPhone phone={lead.phone} className="rounded-xl px-3 text-base" />
+      </div>
+      {/* Пряк път (30.11.2026, Сезер): свободните часове и „Записах среща“ веднага при
+          отваряне на картата, докато е в разговора — същата форма и ekipAction като долу. */}
+      <div className="mt-2">
+        <ZapishiSreshta contactId={lead.id} hasEmail={!!lead.email} closers={closers} />
       </div>
 
       {opener && (

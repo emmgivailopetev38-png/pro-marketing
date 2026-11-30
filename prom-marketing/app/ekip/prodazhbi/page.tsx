@@ -10,6 +10,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
+import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
 import { NapredakStrip } from "@/components/ekip/NapredakStrip";
 import { readSwitch } from "@/lib/voice/auto-call";
@@ -185,6 +186,11 @@ export default async function ProdazhbiPage() {
                     </span>
                   </div>
                   {m.note && <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-text-tertiary)]">📝 {m.note}</p>}
+                  {(m.status === "accepted" || m.status === "pending") && new Date(m.at).getTime() > nowMs && (
+                    <div className="mt-1.5">
+                      <MeetingMove bookingId={m.id} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

@@ -5,6 +5,7 @@ import { cleanMeetUrl, getMemberById, updateMember } from "@/lib/team/repository
 import { freeSlotsByCloser, type CloserSlots } from "@/lib/team/kalendar";
 import { readGrafik } from "@/lib/team/grafik-rules";
 import type { EkipActionResult } from "@/lib/team/types";
+import { moveMeeting, moveSlotsFor, type MoveSlots } from "@/lib/team/premesti";
 
 /**
  * „Моят постоянен Meet линк“ — клоузърът си го слага сам. С него тръгват
@@ -66,4 +67,31 @@ export async function freeSlotsAction(): Promise<{ ok: boolean; closers: CloserS
   const only = actor.kind === "member" && actor.member.role === "sales" ? actor.member.id : null;
   const closers = await freeSlotsByCloser(new Date(), only).catch(() => [] as CloserSlots[]);
   return { ok: true, closers };
+}
+
+/** „🕐 Премести“ — свободните часове на водещия за тази среща (30.11.2026). */
+export async function moveSlotsAction(bookingId: string): Promise<MoveSlots> {
+  const actor = await getTeamActor().catch(() => null);
+  if (!actor) return { ok: false, error: "Сесията е изтекла — влез отново." };
+  return moveSlotsFor(actor, String(bookingId ?? "").trim()).catch(() => ({ ok: false, error: "Часовете не се заредиха — опитай пак." }));
+}
+
+/**
+ * „🕐 Премести“ → „Запази новия час“: същата среща с нов час, обновени покани
+ * (човекът, клоузърът, копието при Ивайло), запис в картона. Без нова среща, без CAPI.
+ */
+export async function moveMeetingAction(bookingId: string, local: string): Promise<EkipActionResult> {
+  let actor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const r = await moveMeeting(actor, String(bookingId ?? "").trim(), String(local ?? "").trim());
+  if (!r.ok) return { ok: false, error: r.error ?? "Не се премести." };
+  revalidatePath("/ekip/kalendar");
+  revalidatePath("/ekip/prodazhbi");
+  revalidatePath("/ekip");
+  revalidatePath("/admin/bookings");
+  return { ok: true, message: r.message ?? "Срещата е преместена." };
 }

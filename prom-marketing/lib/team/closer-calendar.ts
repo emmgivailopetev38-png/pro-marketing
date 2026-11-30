@@ -251,13 +251,20 @@ export async function sendCloserInvite(args: {
     const b = await loadBooking(args.bookingId);
     if (!b) return FAIL("booking not found");
     const test = !!args.test;
+    const prev = test ? null : readInviteState(b.raw_payload);
     let to = args.recipient ?? null;
+    if (!to && prev?.to) {
+      // Нов час на вече пратена покана: обновява се календарът, в който е срещата
+      // (вторият клоузър), а не този на първия по ред (30.11.2026, „🕐 Премести“).
+      const closers = await listClosers().catch(() => []);
+      const same = closers.find((m) => (m.email ?? "").trim().toLowerCase() === prev.to.trim().toLowerCase());
+      to = { name: same?.full_name ?? prev.to, email: prev.to };
+    }
     if (!to) {
       const closer = await activeCloser();
       if (!closer?.email) return FAIL("няма активен клоузър с имейл");
       to = { name: closer.full_name, email: closer.email };
     }
-    const prev = test ? null : readInviteState(b.raw_payload);
     const moved = !!prev && !prev.cancelled_at && new Date(prev.start).getTime() !== new Date(b.scheduled_at).getTime();
     const seq = prev ? prev.seq + 1 : 0;
     const why = args.why ?? prev?.why ?? null;

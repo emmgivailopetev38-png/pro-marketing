@@ -10,6 +10,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
 import { GrafikGrid } from "@/components/ekip/GrafikGrid";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
+import { MeetingMove } from "@/components/ekip/MeetingMove";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   no_show: { label: "🙈 не се яви", cls: "text-rose-300" },
 };
 
-function Meeting({ m, past, canOpen }: { m: CalMeeting; past: boolean; canOpen: boolean }) {
+function Meeting({ m, past, canOpen, canMove = false }: { m: CalMeeting; past: boolean; canOpen: boolean; canMove?: boolean }) {
   const st = STATUS[m.status] ?? (past ? { label: "⚠️ без отбелязан изход", cls: "text-amber-300" } : null);
   const add = googleCalendarTemplateUrl({
     startISO: m.at,
@@ -77,6 +78,7 @@ function Meeting({ m, past, canOpen }: { m: CalMeeting; past: boolean; canOpen: 
             🎥 запис
           </a>
         )}
+        {canMove && !past && <MeetingMove bookingId={m.id} />}
         {canOpen && m.phone && (
           <Link href={`/ekip?q=${encodeURIComponent(m.phone)}`} className="text-[var(--color-text-tertiary)] underline">
             картата →
@@ -125,6 +127,11 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const feed = isCloser ? null : feedUrlFor(me ? me.id : "owner");
   const webcal = feed ? feed.replace(/^https:/, "webcal:") : null;
   const canOpen = allowed(actor, "zvanene");
+  // „🕐 Премести“: клоузърът — своите срещи; сетърът, мениджърът и Ивайло — срещите на екипа (lib/team/premesti.ts).
+  const mayMove = (m: CalMeeting) =>
+    (m.status === "accepted" || m.status === "pending") &&
+    (actor.kind === "owner" ||
+      (me?.role === "sales" ? m.closerId === me.id : (me?.role === "setter" || me?.role === "manager") && !!m.closerId && closerIds.has(m.closerId)));
   const ownGrid = !!me && (me.role === "sales" || me.role === "setter");
   const seesTeam = actor.kind === "owner" || me?.role === "manager";
   const grafikOf = ownGrid ? people.find((x) => x.id === me!.id) ?? null : seesTeam ? people.find((x) => x.id === sp.g) ?? people[0] ?? null : null;
@@ -267,7 +274,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">{dayLabel(d.day)}</p>
                   <ul className="space-y-2">
                     {d.meetings.map((m) => (
-                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} />
+                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} canMove={mayMove(m)} />
                     ))}
                   </ul>
                 </div>
@@ -349,7 +356,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                 Срещата влиза и в календара на Ивайло. В началото в Meet иска да влезе <b>„Fathom Notetaker“</b> — пусни го: той записва срещата и записът се връзва към нея тук.
               </li>
               <li>След срещата клоузърът отбелязва изхода в „💼 Продажби“: проведена, не се яви или DQ.</li>
-              <li>Нов час = пак „Записах среща“ с новия час. Старият се маха сам от всички календари.</li>
+              <li>Нов час = „🕐 Премести“ до срещата горе: избираш свободен час и „Запази новия час“. Поканите при човека, клоузъра и Ивайло се обновяват сами.</li>
             </ol>
           </div>
         </section>
