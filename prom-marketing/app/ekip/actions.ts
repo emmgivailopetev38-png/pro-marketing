@@ -34,6 +34,9 @@ import { sameInstant } from "@/lib/crm/booking-status";
 import { EKIP_ACTIONS, type EkipActionKind, type EkipActionResult } from "@/lib/team/types";
 import { joinBusiness } from "@/lib/team/business";
 import type { ContactStage } from "@/lib/contacts/types";
+import { hangingForContact } from "@/lib/team/visyashti";
+import { canMarkOutcome, hangingWarning } from "@/lib/team/visyashti-rules";
+import { isKonsultant } from "@/lib/team/types";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -147,6 +150,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   };
   let activity: { type: string; title: string; body: string | null; occurred_at?: string };
   let message: string;
+  let hanging: EkipActionResult["hanging"];
 
   try {
     switch (action) {
@@ -434,6 +438,19 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           occurred_at: meetingIso,
         };
         message = `Срещата е записана за ${fmtSofia(meetingIso)}.${lateHour ? ` 🌙 Късен час — ${closer?.full_name ?? "клоузърът"} го вижда отбелязан в поканата.` : ""} Ивайло е уведомен.${inviteNote}`;
+        // Минала среща на същия човек без изход (30.11.2026, Теодор): новата минава, но
+        // отговорът казва коя стои и под формата излизат трите бутона — без да ходи другаде.
+        const pending = await hangingForContact({ email, phone: c.phone }, booking.id).catch(() => []);
+        if (pending.length) {
+          const { data: own } = await sb.from("contacts").select("owner_id").eq("id", c.id).maybeSingle();
+          const canMark =
+            actor.kind === "owner" ||
+            (!isKonsultant(actor.member) &&
+              canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, (own as { owner_id?: string | null } | null)?.owner_id ?? null));
+          hanging = pending.map((h) => ({ id: h.id, whenIso: h.scheduled_at, when: fmtSofia(h.scheduled_at), canMark }));
+          message += ` ${pending.map((h) => hangingWarning(fmtSofia(h.scheduled_at))).join(" ")}${canMark ? "" : " (отбелязва я водещият ѝ)"}`;
+          meta.hanging_meetings = pending.map((h) => ({ booking_id: h.id, at: h.scheduled_at }));
+        }
         await notifyOwnerBooking({
           actorName: actor.name,
           contactId: c.id,
@@ -637,5 +654,5 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   }
 
   revalidateAll(contactId);
-  return { ok: true, message, keep: action === "note" };
+  return { ok: true, message, keep: action === "note", ...(hanging?.length ? { hanging } : {}) };
 }

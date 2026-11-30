@@ -152,7 +152,7 @@ export default async function ProdazhbiPage() {
                     <span className="text-[var(--color-text-secondary)]">{fmtSofia(m.at)}</span>
                   </div>
                   <MeetingOutcome bookingId={m.id} name={m.name} when={fmtSofia(m.at)} eli={eli} />
-                  {isMovable(m.status, m.at, new Date(nowMs)) && (
+                  {isMovable(m.status) && (
                     <div className="mt-1.5">
                       <MeetingMove bookingId={m.id} past />
                     </div>
@@ -198,7 +198,7 @@ export default async function ProdazhbiPage() {
                       <PokazhiVsichko prefix="📝 " text={m.note} lines={2} className="text-[11px] leading-snug text-[var(--color-text-tertiary)]" />
                     </div>
                   )}
-                  {isMovable(m.status, m.at, new Date(nowMs)) && (
+                  {isMovable(m.status) && (
                     <div className="mt-1.5">
                       <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />
                     </div>

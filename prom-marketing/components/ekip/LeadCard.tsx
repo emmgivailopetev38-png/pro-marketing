@@ -16,6 +16,7 @@ import { useClosers } from "./ClosersContext";
 import { ZapishiSreshta } from "./ZapishiSreshta";
 import { FreeSlots } from "./FreeSlots";
 import { PokazhiVsichko } from "./PokazhiVsichko";
+import { VisyashtiSreshti } from "./VisyashtiSreshti";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
 
@@ -175,6 +176,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
     return (
       <article className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
         ✅ {name}: {state.message}
+        <VisyashtiSreshti items={state.hanging} name={name} />
       </article>
     );
   }

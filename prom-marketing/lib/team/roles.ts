@@ -81,6 +81,8 @@ export interface NavItem {
   module: TeamModule;
   href: string;
   label: string;
+  /** „⚠️ N“ до модула — напр. висящи срещи без изход до „📅 Календар“ */
+  warn?: number;
 }
 
 export function navFor(member: Who | null | undefined): NavItem[] {

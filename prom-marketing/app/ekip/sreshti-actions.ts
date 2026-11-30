@@ -12,6 +12,8 @@ import { MEETING_MSG_KINDS, type MeetingMsgKind } from "@/lib/team/sreshta-saobs
 import type { EkipActionResult } from "@/lib/team/types";
 import { saveRecording } from "@/lib/team/zapisi";
 import { alignStage } from "@/lib/contacts/followup";
+import { canMarkOutcome } from "@/lib/team/visyashti-rules";
+import { isKonsultant } from "@/lib/team/types";
 
 /** „dq“ = проведена, но човекът не е за програмата (неквалифициран) — метриката DQ на Рей. */
 const OUTCOMES = new Set(["completed", "no_show", "dq"]);
@@ -45,8 +47,10 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
 
   const contact = await findContactByEmailOrPhone(b.attendee_email as string | null, b.attendee_phone as string | null);
   if (actor.kind === "member") {
+    // Мениджърът отбелязва и висящите срещи на екипа (30.11.2026); консултантът само гледа.
     const { data: c } = contact ? await sb.from("contacts").select("owner_id").eq("id", contact.id).maybeSingle() : { data: null };
-    if (!contact || (c as { owner_id?: string | null } | null)?.owner_id !== actor.member.id) {
+    const ownerId = (c as { owner_id?: string | null } | null)?.owner_id ?? null;
+    if (isKonsultant(actor.member) || !canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId)) {
       return { ok: false, error: "Тази среща не е на твой картон." };
     }
   }
@@ -96,6 +100,7 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     message = "Записано: проведена. Отбележи и какво следва на картата — оферта, чуване или спечелен.";
   }
   revalidatePath("/ekip/prodazhbi");
+  revalidatePath("/ekip/kalendar");
   revalidatePath("/ekip");
   revalidatePath("/admin/bookings");
   if (contact) revalidatePath(`/admin/clients/${contact.id}`);

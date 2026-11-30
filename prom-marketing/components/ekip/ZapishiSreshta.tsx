@@ -6,6 +6,7 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import type { EkipActionResult } from "@/lib/team/types";
 import type { CloserOption } from "./ClosersContext";
 import { FreeSlots } from "./FreeSlots";
+import { VisyashtiSreshti } from "./VisyashtiSreshti";
 
 function tomorrowAt(hour: number): string {
   const d = new Date();
@@ -40,7 +41,12 @@ export function ZapishiSreshta({ contactId, hasEmail, closers }: { contactId: st
   const [state, action] = useActionState<EkipActionResult | null, FormData>(ekipAction, null);
 
   if (state?.ok) {
-    return <p className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {state.message}</p>;
+    return (
+      <>
+        <p className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {state.message}</p>
+        <VisyashtiSreshti items={state.hanging} name="" />
+      </>
+    );
   }
   if (!open) {
     return (

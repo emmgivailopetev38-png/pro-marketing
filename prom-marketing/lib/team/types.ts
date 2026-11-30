@@ -292,4 +292,9 @@ export interface EkipActionResult {
   error?: string;
   /** Картата остава на екрана (бележка) — не се заменя със зеленото „готово“. */
   keep?: boolean;
+  /**
+   * Записах среща, а човекът има минала среща без изход (30.11.2026) — под отговора излизат
+   * трите бутона (Проведена / Не се яви / DQ), ако записващият може да ги отбележи.
+   */
+  hanging?: Array<{ id: string; whenIso: string; when: string; canMark: boolean }>;
 }

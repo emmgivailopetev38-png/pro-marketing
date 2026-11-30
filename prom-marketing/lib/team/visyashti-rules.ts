@@ -1,0 +1,67 @@
+/**
+ * Висящи срещи — минали срещи без отбелязан изход (30.11.2026: Теодор проведе срещата
+ * в 17:00, записа следваща за същия човек, но не цъкна „Проведена“ — старата висеше;
+ * а 4 по-стари от 48 ч не се виждаха никъде). Чистите правила, без база — за тестовете.
+ */
+import { samePerson } from "./sreshti-zastapvane";
+
+/** Статусите без изход: „проведена“ / „не се яви“ / DQ ги сменят. */
+export const HANGING_STATUSES = ["accepted", "pending"] as const;
+
+/** Колко след началото срещата се брои за минала (като „Минали срещи“ в 💼 Продажби). */
+export const HANGING_GRACE_MINUTES = 15;
+
+export function hangingCutoff(now: Date = new Date()): Date {
+  return new Date(now.getTime() - HANGING_GRACE_MINUTES * 60_000);
+}
+
+export function isHanging(status: string | null | undefined, atIso: string, now: Date = new Date()): boolean {
+  if (!(HANGING_STATUSES as readonly string[]).includes(String(status ?? ""))) return false;
+  return new Date(atIso).getTime() < hangingCutoff(now).getTime();
+}
+
+export interface HangingBooking {
+  id: string;
+  scheduled_at: string;
+  status: string | null;
+  attendee_email: string | null;
+  attendee_phone: string | null;
+}
+
+/**
+ * Висящите срещи на същия човек (по истински имейл или телефон), най-старата първа —
+ * без новата среща, която току-що се записва.
+ */
+export function hangingForPerson(
+  rows: HangingBooking[],
+  who: { email: string | null; phone: string | null },
+  now: Date = new Date(),
+  excludeId?: string | null
+): HangingBooking[] {
+  return rows
+    .filter((b) => b.id !== excludeId && isHanging(b.status, b.scheduled_at, now))
+    .filter((b) => samePerson({ email: who.email, phone: who.phone }, { email: b.attendee_email, phone: b.attendee_phone }))
+    .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
+}
+
+/** Кой какви висящи вижда: Ивайло и мениджърът — всички, клоузърът — своите, другите — нищо. */
+export type HangingScope = "all" | "own" | "none";
+export function hangingScope(viewer: { kind: "owner" } | { kind: "member"; role: string }): HangingScope {
+  if (viewer.kind === "owner" || viewer.role === "manager") return "all";
+  if (viewer.role === "sales") return "own";
+  return "none";
+}
+
+/** Може ли човекът да отбележи изхода: Ивайло и мениджърът — всички, клоузърът — срещите на своите картони. */
+export function canMarkOutcome(
+  viewer: { kind: "owner" } | { kind: "member"; role: string; id: string },
+  contactOwnerId: string | null | undefined
+): boolean {
+  if (viewer.kind === "owner" || viewer.role === "manager") return true;
+  return !!contactOwnerId && contactOwnerId === viewer.id;
+}
+
+/** Предупреждението под „Записах среща“. */
+export function hangingWarning(whenLabel: string): string {
+  return `⚠️ Срещата от ${whenLabel} стои без изход — отбележи я: Проведена / Не се яви / DQ`;
+}
