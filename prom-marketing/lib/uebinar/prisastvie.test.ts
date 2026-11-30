@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeSupabase, resetFakeIds, type FakeSupabase } from "@/lib/crm/fake-supabase";
 import { NA_ZHIVO } from "./na-zhivo";
+import { TEKUSHTO } from "./izdaniya";
 
 /* Цялата вечер на уебинара без база и без Notifier: синхронът след края →
    приблизителният час на офертата → групите → опашката на сетъра → фунията. */
@@ -173,7 +174,7 @@ describe("вечерта на уебинара", () => {
   });
 
   it("преди уебинара опашките стоят празни", async () => {
-    const o = await zarediUebinarOpashka(null, "Сезер", new Date(START - 86_400_000));
+    const o = await zarediUebinarOpashka(null, "Сезер", new Date(START - 86_400_000), TEKUSHTO);
     expect(o.sastoyanie).toBe("predi");
     expect(o.zapisani).toBe(4);
     expect(o.grupi).toEqual([]);

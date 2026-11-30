@@ -198,6 +198,17 @@ describe("бележката тръгва с всеки бутон и не се 
     expect(field(/Бележка — тръгва с бутона/).value).toBe("каза да звъня след 18 ч");
   });
 
+  it("горният „📅 Запиши среща“ след успех затваря картата — без втори „Записах среща“ (С4)", async () => {
+    box.reply = { ok: true, message: "Срещата е записана за пт 04.12, 11:00." };
+    render(<LeadCard lead={{ ...lead, id: "n-top-zapis" }} mode="fresh" />);
+    fireEvent.click(screen.getByRole("button", { name: /Запиши среща/ }));
+    const buttons = screen.getAllByRole("button", { name: /Записах среща/ });
+    fireEvent.click(buttons[0]);
+    await waitFor(() => expect(screen.getByText(/Срещата е записана за пт 04.12, 11:00/)).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: /Записах среща/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Запиши среща/ })).not.toBeInTheDocument();
+  });
+
   it("при грешка бележката остава — не се пише наново", async () => {
     box.reply = { ok: false, error: "Часът се застъпва с друга среща." };
     const id = "n-error";

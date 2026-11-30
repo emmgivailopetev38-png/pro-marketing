@@ -26,8 +26,9 @@ const pct = (n: number | null, dig = 0) => (n == null ? "—" : `${fmt(n * 100, 
 const num = (n: number | null) => (n == null ? "—" : fmt(n, 0));
 const puti = (n: number | null) => (n == null ? "—" : `${fmt(n, 2)}×`);
 
-function href(osnova: string, p: Period, nivo: Nivo) {
+function href(osnova: string, p: Period, nivo: Nivo, u?: string) {
   const q = new URLSearchParams();
+  if (u) q.set("u", u);
   if (p !== "vsichko") q.set("p", p);
   if (nivo !== "ad") q.set("nivo", nivo);
   const s = q.toString();
@@ -70,10 +71,27 @@ export function TabloStefcho({
             Уебинарът „{t.uebinar.ime}“ · {t.uebinar.dataLabel} Изгледът е от CRM-а на Стефчо: попълва се само (Meta всеки час, CRM-ът на живо).
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-[var(--color-text-tertiary)]">Уебинар:</span>
+            {t.izdaniya.map((u) => (
+              <Link
+                key={u}
+                href={href(osnova, t.period, nivo, u)}
+                className="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
+                style={{
+                  borderColor: t.uebinar.label === u ? "var(--cc-gold, #d9a74a)" : "var(--color-border-default)",
+                  background: t.uebinar.label === u ? "rgba(217,167,74,0.12)" : "transparent",
+                  color: t.uebinar.label === u ? "var(--cc-gold, #d9a74a)" : "var(--color-text-secondary)",
+                }}
+              >
+                {u}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {PERIODI.map((p) => (
               <Link
                 key={p.kluch}
-                href={href(osnova, p.kluch, nivo)}
+                href={href(osnova, p.kluch, nivo, t.uebinar.label)}
                 className="rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
                 style={{
                   borderColor: t.period === p.kluch ? "var(--color-accent-cyan)" : "var(--color-border-default)",
@@ -160,7 +178,7 @@ export function TabloStefcho({
               {NIVA.map((n) => (
                 <Link
                   key={n.kluch}
-                  href={href(osnova, t.period, n.kluch)}
+                  href={href(osnova, t.period, n.kluch, t.uebinar.label)}
                   className="rounded-md border px-2.5 py-1 text-xs"
                   style={{
                     borderColor: nivo === n.kluch ? "var(--cc-gold, #d9a74a)" : "var(--color-border-default)",

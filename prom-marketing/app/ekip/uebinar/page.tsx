@@ -10,6 +10,7 @@ import { VideoFeedback } from "@/components/ekip/VideoFeedback";
 import { createServiceClient } from "@/lib/supabase/service";
 import { AB_DYAL_B, AB_TEST, ZAGLAVIE_B } from "@/lib/uebinar/ab";
 import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
+import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
 import { UebinarFunia } from "@/components/ekip/UebinarFunia";
 import { obnoviAction, ofertaChasAction, ofertaSegaAction } from "./actions";
 
@@ -76,7 +77,7 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
   if (!allowed(actor, "uebinar")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const msg = (Array.isArray(sp.msg) ? sp.msg[0] : sp.msg ?? "").slice(0, 300);
-  const [nav, broi, ab, funia] = await Promise.all([ekipNav(actor), zapisaniBroi(), abRezultat(), zarediFuniyata().catch(() => null)]);
+  const [nav, broi, ab, funia] = await Promise.all([ekipNav(actor), zapisaniBroi(), abRezultat(), zarediFuniyata(new Date(), TEKUSHTO).catch(() => null)]);
   const upravlyava = actor.kind === "owner" || actor.member.role === "manager";
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-4";
   return (

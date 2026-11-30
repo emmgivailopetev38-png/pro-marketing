@@ -14,6 +14,8 @@ import { saveRecording } from "@/lib/team/zapisi";
 import { alignStage } from "@/lib/contacts/followup";
 import { canMarkOutcome } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
+import { pravoNa } from "@/lib/team/prava";
+import { activeCloserIds } from "@/lib/team/visyashti";
 
 /** „dq“ = проведена, но човекът не е за програмата (неквалифициран) — метриката DQ на Рей. */
 const OUTCOMES = new Set(["completed", "no_show", "dq"]);
@@ -31,6 +33,8 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "izhod_sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
   const bookingId = String(formData.get("booking_id") ?? "").trim();
   const outcome = String(formData.get("outcome") ?? "").trim();
   if (!bookingId || !OUTCOMES.has(outcome)) return { ok: false, error: "Непознат резултат." };
@@ -50,8 +54,12 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     // Мениджърът отбелязва и висящите срещи на екипа (30.11.2026); консултантът само гледа.
     const { data: c } = contact ? await sb.from("contacts").select("owner_id").eq("id", contact.id).maybeSingle() : { data: null };
     const ownerId = (c as { owner_id?: string | null } | null)?.owner_id ?? null;
-    if (isKonsultant(actor.member) || !canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId)) {
-      return { ok: false, error: "Тази среща не е на твой картон." };
+    if (isKonsultant(actor.member)) return { ok: false, error: "Консултантът само гледа — изхода го отбелязва водещият срещата." };
+    if (!canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId, await activeCloserIds())) {
+      return {
+        ok: false,
+        error: actor.member.role === "manager" ? "Тази среща не е на екипа (води я Ивайло) — изхода ѝ го отбелязва той." : "Тази среща не е на твой картон.",
+      };
     }
   }
 
@@ -115,6 +123,8 @@ export async function viberSentAction(_prev: EkipActionResult | null, formData: 
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
   const kind = String(formData.get("kind") ?? "") as MeetingMsgKind;
   if (!(MEETING_MSG_KINDS as readonly string[]).includes(kind)) return { ok: false, error: "Непознато съобщение" };
   const bookingId = String(formData.get("booking_id") ?? "").trim() || null;
@@ -140,6 +150,8 @@ export async function meetingCancelAction(_prev: EkipActionResult | null, formDa
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
   const bookingId = String(formData.get("booking_id") ?? "").trim();
   if (!bookingId) return { ok: false, error: "Няма коя среща да се отмени." };
   const r = await cancelMeetingByTeam(actor, bookingId);
@@ -168,6 +180,8 @@ export async function meetingRecordingAction(_prev: EkipActionResult | null, for
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
   const bookingId = String(formData.get("booking_id") ?? "").trim();
   const url = String(formData.get("url") ?? "").trim();
   if (!bookingId) return { ok: false, error: "Липсва срещата." };

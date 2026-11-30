@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
 import { requireTeamActor } from "@/lib/team/session";
 import { allowed } from "@/lib/team/nav";
+import { pravoNa } from "@/lib/team/prava";
 import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import type { EkipActionResult } from "@/lib/team/types";
 
@@ -19,6 +20,8 @@ export async function requestAnalizAction(_prev: EkipActionResult | null, formDa
     return { ok: false, error: "Сесията е изтекла. Влез отново." };
   }
   if (!allowed(actor, "razgovori")) return { ok: false, error: "Нямаш достъп до разговорите." };
+  const zabrana = pravoNa(actor, "analiz");
+  if (zabrana) return { ok: false, error: zabrana };
   const bookingId = String(formData.get("booking_id") ?? "").trim();
   if (!bookingId) return { ok: false, error: "Липсва срещата." };
 

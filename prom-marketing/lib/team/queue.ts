@@ -28,6 +28,7 @@ import { loadIvailoClaims } from "./ivailo";
 import type { IvailoClaim } from "./ivailo-rules";
 import { LIVE_BOOKING_STATUSES } from "@/lib/crm/booking-status";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
+import { activeZvaneneEdition } from "@/lib/uebinar/izdaniya";
 
 /**
  * Опашката за звънене на човека за срещите.
@@ -313,7 +314,8 @@ async function loadUebinarZapisani(sb: Sb): Promise<Set<string>> {
       .from("contact_activities")
       .select("contact_id")
       .eq("activity_type", "uebinar_registration")
-      .eq("metadata->>date_iso", NA_ZHIVO.dateISO)
+      // сегашното издание + това, по което още се звъни (до деня на новия — старото)
+      .in("metadata->>date_iso", [...new Set([NA_ZHIVO.dateISO, activeZvaneneEdition().dateISO])])
       .order("id", { ascending: true })
       .range(from, to)
   );

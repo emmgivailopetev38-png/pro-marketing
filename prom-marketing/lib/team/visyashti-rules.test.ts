@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMarkOutcome, hangingForPerson, hangingScope, hangingWarning, isHanging, type HangingBooking } from "./visyashti-rules";
+import { canMarkOutcome, hangingForPerson, hangingScope, hangingWarning, isHanging, visibleHanging, type HangingBooking } from "./visyashti-rules";
 import { isMovable } from "./kalendar-rules";
 
 const NOW = new Date("2026-11-30T16:00:00Z");
@@ -60,12 +60,24 @@ describe("кой вижда и кой отбелязва", () => {
     expect(hangingScope({ kind: "member", role: "sales" })).toBe("own");
     expect(hangingScope({ kind: "member", role: "setter" })).toBe("none");
   });
-  it("изход: клоузърът само на свой картон, мениджърът — на всеки", () => {
-    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "t")).toBe(true);
-    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "g")).toBe(false);
-    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, null)).toBe(false);
-    expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, "g")).toBe(true);
+  it("изход: клоузърът само на свой картон, мениджърът — само на срещите на екипа", () => {
+    const closers = new Set(["t", "g"]);
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "t", closers)).toBe(true);
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "g", closers)).toBe(false);
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, null, closers)).toBe(false);
+    expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, "g", closers)).toBe(true);
+    // личните срещи на Ивайло (без клоузър от екипа) — не
+    expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, null, closers)).toBe(false);
+    expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, "setter-x", closers)).toBe(false);
     expect(canMarkOutcome({ kind: "owner" }, null)).toBe(true);
+  });
+  it("висящите: личните на Ивайло вижда само той", () => {
+    const closers = new Set(["t", "g"]);
+    const rows = [{ id: "1", closerId: "t" }, { id: "2", closerId: null }, { id: "3", closerId: "g" }];
+    expect(visibleHanging(rows, { kind: "owner" }, closers).map((r) => r.id)).toEqual(["1", "2", "3"]);
+    expect(visibleHanging(rows, { kind: "member", role: "manager", id: "r" }, closers).map((r) => r.id)).toEqual(["1", "3"]);
+    expect(visibleHanging(rows, { kind: "member", role: "sales", id: "t" }, closers).map((r) => r.id)).toEqual(["1"]);
+    expect(visibleHanging(rows, { kind: "member", role: "setter", id: "s" }, closers)).toEqual([]);
   });
   it("🕐 Премести: всяка висяща, без таван от 48 ч", () => {
     expect(isMovable("accepted")).toBe(true);
