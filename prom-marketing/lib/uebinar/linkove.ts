@@ -4,7 +4,7 @@
  *     Пари с AI“; правилото
  *     „Viber каналът навсякъде“; там отиват и постовете за уебинара);
  *   ivailopetev.com/vlez  → страницата за влизане на Notifier за срещата в Zoom
- *     (неделя, 29.11, 19:00; ID 824 5666 3063): човекът пише имейла си и влиза,
+ *     (неделя, 06.12, 19:00; Zoom ID 869 5090 5331): човекът пише имейла си и влиза,
  *     а Notifier вижда кой е влязъл и докога е стоял.
  * Докато е null, адресът води към лендинга. Сменят се тук, с PR.
  */
@@ -18,5 +18,5 @@ export const UEBINAR_LINKOVE = {
    * Записаните се пращат с POST /api/v1/webinars/<id>/registrants (ключът е
    * NOTIFIER_API_KEY във Vercel). null = още не е създаден.
    */
-  notifierWebinar: "jsqnoesq8eqkq5e0yi08ylt2" as string | null,
+  notifierWebinar: "ol7fc524gc4qfd0vhw0mof3n" as string | null,
 };
