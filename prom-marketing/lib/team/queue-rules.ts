@@ -151,6 +151,9 @@ export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummar
     // Готовите съобщения за срещата (потвърждение, напомняне) не са опит за
     // контакт: не местят картата и не „докосват“ маркера от Ивайло.
     if (a.activity_type === "viber_sent" && a.metadata?.booking_msg === true) continue;
+    // Напомнянето за уебинара (/ekip/napomnyaniya) не е опит за продажба: не мести
+    // картата в опашката на сетъра и не трупа „не вдигна“.
+    if (a.metadata?.napomnyane === true) continue;
     const team = a.metadata?.team === true;
     cur.count += 1;
     if (isNoAnswer(a)) cur.noAnswer += 1;

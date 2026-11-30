@@ -15,6 +15,8 @@ const DOCS: Record<string, string> = {
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const actor = await getTeamActor();
   if (!actor) return NextResponse.redirect(new URL("/ekip/login", request.url));
+  // Офертата е с цени — ролята „напомняне“ (само звъни преди уебинара) не я отваря.
+  if (actor.kind === "member" && actor.member.role === "napomnyane") return new NextResponse("Няма такъв документ.", { status: 404 });
   const { slug } = await params;
   const html = DOCS[slug];
   if (!html) return new NextResponse("Няма такъв документ.", { status: 404 });

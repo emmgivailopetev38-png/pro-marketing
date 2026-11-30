@@ -31,11 +31,12 @@ const SHORT: Record<string, string> = {
   demo: "🎬 Демо",
   razgovori: "🎙 Разговори",
   trenirovka: "🏋️ Тренировка",
+  napomnyaniya: "🔔 Напомняния",
 };
 
 /** Групите в менюто вляво — като в истински CRM: работата горе, числата, продажбата, помощта. */
 const GROUPS: Array<{ title: string; modules: string[] }> = [
-  { title: "Работа", modules: ["zvanene", "prodazhbi", "kalendar", "liidove", "zadachi", "saobshtenia"] },
+  { title: "Работа", modules: ["zvanene", "napomnyaniya", "prodazhbi", "kalendar", "liidove", "zadachi", "saobshtenia"] },
   { title: "Числа", modules: ["napredak", "klasacia", "ekipat", "biznes"] },
   { title: "Продажба", modules: ["razgovori", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
