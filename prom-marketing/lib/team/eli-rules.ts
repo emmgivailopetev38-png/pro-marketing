@@ -71,7 +71,7 @@ export function summarizeEli(rows: EliRow[]): Map<string, EliInfo> {
         secs !== null && !hungUp ? dur(secs) : null,
         !hungUp && failed ? "без резултат" : null,
       ].filter(Boolean);
-      const summary = typeof m.summary === "string" && m.summary.trim() ? m.summary.trim().slice(0, 300) : null;
+      const summary = typeof m.summary === "string" && m.summary.trim() ? m.summary.trim() : null;
       out.set(id, { line: parts.join(" · "), summary: hungUp ? null : summary });
       continue;
     }
