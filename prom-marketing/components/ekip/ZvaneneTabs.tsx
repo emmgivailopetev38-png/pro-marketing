@@ -17,10 +17,10 @@ export function ZvaneneTabs({ tabs, active }: { tabs: ZvaneneTab[]; active: Zvan
               key={t.view}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold ${
                 on
-                  ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]"
-                  : "border-white/10 text-[var(--color-text-secondary)]"
+                  ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/20 text-[var(--color-accent-cyan)] shadow-[0_0_0_1px_var(--color-accent-cyan)]"
+                  : "border-white/10 bg-white/[0.02] text-[var(--color-text-secondary)] hover:border-white/25"
               }`}
             >
               {t.label}

@@ -68,7 +68,7 @@ export default async function TrenirovkaPage({ searchParams }: { searchParams: P
       <main className="space-y-5 px-4 py-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Тренировка</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">🏋️ Тренировка</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Най-много научаваш на живата сесия с Рей и екипа му. AI тренажорът е за упражнения между сесиите.
             </p>

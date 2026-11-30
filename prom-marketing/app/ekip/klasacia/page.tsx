@@ -47,7 +47,7 @@ export default async function KlasaciaPage({ searchParams }: { searchParams: Pro
       <main className="space-y-5 px-4 py-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Сделки и класация</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">Сделки и класация</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">Кой води — по оборот, сделки, проведени срещи и обаждания. Пише се само, от картите.</p>
           </div>
           <div className="flex gap-1.5">

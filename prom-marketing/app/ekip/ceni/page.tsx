@@ -29,7 +29,7 @@ export default async function CeniPage() {
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="ceni" unread={nav.unread} />
       <main className="space-y-5 px-4 py-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Оферти и цени</h1>
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">Оферти и цени</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
             Всичко, което продаваме — с цената, за кого е и как се плаща. Отляво обучение (правим го с човека), отдясно Done for You (правим всичко вместо него).
           </p>

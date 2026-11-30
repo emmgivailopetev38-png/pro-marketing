@@ -18,6 +18,7 @@ import { ClosersProvider } from "@/components/ekip/ClosersContext";
 import { listClosers } from "@/lib/team/closer";
 import { ProspectCard } from "@/components/ekip/ProspectCard";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
+import { EK_EMPTY, EkPageHead } from "@/components/ekip/ui";
 import { ZvaneneTabs } from "@/components/ekip/ZvaneneTabs";
 import { ScriptPanel } from "@/components/ekip/ScriptPanel";
 import { MeetingMessages } from "@/components/ekip/MeetingMessages";
@@ -118,6 +119,7 @@ export default async function EkipPage({
             лийдове от ротацията. <Link href="/ekip" className="underline">Обратно към целия екип</Link>
           </p>
         )}
+        <EkPageHead title="📞 Звънене" sub="Кого да звъннеш сега — избери списък отдолу, натисни телефона и после какво стана." />
         <ZvaneneTabs tabs={tabs} active={view} />
 
         {urgent && (
@@ -161,7 +163,7 @@ export default async function EkipPage({
                 🆕 Нови за първи разговор · {queue.fresh.length}
               </h2>
               {queue.fresh.length === 0 ? (
-                <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+                <p className={EK_EMPTY}>
                   Няма нови. Всеки нов лийд от рекламата идва тук сам — и на имейла ти.
                 </p>
               ) : (
@@ -199,7 +201,7 @@ export default async function EkipPage({
                 {cold.freshTotal > cold.fresh.length ? ` · на екрана първите ${cold.fresh.length}` : ""}
               </h2>
               {cold.fresh.length === 0 && cold.due.length === 0 ? (
-                <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+                <p className={EK_EMPTY}>
                   Нямаш студени фирми за звънене. Ивайло ги раздава от „Студени обаждания“ — щом ти даде, излизат тук.
                 </p>
               ) : (
@@ -276,7 +278,7 @@ export default async function EkipPage({
             )}
 
             {counts.cancelled + counts.noshow + counts.retry + counts.waiting === 0 && (
-              <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+              <p className={EK_EMPTY}>
                 Нищо за повторно днес. Картите излизат тук сами, когато им дойде часът.
               </p>
             )}
@@ -296,7 +298,7 @@ export default async function EkipPage({
               🤝 От Ивайло · {queue.given.length}
             </h2>
             {queue.given.length === 0 ? (
-              <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+              <p className={EK_EMPTY}>
                 Няма картони от Ивайло в момента. Като ти даде, излизат тук.
               </p>
             ) : (
@@ -319,7 +321,7 @@ export default async function EkipPage({
             {stari.error ? (
               <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-center text-sm text-rose-100">⚠️ {stari.error}</p>
             ) : counts.stari === 0 ? (
-              <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+              <p className={EK_EMPTY}>
                 Няма никой извън другите списъци. Всеки лийд от септември насам е или със среща, или с дата за обаждане.
               </p>
             ) : (
@@ -345,7 +347,7 @@ export default async function EkipPage({
         {view === "sreshti" && (
           <>
             {msgs.length === 0 ? (
-              <p className="rounded-2xl border border-white/10 p-6 text-center text-sm text-[var(--color-text-secondary)]">
+              <p className={EK_EMPTY}>
                 Няма предстоящи срещи с телефон за следващите дни.
               </p>
             ) : (
@@ -392,7 +394,8 @@ function SearchForm({ q, view }: { q: string; view: string }) {
       />
       <button
         type="submit"
-        className="rounded-xl border border-[var(--color-accent-cyan)]/50 px-4 text-sm font-semibold text-[var(--color-accent-cyan)]"
+        aria-label="Търси"
+        className="min-h-11 min-w-12 rounded-xl border border-[var(--color-accent-cyan)]/50 px-4 text-sm font-semibold text-[var(--color-accent-cyan)]"
       >
         🔍
       </button>

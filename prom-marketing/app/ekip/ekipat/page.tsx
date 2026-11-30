@@ -54,7 +54,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
       <main className="space-y-6 px-4 py-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Екипът по продажбите</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">👥 Екипът по продажбите</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Хора, срещи и сделки — {board.days === 1 ? "днес (от полунощ)" : `последните ${board.days} дни`}. Числата се смятат на живо от CRM-а.
             </p>
