@@ -10,7 +10,7 @@ import type { MoveSlots } from "@/lib/team/premesti";
  * часове на водещия клоузър (или друг час на ръка) → „Запази новия час“. Същата среща
  * получава новия час, а поканите при човека, клоузъра и Ивайло се обновяват сами.
  */
-export function MeetingMove({ bookingId }: { bookingId: string }) {
+export function MeetingMove({ bookingId, past = false }: { bookingId: string; past?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<MoveSlots | null>(null);
@@ -49,10 +49,17 @@ export function MeetingMove({ bookingId }: { bookingId: string }) {
     return <p className="mt-2 w-full rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {done}</p>;
   }
   if (!open) {
-    return (
+    const btn = (
       <button type="button" onClick={openPanel} className="rounded-md border border-sky-400/50 px-2.5 py-1 text-xs font-semibold text-sky-200 hover:border-sky-300">
         🕐 Премести
       </button>
+    );
+    if (!past) return btn;
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-[var(--color-text-tertiary)]">Не се ли състоя? Премести я за нов час:</span>
+        {btn}
+      </span>
     );
   }
   const slots = info?.slots ?? [];

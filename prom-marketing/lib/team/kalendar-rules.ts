@@ -78,6 +78,17 @@ export function isLive(status: string): boolean {
 }
 
 /**
+ * „🕐 Премести“ (30.11.2026, Теодор: срещата от 12:00 мина и бутонът изчезна): предстояща
+ * среща или минала преди ≤ 48 часа без отбелязан изход (статусът още accepted/pending —
+ * „проведена“ / „не се яви“ сменят статуса). Новият час винаги е напред.
+ */
+export const MOVE_PAST_HOURS = 48;
+export function isMovable(status: string, atIso: string, now: Date = new Date()): boolean {
+  if (status !== "accepted" && status !== "pending") return false;
+  return new Date(atIso).getTime() > now.getTime() - MOVE_PAST_HOURS * 3_600_000;
+}
+
+/**
  * Заетите часове на всеки клоузър за следващите дни — за сетъра, преди да запише час.
  * `hours`: кога е на линия по графика („18–21“); "" = не е на линия; null = няма график.
  */

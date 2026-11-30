@@ -6,6 +6,7 @@ import { homeFor } from "@/lib/team/roles";
 import { STAGE_COLOR, STAGE_LABEL, type ContactStage } from "@/lib/contacts/types";
 import { fmtSofia } from "@/lib/team/time";
 import { isLiveBooking } from "@/lib/crm/booking-status";
+import { isMovable } from "@/lib/team/kalendar-rules";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
@@ -149,6 +150,11 @@ export default async function ProdazhbiPage() {
                     <span className="text-[var(--color-text-secondary)]">{fmtSofia(m.at)}</span>
                   </div>
                   <MeetingOutcome bookingId={m.id} name={m.name} when={fmtSofia(m.at)} eli={eli} />
+                  {isMovable(m.status, m.at, new Date(nowMs)) && (
+                    <div className="mt-1.5">
+                      <MeetingMove bookingId={m.id} past />
+                    </div>
+                  )}
                   <MeetingRecording bookingId={m.id} url={m.recording_url} />
                 </li>
               ))}
@@ -186,9 +192,9 @@ export default async function ProdazhbiPage() {
                     </span>
                   </div>
                   {m.note && <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-text-tertiary)]">📝 {m.note}</p>}
-                  {(m.status === "accepted" || m.status === "pending") && new Date(m.at).getTime() > nowMs && (
+                  {isMovable(m.status, m.at, new Date(nowMs)) && (
                     <div className="mt-1.5">
-                      <MeetingMove bookingId={m.id} />
+                      <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />
                     </div>
                   )}
                 </li>
