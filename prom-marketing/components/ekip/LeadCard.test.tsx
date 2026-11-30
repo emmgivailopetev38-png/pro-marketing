@@ -168,7 +168,7 @@ describe("бележката тръгва с всеки бутон и не се 
     fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "Иска оферта за сайт" } });
     fireEvent.click(screen.getByRole("button", { name: /Върна обаждане/ }));
     // отворената форма пази написаното на затворената карта
-    expect(field(/Какво каза/).value).toBe("Иска оферта за сайт");
+    expect(field(/История на разговора/).value).toBe("Иска оферта за сайт");
     fireEvent.click(screen.getByRole("button", { name: /Говорихме, чуване пак/ }));
     await waitFor(() => expect(box.sent).toHaveLength(1));
     expect(box.sent[0].get("action")).toBe("callback");
@@ -202,10 +202,10 @@ describe("бележката тръгва с всеки бутон и не се 
     box.reply = { ok: false, error: "Часът се застъпва с друга среща." };
     const id = "n-error";
     render(<LeadCard lead={{ ...lead, id }} mode="retry" />);
-    fireEvent.change(field(/Какво каза/), { target: { value: "иска среща в четвъртък" } });
+    fireEvent.change(field(/История на разговора/), { target: { value: "иска среща в четвъртък" } });
     fireEvent.click(screen.getByRole("button", { name: /Записах среща/ }));
     await waitFor(() => expect(screen.getByText("Часът се застъпва с друга среща.")).toBeInTheDocument());
-    expect(field(/Какво каза/).value).toBe("иска среща в четвъртък");
+    expect(field(/История на разговора/).value).toBe("иска среща в четвъртък");
     expect(window.localStorage.getItem(NOTE_DRAFT_PREFIX + id)).toBe("иска среща в четвъртък");
   });
 

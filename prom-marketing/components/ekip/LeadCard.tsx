@@ -294,7 +294,10 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       {/* Бележките — най-отгоре, най-новата първа: какво е казал човекът миналия път,
           с който и бутон да е записано („Само бележка“, „Говорихме, чуване пак“…). */}
       {notes.length > 0 && (
-        <ul aria-label="Бележки" className="mt-3 space-y-1.5">
+        <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">📝 История на разговорите</p>
+      )}
+      {notes.length > 0 && (
+        <ul aria-label="Бележки" className="mt-1 space-y-1.5">
           {notes.map((n, i) =>
             n.kind === "imeil" ? (
               // Отговорът на човека на наше писмо — неговите думи, затова друг цвят и без „кой“.
@@ -306,12 +309,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 </p>
               </li>
             ) : (
+              // „История на лийда“ (30.11.2026): кой · кога · изходът, под тях целият разказ.
               <li key={`${n.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-3 py-2 text-xs">
-                <PokazhiVsichko prefix="📝 " text={n.body} className="text-[var(--color-text-primary)]" />
-                <p className="mt-0.5 text-[10px] text-[var(--color-text-tertiary)]">
+                <p className="mb-0.5 text-[10px] text-[var(--color-text-tertiary)]">
                   {n.by ?? "—"} · {when(n.at)}
                   {n.context ? ` · ${n.context}` : ""}
                 </p>
+                <PokazhiVsichko text={n.body} lines={4} className="text-[var(--color-text-primary)]" />
               </li>
             )
           )}
@@ -455,6 +459,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           </div>
         ) : (
           <div className="space-y-3">
+            <NoteField value={note} onChange={onNote} />
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-xs text-[var(--color-text-tertiary)]">
                 С какво се занимава
@@ -477,7 +482,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 />
               </label>
             </div>
-            <NoteField value={note} onChange={onNote} />
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-2">
@@ -652,21 +656,51 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
  * тръгне с бутона, който и да е натиснат. До 01.10.2026 имаше поле само в
  * отворената карта, а картата показваше само „Само бележка“: написаното и
  * изпратено с „Говорихме, чуване пак“ се пазеше в базата, но не излизаше.
+ *
+ * „История на лийда“ (30.11.2026, Даниел Гелов): в отворената карта (там са
+ * изходите на проведен разговор — среща, чуване пак, без среща, DQ, не се
+ * интересува) полето е най-отгоре, голямо и с покана да се напише разказът.
+ * Не е задължително — бързото отбелязване не се спира. На затворената карта
+ * („Не вдигна“) остава малко и по желание.
  */
 function NoteField({ value, onChange, compact = false }: { value: string; onChange: (v: string) => void; compact?: boolean }) {
+  if (compact) {
+    return (
+      <label className="block text-xs text-[var(--color-text-tertiary)]">
+        📝 Бележка — тръгва с бутона, който натиснеш (по желание)
+        <textarea
+          name="note"
+          rows={1}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="кратко, по желание… Говорихте ли — „💬 Говорихме…“ и разкажи"
+          className={FIELD}
+        />
+        {value.trim() && (
+          <span className="mt-0.5 block text-[10px] text-[var(--color-text-tertiary)]">
+            💾 Черновата се пази на това устройство, докато не натиснеш бутон.
+          </span>
+        )}
+      </label>
+    );
+  }
   return (
-    <label className="block text-xs text-[var(--color-text-tertiary)]">
-      {compact ? "📝 Бележка — тръгва с бутона, който натиснеш" : "📝 Какво каза (една реплика стига) — тръгва с бутона, който натиснеш"}
+    <label className="block rounded-xl border border-sky-400/40 bg-sky-400/[0.07] p-2 text-sm font-semibold text-sky-100">
+      📝 История на разговора
+      <span className="mt-0.5 block text-[11px] font-normal leading-snug text-sky-100/70">
+        Разкажи как мина. Историята стои на лийда и я чете всеки след теб: клоузърът, Ивайло, мениджърът. Тръгва с бутона, който
+        натиснеш долу.
+      </span>
       <textarea
         name="note"
-        rows={compact ? 1 : 2}
+        rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={compact ? "какво каза, кога да звъннеш… (по желание)" : "напр. „губя по 2 часа на ден в отговори на запитвания“"}
-        className={FIELD}
+        placeholder="Какво каза човекът, възражения, какво се разбрахте…"
+        className={`${FIELD} font-normal`}
       />
       {value.trim() && (
-        <span className="mt-0.5 block text-[10px] text-[var(--color-text-tertiary)]">
+        <span className="mt-0.5 block text-[10px] font-normal text-[var(--color-text-tertiary)]">
           💾 Черновата се пази на това устройство, докато не натиснеш бутон.
         </span>
       )}

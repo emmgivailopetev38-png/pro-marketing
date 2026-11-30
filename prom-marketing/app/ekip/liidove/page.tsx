@@ -9,6 +9,7 @@ import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
+import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { listClosers } from "@/lib/team/closer";
 import { isKonsultant } from "@/lib/team/types";
 
@@ -145,13 +146,26 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                   {r.ivailo && <p className="mt-1 text-[11px] text-amber-300">{r.ivailo}</p>}
                   <div className="mt-1 flex flex-wrap items-center gap-3">
                     {r.history.length > 0 && (
-                      <details className="text-[11px] text-[var(--color-text-secondary)]">
-                        <summary className="cursor-pointer text-[var(--color-text-tertiary)]">история · {r.history.length}</summary>
-                        <ul className="mt-1 space-y-0.5">
+                      // Хронологията с разказите на търговците („История на лийда“, 30.11.2026).
+                      // С разказ — отворена, за да се чете веднага; само заглавия — свита.
+                      <details open={r.history.some((h) => h.story)} className="w-full text-[11px] text-[var(--color-text-secondary)]">
+                        <summary className="cursor-pointer text-[var(--color-text-tertiary)]">
+                          история · {r.history.length}
+                          {r.history.some((h) => h.story) ? ` · 📝 ${r.history.filter((h) => h.story).length} с разказ` : ""}
+                        </summary>
+                        <ul className="mt-1 space-y-1">
                           {r.history.map((h, i) => (
                             <li key={`${h.at}-${i}`}>
-                              {fmtSofia(h.at)} · {h.title}
-                              {h.by ? <span className="text-[var(--color-text-tertiary)]"> · {h.by}</span> : null}
+                              <span className="text-[var(--color-text-tertiary)]">
+                                {fmtSofia(h.at)}
+                                {h.by ? ` · ${h.by}` : ""} ·{" "}
+                              </span>
+                              {h.title}
+                              {h.story && (
+                                <div className="mt-0.5 rounded-md border border-sky-400/25 bg-sky-400/[0.06] px-2 py-1 text-[var(--color-text-primary)]">
+                                  <PokazhiVsichko prefix="📝 " text={h.story} lines={3} />
+                                </div>
+                              )}
                             </li>
                           ))}
                         </ul>

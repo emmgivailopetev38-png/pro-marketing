@@ -6,6 +6,7 @@ import { isLiveBooking } from "@/lib/crm/booking-status";
 import type { TeamActor } from "./session";
 import { bookingNote, byFollowup, pipelineOf, salesBucket, salesScore, type PipelineStep, type SalesContact } from "./sales-rules";
 import { BRIEF_PREFIX, pickBriefs, type Brief } from "./brief-rules";
+import { storiesByContact, type LeadStory, type StoryRow } from "./istoria-rules";
 
 /**
  * Таблото на продавача. Единицата работа е картонът, който той води
@@ -18,6 +19,8 @@ const COLS =
 export interface SalesRow extends SalesContact {
   promises: PromiseRow[];
   last_activity: { title: string; at: string; by: string | null } | null;
+  /** „История на лийда“: разказите на търговците след разговорите, най-новият отгоре (30 дни) */
+  stories: LeadStory[];
   next_meeting: string | null;
   /** какво е казал човекът при записването (бележката на Ели / формата) */
   next_meeting_note: string | null;
@@ -156,12 +159,14 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
     }
   }
 
+  const stories = storiesByContact((acts ?? []) as unknown as StoryRow[]);
   const briefs = pickBriefs((briefActs ?? []) as Array<{ contact_id: string; title: string | null; body: string | null; occurred_at: string }>);
 
   const rows: SalesRow[] = contacts.map((c) => ({
     ...c,
     promises: promises.get(c.id) ?? [],
     last_activity: lastAct.get(c.id) ?? null,
+    stories: stories.get(c.id) ?? [],
     next_meeting: nextMeeting.get(c.id)?.at ?? null,
     next_meeting_note: nextMeeting.get(c.id)?.note ?? null,
     next_meeting_url: nextMeeting.get(c.id)?.url ?? null,

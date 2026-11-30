@@ -158,9 +158,10 @@ export function ProspectCard({ prospect: p }: { prospect: Prospect }) {
           </div>
         ) : (
           <div className="space-y-3">
-            <label className="block text-[11px] text-[var(--color-text-tertiary)]">
-              Какво каза — за картона и за Ивайло
-              <textarea name="note" rows={2} placeholder="напр. „губят поръчки, защото никой не вдига след 18:00“" className={FIELD} />
+            <label className="block rounded-xl border border-sky-400/40 bg-sky-400/[0.07] p-2 text-sm font-semibold text-sky-100">
+              📝 История на разговора
+              <span className="mt-0.5 block text-[11px] font-normal text-sky-100/70">Стои на картона — за Ивайло и за всеки след теб.</span>
+              <textarea name="note" rows={4} placeholder="Какво каза човекът, възражения, какво се разбрахте…" className={`${FIELD} font-normal`} />
             </label>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -173,7 +173,7 @@ export interface NoteRow {
 }
 
 /** Колко бележки стоят на картата — повече иска картонът в /admin. */
-export const NOTES_ON_CARD = 3;
+export const NOTES_ON_CARD = 5;
 
 /** Редовете, които изходът сам слага в тялото — те не са думи на човека. */
 const GENERATED_LINE = /^(Дейност|Линк):\s/;

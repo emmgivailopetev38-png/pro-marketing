@@ -5,6 +5,7 @@
  */
 import { DQ_OUTCOME, TALKED_OUTCOMES } from "./napredak-rules";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
+import { storyText } from "./istoria-rules";
 
 export const LEAD_STATUSES = ["nov", "ne_vdiga", "govorili", "sreshta", "doshal", "ne_doshal", "oferta", "klient", "dq", "otkaz"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
@@ -35,6 +36,8 @@ export interface LeadTouch {
   at: string;
   title: string;
   by: string | null;
+  /** разказът на търговеца след разговора („История на лийда“), ако е писал */
+  story?: string | null;
 }
 
 export interface LeadActivitySummary {
@@ -81,7 +84,10 @@ export function summarizeLeadActivities(rows: LeadActivityRow[]): Map<string, Le
       if (typeof secs !== "number" || secs >= 20) s.reached = true;
     }
     if (o === DQ_OUTCOME || a.metadata?.dq === true) s.dq = true;
-    if (s.history.length < 5 && a.title) s.history.push({ at: a.occurred_at, title: a.title, by: a.created_by });
+    if (s.history.length < 5 && a.title) {
+      const story = storyText(a);
+      s.history.push(story ? { at: a.occurred_at, title: a.title, by: a.created_by, story } : { at: a.occurred_at, title: a.title, by: a.created_by });
+    }
   }
   return out;
 }
