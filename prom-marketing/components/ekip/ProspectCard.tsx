@@ -7,6 +7,7 @@ import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DA
 import { PROSPECT_STATUS_LABEL, phoneDisplay, telHref, type Prospect } from "@/lib/team/prospects-rules";
 import type { EkipActionResult } from "@/lib/team/types";
 import { FreeSlots } from "./FreeSlots";
+import { CopyPhone } from "./CopyPhone";
 
 const FIELD =
   "mt-1 w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent-cyan)]/60";
@@ -82,7 +83,9 @@ export function ProspectCard({ prospect: p }: { prospect: Prospect }) {
           >
             📞 {phoneDisplay(p.phone)}
           </a>
-        ) : (
+        ) : null}
+        {tel && <CopyPhone phone={p.phone} className="rounded-xl px-3 py-2.5 text-base" />}
+        {!tel && (
           <span className="text-sm text-rose-300">Няма телефон</span>
         )}
         {p.website && (

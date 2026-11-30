@@ -2,6 +2,7 @@
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { ekipAction } from "@/app/ekip/actions";
+import { CopyPhone } from "./CopyPhone";
 import { guessBusinessOption } from "@/lib/leads/form-labels";
 import { openerFor } from "@/lib/leads/lead-offers";
 import { BUSINESS_OPTIONS, type EkipActionResult, type LeadCardMode, type QueueLead } from "@/lib/team/types";
@@ -254,13 +255,16 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         </p>
       )}
 
-      <a
-        href={`tel:${lead.phone}`}
-        className="mt-3 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-lg font-bold tracking-wide"
-        style={{ background: "var(--color-accent-cyan)", color: "var(--color-bg-void)" }}
-      >
-        📞 {lead.phone}
-      </a>
+      <div className="mt-3 flex items-stretch gap-2">
+        <a
+          href={`tel:${lead.phone}`}
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-lg font-bold tracking-wide"
+          style={{ background: "var(--color-accent-cyan)", color: "var(--color-bg-void)" }}
+        >
+          📞 {lead.phone}
+        </a>
+        <CopyPhone phone={lead.phone} className="rounded-xl px-3 text-base" />
+      </div>
 
       {opener && (
         <p className="mt-2 rounded-lg border border-[var(--color-accent-cyan)]/25 bg-[var(--color-accent-cyan)]/[0.06] px-3 py-2 text-sm leading-snug text-[var(--color-text-primary)]">

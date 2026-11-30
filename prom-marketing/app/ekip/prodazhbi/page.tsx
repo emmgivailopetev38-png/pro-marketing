@@ -7,6 +7,7 @@ import { STAGE_COLOR, STAGE_LABEL, type ContactStage } from "@/lib/contacts/type
 import { fmtSofia } from "@/lib/team/time";
 import { isLiveBooking } from "@/lib/crm/booking-status";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
+import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
@@ -142,6 +143,7 @@ export default async function ProdazhbiPage() {
                           📞 {m.phone}
                         </a>
                       )}
+                      {m.phone && <CopyPhone phone={m.phone} className="ml-1.5" />}
                     </span>
                     <span className="text-[var(--color-text-secondary)]">{fmtSofia(m.at)}</span>
                   </div>
@@ -168,6 +170,7 @@ export default async function ProdazhbiPage() {
                           📞 {m.phone}
                         </a>
                       )}
+                      {m.phone && <CopyPhone phone={m.phone} className="ml-1.5" />}
                     </span>
                     <span className="text-[var(--color-text-secondary)]">
                       {fmtSofia(m.at)}

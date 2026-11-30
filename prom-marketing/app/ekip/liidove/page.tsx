@@ -7,6 +7,9 @@ import { loadLeads } from "@/lib/team/liidove";
 import { LEAD_STATUSES, LEAD_STATUS_META, type LeadStatus } from "@/lib/team/liidove-rules";
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
+import { CopyPhone } from "@/components/ekip/CopyPhone";
+import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
+import { listClosers } from "@/lib/team/closer";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +41,12 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const [nav, view] = await Promise.all([ekipNav(actor), loadLeads({ status: sp.s ?? null, q: sp.q ?? null, who: sp.who ?? null, ot: sp.ot ?? null })]);
   const canOpen = allowed(actor, "zvanene");
+  // „📅 Запиши среща“ на реда (30.11.2026): за който записва срещи — сетър, клоузър, собственик.
+  const canBook = canOpen || allowed(actor, "prodazhbi");
+  const allClosers = canBook ? await listClosers().catch(() => []) : [];
+  // Изборът „кой води“ — както в опашката: при двама и повече и когато не записва самият клоузър.
+  const closerOptions =
+    allClosers.length > 1 && !allClosers.some((c) => c.id === actor.member?.id) ? allClosers.map((c) => ({ id: c.id, name: c.full_name })) : [];
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
@@ -107,9 +116,12 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
                     {r.phone ? (
-                      <a href={`tel:${r.phone}`} className="text-[var(--color-accent-cyan)]">
-                        {r.phone}
-                      </a>
+                      <>
+                        <a href={`tel:${r.phone}`} className="text-[var(--color-accent-cyan)]">
+                          {r.phone}
+                        </a>
+                        <CopyPhone phone={r.phone} className="ml-1.5" />
+                      </>
                     ) : (
                       "без телефон"
                     )}
@@ -141,6 +153,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                           ))}
                         </ul>
                       </details>
+                    )}
+                    {canBook && r.phone && !r.meeting?.upcoming && r.status !== "klient" && (
+                      <ZapishiSreshta contactId={r.id} hasEmail={!!r.email} closers={closerOptions} />
                     )}
                     {canOpen && r.phone && (
                       <Link href={`/ekip?q=${encodeURIComponent(r.phone)}`} className="text-[11px] font-semibold text-[var(--color-accent-cyan)] underline">

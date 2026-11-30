@@ -3,6 +3,7 @@ import type { MeetingMsgRow } from "@/lib/team/sreshti";
 import { fmtSofia } from "@/lib/team/time";
 import { MessageBox } from "./MessageBox";
 import { MeetingCancel } from "./MeetingCancel";
+import { CopyPhone } from "./CopyPhone";
 
 /**
  * „Съобщения за срещите“ на /ekip: за всяка предстояща среща — кое съобщение е
@@ -64,6 +65,7 @@ function Row({ r, kind, setterName, open }: { r: MeetingMsgRow; kind: MeetingMsg
         <a href={`tel:${r.phone}`} className="inline-block text-sm font-semibold text-[var(--color-accent-cyan)]">
           📞 {r.phone}
         </a>
+        <CopyPhone phone={r.phone} />
         {/* Отменена или преместена среща не бива да получава напомняне. Нов час се
             записва от картата му („Записах среща“) — старият час спира сам. */}
         <a

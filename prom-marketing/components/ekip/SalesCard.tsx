@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { salesAction, salesDnevnikAction } from "@/app/ekip/prodazhbi/actions";
 import { DnevnikForm } from "@/components/admin/clients/DnevnikForm";
+import { CopyPhone } from "./CopyPhone";
 import { STAGE_COLOR, STAGE_LABEL, type ContactStage } from "@/lib/contacts/types";
 import { moodOf, REMIND_PRESETS } from "@/lib/contacts/dnevnik";
 import { SERVICE_TYPES, SERVICE_TYPE_LABEL } from "@/lib/team/service-types";
@@ -135,6 +136,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             📞 {row.phone}
           </a>
         )}
+        {row.phone && <CopyPhone phone={row.phone} className="rounded-full px-2.5" />}
         {row.email && (
           <a href={`mailto:${row.email}`} className="rounded-full border border-white/10 px-3 py-1 text-[var(--color-text-secondary)]">
             ✉️ {row.email}
