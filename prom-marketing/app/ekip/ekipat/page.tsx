@@ -11,8 +11,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { PROGRAM_PRICE_EUR, TEAM_PAY_LINKS } from "@/lib/stripe/team-links";
 import { PERIODS, humanMinutes, parsePeriod, periodLabel } from "@/lib/team/napredak-rules";
 import { TbiBox } from "@/components/ekip/TbiBox";
-import { UebinarFunia } from "@/components/ekip/UebinarFunia";
-import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
+import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +38,8 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const days = parsePeriod(sp.d, 30);
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
-  const [nav, board, funia] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days), zarediFuniyata().catch(() => null)]);
+  preloadUebinarFunia();
+  const [nav, board] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days)]);
   const isOwner = actor.kind === "owner";
   // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
   const pari = seesAnyMoney(viewer);
@@ -140,7 +140,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
         )}
 
         {/* Уебинарът по стъпки + групите за звънене след него (26.11.2026) */}
-        {funia && <UebinarFunia f={funia} kratka />}
+        <UebinarFuniaLenta />
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">👥 Хората · {periodLabel(board.days)}</h2>

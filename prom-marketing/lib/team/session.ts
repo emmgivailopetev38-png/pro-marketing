@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, readSession } from "@/lib/admin/session";
 import { getMemberById } from "./repository";
@@ -14,7 +15,8 @@ export type TeamActor =
   | { kind: "owner"; name: string; slug: string; member: null }
   | { kind: "member"; name: string; slug: string; member: TeamMember };
 
-export async function getTeamActor(): Promise<TeamActor | null> {
+/** Веднъж на рендер (React cache) — страницата и вложените части не питат базата повторно. */
+export const getTeamActor = cache(async (): Promise<TeamActor | null> => {
   const store = await cookies();
   const session = readSession(store.get(ADMIN_COOKIE)?.value ?? null);
   if (!session) return null;
@@ -24,7 +26,7 @@ export async function getTeamActor(): Promise<TeamActor | null> {
   const member = await getMemberById(session.memberId);
   if (!member || !member.active) return null;
   return { kind: "member", name: member.full_name, slug: member.slug, member };
-}
+});
 
 export async function requireTeamActor(): Promise<TeamActor> {
   const actor = await getTeamActor();

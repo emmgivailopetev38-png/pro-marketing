@@ -15,9 +15,8 @@ import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { readSwitch } from "@/lib/voice/auto-call";
-import { UebinarFunia } from "@/components/ekip/UebinarFunia";
+import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
-import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
 import { EK_H2, EkPageHead } from "@/components/ekip/ui";
 
 export const dynamic = "force-dynamic";
@@ -33,11 +32,11 @@ export default async function ProdazhbiPage() {
   if (!allowed(actor, "prodazhbi")) redirect(homeFor(actor.member));
 
   preloadNapredakStrip(actor);
-  const [board, nav, sw, funia] = await Promise.all([
+  preloadUebinarFunia();
+  const [board, nav, sw] = await Promise.all([
     loadSalesBoard(actor),
     ekipNav(actor),
     readSwitch().catch(() => ({ on: true })),
-    zarediFuniyata().catch(() => null),
   ]);
   // Ели изключена → неявилите се излизат в опашката за звънене на екипа (lib/team/noshow.ts).
   const eli = sw.on;
@@ -68,7 +67,7 @@ export default async function ProdazhbiPage() {
         </section>
 
         {/* Уебинарът: колко дойдоха, чуха офертата и си записаха час — и докъде е звъненето (26.11.2026) */}
-        {funia && <UebinarFunia f={funia} kratka />}
+        <UebinarFuniaLenta />
 
         <NapredakStrip actor={actor} />
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { generatePassword, hashPassword } from "./password";
 import { TEAM_ROLES, type TeamMember, type TeamPermissions, type TeamRole } from "./types";
@@ -32,17 +33,26 @@ function normEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export async function listMembers(): Promise<TeamMember[]> {
+/**
+ * Екипът се чете веднъж на заявка (React cache, 30.11.2026): опашката, ротацията,
+ * клоузърите, календарът и менюто питаха за същите 5–10 реда по 3–6 пъти на страница.
+ * Кешът живее само докато се рендира една страница — в действията (server actions)
+ * и в API пътищата React cache не пази нищо, там всяко четене е прясно.
+ * Всеки викащ получава свое копие на масива, за да не си пречат при сортиране.
+ */
+const readMembers = cache(async (): Promise<TeamMember[]> => {
   const sb = createServiceClient();
   const { data } = await sb.from("team_members").select(COLS).order("created_at", { ascending: true });
   return (data ?? []) as TeamMember[];
+});
+
+export async function listMembers(): Promise<TeamMember[]> {
+  return [...(await readMembers())];
 }
 
-/** Само активните — за списъци „дай на…“, изпълнител, получатели. */
+/** Само активните — за списъци „дай на…“, изпълнител, получатели. Същото четене като listMembers. */
 export async function listActiveMembers(): Promise<TeamMember[]> {
-  const sb = createServiceClient();
-  const { data } = await sb.from("team_members").select(COLS).eq("active", true).order("created_at", { ascending: true });
-  return (data ?? []) as TeamMember[];
+  return (await readMembers()).filter((m) => m.active === true);
 }
 
 /**
@@ -76,11 +86,11 @@ export async function firstActiveByRole(role: TeamRole): Promise<TeamMember | nu
   return (data as TeamMember | null) ?? null;
 }
 
-export async function getMemberById(id: string): Promise<TeamMember | null> {
+export const getMemberById = cache(async (id: string): Promise<TeamMember | null> => {
   const sb = createServiceClient();
   const { data } = await sb.from("team_members").select(COLS).eq("id", id).maybeSingle();
   return (data as TeamMember | null) ?? null;
-}
+});
 
 /** За входа: само активни, с хеша на паролата. */
 export async function findMemberForLogin(

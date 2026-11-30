@@ -119,12 +119,11 @@ async function zapisaniIds(sb: Sb, dateISO: string = NA_ZHIVO.dateISO): Promise<
 }
 
 async function poParcheta<T>(ids: string[], fn: (part: string[]) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await fn(ids.slice(i, i + 200));
-    out.push(...(data ?? []));
-  }
-  return out;
+  // Парчетата вървят успоредно (30.11.2026: бяха едно след друго); редът на редовете е същият.
+  const parts: string[][] = [];
+  for (let i = 0; i < ids.length; i += 200) parts.push(ids.slice(i, i + 200));
+  const answers = await Promise.all(parts.map((p) => fn(p)));
+  return answers.flatMap(({ data }) => data ?? []);
 }
 
 /** Срещите, създадени от часа преди уебинара насам (без отменените) — „записал час“. */
@@ -425,14 +424,14 @@ export async function zarediUebinarOpashka(
   const sled = krajIso(st, iz);
   const opiti = await opitiSled(sb, redove.map((r) => r.contact_id), sled);
 
-  const grupi: GrupaZaZvanene[] = [];
-  for (const seg of RED_NA_ZVANENE) {
+  // Картите на групите се четат успоредно (30.11.2026: бяха група след група); редът на групите е същият.
+  const grupi: GrupaZaZvanene[] = await Promise.all(RED_NA_ZVANENE.map(async (seg) => {
     const vGrupata = redove.filter((r) => r.segment === seg);
     const chakat = podrediZaZvanene(vGrupata.filter((r) => oshteNeobadeni([r.contact_id], opiti, sled).length > 0));
     const pokazani = chakat.slice(0, MAX_KARTI_NA_GRUPA);
     const karti = await loadLeadCards(pokazani.map((r) => r.contact_id));
     const poId = new Map(pokazani.map((r) => [r.contact_id, r]));
-    grupi.push({
+    return {
       seg,
       chakat: chakat.length,
       progres: progresNaGrupa(vGrupata.map((r) => r.contact_id), opiti, sled),
@@ -441,8 +440,8 @@ export async function zarediUebinarOpashka(
         given_reason: redNaKartata(poId.get(l.id)!),
         opener_override: openerZaSegment(seg, koiZvani, den),
       })),
-    });
-  }
+    };
+  }));
   return {
     ...prazno,
     zapisaliChas: redove.filter((r) => r.segment === "zapisal").length,
@@ -457,18 +456,28 @@ export async function broiZaZvanene(viewerId: string | null, now: Date = new Dat
   try {
     const sb = createServiceClient();
     const kluch = kluchNa(iz);
-    const st = await statRed(sb, kluch);
+    // 30.11.2026: табът е на всеки изглед на /ekip, а четенето беше 6 обиколки една след
+    // друга. Сега състоянието, записаните и кръгът вървят заедно, а редовете на уебинара —
+    // успоредно с картоните (за всички записани, после се оставят само „моите“). Числото е същото.
+    const [st, ids, pool] = await Promise.all([
+      statRed(sb, kluch),
+      zapisaniIds(sb, iz.dateISO),
+      viewerId ? loadRotationPool() : Promise.resolve([]),
+    ]);
     if (sastoyanieNa(st, now, iz) !== "sled") return 0;
-    const [ids, pool] = await Promise.all([zapisaniIds(sb, iz.dateISO), viewerId ? loadRotationPool() : Promise.resolve([])]);
-    const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; source: string; created_at: string; routed_to: string | null }>(ids, (part) =>
-      sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
-    );
-    // Същото като в опашката: хората на Ивайло не са за екипа — иначе числото на таба не съвпада с картите.
-    const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
-    const moi = kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id);
-    const redove = await poParcheta<{ contact_id: string; segment: SegmentKey }>(moi, (part) =>
-      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluch).in("contact_id", part)
-    );
+    const [moi, redoveVsichki] = await Promise.all([
+      poParcheta<{ id: string; email: string | null; phone: string | null; source: string; created_at: string; routed_to: string | null }>(ids, (part) =>
+        sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
+      ).then(async (kontakti) => {
+        // Същото като в опашката: хората на Ивайло не са за екипа — иначе числото на таба не съвпада с картите.
+        const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
+        return new Set(kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id));
+      }),
+      poParcheta<{ contact_id: string; segment: SegmentKey }>(ids, (part) =>
+        sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluch).in("contact_id", part)
+      ),
+    ]);
+    const redove = redoveVsichki.filter((r) => moi.has(r.contact_id));
     const zaGrupi = redove.filter((r) => (RED_NA_ZVANENE as readonly string[]).includes(r.segment)).map((r) => r.contact_id);
     const sled = krajIso(st, iz);
     const opiti = await opitiSled(sb, zaGrupi, sled);
@@ -527,28 +536,32 @@ export async function zarediFuniyata(now: Date = new Date(), iz: Izdanie = activ
   const kluch = kluchNa(iz);
   const [ids, st] = await Promise.all([zapisaniIds(sb, iz.dateISO), statRed(sb, kluch)]);
   const sastoyanie = sastoyanieNa(st, now, iz);
-  const redove = await poParcheta<PrisastvieRed>(ids, (part) =>
-    sb.from("uebinar_prisastvie").select("*").eq("uebinar", kluch).in("contact_id", part)
-  );
   const sled = krajIso(st, iz);
-  const opiti = redove.length ? await opitiSled(sb, redove.map((r) => r.contact_id), sled) : [];
-
   // Срещите на записаните след началото на уебинара: проведени, неявили се.
   const start = Date.parse(iz.dateISO);
-  const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; stage: string }>(ids, (part) =>
-    sb.from("contacts").select("id, email, phone, stage").in("id", part)
-  );
+  // 30.11.2026: четиритe четения зависят само от записаните (ids) и от датата — вървят
+  // успоредно (бяха 5 обиколки една след друга, лентата бавеше /ekip/prodazhbi и /ekip/ekipat).
+  // Същите заявки, същите числа.
+  const [{ redove, opiti }, kontakti, sreshtiVsichki, { data: resheni }] = await Promise.all([
+    poParcheta<PrisastvieRed>(ids, (part) => sb.from("uebinar_prisastvie").select("*").eq("uebinar", kluch).in("contact_id", part)).then(
+      async (redove) => ({ redove, opiti: redove.length ? await opitiSled(sb, redove.map((r) => r.contact_id), sled) : [] })
+    ),
+    poParcheta<{ id: string; email: string | null; phone: string | null; stage: string }>(ids, (part) =>
+      sb.from("contacts").select("id, email, phone, stage").in("id", part)
+    ),
+    chasoveSled(sb, new Date(start - 60 * 60_000).toISOString()).catch(() => []),
+    sb
+      .from("bookings")
+      .select("attendee_email, attendee_phone, status")
+      .gte("created_at", new Date(start - 60 * 60_000).toISOString())
+      .in("status", ["completed", "no_show"])
+      .limit(2000),
+  ]);
   const imeili = new Set(kontakti.map((k) => kluchImeil(k.email)).filter((x): x is string => !!x));
   const telefoni = new Set(kontakti.map((k) => kluchTelefon(k.phone)).filter((x): x is string => !!x));
-  const sreshti = (await chasoveSled(sb, new Date(start - 60 * 60_000).toISOString()).catch(() => [])).filter(
+  const sreshti = sreshtiVsichki.filter(
     (b) => (kluchImeil(b.email) && imeili.has(kluchImeil(b.email)!)) || (kluchTelefon(b.phone) && telefoni.has(kluchTelefon(b.phone)!))
   );
-  const { data: resheni } = await sb
-    .from("bookings")
-    .select("attendee_email, attendee_phone, status")
-    .gte("created_at", new Date(start - 60 * 60_000).toISOString())
-    .in("status", ["completed", "no_show"])
-    .limit(2000);
   const nashi = ((resheni ?? []) as Array<{ attendee_email: string | null; attendee_phone: string | null; status: string }>).filter(
     (b) => (kluchImeil(b.attendee_email) && imeili.has(kluchImeil(b.attendee_email)!)) || (kluchTelefon(b.attendee_phone) && telefoni.has(kluchTelefon(b.attendee_phone)!))
   );

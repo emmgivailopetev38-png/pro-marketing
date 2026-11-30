@@ -1,5 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
+import { listActiveMembers } from "./repository";
 import { last9, realEmail } from "./sreshti-zastapvane";
 import { HANGING_STATUSES, hangingCutoff, hangingForPerson, hangingScope, type HangingBooking } from "./visyashti-rules";
 import type { TeamActor } from "./session";
@@ -19,9 +20,9 @@ async function hangingRows(now: Date): Promise<HangingBooking[]> {
 
 /** Активните клоузъри (role sales) — „срещата е на екипа“, ако картонът е на някой от тях. */
 export async function activeCloserIds(): Promise<Set<string>> {
-  const sb = createServiceClient();
-  const { data } = await sb.from("team_members").select("id").eq("role", "sales").eq("active", true);
-  return new Set(((data ?? []) as Array<{ id: string }>).map((m) => String(m.id)));
+  // Същото четене на екипа като менюто и страницата (React cache в repository).
+  const members = await listActiveMembers();
+  return new Set(members.filter((m) => m.role === "sales").map((m) => String(m.id)));
 }
 
 /** Висящите срещи на човека от картона — за питането под „Записах среща“. */
@@ -46,15 +47,18 @@ export async function hangingCount(actor: TeamActor, now: Date = new Date()): Pr
       .lt("scheduled_at", hangingCutoff(now).toISOString());
     return count ?? 0;
   }
-  const rows = await hangingRows(now);
-  if (!rows.length || actor.kind !== "member") return 0;
+  // Висящите срещи и картоните на хората се четат успоредно (30.11.2026: бяха 3 обиколки
+  // една след друга на всяка страница — баджът е в менюто навсякъде). Числото е същото.
   // „own“ — своите картони; мениджърът — картоните на всички активни клоузъри.
-  const ownerIds =
-    scope === "own"
-      ? [actor.member.id]
-      : ((await sb.from("team_members").select("id").eq("role", "sales").eq("active", true)).data ?? []).map((m) => String((m as { id: string }).id));
-  if (!ownerIds.length) return 0;
-  const { data } = await sb.from("contacts").select("phone, email").in("owner_id", ownerIds).limit(5000);
+  const member = actor.member;
+  const ownedContacts = async (): Promise<Array<{ phone: unknown; email: unknown }>> => {
+    const ownerIds = scope === "own" ? [member.id] : [...(await activeCloserIds())];
+    if (!ownerIds.length) return [];
+    const { data } = await sb.from("contacts").select("phone, email").in("owner_id", ownerIds).limit(5000);
+    return data ?? [];
+  };
+  const [rows, data] = await Promise.all([hangingRows(now), ownedContacts()]);
+  if (!rows.length || !data.length) return 0;
   const phones = new Set<string>();
   const emails = new Set<string>();
   for (const c of data ?? []) {

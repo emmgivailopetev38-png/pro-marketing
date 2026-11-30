@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -84,10 +84,19 @@ describe("roles: консултантът (org konsultant, 30.11.2026)", () => {
       expect(canSee(withTicks, m)).toBe(false);
     }
   });
-  it("таблото на уебинара е ниво: мениджър и собственик, не сетър", () => {
+  it("таблото на уебинара вижда целият екип по продажбите: мениджър, клоузър, сетър (30.11.2026)", () => {
     expect(canSee({ role: "manager", permissions: null }, "tablo")).toBe(true);
-    expect(canSee({ role: "setter", permissions: { modules: { tablo: true } } }, "tablo")).toBe(false);
+    expect(canSee({ role: "sales", permissions: null }, "tablo")).toBe(true);
+    expect(canSee({ role: "setter", permissions: null }, "tablo")).toBe(true);
     expect(canSee({ role: "owner", permissions: null }, "tablo")).toBe(true);
+  });
+  it("таблото: изпълнение, маркетинг и напомнянията — не, дори с отметка", () => {
+    for (const role of ["delivery", "marketing", "napomnyane"] as const) {
+      expect(canSee({ role, permissions: { modules: { tablo: true } } }, "tablo")).toBe(false);
+    }
+  });
+  it("таблото може да се махне на отделен продавач с отметка", () => {
+    expect(canSee({ role: "sales", permissions: { modules: { tablo: false } } }, "tablo")).toBe(false);
   });
 });
 

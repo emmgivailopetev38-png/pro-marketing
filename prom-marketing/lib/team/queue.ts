@@ -353,7 +353,8 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
       .limit(150),
     sb
       .from("bookings")
-      .select("id, attendee_name, attendee_phone, scheduled_at, business, status, raw_payload")
+      // От raw_payload трябва само бележката — не целият запис от Cal.
+      .select("id, attendee_name, attendee_phone, scheduled_at, business, status, notes:raw_payload->notes")
       .eq("raw_payload->>source", "ekip")
       // Отменените и преместените не са „уговорени“ — иначе стоят тук със стария час.
       .in("status", [...LIVE_BOOKING_STATUSES])
@@ -420,7 +421,7 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
     scheduled_at: String(b.scheduled_at),
     business: (b.business as string | null) ?? null,
     status: String(b.status ?? ""),
-    notes: ((b.raw_payload as Record<string, unknown> | null)?.notes as string | null) ?? null,
+    notes: (b.notes as string | null) ?? null,
   }));
 
   return {
