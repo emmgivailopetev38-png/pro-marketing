@@ -6,6 +6,7 @@ import { homeFor } from "@/lib/team/roles";
 import { listMembers } from "@/lib/team/repository";
 import { createServiceClient } from "@/lib/supabase/service";
 import { scenariiById } from "@/lib/team/trenirovka-scenarii";
+import { loadEkipLinkove } from "@/lib/team/ekip-linkove";
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { TrenirovkaChat } from "@/components/ekip/TrenirovkaChat";
@@ -50,10 +51,12 @@ export default async function TrenirovkaPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const seesTeam = actor.kind === "owner" || actor.member?.role === "manager";
   const tab = seesTeam && sp.v === "ekipat" ? "ekipat" : "trenirai";
-  const [nav, rows, members] = await Promise.all([
+  const [nav, rows, members, sesii, skriptove] = await Promise.all([
     ekipNav(actor),
     tab === "ekipat" ? loadTrenirovki(null, true) : loadTrenirovki(actor.member?.id ?? null, false),
     tab === "ekipat" ? listMembers() : Promise.resolve([]),
+    tab === "trenirai" ? loadEkipLinkove("sesia") : Promise.resolve([]),
+    tab === "trenirai" ? loadEkipLinkove("skript") : Promise.resolve([]),
   ]);
   const nameOf = new Map(members.map((m) => [m.id, m.full_name]));
   const chip = (on: boolean) =>
@@ -67,7 +70,7 @@ export default async function TrenirovkaPage({ searchParams }: { searchParams: P
           <div>
             <h1 className="font-display text-2xl font-bold">Тренировка</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
-              Избери сценарий. AI-то играе лийда, ти пишеш какво би казал по телефона. Като приключиш, получаваш разбор и оценка.
+              Най-много научаваш на живата сесия с Рей и екипа му. AI тренажорът е за упражнения между сесиите.
             </p>
           </div>
           {seesTeam && (
@@ -84,6 +87,54 @@ export default async function TrenirovkaPage({ searchParams }: { searchParams: P
 
         {tab === "trenirai" ? (
           <>
+            <section className="space-y-3 rounded-2xl border border-[var(--color-accent-cyan)]/30 bg-[var(--color-accent-cyan)]/[0.05] p-4">
+              <h2 className="font-display text-lg font-bold">📅 Лична сесия за разбор · RevStream</h2>
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                С Рей или някой от екипа му гледате заедно цял твой записан разговор, от откриването и офертата до възраженията, и получаваш обратна връзка на живо. Час си записваш направо при тях, когато ти е удобно.
+              </p>
+              {sesii.length > 0 ? (
+                <ul className="flex flex-wrap gap-2">
+                  {sesii.map((l) => (
+                    <li key={l.id}>
+                      <a
+                        href={l.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={l.opisanie ?? undefined}
+                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 px-3 py-2 text-sm font-semibold text-[var(--color-accent-cyan)]"
+                      >
+                        {l.ime} <span className="text-xs">Запази час →</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-[var(--color-text-tertiary)]">Линковете за записване при Рей и екипа идват всеки момент — дотогава пиши в групата.</p>
+              )}
+            </section>
+
+            {skriptove.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="font-display text-lg font-bold">📜 Скриптове</h2>
+                <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
+                  {skriptove.map((l) => (
+                    <li key={l.id} className="px-4 py-2 text-sm">
+                      <a href={l.url} target="_blank" rel="noreferrer" className="font-semibold hover:underline">
+                        {l.ime} ↗
+                      </a>
+                      {l.opisanie && <p className="text-xs text-[var(--color-text-secondary)]">{l.opisanie}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className="space-y-2">
+              <h2 className="font-display text-lg font-bold">🏋️ Тренирай с AI между сесиите</h2>
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                Избери сценарий. AI-то играе лийда, ти пишеш какво би казал по телефона. Като приключиш, получаваш разбор и оценка.
+              </p>
+            </section>
             <TrenirovkaChat />
             {rows.length > 0 && (
               <section className="space-y-2">

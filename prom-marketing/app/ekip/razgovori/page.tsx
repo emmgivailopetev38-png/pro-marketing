@@ -167,6 +167,12 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
             <p className="text-sm text-[var(--color-text-secondary)]">
               Проведените срещи от последните 60 дни, най-новите отгоре. Пусни записа, виж как е минала и какво да подобриш следващия път.
             </p>
+            <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+              🧠 AI разборът тук е бърза самопроверка. Истинският разбор е на живо, на{" "}
+              <Link href="/ekip/trenirovka" className="text-[var(--color-accent-cyan)] hover:underline">
+                лична сесия при Рей и екипа →
+              </Link>
+            </p>
             <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
               {list.length} срещи · {withRec} със запис · {done} с разбор
             </p>
