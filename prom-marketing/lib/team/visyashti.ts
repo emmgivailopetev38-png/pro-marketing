@@ -17,20 +17,28 @@ async function hangingRows(now: Date): Promise<HangingBooking[]> {
   return (data ?? []) as HangingBooking[];
 }
 
+/** Активните клоузъри (role sales) — „срещата е на екипа“, ако картонът е на някой от тях. */
+export async function activeCloserIds(): Promise<Set<string>> {
+  const sb = createServiceClient();
+  const { data } = await sb.from("team_members").select("id").eq("role", "sales").eq("active", true);
+  return new Set(((data ?? []) as Array<{ id: string }>).map((m) => String(m.id)));
+}
+
 /** Висящите срещи на човека от картона — за питането под „Записах среща“. */
 export async function hangingForContact(who: { email: string | null; phone: string | null }, excludeId?: string | null, now: Date = new Date()) {
   return hangingForPerson(await hangingRows(now), who, now, excludeId);
 }
 
 /**
- * Баджът „⚠️ N“ до „📅 Календар“: Ивайло и мениджърът — всички висящи (само брой),
- * клоузърът — висящите на своите картони. Другите — 0.
+ * Баджът „⚠️ N“ до „📅 Календар“: Ивайло — всички висящи (само брой); мениджърът —
+ * висящите на екипа (картони на клоузъри, без личните на Ивайло); клоузърът — висящите
+ * на своите картони. Другите — 0.
  */
 export async function hangingCount(actor: TeamActor, now: Date = new Date()): Promise<number> {
   const scope = hangingScope(actor.kind === "owner" ? { kind: "owner" } : { kind: "member", role: actor.member.role });
   if (scope === "none") return 0;
   const sb = createServiceClient();
-  if (scope === "all") {
+  if (actor.kind === "owner") {
     const { count } = await sb
       .from("bookings")
       .select("id", { count: "exact", head: true })
@@ -40,7 +48,13 @@ export async function hangingCount(actor: TeamActor, now: Date = new Date()): Pr
   }
   const rows = await hangingRows(now);
   if (!rows.length || actor.kind !== "member") return 0;
-  const { data } = await sb.from("contacts").select("phone, email").eq("owner_id", actor.member.id).limit(5000);
+  // „own“ — своите картони; мениджърът — картоните на всички активни клоузъри.
+  const ownerIds =
+    scope === "own"
+      ? [actor.member.id]
+      : ((await sb.from("team_members").select("id").eq("role", "sales").eq("active", true)).data ?? []).map((m) => String((m as { id: string }).id));
+  if (!ownerIds.length) return 0;
+  const { data } = await sb.from("contacts").select("phone, email").in("owner_id", ownerIds).limit(5000);
   const phones = new Set<string>();
   const emails = new Set<string>();
   for (const c of data ?? []) {

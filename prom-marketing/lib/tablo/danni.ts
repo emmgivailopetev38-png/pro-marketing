@@ -1,6 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
-import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
+import { IZDANIYA, activeZvaneneEdition, type Izdanie } from "@/lib/uebinar/izdaniya";
 import { zarediFuniyata, type Sastoyanie } from "@/lib/uebinar/prisastvie";
 import { kluchImeil, kluchTelefon, type Ocenka } from "@/lib/uebinar/prisastvie-rules";
 import {
@@ -63,7 +63,9 @@ export interface Kupuvach {
 }
 
 export interface Tablo {
-  uebinar: { ime: string; dataLabel: string; etiket: string; sastoyanie: Sastoyanie };
+  uebinar: { ime: string; dataLabel: string; etiket: string; sastoyanie: Sastoyanie; label: string };
+  /** табовете с изданията: „29.11“, „06.12“ */
+  izdaniya: string[];
   period: Period;
   den: { ot: string | null; do: string | null };
   sinhron: { posledno: string | null; minutiPredi: number | null; imaNoviteMetriki: boolean };
@@ -148,13 +150,14 @@ interface ZapisanPalen extends Zapisan {
 }
 
 /** Записаните за този уебинар, всеки веднъж, с рекламата и докъде е стигнал след уебинара. */
-async function zapisaniSDvizhenie(sb: Sb, startMs: number): Promise<ZapisanPalen[]> {
+async function zapisaniSDvizhenie(sb: Sb, iz: Izdanie): Promise<ZapisanPalen[]> {
+  const startMs = Date.parse(iz.dateISO);
   const { data: akt } = await sb
     .from("contact_activities")
     .select("contact_id, created_at, metadata")
     .eq("activity_type", "uebinar_registration")
     // изданието се познава по датата (както във фунията на /ekip/uebinar)
-    .eq("metadata->>date_iso", NA_ZHIVO.dateISO)
+    .eq("metadata->>date_iso", iz.dateISO)
     .order("occurred_at", { ascending: true })
     .limit(5000);
   const parvi = new Map<string, { created_at: string; metadata: Record<string, unknown> | null }>();
@@ -220,16 +223,17 @@ async function zapisaniSDvizhenie(sb: Sb, startMs: number): Promise<ZapisanPalen
 
 const OCENKA_TON: Record<Ocenka, Ton> = { dobre: "dobre", sredno: "sredno", zle: "zle" };
 
-export async function zarediTablo(period: Period, now: Date = new Date()): Promise<Tablo> {
+/** `iz` — изданието на уебинара; по подразбиране последното МИНАЛО (това с данните). */
+export async function zarediTablo(period: Period, now: Date = new Date(), iz: Izdanie = activeZvaneneEdition(now)): Promise<Tablo> {
   const sb = createServiceClient();
-  const etiket = etiketNaData(NA_ZHIVO.dateISO);
-  const startMs = Date.parse(NA_ZHIVO.dateISO);
+  const etiket = etiketNaData(iz.dateISO);
+  const startMs = Date.parse(iz.dateISO);
   const d = diapazon(period, now);
 
   const [meta, zapisani, funiyata, ab] = await Promise.all([
     metaRedove(sb, etiket),
-    zapisaniSDvizhenie(sb, startMs),
-    zarediFuniyata(now).catch(() => null),
+    zapisaniSDvizhenie(sb, iz),
+    zarediFuniyata(now, iz).catch(() => null),
     sb.from("uebinar_ab").select("vid", { count: "exact", head: true }).eq("sabitie", "vizita"),
   ]);
 
@@ -297,7 +301,8 @@ export async function zarediTablo(period: Period, now: Date = new Date()): Promi
   const prihodP = zapisaniP.reduce((s, z) => s + z.prihod, 0);
 
   return {
-    uebinar: { ime: NA_ZHIVO.name, dataLabel: NA_ZHIVO.dateLabel, etiket, sastoyanie: funiyata?.sastoyanie ?? (now.getTime() < startMs ? "predi" : "sled") },
+    uebinar: { ime: iz.name, dataLabel: iz.dateLabel, etiket, label: iz.label, sastoyanie: funiyata?.sastoyanie ?? (now.getTime() < startMs ? "predi" : "sled") },
+    izdaniya: IZDANIYA.map((i) => i.label),
     period,
     den: d,
     sinhron: { posledno, minutiPredi: posledno ? Math.round((now.getTime() - Date.parse(posledno)) / 60_000) : null, imaNoviteMetriki },

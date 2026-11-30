@@ -5,7 +5,7 @@ import { sameInstant } from "@/lib/crm/booking-status";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive, isTeamMeeting, type CalMeeting } from "./kalendar-rules";
-import { fitsGrafik, freeSlots, grafikMessage, type Grafik } from "./grafik-rules";
+import { canBookLate, fitsGrafikOrLate, freeSlots, grafikMessage, lateSlots, type Grafik } from "./grafik-rules";
 import { tooEarly } from "./sreshti-zastapvane";
 import { realEmail } from "./closer-calendar-rules";
 import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-calendar";
@@ -45,7 +45,7 @@ async function context(actor: TeamActor, bookingId: string, now: Date): Promise<
     if (!may) return { ok: false, error: role === "sales" ? "Местиш само срещите, които водиш ти." : "Тази среща не е на екипа — мести я Ивайло." };
   }
   if (!MOVABLE.has(m.status)) return { ok: false, error: "Срещата вече има отбелязан изход (или не е активна) — опресни страницата." };
-    const c = m.closerId ? data.closers.find((x) => x.id === m.closerId) ?? null : null;
+  const c = m.closerId ? data.closers.find((x) => x.id === m.closerId) ?? null : null;
   const member = c ? data.members.find((x) => x.id === c.id) ?? null : null;
   return { ok: true, ctx: { data, m, closer: c ? { id: c.id, name: c.name, grafik: c.grafik, email: member?.email ?? null } : null } };
 }
@@ -66,7 +66,11 @@ export interface MoveSlots {
   /** има ли водещият график; без график — всеки час от 10:00, който не е зает */
   scheduled?: boolean;
   slots?: string[];
+  /** 🌙 късните часове до 20:00 (делник, след графика) — само за сетър, мениджър и Ивайло (както при „Записах среща“) */
+  late?: string[];
 }
+
+const allowLateFor = (actor: TeamActor) => canBookLate(actor.kind === "owner" ? "owner" : actor.member.role);
 
 /** Свободните часове на водещия клоузър — за избора в „🕐 Премести“. */
 export async function moveSlotsFor(actor: TeamActor, bookingId: string, now: Date = new Date()): Promise<MoveSlots> {
@@ -81,6 +85,10 @@ export async function moveSlotsFor(actor: TeamActor, bookingId: string, now: Dat
     closer: ctx.closer?.name ?? null,
     scheduled: !!ctx.closer?.grafik,
     slots: ctx.closer?.grafik ? freeSlots(ctx.closer.grafik, busy, now, { days: 7, limit: 16, minutes: ctx.m.minutes, leadMinutes: MOVE_LEAD_MINUTES }) : [],
+    late:
+      ctx.closer?.grafik && allowLateFor(actor)
+        ? lateSlots(ctx.closer.grafik, busy, now, { days: 7, limit: 6, minutes: ctx.m.minutes, leadMinutes: MOVE_LEAD_MINUTES })
+        : [],
   };
 }
 
@@ -106,7 +114,8 @@ export async function moveMeeting(actor: TeamActor, bookingId: string, local: st
   const busy = busyOf(ctx);
   // Клоузърът, който мести своя среща, може и извън графика си (както при „Записах среща“).
   const self = actor.kind === "member" && !!closer && actor.member.id === closer.id;
-  if (closer?.grafik && !self && !fitsGrafik(closer.grafik, iso, m.minutes)) {
+  // Сетърът, мениджърът и Ивайло — и в късните часове до 20:00 (същото правило като записването, #420).
+  if (closer?.grafik && !self && !fitsGrafikOrLate(closer.grafik, iso, allowLateFor(actor), m.minutes)) {
     const slots = freeSlots(closer.grafik, busy.map((x) => ({ at: x.at, minutes: x.minutes })), now, { days: 7, limit: 6, minutes: m.minutes, leadMinutes: MOVE_LEAD_MINUTES });
     return { ok: false, error: grafikMessage(closer.name, iso, slots) };
   }

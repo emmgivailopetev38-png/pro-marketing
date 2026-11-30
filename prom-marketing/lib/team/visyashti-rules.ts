@@ -52,13 +52,35 @@ export function hangingScope(viewer: { kind: "owner" } | { kind: "member"; role:
   return "none";
 }
 
-/** Може ли човекът да отбележи изхода: Ивайло и мениджърът — всички, клоузърът — срещите на своите картони. */
+/**
+ * Може ли човекът да отбележи изхода: Ивайло — всички; мениджърът — срещите на екипа
+ * (картонът е на клоузър от екипа, `closerIds`; личните срещи на Ивайло — не, след
+ * ревизията 30.11.2026); клоузърът — срещите на своите картони.
+ */
 export function canMarkOutcome(
   viewer: { kind: "owner" } | { kind: "member"; role: string; id: string },
-  contactOwnerId: string | null | undefined
+  contactOwnerId: string | null | undefined,
+  closerIds: ReadonlySet<string> = new Set()
 ): boolean {
-  if (viewer.kind === "owner" || viewer.role === "manager") return true;
+  if (viewer.kind === "owner") return true;
+  if (viewer.role === "manager") return !!contactOwnerId && closerIds.has(contactOwnerId);
   return !!contactOwnerId && contactOwnerId === viewer.id;
+}
+
+/**
+ * Висящите, които човекът вижда: Ивайло — всички; мениджърът („all“) — само срещите
+ * на екипа (водени от клоузър); клоузърът („own“) — своите. Личните на Ивайло — само той.
+ */
+export function visibleHanging<T extends { closerId: string | null }>(
+  rows: T[],
+  viewer: { kind: "owner" } | { kind: "member"; role: string; id: string },
+  closerIds: ReadonlySet<string>
+): T[] {
+  if (viewer.kind === "owner") return rows;
+  const scope = hangingScope(viewer);
+  if (scope === "none") return [];
+  if (scope === "own") return rows.filter((m) => m.closerId === viewer.id);
+  return rows.filter((m) => !!m.closerId && closerIds.has(m.closerId));
 }
 
 /** Предупреждението под „Записах среща“. */

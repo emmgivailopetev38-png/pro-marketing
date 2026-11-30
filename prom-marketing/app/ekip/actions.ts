@@ -34,9 +34,10 @@ import { sameInstant } from "@/lib/crm/booking-status";
 import { EKIP_ACTIONS, type EkipActionKind, type EkipActionResult } from "@/lib/team/types";
 import { joinBusiness } from "@/lib/team/business";
 import type { ContactStage } from "@/lib/contacts/types";
-import { hangingForContact } from "@/lib/team/visyashti";
+import { activeCloserIds, hangingForContact } from "@/lib/team/visyashti";
 import { canMarkOutcome, hangingWarning } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
+import { pravoNa } from "@/lib/team/prava";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -113,6 +114,8 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "zvanene");
+  if (zabrana) return { ok: false, error: zabrana };
 
   const contactId = str(formData, "contact_id");
   const action = str(formData, "action") as EkipActionKind;
@@ -446,7 +449,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           const canMark =
             actor.kind === "owner" ||
             (!isKonsultant(actor.member) &&
-              canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, (own as { owner_id?: string | null } | null)?.owner_id ?? null));
+              canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, (own as { owner_id?: string | null } | null)?.owner_id ?? null, await activeCloserIds()));
           hanging = pending.map((h) => ({ id: h.id, whenIso: h.scheduled_at, when: fmtSofia(h.scheduled_at), canMark }));
           message += ` ${pending.map((h) => hangingWarning(fmtSofia(h.scheduled_at))).join(" ")}${canMark ? "" : " (отбелязва я водещият ѝ)"}`;
           meta.hanging_meetings = pending.map((h) => ({ booking_id: h.id, at: h.scheduled_at }));

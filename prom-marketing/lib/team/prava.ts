@@ -1,0 +1,55 @@
+/**
+ * Какво СЪРВЪРЪТ приема от кого (30.11.2026, след ревизията — С3). Бутоните са
+ * скрити по ролята, но ID-тата на server actions-ите са в публичния JS, затова
+ * всяко пишещо действие в /ekip проверява и тук. Какво се вижда — не се променя.
+ *
+ * - Ивайло (owner) — всичко.
+ * - Консултантът (org konsultant, Стефчо) — само гледа: нищо пишещо в CRM-а.
+ * - „Напомняне“ (Росенка) — само изходите на напомнянията.
+ * - Останалите — по ролята, както са бутоните в UI-а (+ модулът, където го има).
+ */
+import { canSee } from "./roles";
+import { isKonsultant, type TeamMember, type TeamModule } from "./types";
+
+export type EkipDeistvie =
+  /** ekipAction — изходите на обажданията и „Записах среща“ (опашката, лийдовете) */
+  | "zvanene"
+  /** „Проведена / Не се яви / DQ“ */
+  | "izhod_sreshta"
+  /** „🕐 Премести“ */
+  | "premesti"
+  /** „Изпратих“ / „❌ Отказа срещата“ / 🎥 линкът от записа */
+  | "sreshta"
+  /** „🧠 Поискай анализ“ в /ekip/razgovori */
+  | "analiz"
+  /** изходите в /ekip/napomnyaniya */
+  | "napomnyane";
+
+type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
+
+const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly string[]> = {
+  zvanene: ["setter", "sales", "manager"],
+  izhod_sreshta: ["setter", "sales", "manager"],
+  premesti: ["setter", "sales", "manager"],
+  sreshta: ["setter", "sales", "manager"],
+};
+
+const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
+  analiz: "razgovori",
+  napomnyane: "napomnyaniya",
+};
+
+/** null = може; иначе — грешката на български за екрана. */
+export function pravoNa(kto: Kto, d: EkipDeistvie): string | null {
+  if (kto.kind === "owner") return null;
+  const m = kto.member;
+  if (isKonsultant(m)) return "Профилът ти е само за преглед — това действие го прави екипът.";
+  if (m.role === "napomnyane") return d === "napomnyane" ? null : "Профилът ти е само за напомнянията за уебинара.";
+  const modul = MODUL[d];
+  if (modul) return canSee(m, modul) ? null : "Нямаш достъп до това действие.";
+  const roli = ROLI[d as keyof typeof ROLI];
+  if (roli.includes(m.role)) return null;
+  // Профил с включена опашка / лийдове / продажби (отметка в /admin/ekip) — звъни и пише срещи.
+  if ((d === "zvanene" || d === "sreshta") && (["zvanene", "liidove", "prodazhbi"] as const).some((x) => canSee(m, x))) return null;
+  return "Нямаш права за това действие.";
+}

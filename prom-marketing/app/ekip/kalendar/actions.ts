@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getTeamActor, requireTeamActor } from "@/lib/team/session";
+import { pravoNa } from "@/lib/team/prava";
 import { cleanMeetUrl, getMemberById, updateMember } from "@/lib/team/repository";
 import { freeSlotsByCloser, type CloserSlots } from "@/lib/team/kalendar";
 import { canBookLate, readGrafik } from "@/lib/team/grafik-rules";
@@ -75,6 +76,8 @@ export async function freeSlotsAction(): Promise<{ ok: boolean; closers: CloserS
 export async function moveSlotsAction(bookingId: string): Promise<MoveSlots> {
   const actor = await getTeamActor().catch(() => null);
   if (!actor) return { ok: false, error: "Сесията е изтекла — влез отново." };
+  const zabrana = pravoNa(actor, "premesti");
+  if (zabrana) return { ok: false, error: zabrana };
   return moveSlotsFor(actor, String(bookingId ?? "").trim()).catch(() => ({ ok: false, error: "Часовете не се заредиха — опитай пак." }));
 }
 
@@ -89,6 +92,8 @@ export async function moveMeetingAction(bookingId: string, local: string): Promi
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  const zabrana = pravoNa(actor, "premesti");
+  if (zabrana) return { ok: false, error: zabrana };
   const r = await moveMeeting(actor, String(bookingId ?? "").trim(), String(local ?? "").trim());
   if (!r.ok) return { ok: false, error: r.error ?? "Не се премести." };
   revalidatePath("/ekip/kalendar");

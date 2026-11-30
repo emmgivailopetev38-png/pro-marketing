@@ -12,7 +12,7 @@ import { GrafikGrid } from "@/components/ekip/GrafikGrid";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
-import { hangingScope, isHanging } from "@/lib/team/visyashti-rules";
+import { isHanging, visibleHanging } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
 import { ekBadge } from "@/components/ekip/ui";
 
@@ -132,14 +132,12 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const past = list.filter((m) => m.at < nowIso && m.at >= weekAgoIso).sort((a, b) => b.at.localeCompare(a.at));
   const unmarked = past.filter((m) => isLive(m.status)).length;
   // ⚠️ Висящите — минали срещи без изход, БЕЗ таван назад (30.11.2026: 13.11, 17.11, 23.11 не се виждаха никъде).
-  // Ивайло и мениджърът — всички; клоузърът — своите. Най-старите първи.
-  const hScope = hangingScope(actor.kind === "owner" ? { kind: "owner" } : { kind: "member", role: actor.member.role });
-  const hanging =
-    hScope === "none"
-      ? []
-      : data.meetings
-          .filter((m) => isHanging(m.status, m.at, now) && (hScope === "all" || m.closerId === actor.member?.id))
-          .sort((a, b) => a.at.localeCompare(b.at));
+  // Ивайло — всички; мениджърът — срещите на екипа (не личните на Ивайло); клоузърът — своите. Най-старите първи.
+  const hanging = visibleHanging(
+    data.meetings.filter((m) => isHanging(m.status, m.at, now)),
+    actor.kind === "owner" ? { kind: "owner" } : { kind: "member", role: actor.member.role, id: actor.member.id },
+    closerIds
+  ).sort((a, b) => a.at.localeCompare(b.at));
   const canMarkHere = actor.kind === "owner" || !isKonsultant(actor.member);
   // Целият екип (25.11.2026): клоузърите (водят срещи) и сетърите (звънят) — всеки със своя график.
   const people = [
@@ -160,7 +158,9 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const mayMove = (m: CalMeeting) =>
     (m.status === "accepted" || m.status === "pending") &&
     (actor.kind === "owner" ||
-      (me?.role === "sales" ? m.closerId === me.id : (me?.role === "setter" || me?.role === "manager") && !!m.closerId && closerIds.has(m.closerId)));
+      // Консултантът (Стефчо) само гледа — без „🕐 Премести“ (сървърът също му отказва).
+      (!isKonsultant(me) &&
+        (me?.role === "sales" ? m.closerId === me.id : (me?.role === "setter" || me?.role === "manager") && !!m.closerId && closerIds.has(m.closerId))));
   const ownGrid = !!me && (me.role === "sales" || me.role === "setter");
   const seesTeam = actor.kind === "owner" || me?.role === "manager";
   const grafikOf = ownGrid ? people.find((x) => x.id === me!.id) ?? null : seesTeam ? people.find((x) => x.id === sp.g) ?? people[0] ?? null : null;
@@ -316,7 +316,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
           <section className="rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-amber-200">⚠️ Минали срещи без изход · {hanging.length}</h2>
             <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
-              {hScope === "all" ? "Всички висящи на екипа, най-старите първи." : "Твоите висящи, най-старите първи."} Отбележи изхода (проведена · не се яви · DQ) — или „🕐
+              {actor.kind === "owner" ? "Всички висящи, най-старите първи." : actor.member.role === "manager" ? "Висящите на екипа (срещите на клоузърите), най-старите първи." : "Твоите висящи, най-старите първи."} Отбележи изхода (проведена · не се яви · DQ) — или „🕐
               Премести“, ако не се е състояла (новият час е поне 30 мин напред).
             </p>
             <ul className="mt-3 space-y-2">

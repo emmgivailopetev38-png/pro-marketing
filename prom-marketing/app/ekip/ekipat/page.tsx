@@ -43,6 +43,8 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
   const isOwner = actor.kind === "owner";
   // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
   const pari = seesAnyMoney(viewer);
+  // Росенка (роля „напомняне“) звъни само преди уебинара — тя е в „⚡ Днес“, не в голямата таблица и EOD.
+  const hora = board.people.filter((p) => p.role !== "napomnyane");
   const dnes = board.people.map((p) => ({ p, d: p.daily[0] ?? { calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0 } }));
   const th = "px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]";
   const td = "px-2 py-2 text-sm tabular-nums";
@@ -142,7 +144,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">👥 Хората · {periodLabel(board.days)}</h2>
-          {board.people.length === 0 ? (
+          {hora.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--color-text-secondary)]">Още няма сетър или клоузър с вход. Щом приемат поканите си, излизат тук.</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
@@ -164,7 +166,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                   </tr>
                 </thead>
                 <tbody>
-                  {board.people.map((p) => (
+                  {hora.map((p) => (
                     <tr key={p.id} className="border-b border-white/5 align-top">
                       <td className="px-2 py-2">
                         <p className="text-sm font-semibold">
@@ -243,12 +245,12 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
           </details>
         </section>
 
-        {board.people.some((p) => p.daily.some((d) => d.calls + d.booked + d.held + d.noShow > 0)) && (
+        {hora.some((p) => p.daily.some((d) => d.calls + d.booked + d.held + d.noShow > 0)) && (
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">📋 Ден по ден · дневният отчет (EOD)</h2>
             <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">Последните 10 дни на всеки човек — пише се само, от бутоните в картите. Няма какво да се попълва на ръка.</p>
             <div className="mt-2 space-y-2">
-              {board.people
+              {hora
                 .filter((p) => p.daily.some((d) => d.calls + d.booked + d.held + d.noShow > 0))
                 .map((p) => (
                   <details key={p.id} className="rounded-xl border border-white/10 px-3 py-2">

@@ -138,6 +138,9 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
     if (res?.ok) writeDraft(lead.id, "");
     return res;
   }, null);
+  // Срещата е записана от горния „📅 Запиши среща“ — картата се затваря като при долния бутон,
+  // за да не може същата среща да се запише втори път (ревизията 30.11.2026, С4).
+  const [topSaved, setTopSaved] = useState<EkipActionResult | null>(null);
   // При отказана или пропусната среща формата е отворена веднага — целта е нов час, не бутон.
   const [open, setOpen] = useState(mode === "retry" || mode === "cancelled" || mode === "noshow");
   const [preset, setPreset] = useState<string>("3h");
@@ -173,11 +176,12 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   calParams.set("attendeePhoneNumber", lead.phone);
   const calUrl = `${CAL_URL}?${calParams.toString()}`;
 
-  if (state?.ok && !state.keep) {
+  const done = topSaved ?? (state?.ok && !state.keep ? state : null);
+  if (done) {
     return (
       <article className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-        ✅ {name}: {state.message}
-        <VisyashtiSreshti items={state.hanging} name={name} />
+        ✅ {name}: {done.message}
+        <VisyashtiSreshti items={done.hanging} name={name} />
       </article>
     );
   }
@@ -273,7 +277,15 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       {/* Пряк път (30.11.2026, Сезер): свободните часове и „Записах среща“ веднага при
           отваряне на картата, докато е в разговора — същата форма и ekipAction като долу. */}
       <div className="mt-2">
-        <ZapishiSreshta contactId={lead.id} hasEmail={!!lead.email} closers={closers} />
+        <ZapishiSreshta
+          contactId={lead.id}
+          hasEmail={!!lead.email}
+          closers={closers}
+          onSaved={(r) => {
+            writeDraft(lead.id, "");
+            setTopSaved(r);
+          }}
+        />
       </div>
 
       {opener && (

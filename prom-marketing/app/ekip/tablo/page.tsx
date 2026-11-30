@@ -6,6 +6,7 @@ import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { TabloStefcho } from "@/components/admin/TabloStefcho";
 import { PERIODI, zarediTablo, type Period } from "@/lib/tablo/danni";
+import { izdaniePoLabel } from "@/lib/uebinar/izdaniya";
 import type { Nivo } from "@/lib/tablo/metriki";
 
 export const dynamic = "force-dynamic";
@@ -16,14 +17,14 @@ export const dynamic = "force-dynamic";
  * (zarediTablo — една сметка), но парите (разход, цени, приход, ROAS) вижда само
  * собственикът; мениджърът и консултантът — бройките и процентите.
  */
-export default async function EkipTabloPage({ searchParams }: { searchParams: Promise<{ p?: string; nivo?: string }> }) {
+export default async function EkipTabloPage({ searchParams }: { searchParams: Promise<{ p?: string; nivo?: string; u?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "tablo")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const period: Period = PERIODI.find((x) => x.kluch === sp.p)?.kluch ?? "vsichko";
   const nivo: Nivo = sp.nivo === "campaign" || sp.nivo === "adset" ? sp.nivo : "ad";
-  const [nav, t] = await Promise.all([ekipNav(actor), zarediTablo(period)]);
+  const [nav, t] = await Promise.all([ekipNav(actor), zarediTablo(period, new Date(), izdaniePoLabel(sp.u))]);
   const isOwner = actor.kind === "owner";
 
   return (

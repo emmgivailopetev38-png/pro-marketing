@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
+import { activeZvaneneEdition, kluchNa, type Izdanie } from "@/lib/uebinar/izdaniya";
 import { loadLeadCards } from "@/lib/team/queue";
 import { loadRotationPool } from "@/lib/team/routing";
 import { seesLead } from "@/lib/team/routing-rules";
@@ -102,14 +103,14 @@ async function pratiOferta(cfg: { key: string; web: string }, offerAt: string | 
   }
 }
 
-/** Записаните за ТОВА издание (по датата в записването). */
-async function zapisaniIds(sb: Sb): Promise<string[]> {
+/** Записаните за изданието (по датата в записването); без него — сегашното NA_ZHIVO. */
+async function zapisaniIds(sb: Sb, dateISO: string = NA_ZHIVO.dateISO): Promise<string[]> {
   const { rows } = await allRows<{ contact_id: string }>((from, to) =>
     sb
       .from("contact_activities")
       .select("contact_id")
       .eq("activity_type", "uebinar_registration")
-      .eq("metadata->>date_iso", NA_ZHIVO.dateISO)
+      .eq("metadata->>date_iso", dateISO)
       .order("occurred_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, to)
@@ -328,19 +329,19 @@ interface StatRed {
   obnoveno_at: string;
 }
 
-async function statRed(sb: Sb): Promise<StatRed | null> {
-  const { data } = await sb.from("uebinar_statistika").select("*").eq("uebinar", UEBINAR_KLUCH).maybeSingle();
+async function statRed(sb: Sb, kluch: string): Promise<StatRed | null> {
+  const { data } = await sb.from("uebinar_statistika").select("*").eq("uebinar", kluch).maybeSingle();
   return (data as StatRed | null) ?? null;
 }
 
-function sastoyanieNa(st: StatRed | null, now: Date): Sastoyanie {
-  if (now.getTime() < Date.parse(NA_ZHIVO.dateISO)) return "predi";
-  return priklyuchil({ krajAt: st?.kraj_at ?? null, nachaloISO: NA_ZHIVO.dateISO }, now) ? "sled" : "na_zhivo";
+function sastoyanieNa(st: StatRed | null, now: Date, iz: Pick<Izdanie, "dateISO">): Sastoyanie {
+  if (now.getTime() < Date.parse(iz.dateISO)) return "predi";
+  return priklyuchil({ krajAt: st?.kraj_at ?? null, nachaloISO: iz.dateISO }, now) ? "sled" : "na_zhivo";
 }
 
 /** Краят, от който се броят обажданията — Notifier, иначе 4 часа след началото. */
-function krajIso(st: StatRed | null): string {
-  return st?.kraj_at ?? new Date(Date.parse(NA_ZHIVO.dateISO) + 4 * 3_600_000).toISOString();
+function krajIso(st: StatRed | null, iz: Pick<Izdanie, "dateISO">): string {
+  return st?.kraj_at ?? new Date(Date.parse(iz.dateISO) + 4 * 3_600_000).toISOString();
 }
 
 async function opitiSled(sb: Sb, ids: string[], sled: string): Promise<OpitRed[]> {
@@ -388,19 +389,25 @@ export interface UebinarOpashka {
  * Опашките „🎓 Уебинар“ при сетъра (`viewerId` = неговите по ротацията; null =
  * собственикът вижда всички). Преди края — само броят записани.
  */
-export async function zarediUebinarOpashka(viewerId: string | null, koiZvani: string, now: Date = new Date()): Promise<UebinarOpashka> {
+export async function zarediUebinarOpashka(
+  viewerId: string | null,
+  koiZvani: string,
+  now: Date = new Date(),
+  iz: Izdanie = activeZvaneneEdition(now)
+): Promise<UebinarOpashka> {
   const sb = createServiceClient();
-  const den = denNaUebinara(NA_ZHIVO.dateISO);
-  const [ids, st, pool] = await Promise.all([zapisaniIds(sb), statRed(sb), viewerId ? loadRotationPool() : Promise.resolve([])]);
+  const kluch = kluchNa(iz);
+  const den = denNaUebinara(iz.dateISO);
+  const [ids, st, pool] = await Promise.all([zapisaniIds(sb, iz.dateISO), statRed(sb, kluch), viewerId ? loadRotationPool() : Promise.resolve([])]);
   const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; source: string; created_at: string; routed_to: string | null }>(ids, (part) =>
     sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
   );
   const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
   const moi = kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id);
-  const sastoyanie = sastoyanieNa(st, now);
+  const sastoyanie = sastoyanieNa(st, now, iz);
   const prazno: UebinarOpashka = {
     sastoyanie,
-    dateLabel: NA_ZHIVO.dateLabel,
+    dateLabel: iz.dateLabel,
     den,
     zapisani: moi.length,
     zapisaliChas: 0,
@@ -412,10 +419,10 @@ export async function zarediUebinarOpashka(viewerId: string | null, koiZvani: st
   if (sastoyanie !== "sled" || moi.length === 0) return prazno;
 
   const redove = await poParcheta<PrisastvieRed>(moi, (part) =>
-    sb.from("uebinar_prisastvie").select("*").eq("uebinar", UEBINAR_KLUCH).in("contact_id", part)
+    sb.from("uebinar_prisastvie").select("*").eq("uebinar", kluch).in("contact_id", part)
   );
   if (redove.length === 0) return prazno;
-  const sled = krajIso(st);
+  const sled = krajIso(st, iz);
   const opiti = await opitiSled(sb, redove.map((r) => r.contact_id), sled);
 
   const grupi: GrupaZaZvanene[] = [];
@@ -446,12 +453,13 @@ export async function zarediUebinarOpashka(viewerId: string | null, koiZvani: st
 }
 
 /** Само числото за таба — без картите (бързо, за всеки изглед на /ekip). */
-export async function broiZaZvanene(viewerId: string | null, now: Date = new Date()): Promise<number | null> {
+export async function broiZaZvanene(viewerId: string | null, now: Date = new Date(), iz: Izdanie = activeZvaneneEdition(now)): Promise<number | null> {
   try {
     const sb = createServiceClient();
-    const st = await statRed(sb);
-    if (sastoyanieNa(st, now) !== "sled") return 0;
-    const [ids, pool] = await Promise.all([zapisaniIds(sb), viewerId ? loadRotationPool() : Promise.resolve([])]);
+    const kluch = kluchNa(iz);
+    const st = await statRed(sb, kluch);
+    if (sastoyanieNa(st, now, iz) !== "sled") return 0;
+    const [ids, pool] = await Promise.all([zapisaniIds(sb, iz.dateISO), viewerId ? loadRotationPool() : Promise.resolve([])]);
     const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; source: string; created_at: string; routed_to: string | null }>(ids, (part) =>
       sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
     );
@@ -459,10 +467,10 @@ export async function broiZaZvanene(viewerId: string | null, now: Date = new Dat
     const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
     const moi = kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id);
     const redove = await poParcheta<{ contact_id: string; segment: SegmentKey }>(moi, (part) =>
-      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", UEBINAR_KLUCH).in("contact_id", part)
+      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluch).in("contact_id", part)
     );
     const zaGrupi = redove.filter((r) => (RED_NA_ZVANENE as readonly string[]).includes(r.segment)).map((r) => r.contact_id);
-    const sled = krajIso(st);
+    const sled = krajIso(st, iz);
     const opiti = await opitiSled(sb, zaGrupi, sled);
     return oshteNeobadeni(zaGrupi, opiti, sled).length;
   } catch {
@@ -498,6 +506,8 @@ export interface ChovekRed {
 export interface UebinarFunia {
   sastoyanie: Sastoyanie;
   dateLabel: string;
+  /** кратко име на изданието: „29.11“ */
+  label: string;
   zapisani: number;
   st: StatRed | null;
   stapki: Stapka[];
@@ -507,19 +517,24 @@ export interface UebinarFunia {
   imaNotifier: boolean;
 }
 
-/** Числата на уебинара за /ekip/uebinar, мениджърите и клоузърите. */
-export async function zarediFuniyata(now: Date = new Date()): Promise<UebinarFunia> {
+/**
+ * Числата на уебинара за /ekip/uebinar, мениджърите и клоузърите. Изданието по
+ * подразбиране е това с данните (последното минало — activeZvaneneEdition);
+ * /ekip/uebinar подава сегашното (TEKUSHTO), защото там се води живият уебинар.
+ */
+export async function zarediFuniyata(now: Date = new Date(), iz: Izdanie = activeZvaneneEdition(now)): Promise<UebinarFunia> {
   const sb = createServiceClient();
-  const [ids, st] = await Promise.all([zapisaniIds(sb), statRed(sb)]);
-  const sastoyanie = sastoyanieNa(st, now);
+  const kluch = kluchNa(iz);
+  const [ids, st] = await Promise.all([zapisaniIds(sb, iz.dateISO), statRed(sb, kluch)]);
+  const sastoyanie = sastoyanieNa(st, now, iz);
   const redove = await poParcheta<PrisastvieRed>(ids, (part) =>
-    sb.from("uebinar_prisastvie").select("*").eq("uebinar", UEBINAR_KLUCH).in("contact_id", part)
+    sb.from("uebinar_prisastvie").select("*").eq("uebinar", kluch).in("contact_id", part)
   );
-  const sled = krajIso(st);
+  const sled = krajIso(st, iz);
   const opiti = redove.length ? await opitiSled(sb, redove.map((r) => r.contact_id), sled) : [];
 
   // Срещите на записаните след началото на уебинара: проведени, неявили се.
-  const start = Date.parse(NA_ZHIVO.dateISO);
+  const start = Date.parse(iz.dateISO);
   const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; stage: string }>(ids, (part) =>
     sb.from("contacts").select("id, email, phone, stage").in("id", part)
   );
@@ -592,7 +607,8 @@ export async function zarediFuniyata(now: Date = new Date()): Promise<UebinarFun
 
   return {
     sastoyanie,
-    dateLabel: NA_ZHIVO.dateLabel,
+    dateLabel: iz.dateLabel,
+    label: iz.label,
     zapisani: ids.length,
     st,
     stapki,

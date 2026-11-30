@@ -63,6 +63,7 @@ export function MeetingMove({ bookingId, past = false }: { bookingId: string; pa
     );
   }
   const slots = info?.slots ?? [];
+  const late = info?.late ?? [];
   return (
     <div className="mt-2 w-full rounded-xl border border-sky-400/30 bg-sky-500/[0.06] p-3 text-xs sm:max-w-lg">
       <p className="font-semibold text-sky-100">🕐 Нов час за срещата{info?.name ? ` с ${info.name}` : ""}</p>
@@ -85,6 +86,23 @@ export function MeetingMove({ bookingId, past = false }: { bookingId: string; pa
                   {slotLabel(s)}
                 </button>
               ))}
+            </div>
+          )}
+          {late.length > 0 && (
+            <div className="mt-2">
+              <p className="text-[11px] text-indigo-200/80">🌙 Късни часове (до 20:00, след графика)</p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {late.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setChosen(s)}
+                    className={`rounded-md border px-1.5 py-0.5 tabular-nums ${chosen === s ? "border-indigo-300 bg-indigo-400/25 text-indigo-50" : "border-indigo-400/40 text-indigo-100"}`}
+                  >
+                    {slotLabel(s)}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <label className="mt-2 block text-[11px] text-sky-100/80">

@@ -36,9 +36,24 @@ function Btn() {
  * на опашката: същият ekipAction (action=meeting), същите свободни часове на клоузърите
  * (FreeSlots), същият избор „кой води“, графикът, поканата .ics/Cal.com и CAPI.
  */
-export function ZapishiSreshta({ contactId, hasEmail, closers }: { contactId: string; hasEmail: boolean; closers: CloserOption[] }) {
+export function ZapishiSreshta({
+  contactId,
+  hasEmail,
+  closers,
+  onSaved,
+}: {
+  contactId: string;
+  hasEmail: boolean;
+  closers: CloserOption[];
+  /** след успешен запис — картата на опашката се затваря като при долния бутон (без втори запис) */
+  onSaved?: (r: EkipActionResult) => void;
+}) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState<EkipActionResult | null, FormData>(ekipAction, null);
+  const [state, action] = useActionState<EkipActionResult | null, FormData>(async (prev, fd) => {
+    const r = await ekipAction(prev, fd);
+    if (r?.ok) onSaved?.(r);
+    return r;
+  }, null);
 
   if (state?.ok) {
     return (

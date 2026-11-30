@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTeamActor } from "@/lib/team/session";
 import { allowed } from "@/lib/team/nav";
+import { pravoNa } from "@/lib/team/prava";
 import { createServiceClient } from "@/lib/supabase/service";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { NAPOMNYANE_LABEL, isNapomnyaneOutcome } from "@/lib/team/napomnyaniya-rules";
@@ -15,7 +16,7 @@ import { NAPOMNYANE_LABEL, isNapomnyaneOutcome } from "@/lib/team/napomnyaniya-r
  */
 export async function napomnyaneAction(fd: FormData): Promise<void> {
   const actor = await getTeamActor();
-  if (!actor || !allowed(actor, "napomnyaniya")) return;
+  if (!actor || !allowed(actor, "napomnyaniya") || pravoNa(actor, "napomnyane")) return;
   const contactId = String(fd.get("contact_id") ?? "");
   const outcome = String(fd.get("outcome") ?? "");
   const grupa = String(fd.get("grupa") ?? "") === "izpusnali" ? "izpusnali" : "novi";
