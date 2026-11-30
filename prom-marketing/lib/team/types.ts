@@ -51,6 +51,8 @@ export const TEAM_MODULES = [
   "napredak",
   "belezhki",
   "demo",
+  "razgovori",
+  "trenirovka",
 ] as const;
 export type TeamModule = (typeof TEAM_MODULES)[number];
 
@@ -82,6 +84,8 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   belezhki: "Бележки · за системата",
   demo: "Демо · системата, сайтът, видеата",
   oferti: "Оферти · PDF за клиента",
+  razgovori: "Разговори · записите и разборите на срещите",
+  trenirovka: "Тренировка · разговор с AI лийд",
 };
 
 export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
@@ -104,6 +108,8 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   belezhki: "/ekip/belezhki",
   demo: "/ekip/demo",
   oferti: "/ekip/oferti",
+  razgovori: "/ekip/razgovori",
+  trenirovka: "/ekip/trenirovka",
 };
 
 export interface TeamPermissions {

@@ -29,13 +29,15 @@ const SHORT: Record<string, string> = {
   napredak: "📈 Напредък",
   belezhki: "📝 Бележки",
   demo: "🎬 Демо",
+  razgovori: "🎙 Разговори",
+  trenirovka: "🏋️ Тренировка",
 };
 
 /** Групите в менюто вляво — като в истински CRM: работата горе, числата, продажбата, помощта. */
 const GROUPS: Array<{ title: string; modules: string[] }> = [
   { title: "Работа", modules: ["zvanene", "prodazhbi", "kalendar", "liidove", "zadachi", "saobshtenia"] },
   { title: "Числа", modules: ["napredak", "klasacia", "ekipat", "biznes"] },
-  { title: "Продажба", modules: ["ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },
+  { title: "Продажба", modules: ["razgovori", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
 ];
 

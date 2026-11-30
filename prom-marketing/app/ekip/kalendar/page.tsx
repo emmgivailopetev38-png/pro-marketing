@@ -9,6 +9,7 @@ import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
 import { GrafikGrid } from "@/components/ekip/GrafikGrid";
+import { CopyPhone } from "@/components/ekip/CopyPhone";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +46,12 @@ function Meeting({ m, past, canOpen }: { m: CalMeeting; past: boolean; canOpen: 
       </div>
       <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
         {m.phone ? (
-          <a href={`tel:${m.phone}`} className="text-[var(--color-accent-cyan)]">
-            {m.phone}
-          </a>
+          <>
+            <a href={`tel:${m.phone}`} className="text-[var(--color-accent-cyan)]">
+              {m.phone}
+            </a>
+            <CopyPhone phone={m.phone} className="ml-1.5" />
+          </>
         ) : (
           "без телефон"
         )}

@@ -22,9 +22,9 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // Мениджърът на продажбите (от 24.11.2026, RevStream): хората, срещите и числата на екипа,
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
-  manager: ["ekipat", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki"],
-  setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
-  sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki"],
+  manager: ["ekipat", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka"],
+  setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka"],
+  sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   marketing: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
 };
