@@ -91,10 +91,14 @@ export function ZapishiSreshta({ contactId, hasEmail, closers }: { contactId: st
         <input type="checkbox" name="invite" value="1" defaultChecked className="mt-0.5 accent-emerald-400" />
         <span>📨 Покана с Meet линк по имейл за човека</span>
       </label>
+      <label htmlFor={`note-${contactId}`} className="mt-1.5 block text-[11px] font-semibold text-sky-200">
+        📝 История на разговора
+      </label>
       <textarea
+        id={`note-${contactId}`}
         name="note"
-        rows={2}
-        placeholder="Бележка за клоузъра (по желание)"
+        rows={3}
+        placeholder="Какво каза човекът, възражения, какво се разбрахте… Клоузърът ще го прочете преди срещата."
         className="mt-1.5 w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-xs text-[var(--color-text-primary)]"
       />
       {state?.error && <p className="mt-1.5 whitespace-pre-line text-xs text-rose-300">{state.error}</p>}

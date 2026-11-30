@@ -190,6 +190,21 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             {row.last_activity.by ?? "—"} · {row.last_activity.title} · {ago(row.last_activity.at)}
           </p>
         )}
+        {/* „История на лийда“ (30.11.2026): какво е разказал търговецът след всеки разговор. */}
+        {row.stories.length > 0 && (
+          <div aria-label="История на разговорите" className="space-y-1">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">📝 История на разговорите</p>
+            {row.stories.map((s, i) => (
+              <div key={`${s.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-2 py-1 text-[11px] leading-snug">
+                <p className="text-[10px] text-[var(--color-text-tertiary)]">
+                  {when(s.at)} · {s.by ?? "—"}
+                  {s.title ? ` · ${s.title}` : ""}
+                </p>
+                <PokazhiVsichko text={s.text} lines={3} className="text-[var(--color-text-primary)]" />
+              </div>
+            ))}
+          </div>
+        )}
         {row.brief && <BriefBox brief={row.brief} />}
       </div>
 
