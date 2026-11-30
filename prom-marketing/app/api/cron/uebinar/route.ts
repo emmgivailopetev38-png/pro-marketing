@@ -8,6 +8,7 @@ import { VIBER_MEDIA, VIBER_ODOBRENI, dalzhimiPostove, viberPostZa, type ViberPo
 import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
 import { sinhroniziraiPrisastvie } from "@/lib/uebinar/prisastvie";
+import { pratiSledUebinara } from "@/lib/uebinar/sled-izprashtane";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -122,6 +123,12 @@ export async function GET(request: Request) {
     }
   }
 
+  // 4б) Поредицата „След уебинара“ (П1–П3 към безплатния разговор) — lib/uebinar/sled-uebinara.ts.
+  const sled = await pratiSledUebinara(sb, { ids, akademia, otpisani, now, doKoga: started + 270_000 }).catch((e) => {
+    console.error("[cron/uebinar] sled", e instanceof Error ? e.message : e);
+    return { greshka: true };
+  });
+
   // 5) SMS-ите: всеки записан с телефон отива веднъж в Notifier (обикновено още при записването).
   for (const c of contacts) {
     if (Date.now() - started > 280_000) break;
@@ -161,7 +168,7 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, zapisani: contacts.length, ...out, prisastvie });
+  return NextResponse.json({ ok: true, zapisani: contacts.length, ...out, sled, prisastvie });
 }
 
 const VIBER_WEBHOOK = "https://promarketing.pw/api/webhooks/viber-kanal";
