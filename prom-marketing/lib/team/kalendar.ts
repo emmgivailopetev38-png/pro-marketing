@@ -7,7 +7,7 @@ import { sortClosers } from "./closer-rules";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { phoneKey9 } from "./manager-rules";
 import { feedToken, isLive, type CalMeeting } from "./kalendar-rules";
-import { freeSlots, readGrafik, type Grafik } from "./grafik-rules";
+import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import type { TeamMember } from "./types";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet. */
@@ -122,6 +122,8 @@ export interface CloserSlots {
   scheduled: boolean;
   /** следващите свободни часове („2026-11-27T18:00“, София) */
   slots: string[];
+  /** 🌙 късните часове след графика до 20:00 (делник) — за сетъра, когато лийдът може само вечер */
+  late: string[];
 }
 
 /** Свободните часове на клоузърите по графиците им — за „Записах среща“ и за отказа при зает час. */
@@ -129,17 +131,16 @@ export async function freeSlotsByCloser(now: Date = new Date(), onlyId?: string 
   const data = await loadCalendar(now, 0.1, 9);
   return data.closers
     .filter((c) => !onlyId || c.id === onlyId)
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      scheduled: !!c.grafik,
-      slots: freeSlots(
-        c.grafik,
-        data.meetings.filter((m) => m.closerId === c.id && isLive(m.status)).map((m) => ({ at: m.at, minutes: m.minutes })),
-        now,
-        { days: 7, limit }
-      ),
-    }));
+    .map((c) => {
+      const busy = data.meetings.filter((m) => m.closerId === c.id && isLive(m.status)).map((m) => ({ at: m.at, minutes: m.minutes }));
+      return {
+        id: c.id,
+        name: c.name,
+        scheduled: !!c.grafik,
+        slots: freeSlots(c.grafik, busy, now, { days: 7, limit }),
+        late: lateSlots(c.grafik, busy, now, { days: 7, limit: 6 }),
+      };
+    });
 }
 
 /** Личният линк за абонамент на този човек (или на собственика — key „owner“). */

@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { fitsGrafik, grafikMessage, grafikMessageAll, readGrafik } from "@/lib/team/grafik-rules";
+import { LATE_NOTE, canBookLate, fitsGrafik, fitsGrafikOrLate, grafikMessage, grafikMessageAll, readGrafik } from "@/lib/team/grafik-rules";
 import { freeSlotsByCloser } from "@/lib/team/kalendar";
 import { createServiceClient } from "@/lib/supabase/service";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
@@ -263,8 +263,11 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         let hit = findOverlap(meetingIso, mineBusy, who);
         // „🗓 Моят график“ (25.11.2026): клоузърът води срещи само в часовете, в които е на линия.
         // Без график — без ограничение. Клоузърът, който записва среща сам на себе си, не се спира.
+        // 🌙 Сетърът (и мениджърът, и Ивайло) записва и късен час: в делник след края на графика до 20:00 —
+        // лийдът може само вечер (30.11.2026). Застъпването и минималното предизвестие остават.
+        const allowLate = canBookLate(actor.kind === "owner" ? "owner" : actor.member.role);
         const onLine = (m: { id: string; availability?: unknown }) =>
-          (!!actor.member && actor.member.id === m.id) || fitsGrafik(readGrafik(m.availability ?? null), meetingIso);
+          (!!actor.member && actor.member.id === m.id) || fitsGrafikOrLate(readGrafik(m.availability ?? null), meetingIso, allowLate);
         let off = !!closer && forCloser && !onLine(closer);
         // Клоузърът е избран по ред (не е на картона, не записва самият той, сетърът не го е посочил)
         // и е зает или не е на линия точно тогава → срещата отива при свободния клоузър, вместо да се отказва.
@@ -303,6 +306,10 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
             createdBy: actor.name,
           }).catch(() => false);
         }
+        // Късен час = извън обичайния график на клоузъра, пуснат от сетъра (не от самия клоузър).
+        const lateHour =
+          !!closer && forCloser && actor.member?.id !== closer.id && !fitsGrafik(readGrafik(closer.availability ?? null), meetingIso);
+        if (lateHour) meta.late_hour = true;
         /** Защо часът не е минал през Cal.com — пише се в поканата към клоузъра. */
         let calWhy: string | null = null;
         // Събитието в Cal.com е с Meet линка на клоузъра по подразбиране. Среща при другия клоузър не
@@ -352,7 +359,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           business: business ?? undefined,
           meeting_url: meetingUrl ?? undefined,
           cal_uid: calUid ?? undefined,
-          notes: [note, `Записа: ${actor.name}`].filter(Boolean).join(" · "),
+          notes: [note, lateHour ? LATE_NOTE : null, `Записа: ${actor.name}`].filter(Boolean).join(" · "),
           source: "ekip",
           log_activity: false,
         });
@@ -421,12 +428,12 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           type: "meeting",
           title: `Среща · ${fmtSofia(meetingIso)} · записа ${actor.name}`,
           body:
-            [business ? `Дейност: ${business}` : null, meetingUrl ? `Линк: ${meetingUrl}` : null, note || null]
+            [lateHour ? LATE_NOTE : null, business ? `Дейност: ${business}` : null, meetingUrl ? `Линк: ${meetingUrl}` : null, note || null]
               .filter(Boolean)
               .join("\n") || null,
           occurred_at: meetingIso,
         };
-        message = `Срещата е записана за ${fmtSofia(meetingIso)}. Ивайло е уведомен.${inviteNote}`;
+        message = `Срещата е записана за ${fmtSofia(meetingIso)}.${lateHour ? ` 🌙 Късен час — ${closer?.full_name ?? "клоузърът"} го вижда отбелязан в поканата.` : ""} Ивайло е уведомен.${inviteNote}`;
         await notifyOwnerBooking({
           actorName: actor.name,
           contactId: c.id,
@@ -434,7 +441,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           phone: c.phone,
           email,
           business,
-          note: [note || null, meetingUrl ? `Meet: ${meetingUrl}` : null, calendarLine, movedNote].filter(Boolean).join("\n") || null,
+          note: [lateHour ? LATE_NOTE : null, note || null, meetingUrl ? `Meet: ${meetingUrl}` : null, calendarLine, movedNote].filter(Boolean).join("\n") || null,
           scheduledAtIso: meetingIso,
           calendarInviteSent: ownerInvited,
         }).catch(() => {});

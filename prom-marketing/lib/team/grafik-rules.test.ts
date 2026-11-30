@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applyPreset,
+  canBookLate,
   fitsGrafik,
+  fitsGrafikOrLate,
+  isLateSlot,
+  lateSlots,
   freeSlots,
   grafikMessage,
   grafikMessageAll,
@@ -131,5 +135,46 @@ describe("графикът · цъкането", () => {
 
   it("следващите дни са поредни", () => {
     expect(nextDays(new Date("2026-11-26T06:00:00Z"), 3)).toEqual(["2026-11-26", "2026-11-27", "2026-11-28"]);
+  });
+});
+
+describe("графикът · 🌙 късен час от сетъра (до 20:00)", () => {
+  // Георги/Теодор: пон–пет 12–18 (последният час в графика е 17:00–18:00).
+  const georgi: Grafik = { week: Object.fromEntries(["1", "2", "3", "4", "5"].map((d) => [d, [12, 13, 14, 15, 16, 17]])), days: {} };
+
+  it("кой може: сетър, мениджър, собственик; клоузърът — не", () => {
+    expect(canBookLate("setter")).toBe(true);
+    expect(canBookLate("manager")).toBe(true);
+    expect(canBookLate("owner")).toBe(true);
+    expect(canBookLate("sales")).toBe(false);
+    expect(canBookLate(null)).toBe(false);
+  });
+
+  it("делник след графика до 20:00 е късен час; 19:00–19:45 влиза, 19:30 и 20:00 — не", () => {
+    expect(isLateSlot(georgi, "2026-11-26T16:00:00Z")).toBe(true); // чт 18:00
+    expect(isLateSlot(georgi, "2026-11-26T17:00:00Z")).toBe(true); // чт 19:00
+    expect(isLateSlot(georgi, "2026-11-26T15:30:00Z")).toBe(true); // чт 17:30 → до 18:15
+    expect(isLateSlot(georgi, "2026-11-26T17:30:00Z")).toBe(false); // 19:30 → 20:15
+    expect(isLateSlot(georgi, "2026-11-26T18:00:00Z")).toBe(false); // 20:00
+    expect(isLateSlot(georgi, "2026-11-26T14:00:00Z")).toBe(false); // 16:00 е в графика
+  });
+
+  it("преди графика, събота и ден „не съм на линия“ — не", () => {
+    expect(isLateSlot(georgi, "2026-11-26T09:00:00Z")).toBe(false); // 11:00
+    expect(isLateSlot(georgi, "2026-11-28T16:00:00Z")).toBe(false); // сб 18:00
+    expect(isLateSlot({ ...georgi, days: { [THU]: [] } }, "2026-11-26T16:00:00Z")).toBe(false);
+    expect(isLateSlot(null, "2026-11-26T16:00:00Z")).toBe(false);
+  });
+
+  it("сетърът минава до 20:00, без право — само по графика", () => {
+    expect(fitsGrafikOrLate(georgi, "2026-11-26T17:00:00Z", true)).toBe(true);
+    expect(fitsGrafikOrLate(georgi, "2026-11-26T17:00:00Z", false)).toBe(false);
+    expect(fitsGrafikOrLate(georgi, "2026-11-26T12:00:00Z", false)).toBe(true); // 14:00
+  });
+
+  it("късните свободни часове: само делник, без заетите", () => {
+    const busy = [{ at: "2026-11-26T16:00:00Z", minutes: 45 }]; // чт 18:00 е заето
+    const late = lateSlots(georgi, busy, new Date("2026-11-26T06:00:00Z"), { days: 2 });
+    expect(late).toEqual(["2026-11-26T19:00", "2026-11-27T18:00", "2026-11-27T19:00"]);
   });
 });
