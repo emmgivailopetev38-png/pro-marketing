@@ -14,6 +14,7 @@ import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { hangingScope, isHanging } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
+import { ekBadge } from "@/components/ekip/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -50,10 +51,10 @@ function Meeting({
     location: m.meetUrl,
   });
   return (
-    <li className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+    <li className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-semibold">
-          <span className="tabular-nums text-[var(--color-accent-cyan)]">{hhmm(m.at)}</span> · {m.name}
+          <span className="text-base font-bold tabular-nums text-[var(--color-accent-cyan)]">{hhmm(m.at)}</span> · <span className="text-base">{m.name}</span>
           {st && <span className={`ml-2 text-[11px] font-normal ${st.cls}`}>{st.label}</span>}
         </p>
         <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -64,7 +65,7 @@ function Meeting({
       <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
         {m.phone ? (
           <>
-            <a href={`tel:${m.phone}`} className="text-[var(--color-accent-cyan)]">
+            <a href={`tel:${m.phone}`} className="text-sm font-semibold tabular-nums text-[var(--color-accent-cyan)]">
               {m.phone}
             </a>
             <CopyPhone phone={m.phone} className="ml-1.5" />
@@ -77,15 +78,15 @@ function Meeting({
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
         {m.meetUrl && !past && (
           <>
-            <a href={m.meetUrl} target="_blank" rel="noreferrer" className="rounded-md border border-emerald-400/50 px-2.5 py-1 font-semibold text-emerald-200">
+            <a href={m.meetUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-emerald-400/60 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-100 hover:bg-emerald-500/25">
               🎥 Влез в срещата
             </a>
             <CopyLink url={m.meetUrl} label="📋 Линк за клиента" />
           </>
         )}
-        {!m.meetUrl && !past && <span className="text-amber-300">⚠️ няма Meet линк — клоузърът да си го сложи долу</span>}
+        {!m.meetUrl && !past && <span className={ekBadge("amber")}>⚠️ няма Meet линк — клоузърът да си го сложи долу</span>}
         {!past && (
-          <a href={add} target="_blank" rel="noreferrer" className="rounded-md border border-white/15 px-2.5 py-1 text-[var(--color-text-secondary)]">
+          <a href={add} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-white/15 px-3 py-1.5 text-[var(--color-text-secondary)]">
             ➕ В моя Google Календар
           </a>
         )}
@@ -173,7 +174,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
     : [];
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-4";
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
+    `inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
   const href = (v: CalScope, c: string | null) => `/ekip/kalendar?v=${v}${c ? `&c=${c}` : ""}`;
   const total = upcoming.reduce((s, d) => s + d.meetings.length, 0);
 
@@ -183,7 +184,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
       <main className="space-y-5 px-4 py-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Календар · срещите</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📅 Календар · срещите</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Кой кога има среща, с кой линк е и как влиза в твоя календар. Нова среща се записва от картата на човека — „Записах среща“.
             </p>
@@ -321,7 +322,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
             <ul className="mt-3 space-y-2">
               {hanging.map((m) => (
                 <li key={m.id} className="list-none">
-                  <p className="mb-1 text-[11px] font-semibold text-amber-300">⚠️ от {shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
+                  <p className={`mb-1.5 ${ekBadge("amber")}`}>⚠️ от {shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
                   <ul>
                     <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m)} outcome={canMarkHere} />
                   </ul>

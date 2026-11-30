@@ -50,7 +50,7 @@ export default async function BiznesPage() {
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="biznes" unread={nav.unread} />
       <main className="space-y-6 px-4 py-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Бизнесът · цялата картина</h1>
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">Бизнесът · цялата картина</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
             Всичко от май 2026 насам: колко е струвала рекламата до стотинка, какво е донесла всяка кампания и реклама, колко от хората са стигнали до среща и до
             клиент. Числата се смятат на живо от CRM-а и от синхрона с Meta (два пъти на ден).

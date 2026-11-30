@@ -63,7 +63,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="liidove" unread={nav.unread} />
       <main className="space-y-4 px-4 py-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Всички лийдове · {view.total}</h1>
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📋 Всички лийдове · {view.total}</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
             Всеки, дошъл от реклама, сайта, Ели или уебинара — чути и нечути, със срещите и кой го води. Числата са на живо.
           </p>

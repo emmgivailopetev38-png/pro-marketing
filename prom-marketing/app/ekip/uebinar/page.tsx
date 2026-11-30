@@ -85,7 +85,7 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
       <main className="space-y-5 px-4 py-4">
         <section className="rounded-2xl border border-violet-400/30 bg-gradient-to-br from-violet-500/[0.12] to-transparent p-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-violet-200">Уебинарът на живо</p>
-          <h1 className="mt-1 font-display text-2xl font-bold">„{UEBINAR.ime}“</h1>
+          <h1 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">„{UEBINAR.ime}“</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             {UEBINAR.koga} · {UEBINAR.platforma}
           </p>

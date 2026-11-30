@@ -163,7 +163,7 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
       <main className="space-y-5 px-4 py-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Разговори</h1>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">🎙 Разговори</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Проведените срещи от последните 60 дни, най-новите отгоре. Пусни записа, виж как е минала и какво да подобриш следващия път.
             </p>

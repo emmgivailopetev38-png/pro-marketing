@@ -18,6 +18,7 @@ import { readSwitch } from "@/lib/voice/auto-call";
 import { UebinarFunia } from "@/components/ekip/UebinarFunia";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
+import { EK_H2, EkPageHead } from "@/components/ekip/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export default async function ProdazhbiPage() {
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="prodazhbi" unread={nav.unread} />
 
       <main className="space-y-6 px-4 py-4">
+        <EkPageHead title="💼 Продажби" sub="Твоите срещи и сделки: кого да звъннеш днес, какво е в тръбата и какъв е изходът от всяка среща." />
         <section className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
           <Stat label="днес" value={board.today.length} accent="amber" />
           <Stat label="просрочени" value={board.overdue.length} accent="rose" />
@@ -260,7 +262,7 @@ export default async function ProdazhbiPage() {
 function Section({ title, tone, hint, children }: { title: string; tone: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className={`text-sm font-semibold uppercase tracking-[0.15em] ${tone}`}>{title}</h2>
+      <h2 className={`${EK_H2} ${tone}`}>{title}</h2>
       {hint && <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">{hint}</p>}
       {children}
     </section>
@@ -278,7 +280,7 @@ const STAT_COLOR = {
 function Stat({ label, value, accent }: { label: string; value: number; accent: keyof typeof STAT_COLOR }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-1 py-3">
-      <p className="text-2xl font-bold" style={{ color: STAT_COLOR[accent] }}>
+      <p className="text-2xl font-bold tabular-nums" style={{ color: STAT_COLOR[accent] }}>
         {value}
       </p>
       <p className="text-[10px] uppercase leading-tight tracking-[0.12em] text-[var(--color-text-tertiary)]">{label}</p>
