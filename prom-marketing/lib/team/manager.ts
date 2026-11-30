@@ -8,7 +8,7 @@ import {
   REVSTREAM_TERMS,
   dealSplit,
   feeInstallment,
-  isSalesTeam,
+  isOnBoard,
   phoneKey9,
   seesMoneyOf,
   statementTotals,
@@ -106,7 +106,7 @@ export async function loadManagerBoard(viewer: Viewer, days = 30, now: Date = ne
   const sb = createServiceClient();
   const from = windowsFor({ days, now }).cur.from.toISOString();
   const [members, napredak] = await Promise.all([listMembers(), loadNapredakAll(days, now)]);
-  const team = members.filter(isSalesTeam);
+  const team = members.filter(isOnBoard);
   const teamIds = team.map((m) => m.id);
   const nameById = new Map(members.map((m) => [m.id, m.full_name]));
   const pool = rotationPool(members);

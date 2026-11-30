@@ -42,7 +42,7 @@ export function passwordProblem(password: string, again: string): string | null 
 }
 
 /** Ролите, за които може да се праща покана (собственик не се кани). */
-export const INVITE_ROLES: TeamRole[] = ["manager", "sales", "setter", "delivery", "marketing"];
+export const INVITE_ROLES: TeamRole[] = ["manager", "sales", "setter", "napomnyane", "delivery", "marketing"];
 
 /** Какво ще види човекът, с едно изречение — стои на страницата на поканата. */
 export const INVITE_ROLE_HINT: Record<string, string> = {
@@ -51,6 +51,7 @@ export const INVITE_ROLE_HINT: Record<string, string> = {
   setter: "Виждаш своята опашка за звънене, записваш срещите при клоузърите и следиш своите числа.",
   delivery: "Виждаш своите проекти и задачи.",
   marketing: "Виждаш своите проекти и задачи.",
+  napomnyane: "Виждаш един списък: хората, записани за уебинара. Звъниш им да напомниш и натискаш какво са казали.",
 };
 
 export function expiresFrom(now: Date = new Date(), days = INVITE_DAYS): string {

@@ -4,7 +4,7 @@
  */
 import type { OfferKey } from "@/lib/leads/lead-offers";
 
-export const TEAM_ROLES = ["owner", "manager", "setter", "sales", "delivery", "marketing"] as const;
+export const TEAM_ROLES = ["owner", "manager", "setter", "sales", "delivery", "marketing", "napomnyane"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
 
 export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
@@ -14,6 +14,7 @@ export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
   sales: "Продавач · води разговорите и затваря",
   delivery: "Проекти · изпълнение и CRM системи",
   marketing: "Маркетинг · реклами и съдържание",
+  napomnyane: "Напомняния · звъни само преди уебинара",
 };
 
 /** Кратък етикет за шапката и списъците. */
@@ -24,6 +25,7 @@ export const TEAM_ROLE_SHORT: Record<TeamRole, string> = {
   sales: "продавач",
   delivery: "изпълнение",
   marketing: "маркетинг",
+  napomnyane: "напомняния",
 };
 
 /**
@@ -54,6 +56,7 @@ export const TEAM_MODULES = [
   "razgovori",
   "trenirovka",
   "tablo",
+  "napomnyaniya",
 ] as const;
 export type TeamModule = (typeof TEAM_MODULES)[number];
 
@@ -75,6 +78,9 @@ export const KONSULTANT_MODULES: readonly TeamModule[] = ["ekipat", "tablo", "ra
 export function isKonsultant(m: { org?: string | null } | null | undefined): boolean {
   return orgOf(m) === KONSULTANT_ORG;
 }
+
+/** Единственият модул на ролята „напомняне“ (30.11.2026, Росенка). */
+export const NAPOMNYANE_MODULE: TeamModule = "napomnyaniya";
 
 export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   ekipat: "Екипът · хора, срещи и числа (мениджър)",
@@ -99,6 +105,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   razgovori: "Разговори · записите и разборите на срещите",
   trenirovka: "Тренировка · разговор с AI лийд",
   tablo: "Таблото на уебинара · записани, дошли, разговори (мениджър)",
+  napomnyaniya: "Напомняния · звънене преди уебинара",
 };
 
 export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
@@ -124,6 +131,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   razgovori: "/ekip/razgovori",
   trenirovka: "/ekip/trenirovka",
   tablo: "/ekip/tablo",
+  napomnyaniya: "/ekip/napomnyaniya",
 };
 
 export interface TeamPermissions {

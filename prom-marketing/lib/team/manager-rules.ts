@@ -19,6 +19,17 @@ export function isSalesTeam(m: Pick<TeamMember, "role" | "active">): boolean {
   return m.active && SALES_TEAM_ROLES.has(m.role);
 }
 
+/**
+ * Кой стои в таблото на мениджъра („⚡ Днес · кой какво е свършил“, хората):
+ * екипът по продажбите + напомнянията преди уебинара (30.11.2026, Росенка) —
+ * Sales екипът я наблюдава. В класацията на сделките тя не влиза.
+ */
+export const BOARD_ROLES: ReadonlySet<TeamRole> = new Set<TeamRole>([...SALES_TEAM_ROLES, "napomnyane"]);
+
+export function isOnBoard(m: Pick<TeamMember, "role" | "active">): boolean {
+  return m.active && BOARD_ROLES.has(m.role);
+}
+
 export type Viewer = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "id" | "role" | "org"> };
 
 /** Може ли да отвори таблото: собственикът и мениджърът. */

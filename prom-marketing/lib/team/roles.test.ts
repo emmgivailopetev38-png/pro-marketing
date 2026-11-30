@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka"]);
+    expect(visibleModules(sales)).toEqual(["kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -88,5 +88,24 @@ describe("roles: консултантът (org konsultant, 30.11.2026)", () => {
     expect(canSee({ role: "manager", permissions: null }, "tablo")).toBe(true);
     expect(canSee({ role: "setter", permissions: { modules: { tablo: true } } }, "tablo")).toBe(false);
     expect(canSee({ role: "owner", permissions: null }, "tablo")).toBe(true);
+  });
+});
+
+describe("roles: напомнянията (Росенка, 30.11.2026)", () => {
+  const m = { role: "napomnyane" as const, permissions: null };
+  it("вижда единствено /ekip/napomnyaniya — и влиза направо там", () => {
+    expect(visibleModules(m)).toEqual(["napomnyaniya"]);
+    expect(homeFor(m)).toBe("/ekip/napomnyaniya");
+    expect(navFor(m).map((n) => n.href)).toEqual(["/ekip/napomnyaniya"]);
+  });
+  it("отметка в правата не ѝ дава друг модул", () => {
+    const withExtra = { role: "napomnyane" as const, permissions: { modules: { zvanene: true, ceni: true, liidove: true, oferti: true } } };
+    for (const mod of ["zvanene", "ceni", "liidove", "oferti", "prodazhbi", "asistent"] as const) expect(canSee(withExtra, mod)).toBe(false);
+  });
+  it("сетър, продавач и мениджър също виждат напомнянията", () => {
+    expect(canSee({ role: "setter", permissions: null }, "napomnyaniya")).toBe(true);
+    expect(canSee({ role: "sales", permissions: null }, "napomnyaniya")).toBe(true);
+    expect(canSee({ role: "manager", permissions: null }, "napomnyaniya")).toBe(true);
+    expect(defaultModules("napomnyane")).toEqual(["napomnyaniya"]);
   });
 });

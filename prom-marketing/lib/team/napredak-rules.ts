@@ -215,7 +215,7 @@ export const NAPREDAK_ACTIVITY_TYPES = [
 ] as const;
 
 /** Бутоните от опашката, след които е имало истински разговор, стигнал донякъде. */
-export const TALKED_OUTCOMES = new Set(["callback", "talked", "will_call", "meeting", "handoff"]);
+export const TALKED_OUTCOMES = new Set(["callback", "talked", "will_call", "meeting", "handoff", "confirmed_webinar"]);
 
 /**
  * Изходът от обаждането. Екипът натиска бутон и той стои в metadata.outcome;
@@ -233,7 +233,8 @@ export function callOutcome(a: Pick<NapredakActivity, "metadata">): CallOutcome 
   if (TALKED_OUTCOMES.has(o) || o.startsWith("answered") || o.startsWith("callback")) return "talked";
   // „Спираме да звъним“ е последното „не вдигна“ — брои се като такова.
   if (o === "no_answer" || o === "voicemail" || o === "give_up") return "no_answer";
-  if (o === "not_interested") return "not_interested";
+  // Напомнянето преди уебинара (30.11.2026): „Няма да дойде“ — вдигнал е, но отказва.
+  if (o === "not_interested" || o === "declined_webinar") return "not_interested";
   if (o === "wrong_number") return "wrong_number";
   return "unknown";
 }

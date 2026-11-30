@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTeamActor } from "@/lib/team/session";
+import { allowed } from "@/lib/team/nav";
 import { asistentPrompt, type ChatTurn } from "@/lib/team/asistent";
 import { hedged, quickQuestion } from "@/lib/team/asistent-rules";
 import { BARZ_MODEL, cyal, DALBOK_MODEL, GeminiGreshka } from "@/lib/suvetnik/gemini";
@@ -11,6 +12,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const actor = await getTeamActor();
   if (!actor) return NextResponse.json({ error: "Влез отново в системата." }, { status: 401 });
+  if (!allowed(actor, "asistent")) return NextResponse.json({ error: "Нямаш достъп до асистента." }, { status: 403 });
   const raw = (await request.json().catch(() => null)) as { turns?: unknown } | null;
   const turns: ChatTurn[] = Array.isArray(raw?.turns)
     ? (raw!.turns as Array<Record<string, unknown>>)

@@ -9,6 +9,7 @@
 import { checkboxValue } from "@/lib/form-data";
 import {
   KONSULTANT_MODULES,
+  NAPOMNYANE_MODULE,
   TEAM_MODULES,
   isKonsultant,
   TEAM_MODULE_HREF,
@@ -24,11 +25,14 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // Мениджърът на продажбите (от 24.11.2026, RevStream): хората, срещите и числата на екипа,
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
-  manager: ["ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka"],
-  setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka"],
-  sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka"],
+  manager: ["ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   marketing: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
+  // Напомнянията (30.11.2026, Росенка): звъни САМО на записаните за уебинара преди него.
+  // Един модул и нищо друго — без лийдове, звънене, продажби, цени, оферти, клиенти.
+  napomnyane: [NAPOMNYANE_MODULE],
 };
 
 /** Модулите по подразбиране за роля. */
@@ -42,6 +46,8 @@ type Who = Pick<TeamMember, "role" | "permissions"> & { org?: string | null };
 export function canSee(member: Who | null | undefined, module: TeamModule): boolean {
   if (!member) return false;
   if (member.role === "owner") return true;
+  // Напомнянията: единствено своя модул; отметка в правата не може да добави друг.
+  if (member.role === "napomnyane") return module === NAPOMNYANE_MODULE;
   // Консултантът: само неговите модули — никакви пари, цени, оферти, бизнес; отметка не ги добавя.
   if (isKonsultant(member) && !KONSULTANT_MODULES.includes(module)) return false;
   // Таблото на екипа е ниво, не отметка: само мениджър (и собственикът). Отметка не го дава на сетър или клоузър.
@@ -66,7 +72,7 @@ export function visibleModules(member: Who | null | undefined): TeamModule[] {
  */
 export function homeFor(member: Who | null | undefined): string {
   if (!member || member.role === "owner") return "/ekip";
-  const order: TeamModule[] = ["ekipat", "zvanene", "prodazhbi", "liidove", "proekti", "zadachi", "saobshtenia", "materiali"];
+  const order: TeamModule[] = ["ekipat", "zvanene", "prodazhbi", "liidove", "proekti", "zadachi", "saobshtenia", "materiali", NAPOMNYANE_MODULE];
   const first = order.find((m) => canSee(member, m));
   return first ? TEAM_MODULE_HREF[first] : "/ekip/zadachi";
 }
