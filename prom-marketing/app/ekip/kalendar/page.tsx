@@ -4,7 +4,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { feedUrlFor, loadCalendar } from "@/lib/team/kalendar";
-import { busyByCloser, defaultScope, groupByDay, isLive, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
+import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
@@ -78,7 +78,7 @@ function Meeting({ m, past, canOpen, canMove = false }: { m: CalMeeting; past: b
             🎥 запис
           </a>
         )}
-        {canMove && !past && <MeetingMove bookingId={m.id} />}
+        {canMove && <MeetingMove bookingId={m.id} past={past} />}
         {canOpen && m.phone && (
           <Link href={`/ekip?q=${encodeURIComponent(m.phone)}`} className="text-[var(--color-text-tertiary)] underline">
             картата →
@@ -293,7 +293,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               <li key={m.id} className="list-none">
                 <p className="mb-1 text-[11px] text-[var(--color-text-tertiary)]">{shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
                 <ul>
-                  <Meeting m={m} past canOpen={canOpen} />
+                  <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m) && isMovable(m.status, m.at, now)} />
                 </ul>
               </li>
             ))}
