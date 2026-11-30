@@ -194,6 +194,26 @@ export type CallOutcome = "talked" | "no_answer" | "not_interested" | "wrong_num
  */
 export const DQ_OUTCOME = "dq";
 
+/**
+ * Единствените видове активности, които числата на /napredak гледат
+ * (callStats, isTouch/isAction, escalationsOf, дневникът „kind: dnevnik“ —
+ * той пише call / meeting / note / email_received). Базата чете само тях
+ * (30.11.2026: 61 дни = 7 345 реда, от които нужни 3 977 — останалото са
+ * email_sent, meta_lead, voice_*…, които тук никога не се броят). Нов вид,
+ * който трябва да влезе в числата → добави го и тук.
+ */
+export const NAPREDAK_ACTIVITY_TYPES = [
+  "call",
+  "meeting",
+  "meeting_outcome",
+  "viber_sent",
+  "note",
+  "project_update",
+  "task_done",
+  "escalated",
+  "email_received",
+] as const;
+
 /** Бутоните от опашката, след които е имало истински разговор, стигнал донякъде. */
 export const TALKED_OUTCOMES = new Set(["callback", "talked", "will_call", "meeting", "handoff"]);
 

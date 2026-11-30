@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_SIZE, allRows } from "./all-rows";
+import { PAGE_SIZE, PARALLEL, allRows } from "./all-rows";
 
 /** Като PostgREST: всяка заявка връща най-много PAGE_SIZE реда от диапазона. */
 function table(n: number) {
@@ -13,18 +13,48 @@ function table(n: number) {
 }
 
 describe("allRows — покрай тавана от 1000 реда", () => {
-  it("3 532 реда идват всичките, на 4 страници", async () => {
+  it("3 532 реда идват всичките, в реда си — първата страница сама, после 4 наведнъж", async () => {
     const t = table(3532);
     const { rows, error } = await allRows(t.page);
     expect(error).toBeNull();
-    expect(rows).toHaveLength(3532);
-    expect(t.calls).toEqual([[0, 999], [1000, 1999], [2000, 2999], [3000, 3999]]);
+    expect(rows).toEqual(Array.from({ length: 3532 }, (_, i) => i));
+    expect(t.calls).toEqual([[0, 999], [1000, 1999], [2000, 2999], [3000, 3999], [4000, 4999]]);
   });
 
-  it("точно една пълна страница — пита още веднъж и спира на празната", async () => {
+  it("под 1000 реда — една-единствена заявка", async () => {
+    const t = table(412);
+    expect((await allRows(t.page)).rows).toHaveLength(412);
+    expect(t.calls).toHaveLength(1);
+  });
+
+  it("точно една пълна страница — пита още и спира на празната", async () => {
     const t = table(PAGE_SIZE);
     expect((await allRows(t.page)).rows).toHaveLength(PAGE_SIZE);
-    expect(t.calls).toHaveLength(2);
+    expect(t.calls).toHaveLength(1 + PARALLEL);
+  });
+
+  it("много страници (9 500 реда) — всички, без дупки и повторения", async () => {
+    const t = table(9500);
+    expect((await allRows(t.page)).rows).toEqual(Array.from({ length: 9500 }, (_, i) => i));
+  });
+
+  it("таванът max се спазва", async () => {
+    const t = table(50_000);
+    const { rows } = await allRows(t.page, 3000);
+    expect(rows).toHaveLength(3000);
+    expect(t.calls.every(([from]) => from < 3000)).toBe(true);
+  });
+
+  it("грешка на по-късна страница — връща събраното дотам и казва защо", async () => {
+    const page = (from: number, to: number) =>
+      Promise.resolve(
+        from >= 2000
+          ? { data: null, error: { message: "таймаут" } }
+          : { data: Array.from({ length: to - from + 1 }, (_, i) => from + i), error: null }
+      );
+    const r = await allRows(page);
+    expect(r.error).toBe("таймаут");
+    expect(r.rows).toHaveLength(2000);
   });
 
   it("грешка — връща каквото е събрало и казва защо", async () => {

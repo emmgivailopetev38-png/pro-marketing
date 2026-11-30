@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { CHANNELS } from "@/lib/contacts/dnevnik";
 import {
+  NAPREDAK_ACTIVITY_TYPES,
   OWNER_REF,
   actedAt,
   aggregateAll,
@@ -7,6 +9,9 @@ import {
   callOutcome,
   callStats,
   dataFor,
+  emptyCallStats,
+  isAction,
+  isTouch,
   humanMinutes,
   insightsFor,
   meetingStats,
@@ -430,5 +435,21 @@ describe("думите", () => {
     expect(plural(1, "среща", "срещи")).toBe("1 среща");
     expect(plural(3, "среща", "срещи")).toBe("3 срещи");
     expect(plural(1.5, "разговор", "разговора")).toBe("1,5 разговора");
+  });
+});
+
+describe("NAPREDAK_ACTIVITY_TYPES — базата чете само тези видове", () => {
+  const other = ["email_sent", "meta_lead", "team_assigned", "voice_outbound", "voice_call", "uebinar_registration", "offer_created", "website_form", "payment_received", "demo_view", "task"];
+  it("вид извън списъка не мърда нито едно число", () => {
+    for (const t of other) {
+      expect(NAPREDAK_ACTIVITY_TYPES as readonly string[]).not.toContain(t);
+      const a: NapredakActivity = { contact_id: "x", activity_type: t, occurred_at: "2026-11-20T09:00:00Z", created_by: "Георги", metadata: { team: true, outcome: "talked" } };
+      expect(callStats([a])).toEqual(emptyCallStats());
+      expect(isTouch(a)).toBe(false);
+      expect(isAction(a)).toBe(false);
+    }
+  });
+  it("дневникът пише само видове от списъка (call / meeting / note / email_received)", () => {
+    for (const t of CHANNELS.map((c) => c.activity)) expect(NAPREDAK_ACTIVITY_TYPES as readonly string[]).toContain(t);
   });
 });

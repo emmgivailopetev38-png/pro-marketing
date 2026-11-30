@@ -5,7 +5,7 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { ProjectCard } from "@/components/ekip/ProjectCard";
-import { NapredakStrip } from "@/components/ekip/NapredakStrip";
+import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,7 @@ export default async function EkipProjectsPage() {
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "proekti")) redirect(homeFor(actor.member));
 
+  preloadNapredakStrip(actor);
   const [board, nav] = await Promise.all([loadDeliveryBoard(actor.member?.id ?? null), ekipNav(actor)]);
   const n = boardCounts(board);
 

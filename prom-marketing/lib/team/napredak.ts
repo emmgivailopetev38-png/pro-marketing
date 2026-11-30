@@ -8,6 +8,7 @@ import { phoneKey9 } from "./manager-rules";
 import type { TeamActor } from "./session";
 import type { TeamMember, TeamRole } from "./types";
 import {
+  NAPREDAK_ACTIVITY_TYPES,
   OWNER_REF,
   aggregateAll,
   dataFor,
@@ -60,6 +61,8 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
         .from("contact_activities")
         .select("id, contact_id, activity_type, occurred_at, created_at, created_by, metadata")
         .gte("occurred_at", prevFrom)
+        // Само видовете, които числата гледат — половината редове (виж NAPREDAK_ACTIVITY_TYPES).
+        .in("activity_type", [...NAPREDAK_ACTIVITY_TYPES])
         .order("occurred_at", { ascending: true })
         .order("id", { ascending: true })
         .range(from, to)
