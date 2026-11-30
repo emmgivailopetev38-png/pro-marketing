@@ -1,24 +1,53 @@
 import Link from "next/link";
+import { Suspense, cache } from "react";
 import { loadNapredak } from "@/lib/team/napredak";
 import type { TeamActor } from "@/lib/team/session";
 import { DUE_TONE_COLOR } from "@/lib/team/tasks-rules";
+
+/**
+ * Едно четене на заявка (React cache) — страницата го пуска в началото
+ * (preloadNapredakStrip), успоредно със своите данни, а лентата после само
+ * взема готовото. До 30.11.2026 лентата започваше да чете чак след като
+ * опашката на /ekip свърши — още ~0,5–1 s отгоре на всяко зареждане.
+ */
+const loadStrip = cache((days: number, actorName: string, actorKind: "owner" | "member", memberId: string | null, memberRole: string | null) =>
+  loadNapredak({
+    days,
+    actorName,
+    actorKind,
+    memberId,
+    memberRole: (memberRole ?? null) as Parameters<typeof loadNapredak>[0]["memberRole"],
+  })
+);
+
+function stripFor(actor: TeamActor, days: number) {
+  return loadStrip(days, actor.name, actor.kind, actor.member?.id ?? null, actor.member?.role ?? null);
+}
+
+/** Пуска четенето на лентата отсега, без да чака (виж loadStrip). */
+export function preloadNapredakStrip(actor: TeamActor, days = 7): void {
+  stripFor(actor, days).catch(() => undefined);
+}
 
 /**
  * „Моят напредък“ на всяко работно табло (звънене, проекти, продажби): шест
  * числа за последните 7 дни с промяната спрямо предходната седмица и първият
  * извод. Пълното табло е на /ekip/napredak. Ако числата не се заредят,
  * лентата просто не се показва — таблото не бива да пада заради нея.
+ * В Suspense: ако закъснее, страницата не я чака — лентата идва след нея.
  */
-export async function NapredakStrip({ actor, days = 7 }: { actor: TeamActor; days?: number }) {
+export function NapredakStrip({ actor, days = 7 }: { actor: TeamActor; days?: number }) {
+  return (
+    <Suspense fallback={null}>
+      <NapredakStripInner actor={actor} days={days} />
+    </Suspense>
+  );
+}
+
+async function NapredakStripInner({ actor, days }: { actor: TeamActor; days: number }) {
   let data;
   try {
-    data = await loadNapredak({
-      days,
-      actorName: actor.name,
-      actorKind: actor.kind,
-      memberId: actor.member?.id ?? null,
-      memberRole: actor.member?.role ?? null,
-    });
+    data = await stripFor(actor, days);
   } catch {
     return null;
   }

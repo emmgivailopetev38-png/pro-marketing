@@ -21,7 +21,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { ZvaneneTabs } from "@/components/ekip/ZvaneneTabs";
 import { ScriptPanel } from "@/components/ekip/ScriptPanel";
 import { MeetingMessages } from "@/components/ekip/MeetingMessages";
-import { NapredakStrip } from "@/components/ekip/NapredakStrip";
+import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { UebinarOpashki } from "@/components/ekip/UebinarOpashki";
 import { broiZaZvanene, zarediUebinarOpashka } from "@/lib/uebinar/prisastvie";
 
@@ -65,6 +65,8 @@ export default async function EkipPage({
   const preview = asId ? await getMemberById(asId).catch(() => null) : null;
   const viewerId = actor.kind === "member" ? actor.member.id : (preview?.id ?? null);
   const callerName = actor.kind === "member" ? actor.name : (preview?.full_name ?? actor.name);
+  // Лентата „Моят напредък“ почва да чете още сега, успоредно с опашката.
+  if (view === "novi" || view === "studeni") preloadNapredakStrip(actor);
   const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
     q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),

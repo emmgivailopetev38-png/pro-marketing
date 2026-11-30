@@ -13,7 +13,7 @@ import { SalesCard } from "@/components/ekip/SalesCard";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
-import { NapredakStrip } from "@/components/ekip/NapredakStrip";
+import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { readSwitch } from "@/lib/voice/auto-call";
 import { UebinarFunia } from "@/components/ekip/UebinarFunia";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
@@ -31,6 +31,7 @@ export default async function ProdazhbiPage() {
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "prodazhbi")) redirect(homeFor(actor.member));
 
+  preloadNapredakStrip(actor);
   const [board, nav, sw, funia] = await Promise.all([
     loadSalesBoard(actor),
     ekipNav(actor),
