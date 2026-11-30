@@ -7,46 +7,46 @@ const nishto = { nomera: new Set<number>() };
 
 describe("графикът на писмата", () => {
   it("№1 (потвърждението) веднага, №0 („бърз въпрос“) след 10 минути", () => {
-    const zap = "2026-11-26T05:00:00+02:00";
-    expect(dalzhimiImeili(zap, T("2026-11-26T05:00:30+02:00"), nishto)).toEqual([1]);
-    expect(dalzhimiImeili(zap, T("2026-11-26T05:05:00+02:00"), { nomera: new Set([1]) })).toEqual([]);
-    expect(dalzhimiImeili(zap, T("2026-11-26T05:11:00+02:00"), { nomera: new Set([1]) })).toEqual([0]);
+    const zap = "2026-12-03T05:00:00+02:00";
+    expect(dalzhimiImeili(zap, T("2026-12-03T05:00:30+02:00"), nishto)).toEqual([1]);
+    expect(dalzhimiImeili(zap, T("2026-12-03T05:05:00+02:00"), { nomera: new Set([1]) })).toEqual([]);
+    expect(dalzhimiImeili(zap, T("2026-12-03T05:11:00+02:00"), { nomera: new Set([1]) })).toEqual([0]);
   });
 
   it("съдържанието тръгва по ред, по едно на „час“", () => {
-    const zap = "2026-11-26T05:00:00+02:00";
+    const zap = "2026-12-03T05:00:00+02:00";
     const sent = new Set([0, 1]);
-    expect(dalzhimiImeili(zap, T("2026-11-26T12:05:00+02:00"), { nomera: sent })).toEqual([2]);
+    expect(dalzhimiImeili(zap, T("2026-12-03T12:05:00+02:00"), { nomera: sent })).toEqual([2]);
     // в същия час второ не тръгва
-    expect(dalzhimiImeili(zap, T("2026-11-26T12:20:00+02:00"), { nomera: new Set([0, 1, 2]), poslednoSadarzhanie: T("2026-11-26T12:05:00+02:00") })).toEqual([]);
-    expect(dalzhimiImeili(zap, T("2026-11-26T18:35:00+02:00"), { nomera: new Set([0, 1, 2]), poslednoSadarzhanie: T("2026-11-26T12:05:00+02:00") })).toEqual([3]);
+    expect(dalzhimiImeili(zap, T("2026-12-03T12:20:00+02:00"), { nomera: new Set([0, 1, 2]), poslednoSadarzhanie: T("2026-12-03T12:05:00+02:00") })).toEqual([]);
+    expect(dalzhimiImeili(zap, T("2026-12-03T18:35:00+02:00"), { nomera: new Set([0, 1, 2]), poslednoSadarzhanie: T("2026-12-03T12:05:00+02:00") })).toEqual([3]);
   });
 
   it("включено по-късно: продължава от следващия час, без да праща няколко наведнъж", () => {
-    const zap = "2026-11-26T05:00:00+02:00";
+    const zap = "2026-12-03T05:00:00+02:00";
     // включено в 27.11 10:30 — №1 и №0 тръгват веднага, от съдържанието само №2
-    expect(dalzhimiImeili(zap, T("2026-11-27T10:30:00+02:00"), nishto)).toEqual([1, 0, 2]);
+    expect(dalzhimiImeili(zap, T("2026-12-04T10:30:00+02:00"), nishto)).toEqual([1, 0, 2]);
   });
 
   it("часът трябва да е поне час след записването", () => {
-    const zap = "2026-11-26T11:30:00+02:00";
-    expect(dalzhimiImeili(zap, T("2026-11-26T12:05:00+02:00"), { nomera: new Set([0, 1]) })).toEqual([]);
+    const zap = "2026-12-03T11:30:00+02:00";
+    expect(dalzhimiImeili(zap, T("2026-12-03T12:05:00+02:00"), { nomera: new Set([0, 1]) })).toEqual([]);
   });
 
   it("напомнянията: №8/№9 само за записаните преди тях, №10/№11 за всеки", () => {
-    const rano = "2026-11-26T05:00:00+02:00";
+    const rano = "2026-12-03T05:00:00+02:00";
     const all = new Set([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(dalzhimiImeili(rano, T("2026-11-28T19:02:00+02:00"), { nomera: all })).toEqual([8]);
-    expect(dalzhimiImeili(rano, T("2026-11-29T09:01:00+02:00"), { nomera: new Set([...all, 8]) })).toEqual([9]);
-    const kasno = "2026-11-29T18:30:00+02:00";
+    expect(dalzhimiImeili(rano, T("2026-12-05T19:02:00+02:00"), { nomera: all })).toEqual([8]);
+    expect(dalzhimiImeili(rano, T("2026-12-06T09:01:00+02:00"), { nomera: new Set([...all, 8]) })).toEqual([9]);
+    const kasno = "2026-12-06T18:30:00+02:00";
     // записан в 18:30 в неделя: без „бърз въпрос“ (последните 3 часа), потвърждението и №10 веднага
-    expect(dalzhimiImeili(kasno, T("2026-11-29T18:31:00+02:00"), nishto)).toEqual([1, 10]);
-    expect(dalzhimiImeili(kasno, T("2026-11-29T18:41:00+02:00"), { nomera: new Set([1, 10]) })).toEqual([]);
-    expect(dalzhimiImeili(kasno, T("2026-11-29T19:01:00+02:00"), { nomera: new Set([1, 10]) })).toEqual([11]);
+    expect(dalzhimiImeili(kasno, T("2026-12-06T18:31:00+02:00"), nishto)).toEqual([1, 10]);
+    expect(dalzhimiImeili(kasno, T("2026-12-06T18:41:00+02:00"), { nomera: new Set([1, 10]) })).toEqual([]);
+    expect(dalzhimiImeili(kasno, T("2026-12-06T19:01:00+02:00"), { nomera: new Set([1, 10]) })).toEqual([11]);
   });
 
   it("след началото нищо от подготовката не тръгва", () => {
-    expect(dalzhimiImeili("2026-11-26T05:00:00+02:00", T("2026-11-29T20:00:00+02:00"), nishto)).toEqual([]);
+    expect(dalzhimiImeili("2026-12-03T05:00:00+02:00", T("2026-12-06T20:00:00+02:00"), nishto)).toEqual([]);
   });
 
   it("включено след одобрението на Ивайло (25.11.2026)", () => {

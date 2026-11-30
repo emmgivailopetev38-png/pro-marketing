@@ -40,15 +40,15 @@ describe("Viber постовете (26.11.2026: кратки, с видео и �
   });
 
   it("само един пост наведнъж: последният дължим", () => {
-    expect(dalzhimiPostove(T("2026-11-26T11:59:00+02:00"), new Set())).toEqual([]);
-    expect(dalzhimiPostove(T("2026-11-26T12:03:00+02:00"), new Set())).toEqual(["2"]);
-    expect(dalzhimiPostove(T("2026-11-26T12:08:00+02:00"), new Set(["2"]))).toEqual([]);
+    expect(dalzhimiPostove(T("2026-12-03T11:59:00+02:00"), new Set())).toEqual([]);
+    expect(dalzhimiPostove(T("2026-12-03T12:03:00+02:00"), new Set())).toEqual(["2"]);
+    expect(dalzhimiPostove(T("2026-12-03T12:08:00+02:00"), new Set(["2"]))).toEqual([]);
     // одобрено следобед: тръгва пропуснатият от 12:00, веднъж
-    expect(dalzhimiPostove(T("2026-11-26T15:00:00+02:00"), new Set())).toEqual(["2"]);
+    expect(dalzhimiPostove(T("2026-12-03T15:00:00+02:00"), new Set())).toEqual(["2"]);
     // спрян Viber до 18:50 в неделя: само „15 минути“, не и „1 час“
-    expect(dalzhimiPostove(T("2026-11-29T18:50:00+02:00"), new Set())).toEqual(["15min"]);
-    expect(dalzhimiPostove(T("2026-11-29T19:02:00+02:00"), new Set(["15min"]))).toEqual(["11"]);
-    expect(dalzhimiPostove(T("2026-11-29T19:40:00+02:00"), new Set())).toEqual([]);
+    expect(dalzhimiPostove(T("2026-12-06T18:50:00+02:00"), new Set())).toEqual(["15min"]);
+    expect(dalzhimiPostove(T("2026-12-06T19:02:00+02:00"), new Set(["15min"]))).toEqual(["11"]);
+    expect(dalzhimiPostove(T("2026-12-06T19:40:00+02:00"), new Set())).toEqual([]);
   });
 
   it("одобрени от Ивайло (26.11.2026)", () => {

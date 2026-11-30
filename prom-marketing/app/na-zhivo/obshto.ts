@@ -25,7 +25,8 @@ export const montserrat = Montserrat({
 // Картинката при споделяне (Viber, Messenger, FB) — Ивайло, не логото на
 // Pro Marketing. Иконите на ivailopetev.com се сменят в next.config.ts.
 const OG_IMAGE = {
-  url: `${UEBINAR_ORIGIN}/ivailo/og.jpg`,
+  // ?v= — нова дата в картинката (06.12.2026); Viber/FB кешират по адреса.
+  url: `${UEBINAR_ORIGIN}/ivailo/og.jpg?v=0612`,
   width: 1200,
   height: 630,
   alt: "Безплатно обучение на живо „Допълнителен доход с AI“ с Ивайло Петев",
