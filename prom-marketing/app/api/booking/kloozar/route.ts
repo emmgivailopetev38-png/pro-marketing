@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { bookWithCloser, publicCloserSlots } from "@/lib/team/public-booking";
+import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,14 @@ const schema = z.object({
   source_url: z.string().max(500).optional().nullable(),
 });
 
+function otRazgovor(sourceUrl: string | null | undefined): boolean {
+  try {
+    return new URL(sourceUrl ?? "").pathname.replace(/\/+$/, "").endsWith("/razgovor");
+  } catch {
+    return false;
+  }
+}
+
 function cookie(header: string | null, name: string): string | null {
   const m = (header ?? "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
   return m ? decodeURIComponent(m[1]) : null;
@@ -76,6 +85,9 @@ export async function POST(request: Request) {
       userAgent: request.headers.get("user-agent"),
     });
     if (!r.ok) return NextResponse.json(r, { status: r.code === "taken" ? 409 : r.code === "invalid" ? 400 : 500 });
+    // Записан разговор от уебинара (/na-zhivo/razgovor) → кандидатура за офертата в Notifier.
+    // /booking (бизнес календарът) минава през същия route, но не се брои.
+    if (otRazgovor(d.source_url)) await notifyOfferApplication({ name: d.name, phone: d.phone, email: d.email });
     return NextResponse.json(r);
   } catch (e) {
     console.error("[booking/kloozar] book:", e instanceof Error ? e.message : e);

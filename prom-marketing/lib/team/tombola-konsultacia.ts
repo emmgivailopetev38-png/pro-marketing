@@ -9,6 +9,7 @@ import { inviteOrganizer } from "./closer-calendar";
 import { notifyOwnerBooking } from "./notify";
 import { isLive } from "./kalendar-rules";
 import { fmtSofia, sofiaLocalToIso } from "./time";
+import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
 
 /**
  * Томболата от уебинара „Допълнителен доход с AI“ (29.11.2026): тримата
@@ -216,6 +217,9 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
     scheduledAtIso: startIso,
     calendarInviteSent: true,
   }).catch(() => {});
+
+  // Записът е от уебинара → кандидатура за офертата в Notifier (никога не чупи записа).
+  await notifyOfferApplication({ name, phone, email });
 
   return { ok: true, when };
 }
