@@ -10,7 +10,7 @@
  * но ПАРИТЕ само на своите хора (същият `org`): уговорката на нашия клоузър с Ивайло
  * не е за външен човек. Не вижда цени, оферти, проекти, финанси и другите клиенти.
  */
-import { orgOf, type TeamMember, type TeamRole } from "./types";
+import { isKonsultant, orgOf, type TeamMember, type TeamRole } from "./types";
 
 /** Ролите, които са „екипът по продажбите“. */
 export const SALES_TEAM_ROLES: ReadonlySet<TeamRole> = new Set<TeamRole>(["setter", "sales"]);
@@ -29,7 +29,14 @@ export function canManage(v: Viewer): boolean {
 /** Вижда ли парите (комисионни, сделки по договора) на този човек. */
 export function seesMoneyOf(v: Viewer, person: Pick<TeamMember, "org">): boolean {
   if (v.kind === "owner") return true;
+  // Консултантът никога не вижда пари — нито чужди, нито „своя org“.
+  if (isKonsultant(v.member)) return false;
   return v.member.role === "manager" && orgOf(v.member) === orgOf(person);
+}
+
+/** Вижда ли изобщо суми (сделки в €, линкове за плащане, разходи за реклама): всички освен консултанта. */
+export function seesAnyMoney(v: Viewer): boolean {
+  return v.kind === "owner" || !isKonsultant(v.member);
 }
 
 // ── Договорът с партньора: кой колко взима от една сделка ────────────────────

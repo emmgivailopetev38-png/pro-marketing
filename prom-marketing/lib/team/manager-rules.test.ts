@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   REVSTREAM_TERMS,
   canManage,
+  seesAnyMoney,
   dealSplit,
   feeInstallment,
   feeRemaining,
@@ -91,5 +92,17 @@ describe("phoneKey9", () => {
     expect(phoneKey9("+359 888 123 456")).toBe("888123456");
     expect(phoneKey9("0888123456")).toBe("888123456");
     expect(phoneKey9("12")).toBeNull();
+  });
+});
+
+describe("консултантът не вижда пари (30.11.2026)", () => {
+  const v = { kind: "member" as const, member: { id: "k", role: "manager" as const, org: "konsultant" } };
+  it("seesMoneyOf е false за всеки org, вкл. своя", () => {
+    for (const org of ["promarketing", "revstream", "konsultant", null]) expect(seesMoneyOf(v, { org })).toBe(false);
+    expect(seesAnyMoney(v)).toBe(false);
+  });
+  it("собственикът и нашият мениджър виждат суми", () => {
+    expect(seesAnyMoney({ kind: "owner" })).toBe(true);
+    expect(seesAnyMoney({ kind: "member", member: { id: "m", role: "manager", org: "promarketing" } })).toBe(true);
   });
 });

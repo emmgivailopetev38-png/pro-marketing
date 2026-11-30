@@ -8,7 +8,9 @@
  */
 import { checkboxValue } from "@/lib/form-data";
 import {
+  KONSULTANT_MODULES,
   TEAM_MODULES,
+  isKonsultant,
   TEAM_MODULE_HREF,
   TEAM_MODULE_LABEL,
   type TeamMember,
@@ -22,7 +24,7 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // Мениджърът на продажбите (от 24.11.2026, RevStream): хората, срещите и числата на екипа,
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
-  manager: ["ekipat", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka"],
+  manager: ["ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka"],
   setter: ["zvanene", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka"],
   sales: ["prodazhbi", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
@@ -35,23 +37,26 @@ export function defaultModules(role: TeamRole): TeamModule[] {
 }
 
 /** Вижда ли този човек модула — ролята, поправена от неговите права. */
-export function canSee(
-  member: Pick<TeamMember, "role" | "permissions"> | null | undefined,
-  module: TeamModule
-): boolean {
+type Who = Pick<TeamMember, "role" | "permissions"> & { org?: string | null };
+
+export function canSee(member: Who | null | undefined, module: TeamModule): boolean {
   if (!member) return false;
   if (member.role === "owner") return true;
+  // Консултантът: само неговите модули — никакви пари, цени, оферти, бизнес; отметка не ги добавя.
+  if (isKonsultant(member) && !KONSULTANT_MODULES.includes(module)) return false;
   // Таблото на екипа е ниво, не отметка: само мениджър (и собственикът). Отметка не го дава на сетър или клоузър.
   if (module === "ekipat") return member.role === "manager";
   // „Бизнесът“ (рекламите, цената на лийд, парите на бизнеса) — същото ниво: мениджър и собственик.
   if (module === "biznes") return member.role === "manager";
+  // Таблото на уебинара — също ниво: мениджър (вкл. консултантът с роля „мениджър“) и собственикът.
+  if (module === "tablo") return member.role === "manager";
   const override = member.permissions?.modules?.[module];
   if (typeof override === "boolean") return override;
   return DEFAULTS[member.role]?.includes(module) ?? false;
 }
 
 /** Всички модули, които човекът вижда, в реда на менюто. */
-export function visibleModules(member: Pick<TeamMember, "role" | "permissions"> | null | undefined): TeamModule[] {
+export function visibleModules(member: Who | null | undefined): TeamModule[] {
   return TEAM_MODULES.filter((m) => canSee(member, m));
 }
 
@@ -59,7 +64,7 @@ export function visibleModules(member: Pick<TeamMember, "role" | "permissions"> 
  * Къде го праща /ekip при вход: първият модул с „работа“ (опашка, продажби,
  * проекти, задачи). Продавач без опашка отива на продажбите, а не на чужд екран.
  */
-export function homeFor(member: Pick<TeamMember, "role" | "permissions"> | null | undefined): string {
+export function homeFor(member: Who | null | undefined): string {
   if (!member || member.role === "owner") return "/ekip";
   const order: TeamModule[] = ["ekipat", "zvanene", "prodazhbi", "liidove", "proekti", "zadachi", "saobshtenia", "materiali"];
   const first = order.find((m) => canSee(member, m));
@@ -72,7 +77,7 @@ export interface NavItem {
   label: string;
 }
 
-export function navFor(member: Pick<TeamMember, "role" | "permissions"> | null | undefined): NavItem[] {
+export function navFor(member: Who | null | undefined): NavItem[] {
   return visibleModules(member).map((m) => ({ module: m, href: TEAM_MODULE_HREF[m], label: TEAM_MODULE_LABEL[m] }));
 }
 

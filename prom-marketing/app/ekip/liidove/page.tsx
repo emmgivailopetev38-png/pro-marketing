@@ -10,6 +10,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { listClosers } from "@/lib/team/closer";
+import { isKonsultant } from "@/lib/team/types";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,8 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const [nav, view] = await Promise.all([ekipNav(actor), loadLeads({ status: sp.s ?? null, q: sp.q ?? null, who: sp.who ?? null, ot: sp.ot ?? null })]);
   const canOpen = allowed(actor, "zvanene");
+  // Консултантът не вижда суми (30.11.2026).
+  const bezPari = actor.kind === "member" && isKonsultant(actor.member);
   // „📅 Запиши среща“ на реда (30.11.2026): за който записва срещи — сетър, клоузър, собственик.
   const canBook = canOpen || allowed(actor, "prodazhbi");
   const allClosers = canBook ? await listClosers().catch(() => []) : [];
@@ -137,7 +140,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                     {r.owner ? ` · води ${r.owner}` : ""}
                     {r.setter && r.setter !== r.owner ? ` · сетър ${r.setter}` : ""}
                     {r.nextFollowup ? ` · чуване ${fmtSofia(r.nextFollowup)}` : ""}
-                    {r.status === "klient" && r.dealValue ? ` · ${r.dealValue.toLocaleString("bg-BG")} €` : ""}
+                    {r.status === "klient" && r.dealValue && !bezPari ? ` · ${r.dealValue.toLocaleString("bg-BG")} €` : ""}
                   </p>
                   {r.ivailo && <p className="mt-1 text-[11px] text-amber-300">{r.ivailo}</p>}
                   <div className="mt-1 flex flex-wrap items-center gap-3">

@@ -8,12 +8,18 @@
  * там стоят нашите вътрешни правила и уговорката на Георги; парите на
  * партньора са в таблото на мениджъра, по договора му.
  */
-import type { TeamModule, TeamRole } from "./types";
+import { KONSULTANT_MODULES, KONSULTANT_ORG, TEAM_MODULES, type TeamModule, type TeamRole } from "./types";
 
 const PARTNER_OFF: TeamModule[] = ["komisioni"];
 
 export function partnerModules(role: TeamRole, org: string | null | undefined): Partial<Record<TeamModule, boolean>> {
   if (!org || org === "promarketing" || role === "owner") return {};
+  // Консултантът (30.11.2026): изрично само неговите модули — без цени, оферти, комисионни, бизнес, материали, съобщения, демо, проекти, звънене.
+  if (org === KONSULTANT_ORG) {
+    const out: Partial<Record<TeamModule, boolean>> = {};
+    for (const m of TEAM_MODULES) out[m] = KONSULTANT_MODULES.includes(m);
+    return out;
+  }
   const out: Partial<Record<TeamModule, boolean>> = {};
   for (const m of PARTNER_OFF) out[m] = false;
   return out;
