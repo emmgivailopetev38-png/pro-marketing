@@ -86,6 +86,24 @@ export function FreeSlots() {
               ))}
             </span>
           )}
+          {c.scheduled && (c.late?.length ?? 0) > 0 && (
+            <div className="mt-1 text-indigo-200/80">
+              <span className="font-semibold">🌙 Късен час</span>{" "}
+              <span className="text-indigo-200/60">(извън графика — само ако лийдът може единствено вечер):</span>
+              <span className="mt-1 flex flex-wrap gap-1">
+                {c.late.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => use(c, s)}
+                    className={`rounded-md border border-dashed px-1.5 py-0.5 tabular-nums ${chosen === `${c.id}|${s}` ? "border-indigo-300 bg-indigo-400/25 text-indigo-50" : "border-indigo-400/50 text-indigo-100"}`}
+                  >
+                    🌙 {slotLabel(s)}
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
         </div>
       ))}
     </div>

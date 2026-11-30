@@ -103,6 +103,54 @@ export function fitsGrafik(g: Grafik | null, startIso: string, minutes: number =
   return true;
 }
 
+// ── Късните часове (30.11.2026, Ивайло: „сетърът да няма ограничения като часове…
+// до 7 вечерта да може да записва срещи. От 7 до 8. И на Тео, и на Георги. За да
+// не изпускаме клиенти.“) ──
+
+/** До кой час (без него) сетърът може да записва след края на графика: 20 → последният слот е 19:00–20:00. */
+export const LATE_UNTIL = 20;
+export const LATE_NOTE = "🌙 Късен час, извън обичайния график — лийдът може само тогава.";
+
+/** Кой може да записва късен час: сетърът, мениджърът и собственикът (клоузърът сам на себе си и без това не се спира). */
+export function canBookLate(role: string | null | undefined): boolean {
+  return role === "setter" || role === "manager" || role === "owner";
+}
+
+function isWeekday(day: string): boolean {
+  return Number(isoWeekDay(day)) <= 5;
+}
+
+/**
+ * Срещата е в „късен час“: делник, клоузърът е на линия този ден, а часовете,
+ * които не са в графика, са след края му и преди LATE_UNTIL (20:00).
+ * Ако срещата се побира в графика — не е късна (false).
+ */
+export function isLateSlot(g: Grafik | null, startIso: string, minutes: number = MEETING_MINUTES): boolean {
+  if (!g) return false;
+  const local = isoToSofiaLocal(startIso);
+  const day = local.slice(0, 10);
+  if (!isWeekday(day)) return false;
+  const hours = hoursFor(g, day);
+  if (!hours.length) return false;
+  const on = new Set(hours);
+  const last = Math.max(...hours);
+  const m0 = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
+  const m1 = m0 + Math.max(1, minutes);
+  if (m1 > LATE_UNTIL * 60) return false;
+  let late = false;
+  for (let h = Math.floor(m0 / 60); h <= Math.floor((m1 - 1) / 60); h++) {
+    if (on.has(h)) continue;
+    if (h <= last) return false;
+    late = true;
+  }
+  return late;
+}
+
+/** Графикът пуска срещата — по обичайните часове или (за сетъра) като късен час до 20:00. */
+export function fitsGrafikOrLate(g: Grafik | null, startIso: string, allowLate: boolean, minutes: number = MEETING_MINUTES): boolean {
+  return fitsGrafik(g, startIso, minutes) || (allowLate && isLateSlot(g, startIso, minutes));
+}
+
 export interface BusySlot {
   at: string;
   minutes: number;
@@ -139,6 +187,46 @@ export function freeSlots(
         return bs < e && s < bs + Math.max(1, b.minutes) * 60_000;
       });
       if (taken) continue;
+      out.push(local);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
+/**
+ * Късните свободни часове (за сетъра): в делник, след края на графика до 20:00,
+ * на кръгъл час, без заетите и без миналото. Отделно от freeSlots, за да се
+ * покажат отбелязани като „🌙 късен час“.
+ */
+export function lateSlots(
+  g: Grafik | null,
+  busy: BusySlot[],
+  now: Date,
+  opts: { days?: number; limit?: number; minutes?: number; leadMinutes?: number } = {}
+): string[] {
+  if (!g) return [];
+  const { days = 7, limit = 6, minutes = MEETING_MINUTES, leadMinutes = 30 } = opts;
+  const out: string[] = [];
+  const minStart = now.getTime() + leadMinutes * 60_000;
+  const seen = new Set<string>();
+  for (let i = 0; i <= days && out.length < limit; i++) {
+    const day = dayKey(new Date(now.getTime() + i * DAY_MS));
+    if (seen.has(day)) continue;
+    seen.add(day);
+    const hours = hoursFor(g, day);
+    if (!hours.length || !isWeekday(day)) continue;
+    for (let h = Math.max(...hours) + 1; h < LATE_UNTIL; h++) {
+      const local = `${day}T${String(h).padStart(2, "0")}:00`;
+      const iso = sofiaLocalToIso(local);
+      if (!iso) continue;
+      const s = new Date(iso).getTime();
+      if (s < minStart || !isLateSlot(g, iso, minutes)) continue;
+      const e = s + minutes * 60_000;
+      if (busy.some((b) => {
+        const bs = new Date(b.at).getTime();
+        return bs < e && s < bs + Math.max(1, b.minutes) * 60_000;
+      })) continue;
       out.push(local);
       if (out.length >= limit) break;
     }

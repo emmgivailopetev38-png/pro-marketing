@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getTeamActor, requireTeamActor } from "@/lib/team/session";
 import { cleanMeetUrl, getMemberById, updateMember } from "@/lib/team/repository";
 import { freeSlotsByCloser, type CloserSlots } from "@/lib/team/kalendar";
-import { readGrafik } from "@/lib/team/grafik-rules";
+import { canBookLate, readGrafik } from "@/lib/team/grafik-rules";
 import type { EkipActionResult } from "@/lib/team/types";
 import { moveMeeting, moveSlotsFor, type MoveSlots } from "@/lib/team/premesti";
 
@@ -66,7 +66,9 @@ export async function freeSlotsAction(): Promise<{ ok: boolean; closers: CloserS
   if (!actor) return { ok: false, closers: [] };
   const only = actor.kind === "member" && actor.member.role === "sales" ? actor.member.id : null;
   const closers = await freeSlotsByCloser(new Date(), only).catch(() => [] as CloserSlots[]);
-  return { ok: true, closers };
+  // 🌙 Късните часове (до 20:00) са само за сетъра, мениджъра и собственика.
+  const late = canBookLate(actor.kind === "owner" ? "owner" : actor.member.role);
+  return { ok: true, closers: late ? closers : closers.map((c) => ({ ...c, late: [] })) };
 }
 
 /** „🕐 Премести“ — свободните часове на водещия за тази среща (30.11.2026). */
