@@ -4,9 +4,10 @@ import { VSL, answersText, cleanName, isVslSlug } from "./vsl";
 describe("vsl", () => {
   it("answersText: само попълнените, в реда на въпросите", () => {
     const t = answersText(VSL.biznes, { name: "Иван", phone: "0888123456" }, {
-      vaprosi: "Колко време отнема?",
+      obsadim: "Колко време отнема?",
       firma: "Ремонти, 6 души",
       chuzhd: "игнорира се",
+      vaprosi: "махнат ключ, игнорира се",
       klient: "   ",
     });
     expect(t).toContain("видео „AI във фирмата ти“");
@@ -33,6 +34,9 @@ describe("vsl", () => {
       const keys = c.questions.map((q) => q.key);
       expect(new Set(keys).size).toBe(keys.length);
       expect(c.questions[0].long).toBe(true);
+      // Кратка фуния (30.11.2026): до 6 полета, от тях до 2 дълги.
+      expect(c.questions.length).toBeLessThanOrEqual(6);
+      expect(c.questions.filter((q) => q.long).length).toBeLessThanOrEqual(2);
     }
     expect(isVslSlug("biznes")).toBe(true);
     expect(isVslSlug("x")).toBe(false);

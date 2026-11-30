@@ -14,7 +14,7 @@ const FORM_ID = "vaprosi";
  * `?ot=ivailo` → отговорите отиват при Ивайло (когато той праща линка).
  */
 export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string | null; toIvailo: boolean }) {
-  const host = toIvailo ? "Ивайло" : "Георги от екипа на Ивайло";
+  const host = toIvailo ? "Ивайло" : "екипа на Ивайло";
   const meeting = c.slug === "biznes" ? "срещата" : "разговора";
 
   return (
@@ -77,7 +77,8 @@ export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string 
               Подготви се за {meeting} ↓
             </a>
             <p className="text-sm text-[#8f8f99]">
-              След видеото — 2 минути за въпросите ти. {host.split(" ")[0]} ще ги прочете преди {meeting}.
+              След видеото — 2 минути за въпросите ти. {toIvailo ? "Ивайло ще ги прочете" : "Екипът ще ги прочете"} преди{" "}
+              {meeting}.
             </p>
           </div>
 
@@ -162,7 +163,6 @@ export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string 
         <VslQuestions
           vsl={c.slug}
           questions={c.questions}
-          host={host}
           defaultName={name}
           ot={toIvailo ? "ivailo" : null}
         />

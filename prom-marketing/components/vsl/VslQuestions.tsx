@@ -16,13 +16,11 @@ const INPUT =
 export function VslQuestions({
   vsl,
   questions,
-  host,
   defaultName,
   ot,
 }: {
   vsl: string;
   questions: VslQuestion[];
-  host: string;
   defaultName: string | null;
   ot: string | null;
 }) {
@@ -33,14 +31,16 @@ export function VslQuestions({
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  const first = host.split(" ")[0];
+  const toIvailo = ot === "ivailo";
+  /** Към кого отиват отговорите: „екипа“ (Георги/Теодор) или „Ивайло“ при ?ot=ivailo. */
+  const to = toIvailo ? "Ивайло" : "екипа";
   const set = (k: string, v: string) => setAnswers((a) => ({ ...a, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (state === "sending") return;
     if (phone.replace(/\D/g, "").length < 9) {
-      setError(`Напиши телефона, с който си записан — по него ${first} ще те разпознае.`);
+      setError("Напиши телефона, с който си записан, за да те разпознаем.");
       return;
     }
     setState("sending");
@@ -69,8 +69,10 @@ export function VslQuestions({
         <p className="text-4xl">✅</p>
         <h3 className="mt-3 font-display text-2xl font-bold">Получихме ги, благодарим!</h3>
         <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#c9c9d1]">
-          {host} ще ги прочете преди срещата и ще дойде подготвен за теб. Ако се сетиш за още нещо — питай го направо на
-          срещата.
+          {toIvailo
+            ? "Така Ивайло се подготвя за срещата ти: чете всичко преди разговора и идва с план за теб."
+            : "Така се подготвяме за срещата ти: четем всичко преди разговора и идваме с план за теб."}{" "}
+          Ако се сетиш за още нещо, питай направо на срещата.
         </p>
       </div>
     );
@@ -174,10 +176,10 @@ export function VslQuestions({
         disabled={state === "sending"}
         className="w-full rounded-full bg-[#facc15] px-7 py-4 text-base font-bold text-[#0b0b0d] transition hover:bg-[#fde047] disabled:opacity-60"
       >
-        {state === "sending" ? "Изпращам…" : `Изпрати на ${first} →`}
+        {state === "sending" ? "Изпращам…" : `Изпрати на ${to} →`}
       </button>
       <p className="text-center text-xs leading-relaxed text-[#6b6b74]">
-        Отговорите отиват само при {first} и се ползват за срещата ти ·{" "}
+        Отговорите отиват само при {to} и се ползват за срещата ти ·{" "}
         <a href="/privacy" className="underline hover:text-[#a1a1aa]">
           Поверителност
         </a>
