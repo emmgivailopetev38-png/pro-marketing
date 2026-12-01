@@ -183,7 +183,7 @@ async function proveriVrazkite(): Promise<void> {
   try {
     const sb = createServiceClient();
     const chas = new Date().toISOString().slice(0, 13);
-    const key = `uebinar:${SLUG}:proverka:${chas}`;
+    const key = `uebinar:${SLUG}:proverka:v2:${chas}`;
     const { data: claim, error } = await sb
       .from("automation_events")
       .insert({ event_type: "uebinar_proverka", status: ZAPAZENO, idempotency_key: key, summary: "Уебинар · проверка на Notifier и Viber" })
@@ -214,11 +214,15 @@ async function proveriVrazkite(): Promise<void> {
           body: JSON.stringify({ auth_token: vTok }),
           signal: AbortSignal.timeout(10_000),
         });
-        const j = (await r.json()) as { status?: number; status_message?: string; name?: string; webhook?: string; subscribers_count?: number; members?: Array<{ role: string }> };
+        const j = (await r.json()) as { status?: number; status_message?: string; id?: string; uri?: string; icon?: string; name?: string; webhook?: string; subscribers_count?: number; members?: Array<{ role: string }> };
         const v: Record<string, unknown> = {
           status: j.status,
           status_message: j.status_message,
           ime: j.name ?? null,
+          // Кой канал е това (01.12.2026: два канала с едно и също име) — публични данни, не ключът.
+          id: j.id ?? null,
+          uri: j.uri ?? null,
+          ikona: j.icon ?? null,
           abonati: j.subscribers_count ?? null,
           superadmin: !!j.members?.some((m) => m.role === "superadmin"),
           webhook: j.webhook || null,
