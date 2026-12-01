@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
@@ -35,7 +36,9 @@ function revalidate(contactId: string) {
 
 async function actorOrNull(): Promise<TeamActor | null> {
   try {
-    return await requireTeamActor();
+    const actor = await requireTeamActor();
+    // „napomnyane“ (Росенка) — само напомнянията; тук нищо (01.12.2026).
+    return eSamoNapomnyane(actor) ? null : actor;
   } catch {
     return null;
   }

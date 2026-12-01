@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin/require-admin";
 import { isChecked } from "@/lib/form-data";
 import { cleanMeetUrl, createMember, resetMemberPassword, updateMember } from "@/lib/team/repository";
 import { createInvite, revokeInvite } from "@/lib/team/invites";
+import { issueLoginToken, stopLoginToken } from "@/lib/team/lichen-link";
 import { partnerModules } from "@/lib/team/invite-defaults";
 import { headers } from "next/headers";
 import { modulesFromForm, permissionsFromForm } from "@/lib/team/roles";
@@ -16,6 +17,8 @@ export interface TeamAdminResult {
   password?: string;
   email?: string;
   name?: string;
+  /** кратко съобщение (напр. „създаден без парола — дай му личен линк“) */
+  message?: string;
 }
 
 function orgOfForm(fd: FormData): string {
@@ -42,6 +45,9 @@ export async function createMemberAction(_prev: TeamAdminResult | null, formData
   });
   if ("error" in res) return { ok: false, error: res.error };
   revalidatePath("/admin/ekip");
+  if (!res.password) {
+    return { ok: true, name: res.member.full_name, message: "Създаден без имейл и парола. Натисни „🔗 Нов личен линк“ до името му и прати линка." };
+  }
   return { ok: true, password: res.password, email: res.member.email, name: res.member.full_name };
 }
 
@@ -135,5 +141,36 @@ export async function revokeInviteAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) throw new Error("Invalid input");
   await revokeInvite(id);
+  revalidatePath("/admin/ekip");
+}
+
+export interface LichenLinkResult {
+  ok: boolean;
+  error?: string;
+  /** линкът се показва ЕДИН път — в базата стои само хешът */
+  link?: string;
+  expiresAt?: string;
+}
+
+/**
+ * „🔗 Нов личен линк“ — само за ролята „Напомняния“ (01.12.2026, Росенка): влиза
+ * с едно докосване, без имейл и парола. Новият линк спира стария; важи 21 дни.
+ */
+export async function issueLichenLinkAction(_prev: LichenLinkResult | null, formData: FormData): Promise<LichenLinkResult> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { ok: false, error: "Липсва id" };
+  const res = await issueLoginToken(id);
+  if ("error" in res) return { ok: false, error: res.error };
+  revalidatePath("/admin/ekip");
+  return { ok: true, link: `${await siteOrigin()}/ekip/v/${res.token}`, expiresAt: res.expiresAt };
+}
+
+/** „Спри линка“ — личният линк спира веднага (сесия, която вече е отворена, се спира с „⏸ Спри достъпа“). */
+export async function stopLichenLinkAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) throw new Error("Invalid input");
+  await stopLoginToken(id);
   revalidatePath("/admin/ekip");
 }

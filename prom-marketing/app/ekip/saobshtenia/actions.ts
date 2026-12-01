@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
 import { actorKey, markRead, participants, postMessage, setClientVisible, threadAllowed } from "@/lib/team/messages";
@@ -17,7 +18,9 @@ function s(fd: FormData, key: string): string {
 
 async function actorOrNull(): Promise<TeamActor | null> {
   try {
-    return await requireTeamActor();
+    const actor = await requireTeamActor();
+    // „napomnyane“ (Росенка) — само напомнянията; тук нищо (01.12.2026).
+    return eSamoNapomnyane(actor) ? null : actor;
   } catch {
     return null;
   }

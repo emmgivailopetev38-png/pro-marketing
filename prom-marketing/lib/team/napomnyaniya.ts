@@ -5,9 +5,11 @@ import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
 import {
   sastaviSpisaka,
+  tabloNapomnyaniya,
   type KontaktRow,
   type NapomnyaneCall,
   type NapomnyaniyaSpisak,
+  type NapomnyaniyaTablo,
   type PrisastvieRow,
   type RegRow,
 } from "./napomnyaniya-rules";
@@ -23,21 +25,28 @@ export function novoLabel(): string {
   return new Intl.DateTimeFormat("bg-BG", { timeZone: "Europe/Sofia", day: "2-digit", month: "2-digit" }).format(new Date(NA_ZHIVO.dateISO));
 }
 
-export async function zarediNapomnyaniya(): Promise<NapomnyaniyaSpisak> {
+/**
+ * Списъкът + суровите обаждания (за таблото). `sIzpusnali: false` (ролята
+ * „napomnyane“ и таблото) — миналото издание и присъствието му изобщо не се четат.
+ */
+async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak; obazhdaniya: NapomnyaneCall[] }> {
   const sb = createServiceClient();
+  const slugove = sIzpusnali ? [NA_ZHIVO.slug, MINALO.slug] : [NA_ZHIVO.slug];
   const [regsRes, prisRes, otpRes, callsRes] = await Promise.all([
     allRows<{ contact_id: string; occurred_at: string; metadata: { uebinar?: unknown } | null }>((from, to) =>
       sb
         .from("contact_activities")
         .select("contact_id, occurred_at, metadata")
         .eq("activity_type", "uebinar_registration")
-        .in("metadata->>uebinar", [NA_ZHIVO.slug, MINALO.slug])
+        .in("metadata->>uebinar", slugove)
         .order("id")
         .range(from, to)
     ),
-    allRows<PrisastvieRow>((from, to) =>
-      sb.from("uebinar_prisastvie").select("contact_id, segment, zapisal_chas_at").eq("uebinar", MINALO.kluch).order("id").range(from, to)
-    ),
+    sIzpusnali
+      ? allRows<PrisastvieRow>((from, to) =>
+          sb.from("uebinar_prisastvie").select("contact_id, segment, zapisal_chas_at").eq("uebinar", MINALO.kluch).order("id").range(from, to)
+        )
+      : Promise.resolve({ rows: [] as PrisastvieRow[], error: null as string | null }),
     allRows<{ contact_id: string }>((from, to) =>
       sb.from("contact_activities").select("contact_id").eq("activity_type", OTPISVANE_TYPE).order("id").range(from, to)
     ),
@@ -78,13 +87,24 @@ export async function zarediNapomnyaniya(): Promise<NapomnyaniyaSpisak> {
     outcome: typeof c.metadata?.outcome === "string" ? c.metadata.outcome : null,
   }));
 
-  return sastaviSpisaka({
+  const spisak = sastaviSpisaka({
     novSlug: NA_ZHIVO.slug,
-    starSlug: MINALO.slug,
+    starSlug: sIzpusnali ? MINALO.slug : null,
     regs,
     kontakti,
     prisastvie: prisRes.rows,
     otpisani: otpRes.rows.map((r) => r.contact_id),
     obazhdaniya,
   });
+  return { spisak, obazhdaniya };
+}
+
+export async function zarediNapomnyaniya(opts: { sIzpusnali?: boolean } = {}): Promise<NapomnyaniyaSpisak> {
+  return (await zaredi(opts.sIzpusnali ?? true)).spisak;
+}
+
+/** Блокът „🔔 Напомняния за уебинара“ в таблото — само текущото издание. */
+export async function zarediNapomnyaniyaTablo(now: Date = new Date()): Promise<NapomnyaniyaTablo> {
+  const { spisak, obazhdaniya } = await zaredi(false);
+  return tabloNapomnyaniya(spisak.novi, obazhdaniya, now);
 }

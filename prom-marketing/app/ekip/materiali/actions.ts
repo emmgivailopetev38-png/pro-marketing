@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { requireTeamActor } from "@/lib/team/session";
 import { postMessage } from "@/lib/team/messages";
 import { directKey } from "@/lib/team/messages-rules";
@@ -18,6 +19,7 @@ export async function videoFeedbackAction(_prev: EkipActionResult | null, formDa
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
   const kind = String(formData.get("kind") ?? "") === "novo" ? "novo" : "korekcia";
   const topic = String(formData.get("topic") ?? "") === "uebinar" ? "uebinar" : "video";
   const which = String(formData.get("which") ?? "").trim().slice(0, 120);
