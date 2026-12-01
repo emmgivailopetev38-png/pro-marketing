@@ -88,6 +88,12 @@ export function nevalidenTelefon(error: string | null | undefined): boolean {
   return /^400:/.test(e) && /"path":\s*\[\s*"phone"\s*\]|Invalid recipient phone/i.test(e);
 }
 
+/** Notifier отказва записа заради имейла (празен/невалиден) — 400 с path ["email"]. */
+export function nevalidenImeil(error: string | null | undefined): boolean {
+  const e = error ?? "";
+  return /^400:/.test(e) && /"path":\s*\[\s*"email"\s*\]|email/i.test(e);
+}
+
 /**
  * Какво да види човекът, когато записването не мине. Сървърът връща 400 с
  * `error` („Invalid phone“ / „Invalid input“) — досега формата казваше за

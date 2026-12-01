@@ -49,6 +49,8 @@ export interface LeadActivitySummary {
   reached: boolean;
   /** отбелязан като неквалифициран — на разговора или на срещата */
   dq: boolean;
+  /** „🎓 Пратен на уебинара“ от екипа (поне веднъж) */
+  sentToWebinar?: boolean;
   /** последните докосвания, най-новото първо (до 5) */
   history: LeadTouch[];
 }
@@ -84,6 +86,7 @@ export function summarizeLeadActivities(rows: LeadActivityRow[]): Map<string, Le
       if (typeof secs !== "number" || secs >= 20) s.reached = true;
     }
     if (o === DQ_OUTCOME || a.metadata?.dq === true) s.dq = true;
+    if (a.activity_type === "call" && o === "sent_to_webinar") s.sentToWebinar = true;
     if (s.history.length < 5 && a.title) {
       const story = storyText(a);
       s.history.push(story ? { at: a.occurred_at, title: a.title, by: a.created_by, story } : { at: a.occurred_at, title: a.title, by: a.created_by });

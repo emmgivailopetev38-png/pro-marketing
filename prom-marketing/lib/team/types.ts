@@ -285,6 +285,8 @@ export const EKIP_ACTIONS = [
   "give_up",
   "note",
   "hide",
+  // „🎓 Прати на уебинара“ (01.12.2026, Сезер) — lib/team/prati-na-uebinara-rules.ts
+  "sent_to_webinar",
 ] as const;
 export type EkipActionKind = (typeof EKIP_ACTIONS)[number];
 
@@ -294,6 +296,8 @@ export interface EkipActionResult {
   error?: string;
   /** Картата остава на екрана (бележка) — не се заменя със зеленото „готово“. */
   keep?: boolean;
+  /** „🎓 Прати на уебинара“: какво да каже сетърът на човека веднага. */
+  say?: string;
   /**
    * Записах среща, а човекът има минала среща без изход (30.11.2026) — под отговора излизат
    * трите бутона (Проведена / Не се яви / DQ), ако записващият може да ги отбележи.

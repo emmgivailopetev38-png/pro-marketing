@@ -75,6 +75,7 @@ export interface AttemptSummary {
 }
 
 /** Изходите, след които човекът може да върне обаждане и картата остава под ръка. */
+// „Пратен на уебинара“ НЕ е тук: картата не стои под ръка, излиза пак в деня след уебинара (next_followup_at).
 export const AWAITING_CALLBACK = new Set(["no_answer", "callback", "talked", "will_call"]);
 
 /**

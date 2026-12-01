@@ -31,6 +31,8 @@ export interface RegRow {
   occurred_at: string;
   /** slug на изданието от metadata.uebinar */
   uebinar: string | null;
+  /** „🎓 Прати на уебинара“: кой от екипа го е записал (metadata.prati_ot) */
+  prati_ot?: string | null;
 }
 
 export interface KontaktRow {
@@ -39,6 +41,7 @@ export interface KontaktRow {
   phone: string | null;
   stage: string | null;
   followup_status: string | null;
+  email?: string | null;
 }
 
 export interface PrisastvieRow {
@@ -63,6 +66,9 @@ export interface NapomnyaneRed {
   opiti: number;
   posledno: { at: string; by: string | null } | null;
   zapisanAt: string;
+  /** записан по телефона от сетъра („🎓 Прати на уебинара“) — името му */
+  pratenOt?: string | null;
+  imaImeil?: boolean;
 }
 
 export interface NapomnyaniyaSpisak {
@@ -99,7 +105,9 @@ export function sastaviSpisaka(input: {
   // Първото записване за всяко издание.
   const novi = new Map<string, string>();
   const stari = new Map<string, string>();
+  const pratenOt = new Map<string, string>();
   for (const r of input.regs) {
+    if (r.uebinar === input.novSlug && r.prati_ot) pratenOt.set(r.contact_id, r.prati_ot);
     const map = r.uebinar === input.novSlug ? novi : input.starSlug && r.uebinar === input.starSlug ? stari : null;
     if (!map) continue;
     const was = map.get(r.contact_id);
@@ -138,6 +146,8 @@ export function sastaviSpisaka(input: {
       opiti: c?.n ?? 0,
       posledno: c ? { at: c.last.occurred_at, by: c.last.created_by } : null,
       zapisanAt,
+      pratenOt: pratenOt.get(id) ?? null,
+      imaImeil: !!(k.email ?? "").trim(),
     };
   }
 

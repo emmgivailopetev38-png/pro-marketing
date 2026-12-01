@@ -40,6 +40,8 @@ export interface ManagerPerson {
   /** вдигнали (говорихме + не се интересува + DQ) и % от обажданията с изход */
   reached: number;
   reachedPct: number | null;
+  /** „🎓 Пратени на уебинара“ за периода */
+  sentToWebinar: number;
   /** записани срещи от човека и booking rate = записани / вдигнали */
   booked: number;
   bookingRate: number | null;
@@ -179,6 +181,7 @@ export async function loadManagerBoard(viewer: Viewer, days = 30, now: Date = ne
       calls: n?.cur.volume.calls ?? 0,
       talked: n?.cur.volume.talked ?? 0,
       reached: n?.cur.volume.reached ?? 0,
+      sentToWebinar: n?.cur.volume.sentToWebinar ?? 0,
       reachedPct: n?.cur.reachedPct ?? null,
       booked: n?.cur.meetings.booked ?? 0,
       bookingRate: n?.cur.bookingRate ?? null,

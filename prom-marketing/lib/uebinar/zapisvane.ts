@@ -1,0 +1,50 @@
+import "server-only";
+import type { createServiceClient } from "@/lib/supabase/service";
+import { NA_ZHIVO } from "./na-zhivo";
+
+type Sb = ReturnType<typeof createServiceClient>;
+
+/**
+ * Записването на човек за ТЕКУЩОТО издание (NA_ZHIVO) — едно място за всички входове:
+ * формата на лендинга (/api/uebinar/register) и бутона на екипа „🎓 Прати на уебинара“
+ * (01.12.2026, Сезер). Пише активността `uebinar_registration` с metadata.uebinar = slug;
+ * оттам я виждат кронът (писмата по графика, Notifier), напомнянията на Росенка и таблото.
+ *
+ * Вече записан за същото издание → нищо ново не се пише (already: true).
+ * Изпращането (писмо №1 + Notifier) НЕ е тук — то е vednagaSledZapisvane в izprashtane.ts.
+ */
+export async function zapishiZaIzdanieto(
+  sb: Sb,
+  args: {
+    contactId: string;
+    /** добавя се към metadata (uebinar и date_iso се слагат тук) */
+    metadata: Record<string, unknown>;
+    createdBy: string;
+    title?: string;
+    body?: string;
+  }
+): Promise<{ already: boolean; activityId: string | null; error: string | null }> {
+  const { data: predi } = await sb
+    .from("contact_activities")
+    .select("id, metadata")
+    .eq("contact_id", args.contactId)
+    .eq("activity_type", "uebinar_registration")
+    .limit(50);
+  const veche = (predi ?? []).some((a) => (a.metadata as { uebinar?: unknown } | null)?.uebinar === NA_ZHIVO.slug);
+  if (veche) return { already: true, activityId: null, error: null };
+
+  const { data: act, error } = await sb
+    .from("contact_activities")
+    .insert({
+      contact_id: args.contactId,
+      activity_type: "uebinar_registration",
+      title: args.title ?? `Записа се за обучението на живо „${NA_ZHIVO.name}“`,
+      body: args.body ?? `Дата: ${NA_ZHIVO.dateLabel}${NA_ZHIVO.dateConfirmed ? "" : " (предварителна)"}`,
+      created_by: args.createdBy,
+      metadata: { ...args.metadata, uebinar: NA_ZHIVO.slug, date_iso: NA_ZHIVO.dateISO },
+    })
+    .select("id")
+    .single();
+  if (error) return { already: false, activityId: null, error: error.message };
+  return { already: false, activityId: (act as { id: string } | null)?.id ?? null, error: null };
+}

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { LeadCard, NOTE_DRAFT_PREFIX } from "./LeadCard";
 import type { QueueLead } from "@/lib/team/types";
@@ -299,5 +299,38 @@ describe("какво е поискал и с какво започва разг�
   it("без оферта — без значка и без изречение (както преди)", () => {
     render(<LeadCard lead={{ ...fresh, offer_key: null, offer_label: null }} mode="fresh" />);
     expect(screen.queryByText(/Започни така/)).not.toBeInTheDocument();
+  });
+});
+
+describe("🎓 Прати на уебинара (01.12.2026, Сезер)", () => {
+  const field = (re: RegExp) => screen.getByLabelText(re) as HTMLTextAreaElement;
+  beforeEach(() => {
+    box.sent.length = 0;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T15:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("бутонът е на затворената карта, праща sent_to_webinar с бележката и показва какво да каже", async () => {
+    box.reply = { ok: true, message: "✓ Записан за чт 03.12 · SMS с Viber линка тръгна · писмото тръгна.", say: "„Сега ще получите SMS…“" };
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar", last_attempt: null, attempts: 0 }} mode="fresh" />);
+    fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "не дойде на 29.11" } });
+    fireEvent.click(screen.getByRole("button", { name: /Прати на уебинара \(чт 03\.12\)/ }));
+    await waitFor(() => expect(box.sent).toHaveLength(1));
+    expect(box.sent[0].get("action")).toBe("sent_to_webinar");
+    expect(box.sent[0].get("note")).toBe("не дойде на 29.11");
+    expect(await screen.findByText(/Записан за чт 03\.12/)).toBeInTheDocument();
+    expect(screen.getByText(/Кажи му:/)).toBeInTheDocument();
+  });
+
+  it("без имейл в картона излиза поле за имейла", () => {
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar2", email: null, last_attempt: null, attempts: 0 }} mode="fresh" />);
+    expect(screen.getByPlaceholderText(/Имейл \(за писмата\)/)).toBeInTheDocument();
+  });
+
+  it("след началото на уебинара бутонът го няма", () => {
+    vi.setSystemTime(new Date("2026-12-03T18:00:00Z"));
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar3", last_attempt: null, attempts: 0 }} mode="fresh" />);
+    expect(screen.queryByRole("button", { name: /Прати на уебинара/ })).not.toBeInTheDocument();
   });
 });

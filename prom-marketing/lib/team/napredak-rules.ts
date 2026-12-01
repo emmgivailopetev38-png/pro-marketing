@@ -215,7 +215,7 @@ export const NAPREDAK_ACTIVITY_TYPES = [
 ] as const;
 
 /** Бутоните от опашката, след които е имало истински разговор, стигнал донякъде. */
-export const TALKED_OUTCOMES = new Set(["callback", "talked", "will_call", "meeting", "handoff", "confirmed_webinar"]);
+export const TALKED_OUTCOMES = new Set(["callback", "talked", "will_call", "meeting", "handoff", "confirmed_webinar", "sent_to_webinar"]);
 
 /**
  * Изходът от обаждането. Екипът натиска бутон и той стои в metadata.outcome;
@@ -299,6 +299,8 @@ export interface CallStats {
   talked: number;
   /** вдигнали: говорихме + „не се интересува“ + неквалифицирани (DQ) */
   reached: number;
+  /** „🎓 Пратен на уебинара“ — брои се и в talked (вдигнал е) */
+  sentToWebinar: number;
   noAnswer: number;
   notInterested: number;
   wrongNumber: number;
@@ -335,6 +337,7 @@ export function emptyCallStats(): CallStats {
     calls: 0,
     talked: 0,
     reached: 0,
+    sentToWebinar: 0,
     noAnswer: 0,
     notInterested: 0,
     wrongNumber: 0,
@@ -371,6 +374,7 @@ export function callStats(acts: NapredakActivity[]): CallStats {
         s.calls += 1;
         people.add(a.contact_id);
         const o = callOutcome(a);
+        if (a.metadata?.outcome === "sent_to_webinar") s.sentToWebinar += 1;
         if (o === "talked") s.talked += 1;
         else if (o === "no_answer") s.noAnswer += 1;
         else if (o === "not_interested") s.notInterested += 1;
@@ -527,6 +531,8 @@ export interface DailyRow {
   noShow: number;
   /** неквалифицирани — на разговора и на срещата */
   dq: number;
+  /** „🎓 Пратени на уебинара“ */
+  sent: number;
 }
 
 /**
@@ -547,7 +553,7 @@ export function dailyRows(args: {
   for (let i = 0; i < days; i++) {
     const k = dayKey(new Date(args.now.getTime() - i * 86_400_000));
     if (!rows.has(k)) {
-      rows.set(k, { day: k, calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0 });
+      rows.set(k, { day: k, calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0, sent: 0 });
       keys.push(k);
     }
   }
@@ -558,6 +564,7 @@ export function dailyRows(args: {
     r.calls += one.calls;
     r.reached += one.reached;
     r.dq += one.dq + one.meetingDq;
+    r.sent += one.sentToWebinar;
   }
   for (const b of args.bookings) {
     if (b.moved) continue;
