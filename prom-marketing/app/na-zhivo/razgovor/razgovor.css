@@ -88,10 +88,22 @@
   padding: 10px 12px; font-size: 15px; font-weight: 600; color: #7a4500;
 }
 
+/* Избраният час светва за миг (пръстен) */
+.rz-hour.is-on { position: relative; }
+.rz-hour.is-on::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 12px; pointer-events: none;
+  border: 3px solid var(--nz-g); animation: rz-ping 0.6s ease-out forwards;
+}
+@keyframes rz-ping { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+
 /* Потвърждение */
 .rz-reveal { animation: rz-up 0.35s ease both; }
 @keyframes rz-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .rz-form { display: flex; flex-direction: column; gap: 12px; }
+.nz .rz-brava {
+  border-radius: 10px; background: #fdf4dd; border: 1px solid #ecd9a0;
+  padding: 10px 12px; font-size: 15px; font-weight: 700; color: #6b4e00;
+}
 .nz .rz-when { font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--nz-dark); }
 .nz .rz-when-s { margin-top: -6px; font-size: 14px; color: var(--nz-mut); }
 .rz-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--nz-dark); }
@@ -127,6 +139,10 @@
 @keyframes rz-draw { to { stroke-dashoffset: 0; } }
 @keyframes rz-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .rz-done-h { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--nz-dark); text-wrap: balance; }
+.nz .rz-badge {
+  display: inline-block; border-radius: 999px; background: #fdf4dd; border: 1px solid #ecd9a0;
+  padding: 7px 16px; font-size: 14.5px; font-weight: 800; color: #6b4e00;
+}
 .nz .rz-done-p { font-size: 17px; line-height: 1.5; }
 .nz .rz-done-small { font-size: 14.5px; color: var(--nz-mut); }
 .rz-link { font-size: 15px; font-weight: 700; color: var(--nz-g) !important; }
@@ -160,6 +176,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rz-confetti { display: none; }
+  .rz-hour.is-on::after { animation: none; opacity: 0; }
   .rz-reveal, .rz-check { animation: none; }
   .rz-check path { animation: none; stroke-dashoffset: 0; }
   .rz-day, .rz-hour, .rz-quick-btn, .rz-field input { transition: none; }

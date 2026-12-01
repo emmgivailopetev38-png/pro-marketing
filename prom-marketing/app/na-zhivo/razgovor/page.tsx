@@ -55,11 +55,37 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default async function RazgovorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const todayKey = isoToSofiaLocal(new Date()).slice(0, 10);
-  const [allClosers, week] = await Promise.all([
+  const [siroko, week] = await Promise.all([
     // Грешка тук никога не чупи страницата — показва се празното състояние.
-    publicCloserSlots(undefined, { all: true, maxHours: 72 }).catch(() => []),
+    publicCloserSlots(undefined, { all: true, maxHours: 336 }).catch(() => []),
     weekBookings(todayKey),
   ]);
+  // Стефчо (29.11): часове само 72 ч напред. Ивайло (02.12): „винаги да може да
+  // избере час“ → паднат ли свободните под 6, прозорецът сам се разширява (7 → 14 дни).
+  const rezh = (h: number) => {
+    const cut = Date.now() + h * 3_600_000;
+    return siroko.map((c) => ({
+      ...c,
+      slots: c.slots.filter((s) => {
+        const iso = sofiaLocalToIso(s);
+        return !!iso && new Date(iso).getTime() <= cut;
+      }),
+    }));
+  };
+  const broiSlotove = (cs: typeof siroko) => cs.reduce((n, c) => n + c.slots.length, 0);
+  let horizontDni = 3;
+  let allClosers = rezh(72);
+  if (broiSlotove(allClosers) < 6) {
+    const poShiroko = rezh(168);
+    if (broiSlotove(poShiroko) > broiSlotove(allClosers)) {
+      allClosers = poShiroko;
+      horizontDni = 7;
+    }
+  }
+  if (broiSlotove(allClosers) < 6 && broiSlotove(siroko) > broiSlotove(allClosers)) {
+    allClosers = siroko;
+    horizontDni = 14;
+  }
   const closers = allClosers.filter((c) => c.slots.length > 0);
   const ime = one(sp.ime).trim().slice(0, 120);
   const email = one(sp.email).trim().slice(0, 200);
@@ -76,7 +102,7 @@ export default async function RazgovorPage({ searchParams }: { searchParams: Pro
         </div>
       </header>
       <div className="rz-col">
-        <RazgovorPicker closers={closers} todayKey={todayKey} prefillName={ime} prefillEmail={email} />
+        <RazgovorPicker closers={closers} todayKey={todayKey} horizontDni={horizontDni} prefillName={ime} prefillEmail={email} />
       </div>
     </main>
   );

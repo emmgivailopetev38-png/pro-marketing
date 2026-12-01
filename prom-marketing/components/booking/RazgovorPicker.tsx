@@ -91,12 +91,15 @@ type Done = { slot: string; who: string; phone: string; meetUrl: string | null }
 export function RazgovorPicker({
   closers,
   todayKey,
+  horizontDni = 3,
   prefillName = "",
   prefillEmail = "",
 }: {
   closers: PickerCloser[];
   /** днешната дата в София („2026-12-01“) — от сървъра, за „Днес“/„Утре“ без разминаване при хидратация */
   todayKey: string;
+  /** колко дни напред са отворени часовете (3 обичайно; 7/14, когато 3-те дни са запълнени) */
+  horizontDni?: number;
   prefillName?: string;
   prefillEmail?: string;
 }) {
@@ -171,8 +174,8 @@ export function RazgovorPicker({
     return (
       <div className="rz-done" ref={topRef}>
         <div className="rz-confetti" aria-hidden>
-          {Array.from({ length: 14 }, (_, i) => (
-            <i key={i} />
+          {Array.from({ length: 22 }, (_, i) => (
+            <i key={i} style={{ left: `${(i * 4.3 + 3) % 96}%`, animationDelay: `${(i % 7) * 0.09}s` }} />
           ))}
         </div>
         <svg className="rz-check" viewBox="0 0 52 52" aria-hidden>
@@ -180,8 +183,9 @@ export function RazgovorPicker({
           <path d="M15 27l7 7 15-16" />
         </svg>
         <h2 className="rz-done-h">
-          Кандидатурата ти е приета. {cap(wdLong(d))}, {dm(d)}, {hhmm(done.slot)} е твоят час.
+          Поздравления, кандидатурата ти е приета. {cap(wdLong(d))}, {dm(d)}, {hhmm(done.slot)} е твоят час.
         </h2>
+        <p className="rz-badge">🏆 Направи крачката към своята промяна</p>
         <p className="rz-done-p">
           Какво следва: {done.who} ще ти се обади на <strong>{done.phone}</strong>. Нищо не подготвяй, ела с целите си.
         </p>
@@ -201,7 +205,7 @@ export function RazgovorPicker({
   if (!days.length) {
     return (
       <div className="rz-empty">
-        <p>За следващите 3 дни всичко е заето. Виж пак утре, всеки ден отваряме нови часове.</p>
+        <p>Няма свободни часове в момента. Виж пак утре, всеки ден отваряме нови.</p>
       </div>
     );
   }
@@ -327,7 +331,7 @@ export function RazgovorPicker({
             );
           })}
         </div>
-        <p className="rz-note">Отваряме часове само 3 дни напред.</p>
+        <p className="rz-note">{horizontDni === 3 ? "Отваряме часове само 3 дни напред." : "Часовете се запълват бързо. Вземи си своя."}</p>
       </section>
 
       {activeDay ? (
@@ -356,6 +360,7 @@ export function RazgovorPicker({
         <section className="rz-step rz-reveal" ref={confirmRef}>
           <h2 className="rz-step-h">3 · Кандидатствай</h2>
           <form onSubmit={submit} className="rz-card rz-form" noValidate>
+            <p className="rz-brava">⭐ Силен избор. На прав път си, остават 2 полета.</p>
             <p className="rz-when">
               Ще ти се обадим на този номер в {wdLong(slot.slice(0, 10))}, {dm(slot.slice(0, 10))}, {hhmm(slot)}.
             </p>
