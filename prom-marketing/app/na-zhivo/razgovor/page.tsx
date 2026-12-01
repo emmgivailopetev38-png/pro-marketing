@@ -17,7 +17,7 @@ import { NA_ZHIVO_METADATA } from "../obshto";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Запази си разговор · Ивайло Петев" },
+  title: { absolute: "Стратегическа консултация · Ивайло Петев" },
   robots: { index: false, follow: false },
   icons: NA_ZHIVO_METADATA.icons,
 };
@@ -69,9 +69,10 @@ export default async function RazgovorPage({ searchParams }: { searchParams: Pro
       <header className="rz-head">
         <div className="rz-col rz-head-in">
           <Image src="/images/ivailo/IMG_7318.jpeg" alt="Ивайло Петев" width={88} height={88} sizes="88px" className="rz-avatar" priority />
-          <h1 className="rz-h1">Запази си безплатен разговор</h1>
-          <p className="rz-lead">По телефона или в Google Meet. Ще видиш как да започнеш, с твоите въпроси.</p>
-          {week >= 5 ? <p className="rz-count">Тази седмица {week} души си запазиха разговор</p> : null}
+          <p className="rz-eyebrow">Обучението „Допълнителен доход с AI“ · следващата стъпка</p>
+          <h1 className="rz-h1">Стратегическата ти консултация</h1>
+          <p className="rz-lead">Гледаме твоята ситуация и правиш първата крачка от плана, на живо с екипа. Безплатно, по телефона или в Google Meet.</p>
+          {week >= 5 ? <p className="rz-count">Тази седмица {week} души кандидатстваха за консултация</p> : null}
         </div>
       </header>
       <div className="rz-col">

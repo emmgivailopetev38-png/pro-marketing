@@ -94,6 +94,13 @@ export function uebinarHostAction(host: string, pathname: string, search = "", v
   if (pathname === "/viber") return { kind: "redirect", to: UEBINAR_LINKOVE.viberKanal ?? `${UEBINAR_ORIGIN}/`, status: 307 };
   // /vlez предава параметрите (?email=…) към страницата за влизане на Notifier — тя предпопълва имейла (Алекс, 29.11.2026).
   if (pathname === "/vlez") return { kind: "redirect", to: `${UEBINAR_LINKOVE.zoom ?? `${UEBINAR_ORIGIN}/`}${search}`, status: 307 };
+  // Нахъсващият линк от презентацията (Ивайло, 01.12.2026: „ivailopetev.com/promqna…
+  // нещо нахъсващо да е линкът“). Пренасочва към /razgovor, не пренаписва: така
+  // броенето „от уебинара“ (source_url съдържа /razgovor) си работи. /promqna е
+  // резерва за изписване по слух.
+  if (pathname === "/promyana" || pathname === "/promqna") {
+    return { kind: "redirect", to: `${UEBINAR_ORIGIN}/razgovor${search}`, status: 307 };
+  }
   // „Запишете си разговор“ от презентацията → чистата страница само с календара
   // (Ивайло, 29.11.2026: „само календар и да се запишат среща“). Адресът остава /razgovor.
   if (pathname === "/razgovor" || pathname === "/razgovor/") {
