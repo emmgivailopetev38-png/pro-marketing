@@ -27,7 +27,7 @@ export function PratiNaUebinaraBlok({
       {!imaImeil &&
         (bezPole ? (
           <p className="mt-1.5 text-[11px] leading-snug text-cyan-100/70">
-            Няма имейл: пиши го в полето при срещата горе, за да получи и писмата. Без имейл е записан само за SMS.
+            Няма имейл: пиши го в полето при срещата долу, за да получи и писмата. Без имейл е записан само за SMS.
           </p>
         ) : (
           <input

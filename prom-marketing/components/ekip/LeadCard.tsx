@@ -430,6 +430,12 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           <div className="space-y-2">
             <NoteField value={note} onChange={onNote} compact />
             <NoteSaveBtn note={note} state={state} />
+            {/* 01.12.2026, Сезер: „не го виждам къде е“ — бутонът е най-горе, веднага под бележката. */}
+            <PratiNaUebinaraBlok imaImeil={!!lead.email}>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
             <div className="flex flex-wrap gap-2">
               {waiting ? (
                 <>
@@ -475,16 +481,18 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             )}
             {/* Кога да звънне пак — на самата карта, без да се отваря цялата форма. */}
             <RetryPicker preset={preset} onPreset={setPreset} />
-            <PratiNaUebinaraBlok imaImeil={!!lead.email}>
-              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
-                <PratiLabel />
-              </SubmitBtn>
-            </PratiNaUebinaraBlok>
           </div>
         ) : (
           <div className="space-y-3">
             <NoteField value={note} onChange={onNote} />
             <NoteSaveBtn note={note} state={state} />
+            {/* Имейлът (ако картонът няма) е полето в срещата долу — едно поле „email“ във формата. */}
+            <PratiNaUebinaraBlok imaImeil={!!lead.email} bezPole>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
+
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-xs text-[var(--color-text-tertiary)]">
                 С какво се занимава
@@ -572,13 +580,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 </SubmitBtn>
               </div>
             </div>
-
-            {/* Имейлът (ако картонът няма) е полето в срещата горе — едно поле „email“ във формата. */}
-            <PratiNaUebinaraBlok imaImeil={!!lead.email} bezPole>
-              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
-                <PratiLabel />
-              </SubmitBtn>
-            </PratiNaUebinaraBlok>
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
               <label className="min-w-0 flex-1 text-[11px] leading-snug text-amber-200/80">
