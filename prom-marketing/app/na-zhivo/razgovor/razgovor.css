@@ -80,7 +80,9 @@
 .rz-hour.is-on { border-color: var(--nz-g); background: var(--nz-g); color: #fff; }
 .rz-hour-t { font-size: 21px; font-weight: 800; line-height: 1.2; }
 .rz-hour-l { font-size: 13px; line-height: 1.3; color: var(--nz-mut); }
+.rz-hour-l.is-last { color: #a15c00; font-weight: 700; }
 .rz-hour.is-on .rz-hour-l { color: var(--nz-onDark); }
+.rz-hour.is-on .rz-hour-l.is-last { color: #ffd78a; }
 .rz-day:focus-visible, .rz-hour:focus-visible, .rz-quick-btn:focus-visible { outline: 3px solid var(--nz-g-d); outline-offset: 2px; }
 
 .nz .rz-warn {
