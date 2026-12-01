@@ -11,6 +11,7 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DAYS } from "@/lib/team/retry-rules";
 import { meetingMessage } from "@/lib/team/sreshta-saobshtenia";
 import { canGiveUp } from "@/lib/team/queue-rules";
+import { etiketIzdanie } from "@/lib/team/prati-na-uebinara-rules";
 import { MessageBox } from "./MessageBox";
 import { ago } from "@/lib/team/time";
 import { useClosers } from "./ClosersContext";
@@ -18,6 +19,7 @@ import { ZapishiSreshta } from "./ZapishiSreshta";
 import { FreeSlots } from "./FreeSlots";
 import { PokazhiVsichko } from "./PokazhiVsichko";
 import { VisyashtiSreshti } from "./VisyashtiSreshti";
+import { PratiNaUebinaraBlok, PratenoSay } from "./PratiNaUebinara";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
 
@@ -181,6 +183,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
     return (
       <article className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
         ✅ {name}: {done.message}
+        <PratenoSay say={done.say} />
         <VisyashtiSreshti items={done.hanging} name={name} />
       </article>
     );
@@ -472,6 +475,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             )}
             {/* Кога да звънне пак — на самата карта, без да се отваря цялата форма. */}
             <RetryPicker preset={preset} onPreset={setPreset} />
+            <PratiNaUebinaraBlok imaImeil={!!lead.email}>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
           </div>
         ) : (
           <div className="space-y-3">
@@ -564,6 +572,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 </SubmitBtn>
               </div>
             </div>
+
+            {/* Имейлът (ако картонът няма) е полето в срещата горе — едно поле „email“ във формата. */}
+            <PratiNaUebinaraBlok imaImeil={!!lead.email} bezPole>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2">
               <label className="min-w-0 flex-1 text-[11px] leading-snug text-amber-200/80">
@@ -818,6 +833,10 @@ function GiveUpBtn({ name, noAnswers }: { name: string; noAnswers: number }) {
       🚫 Спираме да звъним
     </SubmitBtn>
   );
+}
+
+function PratiLabel() {
+  return <>🎓 Прати на уебинара ({etiketIzdanie()})</>;
 }
 
 function SubmitBtn({

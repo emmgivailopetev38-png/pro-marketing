@@ -11,6 +11,7 @@ import {
   type RedStatus,
 } from "@/lib/team/napomnyaniya-rules";
 import { napomnyaneAction } from "@/app/ekip/napomnyaniya/actions";
+import { PratiNaUebinaraForma } from "@/components/ekip/PratiNaUebinara";
 
 /** Частите на /ekip/napomnyaniya: картата „Какво казваш“, групата и редът с бутоните. */
 
@@ -34,7 +35,10 @@ export function Red({ r, grupa }: { r: NapomnyaneRed; grupa: "novi" | "izpusnali
   return (
     <li className={`rounded-2xl border border-white/10 p-4 ${done ? "bg-white/[0.015]" : "bg-white/[0.03]"}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate text-xl font-bold leading-tight">{r.ime}</p>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold leading-tight">{r.ime}</p>
+          {r.pratenOt && <p className="text-[11px] text-[var(--color-text-tertiary)]">🎓 пратен от {r.pratenOt}</p>}
+        </div>
         <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${CHIP[r.status].cls}`}>{CHIP[r.status].label}</span>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -77,6 +81,8 @@ export function Red({ r, grupa }: { r: NapomnyaneRed; grupa: "novi" | "izpusnali
           </button>
         ))}
       </form>
+      {/* „🔁 Изпуснаха миналия“ (01.12.2026, Сезер): с едно натискане — за новото издание. */}
+      {grupa === "izpusnali" && <PratiNaUebinaraForma contactId={r.id} imaImeil={!!r.imaImeil} />}
     </li>
   );
 }

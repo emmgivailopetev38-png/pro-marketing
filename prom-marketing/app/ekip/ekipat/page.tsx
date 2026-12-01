@@ -15,6 +15,8 @@ import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/Uebina
 import { NapomnyaniyaTabloBlok } from "@/components/ekip/NapomnyaniyaTabloBlok";
 import { zarediNapomnyaniyaTablo } from "@/lib/team/napomnyaniya";
 import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
+import { PrateniTabloBlok } from "@/components/ekip/PrateniTabloBlok";
+import { zarediPrateni } from "@/lib/team/prati-na-uebinara";
 
 export const dynamic = "force-dynamic";
 
@@ -43,13 +45,18 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
   preloadUebinarFunia();
   // Блокът „🔔 Напомняния“ (01.12.2026) — паралелно с таблото; грешка в него не сваля страницата.
-  const [nav, board, napomnyaniya] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days), zarediNapomnyaniyaTablo().catch(() => null)]);
+  const [nav, board, napomnyaniya, prateni] = await Promise.all([
+    ekipNav(actor),
+    loadManagerBoard(viewer, days),
+    zarediNapomnyaniyaTablo().catch(() => null),
+    zarediPrateni().catch(() => null),
+  ]);
   const isOwner = actor.kind === "owner";
   // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
   const pari = seesAnyMoney(viewer);
   // Росенка (роля „напомняне“) звъни само преди уебинара — тя е в „⚡ Днес“, не в голямата таблица и EOD.
   const hora = board.people.filter((p) => p.role !== "napomnyane");
-  const dnes = board.people.map((p) => ({ p, d: p.daily[0] ?? { calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0 } }));
+  const dnes = board.people.map((p) => ({ p, d: p.daily[0] ?? { calls: 0, reached: 0, booked: 0, held: 0, noShow: 0, dq: 0, sent: 0 } }));
   const th = "px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]";
   const td = "px-2 py-2 text-sm tabular-nums";
   const example = board.statement ? dealSplit(3900, board.statement.terms, { setter: true, closer: true }) : null;
@@ -108,6 +115,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
         </nav>
 
         <NapomnyaniyaTabloBlok t={napomnyaniya} etiket={TEKUSHTO.label} />
+        <PrateniTabloBlok t={prateni} etiket={TEKUSHTO.label} />
 
         {/* Днес по човек (30.11.2026, Ивайло: „не знам къде да видя Сезер колко човека е чул“) — същите сметки като таблицата, денят от EOD */}
         {dnes.length > 0 && (
@@ -120,7 +128,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                   <p className="text-sm font-semibold">
                     {p.name} <span className="text-[11px] font-normal text-[var(--color-text-tertiary)]">· {TEAM_ROLE_SHORT[p.role]}</span>
                   </p>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1 text-center">
+                  <div className="mt-1.5 grid grid-cols-4 gap-1 text-center">
                     <div>
                       <p className="text-xl font-bold tabular-nums">{d.calls}</p>
                       <p className="text-[10px] text-[var(--color-text-tertiary)]">📞 обаждания</p>
@@ -132,6 +140,10 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                     <div>
                       <p className="text-xl font-bold tabular-nums text-[var(--color-accent-cyan)]">{d.booked}</p>
                       <p className="text-[10px] text-[var(--color-text-tertiary)]">📅 записа срещи</p>
+                    </div>
+                    <div>
+                      <p className="text-xl font-bold tabular-nums text-cyan-300">{d.sent}</p>
+                      <p className="text-[10px] text-[var(--color-text-tertiary)]">🎓 пратени на уебинара</p>
                     </div>
                   </div>
                   {d.held + d.noShow > 0 && (
@@ -161,6 +173,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                     <th className={th} title="всяко натискане на изход в картата; „Записах среща“ също">Обаждания</th>
                     <th className={th} title="говорихме + не се интересува + DQ, % от обажданията с изход">Вдигнали</th>
                     <th className={th} title="срещи, записани от човека; booking rate = записани / вдигнали">Записа срещи</th>
+                    <th className={th} title="бутонът „🎓 Прати на уебинара“ — брои се и във вдигналите">🎓 На уебинара</th>
                     <th className={th} title="срещите, които ВОДИ (клоузърът на картона), по часа на срещата">Води: дошли · не</th>
                     <th className={th} title="дошли / (дошли + не дошли) на срещите, които води">Явяване</th>
                     <th className={th} title="неквалифицирани: на разговора (% от вдигналите) и на срещата">DQ</th>
@@ -208,6 +221,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
                           </span>
                         ) : null}
                       </td>
+                      <td className={td}>{p.sentToWebinar}</td>
                       <td className={td}>
                         {p.held}
                         {p.closerNoShow ? <span className="text-rose-300"> · {p.closerNoShow} не</span> : null}
@@ -243,6 +257,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
             <ul className="mt-2 list-disc space-y-1 pl-4">
               <li><b>Обаждания</b> — всеки изход, натиснат в картата (не вдигна, говорихме, не се интересува, DQ, грешен номер…). „Записах среща“ също е обаждане.</li>
               <li><b>Вдигнали</b> — говорихме + не се интересува + DQ. Процентът е от обажданията с отбелязан изход.</li>
+              <li><b>🎓 На уебинара</b> — пратени с бутона „🎓 Прати на уебинара“: записан е за следващото обучение и му тръгват SMS-ите и писмата. Брои се и във вдигналите.</li>
               <li><b>Записа срещи</b> — срещите, които човекът е записал („Записах среща“). <b>Booking rate</b> = записани / вдигнали.</li>
               <li><b>Води: дошли · не</b> — срещите, които човекът ВОДИ (клоузърът на картона), с час в периода. <b>Явяване</b> = дошли / (дошли + не дошли). Среща без отбелязан изход не влиза — отбележи я.</li>
               <li><b>DQ</b> — неквалифицирани: бутонът „🚫 Неквалифициран (DQ)“ в картата (на разговора) и в срещата (проведена, но не е за програмата). DQ % = DQ / вдигнали. Целта е DQ да е колкото може по-нисък — значи рекламата води правилните хора.</li>

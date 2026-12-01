@@ -6,7 +6,7 @@ import { NA_ZHIVO } from "./na-zhivo";
 import { NAPOMNYANIA, sglobiImeil } from "./napomnyania";
 import { OTPISVANE_TYPE, otpisvaneLink } from "./otpisvane";
 import { UEBINAR_LINKOVE } from "./linkove";
-import { nevalidenTelefon } from "./zapis";
+import { nevalidenImeil, nevalidenTelefon } from "./zapis";
 
 /**
  * Изпращането за уебинара — общо за крона (/api/cron/uebinar, на 5 мин.) и за
@@ -78,7 +78,7 @@ export async function prati(args: Parameters<typeof sendRelayEmail>[0]): Promise
   }
 }
 
-export async function kamNotifier(key: string, webinar: string, lead: { name: string; phone?: string; email: string }): Promise<{ ok: boolean; error?: string }> {
+export async function kamNotifier(key: string, webinar: string, lead: { name: string; phone?: string; email?: string }): Promise<{ ok: boolean; error?: string }> {
   try {
     const res = await fetch(`https://notifierbg.com/api/v1/webinars/${encodeURIComponent(webinar)}/registrants`, {
       method: "POST",
@@ -146,7 +146,8 @@ export async function kamNotifierSega(sb: Sb, c: Zapisan): Promise<Izhod> {
   const id = (claim as { id: string }).id;
   const name = (c.full_name ?? "").trim() || "Без име";
   const email = (c.email ?? "").trim();
-  const r = await kamNotifier(nKey, nWeb, { name, phone: c.phone, email });
+  // Без имейл (пратен от екипа по телефона, 01.12.2026) — полето не се праща празно.
+  const r = await kamNotifier(nKey, nWeb, email ? { name, phone: c.phone, email } : { name, phone: c.phone });
   if (r.ok) {
     await sb.from("automation_events").update({ status: "success", detail: {} }).eq("id", id);
     return "prateno";
@@ -168,22 +169,41 @@ export async function kamNotifierSega(sb: Sb, c: Zapisan): Promise<Izhod> {
     console.warn("[uebinar] notifier: невалиден телефон, записан без SMS:", bez.ok ? "да" : "не");
     return bez.ok ? "prateno" : "greshka";
   }
+  // Notifier иска имейл, а човекът няма: и това не се оправя с нов опит — ключът остава.
+  if (!email && nevalidenImeil(r.error)) {
+    await sb.from("automation_events").update({ status: "failed", detail: { bez_imeil: true, greshka: (r.error ?? "").slice(0, 300) } }).eq("id", id);
+    return "greshka";
+  }
   await sb.from("automation_events").delete().eq("id", id);
   console.error("[uebinar] notifier", r.error);
   return "greshka";
 }
 
-/** Кой НЕ получава нищо: клиент/оферта, Академията (правилото на Ивайло), отписан. */
-export async function nePoluchava(sb: Sb, c: Zapisan, now: Date = new Date()): Promise<boolean> {
-  if (BEZ.has(c.stage ?? "")) return true;
+export type NePoluchavaZashto = "klient" | "otpisan" | "akademia";
+
+/** Защо човекът НЕ получава: клиент/оферта, отписан от писмата, Академията (правилото на Ивайло); null = получава. */
+export async function zashtoNePoluchava(sb: Sb, c: Zapisan, now: Date = new Date()): Promise<NePoluchavaZashto | null> {
+  if (BEZ.has(c.stage ?? "")) return "klient";
   const { data: otp } = await sb.from("contact_activities").select("id").eq("activity_type", OTPISVANE_TYPE).eq("contact_id", c.id).limit(1);
-  if ((otp ?? []).length > 0) return true;
+  if ((otp ?? []).length > 0) return "otpisan";
   try {
     const claims = await loadIvailoClaims([c], { now }, sb);
-    return claims.get(c.id)?.why === "akademia";
+    return claims.get(c.id)?.why === "akademia" ? "akademia" : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** Кой НЕ получава нищо: клиент/оферта, Академията (правилото на Ивайло), отписан. */
+export async function nePoluchava(sb: Sb, c: Zapisan, now: Date = new Date()): Promise<boolean> {
+  return (await zashtoNePoluchava(sb, c, now)) !== null;
+}
+
+/** Какво е тръгнало веднага след записването. „spryano“ = по правилата не му се праща. */
+export interface VednagaRezultat {
+  imeil: Izhod | "spryano";
+  sms: Izhod | "spryano";
+  zashto: NePoluchavaZashto | null;
 }
 
 /**
@@ -191,15 +211,28 @@ export async function nePoluchava(sb: Sb, c: Zapisan, now: Date = new Date()): P
  * потвърждението „Мястото ти е запазено“ (№1) и SMS-ът при записване.
  * „Бързият въпрос“ (№0) идва 10 мин. по-късно от крона.
  */
-export async function vednagaSledZapisvane(contactId: string): Promise<{ imeil: Izhod; sms: Izhod } | null> {
+export async function vednagaSledZapisvane(
+  contactId: string,
+  opts: {
+    /**
+     * Пратен от екипа (01.12.2026, Ивайло: „да получат и SMS-ите“): отписаният от
+     * писмата пак отива в Notifier за SMS-ите; писма не получава.
+     */
+    smsZaOtpisan?: boolean;
+  } = {}
+): Promise<VednagaRezultat | null> {
   if (!NAPOMNYANIA.vklyucheni) return null;
   const sb = createServiceClient();
   const { data } = await sb.from("contacts").select("id, full_name, email, phone, stage, source, created_at").eq("id", contactId).maybeSingle();
   const c = data as Zapisan | null;
   if (!c) return null;
-  if (await nePoluchava(sb, c)) return null;
+  const zashto = await zashtoNePoluchava(sb, c);
+  if (zashto && !(zashto === "otpisan" && opts.smsZaOtpisan)) {
+    // Лендингът (без опцията) връща null както досега.
+    return opts.smsZaOtpisan ? { imeil: "spryano", sms: "spryano", zashto } : null;
+  }
   const start = new Date(NA_ZHIVO.dateISO).getTime();
-  const imeil = Date.now() < start ? await pratiImeil(sb, c, 1) : "lipsva";
+  const imeil = zashto === "otpisan" ? "spryano" : Date.now() < start ? await pratiImeil(sb, c, 1) : "lipsva";
   const sms = await kamNotifierSega(sb, c);
-  return { imeil, sms };
+  return { imeil, sms, zashto };
 }

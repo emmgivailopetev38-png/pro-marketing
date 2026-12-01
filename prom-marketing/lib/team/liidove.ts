@@ -36,6 +36,8 @@ export interface LeadRow {
   source: string;
   /** записан за уебинара (ivailopetev.com) */
   uebinar: boolean;
+  /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
+  prateni: boolean;
   createdAt: string;
   status: LeadStatus;
   calls: number;
@@ -59,6 +61,8 @@ export interface LeadsView {
   counts: Record<LeadStatus | "all", number>;
   /** колко от тях са записани за уебинара (в същия обхват: хора и търсене) */
   uebinar: number;
+  /** колко са пратени на уебинара от екипа (в същия обхват) */
+  prateni: number;
   total: number;
   people: Array<{ id: string; name: string }>;
 }
@@ -164,6 +168,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       business: c.business,
       source: sourceLabel(c.source, c.source_ref ? adByRef.get(c.source_ref) ?? null : null),
       uebinar: isUebinarSource(c.source),
+      prateni: activity?.sentToWebinar === true,
       createdAt: c.created_at,
       status: leadStatus({ stage: c.stage, followupStatus: c.followup_status, activity, bookings: mine }, now),
       calls: activity?.calls ?? 0,
@@ -189,8 +194,9 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   );
 
   const uebinar = scoped.filter((r) => r.uebinar).length;
+  const prateni = scoped.filter((r) => r.prateni).length;
   // „🎓 Уебинар“ — само записаните за уебинара (ot=uebinar); групите броят в този обхват.
-  const inScope = args.ot === "uebinar" ? scoped.filter((r) => r.uebinar) : scoped;
+  const inScope = args.ot === "uebinar" ? scoped.filter((r) => r.uebinar) : args.ot === "prateni" ? scoped.filter((r) => r.prateni) : scoped;
   const counts = Object.fromEntries([["all", inScope.length], ...LEAD_STATUSES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>;
   for (const r of inScope) counts[r.status] += 1;
 
@@ -201,5 +207,5 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     .sort((a, b) => a.localeCompare(b, "bg"))
     .map((name) => ({ id: name, name }));
 
-  return { rows, counts, uebinar, total: all.length, people };
+  return { rows, counts, uebinar, prateni, total: all.length, people };
 }

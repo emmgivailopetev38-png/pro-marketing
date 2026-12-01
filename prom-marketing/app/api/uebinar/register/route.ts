@@ -15,6 +15,7 @@ import { notifyTeamNewLead } from "@/lib/team/notify";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
 import { vednagaSledZapisvane } from "@/lib/uebinar/izprashtane";
 import { eBot } from "@/lib/uebinar/zapis";
+import { zapishiZaIzdanieto } from "@/lib/uebinar/zapisvane";
 
 export const dynamic = "force-dynamic";
 
@@ -113,28 +114,6 @@ export async function POST(request: Request) {
     if (Object.keys(patch).length > 0) {
       await supabase.from("contacts").update(patch).eq("id", contactId);
     }
-    // Вече е записан за същото обучение (28.11.2026): връща се от Viber, страницата е
-    // заредена наново и той пуска формата пак — един човек го направи 3 пъти за 7 минути.
-    // Не е ново записване: без второ действие, без втори „нов лийд“ към екипа и без второ
-    // CompleteRegistration към Meta. Писмото и SMS-ът се опитват пак само ако не са тръгнали
-    // (ключът в automation_events е същият).
-    const { data: predi } = await supabase
-      .from("contact_activities")
-      .select("id, metadata")
-      .eq("contact_id", contactId)
-      .eq("activity_type", "uebinar_registration")
-      .limit(20);
-    const veche = (predi ?? []).some((a) => (a.metadata as { uebinar?: unknown } | null)?.uebinar === NA_ZHIVO.slug);
-    if (veche) {
-      after(async () => {
-        try {
-          await vednagaSledZapisvane(contactId);
-        } catch (e) {
-          console.error("[uebinar/register] vednaga (povtorno)", e instanceof Error ? e.message : e);
-        }
-      });
-      return NextResponse.json({ ok: true, already: true });
-    }
   } else {
     const { data: created, error } = await supabase
       .from("contacts")
@@ -172,18 +151,30 @@ export async function POST(request: Request) {
     event_id: eventId,
     varianta: d.varianta ?? null,
   };
-  const { data: act, error: actError } = await supabase
-    .from("contact_activities")
-    .insert({
-      contact_id: contactId,
-      activity_type: "uebinar_registration",
-      title: `Записа се за обучението на живо „${NA_ZHIVO.name}“`,
-      body: `Дата: ${NA_ZHIVO.dateLabel}${NA_ZHIVO.dateConfirmed ? "" : " (предварителна)"} · съгласие за напомняния по Viber, SMS и имейл: да`,
-      created_by: "website",
-      metadata,
-    })
-    .select("id")
-    .single();
+  // Записването е общо с бутона на екипа „🎓 Прати на уебинара“ (lib/uebinar/zapisvane.ts).
+  // Вече е записан за същото обучение (28.11.2026): връща се от Viber, страницата е
+  // заредена наново и той пуска формата пак — един човек го направи 3 пъти за 7 минути.
+  // Не е ново записване: без второ действие, без втори „нов лийд“ към екипа и без второ
+  // CompleteRegistration към Meta. Писмото и SMS-ът се опитват пак само ако не са тръгнали
+  // (ключът в automation_events е същият).
+  const zapis = await zapishiZaIzdanieto(supabase, {
+    contactId,
+    metadata,
+    createdBy: "website",
+    body: `Дата: ${NA_ZHIVO.dateLabel}${NA_ZHIVO.dateConfirmed ? "" : " (предварителна)"} · съгласие за напомняния по Viber, SMS и имейл: да`,
+  });
+  if (zapis.already) {
+    after(async () => {
+      try {
+        await vednagaSledZapisvane(contactId);
+      } catch (e) {
+        console.error("[uebinar/register] vednaga (povtorno)", e instanceof Error ? e.message : e);
+      }
+    });
+    return NextResponse.json({ ok: true, already: true });
+  }
+  const act = zapis.activityId ? { id: zapis.activityId } : null;
+  const actError = zapis.error ? { message: zapis.error } : null;
   if (actError) console.error("[uebinar/register] activity insert", actError.message);
 
   // Ивайло, 26.11.2026: „имейлът веднага да им идва, щом се запишат“ — потвърждението

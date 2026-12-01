@@ -33,7 +33,7 @@ async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak
   const sb = createServiceClient();
   const slugove = sIzpusnali ? [NA_ZHIVO.slug, MINALO.slug] : [NA_ZHIVO.slug];
   const [regsRes, prisRes, otpRes, callsRes] = await Promise.all([
-    allRows<{ contact_id: string; occurred_at: string; metadata: { uebinar?: unknown } | null }>((from, to) =>
+    allRows<{ contact_id: string; occurred_at: string; metadata: { uebinar?: unknown; prati_ot?: unknown } | null }>((from, to) =>
       sb
         .from("contact_activities")
         .select("contact_id, occurred_at, metadata")
@@ -67,13 +67,14 @@ async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak
     contact_id: r.contact_id,
     occurred_at: r.occurred_at,
     uebinar: typeof r.metadata?.uebinar === "string" ? r.metadata.uebinar : null,
+    prati_ot: typeof r.metadata?.prati_ot === "string" ? r.metadata.prati_ot : null,
   }));
   const ids = [...new Set(regs.map((r) => r.contact_id))];
   // Парчетата по 200 се четат успоредно (30.11.2026: бяха едно след друго); редът е същият.
   const parcheta: string[][] = [];
   for (let i = 0; i < ids.length; i += 200) parcheta.push(ids.slice(i, i + 200));
   const otgovori = await Promise.all(
-    parcheta.map((part) => sb.from("contacts").select("id, full_name, phone, stage, followup_status").in("id", part))
+    parcheta.map((part) => sb.from("contacts").select("id, full_name, phone, email, stage, followup_status").in("id", part))
   );
   const kontakti: KontaktRow[] = [];
   for (const { data, error } of otgovori) {

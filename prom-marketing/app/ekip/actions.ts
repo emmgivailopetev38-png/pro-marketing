@@ -38,6 +38,7 @@ import { activeCloserIds, hangingForContact } from "@/lib/team/visyashti";
 import { canMarkOutcome, hangingWarning } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
+import { pratiNaUebinaraSega } from "@/lib/team/prati-na-uebinara";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -103,6 +104,36 @@ function revalidateAll(contactId: string) {
 }
 
 /**
+ * „🎓 Прати на уебинара“ от „🔁 Изпуснаха миналия“ (/ekip/napomnyaniya) — същото като
+ * бутона в картата. Ролята „napomnyane“ не минава (pravoNa „zvanene“).
+ */
+export async function pratiNaUebinaraAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
+  let actor: TeamActor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const zabrana = pravoNa(actor, "zvanene");
+  if (zabrana) return { ok: false, error: zabrana };
+  const contactId = str(formData, "contact_id");
+  if (!/^[0-9a-f-]{36}$/i.test(contactId)) return { ok: false, error: "Невалиден картон" };
+  const r = await pratiNaUebinaraSega({
+    contactId,
+    actorName: actor.name,
+    actorMemberId: actor.member?.id ?? null,
+    actorSlug: actor.slug,
+    note: str(formData, "note"),
+    typedEmail: str(formData, "email"),
+    otkade: "izpusnali",
+  });
+  if (!r.ok) return { ok: false, error: r.error };
+  revalidateAll(contactId);
+  revalidatePath("/ekip/napomnyaniya");
+  return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}) };
+}
+
+/**
  * Единственият вход на опашката за звънене. Всяко натискане записва
  * активност в картона (created_by = човекът) и оправя състоянието на
  * контакта по същите правила като бутоните на /admin/follow-up.
@@ -157,6 +188,24 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
 
   try {
     switch (action) {
+      case "sent_to_webinar": {
+        // „🎓 Прати на уебинара“ — записва за текущото издание (като формата на лендинга),
+        // пуска писмо №1 и SMS-ите веднага и пише обаждането. Правата: „zvanene“ по-горе.
+        const r = await pratiNaUebinaraSega({
+          contactId,
+          actorName: actor.name,
+          actorMemberId: actor.member?.id ?? null,
+          actorSlug: actor.slug,
+          note,
+          typedEmail: str(formData, "email"),
+          business: business || undefined,
+          otkade: "karta",
+        });
+        if (!r.ok) return { ok: false, error: r.error };
+        revalidateAll(contactId);
+        revalidatePath("/ekip/napomnyaniya");
+        return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}) };
+      }
       case "no_answer": {
         // Бързите избори („след 3 часа“, „утре“, „след 3 дни“, „след 7 дни“, точен
         // час) бият полето; без избор важи старото правило (3 ч / утре в 10:00).
