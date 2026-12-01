@@ -15,18 +15,18 @@ import type { PickerCloser } from "./CloserSlotPicker";
 
 /** Малкият етикет под всеки час — да се ориентира човекът в деня си. */
 const HOUR_LABEL: Record<number, string> = {
-  10: "☕ със сутрешното кафе",
-  11: "🌤 преди обед",
-  12: "🍴 в обедната почивка",
-  13: "☕ ранен следобед",
+  10: "🚀 силно начало на деня",
+  11: "🎯 преди обед, с фокус",
+  12: "🎯 в обедната пауза",
+  13: "📈 ранен следобед",
   14: "📞 по средата на деня",
-  15: "🧘 спокоен час",
-  16: "🌤 преди края на работата",
-  17: "🏠 веднага след работа",
-  18: "🌙 вечерен, без бързане",
+  15: "🧠 час на спокойствие",
+  16: "📈 преди края на работата",
+  17: "🚀 веднага след работа",
+  18: "🌙 вечерен, на спокойствие",
   19: "🌙 след вечеря",
   20: "🌙 късен, тих час",
-  21: "🌙 последен за деня",
+  21: "🌙 последният за деня",
 };
 
 const MEETING_MINUTES = 60;
@@ -75,7 +75,7 @@ function googleCalendarUrl(slot: string, who: string, meetUrl: string | null): s
   const end = `${slot.slice(0, 10).replace(/-/g, "")}T${String(endH).padStart(2, "0")}0000`;
   const p = new URLSearchParams({
     action: "TEMPLATE",
-    text: `Разговор с ${who} от екипа на Ивайло Петев`,
+    text: `Стратегическа консултация с ${who} от екипа на Ивайло Петев`,
     dates: `${start}/${end}`,
     ctz: "Europe/Sofia",
     details: meetUrl ? `Линк за срещата: ${meetUrl}` : "Ще ти се обадим в този час.",
@@ -180,10 +180,10 @@ export function RazgovorPicker({
           <path d="M15 27l7 7 15-16" />
         </svg>
         <h2 className="rz-done-h">
-          Готово. {cap(wdLong(d))}, {dm(d)}, {hhmm(done.slot)} е твоят час.
+          Кандидатурата ти е приета. {cap(wdLong(d))}, {dm(d)}, {hhmm(done.slot)} е твоят час.
         </h2>
         <p className="rz-done-p">
-          Какво следва: {done.who} ще ти се обади на <strong>{done.phone}</strong>. Нищо не подготвяй, само въпросите си.
+          Какво следва: {done.who} ще ти се обади на <strong>{done.phone}</strong>. Нищо не подготвяй, ела с целите си.
         </p>
         <p className="rz-done-small">Пратихме ти покана и на имейла. Часът е по българско време.</p>
         <a className="nz-btn rz-btn" href={googleCalendarUrl(done.slot, done.who, done.meetUrl)} target="_blank" rel="noopener noreferrer">
@@ -354,12 +354,12 @@ export function RazgovorPicker({
 
       {slot ? (
         <section className="rz-step rz-reveal" ref={confirmRef}>
-          <h2 className="rz-step-h">3 · Потвърди</h2>
+          <h2 className="rz-step-h">3 · Кандидатствай</h2>
           <form onSubmit={submit} className="rz-card rz-form" noValidate>
             <p className="rz-when">
               Ще ти се обадим на този номер в {wdLong(slot.slice(0, 10))}, {dm(slot.slice(0, 10))}, {hhmm(slot)}.
             </p>
-            <p className="rz-when-s">Разговорът е до 60 минути, по българско време.</p>
+            <p className="rz-when-s">Консултацията е до 60 минути, по българско време.</p>
             <label className="rz-field">
               <span>Име</span>
               <input name="name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} autoComplete="name" placeholder="Име и фамилия" />
@@ -388,9 +388,9 @@ export function RazgovorPicker({
               </p>
             ) : null}
             <button type="submit" disabled={busy} className="nz-btn rz-btn">
-              {busy ? "Записвам…" : `Запази ${wdLong(slot.slice(0, 10))} · ${hhmm(slot)} ✓`}
+              {busy ? "Изпращам…" : `Кандидатствай за ${wdLong(slot.slice(0, 10))} · ${hhmm(slot)} ✓`}
             </button>
-            <p className="rz-trust">Безплатно · без ангажимент · изникне ли ти нещо, пишеш ни и местим часа</p>
+            <p className="rz-trust">Консултацията е безплатна и без ангажимент. Изникне ли ти нещо, пишеш ни и местим часа.</p>
           </form>
         </section>
       ) : null}
