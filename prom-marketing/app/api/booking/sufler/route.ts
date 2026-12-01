@@ -39,7 +39,8 @@ export async function GET(req: NextRequest) {
       .from("bookings")
       .select("attendee_name, scheduled_at, created_at", { count: "exact" })
       .gte("created_at", ot)
-      .ilike("notes", "%Записа се сам от /razgovor%")
+      // Бележките не са колона — пише ги upsertBooking в raw_payload JSON-а.
+      .ilike("raw_payload->>notes", "%Записа се сам от /razgovor%")
       .not("status", "in", "(cancelled,rejected)")
       .order("created_at", { ascending: false })
       .limit(12);

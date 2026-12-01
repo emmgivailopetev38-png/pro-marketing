@@ -41,7 +41,8 @@ async function weekBookings(todayKey: string): Promise<number> {
       .from("bookings")
       .select("id", { count: "exact", head: true })
       .gte("created_at", from)
-      .ilike("notes", "%Записа се сам от /razgovor%")
+      // Бележките не са колона — пише ги upsertBooking в raw_payload JSON-а.
+      .ilike("raw_payload->>notes", "%Записа се сам от /razgovor%")
       .not("status", "in", "(cancelled,rejected)");
     return error ? 0 : (count ?? 0);
   } catch {

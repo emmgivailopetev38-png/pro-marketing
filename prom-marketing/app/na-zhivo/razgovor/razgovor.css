@@ -46,7 +46,7 @@
   position: relative; flex: 0 0 auto; min-width: 150px; scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
   border: 2px solid var(--nz-line); border-radius: 12px; background: #fff; color: var(--nz-ink);
-  padding: 12px 14px; cursor: pointer; font: inherit;
+  padding: 12px 38px 12px 14px; cursor: pointer; font: inherit;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .rz-day:hover { border-color: var(--nz-g); }
