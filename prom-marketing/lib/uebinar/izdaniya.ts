@@ -35,7 +35,7 @@ export const IZDANIYA: readonly Izdanie[] = [
     slug: NA_ZHIVO.slug,
     dateISO: NA_ZHIVO.dateISO,
     dateLabel: NA_ZHIVO.dateLabel,
-    label: "06.12",
+    label: "03.12",
     name: NA_ZHIVO.name,
   },
 ];

@@ -64,7 +64,7 @@ export interface Kupuvach {
 
 export interface Tablo {
   uebinar: { ime: string; dataLabel: string; etiket: string; sastoyanie: Sastoyanie; label: string };
-  /** табовете с изданията: „29.11“, „06.12“ */
+  /** табовете с изданията: „29.11“, „03.12“ */
   izdaniya: string[];
   period: Period;
   den: { ot: string | null; do: string | null };
