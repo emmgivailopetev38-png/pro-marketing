@@ -8,6 +8,9 @@ import { TabloStefcho } from "@/components/admin/TabloStefcho";
 import { PERIODI, zarediTablo, type Period } from "@/lib/tablo/danni";
 import { izdaniePoLabel } from "@/lib/uebinar/izdaniya";
 import type { Nivo } from "@/lib/tablo/metriki";
+import { NapomnyaniyaTabloBlok } from "@/components/ekip/NapomnyaniyaTabloBlok";
+import { zarediNapomnyaniyaTablo } from "@/lib/team/napomnyaniya";
+import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +27,21 @@ export default async function EkipTabloPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const period: Period = PERIODI.find((x) => x.kluch === sp.p)?.kluch ?? "vsichko";
   const nivo: Nivo = sp.nivo === "campaign" || sp.nivo === "adset" ? sp.nivo : "ad";
-  const [nav, t] = await Promise.all([ekipNav(actor), zarediTablo(period, new Date(), izdaniePoLabel(sp.u))]);
+  // „🔔 Напомняния“ (01.12.2026) — паралелно с таблото; грешка в блока не сваля страницата.
+  const [nav, t, napomnyaniya] = await Promise.all([
+    ekipNav(actor),
+    zarediTablo(period, new Date(), izdaniePoLabel(sp.u)),
+    zarediNapomnyaniyaTablo().catch(() => null),
+  ]);
   const isOwner = actor.kind === "owner";
 
   return (
     <div className="pb-24">
       <div className="mx-auto max-w-5xl">
         <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="tablo" unread={nav.unread} />
+        <div className="px-4 py-3">
+          <NapomnyaniyaTabloBlok t={napomnyaniya} etiket={TEKUSHTO.label} />
+        </div>
       </div>
       <div className="cc-bg">
         <TabloStefcho t={t} nivo={nivo} bezPari={!isOwner} osnova="/ekip/tablo" />

@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { requireTeamActor } from "@/lib/team/session";
 import { createNote } from "@/lib/team/system-notes";
 import { postMessage } from "@/lib/team/messages";
@@ -19,6 +20,7 @@ export async function korekciaAction(_prev: EkipActionResult | null, formData: F
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
   const text = String(formData.get("text") ?? "").trim().slice(0, 4000);
   const area = String(formData.get("area") ?? "crm");
   const page = String(formData.get("page") ?? "").trim().slice(0, 300) || null;

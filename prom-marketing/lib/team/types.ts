@@ -162,6 +162,8 @@ export interface TeamMember {
   notes: string | null;
   last_login_at: string | null;
   created_at: string;
+  /** до кога важи личният линк /ekip/v/<токен> (само „napomnyane“); null = няма. Хешът не се чете в приложението. */
+  login_token_expires_at?: string | null;
 }
 
 /** Дейностите, между които човекът за срещите избира с едно докосване. */

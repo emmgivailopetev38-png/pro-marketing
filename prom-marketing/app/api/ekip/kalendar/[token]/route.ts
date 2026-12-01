@@ -23,7 +23,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     viewer = { kind: "owner", id: null, name: "Ивайло", role: "owner" };
   } else {
     const m = await getMemberById(key);
-    if (!m || !m.active) return new NextResponse("Not found", { status: 404 });
+    // „napomnyane“ няма календар (01.12.2026) — линкът не се показва никъде, но и да го има, е затворен.
+    if (!m || !m.active || m.role === "napomnyane") return new NextResponse("Not found", { status: 404 });
     viewer = { kind: "member", id: m.id, name: m.full_name, role: m.role };
   }
 

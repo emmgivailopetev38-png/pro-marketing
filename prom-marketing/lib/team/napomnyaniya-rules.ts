@@ -85,7 +85,8 @@ export function podredi(rows: NapomnyaneRed[]): NapomnyaneRed[] {
 
 export function sastaviSpisaka(input: {
   novSlug: string;
-  starSlug: string;
+  /** null = без „Изпуснаха миналия“ (ролята „napomnyane“) */
+  starSlug: string | null;
   regs: RegRow[];
   kontakti: KontaktRow[];
   prisastvie: PrisastvieRow[];
@@ -99,7 +100,7 @@ export function sastaviSpisaka(input: {
   const novi = new Map<string, string>();
   const stari = new Map<string, string>();
   for (const r of input.regs) {
-    const map = r.uebinar === input.novSlug ? novi : r.uebinar === input.starSlug ? stari : null;
+    const map = r.uebinar === input.novSlug ? novi : input.starSlug && r.uebinar === input.starSlug ? stari : null;
     if (!map) continue;
     const was = map.get(r.contact_id);
     if (!was || r.occurred_at < was) map.set(r.contact_id, r.occurred_at);
@@ -164,5 +165,150 @@ export function sastaviSpisaka(input: {
       otkazali: count("declined_webinar"),
       ostavat: count("chaka"),
     },
+  };
+}
+
+// ── 01.12.2026 · личният линк на Росенка, картата „Какво казваш“, таблото ──────
+
+/**
+ * „🔁 Изпуснаха миналия“ — само за екипа по продажбите и собственика. Ролята
+ * „napomnyane“ звъни САМО на записаните за текущото издание: втората група за нея
+ * изобщо не се зарежда (сървърно — редовете не стигат до браузъра ѝ).
+ */
+export function vizhdaIzpusnali(role: string | null | undefined): boolean {
+  return role !== "napomnyane";
+}
+
+/** Първото име на влезлия — за „Росенка съм…“. */
+export function parvoIme(fullName: string | null | undefined): string {
+  return (fullName ?? "").trim().split(/\s+/)[0] || "";
+}
+
+export interface SkriptVhod {
+  /** първото име на човека, който звъни */
+  ime: string;
+  /** името на обучението (NA_ZHIVO.name) */
+  obuchenie: string;
+  /** денят и часът, както се казват на глас (NA_ZHIVO.dayGovorimo) */
+  denGovorimo: string;
+}
+
+/** Текстът на картата „📞 Какво казваш“ (Ивайло, 01.12.2026) — сменят се само името, обучението и денят. */
+export function skriptNapomnyane(v: SkriptVhod) {
+  return {
+    otvaryane: [
+      `Здравейте! ${v.ime} съм, от екипа на Ивайло Петев.`,
+      `Записахте се за безплатното обучение „${v.obuchenie}“.`,
+      `Обаждам се само да Ви напомня: ${v.denGovorimo} е, онлайн.`,
+      "Ще успеете ли да влезете?",
+    ],
+    da: "Чудесно! Един час преди началото ще получите SMS с линка. Влезте 5 минути по-рано. Хубав ден!",
+    ne: "Няма проблем. Благодаря Ви и хубав ден!",
+    pita: "Обучението е безплатно. Ивайло показва всичко на живо и отговаря на въпросите. Аз само напомням.",
+  };
+}
+
+/** „в неделя, 29.11“ — денят на миналото издание от ключа му (YYYY-MM-DD), без твърд текст в кода. */
+export function denNaIzdanie(kluch: string): string {
+  const d = new Date(`${kluch}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return kluch;
+  const den = new Intl.DateTimeFormat("bg-BG", { timeZone: "Europe/Sofia", weekday: "long" }).format(d);
+  const dm = new Intl.DateTimeFormat("bg-BG", { timeZone: "Europe/Sofia", day: "2-digit", month: "2-digit" }).format(d);
+  return `в ${den}, ${dm}`;
+}
+
+/** Колко минути след отметката тя може да я поправи (сбъркан бутон) — без ново обаждане. */
+export const POPRAVKA_MIN = 15;
+
+export interface PoslednoObazhdane {
+  id: string;
+  occurred_at: string;
+  created_by: string | null;
+  team_member_id: string | null;
+}
+
+/**
+ * Поправка ли е натискането: последното напомняне за човека е от СЪЩИЯ, отпреди
+ * по-малко от 15 минути → обновява се то (изходът), а не се пише второ обаждане.
+ * Така сбърканият бутон не брои фалшиво обаждане в таблото и в „⚡ Днес“.
+ */
+export function ePopravka(
+  posledno: PoslednoObazhdane | null | undefined,
+  kto: { memberId: string | null; name: string },
+  now: Date = new Date()
+): boolean {
+  if (!posledno) return false;
+  const sasht = kto.memberId ? posledno.team_member_id === kto.memberId : !posledno.team_member_id && posledno.created_by === kto.name;
+  if (!sasht) return false;
+  const at = Date.parse(posledno.occurred_at);
+  if (!Number.isFinite(at)) return false;
+  const diff = now.getTime() - at;
+  return diff >= 0 && diff <= POPRAVKA_MIN * 60_000;
+}
+
+const sofiaDen = (iso: string | Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+
+export interface NapomnyaniyaTabloChovek {
+  ime: string;
+  zvanniDnes: number;
+  potvardiliDnes: number;
+  zvanniObshto: number;
+  potvardiliObshto: number;
+  posledno: string;
+}
+
+export interface NapomnyaniyaTablo {
+  zapisani: number;
+  /** уникални хора с поне едно обаждане-напомняне */
+  zvanni: number;
+  shteDoydat: number;
+  neVdignaha: number;
+  nyamaDaDoydat: number;
+  ostavat: number;
+  hora: NapomnyaniyaTabloChovek[];
+}
+
+/**
+ * Блокът „🔔 Напомняния за уебинара“ в таблото (01.12.2026): „колко е прозвъняла
+ * реално“. Числата за хората са от списъка (същият като нейния екран); редът по
+ * човек — от обажданията за изданието (created_by), уникални хора.
+ */
+export function tabloNapomnyaniya(redove: NapomnyaneRed[], obazhdaniya: NapomnyaneCall[], now: Date = new Date()): NapomnyaniyaTablo {
+  const ids = new Set(redove.map((r) => r.id));
+  const dnes = sofiaDen(now);
+  const po = new Map<string, { dnes: Set<string>; dnesDa: Set<string>; vse: Set<string>; vseDa: Set<string>; posledno: string }>();
+  for (const c of obazhdaniya) {
+    if (!ids.has(c.contact_id)) continue;
+    const ime = (c.created_by ?? "").trim() || "—";
+    let p = po.get(ime);
+    if (!p) po.set(ime, (p = { dnes: new Set(), dnesDa: new Set(), vse: new Set(), vseDa: new Set(), posledno: c.occurred_at }));
+    p.vse.add(c.contact_id);
+    if (c.outcome === "confirmed_webinar") p.vseDa.add(c.contact_id);
+    if (sofiaDen(c.occurred_at) === dnes) {
+      p.dnes.add(c.contact_id);
+      if (c.outcome === "confirmed_webinar") p.dnesDa.add(c.contact_id);
+    }
+    if (c.occurred_at > p.posledno) p.posledno = c.occurred_at;
+  }
+  const hora = [...po.entries()]
+    .map(([ime, p]) => ({
+      ime,
+      zvanniDnes: p.dnes.size,
+      potvardiliDnes: p.dnesDa.size,
+      zvanniObshto: p.vse.size,
+      potvardiliObshto: p.vseDa.size,
+      posledno: p.posledno,
+    }))
+    .sort((a, b) => b.posledno.localeCompare(a.posledno));
+  const broi = (s: RedStatus) => redove.filter((r) => r.status === s).length;
+  return {
+    zapisani: redove.length,
+    zvanni: redove.filter((r) => r.opiti > 0).length,
+    shteDoydat: broi("confirmed_webinar"),
+    neVdignaha: broi("no_answer"),
+    nyamaDaDoydat: broi("declined_webinar"),
+    ostavat: broi("chaka"),
+    hora,
   };
 }

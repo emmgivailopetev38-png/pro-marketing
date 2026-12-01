@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { requireTeamActor } from "@/lib/team/session";
 import { buildSchema, describeIssues } from "@/lib/oferti/schema";
@@ -15,6 +16,7 @@ function sellerOf(actor: Awaited<ReturnType<typeof requireTeamActor>>): SellerKe
 /** Оферта от човек от екипа: от негово име, без отстъпка и без игра с ДДС — това е на Ивайло. */
 export async function ekipBuildOfferAction(_prev: BuilderState, formData: FormData): Promise<BuilderState> {
   const actor = await requireTeamActor();
+  if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
   let raw: unknown = null;
   try {
     raw = JSON.parse(String(formData.get("payload") ?? "{}"));
@@ -38,6 +40,7 @@ export async function ekipBuildOfferAction(_prev: BuilderState, formData: FormDa
 /** Човекът натиска „Изпрати“ сам → тръгва с прикачения PDF; отговорите стигат до него и до Ивайло. */
 export async function ekipSendOfferAction(_prev: BuilderState, formData: FormData): Promise<BuilderState> {
   const actor = await requireTeamActor();
+  if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
   const id = String(formData.get("id") ?? "").trim();
   if (!id) return { ok: false, error: "липсва офертата" };
   const to = String(formData.get("to") ?? "").trim() || undefined;

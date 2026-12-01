@@ -2,10 +2,11 @@ import "server-only";
 import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { generatePassword, hashPassword } from "./password";
+import { placeholderEmail } from "./lichen-link-rules";
 import { TEAM_ROLES, type TeamMember, type TeamPermissions, type TeamRole } from "./types";
 
 const COLS =
-  "id, slug, full_name, email, phone, role, title, permissions, org, intake, meet_url, availability, active, notify_new_leads, notes, last_login_at, created_at";
+  "id, slug, full_name, email, phone, role, title, permissions, org, intake, meet_url, availability, active, notify_new_leads, notes, last_login_at, created_at, login_token_expires_at";
 
 const CYR: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m",
@@ -125,12 +126,16 @@ export async function createMember(input: {
   meet_url?: string | null;
   /** паролата, която човекът сам си е избрал (покана) — иначе се генерира */
   password?: string;
-}): Promise<{ member: TeamMember; password: string } | { error: string }> {
+}): Promise<{ member: TeamMember; password: string | null } | { error: string }> {
   const full_name = input.full_name.trim();
-  const email = normEmail(input.email);
+  let email = normEmail(input.email);
   if (!full_name) return { error: "Липсва име" };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Невалиден имейл" };
   const role: TeamRole = input.role && TEAM_ROLES.includes(input.role) ? input.role : "setter";
+  // „Напомняния“ (01.12.2026): стигат име + телефон — влиза с личен линк. Без имейл
+  // получава служебен адрес (.invalid) и БЕЗ парола: входът с парола е невъзможен,
+  // докато собственикът не натисне „🔑 Нова парола“.
+  const bezVhod = role === "napomnyane" && !email;
+  if (!bezVhod && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Невалиден имейл" };
 
   const sb = createServiceClient();
   // Уникален slug: dimitar, dimitar-2, …
@@ -140,7 +145,8 @@ export async function createMember(input: {
   let slug = base;
   for (let i = 2; used.has(slug); i++) slug = `${base}-${i}`;
 
-  const password = input.password && input.password.length >= 8 ? input.password : generatePassword(12);
+  if (bezVhod) email = placeholderEmail(slug);
+  const password = bezVhod ? null : input.password && input.password.length >= 8 ? input.password : generatePassword(12);
   const { data, error } = await sb
     .from("team_members")
     .insert({
@@ -151,11 +157,11 @@ export async function createMember(input: {
       role,
       title: input.title?.trim() || null,
       permissions: input.permissions ?? {},
-      password_hash: hashPassword(password),
+      password_hash: password ? hashPassword(password) : null,
       notes: input.notes?.trim() || null,
-      notify_new_leads: input.notify_new_leads ?? true,
+      notify_new_leads: role === "napomnyane" ? false : (input.notify_new_leads ?? true),
       org: (input.org ?? "").trim() || "promarketing",
-      intake: input.intake ?? true,
+      intake: role === "napomnyane" ? false : (input.intake ?? true),
       meet_url: cleanMeetUrl(input.meet_url),
     })
     .select(COLS)

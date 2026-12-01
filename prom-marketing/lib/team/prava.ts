@@ -53,3 +53,13 @@ export function pravoNa(kto: Kto, d: EkipDeistvie): string | null {
   if ((d === "zvanene" || d === "sreshta") && (["zvanene", "liidove", "prodazhbi"] as const).some((x) => canSee(m, x))) return null;
   return "Нямаш права за това действие.";
 }
+
+/**
+ * Ролята „napomnyane“ (Росенка) — затворена за ВСЯКО действие в /ekip освен
+ * изходите на напомнянията (01.12.2026, прегледът на достъпа). Действията, които
+ * нямат своя проверка по модул (оферти, проекти, задачи, съобщения, бележки,
+ * продажби, студени), я викат първа. За другите роли нищо не се променя.
+ */
+export function eSamoNapomnyane(kto: { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role"> } | null | undefined): boolean {
+  return !!kto && kto.kind === "member" && kto.member.role === "napomnyane";
+}

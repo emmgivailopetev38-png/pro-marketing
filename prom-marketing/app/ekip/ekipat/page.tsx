@@ -12,6 +12,9 @@ import { PROGRAM_PRICE_EUR, TEAM_PAY_LINKS } from "@/lib/stripe/team-links";
 import { PERIODS, humanMinutes, parsePeriod, periodLabel } from "@/lib/team/napredak-rules";
 import { TbiBox } from "@/components/ekip/TbiBox";
 import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
+import { NapomnyaniyaTabloBlok } from "@/components/ekip/NapomnyaniyaTabloBlok";
+import { zarediNapomnyaniyaTablo } from "@/lib/team/napomnyaniya";
+import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +42,8 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
   const days = parsePeriod(sp.d, 30);
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
   preloadUebinarFunia();
-  const [nav, board] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days)]);
+  // Блокът „🔔 Напомняния“ (01.12.2026) — паралелно с таблото; грешка в него не сваля страницата.
+  const [nav, board, napomnyaniya] = await Promise.all([ekipNav(actor), loadManagerBoard(viewer, days), zarediNapomnyaniyaTablo().catch(() => null)]);
   const isOwner = actor.kind === "owner";
   // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
   const pari = seesAnyMoney(viewer);
@@ -102,6 +106,8 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
             </Link>
           )}
         </nav>
+
+        <NapomnyaniyaTabloBlok t={napomnyaniya} etiket={TEKUSHTO.label} />
 
         {/* Днес по човек (30.11.2026, Ивайло: „не знам къде да видя Сезер колко човека е чул“) — същите сметки като таблицата, денят от EOD */}
         {dnes.length > 0 && (
