@@ -8,10 +8,19 @@
  *     а Notifier вижда кой е влязъл и докога е стоял.
  * Докато е null, адресът води към лендинга. Сменят се тук, с PR.
  */
-import { VIBER_KANAL } from "@/lib/seo/site";
+/**
+ * НОВИЯТ Viber канал за второто издание (четвъртък, 03.12.2026), създаден на 01.12.2026
+ * (Ивайло: „да направим нова група за новия уебинар“). Името е същото като на стария
+ * („Ивайло Петев · Допълнителен доход с AI“; таванът на Viber е 40 знака).
+ * Старият канал (VIBER_KANAL в lib/seo/site.ts) остава за общите линкове на сайта.
+ * ⚠️ Постовете отиват в канала, чийто ключ е VIBER_KANAL_TOKEN във Vercel:
+ * ключът се сменя заедно с този линк (слага го Ивайло).
+ */
+const VIBER_KANAL_UEBINAR =
+  "https://invite.viber.com/?g2=AQBhLjzeWJpUGleMcwlr%2F%2B438zIHoODcQqRLnse6Yb%2Bjen5ARkHFpnReIRFgYijw";
 
 export const UEBINAR_LINKOVE = {
-  viberKanal: VIBER_KANAL as string | null,
+  viberKanal: VIBER_KANAL_UEBINAR as string | null,
   zoom: "https://notifierbg.com/bg/join/xzwxpbyr" as string | null,
   /**
    * Уебинарът в Notifier (notifierbg.com) — SMS-ите и кой е влязъл в Zoom.

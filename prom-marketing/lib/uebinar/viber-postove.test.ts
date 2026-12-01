@@ -63,7 +63,7 @@ describe("Viber постовете (26.11.2026: кратки, с видео и �
     expect(VIBER_REZERVA_VIDEO.map((p) => p.kluch)).toEqual(["2", "3", "4", "5", "7"]);
   });
 
-  it("одобрени от Ивайло (26.11.2026)", () => {
-    expect(VIBER_ODOBRENI).toBe(true);
+  it("спрени на 01.12.2026, докато Ивайло не одобри новите постове за новия канал", () => {
+    expect(VIBER_ODOBRENI).toBe(false);
   });
 });
