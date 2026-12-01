@@ -142,7 +142,7 @@ describe("вечерта на уебинара", () => {
     expect(h.fake.store.uebinar_prisastvie).toHaveLength(4);
   });
 
-  it("в понеделник сетърът вижда групите по реда; набраният излиза от опашката", async () => {
+  it("на другия ден сетърът вижда групите по реда; набраният излиза от опашката", async () => {
     await sinhroniziraiPrisastvie({ now: new Date(Date.parse(ENDED) + 25 * 60_000), sila: true });
     const ponedelnik = new Date(START + 14 * 3_600_000);
 
@@ -156,7 +156,7 @@ describe("вечерта на уебинара", () => {
       ["ne_doshal", ["petar"]],
     ]);
     expect(o.zaZvanene).toBe(3);
-    expect(o.grupi[0].leads[0].opener_override).toMatch(/^Здравейте, Сезер съм от екипа на Ивайло Петев\. Видях, че в неделя бяхте на обучението до края/);
+    expect(o.grupi[0].leads[0].opener_override).toMatch(/^Здравейте, Сезер съм от екипа на Ивайло Петев\. Видях, че в четвъртък бяхте на обучението до края/);
     expect(o.grupi[0].leads[0].given_reason).toBe("🔥 Стояха до офертата, без час · 140 мин на обучението · горещ");
 
     // Сезер звъни на Иван — не вдига

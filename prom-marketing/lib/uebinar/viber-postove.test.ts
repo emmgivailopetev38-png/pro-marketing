@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { statSync } from "node:fs";
 import path from "node:path";
-import { VIBER_ODOBRENI, VIBER_POSTOVE, dalzhimiPostove } from "./viber-postove";
+import { VIBER_ODOBRENI, VIBER_POSTOVE, VIBER_REZERVA_VIDEO, dalzhimiPostove } from "./viber-postove";
 
 const T = (iso: string) => new Date(iso).getTime();
 const PUB = path.join(process.cwd(), "public", "ivailo", "viber");
 
 describe("Viber постовете (26.11.2026: кратки, с видео и картинки)", () => {
   it("всеки файл го има, с точния размер и в лимитите на Viber", () => {
-    for (const p of VIBER_POSTOVE) {
+    for (const p of [...VIBER_POSTOVE, ...VIBER_REZERVA_VIDEO]) {
       if (p.kartina) {
         expect(p.kartina, p.kluch).toMatch(/\.jpeg$/); // Viber иска .jpeg
         expect(statSync(path.join(PUB, p.kartina)).size, p.kluch).toBeLessThan(1_000_000);
@@ -39,16 +39,28 @@ describe("Viber постовете (26.11.2026: кратки, с видео и �
     expect(VIBER_POSTOVE.find((p) => p.kluch === "10")!.tekst).toContain("18:45");
   });
 
-  it("само един пост наведнъж: последният дължим", () => {
-    expect(dalzhimiPostove(T("2026-12-03T11:59:00+02:00"), new Set())).toEqual([]);
-    expect(dalzhimiPostove(T("2026-12-03T12:03:00+02:00"), new Set())).toEqual(["2"]);
-    expect(dalzhimiPostove(T("2026-12-03T12:08:00+02:00"), new Set(["2"]))).toEqual([]);
-    // одобрено следобед: тръгва пропуснатият от 12:00, веднъж
-    expect(dalzhimiPostove(T("2026-12-03T15:00:00+02:00"), new Set())).toEqual(["2"]);
-    // спрян Viber до 18:50 в неделя: само „15 минути“, не и „1 час“
-    expect(dalzhimiPostove(T("2026-12-06T18:50:00+02:00"), new Set())).toEqual(["15min"]);
-    expect(dalzhimiPostove(T("2026-12-06T19:02:00+02:00"), new Set(["15min"]))).toEqual(["11"]);
-    expect(dalzhimiPostove(T("2026-12-06T19:40:00+02:00"), new Set())).toEqual([]);
+  it("само един пост наведнъж: последният дължим (четвъртък, 03.12)", () => {
+    expect(dalzhimiPostove(T("2026-12-01T18:00:00+02:00"), new Set())).toEqual([]);
+    expect(dalzhimiPostove(T("2026-12-02T09:59:00+02:00"), new Set())).toEqual([]);
+    expect(dalzhimiPostove(T("2026-12-02T10:03:00+02:00"), new Set())).toEqual(["6"]);
+    expect(dalzhimiPostove(T("2026-12-02T10:08:00+02:00"), new Set(["6"]))).toEqual([]);
+    // пуснато следобед: тръгва пропуснатият от 10:00, веднъж
+    expect(dalzhimiPostove(T("2026-12-02T15:00:00+02:00"), new Set())).toEqual(["6"]);
+    // пуснато вечерта: само „утре в 19:00“, не и пропуснатият от сутринта
+    expect(dalzhimiPostove(T("2026-12-02T20:00:00+02:00"), new Set())).toEqual(["8"]);
+    expect(dalzhimiPostove(T("2026-12-03T09:05:00+02:00"), new Set(["6", "8"]))).toEqual(["9"]);
+    // спрян Viber до 18:50 в четвъртък: само „15 минути“, не и „1 час“
+    expect(dalzhimiPostove(T("2026-12-03T18:50:00+02:00"), new Set())).toEqual(["15min"]);
+    expect(dalzhimiPostove(T("2026-12-03T19:02:00+02:00"), new Set(["15min"]))).toEqual(["11"]);
+    expect(dalzhimiPostove(T("2026-12-03T19:40:00+02:00"), new Set())).toEqual([]);
+  });
+
+  it("в графика няма „неделя“ — видеата (казват „в неделя“) са в резервата", () => {
+    for (const p of VIBER_POSTOVE) {
+      expect(p.tekst, p.kluch).not.toMatch(/недел/i);
+      expect(p.video, p.kluch).toBeUndefined();
+    }
+    expect(VIBER_REZERVA_VIDEO.map((p) => p.kluch)).toEqual(["2", "3", "4", "5", "7"]);
   });
 
   it("одобрени от Ивайло (26.11.2026)", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dalzhimoSled, denIme, prozorec, sglobiSled, sledTekst, sofiaChas, sofiaPolunosht, variantZa, vPoredicata, zashtoNe, type Sastoyanie } from "./sled-uebinara";
 
-const START = "2026-12-06T19:00:00+02:00";
+const START = "2026-12-03T19:00:00+02:00"; // четвъртък (второто издание, преместено от 06.12)
 const T = (iso: string) => new Date(iso).getTime();
 
 const chist: Sastoyanie = {
@@ -18,10 +18,10 @@ const chist: Sastoyanie = {
 };
 
 describe("времето спрямо датата на уебинара", () => {
-  it("П1 пон 10:30, П2 вт 19:00, П3 ср 12:30 (българско време)", () => {
-    expect(prozorec(1, START).ot).toBe(T("2026-12-07T10:30:00+02:00"));
-    expect(prozorec(2, START).ot).toBe(T("2026-12-08T19:00:00+02:00"));
-    expect(prozorec(3, START).ot).toBe(T("2026-12-09T12:30:00+02:00"));
+  it("П1 пт 10:30, П2 сб 19:00, П3 нд 12:30 (българско време)", () => {
+    expect(prozorec(1, START).ot).toBe(T("2026-12-04T10:30:00+02:00"));
+    expect(prozorec(2, START).ot).toBe(T("2026-12-05T19:00:00+02:00"));
+    expect(prozorec(3, START).ot).toBe(T("2026-12-06T12:30:00+02:00"));
   });
 
   it("лятното време се смята правилно", () => {
@@ -29,24 +29,25 @@ describe("времето спрямо датата на уебинара", () =>
   });
 
   it("полунощ в София", () => {
-    expect(sofiaPolunosht(T("2026-12-07T10:30:00+02:00"))).toBe(T("2026-12-07T00:00:00+02:00"));
+    expect(sofiaPolunosht(T("2026-12-04T10:30:00+02:00"))).toBe(T("2026-12-04T00:00:00+02:00"));
   });
 
   it("имената на дните", () => {
-    expect(denIme(T(START))).toBe("неделя");
-    expect(denIme(prozorec(3, START).ot)).toBe("сряда");
+    expect(denIme(T(START))).toBe("четвъртък");
+    expect(denIme(prozorec(3, START).ot)).toBe("неделя");
+    expect(denIme(T("2026-11-29T19:00:00+02:00"))).toBe("неделя");
   });
 
   it("дължимото писмо: само в прозореца и само веднъж", () => {
-    expect(dalzhimoSled(T("2026-12-07T10:00:00+02:00"), new Set(), START)).toBeNull();
-    expect(dalzhimoSled(T("2026-12-07T10:31:00+02:00"), new Set(), START)).toBe(1);
-    expect(dalzhimoSled(T("2026-12-07T10:31:00+02:00"), new Set([1]), START)).toBeNull();
-    expect(dalzhimoSled(T("2026-12-07T22:00:00+02:00"), new Set(), START)).toBeNull();
-    expect(dalzhimoSled(T("2026-12-08T19:05:00+02:00"), new Set(), START)).toBe(2);
-    expect(dalzhimoSled(T("2026-12-09T12:35:00+02:00"), new Set(), START)).toBe(3);
-    expect(dalzhimoSled(T("2026-12-09T20:00:00+02:00"), new Set(), START)).toBeNull();
-    expect(vPoredicata(T("2026-12-06T21:00:00+02:00"), START)).toBe(false);
-    expect(vPoredicata(T("2026-12-08T12:00:00+02:00"), START)).toBe(true);
+    expect(dalzhimoSled(T("2026-12-04T10:00:00+02:00"), new Set(), START)).toBeNull();
+    expect(dalzhimoSled(T("2026-12-04T10:31:00+02:00"), new Set(), START)).toBe(1);
+    expect(dalzhimoSled(T("2026-12-04T10:31:00+02:00"), new Set([1]), START)).toBeNull();
+    expect(dalzhimoSled(T("2026-12-04T22:00:00+02:00"), new Set(), START)).toBeNull();
+    expect(dalzhimoSled(T("2026-12-05T19:05:00+02:00"), new Set(), START)).toBe(2);
+    expect(dalzhimoSled(T("2026-12-06T12:35:00+02:00"), new Set(), START)).toBe(3);
+    expect(dalzhimoSled(T("2026-12-06T20:00:00+02:00"), new Set(), START)).toBeNull();
+    expect(vPoredicata(T("2026-12-03T21:00:00+02:00"), START)).toBe(false);
+    expect(vPoredicata(T("2026-12-05T12:00:00+02:00"), START)).toBe(true);
   });
 });
 
@@ -108,8 +109,8 @@ describe("текстовете", () => {
   });
 
   it("денят и крайният ден са от датата", () => {
-    expect(vsichki[0].tyalo).toContain("до сряда вечер");
-    expect(vsichki[1].tema).toBe("Какво пропусна в неделя");
+    expect(vsichki[0].tyalo).toContain("до неделя вечер");
+    expect(vsichki[1].tema).toBe("Какво пропусна в четвъртък");
   });
 
   it("редът „не сме се чули“ стои първи", () => {

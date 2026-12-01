@@ -123,7 +123,7 @@ export default async function NapomnyaniyaPage() {
         </section>
 
         <Grupa
-          title={`🆕 Записани за неделя (${novo})`}
+          title={`🆕 Записани за новото обучение (${novo})`}
           hint="Записаха се за новото обучение. Напомни им да влязат."
           kazvash={`„Здравейте, обаждам се от екипа на Ивайло Петев. Записали сте се за безплатното обучение „${NA_ZHIVO.name}“ ${NA_ZHIVO.dayShort} в ${NA_ZHIVO.platform}. Само да Ви напомня. Ще успеете ли да влезете?“`}
           rows={s.novi}
@@ -131,7 +131,7 @@ export default async function NapomnyaniyaPage() {
         />
         <Grupa
           title={`🔁 Изпуснаха миналия (${MINALO.label})`}
-          hint="Бяха записани за миналото обучение, но не влязоха. Покани ги за тази неделя."
+          hint="Бяха записани за миналото обучение, но не влязоха. Покани ги за новото."
           kazvash={`„Здравейте, обаждам се от екипа на Ивайло Петев. Бяхте записани за обучението „${NA_ZHIVO.name}“ миналата неделя. Правим го отново ${NA_ZHIVO.dayShort} в ${NA_ZHIVO.platform}. Записването е безплатно на ivailopetev.com. Ще успеете ли да влезете?“`}
           rows={s.izpusnali}
           grupa="izpusnali"
