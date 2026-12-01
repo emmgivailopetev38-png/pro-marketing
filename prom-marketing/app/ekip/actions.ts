@@ -130,7 +130,7 @@ export async function pratiNaUebinaraAction(_prev: EkipActionResult | null, form
   if (!r.ok) return { ok: false, error: r.error };
   revalidateAll(contactId);
   revalidatePath("/ekip/napomnyaniya");
-  return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}) };
+  return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}), ...(r.viberTekst ? { viberTekst: r.viberTekst, viberLink: r.viberLink ?? null } : {}) };
 }
 
 /**
@@ -204,7 +204,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         if (!r.ok) return { ok: false, error: r.error };
         revalidateAll(contactId);
         revalidatePath("/ekip/napomnyaniya");
-        return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}) };
+        return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}), ...(r.viberTekst ? { viberTekst: r.viberTekst, viberLink: r.viberLink ?? null } : {}) };
       }
       case "no_answer": {
         // Бързите избори („след 3 часа“, „утре“, „след 3 дни“, „след 7 дни“, точен

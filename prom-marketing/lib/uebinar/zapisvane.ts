@@ -1,6 +1,7 @@
 import "server-only";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { NA_ZHIVO } from "./na-zhivo";
+import { BEZ_SMS_DETAIL, EV_NOTIFIER, ZAPAZENO, notifierKluch } from "./izprashtane";
 
 type Sb = ReturnType<typeof createServiceClient>;
 
@@ -22,6 +23,12 @@ export async function zapishiZaIzdanieto(
     createdBy: string;
     title?: string;
     body?: string;
+    /**
+     * Пратен от екипа (01.12.2026 ~17:00): без SMS. Ключът на Notifier се заема със
+     * „skipped“ ПРЕДИ активността — кронът (резервата) и всеки следващ опит виждат
+     * „вече“ и не подават човека към Notifier. Записаните от лендинга нямат тази опция.
+     */
+    bezSms?: boolean;
   }
 ): Promise<{ already: boolean; activityId: string | null; error: string | null }> {
   const { data: predi } = await sb
@@ -32,6 +39,20 @@ export async function zapishiZaIzdanieto(
     .limit(50);
   const veche = (predi ?? []).some((a) => (a.metadata as { uebinar?: unknown } | null)?.uebinar === NA_ZHIVO.slug);
   if (veche) return { already: true, activityId: null, error: null };
+
+  if (args.bezSms) {
+    const { error: claimErr } = await sb.from("automation_events").insert({
+      event_type: EV_NOTIFIER,
+      status: ZAPAZENO,
+      related_contact_id: args.contactId,
+      idempotency_key: notifierKluch(args.contactId, NA_ZHIVO.slug),
+      summary: "Уебинар · без SMS (пратен от екипа)",
+      detail: BEZ_SMS_DETAIL,
+    });
+    // Ключът вече съществува (23505) — човекът вече е минал през Notifier; друго → не записваме,
+    // за да не тръгне SMS от крона без заетия ключ.
+    if (claimErr && claimErr.code !== "23505") return { already: false, activityId: null, error: `без SMS: ${claimErr.message}` };
+  }
 
   const { data: act, error } = await sb
     .from("contact_activities")

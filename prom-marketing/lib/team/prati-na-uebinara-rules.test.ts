@@ -37,7 +37,7 @@ function fake(opts: { kontakt?: Partial<PratiKontakt> | null; izprateno?: Izprat
       state.zapisan = true;
       return { already: false, error: null };
     }),
-    sledZapisvane: vi.fn(async (): Promise<Izprateno | null> => (opts.izprateno === undefined ? { imeil: "prateno", sms: "prateno", zashto: null } : opts.izprateno)),
+    sledZapisvane: vi.fn(async (): Promise<Izprateno | null> => (opts.izprateno === undefined ? { imeil: "prateno", sms: "spryano", zashto: null } : opts.izprateno)),
     zapishiObazhdane: vi.fn(async ({ activity, createdBy, patch }) => {
       if (activity) state.obazhdaniya.push({ type: activity.type, metadata: activity.metadata, createdBy, patch });
       return null;
@@ -61,8 +61,13 @@ describe("„🎓 Прати на уебинара“ — действието",
     const { deps, state } = fake();
     const r = await pratiNaUebinara(VHOD, deps, IZDANIE);
     expect(r.ok).toBe(true);
-    expect(r.message).toContain("✓ Записан за чт 03.12");
-    expect(r.message).toContain("SMS с Viber линка тръгна");
+    expect(r.message).toContain("✓ Отбелязан: пратен на уебинара (чт 03.12)");
+    expect(r.message).not.toContain("SMS с");
+    expect(r.say).toBe("„Сега ще Ви пратя във Viber линка за канала ни. Влезте в него, там пускаме линка за влизане в четвъртък в 18:45.“");
+    expect(r.viberTekst).toBe(
+      "Здравейте! Сезер съм, от екипа на Ивайло Петев. Ето Viber канала за безплатното обучение в четвъртък от 19:00:\nhttps://ivailopetev.com/viber\nВлезте в него, там Ивайло ще пусне линка за влизане в 18:45."
+    );
+    expect(r.viberLink).toBe("viber://chat?number=%2B359888123456");
     expect(r.message).toContain("писмото тръгна");
     expect(r.say).toContain("в четвъртък в 18:45");
     expect(deps.zapishi).toHaveBeenCalledWith("c1", expect.objectContaining({ iztochnik: "setter", prati_ot: "Сезер" }), "Сезер");
@@ -83,7 +88,8 @@ describe("„🎓 Прати на уебинара“ — действието",
     const r2 = await pratiNaUebinara(VHOD, deps, IZDANIE);
     expect(r2.ok).toBe(true);
     expect(r2.veche).toBe(true);
-    expect(r2.message).toContain("Вече е записан за чт 03.12");
+    expect(r2.message).toContain("Вече е отбелязан: пратен на уебинара (чт 03.12)");
+    expect(r2.viberTekst).toContain("https://ivailopetev.com/viber");
     expect(deps.sledZapisvane).toHaveBeenCalledTimes(1);
     expect(state.obazhdaniya).toHaveLength(1);
   });
@@ -104,12 +110,11 @@ describe("„🎓 Прати на уебинара“ — действието",
     expect(deps.zapishi).not.toHaveBeenCalled();
   });
 
-  it("без имейл: записан е само за SMS; с написан имейл — пази се в картона", async () => {
-    const bez = fake({ kontakt: { email: null }, izprateno: { imeil: "lipsva", sms: "prateno", zashto: null } });
+  it("без имейл: „без писма (няма имейл)“; с написан имейл — пази се в картона", async () => {
+    const bez = fake({ kontakt: { email: null }, izprateno: { imeil: "lipsva", sms: "spryano", zashto: null } });
     const r = await pratiNaUebinara(VHOD, bez.deps, IZDANIE);
     expect(r.ok).toBe(true);
-    expect(r.message).toContain("SMS с Viber линка тръгна");
-    expect(r.message).toContain("записан е само за SMS");
+    expect(r.message).toContain("без писма (няма имейл)");
 
     const s = fake({ kontakt: { email: null } });
     const r2 = await pratiNaUebinara({ ...VHOD, typedEmail: "Nov@Example.com" }, s.deps, IZDANIE);
@@ -123,18 +128,17 @@ describe("„🎓 Прати на уебинара“ — действието",
     expect(greshen.deps.zapishi).not.toHaveBeenCalled();
   });
 
-  it("отписан от писмата: SMS да, писма не", async () => {
-    const { deps } = fake({ izprateno: { imeil: "spryano", sms: "prateno", zashto: "otpisan" } });
+  it("отписан от писмата: писма не", async () => {
+    const { deps } = fake({ izprateno: { imeil: "spryano", sms: "spryano", zashto: "otpisan" } });
     const r = await pratiNaUebinara(VHOD, deps, IZDANIE);
     expect(r.ok).toBe(true);
-    expect(r.message).toContain("SMS с Viber линка тръгна");
-    expect(r.message).toContain("без писма (отписал се е от тях)");
+    expect(r.message).toContain("без писма (отписал се е)");
   });
 
-  it("истинските резултати, не обещания: SMS с грешка се казва", async () => {
-    const { deps } = fake({ izprateno: { imeil: "prateno", sms: "greshka", zashto: null } });
+  it("истинските резултати, не обещания: писмо с грешка се казва", async () => {
+    const { deps } = fake({ izprateno: { imeil: "greshka", sms: "spryano", zashto: null } });
     const r = await pratiNaUebinara(VHOD, deps, IZDANIE);
-    expect(r.message).toContain("SMS-ът не тръгна сега");
+    expect(r.message).toContain("писмото не тръгна сега");
   });
 
   it("след началото на уебинара бутонът не записва", async () => {
@@ -200,20 +204,21 @@ describe("броенето", () => {
     expect(m.get("c1")).toMatchObject({ reached: true, sentToWebinar: true });
   });
 
-  it("блокът „🎓 Пратени на уебинара“: по сетър, SMS/писмо по истинските ключове, дошли — „—“ до присъствието", () => {
+  it("блокът „🎓 Пратени на уебинара“: по сетър, писмото по истинския ключ, дошли — „—“ до присъствието", () => {
     const regs = [
       { contact_id: "a", occurred_at: "2026-12-01T13:00:00Z", prati_ot: "Сезер" },
       { contact_id: "b", occurred_at: "2026-11-30T13:00:00Z", prati_ot: "Сезер" },
       { contact_id: "c", occurred_at: "2026-12-01T14:00:00Z", prati_ot: "Тео" },
       { contact_id: "a", occurred_at: "2026-12-01T15:00:00Z", prati_ot: "Тео" }, // втори ред за същия — брои се първият
     ];
-    const t = tabloPrateni({ regs, notifierOk: ["a", "c"], pismoOk: ["a"], prisastvie: null, now: SEGA });
-    expect(t).toMatchObject({ prateni: 3, vNotifier: 2, pismo: 1, doshli: null });
+    const t = tabloPrateni({ regs, pismoOk: ["a"], prisastvie: null, now: SEGA });
+    expect(t).toMatchObject({ prateni: 3, pismo: 1, doshli: null });
+    expect(t).not.toHaveProperty("vNotifier");
     expect(t.hora).toEqual([
       { ime: "Сезер", dnes: 1, obshto: 2, doshli: null },
       { ime: "Тео", dnes: 1, obshto: 1, doshli: null },
     ]);
-    const sled = tabloPrateni({ regs, notifierOk: [], pismoOk: [], prisastvie: new Map([["a", true], ["b", false]]), now: SEGA });
+    const sled = tabloPrateni({ regs, pismoOk: [], prisastvie: new Map([["a", true], ["b", false]]), now: SEGA });
     expect(sled.doshli).toBe(1);
     expect(sled.hora.find((h) => h.ime === "Сезер")?.doshli).toBe(1);
   });

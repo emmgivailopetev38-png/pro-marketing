@@ -312,20 +312,40 @@ describe("🎓 Прати на уебинара (01.12.2026, Сезер)", () =>
   afterEach(() => vi.useRealTimers());
 
   it("бутонът е на затворената карта, праща sent_to_webinar с бележката и показва какво да каже", async () => {
-    box.reply = { ok: true, message: "✓ Записан за чт 03.12 · SMS с Viber линка тръгна · писмото тръгна.", say: "„Сега ще получите SMS…“" };
+    box.reply = {
+      ok: true,
+      message: "✓ Отбелязан: пратен на уебинара (чт 03.12) · писмото тръгна.",
+      say: "„Сега ще Ви пратя във Viber линка…“",
+      viberTekst: "Здравейте! Сезер съм…\nhttps://ivailopetev.com/viber",
+      viberLink: "viber://chat?number=%2B359876888162",
+    };
     render(<LeadCard lead={{ ...lead, id: "n-uebinar", last_attempt: null, attempts: 0 }} mode="fresh" />);
     fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "не дойде на 29.11" } });
     fireEvent.click(screen.getByRole("button", { name: /Прати на уебинара \(чт 03\.12\)/ }));
     await waitFor(() => expect(box.sent).toHaveLength(1));
     expect(box.sent[0].get("action")).toBe("sent_to_webinar");
     expect(box.sent[0].get("note")).toBe("не дойде на 29.11");
-    expect(await screen.findByText(/Записан за чт 03\.12/)).toBeInTheDocument();
+    expect(await screen.findByText(/Отбелязан: пратен на уебинара/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Копирай съобщението/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Отвори Viber/ })).toHaveAttribute("href", "viber://chat?number=%2B359876888162");
     expect(screen.getByText(/Кажи му:/)).toBeInTheDocument();
   });
 
   it("без имейл в картона излиза поле за имейла", () => {
     render(<LeadCard lead={{ ...lead, id: "n-uebinar2", email: null, last_attempt: null, attempts: 0 }} mode="fresh" />);
     expect(screen.getByPlaceholderText(/Имейл \(за писмата\)/)).toBeInTheDocument();
+  });
+
+  it("вече пратен (след презареждане): редът „📋 Съобщение за Viber“ с готовия текст", () => {
+    render(
+      <LeadCard
+        lead={{ ...lead, id: "n-uebinar4", last_attempt: { ...lead.last_attempt!, outcome: "sent_to_webinar" } }}
+        mode="search"
+        setterName="Сезер Мехмед"
+      />
+    );
+    expect(screen.getByText(/Вече е пратен на уебинара · 📋 Съобщение за Viber/)).toBeInTheDocument();
+    expect(screen.getByText(/Сезер съм, от екипа на Ивайло Петев/)).toBeInTheDocument();
   });
 
   it("след началото на уебинара бутонът го няма", () => {

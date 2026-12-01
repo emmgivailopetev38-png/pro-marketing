@@ -10,14 +10,18 @@
  * Едно натискане в картата:
  *   1) записва човека за ТЕКУЩОТО издание през същата функция като формата на лендинга
  *      (lib/uebinar/zapisvane.ts) с metadata.iztochnik = "setter" и prati_ot = името;
- *   2) веднага: писмо №1 „Мястото ти е запазено“ + Notifier (оттам SMS 1 с Viber линка
- *      и напомнящите SMS-и) — lib/uebinar/izprashtane.ts; останалите писма — кронът;
+ *   2) веднага: писмо №1 „Мястото ти е запазено“; останалите писма — кронът.
+ *      ПОПРАВКА 01.12.2026 ~17:00 (Ивайло): „Без SMS, той ще им праща лично съобщение във
+ *      Viber с групата“ → към Notifier НЕ отива по никой път (заетият ключ в zapisvane.ts +
+ *      кронът прескача iztochnik = "setter"); картата дава готовото съобщение за Viber;
  *   3) обаждане с outcome `sent_to_webinar` („Пратен на уебинара“) — брои се като
  *      вдигнал/говорихме; картата излиза от опашката до деня след уебинара, 10:00.
  * Вече записан и вече пратен → нищо ново (нито писмо, нито SMS, нито второ обаждане).
  */
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { nextWorkingDayAt } from "@/lib/contacts/followup";
+import { UEBINAR_ORIGIN } from "@/lib/uebinar/domen";
+import { phoneKey } from "./prospects-rules";
 
 export const SENT_TO_WEBINAR = "sent_to_webinar";
 export const SENT_TO_WEBINAR_LABEL = "Пратен на уебинара";
@@ -63,12 +67,38 @@ export function sledUebinaraProverka(dateISO: string = NA_ZHIVO.dateISO): string
   return nextWorkingDayAt(new Date(dateISO), 10).toISOString();
 }
 
-/** Какво казва сетърът веднага след натискането. */
+/** Часът на линка за влизане: 15 мин преди началото („в 18:45“). */
+function chasNaLinka(dateISO: string): string {
+  const p = sofiaParts(new Date(new Date(dateISO).getTime() - 15 * 60_000).toISOString());
+  return `${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
+}
+
+/** Какво казва сетърът веднага след натискането (без SMS — линка го праща той във Viber). */
 export function kakvoKazvash(izdanie: { dateISO: string; dayShort: string } = NA_ZHIVO): string {
   const den = izdanie.dayShort.split(" от ")[0];
-  const p = sofiaParts(new Date(new Date(izdanie.dateISO).getTime() - 15 * 60_000).toISOString());
-  const chas = `${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
-  return `„Сега ще получите SMS с линк за Viber канала ни. Влезте в него, там пускам линка за влизане ${den} в ${chas}.“`;
+  return `„Сега ще Ви пратя във Viber линка за канала ни. Влезте в него, там пускаме линка за влизане ${den} в ${chasNaLinka(izdanie.dateISO)}.“`;
+}
+
+/** Линкът за Viber канала на уебинара (пренасочва към поканата на текущия канал). */
+export const VIBER_KANAL_LINK = `${UEBINAR_ORIGIN}/viber`;
+
+/**
+ * Готовото съобщение, което сетърът праща лично във Viber (Ивайло, 01.12.2026 ~17:00).
+ * Линкът е сам на ред; денят, часът и часът на линка — от NA_ZHIVO.
+ */
+export function viberSaobshtenie(imeNaChlena: string, izdanie: { dateISO: string; dayShort: string } = NA_ZHIVO): string {
+  const ime = (imeNaChlena ?? "").trim().split(/\s+/)[0] || "";
+  return [
+    `Здравейте! ${ime ? `${ime} съм` : "Пиша Ви"}, от екипа на Ивайло Петев. Ето Viber канала за безплатното обучение ${izdanie.dayShort}:`,
+    VIBER_KANAL_LINK,
+    `Влезте в него, там Ивайло ще пусне линка за влизане в ${chasNaLinka(izdanie.dateISO)}.`,
+  ].join("\n");
+}
+
+/** viber://chat към номера на човека — само за валиден номер; иначе null. */
+export function viberChatLink(phone: string | null | undefined): string | null {
+  const k = phoneKey(phone);
+  return k ? `viber://chat?number=%2B${k}` : null;
 }
 
 export type Izhod = "prateno" | "veche" | "greshka" | "lipsva" | "spryano";
@@ -80,34 +110,20 @@ export interface Izprateno {
   zashto: Zashto;
 }
 
-/** Редът „какво тръгна“ — от истинските резултати, не обещания. */
-export function kakvoTragna(r: Izprateno | null, imaImeil: boolean): string[] {
-  if (!r) return ["⚠️ Автоматичните SMS-и и писма са спрени в момента. Кажи на Ивайло."];
-  if (r.zashto === "klient") return ["SMS и писма не тръгват: човекът е клиент или в оферта."];
-  if (r.zashto === "akademia") return ["SMS и писма не тръгват: човекът е от Академията."];
-  const out: string[] = [];
-  out.push(
-    r.sms === "prateno"
-      ? "SMS с Viber линка тръгна"
-      : r.sms === "veche"
-        ? "SMS-ът вече беше тръгнал по-рано"
-        : r.sms === "greshka"
-          ? "⚠️ SMS-ът не тръгна сега, системата пробва пак до 5 мин"
-          : "⚠️ SMS не тръгна: няма телефон или SMS системата не е настроена"
-  );
-  if (r.zashto === "otpisan") out.push("без писма (отписал се е от тях), само SMS");
-  else if (!imaImeil) out.push("без писма (няма имейл), записан е само за SMS");
-  else
-    out.push(
-      r.imeil === "prateno"
-        ? "писмото тръгна"
-        : r.imeil === "veche"
-          ? "писмото вече беше тръгнало"
-          : r.imeil === "greshka"
-            ? "⚠️ писмото не тръгна сега, пробва пак до 5 мин"
-            : "без писмо"
-    );
-  return out;
+/** Редът „какво тръгна“ — от истинските резултати, не обещания. SMS от бутона не тръгва (01.12.2026 ~17:00). */
+export function kakvoTragna(r: Izprateno | null, imaImeil: boolean): string {
+  if (!r) return "⚠️ автоматичните писма са спрени в момента, кажи на Ивайло";
+  if (r.zashto === "klient") return "без писма (клиент или в оферта)";
+  if (r.zashto === "akademia") return "без писма (от Академията)";
+  if (r.zashto === "otpisan") return "без писма (отписал се е)";
+  if (!imaImeil) return "без писма (няма имейл)";
+  return r.imeil === "prateno"
+    ? "писмото тръгна"
+    : r.imeil === "veche"
+      ? "писмото вече беше тръгнало"
+      : r.imeil === "greshka"
+        ? "⚠️ писмото не тръгна сега, пробва пак до 5 мин"
+        : "без писмо";
 }
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -131,7 +147,7 @@ export interface PratiDeps {
   vechePraten(id: string, slug: string): Promise<boolean>;
   /** Общото записване (lib/uebinar/zapisvane.ts). */
   zapishi(id: string, metadata: Record<string, unknown>, createdBy: string): Promise<{ already: boolean; error: string | null }>;
-  /** Писмо №1 + Notifier веднага (vednagaSledZapisvane със smsZaOtpisan). */
+  /** Писмо №1 веднага (vednagaSledZapisvane с otEkipa) — без Notifier/SMS. */
   sledZapisvane(id: string): Promise<Izprateno | null>;
   /** Обновява картона и пише обаждането (или само бележката). */
   zapishiObazhdane(args: {
@@ -162,6 +178,9 @@ export interface PratiRezultat {
   message?: string;
   /** какво да каже сетърът */
   say?: string;
+  /** готовото съобщение за Viber и линкът към чата с човека */
+  viberTekst?: string;
+  viberLink?: string | null;
   veche?: boolean;
 }
 
@@ -174,7 +193,7 @@ export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie 
   const c = await deps.kontakt(vhod.contactId);
   if (!c) return { ok: false, error: "Картонът не е намерен." };
   if (!(c.phone ?? "").trim()) {
-    return { ok: false, error: "Няма телефон в картона, а SMS-ите с Viber линка отиват на телефона. Допиши номера и натисни пак." };
+    return { ok: false, error: "Няма телефон в картона, а линка за канала му го пращаш във Viber. Допиши номера и натисни пак." };
   }
 
   const typed = vhod.typedEmail.trim().toLowerCase();
@@ -221,7 +240,13 @@ export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie 
       });
       if (err) return { ok: false, error: `Бележката не се записа: ${err}` };
     }
-    return { ok: true, veche: true, message: `✓ Вече е записан за ${etiket}. Нищо ново не тръгна.` };
+    return {
+      ok: true,
+      veche: true,
+      message: `✓ Вече е отбелязан: пратен на уебинара (${etiket}). Нищо ново не тръгна.`,
+      viberTekst: viberSaobshtenie(vhod.actorName, izdanie),
+      viberLink: viberChatLink(c.phone),
+    };
   }
 
   const izprateno = z.already ? null : await deps.sledZapisvane(c.id);
@@ -234,7 +259,7 @@ export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie 
   if (!c.stage || c.stage === "lead" || c.stage === "lost") patch.stage = "contacted";
   if (vhod.business && vhod.business !== c.business) patch.business = vhod.business;
 
-  const redove = z.already ? [`вече беше записан сам, нищо ново не тръгна`] : kakvoTragna(izprateno, !!email);
+  const red = z.already ? "вече беше записан сам, нищо ново не тръгна" : kakvoTragna(izprateno, !!email);
   const err = await deps.zapishiObazhdane({
     contactId: c.id,
     createdBy: vhod.actorName,
@@ -242,12 +267,13 @@ export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie 
     activity: {
       type: "call",
       title: `🎓 ${SENT_TO_WEBINAR_LABEL} (${etiket})`,
-      body: [redove.join(" · "), note || null].filter(Boolean).join("\n"),
+      body: [`${red} · без SMS: линка за канала го праща ${vhod.actorName} във Viber`, note || null].filter(Boolean).join("\n"),
       metadata: {
         ...baseMeta,
         outcome: SENT_TO_WEBINAR,
         retry_at: retryIso,
         veche_zapisan: z.already,
+        bez_sms: true,
         izprateno: izprateno ? { imeil: izprateno.imeil, sms: izprateno.sms, zashto: izprateno.zashto } : null,
       },
     },
@@ -257,8 +283,10 @@ export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie 
   return {
     ok: true,
     veche: z.already,
-    message: `✓ Записан за ${etiket} · ${redove.join(" · ")}. Картата излиза пак на ${denSofia(retryIso).split("-").reverse().slice(0, 2).join(".")} сутринта: провери дали е дошъл.`,
+    message: `✓ Отбелязан: пратен на уебинара (${etiket}) · ${red}. Картата излиза пак на ${denSofia(retryIso).split("-").reverse().slice(0, 2).join(".")} сутринта: провери дали е дошъл.`,
     say: kakvoKazvash(izdanie),
+    viberTekst: viberSaobshtenie(vhod.actorName, izdanie),
+    viberLink: viberChatLink(c.phone),
   };
 }
 
@@ -272,8 +300,6 @@ export interface PratenRed {
 
 export interface PrateniTablo {
   prateni: number;
-  /** приети в Notifier (оттам тръгват SMS-ите) */
-  vNotifier: number;
   /** писмо №1 тръгнало */
   pismo: number;
   /** null = присъствието за изданието още го няма */
@@ -283,7 +309,6 @@ export interface PrateniTablo {
 
 export function tabloPrateni(args: {
   regs: PratenRed[];
-  notifierOk: Iterable<string>;
   pismoOk: Iterable<string>;
   /** contact_id → дошъл ли е; null = няма данни за изданието */
   prisastvie: Map<string, boolean> | null;
@@ -294,7 +319,6 @@ export function tabloPrateni(args: {
     const was = parvo.get(r.contact_id);
     if (!was || r.occurred_at < was.occurred_at) parvo.set(r.contact_id, r);
   }
-  const notifier = new Set(args.notifierOk);
   const pismo = new Set(args.pismoOk);
   const dnes = denSofia(args.now.toISOString());
   const hora = new Map<string, { ime: string; dnes: number; obshto: number; doshli: number | null }>();
@@ -313,7 +337,6 @@ export function tabloPrateni(args: {
   const ids = [...parvo.keys()];
   return {
     prateni: ids.length,
-    vNotifier: ids.filter((id) => notifier.has(id)).length,
     pismo: ids.filter((id) => pismo.has(id)).length,
     doshli: args.prisastvie ? doshli : null,
     hora: [...hora.values()].sort((a, b) => b.obshto - a.obshto || a.ime.localeCompare(b.ime, "bg")),

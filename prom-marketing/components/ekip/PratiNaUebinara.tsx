@@ -1,14 +1,16 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { kopirai } from "./CopyPhone";
 import { useFormStatus } from "react-dom";
 import { pratiNaUebinaraAction } from "@/app/ekip/actions";
 import type { EkipActionResult } from "@/lib/team/types";
-import { etiketIzdanie, mozheDaSePrati } from "@/lib/team/prati-na-uebinara-rules";
+import { etiketIzdanie, mozheDaSePrati, viberChatLink, viberSaobshtenie } from "@/lib/team/prati-na-uebinara-rules";
 
 /**
- * „🎓 Прати на уебинара“ (01.12.2026, Сезер): едно натискане записва човека за
- * текущото издание и пуска SMS-а с Viber линка и писмата. Блокът е в картата на
- * лийда (вътре в нейната форма) и в „🔁 Изпуснаха миналия“ (своя форма).
+ * „🎓 Прати на уебинара“ (01.12.2026, Сезер): едно натискане отбелязва, че сетърът го
+ * е пратил, и го записва за текущото издание (писмата идват сами). SMS НЕ тръгва
+ * (Ивайло, ~17:00): линка за канала сетърът го праща лично във Viber — картата дава
+ * готовото съобщение. Блокът е в картата на лийда и в „🔁 Изпуснаха миналия“.
  */
 export function PratiNaUebinaraBlok({
   imaImeil,
@@ -27,7 +29,7 @@ export function PratiNaUebinaraBlok({
       {!imaImeil &&
         (bezPole ? (
           <p className="mt-1.5 text-[11px] leading-snug text-cyan-100/70">
-            Няма имейл: пиши го в полето при срещата долу, за да получи и писмата. Без имейл е записан само за SMS.
+            Няма имейл: пиши го в полето при срещата долу, за да получи и писмата.
           </p>
         ) : (
           <input
@@ -38,9 +40,49 @@ export function PratiNaUebinaraBlok({
           />
         ))}
       <p className="mt-1 text-[10px] leading-snug text-cyan-100/50">
-        Записва го за обучението {etiketIzdanie()} и веднага тръгват SMS-ът с линка за Viber канала и писмата.
+        Отбелязва, че си го пратил на уебинара ({etiketIzdanie()}). SMS не тръгва: линка за канала му пращаш лично във Viber. Писмата за обучението идват сами.
       </p>
     </div>
+  );
+}
+
+/** Готовото съобщение за Viber: „📋 Копирай съобщението“ + „Отвори Viber“ към чата с човека. */
+export function ViberSaobshtenie({ tekst, link }: { tekst?: string; link?: string | null }) {
+  const [done, setDone] = useState(false);
+  if (!tekst) return null;
+  return (
+    <div className="mt-2 rounded-lg border border-violet-400/30 bg-black/20 p-3 text-sm text-[var(--color-text-primary)]">
+      <p className="text-xs font-semibold text-violet-200">💬 Съобщение за Viber (пращаш го ти)</p>
+      <p className="mt-1 whitespace-pre-line break-words">{tekst}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={async () => {
+            await kopirai(tekst);
+            setDone(true);
+            setTimeout(() => setDone(false), 1500);
+          }}
+          className="inline-flex min-h-11 items-center rounded-lg border border-violet-400/60 bg-violet-500/15 px-3 py-2 text-sm font-semibold text-violet-100"
+        >
+          {done ? "✓ Копирано" : "📋 Копирай съобщението"}
+        </button>
+        {link && (
+          <a href={link} className="inline-flex min-h-11 items-center rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-[var(--color-text-secondary)]">
+            Отвори Viber
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Вече пратен (след презареждане): малък ред, който отваря съобщението за копиране. */
+export function VechePraten({ ime, phone }: { ime: string; phone: string | null | undefined }) {
+  return (
+    <details className="rounded-xl border border-cyan-400/30 bg-cyan-500/[0.05] px-3 py-2 text-xs text-cyan-100">
+      <summary className="cursor-pointer font-semibold">✓ Вече е пратен на уебинара · 📋 Съобщение за Viber</summary>
+      <ViberSaobshtenie tekst={viberSaobshtenie(ime)} link={viberChatLink(phone)} />
+    </details>
   );
 }
 
@@ -76,6 +118,7 @@ export function PratiNaUebinaraForma({ contactId, imaImeil }: { contactId: strin
       <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">
         {state.message}
         <PratenoSay say={state.say} />
+        <ViberSaobshtenie tekst={state.viberTekst} link={state.viberLink} />
       </div>
     );
   }

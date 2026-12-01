@@ -2,6 +2,24 @@
 import { useState } from "react";
 import { phoneKey } from "@/lib/team/prospects-rules";
 
+/** Копира текст (с резервен път през скрито поле за стар браузър или без https). */
+export async function kopirai(value: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = value;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {}
+    ta.remove();
+  }
+}
+
 /**
  * Малкият бутон 📋 до телефона на лийда (30.11.2026, Сезер): кликът по номера
  * звъни, а сетърът често иска само да го копира (Viber, WhatsApp, бележка).
@@ -17,21 +35,7 @@ export function CopyPhone({ phone, className = "" }: { phone: string | null | un
   async function copy(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Стар браузър или без https: резервен път през скрито поле.
-      const ta = document.createElement("textarea");
-      ta.value = value;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch {}
-      ta.remove();
-    }
+    await kopirai(value);
     setDone(true);
     setTimeout(() => setDone(false), 1500);
   }
