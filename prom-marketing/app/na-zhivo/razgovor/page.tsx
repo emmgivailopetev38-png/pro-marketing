@@ -1,31 +1,80 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { RazgovorPicker } from "@/components/booking/RazgovorPicker";
 import { publicCloserSlots } from "@/lib/team/public-booking";
+import { isoToSofiaLocal, sofiaLocalToIso } from "@/lib/team/time";
+import { createServiceClient } from "@/lib/supabase/service";
+import { NA_ZHIVO_METADATA } from "../obshto";
 
 /**
- * ivailopetev.com/razgovor — „Запишете си разговор“ от презентацията на
+ * ivailopetev.com/razgovor — „Запази си разговор“ от презентацията на
  * уебинара. Стефчо (29.11, Viber): един календар без избор на оператор —
  * „нека автоматично им избира оператор, не те да си избират“ — и часове
  * само до 72 ч напред. Системата разпределя срещата между консултантите.
  * Показва се през rewrite в lib/uebinar/domen.ts; адресът остава /razgovor.
+ * 01.12: зелената тема на фунията (layout.tsx), ?ime= и ?email= предпопълват формата.
  */
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Запишете си разговор · Ивайло Петев",
+  title: { absolute: "Запази си разговор · Ивайло Петев" },
   robots: { index: false, follow: false },
+  icons: NA_ZHIVO_METADATA.icons,
 };
 
-export default async function RazgovorPage() {
-  // Грешка тук никога не чупи страницата — показва се „часовете се изчерпаха“.
-  const closers = (await publicCloserSlots(undefined, { all: true, maxHours: 72 }).catch(() => [])).filter((c) => c.slots.length > 0);
+/** Седмицата почва в понеделник 00:00 софийско време. */
+function mondayIso(todayKey: string): string | null {
+  const d = new Date(`${todayKey}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return sofiaLocalToIso(`${d.toISOString().slice(0, 10)}T00:00`);
+}
+
+/**
+ * Колко души са си записали разговор от /razgovor от понеделник насам
+ * (bookWithCloser пише „Записа се сам от /razgovor“ в бележките). Грешка → 0 (редът не се показва).
+ */
+async function weekBookings(todayKey: string): Promise<number> {
+  try {
+    const from = mondayIso(todayKey);
+    if (!from) return 0;
+    const { count, error } = await createServiceClient()
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", from)
+      .ilike("notes", "%Записа се сам от /razgovor%")
+      .not("status", "in", "(cancelled,rejected)");
+    return error ? 0 : (count ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+export default async function RazgovorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const todayKey = isoToSofiaLocal(new Date()).slice(0, 10);
+  const [allClosers, week] = await Promise.all([
+    // Грешка тук никога не чупи страницата — показва се празното състояние.
+    publicCloserSlots(undefined, { all: true, maxHours: 72 }).catch(() => []),
+    weekBookings(todayKey),
+  ]);
+  const closers = allClosers.filter((c) => c.slots.length > 0);
+  const ime = one(sp.ime).trim().slice(0, 120);
+  const email = one(sp.email).trim().slice(0, 200);
+
   return (
-    <main className="min-h-screen bg-[#030308] text-[#f5f7ff]">
-      <div className="mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
-        <h1 className="mb-8 text-center font-display text-3xl font-extrabold md:text-4xl">Запишете си разговор</h1>
-        <div className="rounded-2xl border border-cyan-500/15 bg-[#0a0a1f]/60 p-2 md:p-4">
-          <RazgovorPicker closers={closers} />
+    <main className="rz-main">
+      <header className="rz-head">
+        <div className="rz-col rz-head-in">
+          <Image src="/images/ivailo/IMG_7318.jpeg" alt="Ивайло Петев" width={88} height={88} sizes="88px" className="rz-avatar" priority />
+          <h1 className="rz-h1">Запази си безплатен разговор</h1>
+          <p className="rz-lead">По телефона или в Google Meet. Ще видиш как да започнеш, с твоите въпроси.</p>
+          {week >= 5 ? <p className="rz-count">Тази седмица {week} души си запазиха разговор</p> : null}
         </div>
+      </header>
+      <div className="rz-col">
+        <RazgovorPicker closers={closers} todayKey={todayKey} prefillName={ime} prefillEmail={email} />
       </div>
     </main>
   );
