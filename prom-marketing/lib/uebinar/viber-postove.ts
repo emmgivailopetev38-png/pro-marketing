@@ -20,7 +20,8 @@
  */
 
 /** Одобрени от Ивайло на 26.11.2026 ~08:30: „Да, пусни ги във Viber“. */
-export const VIBER_ODOBRENI = true;
+/** 01.12.2026: false, докато Ивайло не одобри ЧИСТО НОВИТЕ постове за новия канал (03.12). Старите не се пускат в него. */
+export const VIBER_ODOBRENI = false;
 
 export const VIBER_MEDIA = "https://ivailopetev.com/ivailo/viber";
 
