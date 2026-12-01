@@ -426,6 +426,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         {!open ? (
           <div className="space-y-2">
             <NoteField value={note} onChange={onNote} compact />
+            <NoteSaveBtn note={note} state={state} />
             <div className="flex flex-wrap gap-2">
               {waiting ? (
                 <>
@@ -475,6 +476,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         ) : (
           <div className="space-y-3">
             <NoteField value={note} onChange={onNote} />
+            <NoteSaveBtn note={note} state={state} />
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-xs text-[var(--color-text-tertiary)]">
                 С какво се занимава
@@ -627,9 +629,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <SubmitBtn action="note" className="border-white/15 text-[var(--color-text-secondary)]">
-                📝 Само бележка
-              </SubmitBtn>
               {waiting && (
                 <SubmitBtn action="hide" className="border-white/15 text-[var(--color-text-tertiary)]">
                   🙈 Скрий
@@ -682,7 +681,7 @@ function NoteField({ value, onChange, compact = false }: { value: string; onChan
   if (compact) {
     return (
       <label className="block text-xs text-[var(--color-text-tertiary)]">
-        📝 Бележка — тръгва с бутона, който натиснеш (по желание)
+        📝 Бележка — тръгва с бутона, който натиснеш, или с „💾 Запиши бележката“ отдолу
         <textarea
           name="note"
           rows={1}
@@ -720,6 +719,42 @@ function NoteField({ value, onChange, compact = false }: { value: string; onChan
         </span>
       )}
     </label>
+  );
+}
+
+/**
+ * „💾 Запиши бележката“ — винаги видим, точно под полето (01.12.2026, Теодор:
+ * „като пиша бележка в картона, не виждам бутон“). Дотогава затворената карта
+ * нямаше бутон само за бележка — само изходите от обаждането, — а в отворената
+ * „📝 Само бележка“ стоеше най-долу, след пет блока. Действието е същото
+ * („note“ в app/ekip/actions.ts): картата не мърда, бележката влиза в картона.
+ */
+function NoteSaveBtn({ note, state }: { note: string; state: EkipActionResult | null }) {
+  const { pending, data } = useFormStatus();
+  const [tried, setTried] = useState(false);
+  const mine = pending && data?.get("action") === "note";
+  // Записано: последният отговор е от „note“ (само той връща keep) и полето е изчистено.
+  const saved = !pending && !!state?.ok && !!state.keep && !note.trim();
+  const failed = !pending && tried && state && !state.ok ? state.error : null;
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="submit"
+          name="action"
+          value="note"
+          disabled={pending}
+          onClick={() => setTried(true)}
+          className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-sky-400/60 bg-sky-500/15 px-4 py-2 text-sm font-semibold text-sky-100 transition-colors hover:brightness-125 disabled:opacity-60"
+        >
+          {mine ? "⏳ Записва…" : "💾 Запиши бележката"}
+        </button>
+        {saved && <span className="text-xs font-semibold text-emerald-300">✓ Записано</span>}
+      </div>
+      {failed && (
+        <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">✕ Не се записа: {failed}</p>
+      )}
+    </div>
   );
 }
 

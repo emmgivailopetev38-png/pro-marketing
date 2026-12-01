@@ -117,6 +117,15 @@ describe("бележките стоят на картата", () => {
     expect(screen.getByText(/^Димитър ·/)).toBeInTheDocument();
   });
 
+  it("„💾 Запиши бележката“ стои под полето — и на затворената, и на отворената карта", () => {
+    render(<LeadCard lead={{ ...lead, team_notes: [] }} mode="fresh" />);
+    const btn = screen.getByRole("button", { name: /Запиши бележката/ });
+    expect(btn).toHaveAttribute("type", "submit");
+    expect(btn).toHaveAttribute("value", "note");
+    fireEvent.click(screen.getByRole("button", { name: /Говорихме…/ }));
+    expect(screen.getByRole("button", { name: /Запиши бележката/ })).toHaveAttribute("value", "note");
+  });
+
   it("без бележки няма празен списък", () => {
     render(<LeadCard lead={{ ...lead, team_notes: [] }} mode="fresh" />);
     expect(screen.queryByRole("list", { name: "Бележки" })).not.toBeInTheDocument();
@@ -185,6 +194,17 @@ describe("бележката тръгва с всеки бутон и не се 
     await waitFor(() => expect(box.sent).toHaveLength(1));
     expect(box.sent[0].get("action")).toBe("no_answer");
     expect(box.sent[0].get("note")).toBe("гласова поща");
+  });
+
+  it("„💾 Запиши бележката“ праща само бележката и казва „✓ Записано“", async () => {
+    box.reply = { ok: true, message: "Бележката е записана.", keep: true };
+    render(<LeadCard lead={{ ...lead, id: "n-save" }} mode="fresh" />);
+    fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "иска оферта" } });
+    fireEvent.click(screen.getByRole("button", { name: /Запиши бележката/ }));
+    await waitFor(() => expect(box.sent).toHaveLength(1));
+    expect(box.sent[0].get("action")).toBe("note");
+    expect(box.sent[0].get("note")).toBe("иска оферта");
+    await waitFor(() => expect(screen.getByText("✓ Записано")).toBeInTheDocument());
   });
 
   it("черновата се пази, докато се пише, и се връща, когато картата излезе пак", () => {
