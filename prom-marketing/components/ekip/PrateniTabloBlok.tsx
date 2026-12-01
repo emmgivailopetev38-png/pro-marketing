@@ -3,7 +3,7 @@ import type { PrateniTablo } from "@/lib/team/prati-na-uebinara-rules";
 /**
  * „🎓 Пратени на уебинара · <издание>“ (01.12.2026, Сезер: „да си има отделна графа и
  * статистика за тях“). В /ekip/tablo и /ekip/ekipat. Само каквото системата наистина
- * знае: записани от екипа, приети в Notifier (оттам тръгват SMS-ите), писмо №1 тръгнало;
+ * знае: записани от екипа, писмо №1 тръгнало (SMS от бутона не тръгва от 01.12.2026 ~17:00);
  * дошлите — след уебинара по присъствието от Notifier (дотогава „—“).
  * Кой е влязъл във Viber канала не се знае, затова го няма.
  */
@@ -11,7 +11,6 @@ export function PrateniTabloBlok({ t, etiket }: { t: PrateniTablo | null; etiket
   if (!t) return null;
   const kutii: Array<[string, string, string]> = [
     ["🎓 пратени", String(t.prateni), "text-cyan-300"],
-    ["📲 SMS-ите тръгнаха", String(t.vNotifier), ""],
     ["✉️ писмото тръгна", String(t.pismo), ""],
     ["✅ дошли", t.doshli === null ? "—" : String(t.doshli), "text-emerald-300"],
   ];
@@ -19,9 +18,9 @@ export function PrateniTabloBlok({ t, etiket }: { t: PrateniTablo | null; etiket
     <section className="rounded-2xl border border-cyan-400/25 bg-gradient-to-r from-emerald-500/[0.04] to-cyan-500/[0.04] p-4">
       <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🎓 Пратени на уебинара · {etiket}</h2>
       <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
-        Записани от екипа с бутона „🎓 Прати на уебинара“. „SMS-ите тръгнаха“ = SMS системата прие човека. Дошлите излизат след уебинара.
+        Отбелязани от екипа с бутона „🎓 Прати на уебинара“. Линка за канала им го праща сетърът във Viber. Дошлите излизат след уебинара.
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-3 gap-2">
         {kutii.map(([label, n, cls]) => (
           <div key={label} className="rounded-xl border border-white/10 bg-black/20 px-2 py-2 text-center">
             <p className={`text-2xl font-bold tabular-nums ${cls}`}>{n}</p>

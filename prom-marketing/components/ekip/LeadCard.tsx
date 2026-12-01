@@ -19,7 +19,7 @@ import { ZapishiSreshta } from "./ZapishiSreshta";
 import { FreeSlots } from "./FreeSlots";
 import { PokazhiVsichko } from "./PokazhiVsichko";
 import { VisyashtiSreshti } from "./VisyashtiSreshti";
-import { PratiNaUebinaraBlok, PratenoSay } from "./PratiNaUebinara";
+import { PratiNaUebinaraBlok, PratenoSay, VechePraten, ViberSaobshtenie } from "./PratiNaUebinara";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
 
@@ -184,6 +184,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       <article className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
         ✅ {name}: {done.message}
         <PratenoSay say={done.say} />
+        <ViberSaobshtenie tekst={done.viberTekst} link={done.viberLink} />
         <VisyashtiSreshti items={done.hanging} name={name} />
       </article>
     );
@@ -431,6 +432,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             <NoteField value={note} onChange={onNote} compact />
             <NoteSaveBtn note={note} state={state} />
             {/* 01.12.2026, Сезер: „не го виждам къде е“ — бутонът е най-горе, веднага под бележката. */}
+            {lead.last_attempt?.outcome === "sent_to_webinar" && <VechePraten ime={setterName} phone={lead.phone} />}
             <PratiNaUebinaraBlok imaImeil={!!lead.email}>
               <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
                 <PratiLabel />

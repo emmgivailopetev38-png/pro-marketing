@@ -105,3 +105,17 @@ export function zapisGreshka(status: number | null, kod: string | null | undefin
   if (status === 429) return "Много опити наведнъж. Изчакай минута и натисни пак.";
   return "Не успях да те запиша. Провери интернета и натисни пак.";
 }
+
+/**
+ * Записаните от екипа („🎓 Прати на уебинара“, metadata.iztochnik = "setter") — те НЕ
+ * отиват в Notifier (без SMS, Ивайло 01.12.2026 ~17:00). Кронът ги прескача при SMS-ите;
+ * втората защита е заетият ключ на Notifier (lib/uebinar/zapisvane.ts).
+ */
+export function otEkipaIds(regs: ReadonlyArray<{ contact_id: string; metadata?: { iztochnik?: unknown } | null }>): Set<string> {
+  return new Set(regs.filter((r) => r.metadata?.iztochnik === "setter").map((r) => r.contact_id));
+}
+
+/** Кои от записаните кронът подава към Notifier: с телефон, без изключените и без пратените от екипа. */
+export function zaNotifier<T extends { id: string; phone: string | null }>(kontakti: readonly T[], izklyucheni: (id: string) => boolean, otEkipa: ReadonlySet<string>): T[] {
+  return kontakti.filter((c) => !!c.phone && !izklyucheni(c.id) && !otEkipa.has(c.id));
+}

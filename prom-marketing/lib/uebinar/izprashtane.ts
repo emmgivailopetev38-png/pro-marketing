@@ -23,6 +23,14 @@ type Sb = ReturnType<typeof createServiceClient>;
 export const SLUG = NA_ZHIVO.slug;
 export const EV_IMEIL = "uebinar_imeil";
 export const EV_NOTIFIER = "uebinar_notifier";
+/** Ключът „човекът е подаден към Notifier“ — един на човек и издание. */
+export const notifierKluch = (contactId: string, slug: string = SLUG): string => `uebinar:${slug}:notifier:${contactId}`;
+/**
+ * Пратен от екипа („🎓 Прати на уебинара“) — БЕЗ SMS (Ивайло, 01.12.2026 ~17:00: „Без SMS,
+ * той ще им праща лично съобщение във Viber с групата“). Ключът на Notifier се заема с
+ * този detail ПРЕДИ записването → никой път (веднага, кронът, повторно записване) не го подава.
+ */
+export const BEZ_SMS_DETAIL = { bez_sms: "пратен от екипа, линкът се праща лично във Viber" } as const;
 /** Не получават: клиенти и хора в оферта (плюс Академията и отписаните — виж nePoluchava). */
 export const BEZ = new Set(["won", "offer_sent", "negotiating"]);
 /** automation_events приема само success / failed / skipped → „запазеното“ е skipped. */
@@ -136,7 +144,7 @@ export async function kamNotifierSega(sb: Sb, c: Zapisan): Promise<Izhod> {
   const nKey = process.env.NOTIFIER_API_KEY;
   const nWeb = UEBINAR_LINKOVE.notifierWebinar;
   if (!nKey || !nWeb || !c.phone) return "lipsva";
-  const key = `uebinar:${SLUG}:notifier:${c.id}`;
+  const key = notifierKluch(c.id);
   const { data: claim, error } = await sb
     .from("automation_events")
     .insert({ event_type: EV_NOTIFIER, status: ZAPAZENO, related_contact_id: c.id, idempotency_key: key, summary: "Уебинар · към Notifier (SMS)" })
@@ -215,10 +223,10 @@ export async function vednagaSledZapisvane(
   contactId: string,
   opts: {
     /**
-     * Пратен от екипа (01.12.2026, Ивайло: „да получат и SMS-ите“): отписаният от
-     * писмата пак отива в Notifier за SMS-ите; писма не получава.
+     * Пратен от екипа (01.12.2026 ~17:00): само писмата — никакъв Notifier/SMS (линка за
+     * канала сетърът го праща лично във Viber). Резултатът е винаги обект (за картата).
      */
-    smsZaOtpisan?: boolean;
+    otEkipa?: boolean;
   } = {}
 ): Promise<VednagaRezultat | null> {
   if (!NAPOMNYANIA.vklyucheni) return null;
@@ -227,12 +235,16 @@ export async function vednagaSledZapisvane(
   const c = data as Zapisan | null;
   if (!c) return null;
   const zashto = await zashtoNePoluchava(sb, c);
-  if (zashto && !(zashto === "otpisan" && opts.smsZaOtpisan)) {
-    // Лендингът (без опцията) връща null както досега.
-    return opts.smsZaOtpisan ? { imeil: "spryano", sms: "spryano", zashto } : null;
+  if (opts.otEkipa) {
+    // Без Notifier по никой път: писмо №1 само ако получава писма (не клиент, не отписан, не Академията).
+    const start = new Date(NA_ZHIVO.dateISO).getTime();
+    const imeil = zashto ? "spryano" : Date.now() < start ? await pratiImeil(sb, c, 1) : "lipsva";
+    return { imeil, sms: "spryano", zashto };
   }
+  // Лендингът — както досега: писмо №1 + Notifier (SMS-ите).
+  if (zashto) return null;
   const start = new Date(NA_ZHIVO.dateISO).getTime();
-  const imeil = zashto === "otpisan" ? "spryano" : Date.now() < start ? await pratiImeil(sb, c, 1) : "lipsva";
+  const imeil = Date.now() < start ? await pratiImeil(sb, c, 1) : "lipsva";
   const sms = await kamNotifierSega(sb, c);
   return { imeil, sms, zashto };
 }

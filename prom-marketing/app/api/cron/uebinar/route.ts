@@ -9,6 +9,7 @@ import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
 import { sinhroniziraiPrisastvie } from "@/lib/uebinar/prisastvie";
 import { pratiSledUebinara } from "@/lib/uebinar/sled-izprashtane";
+import { otEkipaIds, zaNotifier } from "@/lib/uebinar/zapis";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -52,10 +53,10 @@ export async function GET(request: Request) {
   const out = { imeili: 0, greshki: 0, viber: 0, sms: 0, propusnati: 0 };
 
   // 1) Записаните и кога са се записали (първото записване).
-  const regs = await allRows<{ contact_id: string; occurred_at: string }>((from, to) =>
+  const regs = await allRows<{ contact_id: string; occurred_at: string; metadata: { iztochnik?: unknown } | null }>((from, to) =>
     sb
       .from("contact_activities")
-      .select("contact_id, occurred_at")
+      .select("contact_id, occurred_at, metadata")
       .eq("activity_type", "uebinar_registration")
       .eq("metadata->>uebinar", SLUG)
       .order("occurred_at", { ascending: true })
@@ -130,9 +131,14 @@ export async function GET(request: Request) {
   });
 
   // 5) SMS-ите: всеки записан с телефон отива веднъж в Notifier (обикновено още при записването).
-  for (const c of contacts) {
+  //    Пратените от екипа („🎓 Прати на уебинара“) — НЕ: без SMS, линка им го праща сетърът във Viber.
+  const otEkipa = otEkipaIds(regs.rows);
+  const izklyucheni = (id: string) => {
+    const c = contacts.find((x) => x.id === id);
+    return !c || BEZ.has(c.stage ?? "") || akademia.has(id) || otpisani.has(id);
+  };
+  for (const c of zaNotifier(contacts, izklyucheni, otEkipa)) {
     if (Date.now() - started > 280_000) break;
-    if (!c.phone || BEZ.has(c.stage ?? "") || akademia.has(c.id) || otpisani.has(c.id)) continue;
     if ((await kamNotifierSega(sb, c)) === "prateno") out.sms += 1;
   }
 
