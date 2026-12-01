@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { VIBER_KANAL } from "./lib/seo/site";
+import { UEBINAR_LINKOVE } from "./lib/uebinar/linkove";
 
 const nextConfig: NextConfig = {
   // Версията на Next в отговорите не помага на никого освен на скенерите.
@@ -60,6 +61,17 @@ const nextConfig: NextConfig = {
 
       // Viber каналът „AI България · Пари с AI“ — кратък адрес за имейли, SMS и
       // съобщения. Временен (307): ако Viber смени поканата, сменя се само тук.
+      // ivailopetev.com/viber → каналът на ТЕКУЩОТО издание на уебинара (01.12.2026:
+      // нов канал за 03.12). Стои ПРЕДИ общото правило: пренасочванията оттук
+      // минават преди middleware-а, затова без този ред печелеше старият канал.
+      ...(UEBINAR_LINKOVE.viberKanal
+        ? ["ivailopetev.com", "www.ivailopetev.com"].map((host) => ({
+            source: "/viber",
+            has: [{ type: "host" as const, value: host }],
+            destination: UEBINAR_LINKOVE.viberKanal as string,
+            permanent: false,
+          }))
+        : []),
       { source: "/viber", destination: VIBER_KANAL, permanent: false },
     ];
   },
