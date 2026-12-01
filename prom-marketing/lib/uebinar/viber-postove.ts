@@ -50,7 +50,7 @@ export const VIBER_POSTOVE: readonly ViberPost[] = [
   {
     kluch: "0312-1-video-celiyat-svyat",
     koga: "2026-12-01T20:00:00+02:00",
-    video: { fajl: "0312-v-celiyat-svyat.mp4", razmer: 8748095, sekundi: 43, thumb: "0312-v-celiyat-svyat-thumb.jpeg" },
+    video: { fajl: "0312-v2-celiyat-svyat.mp4", razmer: 9673123, sekundi: 47, thumb: "0312-v2-celiyat-svyat-thumb.jpeg" },
     tekst:
       "Колегите ти питат AI за рецепти и имейли. Други правят с него сайтове на фирми и ги продават 🤖\nВ четвъртък от 19:00 ти показвам на живо как става, на моя екран.\n\nТи за какво ползваш AI досега? Напиши ми 👇",
   },
@@ -77,7 +77,7 @@ export const VIBER_POSTOVE: readonly ViberPost[] = [
   {
     kluch: "0312-5-video-tarsish",
     koga: "2026-12-02T20:30:00+02:00",
-    video: { fajl: "0312-v-tarsish.mp4", razmer: 10482278, sekundi: 52, thumb: "0312-v-tarsish-thumb.jpeg" },
+    video: { fajl: "0312-v2-tarsish.mp4", razmer: 10665904, sekundi: 53, thumb: "0312-v2-tarsish-thumb.jpeg" },
     tekst:
       "Онлайн магазин или крипто? И двете искат пари в началото и свободно време 🔍\nВъв видеото ти казвам с какво се почва дори с телефон. Утре от 19:00 го показвам на живо.\n\nТи какво си пробвал досега? Напиши 👇",
   },
