@@ -337,6 +337,7 @@ export function RazgovorPicker({
       {activeDay ? (
         <section className="rz-step" ref={hoursRef}>
           <h2 className="rz-step-h">2 · Избери час за {wdLong(activeDay)}, {dm(activeDay)}</h2>
+          <p className="rz-brava">🔥 Избери часа, в който започва твоята промяна.</p>
           {takenNote ? (
             <p className="rz-warn" role="status">
               {takenNote}
@@ -345,10 +346,12 @@ export function RazgovorPicker({
           <div className="rz-hours">
             {daySlots.map((s) => {
               const on = s === slot;
+              // 2 консултанти = 2 места на час; остане ли 1, казваме го (истинска бройка).
+              const posledno = (bySlot.get(s)?.length ?? 1) === 1;
               return (
                 <button key={s} type="button" aria-pressed={on} className={`rz-hour${on ? " is-on" : ""}`} onClick={() => pickSlot(s)}>
                   <span className="rz-hour-t">{hhmm(s)}</span>
-                  <span className="rz-hour-l">{HOUR_LABEL[Number(s.slice(11, 13))] ?? ""}</span>
+                  <span className={`rz-hour-l${posledno ? " is-last" : ""}`}>{posledno ? "🔥 последното място за този час" : (HOUR_LABEL[Number(s.slice(11, 13))] ?? "")}</span>
                 </button>
               );
             })}
