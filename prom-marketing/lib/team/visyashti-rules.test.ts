@@ -49,7 +49,7 @@ describe("питане при нова среща: висящите на същ�
     expect(hangingForPerson(ph, { email: "bez-imeil@promarketing.pw", phone: null }, NOW)).toEqual([]);
   });
   it("текстът казва датата и трите изхода", () => {
-    expect(hangingWarning("30.11 17:00")).toBe("⚠️ Срещата от 30.11 17:00 стои без изход — отбележи я: Проведена / Не се яви / DQ");
+    expect(hangingWarning("30.11 17:00")).toBe("⚠️ Срещата от 30.11 17:00 стои без изход — отбележи я: Затворена / Оферта / DQ / Не се яви / Отменена");
   });
 });
 

@@ -85,5 +85,6 @@ export function visibleHanging<T extends { closerId: string | null }>(
 
 /** Предупреждението под „Записах среща“. */
 export function hangingWarning(whenLabel: string): string {
-  return `⚠️ Срещата от ${whenLabel} стои без изход — отбележи я: Проведена / Не се яви / DQ`;
+  return `⚠️ Срещата от ${whenLabel} стои без изход — отбележи я: Затворена / Оферта / DQ / Не се яви / Отменена`;
 }
+

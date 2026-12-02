@@ -42,7 +42,7 @@ export default async function ProdazhbiPage() {
   const eli = sw.on;
   const isOwner = actor.kind === "owner";
   const s = board.score;
-  // Минали срещи без резултат чакат „проведена“ / „не се яви“ от водещия (06.11.2026).
+  // Минали срещи без резултат чакат изхода от водещия (06.11.2026; петте изхода — 02.12.2026).
   const nowMs = Date.now();
   const isPast = (at: string) => new Date(at).getTime() < nowMs - 15 * 60_000;
   const upcoming = board.meetings.filter((m) => !isPast(m.at) && isLiveBooking(m.status));
@@ -133,9 +133,8 @@ export default async function ProdazhbiPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-rose-300">🧾 Минали срещи · какъв е резултатът? · {pastOpen.length}</h2>
             <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">
-              {eli
-                ? "Веднага след срещата: ✅ проведена или 🙈 не се яви. При „не се яви“ Ели му звъни за нов час още до минути и пак в следващите дни (до 4 опита). Не го отбелязвай „Загубен“ — така Ели спира."
-                : "Веднага след срещата: ✅ проведена или 🙈 не се яви. При „не се яви“ човекът излиза в опашката за звънене — за нов час. Не го отбелязвай „Загубен“ — така никой няма да му звънне."}
+              Веднага след срещата: 💰 затворена · 📄 оферта дадена · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от теб. При „не се яви“ никой не звъни сам —
+              само ако отметнеш „да го потърси {eli ? "Ели" : "екипът"} пак“.
             </p>
             <ul className="divide-y divide-white/5 rounded-2xl border border-rose-400/20">
               {pastOpen.map((m) => (

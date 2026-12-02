@@ -26,6 +26,7 @@ const shortDay = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateStrin
 const STATUS: Record<string, { label: string; cls: string }> = {
   completed: { label: "✅ проведена", cls: "text-emerald-300" },
   no_show: { label: "🙈 не се яви", cls: "text-rose-300" },
+  cancelled: { label: "❌ отменена", cls: "text-orange-300" },
 };
 
 function Meeting({
@@ -39,7 +40,7 @@ function Meeting({
   past: boolean;
   canOpen: boolean;
   canMove?: boolean;
-  /** висяща среща: трите бутона за изхода направо тук (30.11.2026) */
+  /** висяща среща: бутоните за изхода направо тук (30.11.2026; петте изхода — 02.12.2026) */
   outcome?: boolean;
 }) {
   const st = STATUS[m.status] ?? (past ? { label: "⚠️ без отбелязан изход", cls: "text-amber-300" } : null);
@@ -316,8 +317,8 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
           <section className="rounded-2xl border border-amber-400/40 bg-amber-400/[0.06] p-4">
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-amber-200">⚠️ Минали срещи без изход · {hanging.length}</h2>
             <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
-              {actor.kind === "owner" ? "Всички висящи, най-старите първи." : actor.member.role === "manager" ? "Висящите на екипа (срещите на клоузърите), най-старите първи." : "Твоите висящи, най-старите първи."} Отбележи изхода (проведена · не се яви · DQ) — или „🕐
-              Премести“, ако не се е състояла (новият час е поне 30 мин напред).
+              {actor.kind === "owner" ? "Всички висящи, най-старите първи." : actor.member.role === "manager" ? "Висящите на екипа (срещите на клоузърите), най-старите първи." : "Твоите висящи, най-старите първи."} Отбележи изхода (💰 затворена · 📄 оферта · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от теб) — или „🕐
+              Премести“, ако не се е състояла (новият час е поне 30 мин напред). При „не се яви“ никой не звъни сам — само ако отметнеш „да го потърси екипът/Ели пак“.
             </p>
             <ul className="mt-3 space-y-2">
               {hanging.map((m) => (

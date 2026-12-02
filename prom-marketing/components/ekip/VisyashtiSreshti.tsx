@@ -3,8 +3,8 @@ import type { EkipActionResult } from "@/lib/team/types";
 import { MeetingOutcome } from "./MeetingOutcome";
 
 /**
- * Под „Записах среща“ (30.11.2026, Теодор): човекът има минала среща без изход — трите
- * бутона излизат веднага тук, без да се ходи в „💼 Продажби“ или „📅 Календар“.
+ * Под „Записах среща“ (30.11.2026, Теодор): човекът има минала среща без изход — бутоните
+ * за изхода (петте, 02.12.2026) излизат веднага тук, без да се ходи в „💼 Продажби“ или „📅 Календар“.
  */
 export function VisyashtiSreshti({ items, name }: { items?: EkipActionResult["hanging"]; name: string }) {
   if (!items?.length) return null;

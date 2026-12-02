@@ -259,8 +259,11 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
           </div>
           {(me.cur.closer.scheduled > 0 || me.cur.closer.upcoming > 0) && (
             <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
-              <b>Срещите, които водиш</b> (по часа им): дошли {me.cur.closer.held} · не дошли {me.cur.closer.noShow}
-              {me.cur.closer.showRate !== null ? ` · явяване ${me.cur.closer.showRate}%` : ""}
+              <b>Срещите, които водиш</b> (по часа им): проведени {me.cur.closer.held} (💰 затворени {me.cur.closer.closed} · 📄 оферта {me.cur.closer.offered} · 🚫 без оферта/DQ{" "}
+              {me.cur.closer.dq}
+              {me.cur.closer.heldOther > 0 ? ` · ${me.cur.closer.heldOther} без разбивка` : ""}) · 🙈 не се явиха {me.cur.closer.noShow}
+              {me.cur.closer.cancelledByCloser > 0 ? ` · ❌ отменени от теб ${me.cur.closer.cancelledByCloser}` : ""}
+              {me.cur.closer.showRate !== null ? ` · явяване ${me.cur.closer.showRate}% (отменените не влизат)` : ""}
               {me.cur.closer.pastUnmarked > 0 ? ` · ⚠️ ${me.cur.closer.pastUnmarked} без отбелязан изход` : ""}
               {me.cur.closer.upcoming > 0 ? ` · предстоят ${me.cur.closer.upcoming}` : ""}
               {v.meetingDq > 0 ? ` · DQ на срещата ${v.meetingDq}` : ""}
