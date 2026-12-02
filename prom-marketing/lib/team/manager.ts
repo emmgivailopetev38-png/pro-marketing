@@ -52,6 +52,12 @@ export interface ManagerPerson {
   /** срещите, които ВОДИ (клоузърът на картона), по часа на срещата */
   held: number;
   closerNoShow: number;
+  /** разбивката на проведените, които води: 💰 затворени · 📄 оферта · 🚫 без оферта (DQ) */
+  closerClosed: number;
+  closerOffered: number;
+  closerDq: number;
+  /** ❌ отменени от него (не влизат в явяването) */
+  closerCancelled: number;
   closerShowRate: number | null;
   closerUnmarked: number;
   closerUpcoming: number;
@@ -190,6 +196,10 @@ export async function loadManagerBoard(viewer: Viewer, days = 30, now: Date = ne
       showRate: n?.cur.meetings.showRate ?? null,
       held: n?.cur.closer.held ?? 0,
       closerNoShow: n?.cur.closer.noShow ?? 0,
+      closerClosed: n?.cur.closer.closed ?? 0,
+      closerOffered: n?.cur.closer.offered ?? 0,
+      closerDq: n?.cur.closer.dq ?? 0,
+      closerCancelled: n?.cur.closer.cancelledByCloser ?? 0,
       closerShowRate: n?.cur.closer.showRate ?? null,
       closerUnmarked: n?.cur.closer.pastUnmarked ?? 0,
       closerUpcoming: n?.cur.closer.upcoming ?? 0,

@@ -24,6 +24,7 @@ import {
   type SpeedStats,
 } from "@/lib/crm/efektivnost";
 import { bucketOf, type TaskLite } from "./tasks-rules";
+import { readMeetingOutcome, type MeetingOutcomeRead } from "./izhodi-rules";
 import type { TeamRole } from "./types";
 
 // ── Входът ──────────────────────────────────────────────────────────────────
@@ -54,6 +55,12 @@ export interface NapredakBooking {
    * ЗАПИСАЛ срещата — клоузърът, който я води, виждаше 0 проведени.
    */
   closer?: string | null;
+  /**
+   * Изходът, отбелязан от водещия (raw_payload.outcome, иначе последната активност
+   * meeting_outcome за срещата): closed · offered · dq · no_show · cancelled; „held“ = стария
+   * бутон „✅ Проведена“ (до 02.12.2026). null — няма отбелязан изход (Cal.com, Ивайло от таблото…).
+   */
+  outcome?: MeetingOutcomeRead | null;
 }
 
 export interface NapredakLead {
@@ -385,9 +392,9 @@ export function callStats(acts: NapredakActivity[]): CallStats {
         break;
       }
       case "meeting_outcome": {
-        // Водещият отбелязва минала среща: ✅ проведена или 🚫 проведена, но неквалифициран.
-        const o = a.metadata?.outcome;
-        if (o === "completed" || o === DQ_OUTCOME) s.meetingsHeld += 1;
+        // Водещият отбелязва минала среща: проведена (💰 затворена · 📄 оферта · 🚫 DQ; старото „✅ проведена“).
+        const o = readMeetingOutcome(a.metadata?.outcome);
+        if (o === "closed" || o === "offered" || o === "held" || o === DQ_OUTCOME) s.meetingsHeld += 1;
         if (o === DQ_OUTCOME) s.meetingDq += 1;
         break;
       }
@@ -474,9 +481,21 @@ export function meetingStats(bookings: NapredakBooking[], now: Date): MeetingSta
 export interface CloserStats {
   /** срещи с час в периода, които води */
   scheduled: number;
+  /** проведени = затворени + оферта + без оферта (DQ) + старите „✅ проведена“ без разбивка */
   held: number;
+  /** 💰 затворени — сделка */
+  closed: number;
+  /** 📄 проведени, дадена оферта */
+  offered: number;
+  /** 🚫 проведени, без оферта (DQ) */
+  dq: number;
+  /** проведени без разбивка (стария бутон или отбелязани извън /ekip) */
+  heldOther: number;
   noShow: number;
+  /** всички отменени (от човека, от нас, от клоузъра) — не влизат в явяването */
   cancelled: number;
+  /** ❌ от тях — отменени от клоузъра по негово решение */
+  cancelledByCloser: number;
   pastUnmarked: number;
   /** с час след сега — независимо от периода */
   upcoming: number;
@@ -490,7 +509,7 @@ export function isCloserOf(b: Pick<NapredakBooking, "closer">, person: PersonRef
 }
 
 export function closerStats(bookings: NapredakBooking[], person: PersonRef, w: Window, now: Date): CloserStats {
-  const s: CloserStats = { scheduled: 0, held: 0, noShow: 0, cancelled: 0, pastUnmarked: 0, upcoming: 0, showRate: null };
+  const s: CloserStats = { scheduled: 0, held: 0, closed: 0, offered: 0, dq: 0, heldOther: 0, noShow: 0, cancelled: 0, cancelledByCloser: 0, pastUnmarked: 0, upcoming: 0, showRate: null };
   const nowMs = now.getTime();
   for (const b of bookings) {
     if (b.moved || !isCloserOf(b, person)) continue;
@@ -502,11 +521,19 @@ export function closerStats(bookings: NapredakBooking[], person: PersonRef, w: W
     }
     if (!inWindow(b.scheduled_at, w)) continue;
     s.scheduled += 1;
-    if (b.status === "completed") s.held += 1;
-    else if (b.status === "no_show") s.noShow += 1;
-    else if (b.status === "cancelled" || b.status === "rejected") s.cancelled += 1;
-    else s.pastUnmarked += 1;
+    if (b.status === "completed") {
+      s.held += 1;
+      if (b.outcome === "closed") s.closed += 1;
+      else if (b.outcome === "offered") s.offered += 1;
+      else if (b.outcome === "dq") s.dq += 1;
+      else s.heldOther += 1;
+    } else if (b.status === "no_show") s.noShow += 1;
+    else if (b.status === "cancelled" || b.status === "rejected") {
+      s.cancelled += 1;
+      if (b.outcome === "cancelled") s.cancelledByCloser += 1;
+    } else s.pastUnmarked += 1;
   }
+  // Явяване = дошли / (дошли + не дошли). Отменените — и от клоузъра — не са нито едното: не влизат.
   const decided = s.held + s.noShow;
   s.showRate = decided === 0 ? null : Math.round((s.held / decided) * 100);
   return s;
@@ -972,7 +999,7 @@ export function insightsFor(p: PersonNapredak): string[] {
   }
   if (cur.closer.scheduled > 0) {
     out.push(
-      `Срещи, които водиш: ${cur.closer.held} дошли, ${cur.closer.noShow} не дошли${cur.closer.showRate !== null ? ` (явяване ${cur.closer.showRate}%)` : ""}${
+      `Срещи, които водиш: ${cur.closer.held} проведени (💰 ${cur.closer.closed} затворени, 📄 ${cur.closer.offered} с оферта, 🚫 ${cur.closer.dq} без оферта), ${cur.closer.noShow} не дошли${cur.closer.cancelledByCloser > 0 ? `, ${cur.closer.cancelledByCloser} отменени от теб` : ""}${cur.closer.showRate !== null ? ` (явяване ${cur.closer.showRate}%)` : ""}${
         cur.closer.pastUnmarked > 0 ? `, ${cur.closer.pastUnmarked} без отбелязан изход` : ""
       }.`
     );

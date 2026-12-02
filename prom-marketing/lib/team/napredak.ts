@@ -1,5 +1,6 @@
 import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
+import { bookingOutcome, outcomesByBooking } from "./izhodi-rules";
 import { createServiceClient } from "@/lib/supabase/service";
 import { listActiveMembers, slugify } from "./repository";
 import { loadTasksFor } from "./tasks";
@@ -133,6 +134,8 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
     if (c.email) ownerByEmail.set(c.email.trim().toLowerCase(), name);
   }
 
+  // Изходът на срещата (💰 / 📄 / 🚫 / 🙈 / ❌) — от самата среща, иначе от активността (02.12.2026).
+  const outcomeActs = outcomesByBooking(acts.rows as NapredakActivity[]);
   const bookings: NapredakBooking[] = bookingsRes.rows.map((b) => {
     const phone = phoneKey9((b.attendee_phone as string | null) ?? null);
     const email = String(b.attendee_email ?? "").trim().toLowerCase();
@@ -143,6 +146,7 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
       created_at: String(b.created_at),
       notes: ((b.raw_payload as Record<string, unknown> | null)?.notes as string | null) ?? null,
       moved: !!(b.raw_payload as Record<string, unknown> | null)?.moved_to,
+      outcome: bookingOutcome((b.raw_payload as Record<string, unknown> | null)?.outcome, outcomeActs.get(String(b.id))),
       closer: (phone ? ownerByPhone.get(phone) : undefined) ?? (email ? ownerByEmail.get(email) : undefined) ?? null,
     };
   });

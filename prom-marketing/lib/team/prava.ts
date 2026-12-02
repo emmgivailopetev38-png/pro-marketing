@@ -14,7 +14,7 @@ import { isKonsultant, type TeamMember, type TeamModule } from "./types";
 export type EkipDeistvie =
   /** ekipAction — изходите на обажданията и „Записах среща“ (опашката, лийдовете) */
   | "zvanene"
-  /** „Проведена / Не се яви / DQ“ */
+  /** изходът на среща: Затворена / Оферта / DQ / Не се яви / Отменена от мен */
   | "izhod_sreshta"
   /** „🕐 Премести“ */
   | "premesti"

@@ -13,18 +13,22 @@ import type { EkipActionResult } from "@/lib/team/types";
 import { saveRecording } from "@/lib/team/zapisi";
 import { alignStage } from "@/lib/contacts/followup";
 import { canMarkOutcome } from "@/lib/team/visyashti-rules";
+import { isMeetingOutcome, outcomePlan, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
+import { isServiceType } from "@/lib/team/service-types";
+import { salesAction } from "@/app/ekip/prodazhbi/actions";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { activeCloserIds } from "@/lib/team/visyashti";
 
-/** „dq“ = проведена, но човекът не е за програмата (неквалифициран) — метриката DQ на Рей. */
-const OUTCOMES = new Set(["completed", "no_show", "dq"]);
-
 /**
- * Резултатът от минала среща, от водещия ѝ (Ивайло, 06.11.2026: „които не се
- * явят — Георги ги отбелязва и Ели пак им звъни“): ✅ проведена или 🙈 не се
- * яви. „Не се яви“ пуска Ели за нов час до минути (lib/team/noshow.ts).
- * Член на екипа отбелязва само срещи на свои картони; Ивайло — всички.
+ * Изходът от минала среща, от водещия ѝ — петте изхода на клоузърите (Тео, 02.12.2026):
+ *   💰 Затворена · сделка   → срещата „completed“ + същият път като „🏆 Спечелен“ в 💼 Продажби (сума, вид услуга, комисионна);
+ *   📄 Проведена · оферта   → „completed“ + същият път като „💎 Пратих оферта“ (етап „Оферта“, чуване след 3 дни);
+ *   🚫 Проведена · без оферта (DQ) → „completed“ + картонът се затваря „не се интересува“;
+ *   🙈 Не се яви            → „no_show“; звъни се САМО ако е отметнато „да го потърси екипът/Ели пак“
+ *                             (тогава — сегашният път: Ели или опашката „🙈 Не се яви“, lib/team/noshow.ts);
+ *   ❌ Отменена от мен      → „cancelled“ + причината в историята; никакво звънене, нищо към човека.
+ * Член на екипа отбелязва само срещи на свои картони (мениджърът — и на екипа); Ивайло — всички.
  */
 export async function meetingOutcomeAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   let actor;
@@ -36,13 +40,23 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   const zabrana = pravoNa(actor, "izhod_sreshta");
   if (zabrana) return { ok: false, error: zabrana };
   const bookingId = String(formData.get("booking_id") ?? "").trim();
-  const outcome = String(formData.get("outcome") ?? "").trim();
-  if (!bookingId || !OUTCOMES.has(outcome)) return { ok: false, error: "Непознат резултат." };
+  const outcomeRaw = String(formData.get("outcome") ?? "").trim();
+  // Стар бутон „✅ Проведена“ от отворена преди деплоя страница → „оферта дадена“ не е сигурно: питаме наново.
+  if (!bookingId || !isMeetingOutcome(outcomeRaw)) return { ok: false, error: "Непознат изход — опресни страницата." };
+  const outcome: MeetingOutcomeKey = outcomeRaw;
+  const plan = outcomePlan(outcome, formData.get("call_again") === "1");
+  const reasonChip = String(formData.get("reason_chip") ?? "").trim();
+  const reasonText = String(formData.get("reason") ?? "").trim().slice(0, 300);
+  const reason = [reasonChip && reasonChip !== "друго" ? reasonChip : "", reasonText].filter(Boolean).join(" — ");
+  if (outcome === "cancelled" && !reason) return { ok: false, error: "Напиши защо я отмени — един ред (или избери готова причина)." };
+  if (outcome === "closed" && !isServiceType(String(formData.get("service_type") ?? ""))) {
+    return { ok: false, error: "Избери вид услуга — по нея се смята комисионната." };
+  }
 
   const sb = createServiceClient();
   const { data: b } = await sb
     .from("bookings")
-    .select("id, status, scheduled_at, attendee_email, attendee_phone")
+    .select("id, status, scheduled_at, attendee_email, attendee_phone, raw_payload")
     .eq("id", bookingId)
     .maybeSingle();
   if (!b) return { ok: false, error: "Срещата не е намерена." };
@@ -50,10 +64,10 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   if (new Date(String(b.scheduled_at)).getTime() > Date.now()) return { ok: false, error: "Срещата още не е минала." };
 
   const contact = await findContactByEmailOrPhone(b.attendee_email as string | null, b.attendee_phone as string | null);
+  const { data: c } = contact ? await sb.from("contacts").select("owner_id").eq("id", contact.id).maybeSingle() : { data: null };
+  const ownerId = (c as { owner_id?: string | null } | null)?.owner_id ?? null;
   if (actor.kind === "member") {
     // Мениджърът отбелязва и висящите срещи на екипа (30.11.2026); консултантът само гледа.
-    const { data: c } = contact ? await sb.from("contacts").select("owner_id").eq("id", contact.id).maybeSingle() : { data: null };
-    const ownerId = (c as { owner_id?: string | null } | null)?.owner_id ?? null;
     if (isKonsultant(actor.member)) return { ok: false, error: "Консултантът само гледа — изхода го отбелязва водещият срещата." };
     if (!canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId, await activeCloserIds())) {
       return {
@@ -63,49 +77,86 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     }
   }
 
-  const r = await updateBooking({ id: bookingId, status: outcome === "dq" ? "completed" : outcome });
-  if (r.error) return { ok: false, error: `Не се записа: ${r.error}` };
+  // 💰 / 📄 — същото действие като „🏆 Спечелен“ / „💎 Пратих оферта“ в 💼 Продажби (сделката, комисионната и
+  // етапът се смятат само там). Първо то: откаже ли (картонът не е твой, липсва услуга), срещата остава без изход.
+  let salesMsg = "";
+  if (plan.salesKind) {
+    if (!contact) return { ok: false, error: "Картон в CRM-а няма — сделката/офертата няма къде да се запише. Отбележи я от картата на човека." };
+    if (actor.kind === "member" && ownerId !== actor.member.id) {
+      return { ok: false, error: "Сделката и офертата ги отбелязва водещият картона (комисионната е негова). Ти можеш: DQ · Не се яви · Отменена." };
+    }
+    const fd = new FormData();
+    fd.set("contact_id", contact.id);
+    fd.set("action", plan.salesKind);
+    fd.set("deal_value", String(formData.get("deal_value") ?? ""));
+    fd.set("note", String(formData.get("note") ?? ""));
+    if (plan.salesKind === "won") fd.set("service_type", String(formData.get("service_type") ?? ""));
+    else fd.set("remind_preset", "3d");
+    const sr = await salesAction(null, fd);
+    if (!sr.ok) return { ok: false, error: sr.error ?? "Не се записа." };
+    salesMsg = sr.message ?? "";
+  }
 
-  let message: string;
-  if (outcome === "dq") {
-    if (contact) {
+  const r = await updateBooking({ id: bookingId, status: plan.bookingStatus });
+  if (r.error) return { ok: false, error: `Не се записа: ${r.error}` };
+  // Изходът и в самата среща — за числата (Затворени / Оферта / DQ / Отменени от клоузъра), и без картон.
+  const raw = ((b.raw_payload as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
+  await sb
+    .from("bookings")
+    .update({ raw_payload: { ...raw, outcome, outcome_by: actor.name, outcome_at: new Date().toISOString(), ...(reason ? { outcome_reason: reason } : {}) } })
+    .eq("id", bookingId);
+
+  const when = fmtSofia(String(b.scheduled_at));
+  if (contact) {
+    if (plan.closeAsDq) {
       const { data: cs } = await sb.from("contacts").select("stage").eq("id", contact.id).maybeSingle();
       const stage = String((cs as { stage?: string | null } | null)?.stage ?? "lead");
       await sb
         .from("contacts")
         .update({ stage: alignStage(stage as Parameters<typeof alignStage>[0], "not_interested"), followup_status: "not_interested", next_followup_at: null })
         .eq("id", contact.id);
-      await sb.from("contact_activities").insert({
-        contact_id: contact.id,
-        activity_type: "meeting_outcome",
-        title: `🚫 Срещата се проведе · неквалифициран (DQ) · ${fmtSofia(String(b.scheduled_at))}`,
-        body: null,
-        occurred_at: new Date().toISOString(),
-        created_by: actor.name,
-        metadata: { team: true, team_member_id: actor.member?.id ?? null, booking_id: bookingId, outcome: "dq", dq: true },
-      });
     }
-    message = "Записано: проведена, неквалифициран (DQ). Картонът е затворен и влиза в DQ процента на срещите.";
-  } else if (outcome === "no_show") {
+    const TITLE: Record<MeetingOutcomeKey, string> = {
+      closed: `💰 Срещата се проведе · затворена, сделка · ${when}`,
+      offered: `📄 Срещата се проведе · дадена оферта · ${when}`,
+      dq: `🚫 Срещата се проведе · без оферта, неквалифициран (DQ) · ${when}`,
+      no_show: `🙈 Не се яви на срещата · ${when}${plan.callAgain ? "" : " · без звънене"}`,
+      cancelled: `❌ Срещата е отменена от ${actor.name} · ${when}`,
+    };
+    // Преди бележката за неявилия се (kind: noshow) — иначе Ели би я сметнала за „говорили след пропуснатия час“.
+    await sb.from("contact_activities").insert({
+      contact_id: contact.id,
+      activity_type: "meeting_outcome",
+      title: TITLE[outcome],
+      body: outcome === "cancelled" ? `Причина: ${reason}` : null,
+      occurred_at: new Date(Date.now() - 2_000).toISOString(),
+      created_by: actor.name,
+      metadata: {
+        team: true,
+        team_member_id: actor.member?.id ?? null,
+        booking_id: bookingId,
+        outcome,
+        ...(outcome === "dq" ? { dq: true } : {}),
+        ...(outcome === "cancelled" ? { reason } : {}),
+        ...(outcome === "no_show" ? { call_again: plan.callAgain } : {}),
+      },
+    });
+  }
+
+  let message: string;
+  if (outcome === "closed") message = `Записано: затворена, сделка. ${salesMsg}`.trim();
+  else if (outcome === "offered") message = `Записано: проведена, дадена оферта. ${salesMsg}`.trim();
+  else if (outcome === "dq") message = "Записано: проведена, без оферта (DQ). Картонът е затворен и влиза в DQ процента на срещите.";
+  else if (outcome === "cancelled") message = "Записано: отменена от теб. Никой не звъни и нищо не се праща на човека — причината е в историята на картона.";
+  else if (!plan.callAgain) {
+    message = "Записано: не се яви. Никой не му звъни автоматично — ако искаш нов час, звънни ти или го отбележи пак с „да го потърси екипът/Ели“.";
+  } else {
     const n = await handleNoShowBooking({ bookingId, by: actor.name });
     message = !n.contactId
       ? "Записано: не се яви. ⚠️ Картон с телефон в CRM-а няма — няма на кого да се звъни."
       : n.eli === false
         ? `Записано: не се яви. Излезе в „🙈 Не се яви“ в опашката за звънене${n.callerName ? ` на ${n.callerName}` : ""} — звъни се за нов час. Запише ли час, ще го видиш тук.`
         : "Записано: не се яви. Ели му звъни за нов час до минути — и пак на другия ден, до 4 опита за 7 дни. Запише ли час, ще го видиш тук.";
-  } else {
-    if (contact) {
-      await sb.from("contact_activities").insert({
-        contact_id: contact.id,
-        activity_type: "meeting_outcome",
-        title: `✅ Срещата се проведе · ${fmtSofia(String(b.scheduled_at))}`,
-        body: null,
-        occurred_at: new Date().toISOString(),
-        created_by: actor.name,
-        metadata: { team: true, team_member_id: actor.member?.id ?? null, booking_id: bookingId, outcome: "completed" },
-      });
-    }
-    message = "Записано: проведена. Отбележи и какво следва на картата — оферта, чуване или спечелен.";
   }
   revalidatePath("/ekip/prodazhbi");
   revalidatePath("/ekip/kalendar");
