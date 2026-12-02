@@ -1,6 +1,7 @@
 import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
+import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
@@ -34,8 +35,10 @@ export interface LeadRow {
   company: string | null;
   business: string | null;
   source: string;
-  /** записан за уебинара (ivailopetev.com) */
+  /** темата „Пари с AI“ — дошъл от уебинарната фуния (source „uebinar…“, което и да е издание) */
   uebinar: boolean;
+  /** записан за ТЕКУЩОТО издание (activity uebinar_registration с неговия slug) */
+  zapisan: boolean;
   /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
   prateni: boolean;
   createdAt: string;
@@ -61,7 +64,7 @@ export interface LeadsView {
   counts: Record<LeadStatus | "all", number>;
   /** колко от тях са записани за уебинара (в същия обхват: хора и търсене) */
   uebinar: number;
-  /** колко ОЩЕ не са записани за уебинара — тях екипът кани (Сезер, 02.12: „отсяване“) */
+  /** темата „Пари с AI“, още незаписани за текущото издание — тях екипът кани (Сезер, 02.12: само тях, без старите сервизни лийдове) */
   neuebinar: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
   prateni: number;
@@ -94,7 +97,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     deal_value_eur: number | null;
   };
 
-  const [contacts, acts, bookings, metaLeads, members] = await Promise.all([
+  const [contacts, acts, bookings, metaLeads, members, regs] = await Promise.all([
     allRows<C>((from, to) =>
       sb
         .from("contacts")
@@ -120,8 +123,19 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       sb.from("meta_leads").select("meta_lead_id, campaign_name, ad_name, form_name").order("id", { ascending: true }).range(from, to)
     ),
     listMembers(),
+    // Записаните за ТЕКУЩОТО издание (както в napomnyaniya.ts) — за „📞 За канене“.
+    allRows<{ contact_id: string }>((from, to) =>
+      sb
+        .from("contact_activities")
+        .select("contact_id")
+        .eq("activity_type", "uebinar_registration")
+        .eq("metadata->>uebinar", NA_ZHIVO.slug)
+        .order("id")
+        .range(from, to)
+    ),
   ]);
 
+  const zapisaniSega = new Set(regs.rows.map((r) => r.contact_id));
   const nameById = new Map(members.map((m) => [m.id, m.full_name]));
   const summary = summarizeLeadActivities(acts.rows);
   const adByRef = new Map(metaLeads.rows.map((m) => [m.meta_lead_id, { campaign: m.campaign_name, ad: m.ad_name, form: m.form_name }]));
@@ -170,6 +184,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       business: c.business,
       source: sourceLabel(c.source, c.source_ref ? adByRef.get(c.source_ref) ?? null : null),
       uebinar: isUebinarSource(c.source),
+      zapisan: zapisaniSega.has(c.id),
       prateni: activity?.sentToWebinar === true,
       createdAt: c.created_at,
       status: leadStatus({ stage: c.stage, followupStatus: c.followup_status, activity, bookings: mine }, now),
@@ -196,15 +211,17 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   );
 
   const uebinar = scoped.filter((r) => r.uebinar).length;
-  const neuebinar = scoped.length - uebinar;
+  // „📞 За канене“ = темата „Пари с AI“ (source uebinar) МИНУС записаните за текущото
+  // издание (Сезер, 02.12: старите сервизни лийдове като Meta формите за автоматизации
+  // не са тази публика и не излизат тук; вече записаните — също).
+  const zaKanene = (r: LeadRow) => r.uebinar && !r.zapisan;
+  const neuebinar = scoped.filter(zaKanene).length;
   const prateni = scoped.filter((r) => r.prateni).length;
-  // „🎓 Уебинар“ — само записаните (ot=uebinar); „📞 За канене“ — само НЕзаписаните
-  // (ot=neuebinar; Сезер, 02.12: в „не вдига“ му излизаха и вече записани за уебинара).
   const inScope =
     args.ot === "uebinar"
       ? scoped.filter((r) => r.uebinar)
       : args.ot === "neuebinar"
-        ? scoped.filter((r) => !r.uebinar)
+        ? scoped.filter(zaKanene)
         : args.ot === "prateni"
           ? scoped.filter((r) => r.prateni)
           : scoped;
