@@ -4,7 +4,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
 import { offerFor, offerLabel } from "@/lib/leads/lead-offers";
 import { magnetVariantFor } from "@/lib/leads/meta-lead-rules";
-import type { BookedRow, CardNote, QueueLead } from "./types";
+import type { BookedRow, CardNote, QueueLead, UebinarIstoriaRed } from "./types";
 import { todayEndIso } from "./time";
 import {
   ASSIGN_TYPE,
@@ -234,13 +234,46 @@ async function loadForms(sb: Sb, contacts: ContactLite[]): Promise<Map<string, F
   return forms;
 }
 
+/** Историята от уебинарите за картата (Сезер, 02.12: „да покаже дали е бил на предния уебинар и колко е стоял“). */
+async function loadPrisastvie(sb: Sb, ids: string[]): Promise<Map<string, UebinarIstoriaRed[]>> {
+  const m = new Map<string, UebinarIstoriaRed[]>();
+  if (ids.length === 0) return m;
+  const { data } = await sb
+    .from("uebinar_prisastvie")
+    .select("contact_id, uebinar, vlyazal_at, minuti, chul_ofertata, toplina_nivo, zapisal_chas_at")
+    .in("contact_id", ids)
+    .order("uebinar", { ascending: false });
+  for (const r of (data ?? []) as Array<{
+    contact_id: string;
+    uebinar: string;
+    vlyazal_at: string | null;
+    minuti: number | null;
+    chul_ofertata: boolean | null;
+    toplina_nivo: string | null;
+    zapisal_chas_at: string | null;
+  }>) {
+    const list = m.get(r.contact_id) ?? [];
+    list.push({
+      izdanie: r.uebinar,
+      vlyazal: !!r.vlyazal_at,
+      minuti: r.minuti,
+      chulOfertata: r.chul_ofertata === true,
+      toplinaNivo: r.toplina_nivo,
+      zapisalChas: !!r.zapisal_chas_at,
+    });
+    m.set(r.contact_id, list);
+  }
+  return m;
+}
+
 function toLead(
   c: ContactLite,
   attempts: Map<string, AttemptSummary>,
   forms: Map<string, FormInfo>,
   notes: Map<string, CardNote[]>,
   claims: Map<string, IvailoClaim> = new Map(),
-  eli: Map<string, EliInfo> = new Map()
+  eli: Map<string, EliInfo> = new Map(),
+  prisastvie: Map<string, UebinarIstoriaRed[]> = new Map()
 ): QueueLead {
   const form = forms.get(c.id);
   const att = attempts.get(c.id);
@@ -279,6 +312,7 @@ function toLead(
     offer_label: offerLabel(offer),
     relead_at: att?.given?.kind === RELEAD_KIND ? att.given.at : null,
     eli: eli.get(c.id) ?? null,
+    uebinar_istoria: prisastvie.get(c.id) ?? [],
   };
 }
 
@@ -407,12 +441,13 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
   const shown = [...freshContacts, ...cancelledContacts, ...noshowContacts, ...givenContacts, ...retry, ...waiting];
-  const [forms, notes, eli] = await Promise.all([
+  const [forms, notes, eli, prisastvie] = await Promise.all([
     loadForms(sb, shown),
     loadNotes(sb, shown.map((c) => c.id)),
     loadEli(sb, shown.map((c) => c.id)),
+    loadPrisastvie(sb, shown.map((c) => c.id)),
   ]);
-  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli);
+  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({
     id: String(b.id),
@@ -454,15 +489,16 @@ export async function searchLeads(raw: string): Promise<QueueLead[]> {
   const found = (data ?? []) as ContactLite[];
   if (found.length === 0) return [];
   const ids = found.map((c) => c.id);
-  const [attempts, forms, notes, claims, eli] = await Promise.all([
+  const [attempts, forms, notes, claims, eli, prisastvie] = await Promise.all([
     loadAttempts(sb, ids),
     loadForms(sb, found),
     loadNotes(sb, ids),
     // Търсачката показва всеки — но човекът на Ивайло излиза с надпис защо не се звъни.
     loadIvailoClaims(found, { now: new Date() }, sb).catch(() => new Map<string, IvailoClaim>()),
     loadEli(sb, ids),
+    loadPrisastvie(sb, ids),
   ]);
-  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli));
+  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie));
 }
 
 /**
@@ -477,13 +513,14 @@ export async function loadLeadCards(ids: string[]): Promise<QueueLead[]> {
   const found = (data ?? []) as ContactLite[];
   if (found.length === 0) return [];
   const have = found.map((c) => c.id);
-  const [attempts, forms, notes, eli] = await Promise.all([
+  const [attempts, forms, notes, eli, prisastvie] = await Promise.all([
     loadAttempts(sb, have),
     loadForms(sb, found),
     loadNotes(sb, have),
     loadEli(sb, have),
+    loadPrisastvie(sb, have),
   ]);
-  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli)]));
+  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie)]));
   return ids.flatMap((id) => {
     const lead = byId.get(id);
     return lead ? [lead] : [];
