@@ -58,7 +58,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
-  const ot = sp.ot === "uebinar" || sp.ot === "prateni" ? sp.ot : undefined;
+  const ot = sp.ot === "uebinar" || sp.ot === "neuebinar" || sp.ot === "prateni" ? sp.ot : undefined;
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
 
@@ -97,6 +97,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
         <nav className="flex flex-wrap gap-1.5" aria-label="Групи">
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "uebinar" ? null : "uebinar" })} className={chip(ot === "uebinar")} title="Само записаните за уебинара на ivailopetev.com">
             🎓 Уебинар · {view.uebinar}
+          </Link>
+          <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "neuebinar" ? null : "neuebinar" })} className={chip(ot === "neuebinar")} title="Само хора, които ОЩЕ не са записани за уебинара — тях каниш по телефона">
+            📞 За канене · {view.neuebinar}
           </Link>
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "prateni" ? null : "prateni" })} className={chip(ot === "prateni")} title="Пратени на уебинара от екипа с бутона „🎓 Прати на уебинара“">
             🎓 Пратени на уебинара · {view.prateni}
@@ -141,7 +144,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                     {r.business && r.business !== r.company ? ` · ${r.business}` : ""}
                   </p>
                   <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">
-                    {r.uebinar ? <span className="font-semibold text-violet-300">{r.source}</span> : r.source}
+                    {r.uebinar ? <span className="font-semibold text-violet-300" title="Вече е записан за уебинара — само напомняне, не канене">✅ {r.source}</span> : r.source}
                     {" · "}📞 {r.calls}
                     {r.eli ? ` + Ели ${r.eli}` : ""}
                     {r.meeting ? ` · 📅 ${fmtSofia(r.meeting.at)}${r.meeting.upcoming ? " (предстои)" : MEETING[r.meeting.status] ? ` (${MEETING[r.meeting.status]})` : " (без изход)"}` : ""}
