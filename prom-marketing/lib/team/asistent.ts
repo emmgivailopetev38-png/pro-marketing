@@ -4,6 +4,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { loadNapredak } from "./napredak";
 import { SYSTEM_GUIDE, CLIENT_LINKS } from "./klient-materiali";
 import { DONE_FOR_YOU, OBUCHENIE, PRODAZHBA_PRAVILA } from "./oferti-katalog";
+import { b2bZaAsistenta } from "./b2b-oferti";
 import { STRATEGIA, UEBINAR } from "./uebinar-strategia";
 import { tbiTable } from "@/lib/tbi";
 import { TEAM_ROLE_SHORT } from "./types";
@@ -39,6 +40,8 @@ function knowledge(): string {
     offer(OBUCHENIE),
     "# Оферти · Done for You (ние правим всичко)",
     offer(DONE_FOR_YOU),
+    "# Оферти за фирми (B2B) · версия 2 — водиш с основния пакет, малките са даунсел",
+    b2bZaAsistenta(),
     `# Вноски TBI за 3 900 €\n${tbi}. Формулата е анюитет по ГПР 19,47 % (над 2 000 €, до 48 мес.) или 23,79 % (до 60 мес.). Заявката се пуска в портала bnkl.tbibank.bg (потребител BICZ; паролата я дава Ивайло лично).`,
     `# Уебинарът „${UEBINAR.ime}“ — ${UEBINAR.koga}, лендинг ${UEBINAR.lending}. Офертата: ${UEBINAR.oferta}.`,
     strat,

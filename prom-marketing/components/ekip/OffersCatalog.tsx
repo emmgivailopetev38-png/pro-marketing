@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { B2bOffers } from "@/components/ekip/B2bOffers";
 import { DONE_FOR_YOU, OBUCHENIE, PRODAZHBA_PRAVILA, type KatalogItem } from "@/lib/team/oferti-katalog";
 
 function Item({ it, tone }: { it: KatalogItem; tone: "violet" | "emerald" }) {
@@ -32,7 +33,7 @@ function Item({ it, tone }: { it: KatalogItem; tone: "violet" | "emerald" }) {
   );
 }
 
-/** „💼 Оферти и цени“ — правилата отгоре, после двете графи: обучение и Done for You. */
+/** „💼 Оферти и цени“ — правилата отгоре, офертите за фирми (B2B), после двете графи: обучение и Done for You. */
 export function OffersCatalog() {
   return (
     <div className="space-y-5">
@@ -44,6 +45,8 @@ export function OffersCatalog() {
           ))}
         </ul>
       </section>
+
+      <B2bOffers />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section>
