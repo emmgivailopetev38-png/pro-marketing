@@ -58,7 +58,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
-  const ot = sp.ot === "uebinar" || sp.ot === "neuebinar" || sp.ot === "prateni" ? sp.ot : undefined;
+  const ot = sp.ot === "uebinar" || sp.ot === "neuebinar" || sp.ot === "prateni" || sp.ot === "firmi" ? sp.ot : undefined;
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
 
@@ -103,6 +103,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
           </Link>
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "prateni" ? null : "prateni" })} className={chip(ot === "prateni")} title="Пратени на уебинара от екипа с бутона „🎓 Прати на уебинара“">
             🎓 Пратени на уебинара · {view.prateni}
+          </Link>
+          <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "firmi" ? null : "firmi" })} className={chip(ot === "firmi")} title="Само фирмените (B2B) лийдове: бизнес реклами, сайтът, Ели, обучението по АЗ или попълнена фирма/дейност — без уебинара, Академията и „Пари с AI“. Само филтър — не променя кой на кого е.">
+            🏢 Фирми · {view.firmi}
           </Link>
           <Link href={hrefWith({ q: sp.q, who: sp.who, ot }, { s: null })} className={chip(!active)}>
             Всички · {view.counts.all}

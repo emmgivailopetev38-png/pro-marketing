@@ -170,3 +170,30 @@ export function matchesQuery(row: { name: string; phone: string | null; email: s
   if (digits.length >= 4 && (row.phone ?? "").replace(/\D/g, "").includes(digits.replace(/^0/, ""))) return true;
   return [row.name, row.email, row.company, row.business].some((v) => (v ?? "").toLowerCase().includes(needle));
 }
+
+/**
+ * „🏢 Фирми“ (02.12.2026, B2B процесът) — само филтър за гледане в /ekip/liidove.
+ * НЕ променя кой какво вижда, нито на кого е лийдът.
+ *
+ * Не е фирма (B2C): уебинарът, Академията, трейдинг фунията и кампаниите/формите
+ * за частни лица („Пари с AI“, „Покрай работата“, менторската, втори доход, трейдинг).
+ * Фирма е: има попълнена фирма или дейност, или е дошъл от бизнес канал —
+ * Meta реклама за фирми, сайта, чатбота, Ели, обучението по АЗ.
+ */
+const B2C_SOURCES = new Set(["akademia", "trading_funnel"]);
+const B2B_SOURCES = new Set(["meta_lead", "website_form", "site_chatbot", "voice_web", "voice_phone", "sait-obuchenie-az"]);
+const B2C_NAMES = /пари\s+с\s+ai|покрай\s+работата|менторск|академия|втори\s+доход|допълнителен\s+доход|доход\s+за\s+хора|trading|трейдинг|уебинар/i;
+
+export function isFirmaLead(input: {
+  source: string | null | undefined;
+  campaign?: string | null;
+  form?: string | null;
+  company?: string | null;
+  business?: string | null;
+}): boolean {
+  const source = (input.source ?? "").trim();
+  if (isUebinarSource(source) || B2C_SOURCES.has(source)) return false;
+  if ([input.campaign, input.form].some((n) => B2C_NAMES.test(n ?? ""))) return false;
+  if ((input.company ?? "").trim() || (input.business ?? "").trim()) return true;
+  return B2B_SOURCES.has(source);
+}
