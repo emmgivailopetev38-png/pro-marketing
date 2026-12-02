@@ -61,6 +61,8 @@ export interface LeadsView {
   counts: Record<LeadStatus | "all", number>;
   /** колко от тях са записани за уебинара (в същия обхват: хора и търсене) */
   uebinar: number;
+  /** колко ОЩЕ не са записани за уебинара — тях екипът кани (Сезер, 02.12: „отсяване“) */
+  neuebinar: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
   prateni: number;
   total: number;
@@ -194,9 +196,18 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   );
 
   const uebinar = scoped.filter((r) => r.uebinar).length;
+  const neuebinar = scoped.length - uebinar;
   const prateni = scoped.filter((r) => r.prateni).length;
-  // „🎓 Уебинар“ — само записаните за уебинара (ot=uebinar); групите броят в този обхват.
-  const inScope = args.ot === "uebinar" ? scoped.filter((r) => r.uebinar) : args.ot === "prateni" ? scoped.filter((r) => r.prateni) : scoped;
+  // „🎓 Уебинар“ — само записаните (ot=uebinar); „📞 За канене“ — само НЕзаписаните
+  // (ot=neuebinar; Сезер, 02.12: в „не вдига“ му излизаха и вече записани за уебинара).
+  const inScope =
+    args.ot === "uebinar"
+      ? scoped.filter((r) => r.uebinar)
+      : args.ot === "neuebinar"
+        ? scoped.filter((r) => !r.uebinar)
+        : args.ot === "prateni"
+          ? scoped.filter((r) => r.prateni)
+          : scoped;
   const counts = Object.fromEntries([["all", inScope.length], ...LEAD_STATUSES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>;
   for (const r of inScope) counts[r.status] += 1;
 
@@ -207,5 +218,5 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     .sort((a, b) => a.localeCompare(b, "bg"))
     .map((name) => ({ id: name, name }));
 
-  return { rows, counts, uebinar, prateni, total: all.length, people };
+  return { rows, counts, uebinar, neuebinar, prateni, total: all.length, people };
 }
