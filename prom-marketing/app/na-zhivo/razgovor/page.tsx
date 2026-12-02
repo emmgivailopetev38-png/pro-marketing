@@ -18,8 +18,21 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "Стратегическа консултация · Ивайло Петев" },
+  description: "Запази си час: гледаме твоята ситуация и правиш първата крачка от плана. Безплатно, по телефона или в Google Meet.",
   robots: { index: false, follow: false },
   icons: NA_ZHIVO_METADATA.icons,
+  // Споделен във Viber/WhatsApp, линкът показваше OG картата на promarketing.pw
+  // („AI автоматизация за бизнеса“). Тук е фунията на Ивайло — нейната снимка.
+  openGraph: {
+    title: "Стратегическа консултация · Ивайло Петев",
+    description: "Запази си час: гледаме твоята ситуация и правиш първата крачка от плана. Безплатно.",
+    images: [{ url: "https://ivailopetev.com/ivailo/og.jpg?v=0312", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Стратегическа консултация · Ивайло Петев",
+    images: ["https://ivailopetev.com/ivailo/og.jpg?v=0312"],
+  },
 };
 
 /** Седмицата почва в понеделник 00:00 софийско време. */
