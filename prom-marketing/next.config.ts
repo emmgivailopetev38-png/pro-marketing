@@ -73,6 +73,18 @@ const nextConfig: NextConfig = {
           }))
         : []),
       { source: "/viber", destination: VIBER_KANAL, permanent: false },
+
+      // Старите постнати линкове за календара: promarketing.pw/razgovor даваше
+      // 404 (фунията живее на ivailopetev.com). Старото и новото име водят към
+      // календара, за да работи всеки некогаш постнат линк. Временни (307).
+      ...["promarketing.pw", "www.promarketing.pw"].flatMap((host) =>
+        ["/razgovor", "/promyana", "/promqna"].map((source) => ({
+          source,
+          has: [{ type: "host" as const, value: host }],
+          destination: "https://ivailopetev.com/razgovor",
+          permanent: false,
+        }))
+      ),
     ];
   },
 
