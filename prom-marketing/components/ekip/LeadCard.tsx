@@ -310,6 +310,24 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         </p>
       )}
 
+      {/* Уебинарите (Сезер, 02.12): бил ли е, колко е стоял, чул ли е офертата. */}
+      {(lead.uebinar_istoria?.length ?? 0) > 0 && (
+        <div className="mt-3 rounded-lg border border-violet-400/25 bg-violet-400/[0.06] px-3 py-2">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">🎓 Уебинарите</p>
+          <ul className="mt-1 space-y-0.5 text-xs text-[var(--color-text-primary)]">
+            {lead.uebinar_istoria!.map((u) => (
+              <li key={u.izdanie}>
+                <span className="font-semibold">{`${Number(u.izdanie.slice(8, 10))}.${u.izdanie.slice(5, 7)}`}</span>
+                {u.vlyazal
+                  ? ` · влезе${u.minuti != null ? `, стоя ${u.minuti} мин` : ""}${u.chulOfertata ? " · чу офертата ✅" : " · тръгна преди офертата"}${u.toplinaNivo === "hot" ? " · 🔥 горещ" : u.toplinaNivo === "warm" ? " · 🔥 топъл" : u.toplinaNivo === "cold" ? " · ❄️ хладен" : ""}`
+                  : " · записан, не влезе"}
+                {u.zapisalChas ? " · записа си час 📅" : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Бележките — най-отгоре, най-новата първа: какво е казал човекът миналия път,
           с който и бутон да е записано („Само бележка“, „Говорихме, чуване пак“…). */}
       {notes.length > 0 && (

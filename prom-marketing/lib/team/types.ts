@@ -249,6 +249,21 @@ export interface QueueLead {
   eli?: { line: string; summary: string | null } | null;
   /** Опашките след уебинара (lib/uebinar/prisastvie.ts): първото изречение според групата — вместо това на офертата. */
   opener_override?: string | null;
+  /** Бил ли е на уебинарите и колко е стоял (Сезер, 02.12) — по издание, най-новото първо. */
+  uebinar_istoria?: UebinarIstoriaRed[];
+}
+
+/** Един ред от „🎓 Уебинарите“ на картата — какво е правил човекът на едно издание. */
+export interface UebinarIstoriaRed {
+  /** ключът на изданието („2026-11-29“) */
+  izdanie: string;
+  /** влязъл ли е изобщо (vlyazal_at) */
+  vlyazal: boolean;
+  minuti: number | null;
+  chulOfertata: boolean;
+  toplinaNivo: string | null;
+  /** записал си е час за разговор след уебинара */
+  zapisalChas: boolean;
 }
 
 export interface BookedRow {
