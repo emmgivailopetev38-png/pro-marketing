@@ -47,6 +47,21 @@ export default async function MaterialiPage() {
     <div className="mx-auto max-w-3xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="materiali" unread={nav.unread} />
       <main className="space-y-6 px-4 py-4">
+        {/* B2B процесът (02.12.2026, срещата с RevStream): два разговора + видео демо. Без цени — тях ги казва Ивайло. */}
+        <section className="rounded-2xl border border-amber-400/30 bg-amber-500/[0.06] p-4">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🏢 Продажби на фирми (B2B)</h2>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            Разговор 1 само с въпроси (болката в евро) → видео демо 4–5 мин → разговор 2 с решението. ТОП болките на фирмите, въпросите, възраженията и записите за слушане.
+          </p>
+          <a
+            href="/ekip/dok/b2b-proces"
+            target="_blank"
+            className="mt-3 inline-block rounded-xl border border-amber-300/50 px-3 py-2 text-sm font-semibold text-amber-100 hover:border-amber-200"
+          >
+            📄 Процесът за фирми →
+          </a>
+        </section>
+
         <section className={card}>
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🧭 Как работи системата · за 5 минути</h2>
           {videoUrl && (

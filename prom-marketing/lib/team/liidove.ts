@@ -13,6 +13,7 @@ import {
   meetingFacts,
   sourceLabel,
   isUebinarSource,
+  isFirmaLead,
   summarizeLeadActivities,
   type LeadActivityRow,
   type LeadBookingRef,
@@ -41,6 +42,8 @@ export interface LeadRow {
   zapisan: boolean;
   /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
   prateni: boolean;
+  /** „🏢 Фирми“ — фирмен (B2B) лийд по isFirmaLead (само филтър за гледане) */
+  firma: boolean;
   createdAt: string;
   status: LeadStatus;
   calls: number;
@@ -68,6 +71,8 @@ export interface LeadsView {
   neuebinar: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
   prateni: number;
+  /** колко са фирмени (B2B) лийдове (в същия обхват) */
+  firmi: number;
   total: number;
   people: Array<{ id: string; name: string }>;
 }
@@ -173,6 +178,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       return true;
     });
     const activity = summary.get(c.id) ?? null;
+    const ad = c.source_ref ? adByRef.get(c.source_ref) ?? null : null;
     const m = meetingFacts(mine, now);
     const meet = m.upcoming ?? m.last;
     return {
@@ -182,10 +188,11 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       email: c.email,
       company: c.company,
       business: c.business,
-      source: sourceLabel(c.source, c.source_ref ? adByRef.get(c.source_ref) ?? null : null),
+      source: sourceLabel(c.source, ad),
       uebinar: isUebinarSource(c.source),
       zapisan: zapisaniSega.has(c.id),
       prateni: activity?.sentToWebinar === true,
+      firma: isFirmaLead({ source: c.source, campaign: ad?.campaign, form: ad?.form, company: c.company, business: c.business }),
       createdAt: c.created_at,
       status: leadStatus({ stage: c.stage, followupStatus: c.followup_status, activity, bookings: mine }, now),
       calls: activity?.calls ?? 0,
@@ -217,6 +224,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   const zaKanene = (r: LeadRow) => r.uebinar && !r.zapisan;
   const neuebinar = scoped.filter(zaKanene).length;
   const prateni = scoped.filter((r) => r.prateni).length;
+  const firmi = scoped.filter((r) => r.firma).length;
   const inScope =
     args.ot === "uebinar"
       ? scoped.filter((r) => r.uebinar)
@@ -224,7 +232,9 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
         ? scoped.filter(zaKanene)
         : args.ot === "prateni"
           ? scoped.filter((r) => r.prateni)
-          : scoped;
+          : args.ot === "firmi"
+            ? scoped.filter((r) => r.firma)
+            : scoped;
   const counts = Object.fromEntries([["all", inScope.length], ...LEAD_STATUSES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>;
   for (const r of inScope) counts[r.status] += 1;
 
@@ -235,5 +245,5 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     .sort((a, b) => a.localeCompare(b, "bg"))
     .map((name) => ({ id: name, name }));
 
-  return { rows, counts, uebinar, neuebinar, prateni, total: all.length, people };
+  return { rows, counts, uebinar, neuebinar, prateni, firmi, total: all.length, people };
 }

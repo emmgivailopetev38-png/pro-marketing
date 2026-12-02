@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource } from "./liidove-rules";
+import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead } from "./liidove-rules";
 import { callOutcome, closerStats, sofiaDayStart, type NapredakBooking, type PersonRef } from "./napredak-rules";
 
 const NOW = new Date("2026-11-24T16:00:00Z");
@@ -82,5 +82,28 @@ describe("метриките: DQ, срещите на клоузъра, „Дн�
   it("„Днес“ започва от полунощ в София — зима и лято", () => {
     expect(sofiaDayStart(new Date("2026-11-24T16:00:00Z")).toISOString()).toBe("2026-11-23T22:00:00.000Z");
     expect(sofiaDayStart(new Date("2026-07-10T08:00:00Z")).toISOString()).toBe("2026-07-09T21:00:00.000Z");
+  });
+});
+
+describe("„🏢 Фирми“: кой е фирмен лийд", () => {
+  it("бизнес реклама, сайт, Ели, АЗ — фирма", () => {
+    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ОБЩА · AI + автоматизации + камери + гласов агент · LEADS" })).toBe(true);
+    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · АЗ ОБУЧЕНИЕ · държавата плаща 100 % AI обучението на екипа" })).toBe(true);
+    expect(isFirmaLead({ source: "website_form" })).toBe(true);
+    expect(isFirmaLead({ source: "voice_web" })).toBe(true);
+    expect(isFirmaLead({ source: "sait-obuchenie-az" })).toBe(true);
+  });
+  it("уебинар, Академия, трейдинг и кампаниите за частни лица — не", () => {
+    expect(isFirmaLead({ source: "uebinar-pokazhi-ne-prodavai", company: "ЕТ Иван" })).toBe(false);
+    expect(isFirmaLead({ source: "akademia", company: "Фирма ООД" })).toBe(false);
+    expect(isFirmaLead({ source: "trading_funnel" })).toBe(false);
+    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ПАРИ С AI · менторска 4 мес (платена)", business: "счетоводител" })).toBe(false);
+    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ПОКРАЙ РАБОТАТА · AI доход за хора на заплата" })).toBe(false);
+    expect(isFirmaLead({ source: "meta_lead", campaign: "Реклама", form: "Академия · Менторска програма" })).toBe(false);
+  });
+  it("календарът и непознат източник — само с попълнена фирма или дейност", () => {
+    expect(isFirmaLead({ source: "cal_booking" })).toBe(false);
+    expect(isFirmaLead({ source: "cal_booking", company: "Автосервиз" })).toBe(true);
+    expect(isFirmaLead({ source: null, business: "  " })).toBe(false);
   });
 });
