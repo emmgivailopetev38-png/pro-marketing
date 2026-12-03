@@ -42,6 +42,13 @@ export function podaraciRewrite(pathname: string, search = ""): string | null {
 export const UEBINAR_PIXEL_ID = "29198929629764170";
 
 /**
+ * Страниците на директната фуния (promarketing.pw) — и те учат уебинарния
+ * пиксел: рекламата „Консултация“ оптимизира по Lead на 29198929629764170,
+ * където е целият learning от уебинарните кампании (03.12.2026).
+ */
+export const DIREKTNA_PATHS: readonly string[] = ["/konsultacia", "/programa"];
+
+/**
  * Иконите на уебинара (снимката на Ивайло), манифестът и картинката при
  * споделяне — public/ivailo/. Имената са нови (ikona*), за да не взима
  * браузърът старата иконка на Pro Marketing от кеша си.
