@@ -19,14 +19,14 @@ import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
  */
 
 export const TOMBOLA_MINUTI = 30;
-/** пон 30.11 – ср 02.12, само следобед. */
-export const TOMBOLA_DNI = ["2026-11-30", "2026-12-01", "2026-12-02"] as const;
+/** Нов прозорец за двете томболи (Ивайло, 03.12 вечерта): пон 07.12 – ср 09.12, само следобед. */
+export const TOMBOLA_DNI = ["2026-12-07", "2026-12-08", "2026-12-09"] as const;
 const PROZOREC: readonly string[] = ["13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
 /** Най-късно 2 часа преди часа — като останалите записвания. */
 const LEAD_MS = 120 * 60_000;
 
-/** Печелившите (по телефона от уебинара). Резервите влизат тук само ако Ивайло замени някого. */
-const PECHELIVSHI_TEL = ["888929876", "887027947", "878773144"] as const;
+/** Печелившите (по телефона): тримата от 29.11 (не записаха в първия прозорец) + тримата от 03.12. */
+const PECHELIVSHI_TEL = ["888929876", "887027947", "878773144", "876470978", "889196539", "878213202"] as const;
 
 /** Последните 9 цифри — така съвпадат 0888… и +359888… */
 export function tel9(s: string): string {
@@ -52,8 +52,8 @@ async function zaeti(): Promise<Set<string>> {
   const { data } = await sb
     .from("bookings")
     .select("scheduled_at, status, duration_minutes")
-    .gte("scheduled_at", "2026-11-29T22:00:00Z")
-    .lte("scheduled_at", "2026-12-02T22:00:00Z");
+    .gte("scheduled_at", "2026-12-06T22:00:00Z")
+    .lte("scheduled_at", "2026-12-09T22:00:00Z");
   const out = new Set<string>();
   for (const b of (data ?? []) as Array<{ scheduled_at: string; status: string | null; duration_minutes: number | null }>) {
     if (b.duration_minutes === TOMBOLA_MINUTI && isLive(b.status ?? "")) out.add(new Date(b.scheduled_at).toISOString());
