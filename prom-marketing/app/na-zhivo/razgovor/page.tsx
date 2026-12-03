@@ -17,20 +17,20 @@ import { NA_ZHIVO_METADATA } from "../obshto";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Стратегическа консултация · Ивайло Петев" },
+  title: { absolute: "Стратегически разговор · Ивайло Петев" },
   description: "Запази си час: гледаме твоята ситуация и правиш първата крачка от плана. Безплатно, по телефона или в Google Meet.",
   robots: { index: false, follow: false },
   icons: NA_ZHIVO_METADATA.icons,
   // Споделен във Viber/WhatsApp, линкът показваше OG картата на promarketing.pw
   // („AI автоматизация за бизнеса“). Тук е фунията на Ивайло — нейната снимка.
   openGraph: {
-    title: "Стратегическа консултация · Ивайло Петев",
+    title: "Стратегически разговор · Ивайло Петев",
     description: "Запази си час: гледаме твоята ситуация и правиш първата крачка от плана. Безплатно.",
     images: [{ url: "https://ivailopetev.com/ivailo/og.jpg?v=0312", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Стратегическа консултация · Ивайло Петев",
+    title: "Стратегически разговор · Ивайло Петев",
     images: ["https://ivailopetev.com/ivailo/og.jpg?v=0312"],
   },
 };
@@ -109,9 +109,9 @@ export default async function RazgovorPage({ searchParams }: { searchParams: Pro
         <div className="rz-col rz-head-in">
           <Image src="/images/ivailo/IMG_7318.jpeg" alt="Ивайло Петев" width={88} height={88} sizes="88px" className="rz-avatar" priority />
           <p className="rz-eyebrow">Обучението „Допълнителен доход с AI“ · следващата стъпка</p>
-          <h1 className="rz-h1">Стратегическата ти консултация</h1>
+          <h1 className="rz-h1">Стратегическият ти разговор</h1>
           <p className="rz-lead">Гледаме твоята ситуация и правиш първата крачка от плана, на живо с екипа. Безплатно, по телефона или в Google Meet.</p>
-          {week >= 5 ? <p className="rz-count">Тази седмица {week} души кандидатстваха за консултация</p> : null}
+          {week >= 5 ? <p className="rz-count">Тази седмица {week} души кандидатстваха за разговор</p> : null}
         </div>
       </header>
       <div className="rz-col">
