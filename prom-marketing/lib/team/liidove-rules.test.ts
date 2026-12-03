@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead } from "./liidove-rules";
+import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead, uebinarIzdanieLabel } from "./liidove-rules";
 import { callOutcome, closerStats, sofiaDayStart, type NapredakBooking, type PersonRef } from "./napredak-rules";
 
 const NOW = new Date("2026-11-24T16:00:00Z");
@@ -48,6 +48,16 @@ describe("всички лийдове: групата на човека", () => 
     expect(sourceLabel("uebinar-pari", null)).toMatch(/^🎓 Уебинар \d{2}\.\d{2}$/);
     expect(isUebinarSource("uebinar-pokazhi-ne-prodavai")).toBe(true);
     expect(isUebinarSource("meta_lead")).toBe(false);
+    const izd = [
+      { slug: "pokazhi-ne-prodavai", label: "29.11" },
+      { slug: "dopalnitelen-dohod-dekemvri", label: "03.12" },
+    ];
+    expect(uebinarIzdanieLabel("uebinar-dopalnitelen-dohod-dekemvri", izd)).toBe("03.12");
+    expect(uebinarIzdanieLabel("uebinar-pokazhi-ne-prodavai", izd)).toBe("29.11");
+    // голо „uebinar“ и непознат slug = от преди сегашната фуния → най-старото издание
+    expect(uebinarIzdanieLabel("uebinar", izd)).toBe("29.11");
+    expect(uebinarIzdanieLabel("uebinar-nepoznat", izd)).toBe("29.11");
+    expect(uebinarIzdanieLabel("meta_lead", izd)).toBe(null);
     const row = { name: "Иван Петров", phone: "+359 888 123 456", email: null, company: null, business: "автосервиз" };
     expect(matchesQuery(row, "0888123456")).toBe(true);
     expect(matchesQuery(row, "автосерв")).toBe(true);

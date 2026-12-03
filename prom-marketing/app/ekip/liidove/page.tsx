@@ -12,6 +12,7 @@ import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { listClosers } from "@/lib/team/closer";
 import { isKonsultant } from "@/lib/team/types";
+import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
-  const ot = sp.ot === "uebinar" || sp.ot === "neuebinar" || sp.ot === "prateni" || sp.ot === "firmi" ? sp.ot : undefined;
+  const ot = sp.ot === "uebinar" || sp.ot === "novi" || sp.ot === "stari" || sp.ot === "neuebinar" || sp.ot === "prateni" || sp.ot === "firmi" ? sp.ot : undefined;
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
 
@@ -95,8 +96,19 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
         </form>
 
         <nav className="flex flex-wrap gap-1.5" aria-label="Групи">
-          <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "uebinar" ? null : "uebinar" })} className={chip(ot === "uebinar")} title="Само записаните за уебинара на ivailopetev.com">
-            🎓 Уебинар · {view.uebinar}
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "novi" ? null : "novi" })}
+            className={chip(ot === "novi")}
+            title={`Новите лийдове от уебинара на ${TEKUSHTO.label} — дошли от сегашната фуния. Старите от предишния уебинар не са тук.`}
+          >
+            🆕 Нови · уебинар {TEKUSHTO.label} · {view.uebinarNovi}
+          </Link>
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "stari" ? null : "stari" })}
+            className={chip(ot === "stari")}
+            title="Старите уебинарни лийдове — от предишните издания (29.11)."
+          >
+            📂 Стари уебинари · {view.uebinarStari}
           </Link>
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "neuebinar" ? null : "neuebinar" })} className={chip(ot === "neuebinar")} title="Темата „Пари с AI“ (от уебинарната фуния), още незаписани за четвъртък — тях каниш. Старите лийдове за автоматизации/системи не са тук.">
             📞 За канене · {view.neuebinar}
@@ -151,6 +163,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                       <span className="font-semibold text-violet-300" title={r.zapisan ? "Записан за уебинара в четвъртък — само напомняне, не канене" : "Темата „Пари с AI“ — още не е записан за четвъртък, него каниш"}>
                         {r.zapisan ? "✅ " : ""}
                         {r.source}
+                        {r.izdanie ? (r.izdanie === TEKUSHTO.label ? ` · 🆕 ${r.izdanie}` : ` · ${r.izdanie}`) : ""}
                       </span>
                     ) : (
                       r.source

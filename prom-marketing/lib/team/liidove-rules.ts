@@ -146,6 +146,19 @@ export function isUebinarSource(source: string | null | undefined): boolean {
   return (source ?? "").trim().startsWith("uebinar");
 }
 
+/**
+ * Етикетът на изданието („29.11“, „03.12“) по source „uebinar-<slug>“ — за да се
+ * виждат отделно старите лийдове и новите от новия уебинар (Сезер, 03.12.2026).
+ * Голо „uebinar“ или непознат slug = от преди сегашната фуния → първото (най-старото)
+ * издание. Не-уебинарен source → null.
+ */
+export function uebinarIzdanieLabel(source: string | null | undefined, izdaniya: ReadonlyArray<{ slug: string; label: string }>): string | null {
+  const s = (source ?? "").trim();
+  if (!s.startsWith("uebinar")) return null;
+  const slug = s.startsWith("uebinar-") ? s.slice("uebinar-".length) : "";
+  return izdaniya.find((i) => i.slug === slug)?.label ?? izdaniya[0]?.label ?? null;
+}
+
 /** Откъде е дошъл — кратко, за списъка. */
 export function sourceLabel(source: string | null | undefined, ad: { campaign?: string | null; ad?: string | null; form?: string | null } | null): string {
   const s = (source ?? "").trim();

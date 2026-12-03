@@ -2,6 +2,7 @@ import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
+import { IZDANIYA, TEKUSHTO } from "@/lib/uebinar/izdaniya";
 import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
@@ -15,6 +16,7 @@ import {
   isUebinarSource,
   isFirmaLead,
   summarizeLeadActivities,
+  uebinarIzdanieLabel,
   type LeadActivityRow,
   type LeadBookingRef,
   type LeadStatus,
@@ -38,6 +40,8 @@ export interface LeadRow {
   source: string;
   /** темата „Пари с AI“ — дошъл от уебинарната фуния (source „uebinar…“, което и да е издание) */
   uebinar: boolean;
+  /** от кое издание е дошъл („29.11“, „03.12“) — за да се виждат старите и новите отделно */
+  izdanie: string | null;
   /** записан за ТЕКУЩОТО издание (activity uebinar_registration с неговия slug) */
   zapisan: boolean;
   /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
@@ -69,6 +73,10 @@ export interface LeadsView {
   uebinar: number;
   /** темата „Пари с AI“, още незаписани за текущото издание — тях екипът кани (Сезер, 02.12: само тях, без старите сервизни лийдове) */
   neuebinar: number;
+  /** новите от ТЕКУЩИЯ уебинар (source с неговия slug) — Сезер ги вижда отделно от старите (03.12) */
+  uebinarNovi: number;
+  /** старите уебинарни лийдове (от предишните издания) */
+  uebinarStari: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
   prateni: number;
   /** колко са фирмени (B2B) лийдове (в същия обхват) */
@@ -190,6 +198,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       business: c.business,
       source: sourceLabel(c.source, ad),
       uebinar: isUebinarSource(c.source),
+      izdanie: uebinarIzdanieLabel(c.source, IZDANIYA),
       zapisan: zapisaniSega.has(c.id),
       prateni: activity?.sentToWebinar === true,
       firma: isFirmaLead({ source: c.source, campaign: ad?.campaign, form: ad?.form, company: c.company, business: c.business }),
@@ -223,18 +232,27 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   // не са тази публика и не излизат тук; вече записаните — също).
   const zaKanene = (r: LeadRow) => r.uebinar && !r.zapisan;
   const neuebinar = scoped.filter(zaKanene).length;
+  // Старите и новите уебинарни — отделно (Сезер, 03.12: „има 193 и някои са от стария“).
+  const novi = (r: LeadRow) => r.uebinar && r.izdanie === TEKUSHTO.label;
+  const stari = (r: LeadRow) => r.uebinar && r.izdanie !== TEKUSHTO.label;
+  const uebinarNovi = scoped.filter(novi).length;
+  const uebinarStari = scoped.filter(stari).length;
   const prateni = scoped.filter((r) => r.prateni).length;
   const firmi = scoped.filter((r) => r.firma).length;
   const inScope =
     args.ot === "uebinar"
       ? scoped.filter((r) => r.uebinar)
-      : args.ot === "neuebinar"
-        ? scoped.filter(zaKanene)
-        : args.ot === "prateni"
-          ? scoped.filter((r) => r.prateni)
-          : args.ot === "firmi"
-            ? scoped.filter((r) => r.firma)
-            : scoped;
+      : args.ot === "novi"
+        ? scoped.filter(novi)
+        : args.ot === "stari"
+          ? scoped.filter(stari)
+          : args.ot === "neuebinar"
+            ? scoped.filter(zaKanene)
+            : args.ot === "prateni"
+              ? scoped.filter((r) => r.prateni)
+              : args.ot === "firmi"
+                ? scoped.filter((r) => r.firma)
+                : scoped;
   const counts = Object.fromEntries([["all", inScope.length], ...LEAD_STATUSES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>;
   for (const r of inScope) counts[r.status] += 1;
 
@@ -245,5 +263,5 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     .sort((a, b) => a.localeCompare(b, "bg"))
     .map((name) => ({ id: name, name }));
 
-  return { rows, counts, uebinar, neuebinar, prateni, firmi, total: all.length, people };
+  return { rows, counts, uebinar, neuebinar, uebinarNovi, uebinarStari, prateni, firmi, total: all.length, people };
 }
