@@ -20,7 +20,8 @@ import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
 import { phoneVariants } from "@/lib/contacts/repository";
 import { normalizeBgPhone } from "@/lib/leads/obuchenie-az";
-import { isCapiConfigured, sendCapiEvent } from "@/lib/meta/conversions-api";
+import { sendCapiEvent } from "@/lib/meta/conversions-api";
+import { UEBINAR_PIXEL_ID } from "@/lib/uebinar/domen";
 import { clientIp, cookieValue, fbcFor, safeEventId, splitName } from "@/lib/uebinar/capi";
 import { routeNewLead } from "@/lib/team/routing";
 import { notifyTeamNewLead } from "@/lib/team/notify";
@@ -254,7 +255,10 @@ export async function POST(request: Request) {
     }).catch(() => false);
 
     // 3) Meta Lead от сървъра — същият event_id като fbq('track','Lead') в браузъра.
-    if (isCapiConfigured()) {
+    // Към УЕБИНАРНИЯ пиксел (29198929629764170): рекламата „Консултация“ оптимизира по
+    // него и браузърът на тези страници зарежда него (MetaPixel → DIREKTNA_PATHS).
+    const capiToken = process.env.META_UEBINAR_CAPI_TOKEN || process.env.META_CAPI_TOKEN;
+    if (capiToken) {
       const { firstName, lastName } = splitName(ime);
       const r = await sendCapiEvent({
         event_name: "Lead",
@@ -273,7 +277,7 @@ export async function POST(request: Request) {
           fbc: fbcFor(cookie, d.fbclid),
         },
         custom_data: { content_name: SOURCE[stranica], content_category: "direktna_funia" },
-      });
+      }, { pixelId: UEBINAR_PIXEL_ID, token: capiToken });
       if (!r.ok) console.error("[api/lead] capi", r.error);
       if (activityId) {
         await sb
