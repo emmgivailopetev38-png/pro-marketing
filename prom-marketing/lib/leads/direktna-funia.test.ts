@@ -48,7 +48,7 @@ describe("директната фуния", () => {
   });
 
   it("Telegram редът", () => {
-    expect(telegramRed("konsultacia", "Иван", "+359888123456")).toBe("📞 Нов лийд за консултация: Иван · +359888123456 · /konsultacia");
+    expect(telegramRed("konsultacia", "Иван", "+359888123456")).toBe("📞 Нов лийд за разговор: Иван · +359888123456 · /konsultacia");
   });
 
   it("/programa е копие на pari-s-ai с новите текстове — оригиналът не е пипнат", () => {

@@ -44,7 +44,7 @@ export function KonsultaciaLanding() {
 
       {/* Заглавието — id-то е за лентата отдолу: щом излезе от екрана, тя се показва. */}
       <section id={VSL_VIDEO_ID} className="relative mx-auto max-w-3xl px-4 pb-10 pt-8 text-center sm:px-6 md:pt-14">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#facc15]">Безплатна стратегическа консултация</p>
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#facc15]">Безплатен стратегически разговор</p>
         <h1 className="font-display text-[clamp(30px,6.4vw,54px)] font-extrabold leading-[1.05] tracking-tight">
           Искаш втори доход, <span className="text-[#facc15]">но нямаш време</span> за втора работа?
         </h1>
@@ -56,7 +56,7 @@ export function KonsultaciaLanding() {
           href={`#${FORM_ID}`}
           className="mt-7 inline-flex items-center justify-center rounded-full bg-[#facc15] px-7 py-3.5 text-base font-bold text-[#0b0b0d] transition hover:bg-[#fde047]"
         >
-          Искам консултацията ↓
+          Искам разговора ↓
         </a>
       </section>
 
@@ -106,19 +106,19 @@ export function KonsultaciaLanding() {
       {/* Формата */}
       <section id={FORM_ID} className="relative mx-auto max-w-2xl scroll-mt-4 px-4 pb-16 sm:px-6">
         <div className="mb-8 text-center">
-          <h2 className="font-display text-[clamp(26px,5vw,40px)] font-extrabold leading-tight">Запази си безплатната консултация</h2>
+          <h2 className="font-display text-[clamp(26px,5vw,40px)] font-extrabold leading-tight">Запази си безплатния разговор</h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#c9c9d1]">
             Име и телефон — нищо повече. Звъним ти същия или следващия работен ден.
           </p>
         </div>
-        <LeadForma stranica="konsultacia" submitLabel="Искам консултацията →" />
+        <LeadForma stranica="konsultacia" submitLabel="Искам разговора →" />
       </section>
 
       <footer className="relative border-t border-white/[0.06] px-4 py-8 text-center text-xs leading-relaxed text-[#6b6b74] sm:px-6">
         <p>🌐 petevai.com · promarketing.pw</p>
       </footer>
 
-      <VslStickyCta label="Искам консултацията" target={FORM_ID} />
+      <VslStickyCta label="Искам разговора" target={FORM_ID} />
     </main>
   );
 }

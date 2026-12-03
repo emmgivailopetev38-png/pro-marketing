@@ -36,7 +36,7 @@ export const PAGE: Record<Stranica, string> = {
 
 /** Кратко име за картона, известията и Meta (content_name). */
 export const IME: Record<Stranica, string> = {
-  konsultacia: "Безплатна консултация",
+  konsultacia: "Безплатен стратегически разговор",
   programa: "Програмата „Пари с AI“ · кандидатура",
 };
 
@@ -91,12 +91,12 @@ export function leadBody(
     .filter((x): x is string => !!x);
   const glava = [`${IME[stranica]} · promarketing.pw${PAGE[stranica]}`, `${who.ime} · ${who.telefon}`];
   if (stranica === "konsultacia") {
-    return [...glava, "", "Остави име и телефон за безплатната консултация — звъним същия или следващия работен ден."].join("\n");
+    return [...glava, "", "Остави име и телефон за безплатния разговор. Звъним същия или следващия работен ден."].join("\n");
   }
   return [...glava, "", redove.length ? redove.join("\n") : "(без отговори на въпросите)"].join("\n");
 }
 
 /** Известието до Ивайло в Telegram (обикновен текст — escape-ва се при изпращане). */
 export function telegramRed(stranica: Stranica, ime: string, telefon: string): string {
-  return `📞 Нов лийд за консултация: ${ime} · ${telefon} · ${PAGE[stranica]}`;
+  return `📞 Нов лийд за разговор: ${ime} · ${telefon} · ${PAGE[stranica]}`;
 }
