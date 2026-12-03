@@ -25,20 +25,14 @@ export const metadata: Metadata = {
   },
 };
 
-/** „1“–„5“ = пн–пт. Слотът е „YYYY-MM-DDTHH:mm“, София. */
-function rabotenDen(slot: string): boolean {
-  const d = new Date(`${slot.slice(0, 10)}T12:00:00Z`).getUTCDay();
-  return d >= 1 && d <= 5;
-}
-
 export default async function RazgovorPage() {
   // Грешка тук никога не чупи страницата — показва се „часовете се изчерпаха“.
-  // Ивайло (03.12, преди уебинара): показваме първите 4 РАБОТНИ дни с часове
-  // (петък, после понеделник–сряда), 10:00–18:00 по графиците; без събота и неделя.
-  const raw = (await publicCloserSlots(undefined, { all: true }).catch(() => [])).filter((c) => c.slots.length > 0);
-  const dni = [...new Set(raw.flatMap((c) => c.slots).filter(rabotenDen).map((s) => s.slice(0, 10)))].sort().slice(0, 4);
-  const closers = raw
-    .map((c) => ({ ...c, slots: c.slots.filter((s) => rabotenDen(s) && dni.includes(s.slice(0, 10))) }))
+  // Ивайло (03.12, преди уебинара): следващите 6 дни по графиците на екипа,
+  // както са си ги отбелязали (съботата на втория клоузър влиза; неделя никой
+  // не е отбелязал, затова я няма). Падна maxHours:72, което режеше до 2 дни.
+  const posleden = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+  const closers = (await publicCloserSlots(undefined, { all: true }).catch(() => []))
+    .map((c) => ({ ...c, slots: c.slots.filter((s) => s.slice(0, 10) <= posleden) }))
     .filter((c) => c.slots.length > 0);
   return (
     <main className="min-h-screen bg-[#030308] text-[#f5f7ff]">
