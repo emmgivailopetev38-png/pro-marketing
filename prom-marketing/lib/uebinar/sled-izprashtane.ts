@@ -59,7 +59,12 @@ async function poParcheta<T>(ids: string[], fn: (part: string[]) => PromiseLike<
   return out;
 }
 
-/** Жив записан час (не отменен/отказан), направен от часа преди уебинара насам или за след началото му. */
+/**
+ * Записвал ли си е час изобщо (жив запис, не отменен/отказан), по имейл или телефон.
+ * Ивайло, 04.12.2026: „хора, които са си записали вече час, не искам да им пращаме“ —
+ * затова броим всеки час, не само тези след уебинара (`start` остава за подписа).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function imaChas(sb: Sb, email: string | null, phone: string | null, start: number): Promise<boolean> {
   const e = kluchImeil(email);
   const t = kluchTelefon(phone);
@@ -73,10 +78,7 @@ async function imaChas(sb: Sb, email: string | null, phone: string | null, start
     .or(usl.join(","))
     .limit(50);
   if (error) throw new Error(`bookings: ${error.message}`);
-  const ot = start - 60 * 60_000;
-  return ((data ?? []) as Array<{ status: string; created_at: string; scheduled_at: string }>).some(
-    (b) => b.status !== "cancelled" && b.status !== "rejected" && (Date.parse(b.created_at) >= ot || Date.parse(b.scheduled_at) >= start)
-  );
+  return ((data ?? []) as Array<{ status: string }>).some((b) => b.status !== "cancelled" && b.status !== "rejected");
 }
 
 /**
@@ -85,7 +87,15 @@ async function imaChas(sb: Sb, email: string | null, phone: string | null, start
  */
 export async function pratiSledUebinara(
   sb: Sb,
-  args: { ids: string[]; akademia: ReadonlySet<string>; otpisani: ReadonlySet<string>; now: number; doKoga: number }
+  args: {
+    ids: string[];
+    /** Записаните само за предишни издания (29.11) — получават П2 и П3 (Ивайло, 04.12: „имейл кампания… заедно с календара“). */
+    idsPredishni?: string[];
+    akademia: ReadonlySet<string>;
+    otpisani: ReadonlySet<string>;
+    now: number;
+    doKoga: number;
+  }
 ): Promise<SledRezultat> {
   const out: SledRezultat = { pismo: null, prateni: 0, greshki: 0, propusnati: {} };
   if (!SLED.vklyucheni || !vPoredicata(args.now)) return out;
@@ -101,7 +111,8 @@ export async function pratiSledUebinara(
     sb.from("automation_events").select("idempotency_key").eq("event_type", EV_SLED).like("idempotency_key", `${prefix}%`).order("id").range(from, to)
   );
   const poluchili = new Set(veche.map((v) => v.idempotency_key.slice(prefix.length)));
-  const ostavat = args.ids.filter((id) => !poluchili.has(id));
+  const adresati = n >= 2 ? [...new Set([...args.ids, ...(args.idsPredishni ?? [])])] : args.ids;
+  const ostavat = adresati.filter((id) => !poluchili.has(id));
   if (ostavat.length === 0) return out;
 
   // Екипът (всички имейли от team_members, и неактивните).
