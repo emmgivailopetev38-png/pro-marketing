@@ -18,13 +18,12 @@
 --------------------------------------------------------------------------- */
 
 import { useRef, useState } from "react";
-import { Check, Phone, Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { AuroraBackground } from "@/components/effects/AuroraBackground";
 import { MagneticButton } from "@/components/effects/MagneticButton";
 import { HolographicText } from "@/components/effects/HolographicText";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
-import { AGENT_PHONE_DISPLAY, AGENT_PHONE_TEL } from "@/lib/site/agent-phone";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
 
@@ -105,21 +104,6 @@ export function HeroV3() {
                 <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
               </button>
             </MagneticButton>
-
-            {/* Телефонът на гласовия агент — той записва часа още по телефона. */}
-            <a
-              href={`tel:${AGENT_PHONE_TEL}`}
-              onClick={() => track("cta_clicked", { location: "hero_v3", target: "agent_call" })}
-              className="inline-flex items-center gap-3 rounded-full border-2 border-[var(--color-accent-cyan)]/50 bg-[var(--color-bg-glass)] px-6 py-[14px] text-base font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-accent-cyan)]"
-            >
-              <Phone className="h-4 w-4 text-[var(--color-accent-cyan)]" />
-              <span className="flex flex-col leading-tight">
-                <span>{AGENT_PHONE_DISPLAY}</span>
-                <span className="font-mono text-[10px] font-normal uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
-                  AI агентът записва час
-                </span>
-              </span>
-            </a>
           </div>
 
           <div className="mt-4 text-sm">

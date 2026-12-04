@@ -1,5 +1,5 @@
 "use client";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 
 export function EvoltoHero() {
   return (
@@ -100,7 +100,7 @@ export function EvoltoHero() {
         <div className="mt-16 flex flex-wrap items-center gap-4">
           <button
             type="button"
-            onClick={() => void openBookingPopup()}
+            onClick={() => void openIvailoCalendar()}
             className="group inline-flex items-center gap-3 rounded-full px-10 py-5 text-base font-bold tracking-wide transition-transform hover:scale-[1.02]"
             style={{
               background:

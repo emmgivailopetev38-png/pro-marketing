@@ -1,6 +1,6 @@
 "use client";
 import { Download } from "lucide-react";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 
 export function PartneriHero() {
   return (
@@ -62,7 +62,7 @@ export function PartneriHero() {
 
           <button
             type="button"
-            onClick={() => void openBookingPopup()}
+            onClick={() => void openIvailoCalendar()}
             className="inline-flex items-center gap-2 rounded-full border px-7 py-4 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-cyan)]"
             style={{
               borderColor: "var(--color-border-bright)",

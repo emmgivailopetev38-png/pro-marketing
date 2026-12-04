@@ -1,6 +1,6 @@
 "use client";
 import { Phone, Mail, Download } from "lucide-react";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 
 export function PartneriClosing() {
   return (
@@ -36,7 +36,7 @@ export function PartneriClosing() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => void openBookingPopup()}
+              onClick={() => void openIvailoCalendar()}
               className="group inline-flex items-center gap-3 rounded-full px-10 py-5 text-base font-bold tracking-wide transition-all md:text-lg"
               style={{
                 background: "var(--color-accent-cyan)",

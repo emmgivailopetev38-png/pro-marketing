@@ -1,6 +1,6 @@
 "use client";
 import { Phone, Mail } from "lucide-react";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 import { format, addDays } from "date-fns";
 import { bg } from "date-fns/locale";
 
@@ -35,7 +35,7 @@ export function EduardClosing() {
         <div className="mt-16 flex flex-col items-center gap-6">
           <button
             type="button"
-            onClick={() => void openBookingPopup()}
+            onClick={() => void openIvailoCalendar()}
             className="group inline-flex items-center gap-3 rounded-full px-12 py-5 text-base font-bold tracking-wide transition-all md:text-lg"
             style={{
               background: "var(--color-accent-cyan)",
