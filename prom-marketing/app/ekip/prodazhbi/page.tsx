@@ -12,6 +12,7 @@ import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingCancel } from "@/components/ekip/MeetingCancel";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { readSwitch } from "@/lib/voice/auto-call";
@@ -199,8 +200,10 @@ export default async function ProdazhbiPage() {
                     </div>
                   )}
                   {isMovable(m.status) && (
-                    <div className="mt-1.5">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />
+                      {/* 04.12.2026 (Тео): отпадна ли преди часа — „❌ Отказа“ я отменя и освобождава часа. */}
+                      {new Date(m.at).getTime() > nowMs && <MeetingCancel bookingId={m.id} name={m.name} when={fmtSofia(m.at)} />}
                     </div>
                   )}
                 </li>

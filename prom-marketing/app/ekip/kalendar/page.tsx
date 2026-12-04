@@ -11,6 +11,7 @@ import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
 import { GrafikGrid } from "@/components/ekip/GrafikGrid";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingCancel } from "@/components/ekip/MeetingCancel";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { isHanging, visibleHanging } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
@@ -97,6 +98,8 @@ function Meeting({
           </a>
         )}
         {canMove && <MeetingMove bookingId={m.id} past={past} />}
+        {/* 04.12.2026 (Тео): срещата отпадна преди часа ѝ — отменя се веднага и часът се освобождава за друг. */}
+        {canMove && !past && <MeetingCancel bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
         {canOpen && m.phone && (
           <Link href={`/ekip?q=${encodeURIComponent(m.phone)}`} className="text-[var(--color-text-tertiary)] underline">
             картата →
