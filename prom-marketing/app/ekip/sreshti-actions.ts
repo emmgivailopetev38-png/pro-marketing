@@ -29,6 +29,8 @@ import { activeCloserIds } from "@/lib/team/visyashti";
  *                             (тогава — сегашният път: Ели или опашката „🙈 Не се яви“, lib/team/noshow.ts);
  *   ❌ Отменена от мен      → „cancelled“ + причината в историята; никакво звънене, нищо към човека.
  * Член на екипа отбелязва само срещи на свои картони (мениджърът — и на екипа); Ивайло — всички.
+ * „📝 Какво се случи на срещата“ (note, 04.12.2026, Тео) — при DQ задължително; за 💰/📄 отива през
+ * Продажби (в тяхната активност), за останалите — в тялото на meeting_outcome; цялото, без рязане на 300.
  */
 export async function meetingOutcomeAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   let actor;
@@ -49,6 +51,8 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   const reasonText = String(formData.get("reason") ?? "").trim().slice(0, 300);
   const reason = [reasonChip && reasonChip !== "друго" ? reasonChip : "", reasonText].filter(Boolean).join(" — ");
   if (outcome === "cancelled" && !reason) return { ok: false, error: "Напиши защо я отмени — един ред (или избери готова причина)." };
+  const note = String(formData.get("note") ?? "").trim().slice(0, 8000);
+  if (outcome === "dq" && !note) return { ok: false, error: "Напиши накратко какво се случи — защо не е за програмата." };
   if (outcome === "closed" && !isServiceType(String(formData.get("service_type") ?? ""))) {
     return { ok: false, error: "Избери вид услуга — по нея се смята комисионната." };
   }
@@ -89,7 +93,7 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     fd.set("contact_id", contact.id);
     fd.set("action", plan.salesKind);
     fd.set("deal_value", String(formData.get("deal_value") ?? ""));
-    fd.set("note", String(formData.get("note") ?? ""));
+    fd.set("note", note);
     if (plan.salesKind === "won") fd.set("service_type", String(formData.get("service_type") ?? ""));
     else fd.set("remind_preset", "3d");
     const sr = await salesAction(null, fd);
@@ -103,7 +107,7 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   const raw = ((b.raw_payload as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
   await sb
     .from("bookings")
-    .update({ raw_payload: { ...raw, outcome, outcome_by: actor.name, outcome_at: new Date().toISOString(), ...(reason ? { outcome_reason: reason } : {}) } })
+    .update({ raw_payload: { ...raw, outcome, outcome_by: actor.name, outcome_at: new Date().toISOString(), ...(reason ? { outcome_reason: reason } : {}), ...(note ? { outcome_note: note } : {}) } })
     .eq("id", bookingId);
 
   const when = fmtSofia(String(b.scheduled_at));
@@ -128,7 +132,8 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
       contact_id: contact.id,
       activity_type: "meeting_outcome",
       title: TITLE[outcome],
-      body: outcome === "cancelled" ? `Причина: ${reason}` : null,
+      // 💰/📄: разказът вече е в активността от Продажби — тук не се дублира.
+      body: outcome === "cancelled" ? [`Причина: ${reason}`, note].filter(Boolean).join("\n\n") : plan.salesKind ? null : note || null,
       occurred_at: new Date(Date.now() - 2_000).toISOString(),
       created_by: actor.name,
       metadata: {
@@ -146,7 +151,7 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   let message: string;
   if (outcome === "closed") message = `Записано: затворена, сделка. ${salesMsg}`.trim();
   else if (outcome === "offered") message = `Записано: проведена, дадена оферта. ${salesMsg}`.trim();
-  else if (outcome === "dq") message = "Записано: проведена, без оферта (DQ). Картонът е затворен и влиза в DQ процента на срещите.";
+  else if (outcome === "dq") message = "Записано: проведена, без оферта (DQ). Описанието е в историята на картона; той е затворен и влиза в DQ процента на срещите.";
   else if (outcome === "cancelled") message = "Записано: отменена от теб. Никой не звъни и нищо не се праща на човека — причината е в историята на картона.";
   else if (!plan.callAgain) {
     message = "Записано: не се яви. Никой не му звъни автоматично — ако искаш нов час, звънни ти или го отбележи пак с „да го потърси екипът/Ели“.";

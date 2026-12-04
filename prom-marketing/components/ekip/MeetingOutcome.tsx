@@ -11,6 +11,9 @@ import type { EkipActionResult } from "@/lib/team/types";
  * 📄 оферта · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от мен. Всеки бутон отваря
  * кратко поле и се потвърждава с един бутон. „Не се яви“ НЕ пуска звънене само по себе си —
  * само с отметката „да го потърси екипът/Ели пак“ (по подразбиране изключена).
+ * 04.12.2026 (Тео: „като цъкна на DQ не мога да пиша описание какво се е случило“) — под
+ * всеки изход стои „📝 Какво се случи на срещата“ (без ограничение на знаците, при DQ задължително);
+ * текстът отива в историята на картона и се пази при смяна на бутона.
  */
 
 const FIELD =
@@ -29,6 +32,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
   const [state, action] = useActionState<EkipActionResult | null, FormData>(meetingOutcomeAction, null);
   const [open, setOpen] = useState<MeetingOutcomeKey | null>(null);
   const [chip, setChip] = useState("");
+  const [note, setNote] = useState("");
   if (state?.ok) {
     return <p className="mt-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {state.message}</p>;
   }
@@ -68,7 +72,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
                 ))}
               </select>
               <input name="deal_value" inputMode="decimal" placeholder="сума на сделката в € (с ДДС)" className={FIELD} />
-              <input name="note" placeholder="какво точно купи, кога стартира" className={FIELD} />
+              <Story value={note} onChange={setNote} placeholder="Какво точно купи, кога стартира, какво се разбрахте…" />
               <Submit cls="border-emerald-400/60 bg-emerald-500/15 text-emerald-100">💰 Запиши сделката</Submit>
             </>
           )}
@@ -77,7 +81,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
             <>
               <p className="text-[var(--color-text-secondary)]">Срещата се проведе и {who} получи оферта, но още не е затворил. Картонът отива в етап „Оферта“ с чуване след 3 дни.</p>
               <input name="deal_value" inputMode="decimal" placeholder="сума на офертата в € (по желание)" className={FIELD} />
-              <input name="note" placeholder="какво съдържа офертата, с една дума (по желание)" className={FIELD} />
+              <Story value={note} onChange={setNote} placeholder="Какво съдържа офертата, възражения, кога се чувате…" />
               <Submit cls="border-amber-400/60 bg-amber-500/15 text-amber-100">📄 Запиши: оферта дадена</Submit>
             </>
           )}
@@ -85,6 +89,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
           {open === "dq" && (
             <>
               <p className="text-[var(--color-text-secondary)]">Срещата се проведе, но {who} не е за програмата — оферта не си дал. Картонът се затваря и влиза в DQ процента.</p>
+              <Story value={note} onChange={setNote} required placeholder="Защо не е за програмата: какво търси, какво каза, какво му препоръча…" />
               <Submit cls="border-white/30 bg-white/10">🚫 Запиши: без оферта (DQ)</Submit>
             </>
           )}
@@ -98,6 +103,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
                 <input type="checkbox" name="call_again" value="1" className="h-5 w-5" />
                 <span>{eli ? "Да го потърси Ели пак — звъни му за нов час (до 4 опита за 7 дни)" : "Да го потърси екипът пак — излиза в опашката „🙈 Не се яви“ за нов час"}</span>
               </label>
+              <Story value={note} onChange={setNote} placeholder="Звъня ли му, писа ли, каза ли нещо… (по желание)" />
               <Submit cls="border-rose-400/50 bg-rose-500/15 text-rose-100">🙈 Запиши: не се яви</Submit>
             </>
           )}
@@ -120,6 +126,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
                 placeholder={chip === "друго" || chip === "" ? "причина — един ред (задължително)" : "още нещо (по желание)"}
                 className={FIELD}
               />
+              <Story value={note} onChange={setNote} placeholder="Как мина, какво се разбрахте… (по желание)" />
               <Submit cls="border-orange-400/50 bg-orange-500/15 text-orange-100">❌ Запиши: отменена от мен</Submit>
             </>
           )}
@@ -128,6 +135,26 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
         </form>
       )}
     </div>
+  );
+}
+
+/** 📝 Какво се случи на срещата — разказът на водещия; стои в историята на картона, чете се цял. */
+function Story({ value, onChange, placeholder, required = false }: { value: string; onChange: (v: string) => void; placeholder: string; required?: boolean }) {
+  return (
+    <label className="block space-y-1">
+      <span className="block font-semibold text-sky-100">
+        📝 Какво се случи на срещата{required ? " (задължително)" : ""}
+      </span>
+      <textarea
+        name="note"
+        rows={4}
+        required={required}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`${FIELD} leading-snug`}
+      />
+    </label>
   );
 }
 
