@@ -12,12 +12,53 @@ const fmtDay = (day: string) => {
 const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString("bg-BG", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
+/** Текстовете на „Вие“ (/razgovor) и на „ти“ (/booking). */
+const TEXT = {
+  vie: {
+    done: "Записахте се!",
+    invite: "Поканата с линка за срещата е на имейла ви — добавете я в календара си.",
+    empty: "Свободните часове за тази седмица се изчерпаха. Пишете ни — ще намерим час.",
+    taken: "Този час току-що беше зает. Изберете друг.",
+    retry: "Записът не мина. Опитайте пак.",
+    offline: "Няма връзка. Опитайте пак.",
+    day: "1 · Изберете ден",
+    hour: "изберете час",
+    submit: "Запазете часа",
+  },
+  ti: {
+    done: "Записан си!",
+    invite: "Поканата с линка за срещата е на имейла ти — добави я в календара си.",
+    empty: "Свободните часове за следващите дни се изчерпаха. Пиши ни — ще намерим час.",
+    taken: "Този час току-що беше зает. Избери друг.",
+    retry: "Записът не мина. Опитай пак.",
+    offline: "Няма връзка. Опитай пак.",
+    day: "1 · Избери ден",
+    hour: "избери час",
+    submit: "Запази часа",
+  },
+} as const;
+
 /**
  * Единият календар на /razgovor (Стефчо, 29.11: „нека автоматично им избира
  * оператор, не те да си избират“ + „само за 72 ч напред“). Показва общите
  * свободни часове на всички консултанти; кой поема срещата, избира системата.
+ *
+ * /booking (04.12.2026, Ивайло): същият календар, но официално консултацията е
+ * с `host` („Ивайло Петев“) — името на консултанта не се показва никъде;
+ * отзад системата пак разпределя наполовина между клоузърите.
  */
-export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
+export function RazgovorPicker({
+  closers,
+  host,
+  ti = false,
+}: {
+  closers: PickerCloser[];
+  /** Официалното име на консултацията. Без него — „с <консултанта> от екипа“. */
+  host?: string;
+  /** „ти“ вместо „Вие“ */
+  ti?: boolean;
+}) {
+  const t = ti ? TEXT.ti : TEXT.vie;
   // час → консултантите, при които е свободен
   const bySlot = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -45,11 +86,11 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
     return (
       <div className="px-4 py-14 text-center md:px-10">
         <p className="text-5xl">✅</p>
-        <h3 className="mt-4 font-display text-2xl font-bold">Записахте се!</h3>
+        <h3 className="mt-4 font-display text-2xl font-bold">{t.done}</h3>
         <p className="mt-3 text-[#a5b0c8]">
-          Разговорът е <strong className="text-[#f5f7ff]">{done.when}</strong> (българско време), 60 минути, с {done.who} от екипа.
+          Разговорът е <strong className="text-[#f5f7ff]">{done.when}</strong> (българско време), 60 минути, с {host ?? `${done.who} от екипа`}.
         </p>
-        <p className="mt-2 text-[#a5b0c8]">Поканата с линка за срещата е на имейла ви — добавете я в календара си.</p>
+        <p className="mt-2 text-[#a5b0c8]">{t.invite}</p>
         {done.meetUrl ? (
           <p className="mt-4">
             <a href={done.meetUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline">
@@ -62,7 +103,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
   }
 
   if (!days.length) {
-    return <div className="px-4 py-14 text-center text-[#a5b0c8]">Свободните часове за тази седмица се изчерпаха. Пишете ни — ще намерим час.</div>;
+    return <div className="px-4 py-14 text-center text-[#a5b0c8]">{t.empty}</div>;
   }
 
   const daySlots = (days.find(([d]) => d === day)?.[1] ?? []).filter((s) => !taken.has(s));
@@ -80,7 +121,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
         const j = Math.floor(Math.random() * (i + 1));
         [ids[i], ids[j]] = [ids[j], ids[i]];
       }
-      let lastError = "Записът не мина. Опитайте пак.";
+      let lastError: string = t.retry;
       for (const closerId of ids) {
         const res = await fetch("/api/booking/kloozar", {
           method: "POST",
@@ -109,7 +150,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
           return;
         }
         if (j && !j.ok && j.code === "taken") {
-          lastError = "Този час току-що беше зает. Изберете друг.";
+          lastError = t.taken;
           continue;
         }
         lastError = j && !j.ok ? j.error : lastError;
@@ -119,7 +160,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
       setSlot(null);
       setError(lastError);
     } catch {
-      setError("Няма връзка. Опитайте пак.");
+      setError(t.offline);
     } finally {
       setBusy(false);
     }
@@ -127,7 +168,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
 
   return (
     <div className="px-2 py-4 md:px-6 md:py-6">
-      <p className="mb-3 text-sm text-[#a5b0c8]">1 · Изберете ден</p>
+      <p className="mb-3 text-sm text-[#a5b0c8]">{t.day}</p>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
         {days.map(([d]) => {
           const { wd, dm } = fmtDay(d);
@@ -154,7 +195,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
 
       {day ? (
         <>
-          <p className="mb-3 mt-5 text-sm text-[#a5b0c8] first-letter:uppercase">2 · {longDay(day)} — изберете час</p>
+          <p className="mb-3 mt-5 text-sm text-[#a5b0c8] first-letter:uppercase">2 · {longDay(day)} — {t.hour}</p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {daySlots.map((s) => (
               <button
@@ -182,7 +223,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
             <strong>
               {longDay(slot.slice(0, 10))}, {slot.slice(11, 16)}
             </strong>{" "}
-            · 60 минути · онлайн (Google Meet)
+            · 60 минути · {host ? `с ${host} · ` : ""}онлайн (Google Meet)
           </p>
           <input name="name" required minLength={2} placeholder="Име и фамилия *" autoComplete="name" className="rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]" />
           <input name="phone" type="tel" required minLength={6} placeholder="Телефон *" autoComplete="tel" className="rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]" />
@@ -194,7 +235,7 @@ export function RazgovorPicker({ closers }: { closers: PickerCloser[] }) {
             disabled={busy}
             className="md:col-span-2 rounded-full bg-cyan-300 px-6 py-3.5 text-lg font-bold text-[#030308] transition hover:bg-cyan-200 disabled:opacity-60"
           >
-            {busy ? "Записвам…" : "Запазете часа"}
+            {busy ? "Записвам…" : t.submit}
           </button>
         </form>
       ) : error ? (
