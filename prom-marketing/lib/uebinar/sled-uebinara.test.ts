@@ -119,13 +119,26 @@ describe("текстовете", () => {
     expect(vsichki[6].tyalo).toContain("P.S. След днес звъним само на записаните.");
   });
 
+  it("04.12: П2/П3 без „дали е за теб“, без деня на уебинара (тръгват и до 29.11), с 22:00 и номера на писмото", () => {
+    for (const { tema, tyalo } of vsichki.slice(3)) {
+      expect(`${tema}\n${tyalo}`).not.toMatch(/пасва|за теб\b|дали |ако изобщо|четвъртък|неделя/i);
+      expect(`${tema}\n${tyalo}`).toContain("22:00");
+    }
+    expect(vsichki[3].tyalo).toContain("ivailopetev.com/razgovor?v=e2");
+    expect(vsichki[3].tyalo).toContain("40 секунди");
+    expect(vsichki[3].tyalo).toContain("Кати");
+    expect(vsichki[6].tyalo).toContain("ivailopetev.com/razgovor?v=e3");
+    expect(vsichki[6].tyalo).toContain("изпълниш всичко и идваш на срещите");
+    expect(vsichki[0].tyalo).toContain("ivailopetev.com/razgovor?v=e1");
+  });
+
   it("без име — „Здравей,“", () => {
     expect(sledTekst(2, { fullName: null, startIso: START }).tyalo.startsWith("Здравей,\n")).toBe(true);
   });
 
   it("HTML: линкът е чист https, отписването е линк", () => {
     const m = sglobiSled(2, { fullName: "Мария", otpisvane: "https://ivailopetev.com/api/uebinar/otpisvane?k=x.y", startIso: START });
-    expect(m.html).toContain('<a href="https://ivailopetev.com/razgovor"');
+    expect(m.html).toContain('<a href="https://ivailopetev.com/razgovor?v=e2"');
     expect(m.html).toContain("отпиши ме");
     expect(m.html).not.toContain("google.com/url");
   });

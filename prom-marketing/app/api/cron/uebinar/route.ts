@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
-import { loadIvailoClaims } from "@/lib/team/ivailo";
+import { loadAkademiaIds, loadIvailoClaims } from "@/lib/team/ivailo";
 import { NAPOMNYANIA, SADARZHANIE, dalzhimiImeili, sglobiImeil } from "@/lib/uebinar/napomnyania";
 import { BEZ, EV_IMEIL, SLUG, ZAPAZENO, kamNotifier, kamNotifierSega, podatel, prati, pratiImeil } from "@/lib/uebinar/izprashtane";
 import { VIBER_MEDIA, VIBER_ODOBRENI, dalzhimiPostove, viberPostZa, type ViberPost } from "@/lib/uebinar/viber-postove";
@@ -10,6 +10,7 @@ import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
 import { sinhroniziraiPrisastvie } from "@/lib/uebinar/prisastvie";
 import { pratiSledUebinara } from "@/lib/uebinar/sled-izprashtane";
+import { vPoredicata } from "@/lib/uebinar/sled-uebinara";
 import { otEkipaIds, zaNotifier } from "@/lib/uebinar/zapis";
 
 export const dynamic = "force-dynamic";
@@ -126,7 +127,12 @@ export async function GET(request: Request) {
   }
 
   // 4б) Поредицата „След уебинара“ (П1–П3 към безплатния разговор) — lib/uebinar/sled-uebinara.ts.
-  const sled = await pratiSledUebinara(sb, { ids, akademia, otpisani, now, doKoga: started + 270_000 }).catch((e) => {
+  //     П2/П3 и до записаните само за предишните издания (Ивайло, 04.12.2026: „имейл кампания… заедно с календара“).
+  const predishni = await predishniZapisani(sb, new Set(ids), akademia).catch((e) => {
+    console.error("[cron/uebinar] predishni", e instanceof Error ? e.message : e);
+    return [] as string[];
+  });
+  const sled = await pratiSledUebinara(sb, { ids, idsPredishni: predishni, akademia, otpisani, now, doKoga: started + 270_000 }).catch((e) => {
     console.error("[cron/uebinar] sled", e instanceof Error ? e.message : e);
     return { greshka: true };
   });
@@ -218,6 +224,27 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({ ok: true, zapisani: contacts.length, ...out, sled, prisastvie });
+}
+
+/**
+ * Записаните само за предишни издания (не и за сегашното), без хората от Академията —
+ * те се добавят към `akademia`, за да ги изключи и поредицата. Само докато тече „След уебинара“.
+ */
+async function predishniZapisani(sb: ReturnType<typeof createServiceClient>, segashni: ReadonlySet<string>, akademia: Set<string>): Promise<string[]> {
+  if (!vPoredicata(Date.now())) return [];
+  const { rows } = await allRows<{ contact_id: string }>((from, to) =>
+    sb
+      .from("contact_activities")
+      .select("contact_id")
+      .eq("activity_type", "uebinar_registration")
+      .neq("metadata->>uebinar", SLUG)
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
+  const ids = [...new Set(rows.map((r) => r.contact_id))].filter((id) => !segashni.has(id));
+  if (ids.length === 0) return [];
+  for (const id of await loadAkademiaIds(ids, sb)) akademia.add(id);
+  return ids;
 }
 
 /** Колко души са си записали час сами от /razgovor след началото на уебинара (както пулта на суфльора). */
