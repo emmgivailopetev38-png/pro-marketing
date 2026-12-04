@@ -213,11 +213,13 @@ export async function meetingCancelAction(_prev: EkipActionResult | null, formDa
   const r = await cancelMeetingByTeam(actor, bookingId);
   if (!r.ok) return { ok: false, error: r.error ?? "Не се отмени" };
   revalidatePath("/ekip");
+  revalidatePath("/ekip/kalendar");
+  revalidatePath("/ekip/prodazhbi");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
   return {
     ok: true,
-    message: `Срещата${r.whenIso ? ` за ${fmtSofia(r.whenIso)}` : ""} е отменена — напомнянията за нея спряха. ${
+    message: `Срещата${r.whenIso ? ` за ${fmtSofia(r.whenIso)}` : ""} е отменена — часът е свободен за друг, напомнянията спряха. ${
       r.hasCard
         ? "Картата е в „❌ Отказаха срещата“ (За повторно): запиши нов час, когато се разберете."
         : "Картон с телефон в CRM-а няма — Ивайло е уведомен; нов час уговаряте с него."

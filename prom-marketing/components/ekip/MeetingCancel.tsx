@@ -21,7 +21,7 @@ export function MeetingCancel({ bookingId, name, when }: { bookingId: string; na
   return (
     <form action={action} className="inline">
       <input type="hidden" name="booking_id" value={bookingId} />
-      <CancelBtn confirmText={`${name || "Човекът"} няма да дойде (${when})? Срещата се отменя и напомнянията за нея спират.`} />
+      <CancelBtn confirmText={`${name || "Човекът"} няма да дойде (${when})? Срещата се отменя, напомнянията спират и часът се освобождава за друг.`} />
       {state?.error && (
         <span className="ml-2 rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-300">{state.error}</span>
       )}
