@@ -38,7 +38,7 @@ export function UebinarFunia({ f, kratka = false }: { f: Funia; kratka?: boolean
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">📊 Уебинарът по стъпки · {f.dateLabel}</h2>
         {kratka && (
-          <Link href="/ekip/uebinar" className="text-xs underline text-[var(--color-text-secondary)]">
+          <Link href={`/ekip/uebinar?u=${encodeURIComponent(f.label)}`} className="text-xs underline text-[var(--color-text-secondary)]">
             цялата статистика →
           </Link>
         )}

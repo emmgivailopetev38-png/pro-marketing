@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { IZDANIYA } from "@/lib/uebinar/izdaniya";
+import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import {
+  uebinarDatiBezParvoObazhdane,
   ASSIGN_TYPE,
   GIVE_UP_AFTER_NO_ANSWERS,
   NOTES_ON_CARD,
@@ -420,5 +423,15 @@ describe("пак остави данни (relead)", () => {
     );
     expect(after.get("r")?.given).toBeNull();
     expect(after.get("r")?.last?.outcome).toBe("no_answer");
+  });
+});
+
+describe("„🆕 Първо обаждане“ без записаните за уебинар (04.12.2026)", () => {
+  it("изключват се записаните за ВСИЧКИ издания, не само последните", () => {
+    const dati = uebinarDatiBezParvoObazhdane(IZDANIYA, NA_ZHIVO.dateISO);
+    expect(dati).toContain("2026-11-29T19:00:00+02:00");
+    expect(dati).toContain(NA_ZHIVO.dateISO);
+    expect(dati).toHaveLength(new Set([...IZDANIYA.map((i) => i.dateISO), NA_ZHIVO.dateISO]).size);
+    expect(uebinarDatiBezParvoObazhdane([{ dateISO: "a" }, { dateISO: "b" }], "c")).toEqual(["a", "b", "c"]);
   });
 });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeSupabase, resetFakeIds, type FakeSupabase } from "@/lib/crm/fake-supabase";
 import { NA_ZHIVO } from "./na-zhivo";
-import { TEKUSHTO } from "./izdaniya";
+import { IZDANIYA, TEKUSHTO } from "./izdaniya";
 
 /* Цялата вечер на уебинара без база и без Notifier: синхронът след края →
    приблизителният час на офертата → групите → опашката на сетъра → фунията. */
@@ -157,7 +157,7 @@ describe("вечерта на уебинара", () => {
     ]);
     expect(o.zaZvanene).toBe(3);
     expect(o.grupi[0].leads[0].opener_override).toMatch(/^Здравейте, Сезер съм от екипа на Ивайло Петев\. Видях, че в четвъртък бяхте на обучението до края/);
-    expect(o.grupi[0].leads[0].given_reason).toBe("🔥 Стояха до офертата, без час · 140 мин на обучението · горещ");
+    expect(o.grupi[0].leads[0].given_reason).toBe(`🔥 Стояха до офертата, без час (${TEKUSHTO.label}) · 140 мин на обучението · горещ`);
 
     // Сезер звъни на Иван — не вдига
     h.fake.store.contact_activities.push({
@@ -190,5 +190,48 @@ describe("вечерта на уебинара", () => {
     expect(f.tyasno).toBe("do_ofertata");
     expect(f.hora.map((x) => x.contact_id)).toEqual(["gergana", "ivan", "maria", "petar"]);
     expect(f.st?.kriva).toHaveLength(150);
+  });
+});
+
+describe("прозорецът на изданието (04.12.2026)", () => {
+  it("29.11: срещи и покупки след часа преди 03.12 не се броят; голото „won“ — също", async () => {
+    const [p29] = IZDANIYA;
+    const s29 = Date.parse(p29.dateISO);
+    const t = (h: number) => new Date(s29 + h * 3_600_000).toISOString();
+    h.fake = createFakeSupabase({
+      contacts: [
+        { id: "a", email: "a@x.bg", phone: null, stage: "won" },
+        { id: "b", email: "b@x.bg", phone: null, stage: "lead" },
+        { id: "c", email: "c@x.bg", phone: null, stage: "lead" },
+      ],
+      contact_activities: ["a", "b", "c"].map((id) => ({
+        id: `r-${id}`,
+        contact_id: id,
+        activity_type: "uebinar_registration",
+        occurred_at: t(-48),
+        metadata: { date_iso: p29.dateISO },
+      })),
+      bookings: [
+        // b — разговор на 30.11 (в прозореца), c — на 04.12 (вече е на 03.12)
+        { id: "b1", attendee_email: "b@x.bg", attendee_phone: null, created_at: t(20), status: "completed", scheduled_at: t(40) },
+        { id: "b2", attendee_email: "c@x.bg", attendee_phone: null, created_at: t(24 * 5), status: "completed", scheduled_at: t(24 * 5 + 2) },
+      ],
+      offers: [{ id: "o1", contact_id: "c", status: "accepted", accepted_at: t(24 * 5 + 3) }],
+      payments: [{ id: "p1", contact_id: "b", paid_at: t(30) }],
+    });
+    const f = await zarediFuniyata(new Date(s29 + 24 * 6 * 3_600_000), p29);
+    const p = Object.fromEntries(f.stapki.map((s) => [s.key, [s.a, s.b]]));
+    expect(p.yavili).toEqual([1, 1]);
+    expect(p.kupili).toEqual([1, 1]);
+  });
+
+  it("последното издание (без следващо): голото „won“ още се брои", async () => {
+    const posledno = IZDANIYA[IZDANIYA.length - 1];
+    h.fake = createFakeSupabase({
+      contacts: [{ id: "a", email: "a@x.bg", phone: null, stage: "won" }],
+      contact_activities: [{ id: "r-a", contact_id: "a", activity_type: "uebinar_registration", occurred_at: at(-100), metadata: { date_iso: posledno.dateISO } }],
+    });
+    const f = await zarediFuniyata(new Date(START + 24 * 3_600_000), posledno);
+    expect(f.stapki.find((s) => s.key === "kupili")?.a).toBe(1);
   });
 });

@@ -12,7 +12,6 @@ import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { listClosers } from "@/lib/team/closer";
 import { isKonsultant } from "@/lib/team/types";
-import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +58,10 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
-  const ot = sp.ot === "uebinar" || sp.ot === "novi" || sp.ot === "stari" || sp.ot === "neuebinar" || sp.ot === "prateni" || sp.ot === "firmi" ? sp.ot : undefined;
+  const OT = ["uebinar", "novi", "stari", "neuebinar", "dokraya", "ostavat", "prateni", "firmi"] as const;
+  const ot = (OT as readonly string[]).includes(sp.ot ?? "") ? (sp.ot as (typeof OT)[number]) : undefined;
+  // 04.12.2026: „нови“ и чиповете с присъствието са по изданието, по което се звъни.
+  const aktivno = view.aktivno;
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
 
@@ -99,20 +101,40 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
           <Link
             href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "novi" ? null : "novi" })}
             className={chip(ot === "novi")}
-            title={`Новите лийдове от уебинара на ${TEKUSHTO.label} — дошли от сегашната фуния. Старите от предишния уебинар не са тук.`}
+            title={`Записаните за уебинара на ${aktivno} (по записването им, и ако картонът е от по-стар уебинар). Останалите уебинарни са в „Стари“.`}
           >
-            🆕 Нови · уебинар {TEKUSHTO.label} · {view.uebinarNovi}
+            🆕 Нови · уебинар {aktivno} · {view.uebinarNovi}
+          </Link>
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "dokraya" ? null : "dokraya" })}
+            className={chip(ot === "dokraya")}
+            title={`Стояха на уебинара на ${aktivno} до офертата (чуха я) — с или без записан час.`}
+          >
+            🔥 До края · {aktivno} · {view.doKraya}
+          </Link>
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "ostavat" ? null : "ostavat" })}
+            className={chip(ot === "ostavat")}
+            title={`От уебинара на ${aktivno}: стояха до офертата без час, излязоха рано или не дойдоха — и още никой не им е звънял след края. Същото число като в „🎓 Уебинар“ в Звънене (за целия екип).`}
+          >
+            📞 Остават за звънене · {aktivno} · {view.ostavat}
           </Link>
           <Link
             href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "stari" ? null : "stari" })}
             className={chip(ot === "stari")}
-            title="Старите уебинарни лийдове — от предишните издания (29.11)."
+            title={`Уебинарните лийдове, които не са записани за ${aktivno} — от предишните издания.`}
           >
             📂 Стари уебинари · {view.uebinarStari}
           </Link>
-          <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "neuebinar" ? null : "neuebinar" })} className={chip(ot === "neuebinar")} title="Темата „Пари с AI“ (от уебинарната фуния), още незаписани за четвъртък — тях каниш. Старите лийдове за автоматизации/системи не са тук.">
-            📞 За канене · {view.neuebinar}
-          </Link>
+          {view.zaKaneneLabel && (
+            <Link
+              href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "neuebinar" ? null : "neuebinar" })}
+              className={chip(ot === "neuebinar")}
+              title={`Темата „Пари с AI“ (от уебинарната фуния), още незаписани за ${view.zaKaneneLabel} — тях каниш. Старите лийдове за автоматизации/системи не са тук.`}
+            >
+              📞 За канене · {view.zaKaneneLabel} · {view.neuebinar}
+            </Link>
+          )}
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "prateni" ? null : "prateni" })} className={chip(ot === "prateni")} title="Пратени на уебинара от екипа с бутона „🎓 Прати на уебинара“">
             🎓 Пратени на уебинара · {view.prateni}
           </Link>
@@ -160,10 +182,19 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                   </p>
                   <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">
                     {r.uebinar ? (
-                      <span className="font-semibold text-violet-300" title={r.zapisan ? "Записан за уебинара в четвъртък — само напомняне, не канене" : "Темата „Пари с AI“ — още не е записан за четвъртък, него каниш"}>
+                      <span
+                        className="font-semibold text-violet-300"
+                        title={
+                          view.zaKaneneLabel
+                            ? r.zapisan
+                              ? `Записан за уебинара на ${view.zaKaneneLabel} — само напомняне, не канене`
+                              : `Темата „Пари с AI“ — още не е записан за ${view.zaKaneneLabel}, него каниш`
+                            : "Изданията, за които се е записвал (🆕 = това, по което се звъни сега)"
+                        }
+                      >
                         {r.zapisan ? "✅ " : ""}
                         {r.source}
-                        {r.izdanie ? (r.izdanie === TEKUSHTO.label ? ` · 🆕 ${r.izdanie}` : ` · ${r.izdanie}`) : ""}
+                        {r.izdaniya.length > 0 ? ` · ${r.izdaniya.map((l) => (l === aktivno ? `🆕 ${l}` : l)).join(" · ")}` : ""}
                       </span>
                     ) : (
                       r.source

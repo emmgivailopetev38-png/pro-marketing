@@ -145,6 +145,7 @@ describe("„🎓 Прати на уебинара“ — действието",
     const { deps } = fake();
     const r = await pratiNaUebinara(VHOD, { ...deps, now: () => new Date("2026-12-03T17:05:00Z") }, IZDANIE);
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/^Още няма обявена дата за следващия уебинар/);
     expect(deps.zapishi).not.toHaveBeenCalled();
   });
 

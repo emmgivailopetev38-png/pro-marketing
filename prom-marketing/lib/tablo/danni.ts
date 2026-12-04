@@ -1,8 +1,8 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
-import { IZDANIYA, activeZvaneneEdition, type Izdanie } from "@/lib/uebinar/izdaniya";
+import { IZDANIYA, activeZvaneneEdition, prozorecNa, type Izdanie } from "@/lib/uebinar/izdaniya";
 import { zarediFuniyata, type Sastoyanie } from "@/lib/uebinar/prisastvie";
-import { kluchImeil, kluchTelefon, type Ocenka } from "@/lib/uebinar/prisastvie-rules";
+import { kluchImeil, kluchTelefon, type Ocenka, type Progres, type SegmentKey } from "@/lib/uebinar/prisastvie-rules";
 import {
   denSofia,
   div,
@@ -89,6 +89,8 @@ export interface Tablo {
   funia: StapkaFunia[];
   kupuvachi: Kupuvach[];
   sobstveniPoseshteniya: number | null;
+  /** групите за звънене след уебинара (същите като в /ekip/uebinar); null преди края */
+  zvaneneGrupi: Record<SegmentKey, Progres> | null;
 }
 
 type Sb = ReturnType<typeof createServiceClient>;
@@ -167,7 +169,10 @@ async function zapisaniSDvizhenie(sb: Sb, iz: Izdanie): Promise<ZapisanPalen[]> 
   const ids = [...parvi.keys()];
   if (!ids.length) return [];
 
+  // 04.12.2026: „след уебинара“ = прозорецът на изданието [часът преди него, часът преди
+  // следващото) — иначе записаните и за двете издания се броят и в двете.
   const sled = new Date(startMs - CHAS).toISOString();
+  const doIso = prozorecNa(iz).do?.toISOString() ?? null;
   const kontakti = await poParcheta<{ id: string; full_name: string | null; email: string | null; phone: string | null; stage: string | null }>(ids, (part) =>
     sb.from("contacts").select("id, full_name, email, phone, stage").in("id", part)
   );
@@ -180,12 +185,24 @@ async function zapisaniSDvizhenie(sb: Sb, iz: Izdanie): Promise<ZapisanPalen[]> 
     if (t) poTelefon.set(t, k.id);
   }
 
-  const [{ data: chasove }, oferti] = await Promise.all([
-    sb.from("bookings").select("attendee_email, attendee_phone, status").gte("created_at", sled).neq("status", "cancelled").limit(2000),
-    poParcheta<{ contact_id: string; amount_gross: number | null; accepted_at: string | null }>(ids, (part) =>
-      sb.from("offers").select("contact_id, amount_gross, accepted_at").in("contact_id", part).eq("status", "accepted").gte("accepted_at", sled)
-    ),
+  const [{ data: chasove }, oferti, plateni] = await Promise.all([
+    (() => {
+      let q = sb.from("bookings").select("attendee_email, attendee_phone, status").gte("created_at", sled).neq("status", "cancelled");
+      if (doIso) q = q.lt("created_at", doIso);
+      return q.limit(2000);
+    })(),
+    poParcheta<{ contact_id: string; amount_gross: number | null; accepted_at: string | null }>(ids, (part) => {
+      let q = sb.from("offers").select("contact_id, amount_gross, accepted_at").in("contact_id", part).eq("status", "accepted").gte("accepted_at", sled);
+      if (doIso) q = q.lt("accepted_at", doIso);
+      return q;
+    }),
+    poParcheta<{ contact_id: string }>(ids, (part) => {
+      let q = sb.from("payments").select("contact_id").in("contact_id", part).gte("paid_at", sled);
+      if (doIso) q = q.lt("paid_at", doIso);
+      return q;
+    }),
   ]);
+  const platiliIds = new Set(plateni.map((p) => p.contact_id));
   const sChas = new Set<string>();
   for (const b of (chasove ?? []) as Array<{ attendee_email: string | null; attendee_phone: string | null }>) {
     const id = (kluchImeil(b.attendee_email) && poImeil.get(kluchImeil(b.attendee_email)!)) || (kluchTelefon(b.attendee_phone) && poTelefon.get(kluchTelefon(b.attendee_phone)!));
@@ -206,7 +223,9 @@ async function zapisaniSDvizhenie(sb: Sb, iz: Izdanie): Promise<ZapisanPalen[]> 
     const term = typeof m.utm_term === "string" && /^\d{6,}$/.test(m.utm_term) ? m.utm_term : null;
     const k = poId.get(id);
     const p = prihod.get(id);
-    const kupil = k?.stage === "won" || !!p;
+    // Купил = приета оферта или плащане в прозореца. Голото stage="won" (без дата) —
+    // само за последното издание (doIso = null), за да не изчезват днешните продажби.
+    const kupil = !!p || platiliIds.has(id) || (!doIso && k?.stage === "won");
     return {
       contactId: id,
       ime: k?.full_name ?? (typeof m.full_name === "string" ? m.full_name : null),
@@ -282,12 +301,17 @@ export async function zarediTablo(period: Period, now: Date = new Date(), iz: Iz
   ];
 
   const kupili = zapisani.filter((z) => z.kupil);
+  const doPlashtane = prozorecNa(iz).do?.toISOString() ?? null;
   const { data: plashtania } = kupili.length
-    ? await sb
-        .from("payments")
-        .select("amount, contact_id")
-        .in("contact_id", kupili.map((z) => z.contactId))
-        .gte("paid_at", new Date(startMs - CHAS).toISOString())
+    ? await (() => {
+        let q = sb
+          .from("payments")
+          .select("amount, contact_id")
+          .in("contact_id", kupili.map((z) => z.contactId))
+          .gte("paid_at", new Date(startMs - CHAS).toISOString());
+        if (doPlashtane) q = q.lt("paid_at", doPlashtane);
+        return q;
+      })()
     : { data: [] as Array<{ amount: number | null }> };
 
   const imeNaKod = new Map<string, string>();
@@ -332,5 +356,6 @@ export async function zarediTablo(period: Period, now: Date = new Date(), iz: Iz
       .map((z) => ({ ime: z.ime ?? "Клиент", kod: z.kod, reklama: z.kod ? (imeNaKod.get(z.kod) ?? null) : null, suma: z.prihod, koga: z.kupilKoga }))
       .sort((a, b) => (b.koga ?? "").localeCompare(a.koga ?? "")),
     sobstveniPoseshteniya: ab.count ?? null,
+    zvaneneGrupi: funiyata?.sastoyanie === "sled" ? funiyata.grupi : null,
   };
 }

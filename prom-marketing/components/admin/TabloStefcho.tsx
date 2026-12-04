@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KpiCard } from "@/components/admin/KpiCard";
+import { IzdaniyaTabove } from "@/components/uebinar/IzdaniyaTabove";
 import { PERIODI, type Period, type StapkaFunia, type Tablo } from "@/lib/tablo/danni";
 import { BEZ_REKLAMA, IZVAN_PERIODA, medianaCpm, tonChestota, tonCpm, tonCtr, tonRoas, type Nivo, type RedReklama, type Ton } from "@/lib/tablo/metriki";
 
@@ -70,23 +71,7 @@ export function TabloStefcho({
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             Уебинарът „{t.uebinar.ime}“ · {t.uebinar.dataLabel} Изгледът е от CRM-а на Стефчо: попълва се само (Meta всеки час, CRM-ът на живо).
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[var(--color-text-tertiary)]">Уебинар:</span>
-            {t.izdaniya.map((u) => (
-              <Link
-                key={u}
-                href={href(osnova, t.period, nivo, u)}
-                className="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
-                style={{
-                  borderColor: t.uebinar.label === u ? "var(--cc-gold, #d9a74a)" : "var(--color-border-default)",
-                  background: t.uebinar.label === u ? "rgba(217,167,74,0.12)" : "transparent",
-                  color: t.uebinar.label === u ? "var(--cc-gold, #d9a74a)" : "var(--color-text-secondary)",
-                }}
-              >
-                {u}
-              </Link>
-            ))}
-          </div>
+          <IzdaniyaTabove izdaniya={t.izdaniya} izbrano={t.uebinar.label} href={(u) => href(osnova, t.period, nivo, u)} />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {PERIODI.map((p) => (
               <Link

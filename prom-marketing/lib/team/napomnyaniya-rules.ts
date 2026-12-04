@@ -9,7 +9,22 @@
  *      брои за недошъл. Записалите час, отписаните и отказалите не влизат,
  *      нито тези, които вече са се записали и за новото (те са в първата група).
  * Изходът е един от три бутона и се пише като обаждане (call) с outcome.
+ *
+ * 04.12.2026: изданията не са заковани — виж izdaniyaZaNapomnyaniya.
  */
+
+import { IZDANIYA, activeZvaneneEdition, predishnoIzdanie, predstoyashtoIzdanie, type Izdanie } from "@/lib/uebinar/izdaniya";
+
+/**
+ * Кои издания са „новото“ и „изпуснаха миналия“. Има ли предстоящо — новото е то, а
+ * миналото е предишното. Няма ли (датата още не е обявена) — новото е null, а
+ * „изпуснаха“ е последното минало (недошлите на него; не ги каним, докато няма дата).
+ */
+export function izdaniyaZaNapomnyaniya(now: Date = new Date(), izdaniya: readonly Izdanie[] = IZDANIYA): { novo: Izdanie | null; minalo: Izdanie | null } {
+  const novo = predstoyashtoIzdanie(now, izdaniya);
+  if (novo) return { novo, minalo: predishnoIzdanie(novo, izdaniya) };
+  return { novo: null, minalo: activeZvaneneEdition(now, izdaniya) };
+}
 
 export const NAPOMNYANE_OUTCOMES = ["confirmed_webinar", "no_answer", "declined_webinar"] as const;
 export type NapomnyaneOutcome = (typeof NAPOMNYANE_OUTCOMES)[number];
@@ -90,7 +105,8 @@ export function podredi(rows: NapomnyaneRed[]): NapomnyaneRed[] {
 }
 
 export function sastaviSpisaka(input: {
-  novSlug: string;
+  /** null = няма обявено предстоящо издание — групата „новите“ е празна */
+  novSlug: string | null;
   /** null = без „Изпуснаха миналия“ (ролята „napomnyane“) */
   starSlug: string | null;
   regs: RegRow[];
@@ -107,8 +123,9 @@ export function sastaviSpisaka(input: {
   const stari = new Map<string, string>();
   const pratenOt = new Map<string, string>();
   for (const r of input.regs) {
-    if (r.uebinar === input.novSlug && r.prati_ot) pratenOt.set(r.contact_id, r.prati_ot);
-    const map = r.uebinar === input.novSlug ? novi : input.starSlug && r.uebinar === input.starSlug ? stari : null;
+    const eNov = !!input.novSlug && r.uebinar === input.novSlug;
+    if (eNov && r.prati_ot) pratenOt.set(r.contact_id, r.prati_ot);
+    const map = eNov ? novi : input.starSlug && r.uebinar === input.starSlug ? stari : null;
     if (!map) continue;
     const was = map.get(r.contact_id);
     if (!was || r.occurred_at < was) map.set(r.contact_id, r.occurred_at);

@@ -159,6 +159,31 @@ export function uebinarIzdanieLabel(source: string | null | undefined, izdaniya:
   return izdaniya.find((i) => i.slug === slug)?.label ?? izdaniya[0]?.label ?? null;
 }
 
+/**
+ * Изданията на човека по ЗАПИСВАНИЯТА му (uebinar_registration → metadata.uebinar или
+ * date_iso), подредени по дата — не по contacts.source, защото записването не сменя
+ * source на вече съществуващ картон (04.12.2026: 43 души, записани за 03.12, стояха
+ * в „Стари (29.11)“). Без записване — резервно по source (uebinarIzdanieLabel).
+ * `posledno` е последното издание на човека.
+ */
+export function izdanieOtZapisvaniya(
+  regs: ReadonlyArray<{ uebinar?: string | null; date_iso?: string | null }>,
+  source: string | null | undefined,
+  izdaniya: ReadonlyArray<{ slug: string; label: string; dateISO: string }>
+): { izdaniya: string[]; posledno: string | null } {
+  const namereni = new Set<{ slug: string; label: string; dateISO: string }>();
+  for (const r of regs) {
+    const i = izdaniya.find((x) => (r.uebinar && x.slug === r.uebinar) || (r.date_iso && x.dateISO === r.date_iso));
+    if (i) namereni.add(i);
+  }
+  const labels = [...namereni].sort((a, b) => Date.parse(a.dateISO) - Date.parse(b.dateISO)).map((i) => i.label);
+  if (labels.length === 0) {
+    const rezerva = uebinarIzdanieLabel(source, izdaniya);
+    return { izdaniya: rezerva ? [rezerva] : [], posledno: rezerva };
+  }
+  return { izdaniya: labels, posledno: labels[labels.length - 1] };
+}
+
 /** Откъде е дошъл — кратко, за списъка. */
 export function sourceLabel(source: string | null | undefined, ad: { campaign?: string | null; ad?: string | null; form?: string | null } | null): string {
   const s = (source ?? "").trim();

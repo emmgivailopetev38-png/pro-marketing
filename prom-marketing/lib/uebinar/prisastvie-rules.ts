@@ -313,10 +313,13 @@ export function podrediZaZvanene<T extends { toplina: number | null; minuti: num
   );
 }
 
-/** Един ред на картата: „🔥 Стоя до офертата · 112 мин · топъл“. */
-export function redNaKartata(r: Pick<PrisastvieRed, "segment" | "minuti" | "toplina_nivo" | "vlyazal_at">): string {
+/**
+ * Един ред на картата: „🔥 Стояха до офертата, без час (03.12) · 112 мин · топъл“.
+ * `label` — изданието (04.12.2026), за да не се чуди сетърът от кой уебинар е човекът.
+ */
+export function redNaKartata(r: Pick<PrisastvieRed, "segment" | "minuti" | "toplina_nivo" | "vlyazal_at">, label?: string): string {
   const s = SEGMENTI[r.segment];
-  const chasti = [`${s.ikona} ${s.ime.replace(/^\d · /, "")}`];
+  const chasti = [`${s.ikona} ${s.ime.replace(/^\d · /, "")}${label ? ` (${label})` : ""}`];
   if (r.vlyazal_at && r.minuti > 0) chasti.push(`${r.minuti} мин на обучението`);
   if (r.toplina_nivo) chasti.push(r.toplina_nivo === "hot" ? "горещ" : r.toplina_nivo === "warm" ? "топъл" : "студен");
   return chasti.join(" · ");

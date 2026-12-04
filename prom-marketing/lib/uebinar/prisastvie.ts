@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
-import { activeZvaneneEdition, kluchNa, type Izdanie } from "@/lib/uebinar/izdaniya";
+import { activeZvaneneEdition, kluchNa, prozorecNa, type Izdanie } from "@/lib/uebinar/izdaniya";
 import { loadLeadCards } from "@/lib/team/queue";
 import { loadRotationPool } from "@/lib/team/routing";
 import { seesLead } from "@/lib/team/routing-rules";
@@ -126,20 +126,38 @@ async function poParcheta<T>(ids: string[], fn: (part: string[]) => PromiseLike<
   return answers.flatMap(({ data }) => data ?? []);
 }
 
-/** Срещите, създадени от часа преди уебинара насам (без отменените) — „записал час“. */
-async function chasoveSled(sb: Sb, ot: string): Promise<Array<{ email: string | null; phone: string | null; created_at: string; status: string; scheduled_at: string }>> {
-  const { rows } = await allRows<{ attendee_email: string | null; attendee_phone: string | null; created_at: string; status: string; scheduled_at: string }>((from, to) =>
-    sb
-      .from("bookings")
-      .select("attendee_email, attendee_phone, created_at, status, scheduled_at")
-      .gte("created_at", ot)
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true })
-      .range(from, to)
-  );
+/**
+ * Срещите, създадени от часа преди уебинара насам (без отменените) — „записал час“.
+ * `doIso` — краят на прозореца на изданието (часът преди следващото): без него
+ * човек, записан и за двете издания, се брои и в двете (04.12.2026).
+ */
+async function chasoveSled(sb: Sb, ot: string, doIso: string | null = null): Promise<Array<{ email: string | null; phone: string | null; created_at: string; status: string; scheduled_at: string }>> {
+  const { rows } = await allRows<{ attendee_email: string | null; attendee_phone: string | null; created_at: string; status: string; scheduled_at: string }>((from, to) => {
+    let q = sb.from("bookings").select("attendee_email, attendee_phone, created_at, status, scheduled_at").gte("created_at", ot);
+    if (doIso) q = q.lt("created_at", doIso);
+    return q.order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to);
+  });
   return rows
     .filter((b) => b.status !== "rejected" && !(b.status === "cancelled"))
     .map((b) => ({ email: b.attendee_email, phone: b.attendee_phone, created_at: b.created_at, status: b.status, scheduled_at: b.scheduled_at }));
+}
+
+/** Картоните с приета оферта или плащане в прозореца [ot, do) на изданието. */
+async function kupiliVProzorec(sb: Sb, ids: string[], ot: string, doIso: string | null): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const [oferti, plashtania] = await Promise.all([
+    poParcheta<{ contact_id: string }>(ids, (part) => {
+      let q = sb.from("offers").select("contact_id").in("contact_id", part).eq("status", "accepted").gte("accepted_at", ot);
+      if (doIso) q = q.lt("accepted_at", doIso);
+      return q;
+    }),
+    poParcheta<{ contact_id: string }>(ids, (part) => {
+      let q = sb.from("payments").select("contact_id").in("contact_id", part).gte("paid_at", ot);
+      if (doIso) q = q.lt("paid_at", doIso);
+      return q;
+    }),
+  ]);
+  return new Set([...oferti, ...plashtania].map((r) => r.contact_id));
 }
 
 export interface SinhronRezultat {
@@ -372,6 +390,8 @@ export interface GrupaZaZvanene {
 export interface UebinarOpashka {
   sastoyanie: Sastoyanie;
   dateLabel: string;
+  /** кратко име на изданието: „03.12“ — в заглавията на групите и на картата */
+  label: string;
   den: string;
   /** записаните, които са при този човек */
   zapisani: number;
@@ -407,6 +427,7 @@ export async function zarediUebinarOpashka(
   const prazno: UebinarOpashka = {
     sastoyanie,
     dateLabel: iz.dateLabel,
+    label: iz.label,
     den,
     zapisani: moi.length,
     zapisaliChas: 0,
@@ -437,7 +458,7 @@ export async function zarediUebinarOpashka(
       progres: progresNaGrupa(vGrupata.map((r) => r.contact_id), opiti, sled),
       leads: karti.map((l) => ({
         ...l,
-        given_reason: redNaKartata(poId.get(l.id)!),
+        given_reason: redNaKartata(poId.get(l.id)!, iz.label),
         opener_override: openerZaSegment(seg, koiZvani, den),
       })),
     };
@@ -485,6 +506,27 @@ export async function broiZaZvanene(viewerId: string | null, now: Date = new Dat
   } catch {
     return null;
   }
+}
+
+/**
+ * За чиповете в /ekip/liidove (04.12.2026): кои от изданието са чули офертата
+ * („🔥 До края“ = oferta + zapisal) и кои още чакат обаждане след края („📞 Остават“ —
+ * същото правило като broiZaZvanene/oshteNeobadeni, но за всички, не по ротацията).
+ */
+export async function horaZaChipove(iz: Izdanie): Promise<{ doKraya: string[]; ostavat: string[] }> {
+  const sb = createServiceClient();
+  const kluch = kluchNa(iz);
+  const [st, { rows }] = await Promise.all([
+    statRed(sb, kluch),
+    allRows<{ contact_id: string; segment: SegmentKey }>((from, to) =>
+      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluch).order("contact_id").range(from, to)
+    ),
+  ]);
+  const doKraya = rows.filter((r) => r.segment === "oferta" || r.segment === "zapisal").map((r) => r.contact_id);
+  const zaGrupi = rows.filter((r) => (RED_NA_ZVANENE as readonly string[]).includes(r.segment)).map((r) => r.contact_id);
+  const sled = krajIso(st, iz);
+  const opiti = zaGrupi.length ? await opitiSled(sb, zaGrupi, sled) : [];
+  return { doKraya, ostavat: oshteNeobadeni(zaGrupi, opiti, sled) };
 }
 
 /* ------------------------------ фунията ------------------------------ */
@@ -538,24 +580,27 @@ export async function zarediFuniyata(now: Date = new Date(), iz: Izdanie = activ
   const sastoyanie = sastoyanieNa(st, now, iz);
   const sled = krajIso(st, iz);
   // Срещите на записаните след началото на уебинара: проведени, неявили се.
-  const start = Date.parse(iz.dateISO);
-  // 30.11.2026: четиритe четения зависят само от записаните (ids) и от датата — вървят
+  // 04.12.2026: само в прозореца на изданието (до часа преди следващото) — иначе
+  // записаните и за двете издания се броят и в двете, а старото расте с новото.
+  const prozorec = prozorecNa(iz);
+  const otIso = prozorec.ot.toISOString();
+  const doIso = prozorec.do?.toISOString() ?? null;
+  // 30.11.2026: четенията зависят само от записаните (ids) и от датата — вървят
   // успоредно (бяха 5 обиколки една след друга, лентата бавеше /ekip/prodazhbi и /ekip/ekipat).
-  // Същите заявки, същите числа.
-  const [{ redove, opiti }, kontakti, sreshtiVsichki, { data: resheni }] = await Promise.all([
+  const [{ redove, opiti }, kontakti, sreshtiVsichki, { data: resheni }, kupiliVProzoreca] = await Promise.all([
     poParcheta<PrisastvieRed>(ids, (part) => sb.from("uebinar_prisastvie").select("*").eq("uebinar", kluch).in("contact_id", part)).then(
       async (redove) => ({ redove, opiti: redove.length ? await opitiSled(sb, redove.map((r) => r.contact_id), sled) : [] })
     ),
     poParcheta<{ id: string; email: string | null; phone: string | null; stage: string }>(ids, (part) =>
       sb.from("contacts").select("id, email, phone, stage").in("id", part)
     ),
-    chasoveSled(sb, new Date(start - 60 * 60_000).toISOString()).catch(() => []),
-    sb
-      .from("bookings")
-      .select("attendee_email, attendee_phone, status")
-      .gte("created_at", new Date(start - 60 * 60_000).toISOString())
-      .in("status", ["completed", "no_show"])
-      .limit(2000),
+    chasoveSled(sb, otIso, doIso).catch(() => []),
+    (() => {
+      let q = sb.from("bookings").select("attendee_email, attendee_phone, status").gte("created_at", otIso).in("status", ["completed", "no_show"]);
+      if (doIso) q = q.lt("created_at", doIso);
+      return q.limit(2000);
+    })(),
+    kupiliVProzorec(sb, ids, otIso, doIso).catch(() => new Set<string>()),
   ]);
   const imeili = new Set(kontakti.map((k) => kluchImeil(k.email)).filter((x): x is string => !!x));
   const telefoni = new Set(kontakti.map((k) => kluchTelefon(k.phone)).filter((x): x is string => !!x));
@@ -567,7 +612,10 @@ export async function zarediFuniyata(now: Date = new Date(), iz: Izdanie = activ
   );
   const provedeni = nashi.filter((b) => b.status === "completed").length;
   const neyavili = nashi.filter((b) => b.status === "no_show").length;
-  const kupili = kontakti.filter((k) => k.stage === "won").length;
+  // „Купил“ = приета оферта или плащане В ПРОЗОРЕЦА. Голото stage="won" няма дата —
+  // брои се само за последното издание (do = null), за да не изчезват днешните продажби,
+  // но не и за издание със следващо (иначе продажба от новото влиза и в старото).
+  const kupili = kontakti.filter((k) => kupiliVProzoreca.has(k.id) || (!doIso && k.stage === "won")).length;
 
   const doshli = redove.filter((r) => r.vlyazal_at).length;
   const chuli = redove.filter((r) => r.chul_ofertata).length;

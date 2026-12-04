@@ -11,10 +11,11 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { PROGRAM_PRICE_EUR, TEAM_PAY_LINKS } from "@/lib/stripe/team-links";
 import { PERIODS, humanMinutes, parsePeriod, periodLabel } from "@/lib/team/napredak-rules";
 import { TbiBox } from "@/components/ekip/TbiBox";
-import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
+import { UebinarFuniaLenta, ZvaneneSledUebinaraLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
+import { IzdaniyaTabove } from "@/components/uebinar/IzdaniyaTabove";
 import { NapomnyaniyaTabloBlok } from "@/components/ekip/NapomnyaniyaTabloBlok";
 import { zarediNapomnyaniyaTablo } from "@/lib/team/napomnyaniya";
-import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
+import { IZDANIYA, TEKUSHTO, eMinalo, izdaniePoLabel, predstoyashtoIzdanie } from "@/lib/uebinar/izdaniya";
 import { PrateniTabloBlok } from "@/components/ekip/PrateniTabloBlok";
 import { zarediPrateni } from "@/lib/team/prati-na-uebinara";
 
@@ -36,20 +37,24 @@ const STATUS: Record<string, { label: string; cls: string }> = {
  * „Екипът“ — нивото на мениджъра на продажбите: всички сетъри и клоузъри един до
  * друг, срещите им и сделките по договора. Отварят го само мениджър и собственикът.
  */
-export default async function EkipatPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
+export default async function EkipatPage({ searchParams }: { searchParams: Promise<{ d?: string; u?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "ekipat")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const days = parsePeriod(sp.d, 30);
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
-  preloadUebinarFunia();
+  // 04.12.2026: блоковете на уебинара следват избраното издание (?u=, иначе последното минало).
+  const now = new Date();
+  const iz = izdaniePoLabel(sp.u, now);
+  const napomnyamo = predstoyashtoIzdanie(now)?.slug === TEKUSHTO.slug;
+  preloadUebinarFunia(iz.label);
   // Блокът „🔔 Напомняния“ (01.12.2026) — паралелно с таблото; грешка в него не сваля страницата.
   const [nav, board, napomnyaniya, prateni] = await Promise.all([
     ekipNav(actor),
     loadManagerBoard(viewer, days),
-    zarediNapomnyaniyaTablo().catch(() => null),
-    zarediPrateni().catch(() => null),
+    napomnyamo ? zarediNapomnyaniyaTablo().catch(() => null) : Promise.resolve(null),
+    zarediPrateni(now, iz).catch(() => null),
   ]);
   const isOwner = actor.kind === "owner";
   // Консултантът (org „konsultant“) вижда работата, никога суми (30.11.2026).
@@ -76,7 +81,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
             {PERIODS.map((d) => (
               <Link
                 key={d}
-                href={`/ekip/ekipat?d=${d}`}
+                href={`/ekip/ekipat?d=${d}&u=${encodeURIComponent(iz.label)}`}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${d === board.days ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`}
               >
                 {periodLabel(d)}
@@ -114,8 +119,15 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
           )}
         </nav>
 
-        <NapomnyaniyaTabloBlok t={napomnyaniya} etiket={TEKUSHTO.label} />
-        <PrateniTabloBlok t={prateni} etiket={TEKUSHTO.label} />
+        <IzdaniyaTabove
+          izdaniya={IZDANIYA.map((i) => i.label)}
+          izbrano={iz.label}
+          href={(l) => `/ekip/ekipat?d=${board.days}&u=${encodeURIComponent(l)}`}
+          className=""
+        />
+        {napomnyamo && <NapomnyaniyaTabloBlok t={napomnyaniya} etiket={TEKUSHTO.label} />}
+        {eMinalo(iz, now) && <ZvaneneSledUebinaraLenta label={iz.label} />}
+        <PrateniTabloBlok t={prateni} etiket={iz.label} />
 
         {/* Днес по човек (30.11.2026, Ивайло: „не знам къде да видя Сезер колко човека е чул“) — същите сметки като таблицата, денят от EOD */}
         {dnes.length > 0 && (
@@ -158,7 +170,7 @@ export default async function EkipatPage({ searchParams }: { searchParams: Promi
         )}
 
         {/* Уебинарът по стъпки + групите за звънене след него (26.11.2026) */}
-        <UebinarFuniaLenta />
+        <UebinarFuniaLenta label={iz.label} />
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">👥 Хората · {periodLabel(board.days)}</h2>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sastaviSpisaka, type KontaktRow } from "./napomnyaniya-rules";
+import { izdaniyaZaNapomnyaniya, sastaviSpisaka, type KontaktRow } from "./napomnyaniya-rules";
+import { IZDANIYA, type Izdanie } from "@/lib/uebinar/izdaniya";
 
 const NOV = "dopalnitelen-dohod-dekemvri";
 const STAR = "pokazhi-ne-prodavai";
@@ -76,5 +77,38 @@ describe("napomnyaniya: не пречат на опашката, броят се
     expect(callOutcome({ metadata: { outcome: "confirmed_webinar" } })).toBe("talked");
     expect(callOutcome({ metadata: { outcome: "declined_webinar" } })).toBe("not_interested");
     expect(callOutcome({ metadata: { outcome: "no_answer" } })).toBe("no_answer");
+  });
+});
+
+describe("napomnyaniya: кои издания (04.12.2026)", () => {
+  const sled: Izdanie = { slug: "sledvasht", dateISO: "2026-12-10T19:00:00+02:00", dateLabel: "x", label: "10.12", name: "x" };
+  it("преди 03.12: новото е 03.12, миналото — 29.11", () => {
+    const r = izdaniyaZaNapomnyaniya(new Date("2026-12-02T10:00:00+02:00"));
+    expect([r.novo?.label, r.minalo?.label]).toEqual(["03.12", "29.11"]);
+  });
+  it("след 03.12 без нова дата: новото няма, „изпуснаха“ е 03.12", () => {
+    const r = izdaniyaZaNapomnyaniya(new Date("2026-12-04T10:00:00+02:00"));
+    expect(r.novo).toBeNull();
+    expect(r.minalo?.label).toBe("03.12");
+  });
+  it("с обявена следваща дата: новото е тя, миналото — 03.12", () => {
+    const r = izdaniyaZaNapomnyaniya(new Date("2026-12-04T10:00:00+02:00"), [...IZDANIYA, sled]);
+    expect([r.novo?.label, r.minalo?.label]).toEqual(["10.12", "03.12"]);
+  });
+  it("без ново издание групата „новите“ е празна, дори с записвания без slug", () => {
+    const s = sastaviSpisaka({
+      novSlug: null,
+      starSlug: NOV,
+      regs: [
+        { contact_id: "a", occurred_at: "2026-12-01T10:00:00Z", uebinar: NOV },
+        { contact_id: "b", occurred_at: "2026-12-01T10:00:00Z", uebinar: null },
+      ],
+      kontakti: [k("a"), k("b")],
+      prisastvie: [{ contact_id: "a", segment: "ne_doshal", zapisal_chas_at: null }],
+      otpisani: [],
+      obazhdaniya: [],
+    });
+    expect(s.novi).toEqual([]);
+    expect(s.izpusnali.map((r) => r.id)).toEqual(["a"]);
   });
 });
