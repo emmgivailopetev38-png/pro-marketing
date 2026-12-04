@@ -5,6 +5,7 @@ import { loadIvailoClaims } from "@/lib/team/ivailo";
 import { NAPOMNYANIA, SADARZHANIE, dalzhimiImeili, sglobiImeil } from "@/lib/uebinar/napomnyania";
 import { BEZ, EV_IMEIL, SLUG, ZAPAZENO, kamNotifier, kamNotifierSega, podatel, prati, pratiImeil } from "@/lib/uebinar/izprashtane";
 import { VIBER_MEDIA, VIBER_ODOBRENI, dalzhimiPostove, viberPostZa, type ViberPost } from "@/lib/uebinar/viber-postove";
+import { SLED_BROI_OT, VIBER_SLED_ODOBRENI, dalzhimiSled, sglobiSled, viberSledZa, type ViberKanal } from "@/lib/uebinar/viber-sled";
 import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
 import { UEBINAR_LINKOVE } from "@/lib/uebinar/linkove";
 import { sinhroniziraiPrisastvie } from "@/lib/uebinar/prisastvie";
@@ -174,7 +175,60 @@ export async function GET(request: Request) {
     }
   }
 
+  // 7) След уебинара: постовете за записване на разговор (lib/uebinar/viber-sled.ts) — новият канал
+  //    с VIBER_KANAL_TOKEN, старият с VIBER_KANAL_TOKEN_STAR (ако Ивайло го е сложил). По един пост наведнъж на канал.
+  if (VIBER_SLED_ODOBRENI) {
+    const kanali: Array<[ViberKanal, string | undefined]> = [
+      ["nov", process.env.VIBER_KANAL_TOKEN],
+      ["star", process.env.VIBER_KANAL_TOKEN_STAR],
+    ];
+    if (kanali.some(([, tok]) => tok)) {
+      const { data: vp } = await sb.from("automation_events").select("idempotency_key").eq("event_type", EV_VIBER).like("idempotency_key", `uebinar:${SLUG}:viber:%`);
+      const pusnati = new Set(((vp ?? []) as Array<{ idempotency_key: string }>).map((v) => v.idempotency_key.split(":").pop()!));
+      let broi: number | null | undefined;
+      for (const [kanal, tok] of kanali) {
+        if (!tok) continue;
+        const dalzhimi = dalzhimiSled(kanal, now, pusnati);
+        if (dalzhimi.length === 0) continue;
+        const ot = await viberSuperAdmin(tok);
+        for (const kluch of dalzhimi) {
+          const key = `uebinar:${SLUG}:viber:${kluch}`;
+          const { data: claim, error } = await sb
+            .from("automation_events")
+            .insert({ event_type: EV_VIBER, status: ZAPAZENO, idempotency_key: key, summary: `Уебинар · Viber пост след уебинара ${kluch}` })
+            .select("id")
+            .single();
+          if (error || !claim) continue;
+          const p = viberSledZa(kluch);
+          if (p.tekst.includes("{zapisani}") && broi === undefined) broi = await zapisaniOtRazgovor(sb);
+          const r = ot ? await viberPusni(tok, ot, sglobiSled(p, broi ?? null)) : { ok: false, error: "няма супер админ" };
+          if (r.ok) {
+            await sb
+              .from("automation_events")
+              .update({ status: "success", detail: { kanal, ...(broi != null ? { zapisani: broi } : {}), ...(r.error ? { zabelezhka: r.error } : {}) } })
+              .eq("id", (claim as { id: string }).id);
+            out.viber += 1;
+          } else {
+            console.error("[cron/uebinar] viber след", kanal, kluch, r.error);
+            await sb.from("automation_events").delete().eq("id", (claim as { id: string }).id);
+          }
+        }
+      }
+    }
+  }
+
   return NextResponse.json({ ok: true, zapisani: contacts.length, ...out, sled, prisastvie });
+}
+
+/** Колко души са си записали час сами от /razgovor след началото на уебинара (както пулта на суфльора). */
+async function zapisaniOtRazgovor(sb: ReturnType<typeof createServiceClient>): Promise<number | null> {
+  const { count, error } = await sb
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", new Date(SLED_BROI_OT).toISOString())
+    .ilike("raw_payload->>notes", "%Записа се сам от /razgovor%")
+    .not("status", "in", "(cancelled,rejected)");
+  return error ? null : (count ?? null);
 }
 
 const VIBER_WEBHOOK = "https://promarketing.pw/api/webhooks/viber-kanal";
@@ -211,43 +265,9 @@ async function proveriVrazkite(): Promise<void> {
         detail.notifier = { greshka: e instanceof Error ? e.message : String(e) };
       }
     } else detail.notifier = { klyuch: !!nKey, webinar: !!nWeb };
-    const vTok = process.env.VIBER_KANAL_TOKEN;
-    if (vTok) {
-      try {
-        const r = await fetch("https://chatapi.viber.com/pa/get_account_info", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Viber-Auth-Token": vTok },
-          body: JSON.stringify({ auth_token: vTok }),
-          signal: AbortSignal.timeout(10_000),
-        });
-        const j = (await r.json()) as { status?: number; status_message?: string; id?: string; uri?: string; icon?: string; name?: string; webhook?: string; subscribers_count?: number; members?: Array<{ role: string }> };
-        const v: Record<string, unknown> = {
-          status: j.status,
-          status_message: j.status_message,
-          ime: j.name ?? null,
-          // Кой канал е това (01.12.2026: два канала с едно и също име) — публични данни, не ключът.
-          id: j.id ?? null,
-          uri: j.uri ?? null,
-          ikona: j.icon ?? null,
-          abonati: j.subscribers_count ?? null,
-          superadmin: !!j.members?.some((m) => m.role === "superadmin"),
-          webhook: j.webhook || null,
-        };
-        if (j.status === 0 && !j.webhook) {
-          const w = await fetch("https://chatapi.viber.com/pa/set_webhook", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Viber-Auth-Token": vTok },
-            body: JSON.stringify({ auth_token: vTok, url: VIBER_WEBHOOK }),
-            signal: AbortSignal.timeout(10_000),
-          });
-          const wj = (await w.json().catch(() => ({}))) as { status?: number; status_message?: string };
-          v.set_webhook = { status: wj.status, status_message: wj.status_message };
-        }
-        detail.viber = v;
-      } catch (e) {
-        detail.viber = { greshka: e instanceof Error ? e.message : String(e) };
-      }
-    } else detail.viber = { klyuch: false };
+    detail.viber = await proveriViberKanal(process.env.VIBER_KANAL_TOKEN);
+    // Старият канал (у1, 29.11) — само ако Ивайло е сложил ключа му (постовете след уебинара).
+    if (process.env.VIBER_KANAL_TOKEN_STAR) detail.viberStar = await proveriViberKanal(process.env.VIBER_KANAL_TOKEN_STAR);
     await sb.from("automation_events").update({ status: "success", detail }).eq("id", (claim as { id: string }).id);
   } catch (e) {
     console.error("[cron/uebinar] proverka", e instanceof Error ? e.message : e);
@@ -318,6 +338,46 @@ async function probaSms(): Promise<void> {
       .eq("id", (claim as { id: string }).id);
   } catch (e) {
     console.error("[cron/uebinar] proba sms", e instanceof Error ? e.message : e);
+  }
+}
+
+
+/** Проверка на един Viber канал: работи ли ключът, кой канал е и има ли webhook (без него Viber не публикува — задава го). */
+async function proveriViberKanal(vTok: string | undefined): Promise<Record<string, unknown>> {
+  if (!vTok) return { klyuch: false };
+  try {
+    const r = await fetch("https://chatapi.viber.com/pa/get_account_info", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Viber-Auth-Token": vTok },
+      body: JSON.stringify({ auth_token: vTok }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const j = (await r.json()) as { status?: number; status_message?: string; id?: string; uri?: string; icon?: string; name?: string; webhook?: string; subscribers_count?: number; members?: Array<{ role: string }> };
+    const v: Record<string, unknown> = {
+      status: j.status,
+      status_message: j.status_message,
+      ime: j.name ?? null,
+      // Кой канал е това (01.12.2026: два канала с едно и също име) — публични данни, не ключът.
+      id: j.id ?? null,
+      uri: j.uri ?? null,
+      ikona: j.icon ?? null,
+      abonati: j.subscribers_count ?? null,
+      superadmin: !!j.members?.some((m) => m.role === "superadmin"),
+      webhook: j.webhook || null,
+    };
+    if (j.status === 0 && !j.webhook) {
+      const w = await fetch("https://chatapi.viber.com/pa/set_webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Viber-Auth-Token": vTok },
+        body: JSON.stringify({ auth_token: vTok, url: VIBER_WEBHOOK }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const wj = (await w.json().catch(() => ({}))) as { status?: number; status_message?: string };
+      v.set_webhook = { status: wj.status, status_message: wj.status_message };
+    }
+    return v;
+  } catch (e) {
+    return { greshka: e instanceof Error ? e.message : String(e) };
   }
 }
 
