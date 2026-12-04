@@ -84,16 +84,20 @@ export function parseZvaneneView(raw: string | string[] | undefined | null): Zva
   return (ZVANENE_VIEWS as readonly string[]).includes(v) ? (v as ZvaneneView) : ZVANENE_DEFAULT;
 }
 
-/** Линкът на изгледа — подразбиране без параметър, за да е чист адресът. */
-export function zvaneneHref(view: ZvaneneView): string {
-  return view === ZVANENE_DEFAULT ? "/ekip" : `/ekip?vid=${view}`;
+/**
+ * Линкът на изгледа — подразбиране без параметър, за да е чист адресът.
+ * `u` — изданието на уебинара („03.12“), пази се само в „🎓 Уебинар“ (04.12.2026).
+ */
+export function zvaneneHref(view: ZvaneneView, u?: string | null): string {
+  if (view === ZVANENE_DEFAULT) return "/ekip";
+  return view === "uebinar" && u ? `/ekip?vid=uebinar&u=${encodeURIComponent(u)}` : `/ekip?vid=${view}`;
 }
 
 /**
  * Табовете с числата им, в реда, по който Димитър ги изброи. „Студени“ излиза
  * последен и само при човек, на когото Ивайло е дал студени фирми.
  */
-export function zvaneneTabs(c: ZvaneneCounts, active?: ZvaneneView): ZvaneneTab[] {
+export function zvaneneTabs(c: ZvaneneCounts, active?: ZvaneneView, u?: string | null): ZvaneneTab[] {
   const count: Record<ZvaneneView, number | null> = {
     novi: c.fresh,
     uebinar: c.uebinar ?? null,
@@ -119,7 +123,7 @@ export function zvaneneTabs(c: ZvaneneCounts, active?: ZvaneneView): ZvaneneTab[
   );
   return views.map((view) => ({
     view,
-    href: zvaneneHref(view),
+    href: zvaneneHref(view, u),
     label: ZVANENE_LABEL[view],
     count: count[view],
     urgent: urgent[view],

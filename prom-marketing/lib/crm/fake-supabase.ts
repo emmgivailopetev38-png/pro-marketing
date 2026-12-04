@@ -8,7 +8,7 @@
  *   from(t).insert(row).select(cols).single()      (also bare: await insert(row))
  *   from(t).update(patch).eq(c,v)                  (awaited)
  *   from(t).delete().eq(c,v)                       (awaited)
- *   .gte(c,v) / .lte(c,v) — сравнение като низове (ISO дати, uuid-и)
+ *   .gte(c,v) / .lte(c,v) / .lt(c,v) — сравнение като низове (ISO дати, uuid-и)
  *   .range(a,b)           — без страниране: връща всичко наведнъж
  *   .eq("metadata->>x", v) — поле в JSON колона (26.11.2026)
  *   insert([rows]) / upsert(rows, { onConflict: "a,b" }) — и масиви (26.11.2026)
@@ -90,6 +90,11 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
 
   lte(col: string, val: string): this {
     this.filters.push((r) => String(r[col] ?? "") <= val);
+    return this;
+  }
+
+  lt(col: string, val: string): this {
+    this.filters.push((r) => String(r[col] ?? "") < val);
     return this;
   }
 

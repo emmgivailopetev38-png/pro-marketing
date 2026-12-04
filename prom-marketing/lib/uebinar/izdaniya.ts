@@ -61,3 +61,52 @@ export function activeZvaneneEdition(now: Date = new Date(), izdaniya: readonly 
 export function izdaniePoLabel(label: string | undefined | null, now: Date = new Date()): Izdanie {
   return IZDANIYA.find((i) => i.label === label) ?? activeZvaneneEdition(now);
 }
+
+/* ---------------------------------------------------------------------------
+   Всяко издание със свои числа (04.12.2026): съседите, прозорецът и предстоящото.
+--------------------------------------------------------------------------- */
+
+const poRed = (izdaniya: readonly Izdanie[]) => [...izdaniya].sort((a, b) => kluchNa(a).localeCompare(kluchNa(b)));
+
+/** Изданието преди `iz` (по деня) или null. */
+export function predishnoIzdanie(iz: Pick<Izdanie, "dateISO">, izdaniya: readonly Izdanie[] = IZDANIYA): Izdanie | null {
+  const k = kluchNa(iz);
+  const predi = poRed(izdaniya).filter((i) => kluchNa(i) < k);
+  return predi[predi.length - 1] ?? null;
+}
+
+/** Изданието след `iz` (по деня) или null. */
+export function sledvashtoIzdanie(iz: Pick<Izdanie, "dateISO">, izdaniya: readonly Izdanie[] = IZDANIYA): Izdanie | null {
+  const k = kluchNa(iz);
+  return poRed(izdaniya).find((i) => kluchNa(i) > k) ?? null;
+}
+
+/** По slug-а от записването (`metadata.uebinar`) или null. */
+export function izdaniePoSlug(slug: string | null | undefined, izdaniya: readonly Izdanie[] = IZDANIYA): Izdanie | null {
+  return slug ? (izdaniya.find((i) => i.slug === slug) ?? null) : null;
+}
+
+/**
+ * Прозорецът на изданието: от часа преди началото до часа преди СЛЕДВАЩОТО (null —
+ * няма следващо, още тече). Всичко „след уебинара“ (часове, оферти, плащания) се
+ * брои само в прозореца — иначе човек, записан и за двете, се брои два пъти.
+ */
+export function prozorecNa(iz: Pick<Izdanie, "dateISO">, izdaniya: readonly Izdanie[] = IZDANIYA): { ot: Date; do: Date | null } {
+  const ot = new Date(Date.parse(iz.dateISO) - 60 * 60_000);
+  const sl = sledvashtoIzdanie(iz, izdaniya);
+  return { ot, do: sl ? new Date(Date.parse(sl.dateISO) - 60 * 60_000) : null };
+}
+
+/**
+ * Изданието, чийто ДЕН още не е минал (Europe/Sofia) — най-близкото. null, ако
+ * следващата дата още не е обявена (тогава не се кани и не се праща напомняне).
+ */
+export function predstoyashtoIzdanie(now: Date = new Date(), izdaniya: readonly Izdanie[] = IZDANIYA): Izdanie | null {
+  const dnes = uebinarKluch(now.toISOString());
+  return poRed(izdaniya).find((i) => kluchNa(i) >= dnes) ?? null;
+}
+
+/** Денят на изданието вече е минал (Europe/Sofia) — по него се звъни, не се кани. */
+export function eMinalo(iz: Pick<Izdanie, "dateISO">, now: Date = new Date()): boolean {
+  return kluchNa(iz) < uebinarKluch(now.toISOString());
+}

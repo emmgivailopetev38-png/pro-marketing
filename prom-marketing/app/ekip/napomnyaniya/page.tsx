@@ -4,8 +4,9 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
-import { MINALO, novoLabel, zarediNapomnyaniya } from "@/lib/team/napomnyaniya";
-import { denNaIzdanie, parvoIme, vizhdaIzpusnali } from "@/lib/team/napomnyaniya-rules";
+import { zarediNapomnyaniya } from "@/lib/team/napomnyaniya";
+import { denNaIzdanie, izdaniyaZaNapomnyaniya, parvoIme, vizhdaIzpusnali } from "@/lib/team/napomnyaniya-rules";
+import { kluchNa } from "@/lib/uebinar/izdaniya";
 import { Grupa, KakvoKazvash } from "@/components/ekip/Napomnyaniya";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,9 @@ export default async function NapomnyaniyaPage() {
   if (!allowed(actor, "napomnyaniya")) redirect(homeFor(actor.member));
   const samoNapomnyane = actor.kind === "member" && !vizhdaIzpusnali(actor.member.role);
   const [nav, s] = await Promise.all([ekipNav(actor), zarediNapomnyaniya({ sIzpusnali: !samoNapomnyane })]);
-  const novo = novoLabel();
+  // 04.12.2026: изданията не са заковани — новото е предстоящото (или няма), миналото — преди него.
+  const { novo, minalo } = izdaniyaZaNapomnyaniya();
+  const denNovo = novo ? (novo.slug === NA_ZHIVO.slug ? NA_ZHIVO.dayShort : novo.dateLabel) : null;
   const b = s.broyach;
 
   return (
@@ -32,7 +35,14 @@ export default async function NapomnyaniyaPage() {
         <div>
           <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">🔔 Напомняния за уебинара</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Обучението „{NA_ZHIVO.name}“ е {NA_ZHIVO.dateLabel.charAt(0).toLowerCase() + NA_ZHIVO.dateLabel.slice(1)} в {NA_ZHIVO.platform}. Звънни, напомни и натисни какво ти каза човекът.
+            {novo ? (
+              <>
+                Обучението „{novo.name}“ е {novo.dateLabel.charAt(0).toLowerCase() + novo.dateLabel.slice(1)} в {NA_ZHIVO.platform}. Звънни, напомни и натисни какво ти
+                каза човекът.
+              </>
+            ) : (
+              <>Следващата дата още не е обявена. Щом я има, записаните за нея излизат тук за напомняне.</>
+            )}
           </p>
         </div>
 
@@ -48,17 +58,25 @@ export default async function NapomnyaniyaPage() {
         </section>
 
         <Grupa
-          title={`🆕 Записани за обучението (${novo})`}
-          hint={samoNapomnyane ? undefined : "Записаха се за новото обучение. Напомни им да влязат."}
+          title={novo ? `🆕 Записани за обучението (${novo.label})` : "🆕 Записани за следващото обучение"}
+          hint={samoNapomnyane || !novo ? undefined : "Записаха се за новото обучение. Напомни им да влязат."}
           rows={s.novi}
           grupa="novi"
-          prazno="Още няма записани. Щом някой се запише, излиза тук."
+          prazno={novo ? "Още няма записани. Щом някой се запише, излиза тук." : "Следващата дата още не е обявена."}
         />
-        {!samoNapomnyane && (
+        {!samoNapomnyane && minalo && (
           <Grupa
-            title={`🔁 Изпуснаха миналия (${MINALO.label})`}
-            hint="Бяха записани за миналото обучение, но не влязоха. Покани ги за новото."
-            kazvash={`„Здравейте, обаждам се от екипа на Ивайло Петев. Бяхте записани за обучението „${NA_ZHIVO.name}“ ${denNaIzdanie(MINALO.kluch)}. Правим го отново ${NA_ZHIVO.dayShort} в ${NA_ZHIVO.platform}. Записването е безплатно на ivailopetev.com. Ще успеете ли да влезете?“`}
+            title={`🔁 Изпуснаха миналия (${minalo.label})`}
+            hint={
+              novo
+                ? "Бяха записани за миналото обучение, но не влязоха. Покани ги за новото."
+                : "Бяха записани, но не влязоха. Следващата дата още не е обявена — щом я има, ги каниш оттук."
+            }
+            kazvash={
+              novo
+                ? `„Здравейте, обаждам се от екипа на Ивайло Петев. Бяхте записани за обучението „${NA_ZHIVO.name}“ ${denNaIzdanie(kluchNa(minalo))}. Правим го отново ${denNovo} в ${NA_ZHIVO.platform}. Записването е безплатно на ivailopetev.com. Ще успеете ли да влезете?“`
+                : undefined
+            }
             rows={s.izpusnali}
             grupa="izpusnali"
             prazno="Засега няма никого тук."

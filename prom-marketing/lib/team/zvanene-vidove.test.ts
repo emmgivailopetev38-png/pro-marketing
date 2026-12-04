@@ -28,6 +28,15 @@ describe("кой изглед е отворен", () => {
     expect(zvaneneHref("novi")).toBe("/ekip");
     expect(zvaneneHref("sreshti")).toBe("/ekip?vid=sreshti");
   });
+
+  it("изданието на уебинара се пази само в „🎓 Уебинар“", () => {
+    expect(zvaneneHref("uebinar", "29.11")).toBe("/ekip?vid=uebinar&u=29.11");
+    expect(zvaneneHref("uebinar")).toBe("/ekip?vid=uebinar");
+    expect(zvaneneHref("povtorno", "29.11")).toBe("/ekip?vid=povtorno");
+    expect(zvaneneHref("novi", "29.11")).toBe("/ekip");
+    const t = zvaneneTabs({ ...counts, uebinar: 3 }, "uebinar", "03.12");
+    expect(t.find((x) => x.view === "uebinar")?.href).toBe("/ekip?vid=uebinar&u=03.12");
+  });
 });
 
 describe("числата по табовете", () => {

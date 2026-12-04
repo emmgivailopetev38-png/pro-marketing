@@ -10,16 +10,18 @@ import { VideoFeedback } from "@/components/ekip/VideoFeedback";
 import { createServiceClient } from "@/lib/supabase/service";
 import { AB_DYAL_B, AB_TEST, ZAGLAVIE_B } from "@/lib/uebinar/ab";
 import { zarediFuniyata } from "@/lib/uebinar/prisastvie";
-import { TEKUSHTO } from "@/lib/uebinar/izdaniya";
+import { IZDANIYA, TEKUSHTO, activeZvaneneEdition, predstoyashtoIzdanie, type Izdanie } from "@/lib/uebinar/izdaniya";
 import { UebinarFunia } from "@/components/ekip/UebinarFunia";
+import { IzdaniyaTabove } from "@/components/uebinar/IzdaniyaTabove";
 import { obnoviAction, ofertaChasAction, ofertaSegaAction } from "./actions";
 
 /**
  * Колко са записани за уебинара — общо и днес (по софийско време). Брои
  * записванията (contact_activities), не новите картони: и стар контакт,
- * който се запише, е записан.
+ * който се запише, е записан. 04.12.2026: само за избраното издание (по датата
+ * в записването) — иначе двете издания се смесваха (226 вместо 149).
  */
-async function zapisaniBroi(): Promise<{ total: number; dnes: number } | null> {
+async function zapisaniBroi(iz: Izdanie): Promise<{ total: number; dnes: number } | null> {
   try {
     const sb = createServiceClient();
     const sofia = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(new Date());
@@ -28,6 +30,7 @@ async function zapisaniBroi(): Promise<{ total: number; dnes: number } | null> {
       .from("contact_activities")
       .select("contact_id, occurred_at")
       .eq("activity_type", "uebinar_registration")
+      .eq("metadata->>date_iso", iz.dateISO)
       .limit(5000);
     if (error) return null;
     const parvo = new Map<string, number>();
@@ -71,13 +74,19 @@ export const dynamic = "force-dynamic";
  * лендинга, на едно място. Мениджърите (и целият екип) могат да пратят съвет
  * направо на Ивайло.
  */
-export default async function UebinarPage({ searchParams }: { searchParams: Promise<{ msg?: string | string[] }> }) {
+export default async function UebinarPage({ searchParams }: { searchParams: Promise<{ msg?: string | string[]; u?: string | string[] }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "uebinar")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const msg = (Array.isArray(sp.msg) ? sp.msg[0] : sp.msg ?? "").slice(0, 300);
-  const [nav, broi, ab, funia] = await Promise.all([ekipNav(actor), zapisaniBroi(), abRezultat(), zarediFuniyata(new Date(), TEKUSHTO).catch(() => null)]);
+  // Изданието: ?u=, иначе предстоящото (там се води живият), иначе последното минало (04.12.2026).
+  const now = new Date();
+  const u = Array.isArray(sp.u) ? sp.u[0] : sp.u;
+  const iz = IZDANIYA.find((i) => i.label === u) ?? predstoyashtoIzdanie(now) ?? activeZvaneneEdition(now);
+  // Часът на офертата и „Обнови от Zoom“ пишат в сегашното (NA_ZHIVO) — затова само на неговия таб.
+  const eTekushto = iz.slug === TEKUSHTO.slug;
+  const [nav, broi, ab, funia] = await Promise.all([ekipNav(actor), zapisaniBroi(iz), abRezultat(), zarediFuniyata(now, iz).catch(() => null)]);
   const upravlyava = actor.kind === "owner" || actor.member.role === "manager";
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-4";
   return (
@@ -88,8 +97,9 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
           <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-violet-200">Уебинарът на живо</p>
           <h1 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">„{UEBINAR.ime}“</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {UEBINAR.koga} · {UEBINAR.platforma}
+            {iz.dateLabel} · {UEBINAR.platforma}
           </p>
+          <IzdaniyaTabove izdaniya={IZDANIYA.map((i) => i.label)} izbrano={iz.label} href={(l) => `/ekip/uebinar?u=${encodeURIComponent(l)}`} className="mt-3" />
           <p className="mt-2 text-sm">
             <b>Офертата:</b> {UEBINAR.oferta}
           </p>
@@ -109,7 +119,7 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
         {/* Записаните — вижда ги целият екип; звъни им сетърът (опашката), отговорът е в „Всички лийдове“ */}
         <section className="rounded-2xl border border-violet-400/30 bg-violet-500/[0.06] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🎓 Записани за уебинара</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🎓 Записани за уебинара · {iz.label}</h2>
             {broi && (
               <p className="text-sm">
                 <b className="text-lg">{broi.total}</b> общо · <b>{broi.dnes}</b> днес
@@ -125,7 +135,7 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
             <Link href="/ekip/liidove?ot=uebinar" className="inline-block rounded-lg border border-violet-400/50 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:border-violet-300">
               Виж всички записани →
             </Link>
-            <Link href="/ekip?vid=uebinar" className="inline-block rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold hover:border-white/40">
+            <Link href={`/ekip?vid=uebinar&u=${encodeURIComponent(iz.label)}`} className="inline-block rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold hover:border-white/40">
               📞 Опашките след уебинара →
             </Link>
           </div>
@@ -143,7 +153,7 @@ export default async function UebinarPage({ searchParams }: { searchParams: Prom
           <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-100">⚠️ Статистиката на уебинара не се зареди.</p>
         )}
 
-        {upravlyava && (
+        {upravlyava && eTekushto && (
           <section id="upravlenie" className={card}>
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🎯 Часът на офертата</h2>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">

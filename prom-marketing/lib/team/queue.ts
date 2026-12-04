@@ -19,6 +19,7 @@ import {
   type AttemptRow,
   type AttemptSummary,
   type NoteRow,
+  uebinarDatiBezParvoObazhdane,
 } from "./queue-rules";
 import { seesGiven, seesLead } from "./routing-rules";
 import { ELI_TYPES, summarizeEli, type EliInfo, type EliRow } from "./eli-rules";
@@ -28,7 +29,7 @@ import { loadIvailoClaims } from "./ivailo";
 import type { IvailoClaim } from "./ivailo-rules";
 import { LIVE_BOOKING_STATUSES } from "@/lib/crm/booking-status";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
-import { activeZvaneneEdition } from "@/lib/uebinar/izdaniya";
+import { IZDANIYA, activeZvaneneEdition, kluchNa } from "@/lib/uebinar/izdaniya";
 
 /**
  * Опашката за звънене на човека за срещите.
@@ -238,6 +239,7 @@ async function loadForms(sb: Sb, contacts: ContactLite[]): Promise<Map<string, F
 async function loadPrisastvie(sb: Sb, ids: string[]): Promise<Map<string, UebinarIstoriaRed[]>> {
   const m = new Map<string, UebinarIstoriaRed[]>();
   if (ids.length === 0) return m;
+  const aktivenKluch = kluchNa(activeZvaneneEdition());
   const { data } = await sb
     .from("uebinar_prisastvie")
     .select("contact_id, uebinar, vlyazal_at, minuti, chul_ofertata, toplina_nivo, zapisal_chas_at")
@@ -260,6 +262,7 @@ async function loadPrisastvie(sb: Sb, ids: string[]): Promise<Map<string, Uebina
       chulOfertata: r.chul_ofertata === true,
       toplinaNivo: r.toplina_nivo,
       zapisalChas: !!r.zapisal_chas_at,
+      aktivno: r.uebinar === aktivenKluch,
     });
     m.set(r.contact_id, list);
   }
@@ -338,7 +341,7 @@ async function loadAssigned(sb: Sb): Promise<ContactLite[]> {
 }
 
 /**
- * Записаните за уебинара (това издание) не са за „🆕 Първо обаждане“: преди
+ * Записаните за уебинара (всяко издание) не са за „🆕 Първо обаждане“: преди
  * уебинара не се звъни (Ивайло, 26.11.2026), а след него са в „🎓 Уебинар“ по
  * групи (lib/uebinar/prisastvie.ts). При грешка — празно: по-добре излишна карта.
  */
@@ -348,8 +351,8 @@ async function loadUebinarZapisani(sb: Sb): Promise<Set<string>> {
       .from("contact_activities")
       .select("contact_id")
       .eq("activity_type", "uebinar_registration")
-      // сегашното издание + това, по което още се звъни (до деня на новия — старото)
-      .in("metadata->>date_iso", [...new Set([NA_ZHIVO.dateISO, activeZvaneneEdition().dateISO])])
+      // всички издания (04.12.2026; беше само сегашното + това, по което се звъни)
+      .in("metadata->>date_iso", uebinarDatiBezParvoObazhdane(IZDANIYA, NA_ZHIVO.dateISO))
       .order("id", { ascending: true })
       .range(from, to)
   );

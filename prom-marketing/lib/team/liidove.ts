@@ -1,8 +1,8 @@
 import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
-import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
-import { IZDANIYA, TEKUSHTO } from "@/lib/uebinar/izdaniya";
+import { IZDANIYA, activeZvaneneEdition, predstoyashtoIzdanie } from "@/lib/uebinar/izdaniya";
+import { horaZaChipove } from "@/lib/uebinar/prisastvie";
 import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
@@ -16,7 +16,7 @@ import {
   isUebinarSource,
   isFirmaLead,
   summarizeLeadActivities,
-  uebinarIzdanieLabel,
+  izdanieOtZapisvaniya,
   type LeadActivityRow,
   type LeadBookingRef,
   type LeadStatus,
@@ -38,11 +38,13 @@ export interface LeadRow {
   company: string | null;
   business: string | null;
   source: string;
-  /** темата „Пари с AI“ — дошъл от уебинарната фуния (source „uebinar…“, което и да е издание) */
+  /** темата „Пари с AI“ — дошъл от уебинарната фуния (source „uebinar…“) или записан за някое издание */
   uebinar: boolean;
-  /** от кое издание е дошъл („29.11“, „03.12“) — за да се виждат старите и новите отделно */
+  /** последното издание на човека („29.11“, „03.12“) — по записванията, резервно по source */
   izdanie: string | null;
-  /** записан за ТЕКУЩОТО издание (activity uebinar_registration с неговия slug) */
+  /** всички издания, за които се е записвал, по дата */
+  izdaniya: string[];
+  /** записан за ПРЕДСТОЯЩОТО издание (няма предстоящо → false) */
   zapisan: boolean;
   /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
   prateni: boolean;
@@ -71,10 +73,18 @@ export interface LeadsView {
   counts: Record<LeadStatus | "all", number>;
   /** колко от тях са записани за уебинара (в същия обхват: хора и търсене) */
   uebinar: number;
-  /** темата „Пари с AI“, още незаписани за текущото издание — тях екипът кани (Сезер, 02.12: само тях, без старите сервизни лийдове) */
+  /** темата „Пари с AI“, още незаписани за предстоящото издание — тях екипът кани (Сезер, 02.12: само тях, без старите сервизни лийдове) */
   neuebinar: number;
-  /** новите от ТЕКУЩИЯ уебинар (source с неговия slug) — Сезер ги вижда отделно от старите (03.12) */
+  /** предстоящото издание („10.12“) или null — без него „📞 За канене“ не излиза */
+  zaKaneneLabel: string | null;
+  /** изданието, по което се звъни (activeZvaneneEdition) — „🆕 Нови“ и чиповете с присъствието */
+  aktivno: string;
+  /** записаните за изданието, по което се звъни (по записванията, 04.12.2026) — Сезер ги вижда отделно от старите */
   uebinarNovi: number;
+  /** „🔥 До края“ — чули офертата на aktivno (oferta + zapisal) */
+  doKraya: number;
+  /** „📞 Остават за звънене“ — от aktivno, без обаждане след края */
+  ostavat: number;
   /** старите уебинарни лийдове (от предишните издания) */
   uebinarStari: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
@@ -110,7 +120,11 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     deal_value_eur: number | null;
   };
 
-  const [contacts, acts, bookings, metaLeads, members, regs] = await Promise.all([
+  // 04.12.2026: изданието на човека е по записванията; „нови“ = записаните за изданието,
+  // по което се звъни; „за канене“ — само докато има обявено предстоящо издание.
+  const aktivno = activeZvaneneEdition(now);
+  const predstoyashto = predstoyashtoIzdanie(now);
+  const [contacts, acts, bookings, metaLeads, members, regs, chipove] = await Promise.all([
     allRows<C>((from, to) =>
       sb
         .from("contacts")
@@ -136,19 +150,28 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       sb.from("meta_leads").select("meta_lead_id, campaign_name, ad_name, form_name").order("id", { ascending: true }).range(from, to)
     ),
     listMembers(),
-    // Записаните за ТЕКУЩОТО издание (както в napomnyaniya.ts) — за „📞 За канене“.
-    allRows<{ contact_id: string }>((from, to) =>
+    // Всички записвания (всички издания) — изданията на човека и „📞 За канене“.
+    allRows<{ contact_id: string; metadata: { uebinar?: string | null; date_iso?: string | null } | null }>((from, to) =>
       sb
         .from("contact_activities")
-        .select("contact_id")
+        .select("contact_id, metadata")
         .eq("activity_type", "uebinar_registration")
-        .eq("metadata->>uebinar", NA_ZHIVO.slug)
         .order("id")
         .range(from, to)
     ),
+    horaZaChipove(aktivno).catch((e) => {
+      console.error("[liidove] chipove", e instanceof Error ? e.message : e);
+      return { doKraya: [] as string[], ostavat: [] as string[] };
+    }),
   ]);
 
-  const zapisaniSega = new Set(regs.rows.map((r) => r.contact_id));
+  const regsPoKontakt = new Map<string, Array<{ uebinar: string | null; date_iso: string | null }>>();
+  for (const r of regs.rows) {
+    const red = { uebinar: r.metadata?.uebinar ?? null, date_iso: r.metadata?.date_iso ?? null };
+    regsPoKontakt.set(r.contact_id, [...(regsPoKontakt.get(r.contact_id) ?? []), red]);
+  }
+  const doKrayaIds = new Set(chipove.doKraya);
+  const ostavatIds = new Set(chipove.ostavat);
   const nameById = new Map(members.map((m) => [m.id, m.full_name]));
   const summary = summarizeLeadActivities(acts.rows);
   const adByRef = new Map(metaLeads.rows.map((m) => [m.meta_lead_id, { campaign: m.campaign_name, ad: m.ad_name, form: m.form_name }]));
@@ -189,6 +212,8 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     const ad = c.source_ref ? adByRef.get(c.source_ref) ?? null : null;
     const m = meetingFacts(mine, now);
     const meet = m.upcoming ?? m.last;
+    const moiRegs = regsPoKontakt.get(c.id) ?? [];
+    const iz = izdanieOtZapisvaniya(moiRegs, c.source, IZDANIYA);
     return {
       id: c.id,
       name: (c.full_name ?? "").trim() || c.company?.trim() || c.phone || "Без име",
@@ -197,9 +222,10 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       company: c.company,
       business: c.business,
       source: sourceLabel(c.source, ad),
-      uebinar: isUebinarSource(c.source),
-      izdanie: uebinarIzdanieLabel(c.source, IZDANIYA),
-      zapisan: zapisaniSega.has(c.id),
+      uebinar: isUebinarSource(c.source) || moiRegs.length > 0,
+      izdanie: iz.posledno,
+      izdaniya: iz.izdaniya,
+      zapisan: !!predstoyashto && iz.izdaniya.includes(predstoyashto.label) && moiRegs.length > 0,
       prateni: activity?.sentToWebinar === true,
       firma: isFirmaLead({ source: c.source, campaign: ad?.campaign, form: ad?.form, company: c.company, business: c.business }),
       createdAt: c.created_at,
@@ -227,14 +253,18 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   );
 
   const uebinar = scoped.filter((r) => r.uebinar).length;
-  // „📞 За канене“ = темата „Пари с AI“ (source uebinar) МИНУС записаните за текущото
+  // „📞 За канене“ = темата „Пари с AI“ (source uebinar) МИНУС записаните за предстоящото
   // издание (Сезер, 02.12: старите сервизни лийдове като Meta формите за автоматизации
-  // не са тази публика и не излизат тук; вече записаните — също).
-  const zaKanene = (r: LeadRow) => r.uebinar && !r.zapisan;
+  // не са тази публика и не излизат тук; вече записаните — също). Няма обявено
+  // предстоящо → няма за какво да се кани (04.12.2026).
+  const zaKanene = (r: LeadRow) => !!predstoyashto && r.uebinar && !r.zapisan;
   const neuebinar = scoped.filter(zaKanene).length;
   // Старите и новите уебинарни — отделно (Сезер, 03.12: „има 193 и някои са от стария“).
-  const novi = (r: LeadRow) => r.uebinar && r.izdanie === TEKUSHTO.label;
-  const stari = (r: LeadRow) => r.uebinar && r.izdanie !== TEKUSHTO.label;
+  // 04.12.2026: „нови“ = записаните за изданието, по което се звъни (по записванията, не по source).
+  const novi = (r: LeadRow) => r.uebinar && r.izdaniya.includes(aktivno.label) && regsPoKontakt.has(r.id);
+  const stari = (r: LeadRow) => r.uebinar && !novi(r);
+  const doKraya = (r: LeadRow) => doKrayaIds.has(r.id);
+  const ostavat = (r: LeadRow) => ostavatIds.has(r.id);
   const uebinarNovi = scoped.filter(novi).length;
   const uebinarStari = scoped.filter(stari).length;
   const prateni = scoped.filter((r) => r.prateni).length;
@@ -248,6 +278,10 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
           ? scoped.filter(stari)
           : args.ot === "neuebinar"
             ? scoped.filter(zaKanene)
+            : args.ot === "dokraya"
+              ? scoped.filter(doKraya)
+              : args.ot === "ostavat"
+                ? scoped.filter(ostavat)
             : args.ot === "prateni"
               ? scoped.filter((r) => r.prateni)
               : args.ot === "firmi"
@@ -263,5 +297,20 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     .sort((a, b) => a.localeCompare(b, "bg"))
     .map((name) => ({ id: name, name }));
 
-  return { rows, counts, uebinar, neuebinar, uebinarNovi, uebinarStari, prateni, firmi, total: all.length, people };
+  return {
+    rows,
+    counts,
+    uebinar,
+    neuebinar,
+    zaKaneneLabel: predstoyashto?.label ?? null,
+    aktivno: aktivno.label,
+    uebinarNovi,
+    uebinarStari,
+    doKraya: scoped.filter(doKraya).length,
+    ostavat: scoped.filter(ostavat).length,
+    prateni,
+    firmi,
+    total: all.length,
+    people,
+  };
 }

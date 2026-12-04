@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead, uebinarIzdanieLabel } from "./liidove-rules";
+import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead, uebinarIzdanieLabel, izdanieOtZapisvaniya } from "./liidove-rules";
 import { callOutcome, closerStats, sofiaDayStart, type NapredakBooking, type PersonRef } from "./napredak-rules";
 
 const NOW = new Date("2026-11-24T16:00:00Z");
@@ -115,5 +115,31 @@ describe("„🏢 Фирми“: кой е фирмен лийд", () => {
     expect(isFirmaLead({ source: "cal_booking" })).toBe(false);
     expect(isFirmaLead({ source: "cal_booking", company: "Автосервиз" })).toBe(true);
     expect(isFirmaLead({ source: null, business: "  " })).toBe(false);
+  });
+});
+
+describe("изданието на човека по записванията (04.12.2026)", () => {
+  const izd = [
+    { slug: "pokazhi-ne-prodavai", label: "29.11", dateISO: "2026-11-29T19:00:00+02:00" },
+    { slug: "dopalnitelen-dohod-dekemvri", label: "03.12", dateISO: "2026-12-03T19:00:00+02:00" },
+  ];
+  it("записан и за двете — и двете, последното е новото (source е старото)", () => {
+    const r = izdanieOtZapisvaniya(
+      [{ uebinar: "dopalnitelen-dohod-dekemvri" }, { uebinar: "pokazhi-ne-prodavai", date_iso: "2026-11-29T19:00:00+02:00" }],
+      "uebinar-pokazhi-ne-prodavai",
+      izd
+    );
+    expect(r).toEqual({ izdaniya: ["29.11", "03.12"], posledno: "03.12" });
+  });
+  it("по датата, когато няма slug; повторно записване не се дублира", () => {
+    expect(izdanieOtZapisvaniya([{ date_iso: "2026-12-03T19:00:00+02:00" }, { uebinar: "dopalnitelen-dohod-dekemvri" }], "meta_lead", izd)).toEqual({
+      izdaniya: ["03.12"],
+      posledno: "03.12",
+    });
+  });
+  it("без записване — резервно по source; не-уебинарен — нищо", () => {
+    expect(izdanieOtZapisvaniya([], "uebinar-pokazhi-ne-prodavai", izd)).toEqual({ izdaniya: ["29.11"], posledno: "29.11" });
+    expect(izdanieOtZapisvaniya([], "meta_lead", izd)).toEqual({ izdaniya: [], posledno: null });
+    expect(izdanieOtZapisvaniya([{ uebinar: "nepoznat" }], "uebinar-dopalnitelen-dohod-dekemvri", izd).posledno).toBe("03.12");
   });
 });

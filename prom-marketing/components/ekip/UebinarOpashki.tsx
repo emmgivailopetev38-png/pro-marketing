@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LeadCard } from "@/components/ekip/LeadCard";
 import { RED_NA_ZVANENE, SEGMENTI, type SegmentKey } from "@/lib/uebinar/prisastvie-rules";
 import type { UebinarOpashka } from "@/lib/uebinar/prisastvie";
+import { IzdaniyaTabove } from "@/components/uebinar/IzdaniyaTabove";
 
 const TON: Record<SegmentKey, string> = {
   zapisal: "border-emerald-400/30 bg-emerald-400/[0.05] text-emerald-200",
@@ -13,8 +14,18 @@ const TON: Record<SegmentKey, string> = {
 /**
  * „🎓 Уебинар“ в /ekip — опашките след уебинара по реда на Йончев. Стоят и
  * преди него (празни, с обяснение), за да знае сетърът какво идва.
+ * 04.12.2026: табове с изданията („чакат N“ на всяко) и изданието в заглавието на всяка
+ * група — сетърът не се чуди от стария или от новия уебинар е човекът.
  */
-export function UebinarOpashki({ data, setterName }: { data: UebinarOpashka | null; setterName: string }) {
+export function UebinarOpashki({
+  data,
+  setterName,
+  izdaniya = [],
+}: {
+  data: UebinarOpashka | null;
+  setterName: string;
+  izdaniya?: Array<{ label: string; chakat: number | null }>;
+}) {
   if (!data) {
     return (
       <p className="rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-center text-sm text-rose-100">
@@ -25,6 +36,15 @@ export function UebinarOpashki({ data, setterName }: { data: UebinarOpashka | nu
   const sled = data.sastoyanie === "sled";
   return (
     <div className="space-y-5">
+      {izdaniya.length > 1 && (
+        <IzdaniyaTabove
+          izdaniya={izdaniya.map((i) => i.label)}
+          izbrano={data.label}
+          href={(l) => `/ekip?vid=uebinar&u=${encodeURIComponent(l)}`}
+          dop={Object.fromEntries(izdaniya.map((i) => [i.label, i.chakat == null ? undefined : `чакат ${i.chakat}`]))}
+          className=""
+        />
+      )}
       <section className="rounded-2xl border border-violet-400/30 bg-violet-500/[0.06] p-4 text-sm">
         <p className="font-semibold text-[var(--color-text-primary)]">
           🎓 Уебинарът · {data.dateLabel} · записани при теб: <b>{data.zapisani}</b>
@@ -65,7 +85,7 @@ export function UebinarOpashki({ data, setterName }: { data: UebinarOpashka | nu
             <div className={`rounded-2xl border p-3 ${TON[seg]}`}>
               <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">
                 {info.ikona} {info.ime}
-                {sled && g ? ` · ${g.chakat}` : ""}
+                {sled && g ? ` · ${g.chakat}` : ""} · уебинар {data.label}
               </h2>
               <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
                 <b>Кога:</b> {info.koga}. {info.cel}

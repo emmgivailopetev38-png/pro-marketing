@@ -25,6 +25,7 @@ import { MeetingMessages } from "@/components/ekip/MeetingMessages";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { UebinarOpashki } from "@/components/ekip/UebinarOpashki";
 import { broiZaZvanene, zarediUebinarOpashka } from "@/lib/uebinar/prisastvie";
+import { IZDANIYA, izdaniePoLabel } from "@/lib/uebinar/izdaniya";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export const dynamic = "force-dynamic";
 export default async function EkipPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; vid?: string | string[]; as?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; vid?: string | string[]; as?: string | string[]; u?: string | string[] }>;
 }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
@@ -60,6 +61,11 @@ export default async function EkipPage({
   const sp = await searchParams;
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q ?? "").trim();
   const view = parseZvaneneView(sp.vid);
+  // „🎓 Уебинар“: изданието от ?u= (иначе последното минало) — всяко със своите групи (04.12.2026).
+  const now = new Date();
+  const uRaw = Array.isArray(sp.u) ? sp.u[0] : sp.u;
+  const iz = izdaniePoLabel(uRaw, now);
+  const u = uRaw && uRaw === iz.label ? iz.label : null;
   // Всеки вижда своите лийдове (ротацията 50/50). Собственикът вижда всички, а с
   // ?as=<id> — точно опашката на човека, за да провери какво вижда той.
   const asId = actor.kind === "owner" ? ((Array.isArray(sp.as) ? sp.as[0] : sp.as) ?? "").trim() : "";
@@ -68,15 +74,19 @@ export default async function EkipPage({
   const callerName = actor.kind === "member" ? actor.name : (preview?.full_name ?? actor.name);
   // Лентата „Моят напредък“ почва да чете още сега, успоредно с опашката.
   if (view === "novi" || view === "studeni") preloadNapredakStrip(actor);
-  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi] = await Promise.all([
+  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
     q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
     ekipNav(actor),
     loadMeetingMessages().catch(() => []),
     loadProspectQueue(viewerId).catch(() => ({ due: [], fresh: [], later: 0, freshTotal: 0 })),
     listClosers().catch(() => []),
-    view === "uebinar" ? zarediUebinarOpashka(viewerId, callerName).catch(() => null) : Promise.resolve(null),
+    view === "uebinar" ? zarediUebinarOpashka(viewerId, callerName, now, iz).catch(() => null) : Promise.resolve(null),
     view === "uebinar" ? Promise.resolve(null) : broiZaZvanene(viewerId),
+    // „чакат N“ на табовете с изданията — само в „🎓 Уебинар“, само за другите издания (избраното е в опашката).
+    view === "uebinar"
+      ? Promise.all(IZDANIYA.map(async (i) => [i.label, i.slug === iz.slug ? undefined : await broiZaZvanene(viewerId, now, i)] as const))
+      : Promise.resolve([] as ReadonlyArray<readonly [string, number | null | undefined]>),
   ]);
   // Изборът „кой води срещата“ излиза само при двама и повече клоузъри и когато записва
   // не самият клоузър (неговите срещи са си негови).
@@ -104,7 +114,7 @@ export default async function EkipPage({
     stari: stari ? stari.piles.topli.total + stari.piles.pisano.total + stari.piles.stari.total : null,
     uebinar: uebinarOpashka ? uebinarOpashka.zaZvanene : uebinarBroi,
   };
-  const tabs = zvaneneTabs(counts, view);
+  const tabs = zvaneneTabs(counts, view, u);
   const urgent = urgentBanner(view, counts);
 
   return (
@@ -173,7 +183,13 @@ export default async function EkipPage({
           </>
         )}
 
-        {view === "uebinar" && <UebinarOpashki data={uebinarOpashka} setterName={callerName} />}
+        {view === "uebinar" && (
+          <UebinarOpashki
+            data={uebinarOpashka}
+            setterName={callerName}
+            izdaniya={chakatPoIzdanie.map(([label, n]) => ({ label, chakat: n === undefined ? (uebinarOpashka?.zaZvanene ?? null) : n }))}
+          />
+        )}
 
         {view === "studeni" && (
           <>

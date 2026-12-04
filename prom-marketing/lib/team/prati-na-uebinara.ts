@@ -4,7 +4,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { EV_IMEIL, vednagaSledZapisvane } from "@/lib/uebinar/izprashtane";
 import { zapishiZaIzdanieto } from "@/lib/uebinar/zapisvane";
-import { kluchNa, TEKUSHTO } from "@/lib/uebinar/izdaniya";
+import { kluchNa, TEKUSHTO, type Izdanie } from "@/lib/uebinar/izdaniya";
 import {
   SENT_TO_WEBINAR,
   pratiNaUebinara,
@@ -79,10 +79,10 @@ export async function pratiNaUebinaraSega(vhod: PratiVhod): Promise<PratiRezulta
   return pratiNaUebinara(vhod, pratiDeps());
 }
 
-/** Блокът „🎓 Пратени на уебинара · <издание>“ — текущото издание (NA_ZHIVO). */
-export async function zarediPrateni(now: Date = new Date()): Promise<PrateniTablo> {
+/** Блокът „🎓 Пратени на уебинара · <издание>“ — избраното издание (по подразбиране сегашното). */
+export async function zarediPrateni(now: Date = new Date(), iz: Izdanie = TEKUSHTO): Promise<PrateniTablo> {
   const sb = createServiceClient();
-  const slug = NA_ZHIVO.slug;
+  const slug = iz.slug;
   const regs = await allRows<{ contact_id: string; occurred_at: string; metadata: { prati_ot?: unknown } | null }>((from, to) =>
     sb
       .from("contact_activities")
@@ -107,7 +107,7 @@ export async function zarediPrateni(now: Date = new Date()): Promise<PrateniTabl
         .eq("event_type", EV_IMEIL)
         .eq("status", "success")
         .in("idempotency_key", part.map((id) => `uebinar:${slug}:imeil:1:${id}`)),
-      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluchNa(TEKUSHTO)).in("contact_id", part),
+      sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluchNa(iz)).in("contact_id", part),
     ]);
     for (const r of (p.data ?? []) as Array<{ related_contact_id: string }>) pismoOk.push(r.related_contact_id);
     for (const r of (pr.data ?? []) as Array<{ contact_id: string | null; segment: string }>) {
@@ -116,7 +116,7 @@ export async function zarediPrateni(now: Date = new Date()): Promise<PrateniTabl
   }
   // Присъствието идва след уебинара (синхронът от Notifier): дотогава „—“.
   if (doshli.size === 0) {
-    const { count } = await sb.from("uebinar_prisastvie").select("id", { count: "exact", head: true }).eq("uebinar", kluchNa(TEKUSHTO));
+    const { count } = await sb.from("uebinar_prisastvie").select("id", { count: "exact", head: true }).eq("uebinar", kluchNa(iz));
     imaPrisastvie = (count ?? 0) > 0;
   } else imaPrisastvie = true;
 

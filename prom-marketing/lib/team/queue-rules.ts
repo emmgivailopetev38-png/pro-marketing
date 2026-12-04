@@ -16,6 +16,16 @@
 import { TZ, dayKey } from "@/lib/contacts/followup";
 import type { CardNote, LastAttempt } from "./types";
 
+/**
+ * Датите (metadata.date_iso на записването), чиито записани НЕ са за „🆕 Първо
+ * обаждане“ (04.12.2026): ВСИЧКИ издания + сегашното NA_ZHIVO. Всеки уебинарен лийд
+ * има своя опашка („🎓 Уебинар“ по изданието); иначе записан само за старо издание,
+ * без опит, излиза като „нов лийд“.
+ */
+export function uebinarDatiBezParvoObazhdane(izdaniya: ReadonlyArray<{ dateISO: string }>, naZhivoISO: string): string[] {
+  return [...new Set([...izdaniya.map((i) => i.dateISO), naZhivoISO])];
+}
+
 export interface AttemptRow {
   contact_id: string;
   activity_type: string;

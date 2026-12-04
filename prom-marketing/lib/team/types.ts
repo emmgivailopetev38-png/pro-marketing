@@ -264,6 +264,8 @@ export interface UebinarIstoriaRed {
   toplinaNivo: string | null;
   /** записал си е час за разговор след уебинара */
   zapisalChas: boolean;
+  /** това е изданието, по което се звъни сега (activeZvaneneEdition) — „🆕“ на реда (04.12.2026) */
+  aktivno?: boolean;
 }
 
 export interface BookedRow {

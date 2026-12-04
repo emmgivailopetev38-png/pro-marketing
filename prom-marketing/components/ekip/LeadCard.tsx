@@ -317,7 +317,10 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           <ul className="mt-1 space-y-0.5 text-xs text-[var(--color-text-primary)]">
             {lead.uebinar_istoria!.map((u) => (
               <li key={u.izdanie}>
-                <span className="font-semibold">{`${Number(u.izdanie.slice(8, 10))}.${u.izdanie.slice(5, 7)}`}</span>
+                <span className="font-semibold" title={u.aktivno ? "Уебинарът, по който се звъни сега" : undefined}>
+                  {u.aktivno ? "🆕 " : ""}
+                  {`${Number(u.izdanie.slice(8, 10))}.${u.izdanie.slice(5, 7)}`}
+                </span>
                 {u.vlyazal
                   ? ` · влезе${u.minuti != null ? `, стоя ${u.minuti} мин` : ""}${u.chulOfertata ? " · чу офертата ✅" : " · тръгна преди офертата"}${u.toplinaNivo === "hot" ? " · 🔥 горещ" : u.toplinaNivo === "warm" ? " · 🔥 топъл" : u.toplinaNivo === "cold" ? " · ❄️ хладен" : ""}`
                   : " · записан, не влезе"}

@@ -187,8 +187,10 @@ export interface PratiRezultat {
 export async function pratiNaUebinara(vhod: PratiVhod, deps: PratiDeps, izdanie = NA_ZHIVO): Promise<PratiRezultat> {
   const etiket = etiketIzdanie(izdanie.dateISO);
   const now = deps.now();
+  // Изданието (NA_ZHIVO) вече е започнало → няма за какво да се записва: иначе човекът
+  // влиза в минал уебинар и получава писмо „записан си“ (04.12.2026). Бутонът също е скрит.
   if (!mozheDaSePrati(now, izdanie.dateISO)) {
-    return { ok: false, error: `Уебинарът (${etiket}) вече започна. Следващото издание още не е в системата.` };
+    return { ok: false, error: `Още няма обявена дата за следващия уебинар (${etiket} вече мина). Щом я има, бутонът се появява пак.` };
   }
   const c = await deps.kontakt(vhod.contactId);
   if (!c) return { ok: false, error: "Картонът не е намерен." };

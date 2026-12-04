@@ -3,7 +3,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { OTPISVANE_TYPE } from "@/lib/uebinar/otpisvane";
+import { kluchNa } from "@/lib/uebinar/izdaniya";
 import {
+  izdaniyaZaNapomnyaniya,
   sastaviSpisaka,
   tabloNapomnyaniya,
   type KontaktRow,
@@ -14,24 +16,23 @@ import {
   type RegRow,
 } from "./napomnyaniya-rules";
 
-/**
- * Изданията за напомнянията. Новото е текущото от na-zhivo.ts; миналото е
- * записано тук (slug в metadata.uebinar на записването + ключът в
- * uebinar_prisastvie). За следващо издание: МИНАЛО става сегашното NA_ZHIVO.
+/*
+ * Изданията за напомнянията (04.12.2026 — вече не са заковани): izdaniyaZaNapomnyaniya.
+ * „Новото“ = предстоящото издание (или null, ако датата не е обявена), „изпуснаха
+ * миналия“ = предишното на новото, а без ново — последното минало. Изходите на бутоните
+ * се пишат с napomnyane_za = NA_ZHIVO.slug (app/ekip/napomnyaniya/actions.ts).
  */
-export const MINALO = { slug: "pokazhi-ne-prodavai", kluch: "2026-11-29", label: "29.11" } as const;
-
-export function novoLabel(): string {
-  return new Intl.DateTimeFormat("bg-BG", { timeZone: "Europe/Sofia", day: "2-digit", month: "2-digit" }).format(new Date(NA_ZHIVO.dateISO));
-}
 
 /**
  * Списъкът + суровите обаждания (за таблото). `sIzpusnali: false` (ролята
  * „napomnyane“ и таблото) — миналото издание и присъствието му изобщо не се четат.
  */
-async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak; obazhdaniya: NapomnyaneCall[] }> {
+async function zaredi(sIzpusnali: boolean, now: Date = new Date()): Promise<{ spisak: NapomnyaniyaSpisak; obazhdaniya: NapomnyaneCall[] }> {
   const sb = createServiceClient();
-  const slugove = sIzpusnali ? [NA_ZHIVO.slug, MINALO.slug] : [NA_ZHIVO.slug];
+  const { novo, minalo } = izdaniyaZaNapomnyaniya(now);
+  const star = sIzpusnali ? minalo : null;
+  const slugove = [novo?.slug, star?.slug].filter((s): s is string => !!s);
+  if (slugove.length === 0) return { spisak: sastaviSpisaka({ novSlug: null, starSlug: null, regs: [], kontakti: [], prisastvie: [], otpisani: [], obazhdaniya: [] }), obazhdaniya: [] };
   const [regsRes, prisRes, otpRes, callsRes] = await Promise.all([
     allRows<{ contact_id: string; occurred_at: string; metadata: { uebinar?: unknown; prati_ot?: unknown } | null }>((from, to) =>
       sb
@@ -42,9 +43,9 @@ async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak
         .order("id")
         .range(from, to)
     ),
-    sIzpusnali
+    star
       ? allRows<PrisastvieRow>((from, to) =>
-          sb.from("uebinar_prisastvie").select("contact_id, segment, zapisal_chas_at").eq("uebinar", MINALO.kluch).order("id").range(from, to)
+          sb.from("uebinar_prisastvie").select("contact_id, segment, zapisal_chas_at").eq("uebinar", kluchNa(star)).order("id").range(from, to)
         )
       : Promise.resolve({ rows: [] as PrisastvieRow[], error: null as string | null }),
     allRows<{ contact_id: string }>((from, to) =>
@@ -81,16 +82,21 @@ async function zaredi(sIzpusnali: boolean): Promise<{ spisak: NapomnyaniyaSpisak
     if (error) throw new Error(error.message);
     kontakti.push(...((data ?? []) as KontaktRow[]));
   }
-  const obazhdaniya: NapomnyaneCall[] = callsRes.rows.map((c) => ({
-    contact_id: c.contact_id,
-    occurred_at: c.occurred_at,
-    created_by: c.created_by,
-    outcome: typeof c.metadata?.outcome === "string" ? c.metadata.outcome : null,
-  }));
+  // Без ново издание старите напомняния (преди миналия уебинар) не са статус за „изпуснаха“ —
+  // броят се само обажданията след началото му.
+  const otKoga = novo ? "" : (minalo?.dateISO ? new Date(minalo.dateISO).toISOString() : "");
+  const obazhdaniya: NapomnyaneCall[] = callsRes.rows
+    .filter((c) => !otKoga || new Date(c.occurred_at).toISOString() >= otKoga)
+    .map((c) => ({
+      contact_id: c.contact_id,
+      occurred_at: c.occurred_at,
+      created_by: c.created_by,
+      outcome: typeof c.metadata?.outcome === "string" ? c.metadata.outcome : null,
+    }));
 
   const spisak = sastaviSpisaka({
-    novSlug: NA_ZHIVO.slug,
-    starSlug: sIzpusnali ? MINALO.slug : null,
+    novSlug: novo?.slug ?? null,
+    starSlug: star?.slug ?? null,
     regs,
     kontakti,
     prisastvie: prisRes.rows,
@@ -106,6 +112,6 @@ export async function zarediNapomnyaniya(opts: { sIzpusnali?: boolean } = {}): P
 
 /** Блокът „🔔 Напомняния за уебинара“ в таблото — само текущото издание. */
 export async function zarediNapomnyaniyaTablo(now: Date = new Date()): Promise<NapomnyaniyaTablo> {
-  const { spisak, obazhdaniya } = await zaredi(false);
+  const { spisak, obazhdaniya } = await zaredi(false, now);
   return tabloNapomnyaniya(spisak.novi, obazhdaniya, now);
 }
