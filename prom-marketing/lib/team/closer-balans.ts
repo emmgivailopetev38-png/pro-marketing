@@ -10,8 +10,10 @@
  *   1. Човекът вече е при клоузър, който е свободен в този час → пак при него
  *      (не го прехвърляме на друг след първия разговор).
  *   2. Иначе — при свободния с по-малко срещи в същата седмица (пон–нед),
- *      така хората от часовете само на Тео се компенсират в общите часове.
- *   3. Равни → този, когото браузърът е избрал наслуки (честото 50/50).
+ *      така хората от часовете само на Тео се компенсират в общите часове → 50/50.
+ *   3. Равни → след обяд (от 12:00) първо Жорката (05.12.2026, Ивайло: „след обяд
+ *      да му ги дава първо на него и системата да е 50 на 50“); иначе този,
+ *      когото браузърът е избрал наслуки.
  *
  * Чисти правила — без база, тестват се.
  */
@@ -55,13 +57,23 @@ export function chooseCloser(args: {
   ownerId?: string | null;
   /** изборът на браузъра (наслуки) — решава при равенство */
   requestedId?: string | null;
+  /** кой е пръв при равенство след обяд (Жорката) */
+  afternoonFirstId?: string | null;
 }): string | null {
-  const { freeIds, slot, meetings, ownerId, requestedId } = args;
+  const { freeIds, slot, meetings, ownerId, requestedId, afternoonFirstId } = args;
   if (!freeIds.length) return null;
   if (ownerId && freeIds.includes(ownerId)) return ownerId;
   const load = weekLoad(meetings, slot);
   const min = Math.min(...freeIds.map((id) => load.get(id) ?? 0));
   const tied = freeIds.filter((id) => (load.get(id) ?? 0) === min);
+  if (afternoonFirstId && isAfternoon(slot) && tied.includes(afternoonFirstId)) return afternoonFirstId;
   if (requestedId && tied.includes(requestedId)) return requestedId;
   return tied[0];
 }
+
+/** „След обяд“ = часът е от 12:00 нататък (местно време в София). */
+export function isAfternoon(slot: string): boolean {
+  return Number(slot.slice(11, 13)) >= AFTERNOON_FROM;
+}
+
+export const AFTERNOON_FROM = 12;

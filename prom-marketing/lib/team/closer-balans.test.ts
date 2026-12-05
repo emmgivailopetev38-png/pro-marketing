@@ -57,6 +57,21 @@ describe("chooseCloser", () => {
     expect(chooseCloser({ freeIds: [], slot: "2026-12-08T14:00", meetings: week })).toBeNull();
   });
 
+  it("след обяд при равни → първо Жорката, каквото и да е избрал браузърът", () => {
+    const even = [m(T, "2026-12-07T13:00"), m(G, "2026-12-07T17:00")];
+    expect(chooseCloser({ freeIds: [G, T], slot: "2026-12-08T14:00", meetings: even, requestedId: T, afternoonFirstId: G })).toBe(G);
+    expect(chooseCloser({ freeIds: [T, G], slot: "2026-12-08T12:00", meetings: [], requestedId: T, afternoonFirstId: G })).toBe(G);
+  });
+
+  it("Жорката е напред → следобедът отива при Тео (50/50 е над реда)", () => {
+    const zhorkaAhead = [m(G, "2026-12-07T12:00"), m(G, "2026-12-07T15:00"), m(T, "2026-12-07T13:00")];
+    expect(chooseCloser({ freeIds: [G, T], slot: "2026-12-08T14:00", meetings: zhorkaAhead, requestedId: G, afternoonFirstId: G })).toBe(T);
+  });
+
+  it("преди обяд редът за Жорката не важи", () => {
+    expect(chooseCloser({ freeIds: [G, T], slot: "2026-12-08T11:00", meetings: [], requestedId: T, afternoonFirstId: G })).toBe(T);
+  });
+
   it("предната седмица не се брои", () => {
     const old = [m(T, "2026-12-01T13:00"), m(T, "2026-12-02T13:00"), m(G, "2026-12-08T12:00")];
     expect(chooseCloser({ freeIds: [G, T], slot: "2026-12-09T14:00", meetings: old, requestedId: G })).toBe(T);
