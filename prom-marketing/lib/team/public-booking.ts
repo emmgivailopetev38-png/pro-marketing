@@ -27,6 +27,8 @@ import type { TeamMember } from "./types";
 
 /** Колко преди срещата най-късно може да се запише — като Cal.com (минимално предизвестие 120 мин). */
 export const LEAD_MINUTES = 120;
+/** Жорката (Джордж Мандаджиев) — пръв след обяд при равен брой срещи (05.12.2026). */
+const ZHORKA_SLUG = "dzhordzh-mandadzhiev";
 const DAYS_AHEAD = 14;
 
 export interface PublicCloser {
@@ -149,6 +151,7 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     meetings: data.meetings.map((x) => ({ closerId: x.closerId, local: isoToSofiaLocal(x.at), status: x.status })),
     ownerId: (owned?.owner_id as string | null | undefined) ?? null,
     requestedId: input.closerId,
+    afternoonFirstId: closers.find((m) => m.slug === ZHORKA_SLUG)?.id ?? null,
   });
   const closer = closers.find((m) => m.id === chosenId);
   if (!closer) return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
