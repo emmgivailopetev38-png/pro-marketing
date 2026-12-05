@@ -5,11 +5,13 @@ import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
 import { assignContactToCloser, listClosers, meetUrlFor } from "./closer";
 import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-calendar";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
+import { createServiceClient } from "@/lib/supabase/service";
+import { chooseCloser } from "./closer-balans";
 import { freeSlots, readGrafik } from "./grafik-rules";
-import { loadCalendar } from "./kalendar";
+import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive } from "./kalendar-rules";
 import { notifyOwnerBooking } from "./notify";
-import { fmtSofia, sofiaLocalToIso } from "./time";
+import { fmtSofia, isoToSofiaLocal, sofiaLocalToIso } from "./time";
 import type { TeamMember } from "./types";
 
 /**
@@ -59,7 +61,12 @@ export async function publicCloserSlots(now: Date = new Date(), opts?: { all?: b
   const closers = opts?.all ? await allBookableClosers() : await bookableClosers();
   if (!closers.length) return [];
   const data = await loadCalendar(now, 0, DAYS_AHEAD + 1);
-  const cut = opts?.maxHours ? now.getTime() + opts.maxHours * 3_600_000 : null;
+  return slotsOf(closers, data, now, opts?.maxHours);
+}
+
+/** Свободните часове на клоузърите по вече заредения календар. */
+function slotsOf(closers: TeamMember[], data: CalendarData, now: Date, maxHours?: number): PublicCloser[] {
+  const cut = maxHours ? now.getTime() + maxHours * 3_600_000 : null;
   return closers.map((m) => ({
     id: m.id,
     name: firstName(m),
@@ -103,12 +110,15 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   if (!startIso) return { ok: false, error: "Невалиден час.", code: "invalid" };
 
   const closers = await allBookableClosers();
-  const closer = closers.find((m) => m.id === input.closerId);
-  if (!closer) return { ok: false, error: "Този календар вече не приема записвания.", code: "invalid" };
+  if (!closers.length) return { ok: false, error: "Този календар вече не приема записвания.", code: "invalid" };
 
   // Часът трябва да е свободен точно сега (някой може да го е взел, докато човекът попълва).
-  const fresh = (await publicCloserSlots(now, { all: true })).find((c) => c.id === closer.id);
-  if (!fresh?.slots.includes(input.slot)) {
+  // Календарът се зарежда от началото на седмицата — за броя срещи на всеки (балансът).
+  const data = await loadCalendar(now, 7, DAYS_AHEAD + 1);
+  const freeIds = slotsOf(closers, data, now)
+    .filter((c) => c.slots.includes(input.slot))
+    .map((c) => c.id);
+  if (!freeIds.length) {
     return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
   }
 
@@ -117,7 +127,6 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   const phone = input.phone.trim();
   const business = (input.business ?? "").trim() || null;
   const note = (input.note ?? "").trim() || null;
-  const meetUrl = meetUrlFor(closer, null);
   const when = fmtSofia(startIso);
 
   const contact = await upsertContactAndLog({
@@ -130,6 +139,20 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     bump_stage_to: "discovery",
   });
   if (!contact.contact_id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
+
+  // Кой води срещата решава сървърът (05.12.2026): старият му клоузър, ако е свободен;
+  // иначе този с по-малко срещи през седмицата; при равни — изборът на браузъра (наслуки).
+  const { data: owned } = await createServiceClient().from("contacts").select("owner_id").eq("id", contact.contact_id).maybeSingle();
+  const chosenId = chooseCloser({
+    freeIds,
+    slot: input.slot,
+    meetings: data.meetings.map((x) => ({ closerId: x.closerId, local: isoToSofiaLocal(x.at), status: x.status })),
+    ownerId: (owned?.owner_id as string | null | undefined) ?? null,
+    requestedId: input.closerId,
+  });
+  const closer = closers.find((m) => m.id === chosenId);
+  if (!closer) return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
+  const meetUrl = meetUrlFor(closer, null);
 
   // Откъде дойде записът — /razgovor (уебинара) или /booking. Влиза в бележките и в поканите.
   const otRazgovor = (input.sourceUrl ?? "").includes("/razgovor");

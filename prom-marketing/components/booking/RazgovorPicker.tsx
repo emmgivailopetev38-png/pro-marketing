@@ -137,7 +137,7 @@ export function RazgovorPicker({
           }),
         });
         const j = (await res.json().catch(() => null)) as
-          | { ok: true; bookingId: string; when: string; meetUrl: string | null }
+          | { ok: true; bookingId: string; when: string; closer?: string; meetUrl: string | null }
           | { ok: false; error: string; code?: string }
           | null;
         if (j && j.ok) {
@@ -146,7 +146,8 @@ export function RazgovorPicker({
           } catch {
             /* аналитиката никога не чупи записването */
           }
-          setDone({ when: j.when, who: closers.find((c) => c.id === closerId)?.name ?? "консултант", meetUrl: j.meetUrl });
+          // Кой води решава сървърът (балансът по седмицата) — името идва от отговора.
+          setDone({ when: j.when, who: j.closer || closers.find((c) => c.id === closerId)?.name || "консултант", meetUrl: j.meetUrl });
           return;
         }
         if (j && !j.ok && j.code === "taken") {
