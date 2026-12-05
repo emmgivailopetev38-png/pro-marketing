@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="assets/fu.css">
 <style>
   /* стъпката „тази вечер“ */
-  .step.now { border-color: var(--violet); background: #f6f2ff; box-shadow: 0 14px 34px rgba(139,92,246,.18); }
+  .step.now { border-color: var(--violet); background: var(--paper-2); box-shadow: 0 14px 34px rgba(132,101,47,.16); }
   .tag { display: inline-block; vertical-align: middle; margin-left: 12px; font-family: var(--head); font-weight: 700; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--violet); border-radius: 999px; padding: 6px 16px; }
   .steps.tight .step p { margin: 0; }
   /* примерите за търсене */
@@ -16,7 +16,7 @@
   table.cmp.flt td:first-child { width: 28%; }
   table.cmp.flt td { padding: 17px 24px; }
   table.cmp.flt th:nth-child(2) { color: var(--ok); }
-  table.cmp.flt td:nth-child(2) { background: #f1fbf6; }
+  table.cmp.flt td:nth-child(2) { background: #f3ede3; }
   table.cmp.flt td:nth-child(3) { color: var(--muted); }
   /* таблицата за попълване */
   table.cmp.sheet th { padding: 18px 18px; }
@@ -28,8 +28,8 @@
   table.cmp.sheet th:last-child { width: 17%; }
   /* екран от софтуера в рамка */
   .shot { background: #fff; border: 2px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(16,16,24,.14); margin-bottom: 16px; }
-  .shot .chrome { display: flex; align-items: center; gap: 10px; padding: 14px 22px; background: #f0f0f7; border-bottom: 2px solid var(--line); }
-  .shot .chrome i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #d4d4e0; }
+  .shot .chrome { display: flex; align-items: center; gap: 10px; padding: 14px 22px; background: var(--paper-2); border-bottom: 2px solid var(--line); }
+  .shot .chrome i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
   .shot .chrome span { margin-left: 12px; font-size: 24px; color: var(--muted); background: #fff; border-radius: 999px; padding: 4px 20px; }
   .shot img { display: block; width: 100%; height: 330px; object-fit: cover; object-position: top; }
   .shot img.zt { width: 160%; max-width: none; margin-left: -33.3%; }
@@ -45,175 +45,175 @@
 
 <!-- 1 · корица -->
 <section class="page dark">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Пари с AI · 10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Упражнение за тази вечер</div>
-  <h1>10 фирми без сайт <span class="g">за 20&nbsp;минути</span></h1>
-  <p class="lead" style="margin-top:36px">Само с телефона и Google Maps. Накрая ще видиш с очите си дали в града ти има фирми без сайт и колко са.</p>
-  <div style="margin-top:6px"><span class="pill">⏱ 20 минути</span><span class="pill">📝 таблица за 10 фирми</span></div>
-  <div class="spacer"></div>
-  <ol class="toc">
-    <li>Откъде идват клиентите</li>
-    <li>Търсенето в Google Maps</li>
-    <li>Кой е кандидат</li>
-    <li>Таблицата за попълване</li>
-    <li>Какво прави програмата със списъка</li>
-  </ol>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Пари с AI · 10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Упражнение за тази вечер</div>
+ <h1>10 фирми без сайт <span class="g">за 20&nbsp;минути</span></h1>
+ <p class="lead" style="margin-top:36px">Само с телефона и Google Maps. Накрая ще видиш с очите си дали в града ти има фирми без сайт и колко са.</p>
+ <div style="margin-top:6px"><span class="pill"> 20 минути</span><span class="pill"> таблица за 10 фирми</span></div>
+ <div class="spacer"></div>
+ <ol class="toc">
+ <li>Откъде идват клиентите</li>
+ <li>Търсенето в Google Maps</li>
+ <li>Кой е кандидат</li>
+ <li>Таблицата за попълване</li>
+ <li>Какво прави програмата със списъка</li>
+ </ol>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 2 · откъде идват клиентите -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Най-трудният въпрос</div>
-  <h2>Клиентите са на картата в телефона ти</h2>
-  <p>Ако след разговора въпросът „откъде ще намеря клиенти“ още ти се върти в главата, това упражнение е за тази вечер.</p>
-  <p>В тази работа клиентът е местна фирма, например автосервиз или фризьорски салон. Има отзиви в Google и хора, които влизат през вратата ѝ, но сайт няма.</p>
-  <p>Тази вечер само търсиш и записваш. На фирмите пишеш по-късно, с готово съобщение.</p>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Списъкът идва от картата, така че няма значение колко собственици на фирми познаваш.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Най-трудният въпрос</div>
+ <h2>Клиентите са на картата в телефона ти</h2>
+ <p>Ако след разговора въпросът „откъде ще намеря клиенти“ още ти се върти в главата, това упражнение е за тази вечер.</p>
+ <p>В тази работа клиентът е местна фирма, например автосервиз или фризьорски салон. Има отзиви в Google и хора, които влизат през вратата ѝ, но сайт няма.</p>
+ <p>Тази вечер само търсиш и записваш. На фирмите пишеш по-късно, с готово съобщение.</p>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Списъкът идва от картата, така че няма значение колко собственици на фирми познаваш.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 3 · целият път -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">От фирмата до клиента</div>
-  <h2>Пътят в 5 стъпки</h2>
-  <div class="steps tight">
-    <div class="step now"><div class="n">1</div><div><h3>Намираш фирма без сайт <span class="tag">тази вечер</span></h3><p>В програмата това го прави AI. Сега го правиш на ръка, за да видиш, че ги има.</p></div></div>
-    <div class="step"><div class="n">2</div><div><h3>AI ѝ прави сайт</h3><p>От името и снимките на фирмата.</p></div></div>
-    <div class="step"><div class="n">3</div><div><h3>Пращаш готово съобщение</h3><p>С линк към сайта, направен за нея.</p></div></div>
-    <div class="step"><div class="n">4</div><div><h3>Показваш го за 15 минути</h3><p>На видео разговор със собственика.</p></div></div>
-    <div class="step"><div class="n">5</div><div><h3>Плаща, ако му хареса</h3><p>И фирмата става твой клиент.</p></div></div>
-  </div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">От фирмата до клиента</div>
+ <h2>Пътят в 5 стъпки</h2>
+ <div class="steps tight">
+ <div class="step now"><div class="n">1</div><div><h3>Намираш фирма без сайт <span class="tag">тази вечер</span></h3><p>В програмата това го прави AI. Сега го правиш на ръка, за да видиш, че ги има.</p></div></div>
+ <div class="step"><div class="n">2</div><div><h3>AI ѝ прави сайт</h3><p>От името и снимките на фирмата.</p></div></div>
+ <div class="step"><div class="n">3</div><div><h3>Пращаш готово съобщение</h3><p>С линк към сайта, направен за нея.</p></div></div>
+ <div class="step"><div class="n">4</div><div><h3>Показваш го за 15 минути</h3><p>На видео разговор със собственика.</p></div></div>
+ <div class="step"><div class="n">5</div><div><h3>Плаща, ако му хареса</h3><p>И фирмата става твой клиент.</p></div></div>
+ </div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 4 · преди да започнеш -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Преди да започнеш</div>
-  <h2>Избери един вид фирма и един град</h2>
-  <p>Започни с вид, който познаваш като клиент, например сервиза, където ти поправят колата.</p>
-  <p>В търсачката на Google Maps пишеш вида и града, например:</p>
-  <div class="chips">
-    <span>автосервиз Плевен</span><span>фризьор Шумен</span><span>козметичен салон Сливен</span><span>ресторант Ловеч</span><span>зъболекар Видин</span><span>ключар Русе</span><span>шивашко ателие Хасково</span>
-  </div>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Трябват ти телефонът и 20&nbsp;минути. Таблицата е на стр.&nbsp;7, а става и лист хартия. Ако градът ти е малък, добави и съседния.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Преди да започнеш</div>
+ <h2>Избери един вид фирма и един град</h2>
+ <p>Започни с вид, който познаваш като клиент, например сервиза, където ти поправят колата.</p>
+ <p>В търсачката на Google Maps пишеш вида и града, например:</p>
+ <div class="chips">
+ <span>автосервиз Плевен</span><span>фризьор Шумен</span><span>козметичен салон Сливен</span><span>ресторант Ловеч</span><span>зъболекар Видин</span><span>ключар Русе</span><span>шивашко ателие Хасково</span>
+ </div>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Трябват ти телефонът и 20&nbsp;минути. Таблицата е на стр.&nbsp;7, а става и лист хартия. Ако градът ти е малък, добави и съседния.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 5 · търсенето -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">20-те минути</div>
-  <h2>Как търсиш в картата</h2>
-  <div class="steps tight">
-    <div class="step"><div class="n">1</div><div><h3>Напиши вида и града</h3><p>Излиза списък. Отвори първата фирма.</p></div></div>
-    <div class="step"><div class="n">2</div><div><h3>Намери реда с бутоните</h3><p>Под името на фирмата. Плъзни го настрани, за да видиш всички.</p></div></div>
-    <div class="step"><div class="n">3</div><div><h3>Потърси „Уебсайт“</h3><p>Като бутон или като ред с адрес по-надолу. Ако го няма, фирмата е кандидат.</p></div></div>
-    <div class="step"><div class="n">4</div><div><h3>Запиши я и продължи</h3><p>Името, вида, телефона и броя отзиви. После отваряш следващата.</p></div></div>
-  </div>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Ако „Уебсайт“ води само до Facebook, запиши фирмата с бележка „FB“.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">20⁠-⁠те минути</div>
+ <h2>Как търсиш в картата</h2>
+ <div class="steps tight">
+ <div class="step"><div class="n">1</div><div><h3>Напиши вида и града</h3><p>Излиза списък. Отвори първата фирма.</p></div></div>
+ <div class="step"><div class="n">2</div><div><h3>Намери реда с бутоните</h3><p>Под името на фирмата. Плъзни го настрани, за да видиш всички.</p></div></div>
+ <div class="step"><div class="n">3</div><div><h3>Потърси „Уебсайт“</h3><p>Като бутон или като ред с адрес по-надолу. Ако го няма, фирмата е кандидат.</p></div></div>
+ <div class="step"><div class="n">4</div><div><h3>Запиши я и продължи</h3><p>Името, вида, телефона и броя отзиви. После отваряш следващата.</p></div></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Ако „Уебсайт“ води само до Facebook, запиши фирмата с бележка „FB“.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 6 · филтърът -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Филтърът</div>
-  <h2>Кога фирмата е кандидат</h2>
-  <table class="cmp flt">
-    <tr><th>Гледаш</th><th>Записваш</th><th>Пропускаш</th></tr>
-    <tr><td>Уебсайт</td><td>няма или е само Facebook</td><td>има свой сайт</td></tr>
-    <tr><td>Отзиви</td><td>има, повечето добри</td><td>няма или са лоши</td></tr>
-    <tr><td>Снимки</td><td>има</td><td>няма</td></tr>
-    <tr><td>Телефон</td><td>изписан е</td><td>липсва</td></tr>
-    <tr><td>Работи ли</td><td>отворено е</td><td>пише, че е затворена</td></tr>
-  </table>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Отзивите показват, че фирмата работи. От снимките AI после прави сайта ѝ. Записваш само контакти, които фирмата сама е публикувала.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Филтърът</div>
+ <h2>Кога фирмата е кандидат</h2>
+ <table class="cmp flt">
+ <tr><th>Гледаш</th><th>Записваш</th><th>Пропускаш</th></tr>
+ <tr><td>Уебсайт</td><td>няма или е само Facebook</td><td>има свой сайт</td></tr>
+ <tr><td>Отзиви</td><td>има, повечето добри</td><td>няма или са лоши</td></tr>
+ <tr><td>Снимки</td><td>има</td><td>няма</td></tr>
+ <tr><td>Телефон</td><td>изписан е</td><td>липсва</td></tr>
+ <tr><td>Работи ли</td><td>отворено е</td><td>пише, че е затворена</td></tr>
+ </table>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Отзивите показват, че фирмата работи. От снимките AI после прави сайта ѝ. Записваш само контакти, които фирмата сама е публикувала.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 7 · таблицата -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Попълни тази вечер</div>
-  <h2>Моите 10 фирми</h2>
-  <table class="cmp sheet">
-    <tr><th>№</th><th>Име</th><th>Вид</th><th>Телефон</th><th>Отзиви</th></tr>
-    <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>6</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>7</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>8</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>9</td><td></td><td></td><td></td><td></td></tr>
-    <tr><td>10</td><td></td><td></td><td></td><td></td></tr>
-  </table>
-  <div class="spacer"></div>
-  <div class="fill"><span>Отне ми</span><span class="blank">мин.</span></div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Попълни тази вечер</div>
+ <h2>Моите 10 фирми</h2>
+ <table class="cmp sheet">
+ <tr><th>№</th><th>Име</th><th>Вид</th><th>Телефон</th><th>Отзиви</th></tr>
+ <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>6</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>7</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>8</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>9</td><td></td><td></td><td></td><td></td></tr>
+ <tr><td>10</td><td></td><td></td><td></td><td></td></tr>
+ </table>
+ <div class="spacer"></div>
+ <div class="fill"><span>Отне ми</span><span class="blank">мин.</span></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 8 · какво показват 20-те минути -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Какво показват 20-те минути</div>
-  <h2>Преброй редовете</h2>
-  <p>Ако за 20 минути стигнеш до 10 фирми, в града ти има с кого да се работи.</p>
-  <p>Излязоха ли по-малко, смени вида фирма или добави съседния град. В програмата Търсачът показва колко фирми без сайт има в целия град, по вид.</p>
-  <div class="tip">Запази таблицата. Тези 10 фирми може да са първите, на които пишеш.</div>
-  <div class="spacer"></div>
-  <div class="honest" style="margin:0"><b>Честно:</b> 20-те минути показват дали в града ти има фирми. Останалото е работа, която правим заедно.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Какво показват 20⁠-⁠те минути</div>
+ <h2>Преброй редовете</h2>
+ <p>Ако за 20 минути стигнеш до 10 фирми, в града ти има с кого да се работи.</p>
+ <p>Излязоха ли по-малко, смени вида фирма или добави съседния град. В програмата Търсачът показва колко фирми без сайт има в целия град, по вид.</p>
+ <div class="tip">Запази таблицата. Тези 10 фирми може да са първите, на които пишеш.</div>
+ <div class="spacer"></div>
+ <div class="honest" style="margin:0"><b>Честно:</b> 20⁠-⁠те минути показват дали в града ти има фирми. Останалото е работа, която правим заедно.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 9 · Търсачът -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">В програмата</div>
-  <h2>Същото, за целия град</h2>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo/tarsachat</span></div><img class="zt" src="assets/shot-tarsachat.jpg" alt="Търсачът в petevai.com"></div>
-  <p class="cap">Търсачът в petevai.com, екран от демото</p>
-  <p>Избираш града и вида фирма, а AI намира фирмите с профил в Google и без сайт. Сайтът за всяка се прави с един бутон.</p>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0"><b>Бонусът „Първите 100“:</b> в ден 1 получаваш списък със 100 фирми без сайт в града ти и първите 10 сайта, направени от нас.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">В програмата</div>
+ <h2>Същото, за целия град</h2>
+ <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo/tarsachat</span></div><img class="zt" src="assets/shot-tarsachat.jpg" alt="Търсачът в petevai.com"></div>
+ <p class="cap">Търсачът в petevai.com, екран от демото</p>
+ <p>Избираш града и вида фирма, а AI намира фирмите с профил в Google и без сайт. Сайтът за всяка се прави с един бутон.</p>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0"><b>Бонусът „Първите 100“:</b> в ден 1 получаваш списък със 100 фирми без сайт в града ти и първите 10 сайта, направени от нас.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 10 · ако искаш да опиташ без нас -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Ако искаш да опиташ без нас</div>
-  <h2>Започни с безплатното</h2>
-  <p>Можеш да продължиш и без програмата. Тези четири неща са безплатни:</p>
-  <div class="res">
-    <div class="r"><b>Видеото „Виж как го правя“</b><a class="link" href="https://ivailopetev.com/podaraci/demo">ivailopetev.com/podaraci/demo</a></div>
-    <div class="r"><b>12 готови отговора за собствениците</b><a class="link" href="https://ivailopetev.com/podaraci/otgovori">ivailopetev.com/podaraci/otgovori</a></div>
-    <div class="r"><b>Наръчникът „Колко да искаш“</b><a class="link" href="https://ivailopetev.com/podaraci/ceni">ivailopetev.com/podaraci/ceni</a></div>
-    <div class="r"><b>Демото на софтуера</b><a class="link" href="https://petevai.com/demo">petevai.com/demo</a></div>
-  </div>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0"><b>В програмата има още:</b> софтуерът, шаблоните, AI помощникът, срещата на живо всяка седмица и личната среща с Ивайло всеки месец.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Ако искаш да опиташ без нас</div>
+ <h2>Започни с безплатното</h2>
+ <p>Можеш да продължиш и без програмата. Тези четири неща са безплатни:</p>
+ <div class="res">
+ <div class="r"><b>Видеото „Виж как го правя“</b><a class="link" href="https://ivailopetev.com/podaraci/demo">ivailopetev.com/podaraci/demo</a></div>
+ <div class="r"><b>12 готови отговора за собствениците</b><a class="link" href="https://ivailopetev.com/podaraci/otgovori">ivailopetev.com/podaraci/otgovori</a></div>
+ <div class="r"><b>Наръчникът „Колко да искаш“</b><a class="link" href="https://ivailopetev.com/podaraci/ceni">ivailopetev.com/podaraci/ceni</a></div>
+ <div class="r"><b>Демото на софтуера</b><a class="link" href="https://petevai.com/demo">petevai.com/demo</a></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0"><b>В програмата има още:</b> софтуерът, шаблоните, AI помощникът, срещата на живо всяка седмица и личната среща с Ивайло всеки месец.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 11 · следващата стъпка -->
 <section class="page dark">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
-  <div class="kicker">Следващата стъпка</div>
-  <h2>Колко фирми намери?</h2>
-  <p class="lead">Пиши ни числото в отговор на съобщението, с което ти пратихме този файл. Ще ти предложим ден и час.</p>
-  <div class="spacer"></div>
-  <a class="cta" href="https://ivailopetev.com/razgovor">Или си избери час <small>ivailopetev.com/razgovor</small></a>
-  <p class="small muted" style="margin-top:28px;margin-bottom:0">Това не е схема за бързо забогатяване. Иска работа и постоянство, а резултатите не са гарантирани.</p>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">10 фирми тази вечер</div><div class="num"></div></div>
+ <div class="kicker">Следващата стъпка</div>
+ <h2>Колко фирми намери?</h2>
+ <p class="lead">Пиши ни числото в отговор на съобщението, с което ти пратихме този файл. Ще ти предложим ден и час.</p>
+ <div class="spacer"></div>
+ <a class="cta" href="https://ivailopetev.com/razgovor">Или си избери час <small>ivailopetev.com/razgovor</small></a>
+ <p class="small muted" style="margin-top:28px;margin-bottom:0">Това не е схема за бързо забогатяване. Иска работа и постоянство, а резултатите не са гарантирани.</p>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <script src="assets/fu.js"></script>

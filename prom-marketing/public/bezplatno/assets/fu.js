@@ -5,6 +5,7 @@
   pages.forEach(function (p, i) {
     var n = p.querySelector('.top .num');
     if (n) n.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    p.setAttribute('data-n', String(i + 1).padStart(2, '0'));
   });
   // проверка: съдържание, което влиза в долната лента или излиза от страницата
   function checkOverflow() {
