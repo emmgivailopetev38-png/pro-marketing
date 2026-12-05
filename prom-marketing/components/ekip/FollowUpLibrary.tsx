@@ -49,7 +49,9 @@ export function FollowUpLibrary() {
 
   function card(m: FollowUpMaterial) {
     const link = materialLink(m);
-    const text = followUpText(msgFor(m.msg, m.pat), ime, link);
+    // „и за двата пътя“: формата (ти/Вие) следва отворения раздел
+    const pat: FollowUpPat = m.oba && (tab === "pari" || tab === "biznes") ? tab : m.pat;
+    const text = followUpText(msgFor(m.msg, pat), ime, link);
     return (
       <li key={m.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
         <div className="flex flex-wrap gap-1.5">
@@ -126,7 +128,7 @@ export function FollowUpLibrary() {
 
       {(tab === "pari" || tab === "biznes") && (
         <ul className="space-y-2">
-          {FOLLOW_UP.filter((m) => m.pat === tab).map(card)}
+          {FOLLOW_UP.filter((m) => m.pat === tab || m.oba).map(card)}
         </ul>
       )}
 
