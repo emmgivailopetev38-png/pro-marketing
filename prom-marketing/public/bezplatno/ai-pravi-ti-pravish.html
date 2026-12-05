@@ -6,8 +6,8 @@
 <style>
   /* екран от софтуера в рамка */
   .shot { background: #fff; border: 2px solid var(--line); border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(16,16,24,.14); margin-bottom: 16px; }
-  .shot .chrome { display: flex; align-items: center; gap: 10px; padding: 14px 22px; background: #f0f0f7; border-bottom: 2px solid var(--line); }
-  .shot .chrome i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #d4d4e0; }
+  .shot .chrome { display: flex; align-items: center; gap: 10px; padding: 14px 22px; background: var(--paper-2); border-bottom: 2px solid var(--line); }
+  .shot .chrome i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
   .shot .chrome span { margin-left: 12px; font-size: 24px; color: var(--muted); background: #fff; border-radius: 999px; padding: 4px 20px; }
   .shot img { display: block; width: 100%; height: 330px; object-fit: cover; object-position: top; }
   .shot img.zt { width: 160%; max-width: none; margin-left: -33.3%; }
@@ -16,10 +16,10 @@
   /* AI прави / ти правиш */
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .split > div { border-radius: 26px; padding: 22px 26px; font-size: 31px; line-height: 1.36; }
-  .split .ai { background: #eafaff; border: 2px solid #c6eef8; }
-  .split .you { background: #f3efff; border: 2px solid #e0d6ff; }
+  .split .ai { background: #f3ede3; border: 2px solid var(--line); }
+  .split .you { background: var(--paper-2); border: 2px solid var(--line); }
   .split .lbl { display: block; font-family: var(--head); font-size: 22px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
-  .split .ai .lbl { color: #0b7d96; }
+  .split .ai .lbl { color: var(--gold-3); }
   .split .you .lbl { color: var(--violet); }
   .sh { font-size: 36px; margin: 0 0 14px; }
   .split + .sh { margin-top: 30px; }
@@ -27,8 +27,8 @@
   table.cmp.who td { font-size: 30px; padding: 13px 20px; line-height: 1.3; }
   table.cmp.who th { padding: 18px 20px; }
   table.cmp.who td:first-child { width: 29%; }
-  table.cmp.who td:nth-child(2) { background: #f4fcff; }
-  table.cmp.who td:nth-child(3) { background: #f8f5ff; }
+  table.cmp.who td:nth-child(2) { background: #f3ede3; }
+  table.cmp.who td:nth-child(3) { background: var(--paper-2); }
   table.cmp.who td:first-child b { color: var(--violet); font-family: var(--head); font-size: 26px; margin-right: 6px; }
   .steps.tight .step p { margin: 0; }
   .checks.x.short { gap: 18px; }
@@ -38,173 +38,173 @@
 
 <!-- 1 · корица -->
 <section class="page dark">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Пари с AI · Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Как работи, стъпка по стъпка</div>
-  <h1>Какво прави AI <span class="g">и какво правиш ти</span></h1>
-  <p class="lead" style="margin-top:36px">Пътят до първия клиент в 6 стъпки. До всяка пише кое върши AI и кое остава за теб, с истински екрани от софтуера.</p>
-  <div style="margin-top:6px"><span class="pill">⏱ 6 минути</span><span class="pill">🖥 истински екрани</span></div>
-  <div class="spacer"></div>
-  <ol class="toc">
-    <li>6-те стъпки на една страница</li>
-    <li>Фирмата, сайтът и съобщението</li>
-    <li>Отговорите и показването</li>
-    <li>Какво не ти трябва</li>
-    <li>Трите инструмента</li>
-  </ol>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Пари с AI · Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Как работи, стъпка по стъпка</div>
+ <h1>Какво прави AI <span class="g">и какво правиш ти</span></h1>
+ <p class="lead" style="margin-top:36px">Пътят до първия клиент в 6 стъпки. До всяка пише кое върши AI и кое остава за теб, с истински екрани от софтуера.</p>
+ <div style="margin-top:6px"><span class="pill"> 6 минути</span><span class="pill"> истински екрани</span></div>
+ <div class="spacer"></div>
+ <ol class="toc">
+ <li>6-те стъпки на една страница</li>
+ <li>Фирмата, сайтът и съобщението</li>
+ <li>Отговорите и показването</li>
+ <li>Какво не ти трябва</li>
+ <li>Трите инструмента</li>
+ </ol>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 2 · ако не разбираш от AI -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Ако не разбираш от AI</div>
-  <h2>Техническата част я прави AI</h2>
-  <p>„Не разбирам от AI и програмиране“ и „не съм търговец“ са двете най-големи притеснения, които чуваме след обучението.</p>
-  <p>Затова разделихме пътя до първия клиент на 6 стъпки. При всяка се вижда коя част е на AI и коя е твоя.</p>
-  <p>Ако засега питаш ChatGPT само за дребни неща, това ти стига за начало. В програмата има 12 готови AI помощника за търсене, сайт, съобщения и отговори.</p>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Колкото по-напред по стъпките, толкова повече правиш ти. Последните две се упражняват на срещите на живо.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Ако не разбираш от AI</div>
+ <h2>Техническата част я прави AI</h2>
+ <p>„Не разбирам от AI и програмиране“ и „не съм търговец“ са двете най-големи притеснения, които чуваме след обучението.</p>
+ <p>Затова разделихме пътя до първия клиент на 6 стъпки. При всяка се вижда коя част е на AI и коя е твоя.</p>
+ <p>Ако засега питаш ChatGPT само за дребни неща, това ти стига за начало. В програмата има 12 готови AI помощника за търсене, сайт, съобщения и отговори.</p>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Колкото по-напред по стъпките, толкова повече правиш ти. Последните две се упражняват на срещите на живо.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 3 · обзорът -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">6-те стъпки на една страница</div>
-  <h2>Кой какво прави</h2>
-  <table class="cmp who">
-    <tr><th>Стъпката</th><th>AI и шаблоните</th><th>Ти</th></tr>
-    <tr><td><b>1</b>Фирмата</td><td>намира фирмите без сайт в града</td><td>избираш града и вида</td></tr>
-    <tr><td><b>2</b>Сайтът</td><td>прави го с един бутон</td><td>проверяваш го по чеклист</td></tr>
-    <tr><td><b>3</b>Съобщението</td><td>готов текст с линк към сайта</td><td>пращаш го на всяка фирма</td></tr>
-    <tr><td><b>4</b>Отговорите</td><td>AI помощникът предлага отговор</td><td>прочиташ го и пращаш</td></tr>
-    <tr><td><b>5</b>Показването</td><td>готов сценарий за 15 минути</td><td>показваш сайта на собственика</td></tr>
-    <tr><td><b>6</b>Цената</td><td>цени, оферта, договор, фактура</td><td>казваш цената и замълчаваш</td></tr>
-  </table>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Собственикът говори с теб. Всичко около разговора го подготвят AI и шаблоните.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">6-те стъпки на една страница</div>
+ <h2>Кой какво прави</h2>
+ <table class="cmp who">
+ <tr><th>Стъпката</th><th>AI и шаблоните</th><th>Ти</th></tr>
+ <tr><td><b>1</b>Фирмата</td><td>намира фирмите без сайт в града</td><td>избираш града и вида</td></tr>
+ <tr><td><b>2</b>Сайтът</td><td>прави го с един бутон</td><td>проверяваш го по чеклист</td></tr>
+ <tr><td><b>3</b>Съобщението</td><td>готов текст с линк към сайта</td><td>пращаш го на всяка фирма</td></tr>
+ <tr><td><b>4</b>Отговорите</td><td>AI помощникът предлага отговор</td><td>прочиташ го и пращаш</td></tr>
+ <tr><td><b>5</b>Показването</td><td>готов сценарий за 15 минути</td><td>показваш сайта на собственика</td></tr>
+ <tr><td><b>6</b>Цената</td><td>цени, оферта, договор, фактура</td><td>казваш цената и замълчаваш</td></tr>
+ </table>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Собственикът говори с теб. Всичко около разговора го подготвят AI и шаблоните.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 4 · стъпка 1 -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Стъпка 1 · фирмата</div>
-  <h2>AI намира фирмите без сайт</h2>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo/tarsachat</span></div><img class="zt" src="assets/shot-tarsachat.jpg" alt="Търсачът в petevai.com"></div>
-  <p class="cap">Търсачът в petevai.com, екран от демото</p>
-  <div class="split">
-    <div class="ai"><span class="lbl">🤖 AI прави</span>Търси в града фирми с профил в Google и добри отзиви, които нямат сайт. Дава ти телефона и имейла им.</div>
-    <div class="you"><span class="lbl">🙋 Ти правиш</span>Избираш града и вида фирма. После решаваш на кои да пишеш.</div>
-  </div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Стъпка 1 · фирмата</div>
+ <h2>AI намира фирмите без сайт</h2>
+ <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo/tarsachat</span></div><img class="zt" src="assets/shot-tarsachat.jpg" alt="Търсачът в petevai.com"></div>
+ <p class="cap">Търсачът в petevai.com, екран от демото</p>
+ <div class="split">
+ <div class="ai"><span class="lbl"> AI прави</span>Търси в града фирми с профил в Google и добри отзиви, които нямат сайт. Дава ти телефона и имейла им.</div>
+ <div class="you"><span class="lbl"> Ти правиш</span>Избираш града и вида фирма. После решаваш на кои да пишеш.</div>
+ </div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 5 · стъпка 2 -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Стъпка 2 · сайтът</div>
-  <h2>Сайт с един бутон</h2>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/s/valna</span></div><img src="assets/shot-site-desktop.jpg" alt="Примерен сайт, направен в petevai.com"></div>
-  <p class="cap">Примерен сайт, направен в софтуера</p>
-  <div class="split">
-    <div class="ai"><span class="lbl">🤖 AI прави</span>Прави сайта и подрежда текстовете и снимките. Промените ги прави, като му ги кажеш с обикновени думи.</div>
-    <div class="you"><span class="lbl">🙋 Ти правиш</span>Пишеш името на фирмата и натискаш „Направи сайт“. После го проверяваш по чеклиста „10 минути до готов сайт“.</div>
-  </div>
-  <div class="spacer"></div>
-  <p class="small muted" style="margin:0">Примерният сайт не излиза в Google. Вижда го само човекът, на когото пратиш линка.</p>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Стъпка 2 · сайтът</div>
+ <h2>Сайт с един бутон</h2>
+ <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/s/valna</span></div><img src="assets/shot-site-desktop.jpg" alt="Примерен сайт, направен в petevai.com"></div>
+ <p class="cap">Примерен сайт, направен в софтуера</p>
+ <div class="split">
+ <div class="ai"><span class="lbl"> AI прави</span>Прави сайта и подрежда текстовете и снимките. Промените ги прави, като му ги кажеш с обикновени думи.</div>
+ <div class="you"><span class="lbl"> Ти правиш</span>Пишеш името на фирмата и натискаш „Направи сайт“. После го проверяваш по чеклиста „10 минути до готов сайт“.</div>
+ </div>
+ <div class="spacer"></div>
+ <p class="small muted" style="margin:0">Примерният сайт не излиза в Google. Вижда го само човекът, на когото пратиш линка.</p>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 6 · стъпка 3 -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Стъпка 3 · съобщението</div>
-  <h2>Готов текст с линк</h2>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo</span></div><img class="zd" src="assets/shot-demo.jpg" alt="Таблото в petevai.com с демо данни"></div>
-  <p class="cap">Таблото в petevai.com, с демо данни</p>
-  <div class="split">
-    <div class="ai"><span class="lbl">🤖 AI и шаблоните</span>Кратко съобщение с линк към сайта, направен за фирмата. Софтуерът отбелязва на кого е пратено и колко пъти е отворен сайтът.</div>
-    <div class="you"><span class="lbl">🙋 Ти правиш</span>Решаваш на кои фирми да пишеш и пращаш, на всяка поотделно. По 20 на вечер.</div>
-  </div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Стъпка 3 · съобщението</div>
+ <h2>Готов текст с линк</h2>
+ <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>petevai.com/demo</span></div><img class="zd" src="assets/shot-demo.jpg" alt="Таблото в petevai.com с демо данни"></div>
+ <p class="cap">Таблото в petevai.com, с демо данни</p>
+ <div class="split">
+ <div class="ai"><span class="lbl"> AI и шаблоните</span>Кратко съобщение с линк към сайта, направен за фирмата. Софтуерът отбелязва на кого е пратено и колко пъти е отворен сайтът.</div>
+ <div class="you"><span class="lbl"> Ти правиш</span>Решаваш на кои фирми да пишеш и пращаш, на всяка поотделно. По 20 на вечер.</div>
+ </div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 7 · стъпка 4 -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Стъпка 4 · отговорите</div>
-  <h2>Когато ти отговорят</h2>
-  <div class="msg them"><span class="lbl">Собственикът</span>Скъпо е.</div>
-  <div class="msg me"><span class="lbl">📋 Готовият отговор</span>Разбирам Ви. Нека го погледнем така: ако сайтът Ви доведе само един нов клиент на месец, колко ще Ви донесе той? Можем да започнем и с по-малкия вариант и да надградим, когато видите резултат. Кое Ви е по-удобно?</div>
-  <p>Това е един от 12-те готови отговора. За всичко друго е AI помощникът: поставяш какво е писал собственикът и получаваш отговор.</p>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Ти само го прочиташ и го пращаш.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Стъпка 4 · отговорите</div>
+ <h2>Когато ти отговорят</h2>
+ <div class="msg them"><span class="lbl">Собственикът</span>Скъпо е.</div>
+ <div class="msg me"><span class="lbl"> Готовият отговор</span>Разбирам Ви. Нека го погледнем така: ако сайтът Ви доведе само един нов клиент на месец, колко ще Ви донесе той? Можем да започнем и с по-малкия вариант и да надградим, когато видите резултат. Кое Ви е по-удобно?</div>
+ <p>Това е един от 12-те готови отговора. За всичко друго е AI помощникът: поставяш какво е писал собственикът и получаваш отговор.</p>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Ти само го прочиташ и го пращаш.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 8 · стъпки 5 и 6 -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Стъпки 5 и 6 · показването и цената</div>
-  <h2>Тук повечето го правиш ти</h2>
-  <h3 class="sh">5 · Показваш сайта за 15 минути</h3>
-  <div class="split">
-    <div class="ai"><span class="lbl">📋 Готово за теб</span>Сценарият „15 минути на екран“.</div>
-    <div class="you"><span class="lbl">🙋 Ти правиш</span>Видео разговор със собственика: отваряш сайта му и минавате през него.</div>
-  </div>
-  <h3 class="sh">6 · Цената и плащането</h3>
-  <div class="split">
-    <div class="ai"><span class="lbl">📋 Готово за теб</span>Цените, офертата, договорът, фактурата и линкът за плащане.</div>
-    <div class="you"><span class="lbl">🙋 Ти правиш</span>Казваш цената след показването, с три варианта, и замълчаваш.</div>
-  </div>
-  <div class="spacer"></div>
-  <div class="honest" style="margin:0"><b>Честно:</b> да пишеш на хора и да показваш сайта за 15 минути се учи. Упражняваме го по двойки на срещите на живо всяка седмица.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Стъпки 5 и 6 · показването и цената</div>
+ <h2>Тук повечето го правиш ти</h2>
+ <h3 class="sh">5 · Показваш сайта за 15 минути</h3>
+ <div class="split">
+ <div class="ai"><span class="lbl"> Готово за теб</span>Сценарият „15 минути на екран“.</div>
+ <div class="you"><span class="lbl"> Ти правиш</span>Видео разговор със собственика: отваряш сайта му и минавате през него.</div>
+ </div>
+ <h3 class="sh">6 · Цената и плащането</h3>
+ <div class="split">
+ <div class="ai"><span class="lbl"> Готово за теб</span>Цените, офертата, договорът, фактурата и линкът за плащане.</div>
+ <div class="you"><span class="lbl"> Ти правиш</span>Казваш цената след показването, с три варианта, и замълчаваш.</div>
+ </div>
+ <div class="spacer"></div>
+ <div class="honest" style="margin:0"><b>Честно:</b> да пишеш на хора и да показваш сайта за 15 минути се учи. Упражняваме го по двойки на срещите на живо всяка седмица.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 9 · какво не ти трябва -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Какво не ти трябва</div>
-  <h2>Пет неща, които не ти трябват</h2>
-  <ul class="checks x short">
-    <li><div><b>Програмиране.</b> Сайтът излиза от един бутон.</div></li>
-    <li><div><b>Око за дизайн.</b> AI подрежда текстовете и снимките. Има и 10 готови шаблона по вид фирма.</div></li>
-    <li><div><b>Английски.</b> Всичко в програмата е на български.</div></li>
-    <li><div><b>Звънене на непознати.</b> Първо пишеш. Разговор има, когато собственикът поиска да види сайта си.</div></li>
-    <li><div><b>Снимане пред камера.</b> Видеа и профили в мрежите не са част от тази работа.</div></li>
-  </ul>
-  <div class="spacer"></div>
-  <div class="quote" style="padding:30px 36px"><p style="margin-bottom:12px">Обясняваш го дори за лаици като мен.</p><div class="who">Нели · основател на B2B платформа, клиент на Ивайло (не е ученичка в „Пари с AI“)</div></div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Какво не ти трябва</div>
+ <h2>Пет неща, които не ти трябват</h2>
+ <ul class="checks x short">
+ <li><div><b>Програмиране.</b> Сайтът излиза от един бутон.</div></li>
+ <li><div><b>Око за дизайн.</b> AI подрежда текстовете и снимките. Има и 10 готови шаблона по вид фирма.</div></li>
+ <li><div><b>Английски.</b> Всичко в програмата е на български.</div></li>
+ <li><div><b>Звънене на непознати.</b> Първо пишеш. Разговор има, когато собственикът поиска да види сайта си.</div></li>
+ <li><div><b>Снимане пред камера.</b> Видеа и профили в мрежите не са част от тази работа.</div></li>
+ </ul>
+ <div class="spacer"></div>
+ <div class="quote" style="padding:30px 36px"><p style="margin-bottom:12px">Обясняваш го дори за лаици като мен.</p><div class="who">Нели · основател на B2B платформа, клиент на Ивайло (не е ученичка в „Пари с AI“)</div></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 10 · трите инструмента -->
 <section class="page">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Инструментите</div>
-  <h2>Точно три</h2>
-  <div class="steps tight">
-    <div class="step"><div class="n">1</div><div><h3>Софтуерът petevai.com</h3><p>Прави сайта и системата на клиента и пази кой на кой етап е. Безплатен е за 4-те месеца, после е платен.</p></div></div>
-    <div class="step"><div class="n">2</div><div><h3>Claude или ChatGPT</h3><p>С 12-те готови AI помощника. Пишеш им на български, както пишеш на човек.</p></div></div>
-    <div class="step"><div class="n">3</div><div><h3>Телефонът</h3><p>За съобщенията към фирмите.</p></div></div>
-  </div>
-  <div class="spacer"></div>
-  <div class="tip" style="margin:0">Разгледай софтуера още тази вечер, с примерни данни: <a class="link" href="https://petevai.com/demo">petevai.com/demo</a>. Целият път е показан и във видеото <a class="link" href="https://ivailopetev.com/podaraci/demo">ivailopetev.com/podaraci/demo</a>.</div>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Инструментите</div>
+ <h2>Точно три</h2>
+ <div class="steps tight">
+ <div class="step"><div class="n">1</div><div><h3>Софтуерът petevai.com</h3><p>Прави сайта и системата на клиента и пази кой на кой етап е. Безплатен е за 4-те месеца, после е платен.</p></div></div>
+ <div class="step"><div class="n">2</div><div><h3>Claude или ChatGPT</h3><p>С 12-те готови AI помощника. Пишеш им на български, както пишеш на човек.</p></div></div>
+ <div class="step"><div class="n">3</div><div><h3>Телефонът</h3><p>За съобщенията към фирмите.</p></div></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="tip" style="margin:0">Разгледай софтуера още тази вечер, с примерни данни: <a class="link" href="https://petevai.com/demo">petevai.com/demo</a>. Целият път е показан и във видеото <a class="link" href="https://ivailopetev.com/podaraci/demo">ivailopetev.com/podaraci/demo</a>.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <!-- 11 · следващата стъпка -->
 <section class="page dark">
-  <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
-  <div class="kicker">Следващата стъпка</div>
-  <h2>Коя стъпка ти изглежда най-трудна?</h2>
-  <p class="lead">Пиши ни номера ѝ в отговор на съобщението, с което ти пратихме този файл. Ще ти предложим ден и час.</p>
-  <div class="spacer"></div>
-  <a class="cta" href="https://ivailopetev.com/razgovor">Или си избери час <small>ivailopetev.com/razgovor</small></a>
-  <p class="small muted" style="margin-top:28px;margin-bottom:0">Това не е схема за бързо забогатяване. Иска работа и постоянство, а резултатите не са гарантирани.</p>
-  <div class="bot"><div class="bar"></div><span>🌐 petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Какво прави AI</div><div class="num"></div></div>
+ <div class="kicker">Следващата стъпка</div>
+ <h2>Коя стъпка ти изглежда най-трудна?</h2>
+ <p class="lead">Пиши ни номера ѝ в отговор на съобщението, с което ти пратихме този файл. Ще ти предложим ден и час.</p>
+ <div class="spacer"></div>
+ <a class="cta" href="https://ivailopetev.com/razgovor">Или си избери час <small>ivailopetev.com/razgovor</small></a>
+ <p class="small muted" style="margin-top:28px;margin-bottom:0">Това не е схема за бързо забогатяване. Иска работа и постоянство, а резултатите не са гарантирани.</p>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Ивайло Петев</span></div>
 </section>
 
 <script src="assets/fu.js"></script>
