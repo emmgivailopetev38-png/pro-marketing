@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getTeamActor } from "@/lib/team/session";
 import { OFERTA_3900_HTML } from "@/lib/team/dokumenti/oferta-3900";
 import { B2B_PROCES_HTML } from "@/lib/team/dokumenti/b2b-proces";
+import { FOLLOW_UP_KARTA_HTML } from "@/lib/team/dokumenti/follow-up-karta";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ const DOCS: Record<string, string> = {
   "oferta-3900": OFERTA_3900_HTML,
   // Процесът за фирми (02.12.2026) — без цени и без линкове към записите.
   "b2b-proces": B2B_PROCES_HTML,
+  // Follow-up картата (05.12.2026): правилата, графикът и „той казва → пращаш“. Без цени.
+  "follow-up": FOLLOW_UP_KARTA_HTML,
 };
 
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
