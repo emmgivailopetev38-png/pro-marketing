@@ -9,6 +9,7 @@ import { inviteOrganizer } from "./closer-calendar";
 import { notifyOwnerBooking } from "./notify";
 import { isLive } from "./kalendar-rules";
 import { fmtSofia, sofiaLocalToIso } from "./time";
+import { TOMBOLA_MEET, tombolaKey, zaetoZaIvailo } from "./tombola-konsultacia-rules";
 import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
 
 /**
@@ -75,7 +76,7 @@ export async function tombolaSlots(now: Date = new Date()): Promise<TombolaDen[]
       const iso = sofiaLocalToIso(s);
       if (!iso) return false;
       const t = new Date(iso).getTime();
-      return t - now.getTime() >= LEAD_MS && !busy.has(new Date(iso).toISOString());
+      return t - now.getTime() >= LEAD_MS && !busy.has(new Date(iso).toISOString()) && !zaetoZaIvailo(s, TOMBOLA_MINUTI);
     }),
   })).filter((d) => d.slots.length > 0);
 }
@@ -97,7 +98,7 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
   const phone = (input.phone ?? "").trim();
   if (!name || !email || !phone) return { ok: false, error: "Попълни име, телефон и имейл.", code: "invalid" };
   if (!ePechelivsh(phone)) {
-    return { ok: false, error: "Този телефон не е сред тримата печеливши. Пиши с номера, с който се записа за обучението.", code: "ne_pechelivsh" };
+    return { ok: false, error: "Този телефон не е сред печелившите. Пиши с номера, с който се записа за обучението.", code: "ne_pechelivsh" };
   }
   const startIso = sofiaLocalToIso(input.slot);
   if (!startIso) return { ok: false, error: "Невалиден час.", code: "invalid" };
@@ -116,14 +117,19 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
   if (!contact.contact_id) return { ok: false, error: "Записът не мина. Опитай пак.", code: "server" };
 
   const booking = await upsertBooking({
+    // Свой ключ: среща в същия час от общия календар не се презаписва.
+    cal_booking_id: tombolaKey(startIso, email),
     attendee_name: name,
     attendee_email: email,
     attendee_phone: phone,
     scheduled_at: startIso,
     duration_minutes: TOMBOLA_MINUTI,
     status: "accepted",
-    notes: "🎟 Томбола от обучението 29.11 · безплатна консултация с Ивайло · 30 мин",
+    meeting_url: TOMBOLA_MEET,
+    notes: "🎟 Томбола от обучението · безплатна консултация с Ивайло · 30 мин",
     source: "tombola",
+    // Води я Ивайло: без клоузър (иначе картонът и срещата отиват при Георги/Тео).
+    vodi: "ivailo",
   });
   if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак.", code: "server" };
 
@@ -131,7 +137,7 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
   const opisanie = [
     "Печелиш от томболата на обучението „Допълнителен доход с AI“.",
     "30 минути лично с Ивайло: правим твоя план за първия клиент.",
-    "Линкът за разговора идва преди срещата, на имейла или във Viber.",
+    `Линк за разговора (Google Meet): ${TOMBOLA_MEET}`,
     "Подаръците: https://ivailopetev.com/podaraci",
   ].join("\n");
 
@@ -142,7 +148,7 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p>Здравей, ${escapeHtml(name.split(/\s+/)[0] || name)}!</p>
 <p>Часът ти е записан: <strong>${escapeHtml(when)}</strong> (София), 30 минути, онлайн.</p>
-<p>Линкът за разговора идва преди срещата, на имейла или във Viber.</p>
+<p>Линк за разговора (Google Meet): <a href="${TOMBOLA_MEET}">${TOMBOLA_MEET}</a><br/>Влез 2–3 минути по-рано, от компютър или телефон.</p>
 <p>Дотогава: виж подаръците на <a href="https://ivailopetev.com/podaraci">ivailopetev.com/podaraci</a> и ако можеш, мини теста. Така за 30-те минути правим повече.</p>
 <p>До скоро!<br/>Ивайло</p>
 </div>`,
@@ -159,6 +165,8 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
             minutes: TOMBOLA_MINUTI,
             summary: "🎟 Консултация с Ивайло · 30 минути",
             description: opisanie,
+            location: TOMBOLA_MEET,
+            url: TOMBOLA_MEET,
             organizer: org,
             attendee: { name, email },
             alarmMinutes: 60,
@@ -179,9 +187,9 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
 <p><strong>🎟 Томбола · ${escapeHtml(name)} · ${escapeHtml(when)}</strong></p>
 <p>Печеливш от уебинара си записа безплатната консултация (30 мин, водиш я ти).</p>
 <p>Телефон: ${escapeHtml(phone)} · Имейл: ${escapeHtml(email)}</p>
-<p>Прати му линка за срещата преди разговора (Viber или имейл).</p>
+<p>Линкът е в поканата му (стаята за томболата): <a href="${TOMBOLA_MEET}">${TOMBOLA_MEET}</a>. Влизаш в часа и го пускаш с „Admit“.</p>
 </div>`,
-    text: `🎟 Томбола · ${name} · ${when}\nТелефон: ${phone} · Имейл: ${email}\nПрати му линка за срещата преди разговора.`,
+    text: `🎟 Томбола · ${name} · ${when}\nТелефон: ${phone} · Имейл: ${email}\nЛинкът е в поканата му: ${TOMBOLA_MEET}`,
     attachments: [
       {
         filename: "sreshta.ics",
@@ -193,10 +201,13 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
             startISO: startIso,
             minutes: TOMBOLA_MINUTI,
             summary: `🎟 Томбола · ${name} · 30 мин`,
-            description: `Телефон: ${phone}\nИмейл: ${email}\nБезплатната консултация от томболата. Прати му линка преди срещата.`,
+            description: `Телефон: ${phone}\nИмейл: ${email}\nБезплатната консултация от томболата. Линкът е в поканата му: ${TOMBOLA_MEET}`,
+            location: TOMBOLA_MEET,
+            url: TOMBOLA_MEET,
             organizer: org,
             attendee: { name: "Ивайло", email: own },
-            transparent: true,
+            // Водиш я ти → заето време (не „свободно“ като копията на екипните срещи).
+            transparent: false,
             alarmMinutes: 30,
           }),
           "utf8"
@@ -213,7 +224,7 @@ export async function bookTombola(input: TombolaInput, now: Date = new Date()): 
     phone,
     email,
     business: null,
-    note: "🎟 Безплатна консултация от томболата · 30 мин · водиш я ти. Прати му линка преди срещата.",
+    note: `🎟 Безплатна консултация от томболата · 30 мин · водиш я ти. Линкът е в поканата му: ${TOMBOLA_MEET}`,
     scheduledAtIso: startIso,
     calendarInviteSent: true,
   }).catch(() => {});
