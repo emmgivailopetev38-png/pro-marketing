@@ -8,7 +8,15 @@ import type { TeamActor } from "./session";
 import type { Person } from "./sreshti-zastapvane";
 import { MEETING_MSG_LABEL, dueKind, sentKindsFor, type MeetingMsgKind } from "./sreshta-saobshtenia";
 import { loadIvailoClaimsForPeople } from "./ivailo";
-import { cleanMeetingNote, readMeetingNotes, withMeetingNote, type MeetingNote } from "./sreshta-belezhki";
+import {
+  changeMeetingNote,
+  cleanMeetingNote,
+  mozheDaPromeniBelezhka,
+  readMeetingNotes,
+  withMeetingNote,
+  type MeetingNote,
+  type NoteViewer,
+} from "./sreshta-belezhki";
 
 /**
  * Съобщенията към хората за срещите им — кое е на ред и кое е пратено.
@@ -177,7 +185,7 @@ export async function saveMeetingNote(args: {
     .maybeSingle();
   if (!b) return { ok: false, error: "Срещата не е намерена." };
   const nowIso = new Date().toISOString();
-  const note: MeetingNote = { at: nowIso, by: args.actor.name, text };
+  const note: MeetingNote = { at: nowIso, by: args.actor.name, text, by_id: args.actor.member?.id ?? "owner" };
   const { error } = await sb
     .from("bookings")
     .update({ raw_payload: withMeetingNote(b.raw_payload, note), updated_at: nowIso })
@@ -207,6 +215,68 @@ export async function saveMeetingNote(args: {
     });
   }
   return { ok: true, contactId, note };
+}
+
+/** Кой гледа бележките — за бутоните ✏️ / 🗑 (виж mozheDaPromeniBelezhka). */
+export function noteViewerOf(actor: TeamActor | null): NoteViewer | null {
+  if (!actor) return null;
+  if (actor.kind === "owner") return { kind: "owner" };
+  return { kind: "member", id: actor.member.id, name: actor.name, role: actor.member.role };
+}
+
+/**
+ * ✏️ / 🗑 бележка към срещата (07.12.2026, Сезер: „изплясках една на грешно
+ * място“). Само авторът, мениджърът и Ивайло. Копието в картона (активността
+ * `note` със същия час и booking_id) се поправя/трие заедно с нея.
+ */
+export async function changeMeetingNoteByTeam(args: {
+  actor: TeamActor;
+  bookingId: string;
+  at: string;
+  op: "edit" | "delete";
+  text?: string;
+}): Promise<{ ok: boolean; error?: string; contactId?: string | null }> {
+  const text = args.op === "edit" ? cleanMeetingNote(args.text) : "";
+  if (args.op === "edit" && !text) return { ok: false, error: "Бележката е празна — ако искаш да я махнеш, натисни „🗑 Изтрий“." };
+  const sb = createServiceClient();
+  const { data: b } = await sb.from("bookings").select("id, raw_payload").eq("id", args.bookingId).maybeSingle();
+  if (!b) return { ok: false, error: "Срещата не е намерена." };
+  const note = readMeetingNotes(b.raw_payload).find((n) => n.at === args.at);
+  if (!note) return { ok: false, error: "Бележката я няма — опресни страницата." };
+  if (!mozheDaPromeniBelezhka(note, noteViewerOf(args.actor))) {
+    return { ok: false, error: `Бележката е от ${note.by} — променят я авторът ѝ, мениджърът или Ивайло.` };
+  }
+  const nowIso = new Date().toISOString();
+  const r = changeMeetingNote(
+    b.raw_payload,
+    args.op === "edit" ? { op: "edit", at: args.at, text, by: args.actor.name, now: nowIso } : { op: "delete", at: args.at }
+  );
+  if (!r) return { ok: false, error: "Бележката я няма — опресни страницата." };
+  const { error } = await sb.from("bookings").update({ raw_payload: r.raw, updated_at: nowIso }).eq("id", b.id);
+  if (error) return { ok: false, error: `Не се записа: ${error.message}` };
+
+  // Копието в картона: същият час (occurred_at = at) и същата среща.
+  const { data: acts } = await sb
+    .from("contact_activities")
+    .select("id, contact_id, metadata")
+    .eq("activity_type", "note")
+    .eq("metadata->>booking_id", b.id)
+    .eq("occurred_at", args.at)
+    .limit(5);
+  const copies = ((acts ?? []) as Array<{ id: string; contact_id: string; metadata: Record<string, unknown> | null }>).filter(
+    (a) => (a.metadata ?? {}).booking_note === true
+  );
+  for (const a of copies) {
+    if (args.op === "delete") {
+      await sb.from("contact_activities").delete().eq("id", a.id);
+    } else {
+      await sb
+        .from("contact_activities")
+        .update({ body: text, metadata: { ...(a.metadata ?? {}), note: text, edited_at: nowIso, edited_by: args.actor.name } })
+        .eq("id", a.id);
+    }
+  }
+  return { ok: true, contactId: copies[0]?.contact_id ?? null };
 }
 
 export interface ClosedMeeting {

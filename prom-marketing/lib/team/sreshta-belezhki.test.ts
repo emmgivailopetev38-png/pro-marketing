@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MEETING_NOTE_MAX, MEETING_NOTES_KEEP, cleanMeetingNote, readMeetingNotes, withMeetingNote } from "./sreshta-belezhki";
+import {
+  MEETING_NOTE_MAX,
+  MEETING_NOTES_KEEP,
+  changeMeetingNote,
+  cleanMeetingNote,
+  mozheDaPromeniBelezhka,
+  readMeetingNotes,
+  withMeetingNote,
+} from "./sreshta-belezhki";
 
 describe("readMeetingNotes", () => {
   it("празно или счупено → няма бележки", () => {
@@ -70,5 +78,57 @@ describe("withMeetingNote", () => {
     expect(out).toHaveLength(MEETING_NOTES_KEEP);
     expect(out[0].text).toBe("№1");
     expect(out.at(-1)).toEqual(note);
+  });
+});
+
+describe("mozheDaPromeniBelezhka — кой вижда ✏️ / 🗑", () => {
+  const sezer = { kind: "member", id: "m-sezer", name: "Сезер Дурмуш", role: "setter" } as const;
+  const teo = { kind: "member", id: "m-teo", name: "Теодор", role: "sales" } as const;
+  const rey = { kind: "member", id: "m-rey", name: "Рей", role: "manager" } as const;
+
+  it("Ивайло и мениджърът — всяка бележка", () => {
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш", by_id: "m-sezer" }, { kind: "owner" })).toBe(true);
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш", by_id: "m-sezer" }, rey)).toBe(true);
+  });
+
+  it("авторът — своята (по id), другият — не", () => {
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш", by_id: "m-sezer" }, sezer)).toBe(true);
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш", by_id: "m-sezer" }, teo)).toBe(false);
+  });
+
+  it("старите бележки без by_id — по името", () => {
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш" }, sezer)).toBe(true);
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш" }, teo)).toBe(false);
+  });
+
+  it("без зрител — нищо", () => {
+    expect(mozheDaPromeniBelezhka({ by: "Сезер Дурмуш" }, null)).toBe(false);
+  });
+});
+
+describe("changeMeetingNote — ✏️ / 🗑", () => {
+  const a = { at: "2026-12-07T15:44:25.758Z", by: "Сезер Дурмуш", text: "на грешно място" };
+  const b = { at: "2026-12-07T15:47:53.865Z", by: "Сезер Дурмуш", text: "правилната" };
+  const raw = { notes: "Записа: Сезер", team_notes: [a, b] };
+
+  it("триене — маха само нея, другото в raw_payload остава", () => {
+    const r = changeMeetingNote(raw, { op: "delete", at: a.at })!;
+    expect(r.before).toEqual(a);
+    expect(readMeetingNotes(r.raw)).toEqual([b]);
+    expect(r.raw.notes).toBe("Записа: Сезер");
+  });
+
+  it("редакция — новият текст + кой и кога", () => {
+    const r = changeMeetingNote(raw, { op: "edit", at: a.at, text: "поправено", by: "Сезер Дурмуш", now: "2026-12-07T16:00:00.000Z" })!;
+    expect(r.before.text).toBe("на грешно място");
+    expect(readMeetingNotes(r.raw)).toEqual([
+      { ...a, text: "поправено", edited_at: "2026-12-07T16:00:00.000Z", edited_by: "Сезер Дурмуш" },
+      b,
+    ]);
+  });
+
+  it("няма такава бележка → null", () => {
+    expect(changeMeetingNote(raw, { op: "delete", at: "2026-01-01T00:00:00.000Z" })).toBeNull();
+    expect(changeMeetingNote(null, { op: "delete", at: a.at })).toBeNull();
   });
 });
