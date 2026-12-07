@@ -17,7 +17,7 @@ const ZA_KOGO = [
 ];
 
 /**
- * /konsultacia — къс лендинг от рекламата (03.12.2026): една цел — име и телефон.
+ * /konsultacia — къс лендинг от рекламата (03.12.2026): една цел — име, имейл и телефон.
  * Визуалният език е на VSL страниците (тъмно + жълто), но без 10-мин видео и
  * без въпроси: двете кратки видеа, „за кого е“ и формата. Лентата отдолу на
  * телефона (VslStickyCta) се появява, щом заглавието излезе от екрана.
@@ -49,7 +49,7 @@ export function KonsultaciaLanding() {
           Искаш втори доход, <span className="text-[#facc15]">но нямаш време</span> за втора работа?
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#c9c9d1] md:text-lg">
-          Остави си име и телефон. Екипът ми ти звъни същия или следващия работен ден, говорите 10 минути и разбираш дали
+          Остави си име, имейл и телефон. Екипът ми ти звъни същия или следващия работен ден, говорите 10 минути и разбираш дали
           това е за теб. Безплатно е и не те задължава с нищо.
         </p>
         <a
@@ -108,7 +108,7 @@ export function KonsultaciaLanding() {
         <div className="mb-8 text-center">
           <h2 className="font-display text-[clamp(26px,5vw,40px)] font-extrabold leading-tight">Запази си безплатния разговор</h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#c9c9d1]">
-            Име и телефон — нищо повече. Звъним ти същия или следващия работен ден.
+            Име, имейл и телефон. Звъним ти същия или следващия работен ден.
           </p>
         </div>
         <LeadForma stranica="konsultacia" submitLabel="Искам разговора →" />

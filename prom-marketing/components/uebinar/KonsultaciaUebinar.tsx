@@ -65,7 +65,7 @@ export function KonsultaciaUebinar() {
               Искаш втори доход, <mark>но нямаш време</mark> за втора работа?
             </h1>
             <p className="nz-sub">
-              Остави си име и телефон. Екипът ми ти звъни същия или следващия работен ден, говорите 10 минути и разбираш
+              Остави си име, имейл и телефон. Екипът ми ти звъни същия или следващия работен ден, говорите 10 минути и разбираш
               дали това е за теб. Безплатно е и не те задължава с нищо.
             </p>
             <a href={`#${FORM_ID}`} className="nz-btn nzk-cta">
@@ -134,7 +134,7 @@ export function KonsultaciaUebinar() {
           <div className="nz-wrap nz-narrow">
             <div className="nz-center">
               <h2 className="nz-h2">Запази си безплатния разговор</h2>
-              <p className="nz-lead">Име и телефон — нищо повече. Звъним ти същия или следващия работен ден.</p>
+              <p className="nz-lead">Име, имейл и телефон. Звъним ти същия или следващия работен ден.</p>
             </div>
             <div className="nzk-forma-in">
               <LeadForma stranica="konsultacia" submitLabel="Искам разговора →" vid="uebinar" />

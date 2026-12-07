@@ -12,7 +12,7 @@ import "./konsultacia.css";
  * promarketing.pw/konsultacia пренасочва насам (proxy.ts). Не се индексира.
  */
 const TITLE = "Безплатен стратегически разговор · Ивайло Петев";
-const DESCRIPTION = "Остави име и телефон — екипът ти звъни и за 10 минути разбираш дали вторият доход с AI е за теб.";
+const DESCRIPTION = "Остави име, имейл и телефон — екипът ти звъни и за 10 минути разбираш дали вторият доход с AI е за теб.";
 const OG_IMAGE = { url: `${UEBINAR_ORIGIN}/ivailo/og.jpg?v=0312`, width: 1200, height: 630 };
 
 export const metadata: Metadata = {
