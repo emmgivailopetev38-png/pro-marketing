@@ -37,3 +37,39 @@ describe("pravoNa — какво сървърът приема", () => {
     expect(mozhe(chlen("marketing", null, { zvanene: true }))).toEqual(["zvanene", "sreshta"]);
   });
 });
+
+describe("pravoNa — 🔥 затоплящите материали (07.12.2026)", () => {
+  const dobavya = (k: Parameters<typeof pravoNa>[0]) => pravoNa(k, "zatoplyane") === null;
+  const skriva = (k: Parameters<typeof pravoNa>[0]) => pravoNa(k, "zatoplyane_skrii") === null;
+
+  it("добавя линк: сетър, клоузър, мениджър, Ивайло", () => {
+    expect(dobavya({ kind: "owner" })).toBe(true);
+    expect(dobavya(chlen("setter"))).toBe(true);
+    expect(dobavya(chlen("sales"))).toBe(true);
+    expect(dobavya(chlen("manager", "revstream"))).toBe(true);
+  });
+
+  it("скрива линк: само мениджърът и Ивайло", () => {
+    expect(skriva({ kind: "owner" })).toBe(true);
+    expect(skriva(chlen("manager", "revstream"))).toBe(true);
+    expect(skriva(chlen("setter"))).toBe(false);
+    expect(skriva(chlen("sales"))).toBe(false);
+    // отметка в правата не дава скриване
+    expect(skriva(chlen("sales", null, { ekipat: true, liidove: true }))).toBe(false);
+  });
+
+  it("консултантът и „Напомняния“ — нито едното", () => {
+    for (const k of [chlen("manager", "konsultant"), chlen("napomnyane"), chlen("napomnyane", null, { zvanene: true })]) {
+      expect(dobavya(k)).toBe(false);
+      expect(skriva(k)).toBe(false);
+    }
+    expect(pravoNa(chlen("manager", "konsultant"), "zatoplyane_skrii")).toMatch(/само за преглед/);
+  });
+
+  it("изпълнение и маркетинг добавят само с включена опашка / лийдове / продажби", () => {
+    expect(dobavya(chlen("delivery"))).toBe(false);
+    expect(dobavya(chlen("marketing"))).toBe(false);
+    expect(dobavya(chlen("marketing", null, { liidove: true }))).toBe(true);
+    expect(skriva(chlen("marketing", null, { liidove: true }))).toBe(false);
+  });
+});

@@ -23,15 +23,21 @@ export type EkipDeistvie =
   /** „🧠 Поискай анализ“ в /ekip/razgovori */
   | "analiz"
   /** изходите в /ekip/napomnyaniya */
-  | "napomnyane";
+  | "napomnyane"
+  /** „🔥 Затоплящи материали“ — добавя линк (07.12.2026) */
+  | "zatoplyane"
+  /** „🔥 Затоплящи материали“ — скрива линк: само мениджърът и Ивайло */
+  | "zatoplyane_skrii";
 
-type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
+export type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
 
 const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly string[]> = {
   zvanene: ["setter", "sales", "manager"],
   izhod_sreshta: ["setter", "sales", "manager"],
   premesti: ["setter", "sales", "manager"],
   sreshta: ["setter", "sales", "manager"],
+  zatoplyane: ["setter", "sales", "manager"],
+  zatoplyane_skrii: ["manager"],
 };
 
 const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
@@ -49,8 +55,9 @@ export function pravoNa(kto: Kto, d: EkipDeistvie): string | null {
   if (modul) return canSee(m, modul) ? null : "Нямаш достъп до това действие.";
   const roli = ROLI[d as keyof typeof ROLI];
   if (roli.includes(m.role)) return null;
-  // Профил с включена опашка / лийдове / продажби (отметка в /admin/ekip) — звъни и пише срещи.
-  if ((d === "zvanene" || d === "sreshta") && (["zvanene", "liidove", "prodazhbi"] as const).some((x) => canSee(m, x))) return null;
+  // Профил с включена опашка / лийдове / продажби (отметка в /admin/ekip) — звъни, пише срещи
+  // и праща затоплящи материали (затова може и да добави линк към тях).
+  if ((d === "zvanene" || d === "sreshta" || d === "zatoplyane") && (["zvanene", "liidove", "prodazhbi"] as const).some((x) => canSee(m, x))) return null;
   return "Нямаш права за това действие.";
 }
 

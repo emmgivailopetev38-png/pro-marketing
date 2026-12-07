@@ -10,7 +10,12 @@ import { MaterialsList } from "@/components/ekip/MaterialsList";
 import { ClientLinks } from "@/components/ekip/ClientLinks";
 import { VideoFeedback } from "@/components/ekip/VideoFeedback";
 import { FollowUpLibrary } from "@/components/ekip/FollowUpLibrary";
+import { ZatoplyaneDobavi, ZatoplyaneSpisak } from "@/components/ekip/Zatoplyane";
+import { EK_H2 } from "@/components/ekip/ui";
 import { ekipVideoUrl, obuchenieVideoUrl } from "@/lib/team/obuchenie-video";
+import { loadZatoplyane } from "@/lib/team/ekip-linkove";
+import { pravoNa } from "@/lib/team/prava";
+import { vizhdaZatoplyane } from "@/lib/team/zatoplyane-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +28,10 @@ export default async function MaterialiPage() {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "materiali")) redirect(homeFor(actor.member));
+  // 🔥 Затоплящите материали — само екипът по продажбите (сетър, клоузър, мениджър, Ивайло).
+  const zatoplyane = vizhdaZatoplyane(actor);
 
-  const [nav, videoUrl, videoOtzivi] = await Promise.all([
+  const [nav, videoUrl, videoOtzivi, zatoplyashti] = await Promise.all([
     ekipNav(actor),
     obuchenieVideoUrl(),
     // готовите видео отзиви: линк за гледане + линк за сваляне; файл, който го няма в бъкета, не се показва
@@ -38,6 +45,7 @@ export default async function MaterialiPage() {
         ).filter((f) => f.play),
       })),
     ).then((l) => l.filter((v) => v.failove.length > 0)),
+    zatoplyane ? loadZatoplyane() : Promise.resolve([]),
   ]);
   const role = actor.kind === "owner" ? "owner" : actor.member.role;
   const member = actor.kind === "owner" ? { role: "owner" as const, permissions: null } : actor.member;
@@ -48,6 +56,21 @@ export default async function MaterialiPage() {
     <div className="mx-auto max-w-3xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="materiali" unread={nav.unread} />
       <main className="space-y-6 px-4 py-4">
+        {/* 🔥 Затоплящи материали (07.12.2026, оперативката): линковете за follow-up на едно място, едно докосване до копиране.
+            Същият списък е в картата на човека — бутон „🔥 Затопли“. */}
+        {zatoplyane && (
+          <section id="zatoplyane" className="scroll-mt-20 space-y-3 rounded-2xl border border-orange-400/35 bg-orange-500/[0.06] p-4">
+            <div>
+              <h2 className={EK_H2}>🔥 Затоплящи материали · за follow-up</h2>
+              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                Не се яви, не вдига, „ще помисля“: между обажданията пращаш нещо за гледане. Копираш линка или линка с готово съобщение и го пускаш във Viber. Същият списък е в картата на човека, бутон „🔥 Затопли“.
+              </p>
+            </div>
+            <ZatoplyaneSpisak linkove={zatoplyashti} mozheDaSkriva={pravoNa(actor, "zatoplyane_skrii") === null} />
+            <ZatoplyaneDobavi />
+          </section>
+        )}
+
         {/* Follow-up (05.12.2026, по молба на Тео и Даниел в групата): човекът каза X → пращаш материала за X. */}
         <section className="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.06] p-4">
           <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">📬 Follow-up · какво пращаш след разговор без „да“</h2>
@@ -72,13 +95,32 @@ export default async function MaterialiPage() {
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             Разговор 1 само с въпроси (болката в евро) → видео демо 4–5 мин → разговор 2 с решението. ТОП болките на фирмите, въпросите, възраженията и записите за слушане.
           </p>
-          <a
-            href="/ekip/dok/b2b-proces"
-            target="_blank"
-            className="mt-3 inline-block rounded-xl border border-amber-300/50 px-3 py-2 text-sm font-semibold text-amber-100 hover:border-amber-200"
-          >
-            📄 Процесът за фирми →
-          </a>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href="/ekip/dok/b2b-proces"
+              target="_blank"
+              className="inline-block rounded-xl border border-amber-300/50 px-3 py-2 text-sm font-semibold text-amber-100 hover:border-amber-200"
+            >
+              📄 Процесът за фирми →
+            </a>
+            {/* 07.12.2026: скриптовете за фирми (сетър + клоузър) — същите PDF-и като в „📚 Обучение“ отдолу. */}
+            <a
+              href="/materiali/skript-seter-firmi.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block rounded-xl border border-amber-300/30 px-3 py-2 text-sm font-semibold text-amber-100/90 hover:border-amber-200"
+            >
+              📞 Скриптът на сетъра →
+            </a>
+            <a
+              href="/materiali/skript-kloozar-firmi.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block rounded-xl border border-amber-300/30 px-3 py-2 text-sm font-semibold text-amber-100/90 hover:border-amber-200"
+            >
+              🤝 Скриптът на клоузъра →
+            </a>
+          </div>
         </section>
 
         <section className={card}>

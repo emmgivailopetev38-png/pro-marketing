@@ -13,6 +13,7 @@ import { ago } from "@/lib/team/time";
 import { briefLines, type BriefSegment } from "@/lib/team/brief-rules";
 import { PayLinks } from "./PayLinks";
 import { PokazhiVsichko } from "./PokazhiVsichko";
+import { ZatopliPanel } from "./Zatoplyane";
 
 /**
  * Един картон в таблото на продавача. Отгоре кой е и докъде е, после
@@ -99,7 +100,7 @@ function Result({ res }: { res: EkipActionResult | null }) {
   return <p className={`mt-2 text-xs ${res.ok ? "text-emerald-300" : "text-red-300"}`}>{res.message ?? res.error}</p>;
 }
 
-type Panel = "none" | "dnevnik" | "offer" | "won" | "lost" | "remind" | "handoff" | "stage";
+type Panel = "none" | "dnevnik" | "offer" | "won" | "lost" | "remind" | "handoff" | "stage" | "zatopli";
 
 export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode: "today" | "overdue" | "handed" | "pipeline" | "won" | "lost"; isOwner?: boolean }) {
   const [panel, setPanel] = useState<Panel>("none");
@@ -222,6 +223,15 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
           <button type="button" onClick={() => toggle("remind")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
             🔔 Чуване
           </button>
+          {/* 07.12.2026, оперативката: „ще помисля“ / не се яви → между обажданията нещо за гледане. */}
+          <button
+            type="button"
+            aria-expanded={panel === "zatopli"}
+            onClick={() => toggle("zatopli")}
+            className="rounded-xl border border-orange-400/50 bg-orange-500/10 px-3 py-2 text-xs font-semibold text-orange-100"
+          >
+            🔥 Затопли
+          </button>
           <button type="button" onClick={() => toggle("stage")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
             🔄 Етап
           </button>
@@ -233,6 +243,12 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
               🤝 На Ивайло
             </button>
           )}
+        </div>
+      )}
+
+      {panel === "zatopli" && (
+        <div className="mt-3">
+          <ZatopliPanel ime={row.full_name} />
         </div>
       )}
 
