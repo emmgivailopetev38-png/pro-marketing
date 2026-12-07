@@ -191,7 +191,17 @@ export function VslChapters({ chapters, duration }: { chapters: VslChapter[]; du
  * Лентата „Подготви се за срещата“ отдолу на телефона — показва се, щом видеото излезе
  * от екрана, и се крие, когато въпросите са вече видими.
  */
-export function VslStickyCta({ label, target }: { label: string; target: string }) {
+export function VslStickyCta({
+  label,
+  target,
+  vid = "direktna",
+}: {
+  label: string;
+  target: string;
+  /** „uebinar“ — бялата лента с червения бутон на ivailopetev.com (07.12.2026); иначе тъмно + жълто.
+   *  `text-white!` — вътре в .nz (na-zhivo.css) `.nz a { color: inherit }` бие обикновения клас. */
+  vid?: "direktna" | "uebinar";
+}) {
   const [videoOut, setVideoOut] = useState(false);
   const [bookingIn, setBookingIn] = useState(false);
 
@@ -212,7 +222,9 @@ export function VslStickyCta({ label, target }: { label: string; target: string 
   const show = videoOut && !bookingIn;
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0b0d]/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 md:hidden ${
+        vid === "uebinar" ? "border-[#cfe5d3] bg-white" : "border-white/10 bg-[#0b0b0d]/95 backdrop-blur"
+      } ${
         show ? "translate-y-0" : "translate-y-full"
       }`}
       aria-hidden={!show}
@@ -220,7 +232,11 @@ export function VslStickyCta({ label, target }: { label: string; target: string 
       <a
         href={`#${target}`}
         tabIndex={show ? 0 : -1}
-        className="flex w-full items-center justify-center rounded-full bg-[#facc15] px-6 py-3.5 text-base font-bold text-[#0b0b0d]"
+        className={
+          vid === "uebinar"
+            ? "flex min-h-[52px] w-full items-center justify-center whitespace-nowrap rounded-[10px] bg-[#e3122a] px-5 py-3 text-[15.5px] font-extrabold uppercase tracking-[0.03em] text-white!"
+            : "flex w-full items-center justify-center rounded-full bg-[#facc15] px-6 py-3.5 text-base font-bold text-[#0b0b0d]"
+        }
       >
         {label} ↓
       </a>

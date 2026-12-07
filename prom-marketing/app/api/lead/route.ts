@@ -22,6 +22,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { normalizeBgPhone } from "@/lib/leads/obuchenie-az";
 import { sendCapiEvent } from "@/lib/meta/conversions-api";
 import { UEBINAR_PIXEL_ID } from "@/lib/uebinar/domen";
+import { izvorNaLead } from "@/lib/leads/direktna-izvor";
 import { clientIp, cookieValue, fbcFor, safeEventId, splitName } from "@/lib/uebinar/capi";
 import { routeNewLead } from "@/lib/team/routing";
 import { notifyTeamNewLead } from "@/lib/team/notify";
@@ -104,7 +105,9 @@ export async function POST(request: Request) {
   const ime = d.ime;
   const vaprosi = vaprosiZa(stranica);
   const otgovori = chistiOtgovori(vaprosi, d.otgovori);
-  const body = leadBody(stranica, { ime, telefon }, vaprosi, otgovori);
+  // Истинската страница: /konsultacia е на ivailopetev.com от 07.12.2026 (preview и без referer — подразбирането).
+  const izvor = izvorNaLead(stranica, request.headers.get("referer"), SITE);
+  const body = leadBody(stranica, { ime, telefon }, vaprosi, otgovori, izvor.etiket);
   const formId = FORM_ID[stranica];
 
   const sb = createServiceClient();
@@ -182,9 +185,7 @@ export async function POST(request: Request) {
 
   const cookie = request.headers.get("cookie");
   const userAgent = request.headers.get("user-agent");
-  const referer = request.headers.get("referer");
-  const sourceUrl =
-    referer && /^https:\/\/(www\.)?(promarketing\.pw|ivailopetev\.com)\//.test(referer) ? referer : `${SITE}${PAGE[stranica]}`;
+  const sourceUrl = izvor.url;
 
   // Всичко странично — след отговора, за да не чака човекът.
   after(async () => {
@@ -231,7 +232,7 @@ export async function POST(request: Request) {
         fullName: ime,
         email: null,
         phone: telefon,
-        sourceLabel: `${IME[stranica]} · promarketing.pw${PAGE[stranica]}`,
+        sourceLabel: `${IME[stranica]} · ${izvor.etiket}`,
         campaignName: d.utm_campaign ?? null,
         adName: d.utm_content ?? null,
         offerLabel: IME[stranica],
