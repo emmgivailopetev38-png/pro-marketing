@@ -7,6 +7,8 @@ import type { TeamActor } from "./session";
 import { bookingNote, byFollowup, pipelineOf, salesBucket, salesScore, type PipelineStep, type SalesContact } from "./sales-rules";
 import { BRIEF_PREFIX, pickBriefs, type Brief } from "./brief-rules";
 import { storiesByContact, type LeadStory, type StoryRow } from "./istoria-rules";
+import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import type { Produkt } from "@/lib/leads/produkt";
 
 /**
  * Таблото на продавача. Единицата работа е картонът, който той води
@@ -14,7 +16,7 @@ import { storiesByContact, type LeadStory, type StoryRow } from "./istoria-rules
  */
 
 const COLS =
-  "id, full_name, company, business, phone, email, stage, followup_status, next_followup_at, last_heard_from_at, deal_value_eur, mood, owner_id, updated_at, created_at";
+  "id, full_name, company, business, phone, email, stage, followup_status, next_followup_at, last_heard_from_at, deal_value_eur, mood, owner_id, updated_at, created_at, source";
 
 export interface SalesRow extends SalesContact {
   promises: PromiseRow[];
@@ -27,6 +29,8 @@ export interface SalesRow extends SalesContact {
   next_meeting_url: string | null;
   /** брифът, който Ивайло остави при предаването („🎯 Бриф за Георги …“) — кой е, оферта, възражения, ъгъл */
   brief: Brief | null;
+  /** за кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts) */
+  produkt: Produkt | null;
 }
 
 export interface SalesBoard {
@@ -67,7 +71,7 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
   const ids = contacts.map((c) => c.id);
 
   // По страници — PostgREST реже ТИХО на 1 000 реда (така историята на част от хората изчезваше).
-  const [promises, { rows: acts }, { rows: briefActs }, { data: bookings }] = await Promise.all([
+  const [promises, { rows: acts }, { rows: briefActs }, { data: bookings }, produkti] = await Promise.all([
     openPromisesByContact(ids),
     ids.length
       ? allRows<Record<string, unknown>>((from, to) =>
@@ -103,6 +107,8 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
       .not("status", "in", "(cancelled,rejected)")
       .order("scheduled_at", { ascending: true })
       .limit(80),
+    // За кое е всеки (07.12.2026) — чипът на картата.
+    produktZaKontakti(sb, contacts),
   ]);
 
   const byEmail = new Map<string, SalesContact>();
@@ -171,6 +177,7 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
     next_meeting_note: nextMeeting.get(c.id)?.note ?? null,
     next_meeting_url: nextMeeting.get(c.id)?.url ?? null,
     brief: briefs.get(c.id) ?? null,
+    produkt: produkti.get(c.id) ?? null,
   }));
 
   const board: SalesBoard = {

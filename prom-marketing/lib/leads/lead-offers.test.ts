@@ -39,6 +39,20 @@ describe("какво е поискал човекът", () => {
     expect(offerFor({})).toBeNull();
   });
 
+  it("стратегическият разговор (програмата, 07.12.2026): формата на „Ивайло Петев AI“, /konsultacia, /programa", () => {
+    expect(offerFromNames("Стратегически разговор · Допълнителен доход с AI · 12.2026 · v2")).toBe("razgovor");
+    expect(offerFor({ formName: "Стратегически разговор · Допълнителен доход с AI · 12.2026 · v2", source: "meta_lead" })).toBe("razgovor");
+    expect(offerFor({ source: "konsultacia" })).toBe("razgovor");
+    expect(offerFor({ source: "programa" })).toBe("razgovor");
+    // менторската „Пари с AI“ си остава менторската
+    expect(offerFromNames(null, "ProMarketing · ПАРИ С AI · менторска 4 мес (платена) · стабилни хора, втори доход")).toBe("mentorska");
+    const op = openerFor("razgovor", "Сезер") ?? "";
+    expect(op).toContain("Сезер");
+    expect(op).toContain("допълнителен доход с AI");
+    expect(op).not.toContain("Pro Marketing");
+    expect(op).not.toContain("—");
+  });
+
   it("записаните за уебинара имат своя значка и първо изречение", () => {
     expect(offerFor({ source: "uebinar-pokazhi-ne-prodavai" })).toBe("uebinar");
     expect(offerFor({ source: "uebinar-29-11" })).toBe("uebinar");
@@ -69,8 +83,8 @@ describe("първото изречение на разговора", () => {
   it("всяко изречение е учтиво, без извинения и без „гоня“", () => {
     for (const key of Object.keys(LEAD_OFFERS) as OfferKey[]) {
       const o = openerFor(key, "Димитър") ?? "";
-      // Уебинарът е на името на Ивайло (ivailopetev.com) — там звъни „екипът на Ивайло Петев“.
-      if (key === "uebinar") expect(o, key).toMatch(/^Здравейте, Димитър съм от екипа на Ивайло Петев\. /);
+      // Уебинарът и стратегическият разговор са на името на Ивайло — там звъни „екипът на Ивайло Петев“.
+      if (key === "uebinar" || key === "razgovor") expect(o, key).toMatch(/^Здравейте, Димитър съм от екипа на Ивайло Петев\. /);
       else expect(o, key).toMatch(/^Здравейте, Димитър съм от Pro Marketing — /);
       expect(o, key).toMatch(/\?$/);
       for (const bad of ["гоня", "извинявам", "безпокоя", "да не ви губя", "да не преча", "{име}"]) {

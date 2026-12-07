@@ -199,6 +199,7 @@ export async function POST(request: Request) {
         phone,
         sourceLabel: "уебинара (ivailopetev.com)",
         offerLabel: LEAD_OFFERS.uebinar.label,
+        produkt: "programa",
         extra: [
           { label: "Записа се за", value: NA_ZHIVO.dateLabel },
           { label: "От реклама", value: d.utm_content ?? (d.utm_source ? d.utm_source : "без реклама (директно)") },

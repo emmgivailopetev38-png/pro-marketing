@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ATTEMPT_TYPES, followupState, type FollowupState } from "@/lib/contacts/followup";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/resend";
+import { izvorEtiket } from "@/lib/leads/produkt";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -298,7 +299,7 @@ function sourceLabel(s: string): string {
     email: "Имейл",
     manual: "Ръчно",
   };
-  return map[s] ?? s;
+  return map[s] ?? izvorEtiket(s) ?? s;
 }
 
 const STAGE_LABELS: Record<string, string> = {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/service";
 import { STAGE_COLOR, STAGE_LABEL, type ContactRow } from "@/lib/contacts/types";
+import { izvorEtiket } from "@/lib/leads/produkt";
 
 export const dynamic = "force-dynamic";
 
@@ -212,5 +213,5 @@ function sourceLabel(s: string): string {
     email: "✉️ Имейл",
     manual: "✋ Ръчно",
   };
-  return map[s] ?? s;
+  return map[s] ?? izvorEtiket(s) ?? s;
 }

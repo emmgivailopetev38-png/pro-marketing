@@ -169,3 +169,43 @@ describe("формата на безплатния курс (1370445844914854, 0
     expect(decodeFormAnswers([{ name: "kolko_dushi", values: ["nyama_biznes"] }])[0].answer).toBe("Още няма бизнес");
   });
 });
+
+describe("формите от 07.12.2026", () => {
+  it("програмата (3062054670810313): часове, цел, инвестиция с думи; името и телефонът не са отговори", () => {
+    expect(
+      decodeFormAnswers([
+        { name: "chasove", values: ["3do6"] },
+        { name: "cel", values: ["1000do2000"] },
+        { name: "investicia", values: ["da"] },
+        { name: "ime", values: ["Петър Петров"] },
+        { name: "telefon", values: ["+359877000000"] },
+      ])
+    ).toEqual([
+      { question: "Колко часа седмично може да отделя", answer: "3 до 6 часа" },
+      { question: "Колко допълнително иска да изкарва на месец", answer: "1 000 до 2 000 €" },
+      { question: "Готов ли е да инвестира в обучение", answer: "Да, ако му е ясна сметката" },
+    ]);
+  });
+
+  it("същите ключове от старата форма за фирми си остават със старите думи", () => {
+    expect(decodeFormAnswers([{ name: "chasove", values: ["o4"] }, { name: "cel", values: ["o5"] }])).toEqual([
+      { question: "Часове седмично ръчна работа", answer: "Над 20 часа" },
+      { question: "Целта му за 12 месеца", answer: "Още не знае — иска план" },
+    ]);
+  });
+
+  it("B2B (2089140528450682): новите отговори за времето и „С какво би започнал“", () => {
+    expect(
+      decodeFormAnswers([
+        { name: "kolko_dushi", values: ["11_50"] },
+        { name: "vreme", values: ["sreshti"] },
+        { name: "zapochni", values: ["ai_otgovarya"] },
+      ])
+    ).toEqual([
+      { question: "Колко души са във фирмата", answer: "11–50 души" },
+      { question: "Какво му яде най-много време", answer: "Гони клиенти за потвърждение на среща" },
+      { question: "С какво би започнал", answer: "AI, който отговаря на клиентите вместо него" },
+    ]);
+    expect(decodeFormAnswers([{ name: "vreme", values: ["malko_klienti"] }])[0].answer).toBe("Малко запитвания — трябват му клиенти");
+  });
+});

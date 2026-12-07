@@ -251,6 +251,7 @@ export async function POST(request: Request) {
       sourceLabel: "Сайта · AI обучение АЗ",
       campaignName: OBUCHENIE_AZ_CAMPAIGN,
       offerLabel: "🎓 AI обучение АЗ",
+      produkt: "ai_avtomatizacii",
       extra: [
         { label: "Фирма", value: lead.company },
         { label: "Служители на трудов договор", value: employeesLabel(lead.employees) },

@@ -3,6 +3,7 @@
  * компоненти (картата на лийда, страницата „Екип“).
  */
 import type { OfferKey } from "@/lib/leads/lead-offers";
+import type { Produkt } from "@/lib/leads/produkt";
 
 export const TEAM_ROLES = ["owner", "manager", "setter", "sales", "delivery", "marketing", "napomnyane"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
@@ -243,6 +244,8 @@ export interface QueueLead {
   /** Какво е поискал (lib/leads/lead-offers.ts): наръчник, безплатен курс, AI одит… — значката и първото изречение. */
   offer_key?: OfferKey | null;
   offer_label?: string | null;
+  /** За кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); null = не личи. */
+  produkt?: Produkt | null;
   /** Пак е оставил данни на рекламата — кога (тогава картата е в „🆕 Нови“, макар картонът да е стар). */
   relead_at?: string | null;
   /** Какво е правила Ели (гласовият агент) с лийда — редът и резюмето за картата (eli-rules.ts). */

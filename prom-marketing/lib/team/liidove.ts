@@ -7,6 +7,8 @@ import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
 import { ELI_TYPES } from "./eli-rules";
+import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
+import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "@/lib/leads/produkt";
 import {
   LEAD_STATUSES,
   leadStatus,
@@ -14,7 +16,6 @@ import {
   meetingFacts,
   sourceLabel,
   isUebinarSource,
-  isFirmaLead,
   summarizeLeadActivities,
   izdanieOtZapisvaniya,
   type LeadActivityRow,
@@ -48,8 +49,8 @@ export interface LeadRow {
   zapisan: boolean;
   /** пратен на уебинара от екипа („🎓 Прати на уебинара“) */
   prateni: boolean;
-  /** „🏢 Фирми“ — фирмен (B2B) лийд по isFirmaLead (само филтър за гледане) */
-  firma: boolean;
+  /** за кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); чипът на реда и филтрите */
+  produkt: Produkt | null;
   createdAt: string;
   status: LeadStatus;
   calls: number;
@@ -89,8 +90,8 @@ export interface LeadsView {
   uebinarStari: number;
   /** колко са пратени на уебинара от екипа (в същия обхват) */
   prateni: number;
-  /** колко са фирмени (B2B) лийдове (в същия обхват) */
-  firmi: number;
+  /** колко са за всеки продукт (в същия обхват) — „🏢 AI автоматизации“ и „🎓 Програма“ */
+  poProdukt: Record<Produkt, number>;
   total: number;
   people: Array<{ id: string; name: string }>;
 }
@@ -124,7 +125,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   // по което се звъни; „за канене“ — само докато има обявено предстоящо издание.
   const aktivno = activeZvaneneEdition(now);
   const predstoyashto = predstoyashtoIzdanie(now);
-  const [contacts, acts, bookings, metaLeads, members, regs, chipove] = await Promise.all([
+  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt] = await Promise.all([
     allRows<C>((from, to) =>
       sb
         .from("contacts")
@@ -162,6 +163,11 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     horaZaChipove(aktivno).catch((e) => {
       console.error("[liidove] chipove", e instanceof Error ? e.message : e);
       return { doKraya: [] as string[], ostavat: [] as string[] };
+    }),
+    // Продуктът (07.12.2026): Meta заявките и записванията за програмата на всички.
+    loadProduktAktivnosti(sb).catch((e) => {
+      console.error("[liidove] produkt", e instanceof Error ? e.message : e);
+      return new Map<string, ProduktAktivnost[]>();
     }),
   ]);
 
@@ -227,7 +233,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       izdaniya: iz.izdaniya,
       zapisan: !!predstoyashto && iz.izdaniya.includes(predstoyashto.label) && moiRegs.length > 0,
       prateni: activity?.sentToWebinar === true,
-      firma: isFirmaLead({ source: c.source, campaign: ad?.campaign, form: ad?.form, company: c.company, business: c.business }),
+      produkt: produktZaLiid({ source: c.source, company: c.company, business: c.business, ...signaliOtAktivnosti(produktAkt.get(c.id) ?? []) }),
       createdAt: c.created_at,
       status: leadStatus({ stage: c.stage, followupStatus: c.followup_status, activity, bookings: mine }, now),
       calls: activity?.calls ?? 0,
@@ -268,7 +274,10 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   const uebinarNovi = scoped.filter(novi).length;
   const uebinarStari = scoped.filter(stari).length;
   const prateni = scoped.filter((r) => r.prateni).length;
-  const firmi = scoped.filter((r) => r.firma).length;
+  const poProdukt: Record<Produkt, number> = {
+    ai_avtomatizacii: scoped.filter((r) => r.produkt === "ai_avtomatizacii").length,
+    programa: scoped.filter((r) => r.produkt === "programa").length,
+  };
   const inScope =
     args.ot === "uebinar"
       ? scoped.filter((r) => r.uebinar)
@@ -285,8 +294,10 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
             : args.ot === "prateni"
               ? scoped.filter((r) => r.prateni)
               : args.ot === "firmi"
-                ? scoped.filter((r) => r.firma)
-                : scoped;
+                ? scoped.filter((r) => r.produkt === "ai_avtomatizacii")
+                : args.ot === "programa"
+                  ? scoped.filter((r) => r.produkt === "programa")
+                  : scoped;
   const counts = Object.fromEntries([["all", inScope.length], ...LEAD_STATUSES.map((s) => [s, 0])]) as Record<LeadStatus | "all", number>;
   for (const r of inScope) counts[r.status] += 1;
 
@@ -309,7 +320,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     doKraya: scoped.filter(doKraya).length,
     ostavat: scoped.filter(ostavat).length,
     prateni,
-    firmi,
+    poProdukt,
     total: all.length,
     people,
   };

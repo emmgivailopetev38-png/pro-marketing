@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, isFirmaLead, uebinarIzdanieLabel, izdanieOtZapisvaniya } from "./liidove-rules";
+import { leadStatus, matchesQuery, sourceLabel, summarizeLeadActivities, type LeadActivityRow, isUebinarSource, uebinarIzdanieLabel, izdanieOtZapisvaniya } from "./liidove-rules";
 import { callOutcome, closerStats, sofiaDayStart, type NapredakBooking, type PersonRef } from "./napredak-rules";
 
 const NOW = new Date("2026-11-24T16:00:00Z");
@@ -46,6 +46,11 @@ describe("всички лийдове: групата на човека", () => 
   it("откъде и търсенето", () => {
     expect(sourceLabel("meta_lead", { ad: "Видео 1", campaign: "К" })).toBe("Meta · Видео 1");
     expect(sourceLabel("uebinar-pari", null)).toMatch(/^🎓 Уебинар \d{2}\.\d{2}$/);
+    // директната фуния — разбираемо, не „konsultacia“ (до реда стои чипът „🎓 Програма“)
+    expect(sourceLabel("konsultacia", null)).toBe("Стратегически разговор от сайта (/konsultacia)");
+    expect(sourceLabel("programa", null)).toBe("Кандидатура от сайта (/programa)");
+    expect(sourceLabel("nepoznat", null)).toBe("nepoznat");
+    expect(sourceLabel(null, null)).toBe("—");
     expect(isUebinarSource("uebinar-pokazhi-ne-prodavai")).toBe(true);
     expect(isUebinarSource("meta_lead")).toBe(false);
     const izd = [
@@ -95,28 +100,7 @@ describe("метриките: DQ, срещите на клоузъра, „Дн�
   });
 });
 
-describe("„🏢 Фирми“: кой е фирмен лийд", () => {
-  it("бизнес реклама, сайт, Ели, АЗ — фирма", () => {
-    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ОБЩА · AI + автоматизации + камери + гласов агент · LEADS" })).toBe(true);
-    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · АЗ ОБУЧЕНИЕ · държавата плаща 100 % AI обучението на екипа" })).toBe(true);
-    expect(isFirmaLead({ source: "website_form" })).toBe(true);
-    expect(isFirmaLead({ source: "voice_web" })).toBe(true);
-    expect(isFirmaLead({ source: "sait-obuchenie-az" })).toBe(true);
-  });
-  it("уебинар, Академия, трейдинг и кампаниите за частни лица — не", () => {
-    expect(isFirmaLead({ source: "uebinar-pokazhi-ne-prodavai", company: "ЕТ Иван" })).toBe(false);
-    expect(isFirmaLead({ source: "akademia", company: "Фирма ООД" })).toBe(false);
-    expect(isFirmaLead({ source: "trading_funnel" })).toBe(false);
-    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ПАРИ С AI · менторска 4 мес (платена)", business: "счетоводител" })).toBe(false);
-    expect(isFirmaLead({ source: "meta_lead", campaign: "ProMarketing · ПОКРАЙ РАБОТАТА · AI доход за хора на заплата" })).toBe(false);
-    expect(isFirmaLead({ source: "meta_lead", campaign: "Реклама", form: "Академия · Менторска програма" })).toBe(false);
-  });
-  it("календарът и непознат източник — само с попълнена фирма или дейност", () => {
-    expect(isFirmaLead({ source: "cal_booking" })).toBe(false);
-    expect(isFirmaLead({ source: "cal_booking", company: "Автосервиз" })).toBe(true);
-    expect(isFirmaLead({ source: null, business: "  " })).toBe(false);
-  });
-});
+// „🏢 Фирми“ (02.12.2026) е част от продукта на лийда — случаите са в lib/leads/produkt.test.ts.
 
 describe("изданието на човека по записванията (04.12.2026)", () => {
   const izd = [

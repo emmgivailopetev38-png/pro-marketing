@@ -23,6 +23,8 @@ export interface SalesContact {
   owner_id: string | null;
   updated_at: string;
   created_at: string;
+  /** contacts.source — за продукта (lib/leads/produkt.ts) */
+  source?: string | null;
 }
 
 /** Срещата, както е записана в `bookings` — само полетата, от които се чете какво е казал човекът. */
