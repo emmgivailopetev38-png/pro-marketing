@@ -19,6 +19,6 @@ const ProtokolApp = dynamic(() => import("./ProtokolApp").then((m) => m.Protokol
   ),
 });
 
-export function ProtokolKlient({ firmaSlug }: { firmaSlug: string }) {
-  return <ProtokolApp firmaSlug={firmaSlug} />;
+export function ProtokolKlient({ firmaSlug, adresati }: { firmaSlug: string; adresati: { id: string; etiket: string }[] }) {
+  return <ProtokolApp firmaSlug={firmaSlug} adresati={adresati} />;
 }

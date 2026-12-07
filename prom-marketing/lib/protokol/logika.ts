@@ -542,7 +542,8 @@ export type IzgledRed = {
   segmenti: Segment[];
   kletki: Record<Kolona, Kletka>;
   zabelezhka: string | null;
-  podtochki: { ime: string; status: StatusPodtochka }[] | null;
+  /** Д1.7: винаги, както в образеца — „асансьори… / врати… / …“; „prazno“ = многоточие. */
+  podtochki: { ime: string; status: StatusPodtochka | "prazno" }[] | null;
 };
 
 export type Izgled = {
@@ -590,10 +591,13 @@ function izgledRed(
   const m = markirovka(status, vid);
   const kletki = Object.fromEntries(KOLONI.map((k) => [k, { stil: stil[k], otmetka: m[k] }])) as Record<Kolona, Kletka>;
   const zab = status === "zab" ? tr(z?.zabelezhka) || "без описание" : null;
-  const podtochki =
-    red?.podtochki && (status === "ok" || status === "zab")
-      ? red.podtochki.map((p) => ({ ime: p.ime, status: (z?.podtochki?.[p.id] ?? "ok") as StatusPodtochka }))
-      : null;
+  const otmetnat = status === "ok" || status === "zab";
+  const podtochki = red?.podtochki
+    ? red.podtochki.map((p) => ({
+        ime: p.ime,
+        status: otmetnat ? ((z?.podtochki?.[p.id] ?? "ok") as StatusPodtochka) : ("prazno" as const),
+      }))
+    : null;
   return { id, kod, segmenti: razdeliUdebeleno(tekst), kletki, zabelezhka: zab, podtochki };
 }
 

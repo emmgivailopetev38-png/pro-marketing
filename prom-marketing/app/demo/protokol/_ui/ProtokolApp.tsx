@@ -238,7 +238,9 @@ function Karta({ children, etiket }: { children: ReactNode; etiket?: string }) {
 
 /* ───────────────────────── приложението ───────────────────────── */
 
-export function ProtokolApp({ firmaSlug }: { firmaSlug: string }) {
+type Adresat = { id: string; etiket: string };
+
+export function ProtokolApp({ firmaSlug, adresati = [] }: { firmaSlug: string; adresati?: Adresat[] }) {
   const firma: Firma = nameriFirma(firmaSlug) ?? OBSHTA_FIRMA;
   const s = firma.slug;
 
@@ -387,7 +389,12 @@ export function ProtokolApp({ firmaSlug }: { firmaSlug: string }) {
 
   /* ───────── действия ───────── */
 
-  const gore = () => window.scrollTo({ top: 0, behavior: "auto" });
+  // На голям екран приложението е в рамка на телефон и се превърта самата рамка.
+  const gore = () => {
+    const ekran = document.getElementById("protokol-ekran");
+    if (ekran && ekran.scrollHeight > ekran.clientHeight + 1) ekran.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
 
   const izberiTehnik = (id: string | null) => {
     setTehnikId(id);
@@ -1247,6 +1254,7 @@ export function ProtokolApp({ firmaSlug }: { firmaSlug: string }) {
               <Gotovo
                 zapis={gotov}
                 firma={firma}
+                adresati={adresati}
                 pdf={pdf}
                 onSvali={() => pdf?.status === "gotov" && svali(pdf.blob, imeNaFail(gotov.sadarzhanie.nomer, gotov.sadarzhanie.obekt.ime))}
                 onPrati={() => pdf?.status === "gotov" && void pratiNaKlienta(gotov, pdf.blob)}
@@ -1400,9 +1408,98 @@ export function ProtokolApp({ firmaSlug }: { firmaSlug: string }) {
 
 /* ───────────────────────── 5. Готово ───────────────────────── */
 
+/* ───────────────────────── 📧 имейл с един бутон ───────────────────────── */
+
+function ImeilBlok({ zapis, adresati }: { zapis: ProtokolZapis; adresati: Adresat[] }) {
+  const [izbran, setIzbran] = useState(adresati[0]?.id ?? "");
+  const [drug, setDrug] = useState(false);
+  const [prashtam, setPrashtam] = useState(false);
+  const [prateni, setPrateni] = useState<Record<string, { vreme: string; kopie: boolean }>>({});
+  const [greshka, setGreshka] = useState<string | null>(null);
+  const zaklyuchen = useRef(false);
+  const a = adresati.find((x) => x.id === izbran) ?? adresati[0];
+  if (!a) return null;
+  const prateno = prateni[a.id];
+
+  const prati = async () => {
+    // Едно натискане = едно писмо: заключено, докато отговорът дойде.
+    if (zaklyuchen.current || prateno) return;
+    zaklyuchen.current = true;
+    setPrashtam(true);
+    setGreshka(null);
+    try {
+      const r = await fetch("/api/demo/protokol/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ zapis, do: a.id }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; greshka?: string; vreme?: string; kopie?: boolean };
+      if (!r.ok || !j.ok) throw new Error(j.greshka || "Писмото не тръгна. Опитайте пак.");
+      setPrateni((p) => ({ ...p, [a.id]: { vreme: j.vreme ?? new Date().toISOString(), kopie: Boolean(j.kopie) } }));
+    } catch (e) {
+      setGreshka(e instanceof Error ? e.message : "Писмото не тръгна. Опитайте пак.");
+    } finally {
+      zaklyuchen.current = false;
+      setPrashtam(false);
+    }
+  };
+
+  return (
+    <div className={st.imeilBlok}>
+      <button
+        type="button"
+        className={cx(st.btn, st.btnShirok, st.btnImeil, prateno && st.btnImeilGotov)}
+        disabled={prashtam || Boolean(prateno)}
+        aria-busy={prashtam}
+        onClick={() => void prati()}
+      >
+        {prashtam ? "Пращам…" : prateno ? "✓ Пратено" : `📧 Прати на ${a.etiket}`}
+      </button>
+      {prateno ? (
+        <div className={st.imeilOk} role="status">
+          ✓ Пратено на {a.etiket} в {formatChas(prateno.vreme)}
+          {prateno.kopie ? " · копие до Ивайло" : ""}
+        </div>
+      ) : null}
+      {greshka ? (
+        <div className={st.greshka} role="alert">
+          {greshka}
+        </div>
+      ) : null}
+      <button type="button" className={st.vrazka} aria-expanded={drug} onClick={() => setDrug((d) => !d)}>
+        {drug ? "скрий адресите" : "друг адрес"}
+      </button>
+      {drug ? (
+        <div className={st.imeilAdresi} role="radiogroup" aria-label="Към кой адрес">
+          {adresati.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="radio"
+              aria-checked={x.id === a.id}
+              className={st.izborKarta}
+              onClick={() => {
+                setIzbran(x.id);
+                setGreshka(null);
+              }}
+            >
+              <span className={st.izborKruzhe} />
+              <span className={st.izborTekst}>
+                <span className={st.izborIme}>{x.etiket}</span>
+                {prateni[x.id] ? <span className={st.izborDetail}>✓ пратено в {formatChas(prateni[x.id].vreme)}</span> : null}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Gotovo({
   zapis,
   firma,
+  adresati,
   pdf,
   onSvali,
   onPrati,
@@ -1413,6 +1510,7 @@ function Gotovo({
 }: {
   zapis: ProtokolZapis;
   firma: Firma;
+  adresati: Adresat[];
   pdf: PdfSastoyanie | null;
   onSvali: () => void;
   onPrati: () => void;
@@ -1435,11 +1533,12 @@ function Gotovo({
           {formatDatumChas(zapis.sazdadenNa)} · {sd.obekt.ime}
         </p>
         <div className={st.deystvia}>
-          <button type="button" className={cx(st.btn, st.btnShirok)} disabled={!gotovPdf} onClick={onSvali}>
+          {adresati.length ? <ImeilBlok zapis={zapis} adresati={adresati} /> : null}
+          <button type="button" className={cx(st.btn, st.btnShirok, adresati.length > 0 && st.btnVtori)} disabled={!gotovPdf} onClick={onSvali}>
             {pdf?.status === "zarezhda" ? "Създавам PDF…" : "📄 Свали PDF"}
           </button>
-          <button type="button" className={cx(st.btn, st.btnShirok)} disabled={!gotovPdf} onClick={onPrati}>
-            📤 Прати на клиента
+          <button type="button" className={cx(st.btn, st.btnShirok, adresati.length > 0 && st.btnVtori)} disabled={!gotovPdf} onClick={onPrati}>
+            {adresati.length ? "📤 Сподели PDF (Viber и др.)" : "📤 Прати на клиента"}
           </button>
           <button type="button" className={cx(st.btn, st.btnVtori, st.btnShirok)} onClick={onNapomnyane}>
             📅 Напомняне за следващото ({iz.sledvashto.datum})
@@ -1457,6 +1556,11 @@ function Gotovo({
           </div>
         ) : null}
         {belezhka ? <div className={st.saobshtenie}>{belezhka}</div> : null}
+        {!adresati.length ? (
+          <p className={st.malko} style={{ margin: "12px 0 0" }}>
+            В истинската система PDF-ът отива сам при клиента по имейл.
+          </p>
+        ) : null}
       </section>
 
       <Karta etiket="Преглед · първа страница">

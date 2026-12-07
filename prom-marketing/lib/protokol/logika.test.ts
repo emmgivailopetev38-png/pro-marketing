@@ -234,6 +234,24 @@ describe("изгледът на протокола", () => {
     expect(iz.odit.pravno).toBe("Подписан с обикновен електронен подпис (Регламент (ЕС) № 910/2014, чл. 25).");
   });
 
+  it("Д1.7 винаги с подточките в реда, както в образеца: „…“, при проверка ✓ или НПр", () => {
+    const d17 = (iz: ReturnType<typeof izgradiIzgled>) => iz.sistema.redove.find((r) => r.id === "d17-dopalnitelni")!;
+    // 3М — Д1.7 не се изисква, редът пак носи „асансьори… / врати… / …“
+    expect(d17(izgradiIzgled(zapis(sadarzhanie()), tisoft)).podtochki?.map((p) => p.status)).toEqual(["prazno", "prazno", "prazno", "prazno", "prazno"]);
+    const s = sadarzhanie({ vid: "GO", sledvashto: "2027-12-07" });
+    s.proverki = {
+      ...s.proverki,
+      "d17-dopalnitelni": { status: "ok", zabelezhka: "", podtochki: { asansyori: "npr", vrati: "ok", ventilacia: "ok", "magnitni-ventili": "ok", dayleri: "ok" } },
+    };
+    expect(d17(izgradiIzgled(zapis(s), tisoft)).podtochki).toEqual([
+      { ime: "асансьори", status: "npr" },
+      { ime: "врати", status: "ok" },
+      { ime: "вентилация", status: "ok" },
+      { ime: "магнитни вентили", status: "ok" },
+      { ime: "дайлери", status: "ok" },
+    ]);
+  });
+
   it("удебеляването от образеца", () => {
     expect(razdeliUdebeleno("Проверка на **Ръчни** бутони")).toEqual([
       { t: "Проверка на ", b: false },
