@@ -12,6 +12,11 @@ import st from "./protokol.module.css";
  * смален до ширината на телефона.
  */
 
+/** Шрифтът на PDF-а и в прегледа — глобален @font-face (CSS модулите държат само класове). */
+const SHRIFT_CSS =
+  '@font-face{font-family:"ProtokolNotoWeb";src:url("/fonts/NotoSans-Regular.ttf") format("truetype");font-weight:400;font-display:swap}' +
+  '@font-face{font-family:"ProtokolNotoWeb";src:url("/fonts/NotoSans-Bold.ttf") format("truetype");font-weight:700;font-display:swap}';
+
 const RAMKA = "#bfbfbf";
 const TABLICA = 503;
 const KOL_TEKST = TABLICA - 20 - 3 * 22;
@@ -147,6 +152,7 @@ export function A4Pregled({ iz }: { iz: Izgled }) {
 
   return (
     <div ref={obvivka} className={st.a4Obvivka} style={{ height: visochina * mashtab }}>
+      <style>{SHRIFT_CSS}</style>
       <div
         ref={list}
         className={st.a4}

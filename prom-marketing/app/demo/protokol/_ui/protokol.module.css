@@ -1,20 +1,7 @@
 /* Демото „Протоколи“ — светло и контрастно, за телефон на слънце.
    Цветовете на фирмата идват като --osnoven / --akcent от конфига (lib/protokol/firmi.ts).
-   Зеленото за ✓ и кехлибареното за ⚠ са по брандбука на ТИСОФТ НЕТ; за текст върху
+   Зеленото за ✓ и кехлибареното за ⚠ са от палитрата, предложена за ТИСОФТ НЕТ; за текст върху
    тях са взети по-тъмни нюанси, за да държат контраст AA. */
-
-@font-face {
-  font-family: "ProtokolNotoWeb";
-  src: url("/fonts/NotoSans-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ProtokolNotoWeb";
-  src: url("/fonts/NotoSans-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-display: swap;
-}
 
 .koren {
   --fon: #f5f7fa;
