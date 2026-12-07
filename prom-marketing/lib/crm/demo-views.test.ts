@@ -43,6 +43,13 @@ describe("ключът и страниците", () => {
     expect(isDemoPath("/admin")).toBe(false);
     expect(isDemoPath("/demo/../admin")).toBe(false);
   });
+
+  it("персонализираното демо с протоколите (/demo/protokol/<фирма>)", () => {
+    expect(isDemoPath("/demo/protokol/tisoft")).toBe(true);
+    expect(isDemoPath("/demo/protokol/tisoft/x")).toBe(false);
+    expect(demoPageLabel("/demo/protokol/tisoft")).toBe("Протоколи · ТИСОФТ НЕТ");
+    expect(demoPageLabel("/demo/protokol")).toBe("Протоколи (пожароизвестяване)");
+  });
 });
 
 describe("recordDemoView", () => {

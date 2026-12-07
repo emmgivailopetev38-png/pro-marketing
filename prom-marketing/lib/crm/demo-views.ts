@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { tgNotify } from "@/lib/notifications/telegram";
 import { isoToSofiaLocal } from "@/lib/team/time";
 import { VERTICAL_DEMOS } from "@/lib/email/sequence-layout";
+import { protokolEtiket } from "@/lib/protokol/firmi";
 
 /**
  * Личният линк към демото от писмата — `/demo?k=<първите 8 знака от id-то>`.
@@ -23,16 +24,18 @@ export function demoKeyRange(k: string): { lo: string; hi: string } | null {
   return { lo: `${key}-0000-0000-0000-000000000000`, hi: `${key}-ffff-ffff-ffff-ffffffffffff` };
 }
 
-/** „/demo/b2b“ → „B2B и фирми“; „/demo“ → „голямото демо“. */
+/** „/demo/b2b“ → „B2B и фирми“; „/demo“ → „голямото демо“; „/demo/protokol/tisoft“ → „Протоколи · ТИСОФТ НЕТ“. */
 export function demoPageLabel(path: string): string {
-  const slug = path.replace(/\/+$/, "").split("/")[2];
+  const [, , slug, firma] = path.replace(/\/+$/, "").split("/");
   if (!slug) return "голямото демо";
   if (slug === "hotel") return "Хотел / СПА";
+  if (slug === "protokol") return protokolEtiket(firma);
   return VERTICAL_DEMOS.find((d) => d.slug === slug)?.label ?? slug;
 }
 
+/** /demo, /demo/<бранш> и персонализираните /demo/<демо>/<фирма> (напр. /demo/protokol/tisoft). */
 export function isDemoPath(path: string): boolean {
-  return /^\/demo(\/[a-z0-9-]+)?\/?$/.test(path);
+  return /^\/demo(\/[a-z0-9-]+){0,2}\/?$/.test(path);
 }
 
 export async function recordDemoView(
