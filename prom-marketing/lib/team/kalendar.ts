@@ -9,6 +9,7 @@ import { phoneKey9 } from "./manager-rules";
 import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
+import { readMeetingNotes } from "./sreshta-belezhki";
 import type { TeamMember } from "./types";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet. */
@@ -112,6 +113,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         meetUrl: (b.meeting_url ?? "").trim() || (isCloser ? meetUrlFor(closer, defaultId) : null),
         recording: b.recording_url,
         spodelen: zaEkipa(b.raw_payload),
+        notes: readMeetingNotes(b.raw_payload),
       };
     });
 

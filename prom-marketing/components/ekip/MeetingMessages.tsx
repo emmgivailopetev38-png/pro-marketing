@@ -4,6 +4,7 @@ import { fmtSofia } from "@/lib/team/time";
 import { MessageBox } from "./MessageBox";
 import { MeetingCancel } from "./MeetingCancel";
 import { CopyPhone } from "./CopyPhone";
+import { MeetingNotes } from "./MeetingNotes";
 
 /**
  * „Съобщения за срещите“ на /ekip: за всяка предстояща среща — кое съобщение е
@@ -77,6 +78,7 @@ function Row({ r, kind, setterName, open }: { r: MeetingMsgRow; kind: MeetingMsg
         </a>
         <MeetingCancel bookingId={r.bookingId} name={r.name} when={fmtSofia(r.whenIso)} />
       </div>
+      <MeetingNotes bookingId={r.bookingId} notes={r.notes} />
       {open ? (
         kinds.map((k) => (
           <MessageBox

@@ -279,6 +279,8 @@ export interface BookedRow {
   business: string | null;
   status: string;
   notes: string | null;
+  /** 📝 бележките на екипа към срещата (raw_payload.team_notes, 07.12.2026) */
+  teamNotes?: import("./sreshta-belezhki").MeetingNote[];
 }
 
 /**

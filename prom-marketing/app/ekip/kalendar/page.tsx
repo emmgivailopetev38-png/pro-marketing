@@ -13,8 +13,10 @@ import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
 import { MeetingCancel } from "@/components/ekip/MeetingCancel";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
+import { MeetingNotes } from "@/components/ekip/MeetingNotes";
 import { isHanging, visibleHanging } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
+import { pravoNa } from "@/lib/team/prava";
 import { ekBadge } from "@/components/ekip/ui";
 
 export const dynamic = "force-dynamic";
@@ -36,11 +38,14 @@ function Meeting({
   canOpen,
   canMove = false,
   outcome = false,
+  canNote = false,
 }: {
   m: CalMeeting;
   past: boolean;
   canOpen: boolean;
   canMove?: boolean;
+  /** 📝 може да добавя бележки към срещата (07.12.2026) — четат ги всички */
+  canNote?: boolean;
   /** висяща среща: бутоните за изхода направо тук (30.11.2026; петте изхода — 02.12.2026) */
   outcome?: boolean;
 }) {
@@ -106,6 +111,7 @@ function Meeting({
           </Link>
         )}
       </div>
+      <MeetingNotes bookingId={m.id} notes={m.notes ?? []} canWrite={canNote} />
       {outcome && <MeetingOutcome bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
     </li>
   );
@@ -158,6 +164,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const feed = isCloser ? null : feedUrlFor(me ? me.id : "owner");
   const webcal = feed ? feed.replace(/^https:/, "webcal:") : null;
   const canOpen = allowed(actor, "zvanene");
+  const canNote = pravoNa(actor, "sreshta") === null;
   // „🕐 Премести“: клоузърът — своите срещи; сетърът, мениджърът и Ивайло — срещите на екипа (lib/team/premesti.ts).
   const mayMove = (m: CalMeeting) =>
     (m.status === "accepted" || m.status === "pending") &&
@@ -307,7 +314,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">{dayLabel(d.day)}</p>
                   <ul className="space-y-2">
                     {d.meetings.map((m) => (
-                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} canMove={mayMove(m)} />
+                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} canNote={canNote} canMove={mayMove(m)} />
                     ))}
                   </ul>
                 </div>
@@ -328,7 +335,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                 <li key={m.id} className="list-none">
                   <p className={`mb-1.5 ${ekBadge("amber")}`}>⚠️ от {shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
                   <ul>
-                    <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m)} outcome={canMarkHere} />
+                    <Meeting m={m} past canOpen={canOpen} canNote={canNote} canMove={mayMove(m)} outcome={canMarkHere} />
                   </ul>
                 </li>
               ))}
@@ -346,7 +353,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               <li key={m.id} className="list-none">
                 <p className="mb-1 text-[11px] text-[var(--color-text-tertiary)]">{shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
                 <ul>
-                  <Meeting m={m} past canOpen={canOpen} canMove={mayMove(m) && isMovable(m.status)} />
+                  <Meeting m={m} past canOpen={canOpen} canNote={canNote} canMove={mayMove(m) && isMovable(m.status)} />
                 </ul>
               </li>
             ))}

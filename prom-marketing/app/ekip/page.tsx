@@ -23,6 +23,7 @@ import { EK_EMPTY, EkPageHead } from "@/components/ekip/ui";
 import { ZvaneneTabs } from "@/components/ekip/ZvaneneTabs";
 import { ScriptPanel } from "@/components/ekip/ScriptPanel";
 import { MeetingMessages } from "@/components/ekip/MeetingMessages";
+import { MeetingNotes } from "@/components/ekip/MeetingNotes";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { UebinarOpashki } from "@/components/ekip/UebinarOpashki";
 import { broiZaZvanene, zarediUebinarOpashka } from "@/lib/uebinar/prisastvie";
@@ -388,6 +389,9 @@ export default async function EkipPage({
                       <span className="font-medium">{b.attendee_name}</span>
                       <span className="text-[var(--color-text-secondary)]">{fmtSofia(b.scheduled_at)}</span>
                       {b.business && <span className="w-full text-xs text-[var(--color-text-tertiary)]">🧭 {b.business}</span>}
+                      <div className="w-full">
+                        <MeetingNotes bookingId={b.id} notes={b.teamNotes ?? []} />
+                      </div>
                     </li>
                   ))}
                 </ul>
