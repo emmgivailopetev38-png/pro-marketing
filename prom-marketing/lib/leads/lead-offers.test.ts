@@ -41,6 +41,7 @@ describe("какво е поискал човекът", () => {
 
   it("стратегическият разговор (програмата, 07.12.2026): формата на „Ивайло Петев AI“, /konsultacia, /programa", () => {
     expect(offerFromNames("Стратегически разговор · Допълнителен доход с AI · 12.2026 · v2")).toBe("razgovor");
+    expect(offerFromNames("Консултация · Допълнителен доход с AI · 12.2026")).toBe("razgovor");
     expect(offerFor({ formName: "Стратегически разговор · Допълнителен доход с AI · 12.2026 · v2", source: "meta_lead" })).toBe("razgovor");
     expect(offerFor({ source: "konsultacia" })).toBe("razgovor");
     expect(offerFor({ source: "programa" })).toBe("razgovor");

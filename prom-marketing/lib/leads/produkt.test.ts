@@ -9,6 +9,7 @@ import {
   produktOtMeta,
   produktZaLiid,
   signaliOtAktivnosti,
+  splitZaProdukt,
   type ProduktVhod,
 } from "./produkt";
 import { IVAILO_PAGE_ID, PRO_MARKETING_PAGE_ID } from "@/lib/meta/pages";
@@ -43,6 +44,7 @@ describe("продуктът на Meta заявката (уебхукът, пр�
 
   it("само формата стига (името ѝ не е дошло)", () => {
     expect(produktOtMeta({ form_id: "3062054670810313" })).toBe("programa");
+    expect(produktOtMeta({ form_id: "2162249194681625" })).toBe("programa");
     expect(produktOtMeta({ form_id: "2089140528450682" })).toBe("ai_avtomatizacii");
   });
 
@@ -250,5 +252,25 @@ describe("етикетите", () => {
     expect(izvorOpisanie("konsultacia")).toBe("Стратегически разговор от сайта (/konsultacia)");
     expect(izvorEtiket("meta_lead")).toBeNull();
     expect(izvorOpisanie(null)).toBeNull();
+  });
+});
+
+describe("50/50 с Ивайло за нов Meta лийд (07.12.2026)", () => {
+  it("програмата — без 50/50, при сетъра (като /konsultacia и /programa)", () => {
+    expect(splitZaProdukt("programa")).toBe(false);
+    // и двете форми на „Ивайло Петев AI“ (A/B тестът с лендинга)
+    for (const form_id of ["3062054670810313", "2162249194681625"]) {
+      expect(splitZaProdukt(produktOtMeta({ page_id: IVAILO_PAGE_ID, form_id })), form_id).toBe(false);
+    }
+    expect(
+      splitZaProdukt(produktOtMeta({ page_id: IVAILO_PAGE_ID, form_id: "2162249194681625", form_name: "Консултация · Допълнителен доход с AI · 12.2026" }))
+    ).toBe(false);
+  });
+
+  it("фирмите (Pro Marketing LTD) и неясните — с 50/50, както досега", () => {
+    expect(splitZaProdukt("ai_avtomatizacii")).toBe(true);
+    expect(splitZaProdukt(produktOtMeta(B2B))).toBe(true);
+    expect(splitZaProdukt(null)).toBe(true);
+    expect(splitZaProdukt(undefined)).toBe(true);
   });
 });
