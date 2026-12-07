@@ -1,5 +1,6 @@
 import { MEETING_MSG_ICON, MEETING_MSG_KINDS, MEETING_MSG_LABEL, meetingMessage, type MeetingMsgKind } from "@/lib/team/sreshta-saobshtenia";
 import type { MeetingMsgRow } from "@/lib/team/sreshti";
+import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { fmtSofia } from "@/lib/team/time";
 import { MessageBox } from "./MessageBox";
 import { MeetingCancel } from "./MeetingCancel";
@@ -11,7 +12,7 @@ import { MeetingNotes } from "./MeetingNotes";
  * на ред (потвърждение с линка · напомняне ден преди · напомняне малко преди),
  * готово за копиране и пращане по Viber. Пратеното се отбелязва и не излиза пак.
  */
-export function MeetingMessages({ rows, setterName }: { rows: MeetingMsgRow[]; setterName: string }) {
+export function MeetingMessages({ rows, setterName, viewer }: { rows: MeetingMsgRow[]; setterName: string; viewer: NoteViewer | null }) {
   if (rows.length === 0) return null;
   const due = rows.filter((r) => r.due);
   const rest = rows.filter((r) => !r.due);
@@ -26,7 +27,7 @@ export function MeetingMessages({ rows, setterName }: { rows: MeetingMsgRow[]; s
         отменената изчезва сама, а преместената излиза с новия час и напомнянията тръгват отначало.
       </p>
       {due.map((r) => (
-        <Row key={r.bookingId} r={r} kind={r.due as MeetingMsgKind} setterName={setterName} open />
+        <Row key={r.bookingId} r={r} kind={r.due as MeetingMsgKind} setterName={setterName} viewer={viewer} open />
       ))}
       {rest.length > 0 && (
         <details className="rounded-2xl border border-white/10 p-3">
@@ -35,7 +36,7 @@ export function MeetingMessages({ rows, setterName }: { rows: MeetingMsgRow[]; s
           </summary>
           <div className="mt-3 space-y-3">
             {rest.map((r) => (
-              <Row key={r.bookingId} r={r} kind={null} setterName={setterName} open={false} />
+              <Row key={r.bookingId} r={r} kind={null} setterName={setterName} viewer={viewer} open={false} />
             ))}
           </div>
         </details>
@@ -44,7 +45,19 @@ export function MeetingMessages({ rows, setterName }: { rows: MeetingMsgRow[]; s
   );
 }
 
-function Row({ r, kind, setterName, open }: { r: MeetingMsgRow; kind: MeetingMsgKind | null; setterName: string; open: boolean }) {
+function Row({
+  r,
+  kind,
+  setterName,
+  viewer,
+  open,
+}: {
+  r: MeetingMsgRow;
+  kind: MeetingMsgKind | null;
+  setterName: string;
+  viewer: NoteViewer | null;
+  open: boolean;
+}) {
   const input = { name: r.name, whenIso: r.whenIso, meetingUrl: r.meetingUrl, setterName };
   const kinds: MeetingMsgKind[] = kind ? [kind] : MEETING_MSG_KINDS.filter((k) => k !== "noshow");
   return (
@@ -78,7 +91,7 @@ function Row({ r, kind, setterName, open }: { r: MeetingMsgRow; kind: MeetingMsg
         </a>
         <MeetingCancel bookingId={r.bookingId} name={r.name} when={fmtSofia(r.whenIso)} />
       </div>
-      <MeetingNotes bookingId={r.bookingId} notes={r.notes} />
+      <MeetingNotes bookingId={r.bookingId} notes={r.notes} viewer={viewer} />
       {open ? (
         kinds.map((k) => (
           <MessageBox

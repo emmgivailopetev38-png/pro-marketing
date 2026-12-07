@@ -4,7 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { updateBooking } from "@/lib/crm/repository";
 import { isLiveBooking } from "@/lib/crm/booking-status";
 import { requireTeamActor } from "@/lib/team/session";
-import { cancelMeetingByTeam, markMessageSent, saveMeetingNote } from "@/lib/team/sreshti";
+import { cancelMeetingByTeam, changeMeetingNoteByTeam, markMessageSent, saveMeetingNote } from "@/lib/team/sreshti";
 import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import { handleNoShowBooking } from "@/lib/team/noshow";
 import { fmtSofia } from "@/lib/team/time";
@@ -219,6 +219,32 @@ export async function meetingNoteAction(_prev: EkipActionResult | null, formData
     ok: true,
     message: r.contactId ? "Бележката е записана — стои на срещата и в картона." : "Бележката е записана на срещата (картон в CRM-а няма).",
   };
+}
+
+/**
+ * ✏️ / 🗑 бележка към срещата (07.12.2026, Сезер) — авторът ѝ, мениджърът и Ивайло.
+ * op=edit (с новия текст) или op=delete; ключът е `at` — часът на бележката.
+ */
+export async function meetingNoteChangeAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
+  let actor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
+  const bookingId = String(formData.get("booking_id") ?? "").trim();
+  const at = String(formData.get("at") ?? "").trim();
+  const op = String(formData.get("op") ?? "");
+  if (!bookingId || !at || (op !== "edit" && op !== "delete")) return { ok: false, error: "Невалидно действие." };
+  const r = await changeMeetingNoteByTeam({ actor, bookingId, at, op, text: String(formData.get("note") ?? "") });
+  if (!r.ok) return { ok: false, error: r.error ?? "Не се записа." };
+  revalidatePath("/ekip");
+  revalidatePath("/ekip/kalendar");
+  revalidatePath("/ekip/prodazhbi");
+  if (r.contactId) revalidatePath(`/admin/clients/${r.contactId}`);
+  return { ok: true, message: op === "delete" ? "Бележката е изтрита." : "Бележката е поправена." };
 }
 
 /**

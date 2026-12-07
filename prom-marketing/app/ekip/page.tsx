@@ -12,7 +12,7 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import type { QueueLead } from "@/lib/team/types";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
-import { loadMeetingMessages } from "@/lib/team/sreshti";
+import { loadMeetingMessages, noteViewerOf } from "@/lib/team/sreshti";
 import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
 import { ClosersProvider } from "@/components/ekip/ClosersContext";
@@ -377,7 +377,7 @@ export default async function EkipPage({
                 Няма предстоящи срещи с телефон за следващите дни.
               </p>
             ) : (
-              <MeetingMessages rows={msgs} setterName={callerName} />
+              <MeetingMessages rows={msgs} setterName={callerName} viewer={noteViewerOf(actor)} />
             )}
 
             {todayMeetings.length > 0 && (
@@ -390,7 +390,7 @@ export default async function EkipPage({
                       <span className="text-[var(--color-text-secondary)]">{fmtSofia(b.scheduled_at)}</span>
                       {b.business && <span className="w-full text-xs text-[var(--color-text-tertiary)]">🧭 {b.business}</span>}
                       <div className="w-full">
-                        <MeetingNotes bookingId={b.id} notes={b.teamNotes ?? []} />
+                        <MeetingNotes bookingId={b.id} notes={b.teamNotes ?? []} viewer={noteViewerOf(actor)} />
                       </div>
                     </li>
                   ))}
