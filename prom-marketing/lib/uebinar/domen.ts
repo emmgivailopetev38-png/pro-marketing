@@ -49,6 +49,19 @@ export const UEBINAR_PIXEL_ID = "29198929629764170";
 export const DIREKTNA_PATHS: readonly string[] = ["/konsultacia", "/programa"];
 
 /**
+ * Безплатният стратегически разговор (рекламата „Стратегически разговор“ за
+ * програмата „Пари с AI“) живее на домейна на уебинара: ivailopetev.com/konsultacia
+ * (Ивайло, 07.12.2026). В приложението е /na-zhivo/konsultacia; старият адрес
+ * promarketing.pw/konsultacia пренасочва натам (konsultaciaKamUebinar, proxy.ts).
+ */
+export const KONSULTACIA_PATH = "/konsultacia";
+export const KONSULTACIA_URL = `${UEBINAR_ORIGIN}${KONSULTACIA_PATH}`;
+const KONSULTACIA_VATRE = `${UEBINAR_PATH}${KONSULTACIA_PATH}`;
+
+/** Истинският основен домейн — само там старият адрес пренасочва (preview-тата и localhost показват страницата). */
+export const GLAVNI_HOSTS: readonly string[] = ["promarketing.pw", "www.promarketing.pw"];
+
+/**
  * Иконите на уебинара (снимката на Ивайло), манифестът и картинката при
  * споделяне — public/ivailo/. Имената са нови (ikona*), за да не взима
  * браузърът старата иконка на Pro Marketing от кеша си.
@@ -63,6 +76,16 @@ export function isUebinarHost(host: string | null | undefined): boolean {
   return UEBINAR_HOSTS.includes(chistHost(host));
 }
 
+/**
+ * promarketing.pw/konsultacia → https://ivailopetev.com/konsultacia + search (307), UTM и fbclid
+ * се пазят. Само на promarketing.pw и www.promarketing.pw; иначе null.
+ */
+export function konsultaciaKamUebinar(host: string | null | undefined, pathname: string, search = ""): string | null {
+  if (!GLAVNI_HOSTS.includes(chistHost(host))) return null;
+  if (pathname !== KONSULTACIA_PATH && pathname !== `${KONSULTACIA_PATH}/`) return null;
+  return `${KONSULTACIA_URL}${search}`;
+}
+
 export type UebinarHostAction =
   | { kind: "next" }
   | { kind: "rewrite"; to: string }
@@ -75,6 +98,9 @@ export type UebinarHostAction =
  *   /podaraci…       → подаръците (rewrite към /na-zhivo/podaraci…)
  *   /na-zhivo        → / (един адрес за една страница)
  *   /na-zhivo/podaraci… → /podaraci… (чистият адрес)
+ *   /konsultacia     → стратегическият разговор (rewrite към /na-zhivo/konsultacia)
+ *   /na-zhivo/konsultacia → /konsultacia (чистият адрес)
+ *   /razgovor        → календарът (rewrite към /na-zhivo/razgovor); /na-zhivo/razgovor → /razgovor
  *   /api/…, /_next/… → минават (формата записва през /api/uebinar/register)
  *   всичко друго     → същият път на основния сайт
  * `search` е с въпросителната (както го дава `nextUrl.search`) — UTM и fbclid се пазят.
@@ -107,6 +133,14 @@ export function uebinarHostAction(host: string, pathname: string, search = "", v
   // резерва за изписване по слух.
   if (pathname === "/promyana" || pathname === "/promqna") {
     return { kind: "redirect", to: `${UEBINAR_ORIGIN}/razgovor${search}`, status: 307 };
+  }
+  // Безплатният стратегически разговор от рекламата (Ивайло, 07.12.2026: фунията на
+  // домейна на уебинара, с неговия пиксел). Адресът остава /konsultacia.
+  if (pathname === KONSULTACIA_PATH || pathname === `${KONSULTACIA_PATH}/`) {
+    return { kind: "rewrite", to: `${KONSULTACIA_VATRE}${search}` };
+  }
+  if (pathname === KONSULTACIA_VATRE || pathname === `${KONSULTACIA_VATRE}/`) {
+    return { kind: "redirect", to: `${KONSULTACIA_URL}${search}`, status: 307 };
   }
   // „Запишете си разговор“ от презентацията → чистата страница само с календара
   // (Ивайло, 29.11.2026: „само календар и да се запишат среща“). Адресът остава /razgovor.

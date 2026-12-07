@@ -1,0 +1,46 @@
+/* ivailopetev.com/konsultacia — стратегическият разговор (07.12.2026). Върху na-zhivo.css:
+   само това, което лендингът на уебинара няма. Всичко е под .nzk. Мобилното е главното:
+   16 px отстрани, без хоризонтален скрол. */
+.nzk { overflow-x: clip; }
+.nzk .nz-wrap { padding: 0 16px; }
+
+/* Лентата отгоре: Ивайло — снимка и име (тъмнозелено, като лентата с датата на лендинга) */
+.nzk-head { background: var(--nz-grain), var(--nz-dark); color: var(--nz-onDark); padding: 10px 0; }
+.nzk-avtor { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: #fff; }
+.nzk .nzk-snimka {
+  width: 44px; height: 44px; max-width: none; flex: none;
+  border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+/* Главна част — по-къса от тази на лендинга (тук е само една цел) */
+.nzk .nzk-hero { padding: 24px 0 44px; }
+.nzk a.nz-btn { color: #fff; }
+.nzk .nzk-cta { margin-top: 24px; }
+
+/* Секциите — малко по-плътни от лендинга */
+.nzk .nzk-sec { padding: 48px 0; }
+@media (min-width: 900px) { .nzk .nzk-sec { padding: 72px 0; } }
+
+/* Двете видеа: едно под друго на телефон, едно до друго от 768 px */
+.nzk-videa { display: grid; gap: 18px; grid-template-columns: 1fr; width: 100%; max-width: 360px; margin: 22px auto 0; }
+@media (min-width: 768px) { .nzk-videa { grid-template-columns: 1fr 1fr; max-width: 760px; } }
+.nzk-videa video {
+  display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;
+  border-radius: 12px; border: 1px solid var(--nz-line); background: #000;
+}
+
+/* За кого е / за кого не е */
+.nzk-karta { background: #fff; border: 1px solid var(--nz-line); border-radius: 12px; padding: 24px 20px; }
+@media (min-width: 768px) { .nzk-karta { padding: 32px 32px; } }
+.nzk-spisak { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nzk-spisak li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.5; color: var(--nz-ink); }
+.nzk-znak { flex: none; width: 1.1em; font-weight: 800; color: var(--nz-g); }
+.nzk-ne li, .nzk-ne .nzk-znak { color: var(--nz-mut); }
+.nzk-ne-zaglavie {
+  margin: 26px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--nz-mut);
+}
+
+/* Формата — бялата карта на тъмнозелено */
+.nzk-forma { scroll-margin-top: 0; }
+.nzk-forma-in { margin: 24px auto 0; max-width: 560px; }

@@ -76,12 +76,16 @@ export function chistiOtgovori(vaprosi: readonly Vapros[], raw: Record<string, u
   return out;
 }
 
-/** Текстът в картона (тялото на активността) — човекът, телефонът и отговорите. */
+/**
+ * Текстът в картона (тялото на активността) — човекът, телефонът и отговорите.
+ * `izvor` — истинският адрес на страницата („ivailopetev.com/konsultacia“, виж direktna-izvor.ts).
+ */
 export function leadBody(
   stranica: Stranica,
   who: { ime: string; telefon: string },
   vaprosi: readonly Vapros[] = [],
-  otgovori: Record<string, string> = {}
+  otgovori: Record<string, string> = {},
+  izvor: string = `promarketing.pw${PAGE[stranica]}`
 ): string {
   const redove = vaprosi
     .map((q) => {
@@ -89,7 +93,7 @@ export function leadBody(
       return a ? `• ${q.label}\n  ${a}` : null;
     })
     .filter((x): x is string => !!x);
-  const glava = [`${IME[stranica]} · promarketing.pw${PAGE[stranica]}`, `${who.ime} · ${who.telefon}`];
+  const glava = [`${IME[stranica]} · ${izvor}`, `${who.ime} · ${who.telefon}`];
   if (stranica === "konsultacia") {
     return [...glava, "", "Остави име и телефон за безплатния разговор. Звъним същия или следващия работен ден."].join("\n");
   }

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { isUebinarHost, podaraciRewrite, uebinarHostAction } from "@/lib/uebinar/domen";
+import { isUebinarHost, konsultaciaKamUebinar, podaraciRewrite, uebinarHostAction } from "@/lib/uebinar/domen";
 import { AB_BISKVITKA_SEK, AB_COOKIE, abVarianta } from "@/lib/uebinar/ab";
 
 export async function proxy(request: NextRequest) {
@@ -20,6 +20,11 @@ export async function proxy(request: NextRequest) {
     }
     if (todo.kind === "redirect") return NextResponse.redirect(todo.to, todo.status);
   }
+  // promarketing.pw/konsultacia → ivailopetev.com/konsultacia (07.12.2026): стратегическият
+  // разговор е на домейна на уебинара. Само на истинския домейн — preview-тата и localhost
+  // показват app/konsultacia. UTM-ите и fbclid от рекламата се пазят.
+  const konsultacia = konsultaciaKamUebinar(host, pathname, search);
+  if (konsultacia) return NextResponse.redirect(konsultacia, 307);
   // Линковете между подаръците са /podaraci/… — да работят и на другите адреси.
   const podaraci = podaraciRewrite(pathname, search);
   if (podaraci) return NextResponse.rewrite(new URL(podaraci, request.url));
