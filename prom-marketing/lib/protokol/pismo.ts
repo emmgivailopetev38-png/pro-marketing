@@ -21,7 +21,7 @@ export function izgradiPismo(z: ProtokolZapis, firma: Firma): { tema: string; ht
   const tekst = [
     "Здравейте,",
     "",
-    `изпращаме Ви подписания протокол от абонаментното обслужване на ${s.obekt.ime} от ${datum} г.`,
+    `Изпращаме Ви подписания протокол от абонаментното обслужване на ${s.obekt.ime} от ${datum} г.`,
     raboti,
     `Следващо обслужване: ${sledvashto}.`,
     "Протоколът е в прикачения PDF.",
@@ -47,7 +47,7 @@ export function izgradiPismo(z: ProtokolZapis, firma: Firma): { tema: string; ht
 </td></tr>
 <tr><td style="padding:22px 22px 6px;font-size:15px;line-height:1.55;">
 <p style="margin:0 0 12px;">Здравейте,</p>
-<p style="margin:0 0 12px;">изпращаме Ви подписания протокол от абонаментното обслужване на <b>${e(s.obekt.ime)}</b> от ${e(datum)} г.</p>
+<p style="margin:0 0 12px;">Изпращаме Ви подписания протокол от абонаментното обслужване на <b>${e(s.obekt.ime)}</b> от ${e(datum)} г.</p>
 <p style="margin:0 0 12px;">${e(raboti)} Следващо обслужване: <b>${e(sledvashto)}</b>.</p>
 <p style="margin:0 0 4px;">Протоколът е в прикачения PDF.</p>
 </td></tr>
