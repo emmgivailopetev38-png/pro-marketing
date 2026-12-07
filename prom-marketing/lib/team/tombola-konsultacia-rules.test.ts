@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { TOMBOLA_MEET, tombolaKey, zaetoZaIvailo } from "./tombola-konsultacia-rules";
 
 describe("zaetoZaIvailo", () => {
-  it("понеделник: адвокатите и обажданията (15:00–16:45) не се предлагат", () => {
+  it("понеделник: адвокатите и обажданията (15:00–16:45) и Тихомир (17:00–17:45) не се предлагат", () => {
     expect(zaetoZaIvailo("2026-12-07T14:30", 30)).toBe(false);
     expect(zaetoZaIvailo("2026-12-07T15:00", 30)).toBe(true);
     expect(zaetoZaIvailo("2026-12-07T16:00", 30)).toBe(true);
     expect(zaetoZaIvailo("2026-12-07T16:30", 30)).toBe(true);
-    expect(zaetoZaIvailo("2026-12-07T17:00", 30)).toBe(false);
+    expect(zaetoZaIvailo("2026-12-07T17:00", 30)).toBe(true);
+    expect(zaetoZaIvailo("2026-12-07T17:30", 30)).toBe(true);
   });
 
   it("вторник: Катя 14:00 и Веселин 16:00", () => {
