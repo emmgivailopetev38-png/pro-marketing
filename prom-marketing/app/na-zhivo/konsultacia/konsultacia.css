@@ -21,13 +21,8 @@
 .nzk .nzk-sec { padding: 48px 0; }
 @media (min-width: 900px) { .nzk .nzk-sec { padding: 72px 0; } }
 
-/* Двете видеа: едно под друго на телефон, едно до друго от 768 px */
-.nzk-videa { display: grid; gap: 18px; grid-template-columns: 1fr; width: 100%; max-width: 360px; margin: 22px auto 0; }
-@media (min-width: 768px) { .nzk-videa { grid-template-columns: 1fr 1fr; max-width: 760px; } }
-.nzk-videa video {
-  display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover;
-  border-radius: 12px; border: 1px solid var(--nz-line); background: #000;
-}
+/* Видео отзивите: 2 в ред на телефон, 4 от 900 px (nz-votzivi); тук само отстъпът под тях */
+.nzk-otzivi { margin-top: 20px; }
 
 /* За кого е / за кого не е */
 .nzk-karta { background: #fff; border: 1px solid var(--nz-line); border-radius: 12px; padding: 24px 20px; }

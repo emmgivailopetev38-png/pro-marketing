@@ -11,21 +11,23 @@
    Ивайло, не се пренаписват. Визията е на лендинга на уебинара (na-zhivo.css,
    Montserrat): лента с Ивайло отгоре, светло зелено / бяло / тъмно зелено по
    секции, червено само по бутоните. Мобилното е главното (рекламата е телефон).
-   Отзивите на видео са общите с /razgovor (lib/uebinar/otzivi-kratki.ts).
+   Ивайло, 07.12.2026 вечер: „там не трябва да са моите видеа, а само отзиви от
+   хората, които сме заснемали, от доволни клиенти. Качи всички отзиви“ → двете
+   рекламни видеа (D5/K9) отпаднаха; веднага след заглавието са ВСИЧКИ видео
+   отзиви от лендинга на уебинара (NA_ZHIVO.dokazatelstvo.video, `na: true`) в
+   пълния им вид — Кати, Иво, Нели и строителят (със скрито лице).
 --------------------------------------------------------------------------- */
 import Image from "next/image";
 import { VSL_VIDEO_ID, VslStickyCta } from "@/components/vsl/VslPlayer";
 import { LeadForma } from "@/components/direktna/LeadForma";
 import { ViewContentPixel } from "@/components/direktna/ViewContentPixel";
-import { KRATKI_OTZIVI_TEKST, kratkiOtzivi } from "@/lib/uebinar/otzivi-kratki";
+import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { UEBINAR_PIXEL_ID } from "@/lib/uebinar/domen";
 
 const FORM_ID = "forma";
 
-const VIDEA = [
-  { src: "/konsultacia/d5.mp4", poster: "/konsultacia/d5-poster.jpg" },
-  { src: "/konsultacia/k9.mp4", poster: "/konsultacia/k9-poster.jpg" },
-];
+/** Всички заснети отзиви на доволни клиенти — същите хора и подписи като на лендинга на уебинара. */
+const OTZIVI = NA_ZHIVO.dokazatelstvo.video.filter((v) => v.na);
 
 const ZA_KOGO = [
   "Имаш стабилна работа и искаш нещо отгоре, което да расте",
@@ -34,7 +36,6 @@ const ZA_KOGO = [
 ];
 
 export function KonsultaciaUebinar() {
-  const otzivi = kratkiOtzivi();
   return (
     <div className="nz nzk">
       <ViewContentPixel contentName="konsultacia" />
@@ -73,20 +74,32 @@ export function KonsultaciaUebinar() {
           </div>
         </section>
 
-        {/* Двете видеа: едно под друго на телефон, едно до друго на десктоп. Без autoplay — по клик. */}
-        <section className="nz-sec nzk-sec">
-          <div className="nz-wrap nz-center">
-            <h2 className="nz-h2">Виж за какво става дума — минута на видео</h2>
-            <div className="nzk-videa">
-              {VIDEA.map((v) => (
-                <video key={v.src} src={v.src} poster={v.poster} preload="none" controls playsInline />
-              ))}
+        {/* Отзивите на доволните клиенти — само те, без рекламните видеа. Без autoplay — по клик. */}
+        {OTZIVI.length > 0 && (
+          <section className="nz-sec nzk-sec" aria-labelledby="otzivi-zaglavie">
+            <div className="nz-wrap nz-center">
+              <h2 id="otzivi-zaglavie" className="nz-h2">
+                Вече са доволни. Чуй ги на видео
+              </h2>
+              <p className="nz-lead">Истински отзиви от срещите ни. Във всяко видео говори самият човек.</p>
+              <div className="nz-votzivi nzk-otzivi">
+                {OTZIVI.map((o) => (
+                  <figure key={o.id}>
+                    <p className="nz-otz-kontekst">{o.kontekst}</p>
+                    <video controls preload="none" playsInline poster={o.poster} src={o.src} />
+                    <figcaption>
+                      <strong>{o.koi}</strong>
+                      <span>{o.usluga}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="nz-bez">
+                Без да напускаш работата си, без да звъниш на непознати, без начален капитал за стока и склад.
+              </p>
             </div>
-            <p className="nz-bez">
-              Без да напускаш работата си, без да звъниш на непознати, без начален капитал за стока и склад.
-            </p>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* За кого е */}
         <section className="nz-sec nz-soft nzk-sec">
@@ -115,30 +128,6 @@ export function KonsultaciaUebinar() {
             </div>
           </div>
         </section>
-
-        {/* Видео отзивите — същите като под календара на /razgovor. */}
-        {otzivi.length > 0 && (
-          <section className="nz-sec nzk-sec" aria-labelledby="otzivi-zaglavie">
-            <div className="nz-wrap nz-center">
-              <h2 id="otzivi-zaglavie" className="nz-h2">
-                {KRATKI_OTZIVI_TEKST.title}
-              </h2>
-              <p className="nz-lead">{KRATKI_OTZIVI_TEKST.sub}</p>
-              <div className="nz-votzivi">
-                {otzivi.map((o) => (
-                  <figure key={o.id}>
-                    <p className="nz-otz-kontekst">{o.kontekst}</p>
-                    <video controls preload="none" playsInline poster={o.poster} src={o.src} />
-                    <figcaption>
-                      <strong>{o.koi}</strong>
-                      <span>{o.usluga}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* Формата — бялата карта на тъмнозелено, червеният бутон. */}
         <section id={FORM_ID} className="nz-sec nz-dark nzk-sec nzk-forma">
