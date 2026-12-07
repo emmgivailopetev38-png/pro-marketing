@@ -4,7 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { updateBooking } from "@/lib/crm/repository";
 import { isLiveBooking } from "@/lib/crm/booking-status";
 import { requireTeamActor } from "@/lib/team/session";
-import { cancelMeetingByTeam, markMessageSent } from "@/lib/team/sreshti";
+import { cancelMeetingByTeam, markMessageSent, saveMeetingNote } from "@/lib/team/sreshti";
 import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import { handleNoShowBooking } from "@/lib/team/noshow";
 import { fmtSofia } from "@/lib/team/time";
@@ -192,6 +192,33 @@ export async function viberSentAction(_prev: EkipActionResult | null, formData: 
   revalidatePath("/ekip");
   if (contactId) revalidatePath(`/admin/clients/${contactId}`);
   return { ok: true, message: "Записано като изпратено." };
+}
+
+/**
+ * 📝 Бележка към срещата (07.12.2026, Сезер) — от „💜 Срещите“ в Звънене и от
+ * „📅 Календар“. Отива в срещата и в историята на картона, ако го има.
+ */
+export async function meetingNoteAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
+  let actor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
+  const bookingId = String(formData.get("booking_id") ?? "").trim();
+  if (!bookingId) return { ok: false, error: "Липсва срещата." };
+  const r = await saveMeetingNote({ actor, bookingId, text: String(formData.get("note") ?? "") });
+  if (!r.ok) return { ok: false, error: r.error ?? "Не се записа." };
+  revalidatePath("/ekip");
+  revalidatePath("/ekip/kalendar");
+  revalidatePath("/ekip/prodazhbi");
+  if (r.contactId) revalidatePath(`/admin/clients/${r.contactId}`);
+  return {
+    ok: true,
+    message: r.contactId ? "Бележката е записана — стои на срещата и в картона." : "Бележката е записана на срещата (картон в CRM-а няма).",
+  };
 }
 
 /**

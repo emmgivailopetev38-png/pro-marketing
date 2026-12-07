@@ -25,6 +25,8 @@ export interface CalMeeting {
   recording: string | null;
   /** Ивайло я е споделил с екипа за пример (bookings.raw_payload.za_ekipa, 07.12.2026) */
   spodelen?: boolean;
+  /** 📝 бележките на екипа към срещата (raw_payload.team_notes, 07.12.2026) */
+  notes?: import("./sreshta-belezhki").MeetingNote[];
 }
 
 /**

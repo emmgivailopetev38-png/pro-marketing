@@ -32,6 +32,7 @@ import { loadRotationPool } from "./routing";
 import { loadIvailoClaims } from "./ivailo";
 import type { IvailoClaim } from "./ivailo-rules";
 import { LIVE_BOOKING_STATUSES } from "@/lib/crm/booking-status";
+import { readMeetingNotes } from "./sreshta-belezhki";
 import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import { IZDANIYA, activeZvaneneEdition, kluchNa } from "@/lib/uebinar/izdaniya";
 
@@ -417,7 +418,7 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
     sb
       .from("bookings")
       // От raw_payload трябва само бележката — не целият запис от Cal.
-      .select("id, attendee_name, attendee_phone, scheduled_at, business, status, notes:raw_payload->notes")
+      .select("id, attendee_name, attendee_phone, scheduled_at, business, status, notes:raw_payload->notes, team_notes:raw_payload->team_notes")
       .eq("raw_payload->>source", "ekip")
       // Отменените и преместените не са „уговорени“ — иначе стоят тук със стария час.
       .in("status", [...LIVE_BOOKING_STATUSES])
@@ -487,6 +488,7 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
     business: (b.business as string | null) ?? null,
     status: String(b.status ?? ""),
     notes: (b.notes as string | null) ?? null,
+    teamNotes: readMeetingNotes({ team_notes: b.team_notes }),
   }));
 
   return {

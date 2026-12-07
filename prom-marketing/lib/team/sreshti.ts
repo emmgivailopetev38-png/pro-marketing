@@ -8,6 +8,7 @@ import type { TeamActor } from "./session";
 import type { Person } from "./sreshti-zastapvane";
 import { MEETING_MSG_LABEL, dueKind, sentKindsFor, type MeetingMsgKind } from "./sreshta-saobshtenia";
 import { loadIvailoClaimsForPeople } from "./ivailo";
+import { cleanMeetingNote, readMeetingNotes, withMeetingNote, type MeetingNote } from "./sreshta-belezhki";
 
 /**
  * Съобщенията към хората за срещите им — кое е на ред и кое е пратено.
@@ -38,6 +39,8 @@ export interface MeetingMsgRow {
   bookedBy: string | null;
   sent: MeetingMsgKind[];
   due: MeetingMsgKind | null;
+  /** 📝 бележките на екипа към срещата (raw_payload.team_notes) */
+  notes: MeetingNote[];
 }
 
 export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8): Promise<MeetingMsgRow[]> {
@@ -82,6 +85,7 @@ export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8)
       bookedBy: by ? by[1].trim() : null,
       sent: [...sent],
       due: dueKind(whenIso, now, sent),
+      notes: readMeetingNotes(raw),
     };
   });
 }
@@ -150,6 +154,59 @@ export async function markMessageSent(args: {
     });
   }
   return { ok: true };
+}
+
+/**
+ * 📝 Бележка към срещата (07.12.2026, Сезер). Записва се в самата среща
+ * (raw_payload.team_notes — вижда се в „💜 Срещите“ и в „📅 Календар“) и, ако
+ * картонът се намери, в историята му като активност `note` — там я вижда и
+ * клоузърът преди срещата, и Ивайло в CRM-а.
+ */
+export async function saveMeetingNote(args: {
+  actor: TeamActor;
+  bookingId: string;
+  text: string;
+}): Promise<{ ok: boolean; error?: string; contactId?: string | null; note?: MeetingNote }> {
+  const text = cleanMeetingNote(args.text);
+  if (!text) return { ok: false, error: "Напиши бележката." };
+  const sb = createServiceClient();
+  const { data: b } = await sb
+    .from("bookings")
+    .select("id, attendee_email, attendee_phone, scheduled_at, raw_payload")
+    .eq("id", args.bookingId)
+    .maybeSingle();
+  if (!b) return { ok: false, error: "Срещата не е намерена." };
+  const nowIso = new Date().toISOString();
+  const note: MeetingNote = { at: nowIso, by: args.actor.name, text };
+  const { error } = await sb
+    .from("bookings")
+    .update({ raw_payload: withMeetingNote(b.raw_payload, note), updated_at: nowIso })
+    .eq("id", b.id);
+  if (error) return { ok: false, error: `Не се записа: ${error.message}` };
+
+  const whenIso = String(b.scheduled_at);
+  const c = await findContactByEmailOrPhone(b.attendee_email as string | null, b.attendee_phone as string | null).catch(() => null);
+  const contactId = c?.id ?? null;
+  if (contactId) {
+    await sb.from("contact_activities").insert({
+      contact_id: contactId,
+      activity_type: "note",
+      title: `📝 Бележка за срещата · ${fmtSofia(whenIso)} · от ${args.actor.name}`,
+      body: text,
+      occurred_at: nowIso,
+      created_by: args.actor.name,
+      metadata: {
+        team: true,
+        team_member_id: args.actor.member?.id ?? null,
+        team_member_slug: args.actor.slug,
+        booking_id: b.id,
+        booking_note: true,
+        outcome: "note",
+        note: text,
+      },
+    });
+  }
+  return { ok: true, contactId, note };
 }
 
 export interface ClosedMeeting {
