@@ -17,7 +17,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { fetchFormInfo } from "@/lib/meta/form-name";
 import { attributionBody, leadAttribution, leadContact } from "@/lib/leads/meta-lead-rules";
 import { offerLabel, openerFor } from "@/lib/leads/lead-offers";
-import { produktLabel, produktOtMeta } from "@/lib/leads/produkt";
+import { produktLabel, produktOtMeta, splitZaProdukt } from "@/lib/leads/produkt";
 
 export const dynamic = "force-dynamic";
 
@@ -318,7 +318,9 @@ ${offer ? `<tr><td style="padding:4px 12px 4px 0;color:#777;">Поиска:</td>
   // от формата и линк към опашката за звънене (/ekip), не към /admin.
   // Awaited: fire-and-forget се губи, щом функцията върне (виж leads/submit).
   // Първо ротацията (Димитър, Елена, Димитър…) — писмото отива само при него.
-  const setter = await routeNewLead(contactId).catch(() => null);
+  // 50/50 с Ивайло — само за фирмите; програмата отива при сетъра без 50/50, като
+  // /konsultacia и /programa (splitZaProdukt, lib/leads/produkt.ts).
+  const setter = await routeNewLead(contactId, { split: splitZaProdukt(produkt) }).catch(() => null);
   // Пак е оставил данни (картонът го има от преди)? Връща се в „🆕 Нови“ на екипа —
   // освен ако е клиент, при продавач или човек на Ивайло (виж relead-rules.ts).
   const relead = existing

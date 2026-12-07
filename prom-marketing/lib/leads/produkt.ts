@@ -88,6 +88,7 @@ function otIme(name: string | null | undefined): Prisada | null {
  */
 const FORMI: Readonly<Record<string, Prisada>> = {
   "3062054670810313": "programa", // „Стратегически разговор · Допълнителен доход с AI · 12.2026 · v2“ (Ивайло Петев AI)
+  "2162249194681625": "programa", // „Консултация · Допълнителен доход с AI · 12.2026“ (Ивайло Петев AI)
   "2092849658042640": "programa", // „ПАРИ С AI · менторска 4 мес · филтър“ (09.11)
   "3062805607239108": "programa", // „ПОКРАЙ РАБОТАТА · безплатен разговор 20 мин“ (08.11)
   "1114835581236832": "programa", // „Менторска програма · кандидатстване“ (10.2026)
@@ -129,6 +130,18 @@ export function produktOtMeta(m: MetaZayavka | null | undefined): Produkt | null
   if (!m) return null;
   const p = prisadaOtMeta(m);
   return p === "nito" ? null : p;
+}
+
+/**
+ * Минава ли новият Meta лийд през 50/50 с Ивайло (routeNewLead → split, lib/team/split-rules.ts).
+ *
+ * Програмата — НЕ: лийдът отива при сетъра, а той записва срещите при клоузърите, точно
+ * както /konsultacia и /programa (решението на Ивайло от 03.12.2026 за директната кампания;
+ * формата „Ивайло Петев AI“ и лендингът са A/B тест, затова рутирането е еднакво — 07.12.2026).
+ * Фирмите (Pro Marketing LTD) и неясните — с 50/50, както досега, докато Ивайло не каже друго.
+ */
+export function splitZaProdukt(produkt: Produkt | null | undefined): boolean {
+  return produkt !== "programa";
 }
 
 // ── Източникът на картона (contacts.source) ─────────────────────────────────
