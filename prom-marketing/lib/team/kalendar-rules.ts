@@ -23,6 +23,21 @@ export interface CalMeeting {
   bookedBy: string | null;
   meetUrl: string | null;
   recording: string | null;
+  /** Ивайло я е споделил с екипа за пример (bookings.raw_payload.za_ekipa, 07.12.2026) */
+  spodelen?: boolean;
+}
+
+/**
+ * „📚 Покажи на екипа“ (07.12.2026, Ивайло: „качи го в системата при селсовете да
+ * видят и те“) — своя среща със запис, отворена за целия екип като пример.
+ */
+export function zaEkipa(raw: unknown): boolean {
+  return !!raw && typeof raw === "object" && !Array.isArray(raw) && (raw as Record<string, unknown>).za_ekipa === true;
+}
+
+/** Учебните разговори: срещите на Ивайло (без клоузър), които е споделил с екипа. */
+export function uchebniRazgovori<T extends Pick<CalMeeting, "closerId" | "spodelen">>(rows: T[]): T[] {
+  return rows.filter((m) => m.spodelen === true && !m.closerId);
 }
 
 export type CalScope = "mine" | "all";

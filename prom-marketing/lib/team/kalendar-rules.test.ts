@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busyByCloser, defaultScope, feedToken, groupByDay, readFeedToken, visibleMeetings, type CalMeeting, type CalViewer } from "./kalendar-rules";
+import { busyByCloser, defaultScope, feedToken, groupByDay, readFeedToken, uchebniRazgovori, visibleMeetings, zaEkipa, type CalMeeting, type CalViewer } from "./kalendar-rules";
 import { busyFor, findOverlap, type BusyMeeting } from "./sreshti-zastapvane";
 import { buildFeedIcs, buildInviteIcs } from "@/lib/cal/ics";
 
@@ -111,5 +111,24 @@ describe("Кой кога е на линия (графикът)", () => {
     expect(rows[0].slots[0].hours).toBe("18–21");
     expect(rows[0].slots[1].hours).toBeNull();
     expect(rows[1].slots[0].hours).toBe("");
+  });
+});
+
+describe("📚 Учебните разговори на Ивайло (споделени с екипа)", () => {
+  it("za_ekipa се чете само като истинско true", () => {
+    expect(zaEkipa({ za_ekipa: true })).toBe(true);
+    expect(zaEkipa({ za_ekipa: "true" })).toBe(false);
+    expect(zaEkipa({ za_ekipa: false })).toBe(false);
+    expect(zaEkipa(null)).toBe(false);
+    expect(zaEkipa([true])).toBe(false);
+  });
+  it("излизат само срещите на Ивайло, които е споделил", () => {
+    const rows = [
+      { ...m("a", "2026-12-07T11:00:00Z", null), spodelen: true },
+      { ...m("b", "2026-12-07T12:00:00Z", null), spodelen: false },
+      { ...m("c", "2026-12-07T13:00:00Z", "g"), spodelen: true },
+      m("d", "2026-12-07T14:00:00Z", null),
+    ];
+    expect(uchebniRazgovori(rows).map((r) => r.id)).toEqual(["a"]);
   });
 });
