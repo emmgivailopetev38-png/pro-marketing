@@ -14,6 +14,7 @@ import { briefLines, type BriefSegment } from "@/lib/team/brief-rules";
 import { PayLinks } from "./PayLinks";
 import { PokazhiVsichko } from "./PokazhiVsichko";
 import { ZatopliPanel } from "./Zatoplyane";
+import { ProduktChip } from "./ProduktChip";
 
 /**
  * Един картон в таблото на продавача. Отгоре кой е и докъде е, после
@@ -123,6 +124,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             )}
           </h3>
           <p className="mt-0.5 text-xs text-[var(--color-text-tertiary)]">
+            <ProduktChip produkt={row.produkt} small className="mr-1.5 align-middle" />
             {[row.company, row.business].filter(Boolean).join(" · ") || "—"}
             {row.deal_value_eur != null ? ` · ${row.deal_value_eur.toLocaleString("bg-BG")} €` : ""}
           </p>

@@ -187,6 +187,7 @@ CRM: https://promarketing.pw/admin/clients/${contactId}`,
     email: email || null,
     phone,
     sourceLabel: "Формата на сайта",
+    produkt: "ai_avtomatizacii",
     extra: [
       { label: "Фирма / дейност", value: company_activity },
       { label: "Съобщение", value: message },

@@ -8,6 +8,8 @@ import { LEAD_STATUSES, LEAD_STATUS_META, type LeadStatus } from "@/lib/team/lii
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
+import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { listClosers } from "@/lib/team/closer";
@@ -58,7 +60,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;
-  const OT = ["uebinar", "novi", "stari", "neuebinar", "dokraya", "ostavat", "prateni", "firmi"] as const;
+  const OT = ["uebinar", "novi", "stari", "neuebinar", "dokraya", "ostavat", "prateni", "firmi", "programa"] as const;
   const ot = (OT as readonly string[]).includes(sp.ot ?? "") ? (sp.ot as (typeof OT)[number]) : undefined;
   // 04.12.2026: „нови“ и чиповете с присъствието са по изданието, по което се звъни.
   const aktivno = view.aktivno;
@@ -138,8 +140,20 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
           <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "prateni" ? null : "prateni" })} className={chip(ot === "prateni")} title="Пратени на уебинара от екипа с бутона „🎓 Прати на уебинара“">
             🎓 Пратени на уебинара · {view.prateni}
           </Link>
-          <Link href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "firmi" ? null : "firmi" })} className={chip(ot === "firmi")} title="Само фирмените (B2B) лийдове: бизнес реклами, сайтът, Ели, обучението по АЗ или попълнена фирма/дейност — без уебинара, Академията и „Пари с AI“. Само филтър — не променя кой на кого е.">
-            🏢 Фирми · {view.firmi}
+          {/* За кое е лийдът (07.12.2026) — едно правило за всички екрани: lib/leads/produkt.ts. ?ot=firmi остава за старите линкове. */}
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "firmi" ? null : "firmi" })}
+            className={chip(ot === "firmi")}
+            title={`${PRODUKT_INFO.ai_avtomatizacii.hint}. По последната заявка: Meta формата на „Pro Marketing LTD“, сайтът, Ели, обучението по АЗ или попълнена фирма. Само филтър, не променя кой на кого е.`}
+          >
+            {PRODUKT_INFO.ai_avtomatizacii.label} · {view.poProdukt.ai_avtomatizacii}
+          </Link>
+          <Link
+            href={hrefWith({ q: sp.q, who: sp.who, s: sp.s }, { ot: ot === "programa" ? null : "programa" })}
+            className={chip(ot === "programa")}
+            title={`${PRODUKT_INFO.programa.hint}. По последната заявка: формата „Стратегически разговор“ на „Ивайло Петев AI“, /konsultacia, /programa, уебинарът, Академията, кампаниите „Пари с AI“ и „Покрай работата“. Само филтър, не променя кой на кого е.`}
+          >
+            {PRODUKT_INFO.programa.label} · {view.poProdukt.programa}
           </Link>
           <Link href={hrefWith({ q: sp.q, who: sp.who, ot }, { s: null })} className={chip(!active)}>
             Всички · {view.counts.all}
@@ -162,6 +176,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <p className="text-sm font-semibold">
                       {r.name} <span className={`ml-1 text-xs font-semibold ${st.cls}`}>{st.short}</span>
+                      <ProduktChip produkt={r.produkt} small className="ml-2 align-middle" />
                     </p>
                     <p className="text-[11px] text-[var(--color-text-tertiary)]">дошъл {fmtSofia(r.createdAt)}</p>
                   </div>
@@ -253,7 +268,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
         {view.rows.length > shown.length && (
           <p className="text-center text-sm">
             Показани {shown.length} от {view.rows.length} ·{" "}
-            <Link href={hrefWith({ s: sp.s, q: sp.q, who: sp.who }, { n: String(limit + PAGE) })} className="text-[var(--color-accent-cyan)] underline">
+            <Link href={hrefWith({ s: sp.s, q: sp.q, who: sp.who, ot }, { n: String(limit + PAGE) })} className="text-[var(--color-accent-cyan)] underline">
               покажи още {Math.min(PAGE, view.rows.length - shown.length)}
             </Link>
           </p>

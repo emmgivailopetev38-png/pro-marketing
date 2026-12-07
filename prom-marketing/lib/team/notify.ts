@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
+import { PRODUKT_INFO, type Produkt } from "@/lib/leads/produkt";
 import { newLeadNotifyMembers } from "./repository";
 import { leadOwnerOf, loadRotationPool } from "./routing";
 import { leadOwner, recipientsFor } from "./routing-rules";
@@ -59,6 +60,8 @@ export interface NewLeadForTeam {
   extra?: Array<{ label: string; value: string | null | undefined }>;
   /** какво е поискал — „📘 Наръчник“, „🎓 Безплатен курс“… (lib/leads/lead-offers.ts); влиза и в темата */
   offerLabel?: string | null;
+  /** за кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); влиза първо в темата и в таблицата */
+  produkt?: Produkt | null;
 }
 
 /**
@@ -80,7 +83,9 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
 
   const name = lead.fullName?.trim() || lead.email || lead.phone || "без име";
   const answers = decodeFormAnswers(lead.fieldData);
+  const produkt = lead.produkt ? PRODUKT_INFO[lead.produkt] : null;
   const rows: Array<[string, string]> = [
+    ...(produkt ? [["За", `<strong>${escapeHtml(produkt.label)}</strong> · ${escapeHtml(produkt.hint)}`] as [string, string]] : []),
     ["Име", name],
     ["Телефон", lead.phone ? `<a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a>` : "—"],
     ["Имейл", lead.email ? escapeHtml(lead.email) : "—"],
@@ -102,6 +107,7 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertica
 </div>`;
   const text = [
     `Нов човек за звънене: ${name}`,
+    ...(produkt ? [`За: ${produkt.label}`] : []),
     `Телефон: ${lead.phone ?? "—"}`,
     `Имейл: ${lead.email ?? "—"}`,
     `Откъде: ${lead.sourceLabel}${lead.adName ? ` · ${lead.adName}` : ""}`,
@@ -111,9 +117,10 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertica
     `Опашката: ${link}`,
   ].join("\n");
 
+  const tema = [produkt?.label, lead.offerLabel].filter((s): s is string => !!s && !!s.trim());
   await sendEmail({
     to,
-    subject: lead.offerLabel ? `📞 Нов лийд · ${lead.offerLabel} · ${name}` : `📞 Нов лийд за звънене · ${name}`,
+    subject: tema.length ? `📞 Нов лийд · ${tema.join(" · ")} · ${name}` : `📞 Нов лийд за звънене · ${name}`,
     html,
     text,
   }).catch(() => {});

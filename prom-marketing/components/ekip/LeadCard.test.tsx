@@ -354,3 +354,29 @@ describe("🎓 Прати на уебинара (01.12.2026, Сезер)", () =>
     expect(screen.queryByRole("button", { name: /Прати на уебинара/ })).not.toBeInTheDocument();
   });
 });
+
+describe("за кое е лийдът — 🏢 AI автоматизации / 🎓 Програма (07.12.2026)", () => {
+  it("програмата: чипът, значката на заявката, разбираем източник и изречението на екипа на Ивайло", () => {
+    render(
+      <LeadCard
+        lead={{ ...lead, source: "konsultacia", ad_name: null, last_attempt: null, attempts: 0, produkt: "programa", offer_key: "razgovor", offer_label: "💬 Стратегически разговор" }}
+        mode="fresh"
+        setterName="Сезер"
+      />
+    );
+    expect(screen.getByText("🎓 Програма")).toBeInTheDocument();
+    expect(screen.getByText("💬 Стратегически разговор")).toBeInTheDocument();
+    expect(screen.getByText(/Стратегически разговор от сайта \(\/konsultacia\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/^konsultacia/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Сезер съм от екипа на Ивайло Петев/)).toBeInTheDocument();
+  });
+
+  it("фирмите: чипът „🏢 AI автоматизации“; без продукт — без чип", () => {
+    const { unmount } = render(<LeadCard lead={{ ...lead, produkt: "ai_avtomatizacii" }} mode="waiting" />);
+    expect(screen.getByText("🏢 AI автоматизации")).toBeInTheDocument();
+    unmount();
+    render(<LeadCard lead={{ ...lead, produkt: null }} mode="waiting" />);
+    expect(screen.queryByText("🏢 AI автоматизации")).not.toBeInTheDocument();
+    expect(screen.queryByText("🎓 Програма")).not.toBeInTheDocument();
+  });
+});

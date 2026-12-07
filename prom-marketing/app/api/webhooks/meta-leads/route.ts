@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { sendMagnetToExisting, sendSequenceStep } from "@/lib/email/lead-sequence";
 import { firstStepForForm } from "@/lib/email/lead-steps";
 import { getPageAccessToken, META_PAGE_ID } from "@/lib/meta/page-token";
+import { stranicaZaToken } from "@/lib/meta/pages";
 import { forwardLead, pageTokenFor, partnerForPage, type PartnerForward } from "@/lib/meta/partner-pages";
 import { recordAutomationEvent } from "@/lib/crm/repository";
 import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
@@ -13,9 +14,10 @@ import { notifyTeamNewLead } from "@/lib/team/notify";
 import { routeNewLead } from "@/lib/team/routing";
 import { giveReLeadToTeam } from "@/lib/team/relead";
 import { phoneVariants } from "@/lib/contacts/repository";
-import { fetchFormName } from "@/lib/meta/form-name";
-import { attributionBody, leadAttribution } from "@/lib/leads/meta-lead-rules";
+import { fetchFormInfo } from "@/lib/meta/form-name";
+import { attributionBody, leadAttribution, leadContact } from "@/lib/leads/meta-lead-rules";
 import { offerLabel, openerFor } from "@/lib/leads/lead-offers";
+import { produktLabel, produktOtMeta } from "@/lib/leads/produkt";
 
 export const dynamic = "force-dynamic";
 
@@ -90,18 +92,18 @@ async function fetchLeadDetail(leadgenId: string, pageAccessToken: string): Prom
   }
 }
 
-function extractField(fieldData: MetaLeadFieldData[], names: string[]): string | null {
-  for (const name of names) {
-    const item = fieldData.find((f) => f.name.toLowerCase() === name.toLowerCase());
-    if (item && item.values && item.values[0]) return item.values[0];
-  }
-  return null;
-}
-
 // --- Process one lead: dedup, insert/update contact, log activity, notify ---
-async function processLead(leadgenId: string, formId: string | null) {
+// `pageId` = страницата на лийда (entry.id). Наша страница (Pro Marketing LTD,
+// Ивайло Петев AI — lib/meta/pages.ts) → лийдът се чете с НЕЙНИЯ page токен:
+// с чуждия Meta отказва „(#10) … insufficient privileges on the page“ и лийдът
+// се губеше. Непозната/липсваща → както досега, с токена на META_PAGE_ID.
+async function processLead(leadgenId: string, formId: string | null, pageId: string | null) {
+  const tokenPage = stranicaZaToken(pageId, META_PAGE_ID);
+  if (pageId && tokenPage !== pageId) {
+    console.error(`[meta-leads] непозната страница ${pageId} — лийдът ${leadgenId} се чете с токена на ${tokenPage}`);
+  }
   // Конфигурираният токен е СИСТЕМЕН; Graph иска page токен за лийдовете.
-  const tok = await getPageAccessToken();
+  const tok = await getPageAccessToken(tokenPage);
   const pageAccessToken = tok.ok ? tok.token : null;
   if (!pageAccessToken) {
     console.error("[meta-leads] META_PAGE_ACCESS_TOKEN missing");
@@ -111,11 +113,15 @@ async function processLead(leadgenId: string, formId: string | null) {
   const detail = await fetchLeadDetail(leadgenId, pageAccessToken);
   if (!detail) return { ok: false, error: "fetch_failed" };
 
-  const email = extractField(detail.field_data, ["email", "email_address"]);
-  const phone = extractField(detail.field_data, ["phone_number", "phone"]);
-  const fullName = extractField(detail.field_data, ["full_name", "name"]);
+  // Името и въпросите на формата (една заявка): по типа на въпроса се познават
+  // името и телефонът и когато ключовете им не са full_name / phone_number.
+  const form = await fetchFormInfo(detail.form_id ?? formId, pageAccessToken);
+  const { email, phone, fullName } = leadContact(detail.field_data, form?.questions);
 
   if (!email && !phone) {
+    console.error(
+      `[meta-leads] лийд ${leadgenId} (форма ${detail.form_id ?? formId ?? "?"}) без телефон и имейл · полета: ${detail.field_data.map((f) => f.name).join(", ")}`
+    );
     return { ok: false, error: "no_contact_info" };
   }
 
@@ -178,9 +184,19 @@ async function processLead(leadgenId: string, formId: string | null) {
   }
 
   // Откъде е дошъл: кампания, ад сет, реклама, форма (с имената) и какво е поискал.
-  const formName = await fetchFormName(detail.form_id ?? formId, pageAccessToken);
+  const formName = form?.name ?? null;
   const attr = leadAttribution(detail, { formId, formName });
   const offer = offerLabel(attr.offer);
+  // За кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts). Записва се в
+  // активността, за да го виждат „Звънене“, „Всички лийдове“ и картонът без догадки.
+  const produkt = produktOtMeta({
+    page_id: pageId,
+    form_id: attr.form_id,
+    form_name: attr.form_name,
+    campaign_name: attr.campaign_name,
+    adset_name: attr.adset_name,
+  });
+  const produktEtiket = produktLabel(produkt);
 
   // Mirror into meta_leads for the existing lead-center compatible flow
   await supabase
@@ -213,7 +229,8 @@ async function processLead(leadgenId: string, formId: string | null) {
     body: attributionBody(attr) || null,
     occurred_at: detail.created_time,
     // id-тата И имената: по тях се смята цената на лийд/среща/клиент по кампания.
-    metadata: { ...attr, source: "meta_webhook" },
+    // page_id + produkt: от коя страница е и за кое е (🏢 AI автоматизации / 🎓 Програма).
+    metadata: { ...attr, source: "meta_webhook", page_id: pageId, produkt },
     created_by: "meta_webhook",
   });
 
@@ -279,10 +296,11 @@ async function processLead(leadgenId: string, formId: string | null) {
   if (adminTo) {
     sendEmail({
       to: adminTo,
-      subject: `🔥 Нов Meta lead · ${fullName ?? email ?? phone}`,
+      subject: `🔥 Нов Meta lead${produktEtiket ? ` · ${produktEtiket}` : ""} · ${fullName ?? email ?? phone}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p><strong>Получен в реално време от Meta:</strong></p>
 <table style="border-collapse:collapse;">
+${produktEtiket ? `<tr><td style="padding:4px 12px 4px 0;color:#777;">За:</td><td><strong>${escapeHtml(produktEtiket)}</strong></td></tr>` : ""}
 <tr><td style="padding:4px 12px 4px 0;color:#777;">Име:</td><td><strong>${escapeHtml(fullName) || "—"}</strong></td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#777;">Имейл:</td><td>${email ? `<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>` : "—"}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#777;">Телефон:</td><td>${phone ? `<a href="tel:${escapeHtml(phone)}">${escapeHtml(phone)}</a>` : "—"}</td></tr>
@@ -292,7 +310,7 @@ ${offer ? `<tr><td style="padding:4px 12px 4px 0;color:#777;">Поиска:</td>
 </table>
 <p style="margin-top:18px;">📊 <a href="https://promarketing.pw/admin/clients/${contactId}">Виж в CRM-а</a></p>
 </div>`,
-      text: `Нов Meta lead:\nИме: ${fullName ?? "—"}\nИмейл: ${email ?? "—"}\nТелефон: ${phone ?? "—"}${offer ? `\nПоиска: ${offer}` : ""}\nКампания: ${detail.campaign_name ?? "—"}\nРеклама: ${detail.ad_name ?? "—"}\n\nCRM: https://promarketing.pw/admin/clients/${contactId}`,
+      text: `Нов Meta lead:${produktEtiket ? `\nЗа: ${produktEtiket}` : ""}\nИме: ${fullName ?? "—"}\nИмейл: ${email ?? "—"}\nТелефон: ${phone ?? "—"}${offer ? `\nПоиска: ${offer}` : ""}\nКампания: ${detail.campaign_name ?? "—"}\nРеклама: ${detail.ad_name ?? "—"}\n\nCRM: https://promarketing.pw/admin/clients/${contactId}`,
     }).catch(() => {});
   }
 
@@ -324,6 +342,7 @@ ${offer ? `<tr><td style="padding:4px 12px 4px 0;color:#777;">Поиска:</td>
     campaignName: detail.campaign_name ?? null,
     fieldData: detail.field_data,
     offerLabel: offer,
+    produkt,
     extra: [
       { label: "Започни така", value: opener ? `„${opener}“` : null },
       { label: "Картонът", value: relead?.given ? "🔁 Има го от преди — пак остави данни. Стои най-горе в „🆕 Нови“." : null },
@@ -466,7 +485,8 @@ export async function POST(request: Request) {
 
   const results: LeadResult[] = [];
   for (const entry of body.entry ?? []) {
-    // entry.id е страницата. Наша → както досега. Партньорска (в META_PARTNER_FORWARD)
+    // entry.id е страницата. Наша (Pro Marketing LTD, Ивайло Петев AI) → в нашия CRM,
+    // прочетен със собствения ѝ токен (processLead). Партньорска (в META_PARTNER_FORWARD)
     // → в системата на клиента. Непозната → по стария път (нищо не се променя).
     const pageId = entry.id ?? changePageId(entry);
     const partner = pageId && pageId !== META_PAGE_ID ? partnerForPage(pageId) : null;
@@ -478,7 +498,7 @@ export async function POST(request: Request) {
         results.push({ ok: false, error: "no_leadgen_id" });
         continue;
       }
-      const result = partner ? await processPartnerLead(leadgenId, partner) : await processLead(leadgenId, formId);
+      const result = partner ? await processPartnerLead(leadgenId, partner) : await processLead(leadgenId, formId, pageId);
       results.push(result);
     }
   }

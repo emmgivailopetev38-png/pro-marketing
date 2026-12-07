@@ -11,6 +11,7 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import type { QueueLead } from "@/lib/team/types";
+import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { loadMeetingMessages } from "@/lib/team/sreshti";
 import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
@@ -171,6 +172,14 @@ export default async function EkipPage({
             <section className="space-y-3">
               <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-accent-cyan)]">
                 🆕 Нови за първи разговор · {queue.fresh.length}
+                {/* За кое са (07.12.2026): фирмите и програмата — чипът е и на всяка карта. */}
+                {queue.fresh.some((l) => l.produkt) && (
+                  <span className="ml-2 text-xs normal-case tracking-normal text-[var(--color-text-tertiary)]">
+                    <span title={PRODUKT_INFO.ai_avtomatizacii.hint}>🏢 {queue.fresh.filter((l) => l.produkt === "ai_avtomatizacii").length}</span>
+                    {" · "}
+                    <span title={PRODUKT_INFO.programa.hint}>🎓 {queue.fresh.filter((l) => l.produkt === "programa").length}</span>
+                  </span>
+                )}
               </h2>
               {queue.fresh.length === 0 ? (
                 <p className={EK_EMPTY}>

@@ -235,6 +235,8 @@ export async function POST(request: Request) {
         campaignName: d.utm_campaign ?? null,
         adName: d.utm_content ?? null,
         offerLabel: IME[stranica],
+        // И двете страници са програмата „Пари с AI“ (lib/leads/produkt.ts).
+        produkt: "programa",
         extra: [
           { label: "Отговори", value: Object.keys(otgovori).length ? body.split("\n").slice(3).join("\n") : null },
           {

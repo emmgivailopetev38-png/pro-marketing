@@ -4,6 +4,8 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
 import { offerFor, offerLabel } from "@/lib/leads/lead-offers";
 import { magnetVariantFor } from "@/lib/leads/meta-lead-rules";
+import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import type { Produkt } from "@/lib/leads/produkt";
 import type { BookedRow, CardNote, QueueLead, UebinarIstoriaRed } from "./types";
 import { todayEndIso } from "./time";
 import {
@@ -298,7 +300,8 @@ function toLead(
   notes: Map<string, CardNote[]>,
   claims: Map<string, IvailoClaim> = new Map(),
   eli: Map<string, EliInfo> = new Map(),
-  prisastvie: Map<string, UebinarIstoriaRed[]> = new Map()
+  prisastvie: Map<string, UebinarIstoriaRed[]> = new Map(),
+  produkti: Map<string, Produkt | null> = new Map()
 ): QueueLead {
   const form = forms.get(c.id);
   const att = attempts.get(c.id);
@@ -335,6 +338,7 @@ function toLead(
     ivailo_note: claims.get(c.id)?.label ?? null,
     offer_key: offer,
     offer_label: offerLabel(offer),
+    produkt: produkti.get(c.id) ?? null,
     relead_at: att?.given?.kind === RELEAD_KIND ? att.given.at : null,
     eli: eli.get(c.id) ?? null,
     uebinar_istoria: prisastvie.get(c.id) ?? [],
@@ -466,13 +470,14 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
   const shown = [...freshContacts, ...cancelledContacts, ...noshowContacts, ...givenContacts, ...retry, ...waiting];
-  const [forms, notes, eli, prisastvie] = await Promise.all([
+  const [forms, notes, eli, prisastvie, produkti] = await Promise.all([
     loadForms(sb, shown),
     loadNotes(sb, shown.map((c) => c.id)),
     loadEli(sb, shown.map((c) => c.id)),
     loadPrisastvie(sb, shown.map((c) => c.id)),
+    produktZaKontakti(sb, shown),
   ]);
-  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie);
+  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({
     id: String(b.id),
@@ -514,7 +519,7 @@ export async function searchLeads(raw: string): Promise<QueueLead[]> {
   const found = (data ?? []) as ContactLite[];
   if (found.length === 0) return [];
   const ids = found.map((c) => c.id);
-  const [attempts, forms, notes, claims, eli, prisastvie] = await Promise.all([
+  const [attempts, forms, notes, claims, eli, prisastvie, produkti] = await Promise.all([
     loadAttempts(sb, ids),
     loadForms(sb, found),
     loadNotes(sb, ids),
@@ -522,8 +527,9 @@ export async function searchLeads(raw: string): Promise<QueueLead[]> {
     loadIvailoClaims(found, { now: new Date() }, sb).catch(() => new Map<string, IvailoClaim>()),
     loadEli(sb, ids),
     loadPrisastvie(sb, ids),
+    produktZaKontakti(sb, found),
   ]);
-  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie));
+  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie, produkti));
 }
 
 /**
@@ -538,14 +544,15 @@ export async function loadLeadCards(ids: string[]): Promise<QueueLead[]> {
   const found = (data ?? []) as ContactLite[];
   if (found.length === 0) return [];
   const have = found.map((c) => c.id);
-  const [attempts, forms, notes, eli, prisastvie] = await Promise.all([
+  const [attempts, forms, notes, eli, prisastvie, produkti] = await Promise.all([
     loadAttempts(sb, have),
     loadForms(sb, found),
     loadNotes(sb, have),
     loadEli(sb, have),
     loadPrisastvie(sb, have),
+    produktZaKontakti(sb, found),
   ]);
-  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie)]));
+  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti)]));
   return ids.flatMap((id) => {
     const lead = byId.get(id);
     return lead ? [lead] : [];
