@@ -6,9 +6,12 @@ import {
   ASSIGN_TYPE,
   GIVE_UP_AFTER_NO_ANSWERS,
   NOTES_ON_CARD,
+  DNEVNIK_NOTE_TYPES,
+  TEAM_NOTE_TYPES,
   canGiveUp,
   givenKindOf,
   isNoAnswer,
+  isTehnicheskaBelezhka,
   looksLikePhone,
   notesByContact,
   noteText,
@@ -392,6 +395,71 @@ describe("бележката от изхода на разговора стои 
       ["гласова поща", "Не вдигна · пак на чт 02.10, 10:00"],
       ["Предпочита Viber", null],
     ]);
+  });
+});
+
+describe("бележката от изхода на срещата (📅 Календар / 💼 Продажби) стои в картона", () => {
+  const act = (
+    o: Partial<{ activity_type: string; title: string; body: string | null; occurred_at: string; created_by: string; metadata: Record<string, unknown> | null }>
+  ) => ({
+    contact_id: "a",
+    activity_type: o.activity_type ?? "meeting_outcome",
+    title: o.title ?? "🙈 Не се яви на срещата · пн 07.12, 10:00 · без звънене",
+    body: o.body === undefined ? "Три пъти се чухме по телефона, не може да влезе в линка." : o.body,
+    occurred_at: o.occurred_at ?? "2026-12-07T08:19:17Z",
+    created_by: o.created_by ?? "Теодор",
+    metadata: o.metadata === undefined ? { team: true, outcome: "no_show" } : o.metadata,
+  });
+
+  it("картата чете изходите от срещата, офертата/сделката и дневника", () => {
+    expect(TEAM_NOTE_TYPES).toEqual(expect.arrayContaining(["call", "meeting", "meeting_outcome", "offer_sent", "stage_change"]));
+    expect(DNEVNIK_NOTE_TYPES).toEqual(["call", "meeting"]);
+  });
+
+  it("истинският случай (Тео, 07.12): „Не се яви“ с описание излиза в историята, с изхода до него", () => {
+    const m = notesByContact([act({})]);
+    expect(m.get("a")).toEqual([
+      {
+        body: "Три пъти се чухме по телефона, не може да влезе в линка.",
+        at: "2026-12-07T08:19:17Z",
+        by: "Теодор",
+        context: "🙈 Не се яви на срещата · пн 07.12, 10:00 · без звънене",
+      },
+    ]);
+  });
+
+  it("📄 оферта: разказът е в „Оферта изпратена“; изходът без текст не е бележка; „Отменена“ — с причината", () => {
+    const m = notesByContact([
+      act({ activity_type: "offer_sent", title: "💎 Оферта изпратена · 3900 €", body: "Иска да го обсъди с жената.", occurred_at: "2026-12-04T13:25:53Z" }),
+      act({ title: "📄 Срещата се проведе · дадена оферта · пт 04.12, 14:00", body: null, occurred_at: "2026-12-04T13:25:52Z" }),
+      act({ title: "❌ Срещата е отменена от Теодор · ср 02.12, 16:00", body: "Причина: пренасочен към уебинара", occurred_at: "2026-12-02T16:03:09Z" }),
+    ]);
+    expect(m.get("a")?.map((x) => [x.context, x.body])).toEqual([
+      ["💎 Оферта изпратена · 3900 €", "Иска да го обсъди с жената."],
+      ["❌ Срещата е отменена от Теодор · ср 02.12, 16:00", "Причина: пренасочен към уебинара"],
+    ]);
+  });
+
+  it("техническите редове („🧹 Автоматично изравняване“, „Корекция:“) не заемат местата на картата", () => {
+    const tech = [
+      { contact_id: "a", activity_type: "note", title: "🧹 Автоматично изравняване: next_followup_at", body: "next_followup_at: … → празно", occurred_at: "2026-12-07T05:00:46Z", created_by: "crm_consistency", metadata: null },
+      { contact_id: "a", activity_type: "note", title: "Корекция: next_followup_at", body: "next_followup_at: (празно) → 2026-12-07", occurred_at: "2026-12-05T05:48:05Z", created_by: "hermes", metadata: null },
+    ];
+    const m = notesByContact(
+      [
+        tech[0],
+        act({}),
+        tech[1],
+        { contact_id: "a", activity_type: "note", title: "Бележка от Теодор", body: "писано", occurred_at: "2026-12-06T17:44:27Z", created_by: "Теодор", metadata: { team: true } },
+        { contact_id: "a", activity_type: "note", title: "Бележка от Сезер", body: "по-стара — не влиза", occurred_at: "2026-12-01T10:00:00Z", created_by: "Сезер Дурмуш", metadata: { team: true } },
+      ].sort((x, y) => y.occurred_at.localeCompare(x.occurred_at)),
+      2
+    );
+    expect(m.get("a")?.map((x) => x.body)).toEqual(["Три пъти се чухме по телефона, не може да влезе в линка.", "писано"]);
+    expect(isTehnicheskaBelezhka(tech[0])).toBe(true);
+    expect(isTehnicheskaBelezhka(tech[1])).toBe(true);
+    expect(isTehnicheskaBelezhka({ title: "🔔 3 дни от изпратена оферта — звънни", created_by: "auto-reminder" })).toBe(false);
+    expect(isTehnicheskaBelezhka({ title: "Бележка от Ивайло", created_by: "Ивайло" })).toBe(false);
   });
 });
 

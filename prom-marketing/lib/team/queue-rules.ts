@@ -176,8 +176,10 @@ export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummar
 }
 
 export interface NoteRow {
+  /** id на активността — за да не излезе два пъти, ако дойде от две заявки */
+  id?: string;
   contact_id: string;
-  /** `note` („Само бележка“) или изходът, с който е пратена (`call` / `meeting`); липсва = `note` */
+  /** `note` („Само бележка“) или изходът, с който е пратена (виж TEAM_NOTE_TYPES); липсва = `note` */
   activity_type?: string | null;
   title: string | null;
   body: string | null;
@@ -188,6 +190,32 @@ export interface NoteRow {
 
 /** Колко бележки стоят на картата — повече иска картонът в /admin. */
 export const NOTES_ON_CARD = 5;
+
+/**
+ * Изходите, които екипът записва в /ekip (metadata.team = true) с написан текст — той стои на
+ * картата като бележка, с изхода до нея:
+ *   call / meeting   — изходът от обаждането („Говорихме, чуване пак“, „Записах среща“…);
+ *   meeting_outcome  — изходът от срещата в 📅 Календар / 💼 Продажби („📝 Какво се случи на
+ *                      срещата“ при 🚫 DQ · 🙈 Не се яви · ❌ Отменена);
+ *   offer_sent / stage_change — 📄 Оферта · 💰 Сделка · Загубен · етап: там отива бележката от
+ *                      изхода на срещата при 📄/💰 (app/ekip/sreshti-actions.ts → salesAction).
+ * До 07.12.2026 картата четеше само call/meeting и бележката, написана в Календара след
+ * срещата, не излизаше в картона (Тео: „записах бележка след разговора, в картона я няма“).
+ */
+export const TEAM_NOTE_TYPES = ["call", "meeting", "meeting_outcome", "offer_sent", "stage_change"] as const;
+
+/** Дневникът на разговора (lib/contacts/dnevnik-repository.ts, metadata.kind = „dnevnik“) пише call/meeting без metadata.team. */
+export const DNEVNIK_NOTE_TYPES = ["call", "meeting"] as const;
+
+/**
+ * Техническите редове на поддръжката на базата — „🧹 Автоматично изравняване: …“ (crm_consistency)
+ * и „Корекция: next_followup_at…“ (Хермес) — не са бележки за човека. До 07.12.2026 стояха в
+ * историята и заемаха местата на картата, а написаното от екипа падаше под чертата.
+ */
+export function isTehnicheskaBelezhka(r: Pick<NoteRow, "title" | "created_by">): boolean {
+  if (r.created_by === "crm_consistency") return true;
+  return /^(Корекция:|🧹 Автоматично изравняване)/u.test((r.title ?? "").trim());
+}
 
 /** Редовете, които изходът сам слага в тялото — те не са думи на човека. */
 const GENERATED_LINE = /^(Дейност|Линк):\s/;
@@ -249,6 +277,7 @@ export function noteText(r: NoteRow): string | null {
 export function notesByContact(rows: NoteRow[], limit = NOTES_ON_CARD): Map<string, CardNote[]> {
   const out = new Map<string, CardNote[]>();
   for (const r of rows) {
+    if (isTehnicheskaBelezhka(r)) continue;
     const text = noteText(r);
     if (!text) continue;
     const list = out.get(r.contact_id) ?? [];

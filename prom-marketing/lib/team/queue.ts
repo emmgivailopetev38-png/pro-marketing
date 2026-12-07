@@ -8,7 +8,9 @@ import type { BookedRow, CardNote, QueueLead, UebinarIstoriaRed } from "./types"
 import { todayEndIso } from "./time";
 import {
   ASSIGN_TYPE,
+  DNEVNIK_NOTE_TYPES,
   ESCALATED_TYPE,
+  TEAM_NOTE_TYPES,
   looksLikePhone,
   notesByContact,
   phoneDigits,
@@ -132,14 +134,6 @@ async function loadAttempts(sb: Sb, ids: string[]): Promise<Map<string, AttemptS
   return summarizeAttempts(rows);
 }
 
-/**
- * Бележките в картона — за да стоят на картата и след опресняване. Две места:
- * „Само бележка“ (активност `note`, от всеки) и бележката, написана в същото
- * поле, но изпратена с изход от разговора („Говорихме, чуване пак“, „Не
- * вдигна“, „Записах среща“…) — тя стои в активността на изхода (`call` /
- * `meeting` от екипа). До 01.10.2026 картата четеше само първите и
- * бележката от изхода изчезваше от екрана, макар да беше в базата.
- */
 async function loadEli(sb: Sb, ids: string[]): Promise<Map<string, EliInfo>> {
   if (ids.length === 0) return new Map();
   const { rows } = await allRows<EliRow>((from, to) =>
@@ -155,10 +149,20 @@ async function loadEli(sb: Sb, ids: string[]): Promise<Map<string, EliInfo>> {
   return summarizeEli(rows);
 }
 
+/**
+ * Бележките в картона — за да стоят на картата и след опресняване. Три места:
+ * „Само бележка“ (активност `note`, от всеки); бележката, написана в полето,
+ * но изпратена с изход — от обаждането („Говорихме, чуване пак“, „Записах
+ * среща“…), от срещата в 📅 Календар / 💼 Продажби (DQ, Не се яви, Отменена)
+ * или с 📄 Оферта / 💰 Сделка — тя стои в активността на изхода (TEAM_NOTE_TYPES
+ * от екипа); и дневникът на разговора (metadata.kind = „dnevnik“). До 01.10.2026
+ * картата четеше само първите, до 07.12.2026 — без изходите от срещата и
+ * дневника: бележката беше в базата, а в картона я нямаше.
+ */
 async function loadNotes(sb: Sb, ids: string[]): Promise<Map<string, CardNote[]>> {
   if (ids.length === 0) return new Map();
-  const cols = "contact_id, activity_type, title, body, occurred_at, created_by, metadata";
-  const [{ rows: plain }, { rows: withExit }] = await Promise.all([
+  const cols = "id, contact_id, activity_type, title, body, occurred_at, created_by, metadata";
+  const [{ rows: plain }, { rows: withExit }, { rows: dnevnik }] = await Promise.all([
     allRows<NoteRow>((from, to) =>
       sb
         .from("contact_activities")
@@ -175,17 +179,35 @@ async function loadNotes(sb: Sb, ids: string[]): Promise<Map<string, CardNote[]>
         .from("contact_activities")
         .select(cols)
         .in("contact_id", ids)
-        .in("activity_type", ["call", "meeting"])
+        .in("activity_type", [...TEAM_NOTE_TYPES])
         .eq("metadata->>team", "true")
         .not("body", "is", null)
         .order("occurred_at", { ascending: false })
         .order("id", { ascending: true })
         .range(from, to)
     ),
+    allRows<NoteRow>((from, to) =>
+      sb
+        .from("contact_activities")
+        .select(cols)
+        .in("contact_id", ids)
+        .in("activity_type", [...DNEVNIK_NOTE_TYPES])
+        .eq("metadata->>kind", "dnevnik")
+        .not("body", "is", null)
+        .order("occurred_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
   ]);
-  const rows = [...plain, ...withExit].sort((a, b) =>
-    b.occurred_at.localeCompare(a.occurred_at)
-  );
+  const seen = new Set<string>();
+  const rows = [...plain, ...withExit, ...dnevnik]
+    .filter((r) => {
+      if (!r.id) return true;
+      if (seen.has(r.id)) return false;
+      seen.add(r.id);
+      return true;
+    })
+    .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
   return notesByContact(rows);
 }
 
