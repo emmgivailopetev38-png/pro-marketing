@@ -1005,6 +1005,47 @@ textarea.vhod {
   line-height: 1.25;
 }
 
+/* ───────── 📧 имейлът ───────── */
+
+.imeilBlok {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--liniya);
+  margin-bottom: 4px;
+}
+
+.btnImeil {
+  min-height: 64px;
+  font-size: 18px;
+  background: var(--zeleno-plat);
+  border-color: var(--zeleno-plat);
+}
+
+.btnImeil.btnImeilGotov,
+.btnImeil.btnImeilGotov:disabled {
+  background: var(--zeleno-svetlo);
+  border-color: var(--zeleno);
+  color: var(--zeleno-plat);
+  cursor: default;
+}
+
+.imeilOk {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--zeleno-svetlo);
+  border: 1px solid var(--zeleno);
+  color: var(--zeleno-plat);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.imeilAdresi {
+  display: grid;
+  gap: 8px;
+}
+
 /* ───────── архивът ───────── */
 
 .arhivRed {
@@ -1241,4 +1282,151 @@ textarea.vhod {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ───────── голям екран: приложението в рамка на телефон ───────── */
+
+.uvod {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .koren {
+    background:
+      radial-gradient(900px 520px at 78% 18%, rgba(11, 37, 69, 0.1), transparent 62%),
+      radial-gradient(700px 420px at 10% 90%, rgba(214, 40, 40, 0.05), transparent 60%),
+      var(--fon);
+  }
+
+  .izgled {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 414px;
+    grid-template-areas:
+      "uvod telefon"
+      "kak telefon";
+    column-gap: 72px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 40px 48px;
+    align-items: start;
+  }
+
+  .uvod {
+    display: block;
+    grid-area: uvod;
+    padding-top: 36px;
+  }
+
+  .uvodZaglavie {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.12;
+    margin: 28px 0 12px;
+    max-width: 620px;
+  }
+
+  .uvodTekst {
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--vtoro);
+    margin: 0;
+    max-width: 600px;
+  }
+
+  .uvodStapki {
+    list-style: none;
+    padding: 0;
+    margin: 26px 0 0;
+    display: grid;
+    gap: 12px;
+    max-width: 600px;
+  }
+
+  .uvodStapki li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    font-weight: 600;
+    background: #fff;
+    border: 1px solid var(--liniya);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+
+  .uvodStapki b {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--osnoven);
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .uvodPodskazka {
+    margin: 22px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--osnoven);
+  }
+
+  .kakObl {
+    grid-area: kak;
+  }
+
+  .kakObl .kak {
+    max-width: 620px;
+    margin: 36px 0 0;
+    padding: 0;
+  }
+
+  .kakObl .podpisNaDemoto {
+    text-align: left;
+  }
+
+  /* transform прави рамката „екран“: долната лента и модалът (position: fixed) стоят в нея */
+  .telefonRamkaDesktop {
+    grid-area: telefon;
+    position: sticky;
+    top: 20px;
+    height: min(860px, calc(100vh - 80px));
+    border: 12px solid #0b1324;
+    border-radius: 50px;
+    background: #0b1324;
+    box-shadow:
+      0 32px 64px rgba(11, 19, 36, 0.28),
+      0 0 0 2px #2a3242;
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+
+  .telefonEkranDesktop {
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 38px;
+    background: var(--fon);
+    scrollbar-width: none;
+  }
+
+  .telefonEkranDesktop::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* в рамката шапката е като на телефон, колкото и широк да е екранът */
+  .telefonEkranDesktop .shapkaFirma,
+  .telefonEkranDesktop .shapkaRazdel {
+    display: block;
+  }
+  .telefonEkranDesktop .shapkaRazdel {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .telefonEkranDesktop .shapkaTochka {
+    display: none;
+  }
 }

@@ -124,9 +124,8 @@ const s = StyleSheet.create({
   kolonaEtiket: { fontSize: 7.3, fontWeight: 700 },
   redTekst: { fontSize: 7.4, lineHeight: 1.25 },
   zabelezhka: { fontSize: 7, color: "#8a1c1c", marginTop: 1.5, lineHeight: 1.3 },
-  podtochki: { flexDirection: "row", flexWrap: "wrap", marginTop: 1.8 },
-  podtochka: { flexDirection: "row", alignItems: "center", marginRight: 9, marginTop: 0.5 },
-  podtochkaTekst: { fontSize: 7.2, marginLeft: 2.5 },
+  podtochkiRed: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
+  podtochka: { flexDirection: "row", alignItems: "flex-end" },
   zaglavieKletka: { fontSize: 8.2, lineHeight: 1.3 },
   raboti: { flexDirection: "row", marginTop: 7, marginBottom: 1 },
   rabotiLqvo: { width: 262 },
@@ -189,6 +188,15 @@ function Otmetka({ razmer }: { razmer: number }) {
   return (
     <Svg style={{ position: "absolute", left: -0.8, top: -2.2 }} width={razmer + 3} height={razmer + 2} viewBox="0 0 11 10">
       <Path d="M1.2 5.3 L4.3 8.5 L10.2 1.1" stroke="#0b0b0b" strokeWidth={1.9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** ✓ в текста на ред Д1.7 (NotoSans няма знака ✓ — рисува се). */
+function MalkaOtmetka() {
+  return (
+    <Svg width={7.2} height={6.6} viewBox="0 0 11 10" style={{ marginBottom: 1.6 }}>
+      <Path d="M1.2 5.3 L4.3 8.5 L10.2 1.1" stroke="#0b0b0b" strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -256,20 +264,25 @@ function RedProverka({ red }: { red: IzgledRed }) {
         <KolonaKletka key={k} k={k} kletka={red.kletki[k]} />
       ))}
       <View style={s.kletkaTekst}>
-        <Segmenti style={s.redTekst} segmenti={red.kod ? [{ t: `${red.kod} `, b: true }, ...red.segmenti] : red.segmenti} />
         {red.podtochki ? (
-          <View style={s.podtochki}>
-            {red.podtochki.map((p) => (
+          // Д1.7 както в образеца: „…(С): асансьори… / врати… / …“ в самия ред; проверената — с ✓.
+          <View style={s.podtochkiRed}>
+            <Segmenti style={s.redTekst} segmenti={[{ t: `${red.kod} `, b: true }, ...red.segmenti, { t: " " }]} />
+            {red.podtochki.map((p, i) => (
               <View key={p.ime} style={s.podtochka}>
-                <Kutiya otmetka={p.status === "ok"} razmer={6.4} />
-                <Text style={s.podtochkaTekst}>
+                <Text style={s.redTekst}>
+                  {/* неразделящ интервал: react-pdf реже обикновения в началото на елемента */}
+                  {i ? "\u00a0/ " : ""}
                   {p.ime}
-                  {p.status === "npr" ? " (НПр)" : ""}
+                  {p.status === "prazno" ? "…" : p.status === "npr" ? " НПр" : " "}
                 </Text>
+                {p.status === "ok" ? <MalkaOtmetka /> : null}
               </View>
             ))}
           </View>
-        ) : null}
+        ) : (
+          <Segmenti style={s.redTekst} segmenti={red.kod ? [{ t: `${red.kod} `, b: true }, ...red.segmenti] : red.segmenti} />
+        )}
         {red.zabelezhka ? (
           <Text style={s.zabelezhka} hyphenationCallback={bezPrenasyane}>
             Забележка: {red.zabelezhka}

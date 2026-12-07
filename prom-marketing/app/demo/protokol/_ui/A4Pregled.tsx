@@ -106,20 +106,21 @@ function Red({ red }: { red: IzgledRed }) {
         <div style={{ fontSize: 7.4, lineHeight: 1.25 }}>
           {red.kod ? <b>{red.kod} </b> : null}
           <Segmenti segmenti={red.segmenti} />
-        </div>
-        {red.podtochki ? (
-          <div style={{ display: "flex", flexWrap: "wrap", marginTop: 1.8 }}>
-            {red.podtochki.map((p) => (
-              <span key={p.ime} style={{ display: "inline-flex", alignItems: "center", marginRight: 9, marginTop: 0.5, fontSize: 7.2 }}>
-                <Kutiya otmetka={p.status === "ok"} razmer={6.4} />
-                <span style={{ marginLeft: 2.5 }}>
+          {red.podtochki
+            ? red.podtochki.map((p, i) => (
+                <span key={p.ime}>
+                  {i ? " / " : " "}
                   {p.ime}
-                  {p.status === "npr" ? " (НПр)" : ""}
+                  {p.status === "prazno" ? "…" : p.status === "npr" ? " НПр" : " "}
+                  {p.status === "ok" ? (
+                    <svg width={7.2} height={6.6} viewBox="0 0 11 10" aria-label="проверено" style={{ verticalAlign: "baseline" }}>
+                      <path d="M1.2 5.3 L4.3 8.5 L10.2 1.1" stroke="#0b0b0b" strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : null}
                 </span>
-              </span>
-            ))}
-          </div>
-        ) : null}
+              ))
+            : null}
+        </div>
         {red.zabelezhka ? <div style={{ fontSize: 7, color: "#8a1c1c", marginTop: 1.5, lineHeight: 1.3 }}>Забележка: {red.zabelezhka}</div> : null}
       </div>
     </div>

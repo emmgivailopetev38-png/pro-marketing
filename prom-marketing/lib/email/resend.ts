@@ -47,6 +47,10 @@ export interface RelayArgs {
   tags?: Array<{ name: string; value: string }>;
   /** Idempotency-Key към Resend — повторен опит със същия ключ не праща второ писмо */
   idempotencyKey?: string;
+  /** скрито копие (BCC) */
+  bcc?: string | string[];
+  /** прикачени файлове; contentId = вградена картинка (<img src="cid:…">) */
+  attachments?: Array<SendAttachment & { contentId?: string }>;
 }
 
 export interface RelayResult {
@@ -72,6 +76,17 @@ export async function sendRelayEmail(args: RelayArgs): Promise<RelayResult> {
         html: args.html,
         ...(args.text ? { text: args.text } : {}),
         ...(args.replyTo ? { replyTo: args.replyTo } : {}),
+        ...(args.bcc && args.bcc.length > 0 ? { bcc: args.bcc } : {}),
+        ...(args.attachments && args.attachments.length > 0
+          ? {
+              attachments: args.attachments.map((a) => ({
+                filename: a.filename,
+                content: a.content,
+                contentType: a.contentType,
+                ...(a.contentId ? { contentId: a.contentId } : {}),
+              })),
+            }
+          : {}),
         ...(args.headers && Object.keys(args.headers).length > 0 ? { headers: args.headers } : {}),
         ...(args.tags && args.tags.length > 0 ? { tags: args.tags } : {}),
       },
