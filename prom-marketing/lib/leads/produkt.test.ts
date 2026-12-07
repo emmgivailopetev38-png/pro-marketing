@@ -43,9 +43,21 @@ describe("продуктът на Meta заявката (уебхукът, пр�
   });
 
   it("само формата стига (името ѝ не е дошло)", () => {
+    expect(produktOtMeta({ form_id: "1170162689163584" })).toBe("programa");
     expect(produktOtMeta({ form_id: "3062054670810313" })).toBe("programa");
     expect(produktOtMeta({ form_id: "2162249194681625" })).toBe("programa");
     expect(produktOtMeta({ form_id: "2089140528450682" })).toBe("ai_avtomatizacii");
+  });
+
+  it("формата v3 с отсяващите въпроси (1170162689163584) е 🎓 Програма", () => {
+    const v3 = {
+      page_id: IVAILO_PAGE_ID,
+      form_id: "1170162689163584",
+      form_name: "Стратегически разговор · Допълнителен доход с AI · 12.2026 · v3 (отсяващи въпроси)",
+      adset_name: "Въпросна форма v3 (отсяващи) · BG 25–65 широка · 9 €/ден · форма 1170162689163584",
+    };
+    expect(produktLabel(produktOtMeta(v3))).toBe("🎓 Програма");
+    expect(produktOtMeta({ ...v3, form_name: null, page_id: null })).toBe("programa");
   });
 
   it("кампанията печели пред формата и страницата: „Пари с AI“ с формата БИЗНЕС на Pro Marketing LTD е програмата", () => {
@@ -258,8 +270,8 @@ describe("етикетите", () => {
 describe("50/50 с Ивайло за нов Meta лийд (07.12.2026)", () => {
   it("програмата — без 50/50, при сетъра (като /konsultacia и /programa)", () => {
     expect(splitZaProdukt("programa")).toBe(false);
-    // и двете форми на „Ивайло Петев AI“ (A/B тестът с лендинга)
-    for (const form_id of ["3062054670810313", "2162249194681625"]) {
+    // формите на „Ивайло Петев AI“ (A/B тестът с лендинга), вкл. v3 с отсяващите въпроси
+    for (const form_id of ["1170162689163584", "3062054670810313", "2162249194681625"]) {
       expect(splitZaProdukt(produktOtMeta({ page_id: IVAILO_PAGE_ID, form_id })), form_id).toBe(false);
     }
     expect(
