@@ -1,7 +1,7 @@
 /**
  * Директната фуния от рекламата (03.12.2026) — две страници без уебинар:
- *   /konsultacia — къс лендинг: име + телефон → екипът звъни (сетърът, „Звънене“);
- *   /programa    — VSL „Пари с AI“ + 6 въпроса + име/телефон → веднага избор на
+ *   /konsultacia — къс лендинг: име + имейл + телефон → екипът звъни (сетърът, „Звънене“);
+ *   /programa    — VSL „Пари с AI“ + 6 въпроса + име/имейл/телефон → веднага избор на
  *                  час при клоузърите (публичните часове като /booking и /razgovor).
  *
  * И двете пращат към /api/lead. Тук са само чистите правила (без база):
@@ -50,6 +50,19 @@ export function telefonGreshka(raw: string | null | undefined): string | null {
   return normalizeBgPhone(v) ? null : "Телефонът не изглежда верен — напиши го като 0888 123 456.";
 }
 
+/**
+ * Имейлът е задължителен (Ивайло, 07.12.2026: „име, имейл и телефон трябва да
+ * оставят, не само име и телефон“). Мека проверка: има @ и точка в домейна.
+ */
+export const IMEIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function imeilGreshka(raw: string | null | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return "Напиши имейла си.";
+  if (v.length > 200 || !IMEIL_RE.test(v)) return "Имейлът не изглежда верен — напиши го като ime@gmail.com.";
+  return null;
+}
+
 /** „Иван“ → ок; празно, едно-буквено или прекалено дълго → грешка. */
 export function imeGreshka(raw: string | null | undefined): string | null {
   const v = (raw ?? "").trim();
@@ -82,7 +95,7 @@ export function chistiOtgovori(vaprosi: readonly Vapros[], raw: Record<string, u
  */
 export function leadBody(
   stranica: Stranica,
-  who: { ime: string; telefon: string },
+  who: { ime: string; telefon: string; imeil?: string | null },
   vaprosi: readonly Vapros[] = [],
   otgovori: Record<string, string> = {},
   izvor: string = `promarketing.pw${PAGE[stranica]}`
@@ -93,9 +106,9 @@ export function leadBody(
       return a ? `• ${q.label}\n  ${a}` : null;
     })
     .filter((x): x is string => !!x);
-  const glava = [`${IME[stranica]} · ${izvor}`, `${who.ime} · ${who.telefon}`];
+  const glava = [`${IME[stranica]} · ${izvor}`, [who.ime, who.telefon, who.imeil].filter(Boolean).join(" · ")];
   if (stranica === "konsultacia") {
-    return [...glava, "", "Остави име и телефон за безплатния разговор. Звъним същия или следващия работен ден."].join("\n");
+    return [...glava, "", "Остави име, имейл и телефон за безплатния разговор. Звъним същия или следващия работен ден."].join("\n");
   }
   return [...glava, "", redove.length ? redove.join("\n") : "(без отговори на въпросите)"].join("\n");
 }

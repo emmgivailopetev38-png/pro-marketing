@@ -4,6 +4,7 @@ import {
   SOURCE,
   chistiOtgovori,
   imeGreshka,
+  imeilGreshka,
   isStranica,
   leadBody,
   telefonGreshka,
@@ -13,6 +14,18 @@ import { PROGRAMA } from "@/lib/site/programa";
 import { VSL } from "@/lib/site/vsl";
 
 describe("директната фуния", () => {
+  it("имейлът е задължителен и се проверява", () => {
+    for (const ok of ["ivan@gmail.com", " Ivan.Petrov@abv.bg ", "a+b@firma.co.uk"]) expect(imeilGreshka(ok)).toBeNull();
+    expect(imeilGreshka("")).toMatch(/Напиши имейла/);
+    for (const bad of ["ivan", "ivan@", "ivan@gmail", "ivan @gmail.com", "@gmail.com", "ivan@gmail.c"]) expect(imeilGreshka(bad)).toMatch(/не изглежда верен/);
+  });
+
+  it("картонът и известието показват и имейла", () => {
+    const b = leadBody("konsultacia", { ime: "Иван", telefon: "+359888123456", imeil: "ivan@gmail.com" });
+    expect(b).toContain("Иван · +359888123456 · ivan@gmail.com");
+    expect(b).toContain("име, имейл и телефон");
+  });
+
   it("телефонът: приема българските формати, отхвърля боклук", () => {
     for (const ok of ["0888 123 456", "+359 888 123 456", "00359888123456", "+359 0888 123 456", "088-812-3456"]) {
       expect(telefonGreshka(ok)).toBeNull();

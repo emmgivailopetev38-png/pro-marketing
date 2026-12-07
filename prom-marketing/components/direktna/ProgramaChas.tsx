@@ -20,7 +20,7 @@ const hhmm = (slot: string) => slot.slice(11, 16);
  * /razgovor); кой поема срещата, избира системата — при „зает“ опитва
  * следващия. Записът минава през същия /api/booking/kloozar като /booking:
  * картон (намира се по телефона), среща, покани до човека, клоузъра и Ивайло.
- * Име и телефон идват от формата; имейлът трябва за поканата с линка.
+ * Име, имейл и телефон идват от формата (имейлът трябва за поканата с линка).
  * Няма часове / грешка → „Екипът ще ти звънне за час.“ — лийдът вече е записан.
  */
 export function ProgramaChas({
@@ -28,11 +28,14 @@ export function ProgramaChas({
   todayKey,
   ime: ime0,
   telefon: tel0,
+  imeil: imeil0 = "",
 }: {
   closers: PickerCloser[];
   todayKey: string;
   ime: string;
   telefon: string;
+  /** от формата — попълнен предварително */
+  imeil?: string;
 }) {
   const bySlot = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -54,7 +57,7 @@ export function ProgramaChas({
   const [slot, setSlot] = useState<string | null>(null);
   const [ime, setIme] = useState(ime0);
   const [telefon, setTelefon] = useState(tel0);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(imeil0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);

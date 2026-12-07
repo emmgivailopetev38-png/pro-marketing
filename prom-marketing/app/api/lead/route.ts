@@ -1,6 +1,6 @@
 /**
  * POST /api/lead — директната фуния от рекламата (03.12.2026):
- * формите на /konsultacia (име + телефон) и /programa (6 въпроса + име + телефон).
+ * формите на /konsultacia (име + имейл + телефон) и /programa (6 въпроса + име + имейл + телефон).
  *
  * Пътят е като /api/leads/obuchenie-az:
  *   - картон по телефона (всички формати); нов → stage „lead“, source „konsultacia“/„programa“;
@@ -35,6 +35,7 @@ import { PROGRAMA } from "@/lib/site/programa";
 import {
   FORM_ID,
   IME,
+  IMEIL_RE,
   PAGE,
   SOURCE,
   chistiOtgovori,
@@ -52,6 +53,8 @@ const utm = z.string().trim().max(200).optional();
 const schema = z.object({
   stranica: z.string(),
   ime: z.string().trim().min(2).max(80),
+  /** задължителен от 07.12.2026 (Ивайло: „име, имейл и телефон“) */
+  imeil: z.string().trim().toLowerCase().max(200).regex(IMEIL_RE),
   telefon: z.string().trim().min(6).max(40),
   otgovori: z.record(z.string(), z.string().max(3000)).optional(),
   event_id: z.string().trim().max(100).optional(),
@@ -87,7 +90,7 @@ function vaprosiZa(stranica: Stranica) {
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isStranica(parsed.data.stranica)) {
-    return NextResponse.json({ ok: false, error: "Провери името и телефона." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Провери името, имейла и телефона." }, { status: 400 });
   }
   const d = parsed.data;
   const stranica = d.stranica as Stranica;
@@ -103,29 +106,49 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Телефонът не изглежда верен — напиши го като 0888 123 456." }, { status: 400 });
   }
   const ime = d.ime;
+  const imeil = d.imeil;
   const vaprosi = vaprosiZa(stranica);
   const otgovori = chistiOtgovori(vaprosi, d.otgovori);
   // Истинската страница: /konsultacia е на ivailopetev.com от 07.12.2026 (preview и без referer — подразбирането).
   const izvor = izvorNaLead(stranica, request.headers.get("referer"), SITE);
-  const body = leadBody(stranica, { ime, telefon }, vaprosi, otgovori, izvor.etiket);
+  const body = leadBody(stranica, { ime, telefon, imeil }, vaprosi, otgovori, izvor.etiket);
   const formId = FORM_ID[stranica];
 
   const sb = createServiceClient();
 
   // Един човек = един картон: по всички формати на телефона, най-старият.
-  type Existing = { id: string; full_name: string | null; stage: string | null; owner_id: string | null; created_at: string | null };
+  // Първо по телефона (всички формати, най-старият), после по имейла — един човек = един картон.
+  type Existing = { id: string; full_name: string | null; email: string | null; phone: string | null; stage: string | null; owner_id: string | null; created_at: string | null };
+  const COLS = "id, full_name, email, phone, stage, owner_id, created_at";
   const { data: found } = await sb
     .from("contacts")
-    .select("id, full_name, stage, owner_id, created_at")
+    .select(COLS)
     .in("phone", phoneVariants(telefon))
     .order("created_at", { ascending: true })
     .limit(1);
-  const existing = ((found ?? []) as Existing[])[0] ?? null;
+  let existing = ((found ?? []) as Existing[])[0] ?? null;
+  if (!existing) {
+    const { data: poImeil } = await sb.from("contacts").select(COLS).eq("email", imeil).order("created_at", { ascending: true }).limit(1);
+    existing = ((poImeil ?? []) as Existing[])[0] ?? null;
+  }
 
   let contactId: string;
   if (existing) {
     contactId = existing.id;
-    if (!existing.full_name?.trim()) await sb.from("contacts").update({ full_name: ime }).eq("id", contactId);
+    // Само празните полета се допълват; имейлът е уникален — сблъсък не спира заявката.
+    const patch: { full_name?: string; email?: string; phone?: string } = {};
+    if (!existing.full_name?.trim()) patch.full_name = ime;
+    if (!existing.phone?.trim()) patch.phone = telefon;
+    if (!existing.email?.trim()) patch.email = imeil;
+    if (Object.keys(patch).length) {
+      const { error: pErr } = await sb.from("contacts").update(patch).eq("id", contactId);
+      if (pErr && patch.email) {
+        console.error("[api/lead] contact patch", pErr.message);
+        const ostanalo = { ...patch };
+        delete ostanalo.email;
+        if (Object.keys(ostanalo).length) await sb.from("contacts").update(ostanalo).eq("id", contactId);
+      }
+    }
     // Двойно натиснат бутон / презаредена страница: същата форма до 10 минути не се записва втори път.
     const { data: recent } = await sb
       .from("contact_activities")
@@ -139,14 +162,25 @@ export async function POST(request: Request) {
   } else {
     const { data: created, error } = await sb
       .from("contacts")
-      .insert({ full_name: ime, phone: telefon, stage: "lead", source: SOURCE[stranica], notes: IME[stranica] })
+      .insert({ full_name: ime, phone: telefon, email: imeil, stage: "lead", source: SOURCE[stranica], notes: IME[stranica] })
       .select("id")
       .single();
-    if (error || !created) {
+    let nov = created as { id: string } | null;
+    // Имейлът е уникален: ако вече е на друг картон, новият се прави без него (имейлът остава в активността).
+    if (error && !nov) {
+      const retry = await sb
+        .from("contacts")
+        .insert({ full_name: ime, phone: telefon, stage: "lead", source: SOURCE[stranica], notes: IME[stranica] })
+        .select("id")
+        .single();
+      nov = retry.data as { id: string } | null;
+      if (!nov) console.error("[api/lead] contact insert", error.message, retry.error?.message);
+    }
+    if (!nov) {
       console.error("[api/lead] contact insert", error?.message);
       return NextResponse.json({ ok: false, error: "Не успяхме да запишем заявката. Опитай пак след малко." }, { status: 500 });
     }
-    contactId = (created as { id: string }).id;
+    contactId = nov.id;
   }
 
   const eventId = safeEventId(d.event_id) ?? `lead-${stranica}-${contactId}-${Date.now()}`;
@@ -162,6 +196,7 @@ export async function POST(request: Request) {
     kanal: SOURCE[stranica],
     page: PAGE[stranica],
     full_name: ime,
+    email: imeil,
     phone: telefon,
     otgovori,
     ...utmMap,
@@ -230,7 +265,7 @@ export async function POST(request: Request) {
       await notifyTeamNewLead({
         contactId,
         fullName: ime,
-        email: null,
+        email: imeil,
         phone: telefon,
         sourceLabel: `${IME[stranica]} · ${izvor.etiket}`,
         campaignName: d.utm_campaign ?? null,
@@ -270,6 +305,7 @@ export async function POST(request: Request) {
         action_source: "website",
         user_data: {
           phone: telefon,
+          email: imeil,
           firstName,
           lastName,
           country: "bg",

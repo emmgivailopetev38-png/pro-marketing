@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { track } from "@/lib/analytics/track";
 import { newEventId, track as pixelTrack } from "@/lib/meta/pixel-client";
-import { imeGreshka, telefonGreshka, type Stranica } from "@/lib/leads/direktna-funia";
+import { imeGreshka, imeilGreshka, telefonGreshka, type Stranica } from "@/lib/leads/direktna-funia";
 import type { VslQuestion } from "@/lib/site/vsl";
 import type { PickerCloser } from "@/components/booking/CloserSlotPicker";
 import { ProgramaChas } from "./ProgramaChas";
@@ -62,7 +62,8 @@ function fromUrl(): Record<string, string> {
 }
 
 /**
- * Формата на директната фуния → POST /api/lead. Задължителни: име и телефон.
+ * Формата на директната фуния → POST /api/lead. Задължителни: име, имейл и телефон
+ * (Ивайло, 07.12.2026 — „не само име и телефон“).
  * Lead към пиксела тръгва САМО след успешен запис, със същия event_id, който
  * сървърът праща през Conversions API (Meta го брои веднъж).
  * /programa: въпросите отгоре, а след успеха — изборът на час (ProgramaChas).
@@ -87,6 +88,7 @@ export function LeadForma({
   const st = VID[vid];
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [ime, setIme] = useState("");
+  const [imeil, setImeil] = useState("");
   const [telefon, setTelefon] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -96,7 +98,7 @@ export function LeadForma({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (state === "sending") return;
-    const err = imeGreshka(ime) ?? telefonGreshka(telefon);
+    const err = imeGreshka(ime) ?? imeilGreshka(imeil) ?? telefonGreshka(telefon);
     if (err) return setError(err);
     setState("sending");
     setError(null);
@@ -105,7 +107,7 @@ export function LeadForma({
       const r = await fetch("/api/lead", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ stranica, ime, telefon, otgovori: answers, event_id: eventId, website, ...fromUrl() }),
+        body: JSON.stringify({ stranica, ime, imeil: imeil.trim(), telefon, otgovori: answers, event_id: eventId, website, ...fromUrl() }),
       });
       const j = (await r.json().catch(() => null)) as { ok?: boolean; already?: boolean; error?: string } | null;
       if (!r.ok || !j?.ok) throw new Error(j?.error || "Не успяхме да я изпратим. Опитай пак след малко.");
@@ -123,7 +125,7 @@ export function LeadForma({
 
   if (state === "done") {
     if (stranica === "programa") {
-      return <ProgramaChas closers={closers} todayKey={todayKey} ime={ime} telefon={telefon} />;
+      return <ProgramaChas closers={closers} todayKey={todayKey} ime={ime} telefon={telefon} imeil={imeil.trim()} />;
     }
     return (
       <div className={st.done} role="status">
@@ -177,10 +179,27 @@ export function LeadForma({
         </fieldset>
       ))}
 
-      <div className={`grid gap-4 sm:grid-cols-2 ${questions.length ? "border-t border-white/[0.08] pt-6" : ""}`}>
+      {/* Едно под друго: име, имейл, телефон (трите са задължителни). */}
+      <div className={`grid gap-4 ${questions.length ? "border-t border-white/[0.08] pt-6" : ""}`}>
         <label className="block">
           <span className={st.label}>Име *</span>
           <input required minLength={2} maxLength={80} autoComplete="name" value={ime} onChange={(e) => setIme(e.target.value)} className={st.input} />
+        </label>
+        <label className="block">
+          <span className={st.label}>Имейл *</span>
+          <input
+            required
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={200}
+            placeholder="ime@gmail.com"
+            value={imeil}
+            onChange={(e) => setImeil(e.target.value)}
+            className={st.input}
+          />
         </label>
         <label className="block">
           <span className={st.label}>Телефон *</span>

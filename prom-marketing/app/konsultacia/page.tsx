@@ -6,7 +6,7 @@ import { KonsultaciaLanding } from "@/components/direktna/KonsultaciaLanding";
  * име + телефон → екипът звъни (виж /api/lead). Не се индексира.
  */
 const TITLE = "Безплатен стратегически разговор · Ивайло Петев";
-const DESCRIPTION = "Остави име и телефон — екипът ти звъни и за 10 минути разбираш дали вторият доход с AI е за теб.";
+const DESCRIPTION = "Остави име, имейл и телефон — екипът ти звъни и за 10 минути разбираш дали вторият доход с AI е за теб.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/konsultacia" },
