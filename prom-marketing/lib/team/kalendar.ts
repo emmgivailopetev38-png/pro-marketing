@@ -6,7 +6,7 @@ import { meetUrlFor } from "./closer";
 import { sortClosers } from "./closer-rules";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { phoneKey9 } from "./manager-rules";
-import { feedToken, isLive, type CalMeeting } from "./kalendar-rules";
+import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import type { TeamMember } from "./types";
@@ -111,6 +111,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         bookedBy: bookedByOf(b.raw_payload),
         meetUrl: (b.meeting_url ?? "").trim() || (isCloser ? meetUrlFor(closer, defaultId) : null),
         recording: b.recording_url,
+        spodelen: zaEkipa(b.raw_payload),
       };
     });
 

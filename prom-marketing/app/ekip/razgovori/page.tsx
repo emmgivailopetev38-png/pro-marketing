@@ -4,11 +4,12 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { loadRazgovori, type RazgovorAnaliz, type RazgovorRow } from "@/lib/team/razgovori";
-import { isTeamMeeting } from "@/lib/team/kalendar-rules";
+import { isTeamMeeting, uchebniRazgovori } from "@/lib/team/kalendar-rules";
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { RequestAnaliz } from "@/components/ekip/RequestAnaliz";
+import { SpodeliRazgovor } from "@/components/ekip/SpodeliRazgovor";
 
 export const dynamic = "force-dynamic";
 
@@ -96,18 +97,25 @@ function Razbor({ a }: { a: RazgovorAnaliz }) {
   );
 }
 
-function Row({ m }: { m: RazgovorRow }) {
+function Row({ m, uchebni = false, isOwner = false }: { m: RazgovorRow; uchebni?: boolean; isOwner?: boolean }) {
   const st = STATUS[m.status];
   const outcome = m.outcome?.title || (st ? st.label : null);
   const q = m.phone || m.email || m.name;
   return (
-    <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+    <li className={`rounded-2xl border p-3 ${uchebni ? "border-amber-300/30 bg-amber-400/[0.04]" : "border-white/10 bg-white/[0.03]"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-semibold">
-          <Link href={`/ekip/liidove?q=${encodeURIComponent(q)}`} className="hover:underline">
-            {m.name}
-          </Link>
-          {m.phone && <CopyPhone phone={m.phone} className="ml-2" />}
+          {uchebni && !isOwner ? (
+            // учебният пример е за наблюдение — без телефона и картона на човека
+            <span>{m.name}</span>
+          ) : (
+            <>
+              <Link href={`/ekip/liidove?q=${encodeURIComponent(q)}`} className="hover:underline">
+                {m.name}
+              </Link>
+              {m.phone && <CopyPhone phone={m.phone} className="ml-2" />}
+            </>
+          )}
         </p>
         <p className="text-[11px] text-[var(--color-text-tertiary)]">
           {fmtSofia(m.at)} · води <b className="text-[var(--color-text-secondary)]">{m.closer ?? "Ивайло"}</b>
@@ -123,6 +131,7 @@ function Row({ m }: { m: RazgovorRow }) {
           <span className="text-[var(--color-text-tertiary)]">без запис</span>
         )}
         {m.recording && !m.analiz && <RequestAnaliz bookingId={m.id} />}
+        {isOwner && !m.closerId && m.recording && <SpodeliRazgovor bookingId={m.id} shared={m.spodelen === true} />}
         {m.analiz?.status === "pending" && <span className="text-violet-200">🧠 Анализът идва. Ще се появи тук.</span>}
         {m.analiz?.status === "failed" && <span className="text-rose-300">Анализът не стана. Ивайло ще го пусне пак.</span>}
       </div>
@@ -147,7 +156,11 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
   const closerIds = new Set(data.closers.map((c) => c.id));
   const scope = isCloser && sp.v !== "all" ? "mine" : "all";
 
-  let list = seesAll ? data.rows : data.rows.filter((m) => isTeamMeeting(m, closerIds));
+  const isOwner = actor.kind === "owner";
+  // „🎓 Разговорите на Ивайло · за пример“ — виждат ги всички с модула, отделно от списъка.
+  const uchebni = uchebniRazgovori(data.rows);
+  const uchebniIds = new Set(uchebni.map((m) => m.id));
+  let list = (seesAll ? data.rows : data.rows.filter((m) => isTeamMeeting(m, closerIds))).filter((m) => !uchebniIds.has(m.id));
   if (scope === "mine" && me) list = list.filter((m) => m.closerId === me.id);
   const pick = sp.c && closerIds.has(sp.c) ? sp.c : null;
   if (pick) list = list.filter((m) => m.closerId === pick);
@@ -194,12 +207,28 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
           </nav>
         </div>
 
+        {uchebni.length > 0 && (
+          <section className="space-y-2" aria-label="Разговорите на Ивайло за пример">
+            <div>
+              <h2 className="text-base font-semibold">🎓 Разговорите на Ивайло · за пример</h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Ивайло ги споделя с целия екип. Пусни записа, прочети разбора и вземи урока за своите срещи.
+              </p>
+            </div>
+            <ul className="space-y-2">
+              {uchebni.map((m) => (
+                <Row key={m.id} m={m} uchebni isOwner={isOwner} />
+              ))}
+            </ul>
+          </section>
+        )}
+
         {list.length === 0 ? (
           <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-[var(--color-text-tertiary)]">Тук още няма проведени срещи.</p>
         ) : (
           <ul className="space-y-2">
             {list.map((m) => (
-              <Row key={m.id} m={m} />
+              <Row key={m.id} m={m} isOwner={isOwner} />
             ))}
           </ul>
         )}
