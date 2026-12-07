@@ -16,6 +16,8 @@ export interface Material {
   /** ако е зададен — вижда се само с този модул */
   module?: TeamModule;
   minutes: number;
+  /** файлът е само PDF (няма .html версия „за екрана“) */
+  samoPdf?: true;
 }
 
 export const MATERIALS: Material[] = [
@@ -34,6 +36,28 @@ export const MATERIALS: Material[] = [
     file: "/materiali/dimitar-setter.pdf",
     roles: ["setter", "owner"],
     minutes: 40,
+  },
+  {
+    // 07.12.2026, оперативката: Сезер поиска пак B2B скрипта. Файлът е оригиналът, 1:1 (само PDF).
+    id: "skript-seter-firmi",
+    title: "Скрипт за сетъра · фирми (AI автоматизации)",
+    about:
+      "Обаждане до фирма, оставила контакт за AI автоматизация: начало → откриване → ситуацията → целта → квалификация → среща с два конкретни часа → видеото преди срещата. Отзад: какво записваш за всеки лийд, напомнянията 24 ч и 2 ч, ако не се появи.",
+    file: "/materiali/skript-seter-firmi.pdf",
+    roles: ["setter", "sales", "manager", "owner"],
+    minutes: 10,
+    samoPdf: true,
+  },
+  {
+    // 07.12.2026, Ивайло: и скриптът за клоузърите при фирмите. Файлът е оригиналът, 1:1 (само PDF).
+    id: "skript-kloozar-firmi",
+    title: "Скрипт за клоузъра · фирми (AI автоматизации)",
+    about:
+      "Срещата с фирма: причината → ситуацията → болката в часове и пари → целта → последствията → резюме и презентация с демо. Удебеленото са основните реплики.",
+    file: "/materiali/skript-kloozar-firmi.pdf",
+    roles: ["sales", "manager", "owner"],
+    minutes: 15,
+    samoPdf: true,
   },
   {
     id: "ivan-delivery",

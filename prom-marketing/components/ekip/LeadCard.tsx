@@ -20,6 +20,7 @@ import { FreeSlots } from "./FreeSlots";
 import { PokazhiVsichko } from "./PokazhiVsichko";
 import { VisyashtiSreshti } from "./VisyashtiSreshti";
 import { PratiNaUebinaraBlok, PratenoSay, VechePraten, ViberSaobshtenie } from "./PratiNaUebinara";
+import { ZatopliBtn } from "./Zatoplyane";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
 
@@ -412,6 +413,10 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           kind="noshow"
         />
       )}
+
+      {/* 🔥 Затопли (07.12.2026, оперативката): видео, отзив или PDF между обажданията — едно докосване до копиране.
+          На клиент (спечелен) не се праща. */}
+      {lead.stage !== "won" && <ZatopliBtn ime={lead.full_name} className="mt-3" />}
 
       {lead.notes && (
         <p className="mt-2 whitespace-pre-line rounded-lg bg-black/25 p-2 text-xs text-[var(--color-text-secondary)]">

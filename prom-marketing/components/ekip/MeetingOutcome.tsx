@@ -5,6 +5,7 @@ import { meetingOutcomeAction } from "@/app/ekip/sreshti-actions";
 import { SERVICE_TYPES, SERVICE_TYPE_LABEL } from "@/lib/team/service-types";
 import { CANCEL_REASONS, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
 import type { EkipActionResult } from "@/lib/team/types";
+import { ZatopliBtn } from "./Zatoplyane";
 
 /**
  * Изходът от минала среща — петте изхода на клоузърите (Тео, 02.12.2026): 💰 затворена ·
@@ -14,6 +15,8 @@ import type { EkipActionResult } from "@/lib/team/types";
  * 04.12.2026 (Тео: „като цъкна на DQ не мога да пиша описание какво се е случило“) — под
  * всеки изход стои „📝 Какво се случи на срещата“ (без ограничение на знаците, при DQ задължително);
  * текстът отива в историята на картона и се пази при смяна на бутона.
+ * 07.12.2026 (оперативката): „🔥 Затопли“ — в „🙈 Не се яви“ и след записан „не се яви“ / „оферта“
+ * излизат затоплящите материали (видео, отзив, PDF) с готово съобщение с името на човека.
  */
 
 const FIELD =
@@ -34,7 +37,12 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
   const [chip, setChip] = useState("");
   const [note, setNote] = useState("");
   if (state?.ok) {
-    return <p className="mt-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {state.message}</p>;
+    return (
+      <div className="mt-1 space-y-2">
+        <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">✅ {state.message}</p>
+        {(open === "no_show" || open === "offered") && <ZatopliBtn ime={name} />}
+      </div>
+    );
   }
   const who = name || "човека";
   return (
@@ -104,6 +112,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
                 <span>{eli ? "Да го потърси Ели пак — звъни му за нов час (до 4 опита за 7 дни)" : "Да го потърси екипът пак — излиза в опашката „🙈 Не се яви“ за нов час"}</span>
               </label>
               <Story value={note} onChange={setNote} placeholder="Звъня ли му, писа ли, каза ли нещо… (по желание)" />
+              <ZatopliBtn ime={name} />
               <Submit cls="border-rose-400/50 bg-rose-500/15 text-rose-100">🙈 Запиши: не се яви</Submit>
             </>
           )}

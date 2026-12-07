@@ -14,9 +14,11 @@ export function MaterialsList({ title, items, muted = false }: { title: string; 
             <a href={m.file} target="_blank" rel="noreferrer" className="rounded-xl border border-[var(--color-accent-cyan)]/50 px-3 py-2 text-xs font-semibold text-[var(--color-accent-cyan)]">
               📄 Отвори PDF
             </a>
-            <a href={m.file.replace(/\.pdf$/, ".html")} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
-              🖥 За екрана
-            </a>
+            {!m.samoPdf && (
+              <a href={m.file.replace(/\.pdf$/, ".html")} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
+                🖥 За екрана
+              </a>
+            )}
             <a href={m.file} download className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
               ⬇️ Свали
             </a>
