@@ -10,6 +10,7 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { RequestAnaliz } from "@/components/ekip/RequestAnaliz";
 import { SpodeliRazgovor } from "@/components/ekip/SpodeliRazgovor";
+import { Biblioteka } from "@/components/ekip/Biblioteka";
 
 export const dynamic = "force-dynamic";
 
@@ -144,7 +145,7 @@ function Row({ m, uchebni = false, isOwner = false }: { m: RazgovorRow; uchebni?
  * „🎙 Разговори“ (30.11.2026) — проведените срещи: записът, изходът и разборът.
  * Клоузърът вижда своите (и „Всички“), сетърът — срещите на екипа, мениджърът и собственикът — всички.
  */
-export default async function RazgovoriPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string }> }) {
+export default async function RazgovoriPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string; b?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "razgovori")) redirect(homeFor(actor.member));
@@ -189,6 +190,9 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
             <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
               {list.length} срещи · {withRec} със запис · {done} с разбор
             </p>
+            <a href="#biblioteka" className="mt-1 inline-block text-xs font-semibold text-[var(--color-accent-cyan)] hover:underline">
+              📚 Библиотека с разговори — всички записи с урок ↓
+            </a>
           </div>
           <nav className="flex flex-wrap gap-1.5" aria-label="Изглед">
             {isCloser && (
@@ -232,6 +236,8 @@ export default async function RazgovoriPage({ searchParams }: { searchParams: Pr
             ))}
           </ul>
         )}
+
+        <Biblioteka filter={sp.b} />
       </main>
     </div>
   );
