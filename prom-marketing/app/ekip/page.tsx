@@ -177,6 +177,9 @@ export default async function EkipPage({
         {view === "novi" && (
           <>
             <NapredakStrip actor={actor} />
+            <Link href="/ekip/napredak#po-dni" data-po-dni-link className="block rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] text-[var(--color-text-secondary)] hover:bg-white/5">
+              📞 Разговорите ми по дни · колко съм звънял всеки ден →
+            </Link>
             <ScriptPanel name={callerName} />
             <section className="space-y-3">
               <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-accent-cyan)]">
