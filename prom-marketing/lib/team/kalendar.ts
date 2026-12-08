@@ -5,7 +5,7 @@ import { listMembers } from "./repository";
 import { meetUrlFor } from "./closer";
 import { sortClosers } from "./closer-rules";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
-import { phoneKey9 } from "./manager-rules";
+import { loadOwnedKontakti, sreshtaInfo } from "./sreshta-kontakt";
 import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
@@ -63,9 +63,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         .order("id", { ascending: true })
         .range(from, to)
     ),
-    allRows<{ phone: string | null; email: string | null; owner_id: string | null }>((from, to) =>
-      sb.from("contacts").select("phone, email, owner_id").not("owner_id", "is", null).order("id", { ascending: true }).range(from, to)
-    ),
+    loadOwnedKontakti(sb),
     withHanging
       ? sb
           .from("bookings")
@@ -81,22 +79,19 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
   const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
   const defaultId = closerList[0]?.id ?? null;
   const byId = new Map(members.map((m) => [m.id, m]));
-  const ownerByPhone = new Map<string, string>();
-  const ownerByEmail = new Map<string, string>();
-  for (const c of owned.rows) {
-    if (!c.owner_id) continue;
-    const k = phoneKey9(c.phone);
-    if (k) ownerByPhone.set(k, c.owner_id);
-    if (c.email) ownerByEmail.set(c.email.trim().toLowerCase(), c.owner_id);
-  }
+  // Кой води срещата и за кое е човекът (🏢 / 🎓) — едно правило с „💜 Срещите“ (sreshta-kontakt.ts).
+  const info = await sreshtaInfo(
+    sb,
+    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email })),
+    { index: owned, members }
+  );
 
   const meetings: CalMeeting[] = rows
     .filter((b) => !(b.raw_payload && typeof b.raw_payload === "object" && (b.raw_payload as Record<string, unknown>).moved_to))
     .map((b) => {
-      const k = phoneKey9(b.attendee_phone);
       const e = (b.attendee_email ?? "").trim().toLowerCase();
-      const ownerId = (k ? ownerByPhone.get(k) : undefined) ?? (e ? ownerByEmail.get(e) : undefined) ?? null;
-      const closer = ownerId ? byId.get(ownerId) ?? null : null;
+      const i = info.get(b.id);
+      const closer = i?.closerId ? byId.get(i.closerId) ?? null : null;
       const isCloser = !!closer && closer.role === "sales";
       return {
         id: b.id,
@@ -114,6 +109,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         recording: b.recording_url,
         spodelen: zaEkipa(b.raw_payload),
         notes: readMeetingNotes(b.raw_payload),
+        produkt: i?.produkt ?? null,
       };
     });
 

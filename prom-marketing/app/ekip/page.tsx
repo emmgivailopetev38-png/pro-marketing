@@ -13,6 +13,9 @@ import { homeFor } from "@/lib/team/roles";
 import type { QueueLead } from "@/lib/team/types";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { loadMeetingMessages, noteViewerOf } from "@/lib/team/sreshti";
+import { sreshtaInfo, type SreshtaInfo } from "@/lib/team/sreshta-kontakt";
+import { createServiceClient } from "@/lib/supabase/service";
+import { ProduktChip } from "@/components/ekip/ProduktChip";
 import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
 import { ClosersProvider } from "@/components/ekip/ClosersContext";
@@ -102,6 +105,11 @@ export default async function EkipPage({
   );
   const stari = view === "stari" ? await loadTeamStari(new Date(), viewerId, inQueue) : null;
   const todayMeetings = queue.booked;
+  // „📅 Уговорени срещи“: при кого е записан човекът и за кое е (08.12.2026, Сезер) — чете се само в този изглед.
+  const bookedInfo =
+    view === "sreshti" && todayMeetings.length > 0
+      ? await sreshtaInfo(createServiceClient(), todayMeetings.map((b) => ({ id: b.id, phone: b.attendee_phone }))).catch(() => new Map<string, SreshtaInfo>())
+      : new Map<string, SreshtaInfo>();
   const msgsDue = msgs.filter((m) => m.due).length;
   const counts = {
     fresh: queue.fresh.length,
@@ -386,7 +394,11 @@ export default async function EkipPage({
                 <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
                   {todayMeetings.map((b) => (
                     <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2 text-sm">
-                      <span className="font-medium">{b.attendee_name}</span>
+                      <span className="font-medium">
+                        {b.attendee_name}
+                        <ProduktChip produkt={bookedInfo.get(b.id)?.produkt} small className="ml-2 align-middle" />
+                        <span className="ml-2 whitespace-nowrap text-xs font-normal text-emerald-200">💼 води {bookedInfo.get(b.id)?.closer ?? "Ивайло"}</span>
+                      </span>
                       <span className="text-[var(--color-text-secondary)]">{fmtSofia(b.scheduled_at)}</span>
                       {b.business && <span className="w-full text-xs text-[var(--color-text-tertiary)]">🧭 {b.business}</span>}
                       <div className="w-full">

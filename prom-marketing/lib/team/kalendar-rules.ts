@@ -5,7 +5,9 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { dayKey } from "@/lib/contacts/followup";
-import { hoursFor, hoursLabel, type Grafik } from "./grafik-rules";
+import { hoursFor, hoursLabel, isLateSlot, type Grafik } from "./grafik-rules";
+import { sofiaLocalToIso } from "./time";
+import type { Produkt } from "@/lib/leads/produkt";
 
 export interface CalMeeting {
   id: string;
@@ -27,6 +29,8 @@ export interface CalMeeting {
   spodelen?: boolean;
   /** 📝 бележките на екипа към срещата (raw_payload.team_notes, 07.12.2026) */
   notes?: import("./sreshta-belezhki").MeetingNote[];
+  /** за кое е човекът — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); null = не личи */
+  produkt?: Produkt | null;
 }
 
 /**
@@ -129,6 +133,100 @@ export function busyByCloser(
     out.push({ day, slots });
   }
   return out;
+}
+
+// ── „🟢 Свободни часове“ — мрежата за сетъра (08.12.2026, Сезер: „в календара да мога да
+// виждам кои са свободни часове, кои хора са в календара — календарът нищо не ми показва“) ──
+
+/** free = може да се запише · late = 🌙 късен час (само сетърът) · busy = има среща · off = не е на линия · past = мина */
+export type ChasSt = "free" | "late" | "busy" | "off" | "past";
+
+export interface ChasKletka {
+  hour: number;
+  st: ChasSt;
+  /** стойността за „Записах среща“ („2026-12-09T14:00“, София) */
+  local: string;
+  /** при busy: кой е в този час и за кое е */
+  name?: string;
+  produkt?: Produkt | null;
+}
+
+export interface SvobodniRed {
+  id: string;
+  name: string;
+  /** има ли нагласен график; без график клетките са „off“ */
+  scheduled: boolean;
+  cells: ChasKletka[];
+  /** колко свободни часа има този ден (без късните) */
+  free: number;
+}
+
+export interface SvobodniMrezha {
+  hours: number[];
+  days: Array<{ day: string; rows: SvobodniRed[] }>;
+}
+
+/**
+ * Клоузър × ден × час за следващите дни: свободно, заето (с името на човека), късен час,
+ * не е на линия. Същите правила като „Записах среща“: по графика, поне 30 мин напред,
+ * а извън графика — само късният час в делник до 20:00.
+ */
+export function svobodniChasove(
+  meetings: ReadonlyArray<Pick<CalMeeting, "at" | "minutes" | "name" | "status" | "closerId" | "produkt">>,
+  closers: ReadonlyArray<{ id: string; name: string; grafik?: Grafik | null }>,
+  now: Date,
+  days = 7,
+  leadMinutes = 30
+): SvobodniMrezha {
+  const dayList: string[] = [];
+  for (let i = 0; dayList.length < days && i < days + 2; i++) {
+    const d = dayKey(new Date(now.getTime() + i * 86_400_000));
+    if (!dayList.includes(d)) dayList.push(d);
+  }
+  const live = meetings.filter((m) => m.closerId && isLive(m.status));
+  const minStart = now.getTime() + leadMinutes * 60_000;
+
+  const cell = (c: { id: string; grafik?: Grafik | null }, day: string, hour: number): ChasKletka => {
+    const local = `${day}T${String(hour).padStart(2, "0")}:00`;
+    const iso = sofiaLocalToIso(local);
+    const s = iso ? new Date(iso).getTime() : NaN;
+    const e = s + 3_600_000;
+    const hit = live.find((m) => {
+      if (m.closerId !== c.id) return false;
+      const bs = new Date(m.at).getTime();
+      return bs < e && s < bs + Math.max(1, m.minutes) * 60_000;
+    });
+    if (hit) return { hour, st: "busy", local, name: hit.name, produkt: hit.produkt ?? null };
+    if (!iso || s < minStart) return { hour, st: "past", local };
+    const g = c.grafik ?? null;
+    if (!g) return { hour, st: "off", local };
+    if (hoursFor(g, day).includes(hour)) return { hour, st: "free", local };
+    if (isLateSlot(g, iso, 60)) return { hour, st: "late", local };
+    return { hour, st: "off", local };
+  };
+
+  // Колоните: от най-ранния до най-късния час, в който някой е на линия, има късен час или среща (поне 10–19).
+  let lo = 10;
+  let hi = 19;
+  const all = dayList.map((day) => ({
+    day,
+    rows: closers.map((c) => ({ c, cells: Array.from({ length: 24 }, (_, h) => cell(c, day, h)) })),
+  }));
+  for (const d of all) for (const r of d.rows) for (const k of r.cells) if (k.st === "free" || k.st === "busy" || k.st === "late") {
+    lo = Math.min(lo, k.hour);
+    hi = Math.max(hi, k.hour);
+  }
+  const hours = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  return {
+    hours,
+    days: all.map((d) => ({
+      day: d.day,
+      rows: d.rows.map(({ c, cells }) => {
+        const shown = cells.filter((k) => k.hour >= lo && k.hour <= hi);
+        return { id: c.id, name: c.name, scheduled: !!c.grafik, cells: shown, free: shown.filter((k) => k.st === "free").length };
+      }),
+    })),
+  };
 }
 
 // ── Личният линк за абонамент (без вход — календарните приложения нямат бисквитки) ──

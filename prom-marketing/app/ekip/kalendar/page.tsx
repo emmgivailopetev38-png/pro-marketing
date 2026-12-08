@@ -4,7 +4,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { feedUrlFor, loadCalendar } from "@/lib/team/kalendar";
-import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
+import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
@@ -20,6 +20,8 @@ import { pravoNa } from "@/lib/team/prava";
 import { noteViewerOf } from "@/lib/team/sreshti";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { ekBadge } from "@/components/ekip/ui";
+import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { SvobodniChasove } from "@/components/ekip/SvobodniChasove";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +69,7 @@ function Meeting({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-semibold">
           <span className="text-base font-bold tabular-nums text-[var(--color-accent-cyan)]">{hhmm(m.at)}</span> · <span className="text-base">{m.name}</span>
+          <ProduktChip produkt={m.produkt} small className="ml-2 align-middle" />
           {st && <span className={`ml-2 text-[11px] font-normal ${st.cls}`}>{st.label}</span>}
         </p>
         <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -164,6 +167,14 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
     people,
     now
   );
+  // 🟢 Свободните часове на клоузърите, час по час (08.12.2026, Сезер) — със срещите на всички клоузъри,
+  // независимо от избрания изглед горе.
+  const svobodni = svobodniChasove(
+    data.meetings.filter((m) => m.closerId && closerIds.has(m.closerId)),
+    data.closers,
+    now
+  );
+  const todayKey = now.toLocaleDateString("sv-SE", { timeZone: TZ });
   const me = actor.kind === "member" ? actor.member : null;
   const isCloser = me?.role === "sales";
   const feed = isCloser ? null : feedUrlFor(me ? me.id : "owner");
@@ -222,6 +233,16 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
             ))}
           </nav>
         </div>
+
+        {data.closers.length > 0 && (
+          <section className={card} id="svobodni">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🟢 Свободни часове · кой клоузър кога може · следващите 7 дни</h2>
+            <p className="mb-3 mt-1 text-xs text-[var(--color-text-tertiary)]">
+              Преди да запишеш час, виж тук кой е свободен и кой вече е в календара. Срещата се записва от картата на човека — „Записах среща“.
+            </p>
+            <SvobodniChasove data={svobodni} today={todayKey} />
+          </section>
+        )}
 
         {grafikOf && (
           <section className="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.05] p-4">

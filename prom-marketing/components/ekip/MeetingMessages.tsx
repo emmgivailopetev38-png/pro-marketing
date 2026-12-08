@@ -6,6 +6,7 @@ import { MessageBox } from "./MessageBox";
 import { MeetingCancel } from "./MeetingCancel";
 import { CopyPhone } from "./CopyPhone";
 import { MeetingNotes } from "./MeetingNotes";
+import { ProduktChip } from "./ProduktChip";
 
 /**
  * „Съобщения за срещите“ на /ekip: за всяка предстояща среща — кое съобщение е
@@ -65,6 +66,16 @@ function Row({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-base font-bold text-[var(--color-text-primary)]">{r.name}</h3>
+          {/* За кое е и при кого е записан (08.12.2026, Сезер). */}
+          <p className="mt-1 flex flex-wrap items-center gap-1.5">
+            <ProduktChip produkt={r.produkt} small />
+            <span
+              data-vodi={r.closer ?? "ivailo"}
+              className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-px text-[11px] font-semibold text-emerald-200"
+            >
+              💼 води {r.closer ?? "Ивайло"}
+            </span>
+          </p>
           <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">
             {r.meetingUrl ? "🔗 с линк за срещата" : "📞 без линк · по телефона"}
             {r.bookedBy ? ` · записа ${r.bookedBy}` : " · през сайта / Ивайло"}

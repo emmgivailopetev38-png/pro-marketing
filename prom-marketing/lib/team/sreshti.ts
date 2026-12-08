@@ -8,6 +8,8 @@ import type { TeamActor } from "./session";
 import type { Person } from "./sreshti-zastapvane";
 import { MEETING_MSG_LABEL, dueKind, sentKindsFor, type MeetingMsgKind } from "./sreshta-saobshtenia";
 import { loadIvailoClaimsForPeople } from "./ivailo";
+import { sreshtaInfo } from "./sreshta-kontakt";
+import type { Produkt } from "@/lib/leads/produkt";
 import {
   changeMeetingNote,
   cleanMeetingNote,
@@ -49,6 +51,10 @@ export interface MeetingMsgRow {
   due: MeetingMsgKind | null;
   /** 📝 бележките на екипа към срещата (raw_payload.team_notes) */
   notes: MeetingNote[];
+  /** клоузърът, който води срещата (собственикът на картона); null = Ивайло / не личи (08.12.2026) */
+  closer: string | null;
+  /** за кое е човекът — 🏢 AI автоматизации / 🎓 Програма; null = не личи (08.12.2026) */
+  produkt: Produkt | null;
 }
 
 export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8): Promise<MeetingMsgRow[]> {
@@ -76,7 +82,12 @@ export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8)
     console.error("[sreshti] хората на Ивайло:", e instanceof Error ? e.message : e);
     return new Map();
   });
-  return rows.filter((r) => !ivailos.has(String(r.id))).map((r) => {
+  const shown = rows.filter((r) => !ivailos.has(String(r.id)));
+  const info = await sreshtaInfo(
+    sb,
+    shown.map((r) => ({ id: String(r.id), phone: (r.attendee_phone as string | null) ?? null, email: (r.attendee_email as string | null) ?? null }))
+  );
+  return shown.map((r) => {
     const raw = (r.raw_payload ?? null) as Record<string, unknown> | null;
     const notes = String(raw?.notes ?? "");
     const by = /Записа:\s*([^·\n]+)/.exec(notes);
@@ -94,6 +105,8 @@ export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8)
       sent: [...sent],
       due: dueKind(whenIso, now, sent),
       notes: readMeetingNotes(raw),
+      closer: info.get(String(r.id))?.closer ?? null,
+      produkt: info.get(String(r.id))?.produkt ?? null,
     };
   });
 }

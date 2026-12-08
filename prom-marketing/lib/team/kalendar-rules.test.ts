@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busyByCloser, defaultScope, feedToken, groupByDay, readFeedToken, uchebniRazgovori, visibleMeetings, zaEkipa, type CalMeeting, type CalViewer } from "./kalendar-rules";
+import { busyByCloser, defaultScope, svobodniChasove, feedToken, groupByDay, readFeedToken, uchebniRazgovori, visibleMeetings, zaEkipa, type CalMeeting, type CalViewer } from "./kalendar-rules";
 import { busyFor, findOverlap, type BusyMeeting } from "./sreshti-zastapvane";
 import { buildFeedIcs, buildInviteIcs } from "@/lib/cal/ics";
 
@@ -130,5 +130,51 @@ describe("📚 Учебните разговори на Ивайло (споде
       m("d", "2026-12-07T14:00:00Z", null),
     ];
     expect(uchebniRazgovori(rows).map((r) => r.id)).toEqual(["a"]);
+  });
+});
+
+describe("🟢 свободни часове — мрежата за сетъра", () => {
+  // сряда 09.12.2026, 09:00 София (07:00Z)
+  const now = new Date("2026-12-09T07:00:00Z");
+  const week = { "1": [12, 13, 14], "2": [12, 13, 14], "3": [12, 13, 14], "4": [12, 13, 14], "5": [12, 13, 14] };
+  const cl = [
+    { id: "g", name: "Георги Мандаджиев", grafik: { week, days: {} } },
+    { id: "t", name: "Теодор", grafik: null },
+  ];
+  const ms = [
+    { ...m("1", "2026-12-09T11:00:00Z", "g"), name: "Иван Колев", produkt: "programa" as const }, // 13:00 София
+    { ...m("2", "2026-12-09T10:00:00Z", "g", null, "cancelled"), name: "Отменен" }, // 12:00, не се брои
+  ];
+  const grid = svobodniChasove(ms, cl, now, 2);
+  const day = grid.days[0];
+  const g = day.rows.find((r) => r.id === "g")!;
+  const at = (h: number) => g.cells.find((k) => k.hour === h)!;
+
+  it("свободно по графика, заето с името и продукта, късен час след графика", () => {
+    expect(grid.days.map((d) => d.day)).toEqual(["2026-12-09", "2026-12-10"]);
+    expect(at(12).st).toBe("free");
+    expect(at(13)).toMatchObject({ st: "busy", name: "Иван Колев", produkt: "programa" });
+    expect(at(14).st).toBe("free");
+    expect(at(15).st).toBe("late");
+    expect(at(19).st).toBe("late");
+    expect(at(10).st).toBe("off");
+    expect(g.free).toBe(2);
+    expect(at(12).local).toBe("2026-12-09T12:00");
+  });
+
+  it("без график — нищо свободно; колоните покриват поне 10–19", () => {
+    const t = day.rows.find((r) => r.id === "t")!;
+    expect(t.scheduled).toBe(false);
+    expect(t.free).toBe(0);
+    expect(grid.hours[0]).toBe(10);
+    expect(grid.hours.at(-1)).toBe(19);
+  });
+
+  it("минал час и час под 30 минути напред не са свободни", () => {
+    const later = svobodniChasove(ms, cl, new Date("2026-12-09T10:45:00Z"), 1); // 12:45 София
+    const r = later.days[0].rows[0];
+    expect(r.cells.find((k) => k.hour === 12)!.st).toBe("past");
+    expect(r.cells.find((k) => k.hour === 13)!.st).toBe("busy");
+    expect(r.cells.find((k) => k.hour === 14)!.st).toBe("free");
   });
 });
