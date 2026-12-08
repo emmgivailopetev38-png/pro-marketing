@@ -1,0 +1,95 @@
+import "server-only";
+import { allRows } from "@/lib/supabase/all-rows";
+import type { createServiceClient } from "@/lib/supabase/service";
+import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import type { Produkt } from "@/lib/leads/produkt";
+import { phoneKey9 } from "./manager-rules";
+import { listMembers } from "./repository";
+import type { TeamMember } from "./types";
+
+/**
+ * Чия е срещата и за кое е (08.12.2026, Сезер, гласово във Viber: „където са
+ * срещите да се вижда кой какъв е — за програмата или B2B… и за кого съм букнал
+ * въпросния човек“).
+ *
+ * Срещата няма свой клоузър — води я собственикът на картона (contacts.owner_id),
+ * намерен по телефона (последните 9 цифри) или имейла. Едно четене за „📅
+ * Календар“ и „💜 Срещите“, за да казват едно и също.
+ */
+
+type Sb = ReturnType<typeof createServiceClient>;
+
+export interface OwnedKontakt {
+  id: string;
+  owner_id: string;
+  source: string | null;
+  company: string | null;
+  business: string | null;
+}
+
+export interface OwnedIndex {
+  find(phone: string | null | undefined, email: string | null | undefined): OwnedKontakt | null;
+}
+
+/** Картоните със собственик — по телефон и по имейл. */
+export async function loadOwnedKontakti(sb: Sb): Promise<OwnedIndex> {
+  const { rows } = await allRows<{ id: string; phone: string | null; email: string | null; owner_id: string | null; source: string | null; company: string | null; business: string | null }>(
+    (from, to) => sb.from("contacts").select("id, phone, email, owner_id, source, company, business").not("owner_id", "is", null).order("id", { ascending: true }).range(from, to)
+  );
+  const byPhone = new Map<string, OwnedKontakt>();
+  const byEmail = new Map<string, OwnedKontakt>();
+  for (const c of rows) {
+    if (!c.owner_id) continue;
+    const k: OwnedKontakt = { id: c.id, owner_id: c.owner_id, source: c.source, company: c.company, business: c.business };
+    const p = phoneKey9(c.phone);
+    if (p) byPhone.set(p, k);
+    if (c.email) byEmail.set(c.email.trim().toLowerCase(), k);
+  }
+  return {
+    find(phone, email) {
+      const p = phoneKey9(phone);
+      const e = (email ?? "").trim().toLowerCase();
+      return (p ? byPhone.get(p) : undefined) ?? (e ? byEmail.get(e) : undefined) ?? null;
+    },
+  };
+}
+
+export interface SreshtaInfo {
+  /** клоузърът, който води срещата; null = Ивайло / не личи */
+  closerId: string | null;
+  closer: string | null;
+  /** 🏢 AI автоматизации / 🎓 Програма; null = не личи */
+  produkt: Produkt | null;
+}
+
+const PRAZNO: SreshtaInfo = { closerId: null, closer: null, produkt: null };
+
+/** За всяка среща (по id): кой я води и за кое е човекът. При грешка — празно, срещата пак излиза. */
+export async function sreshtaInfo(
+  sb: Sb,
+  rows: ReadonlyArray<{ id: string; phone: string | null | undefined; email?: string | null }>,
+  given?: { index?: OwnedIndex; members?: TeamMember[] }
+): Promise<Map<string, SreshtaInfo>> {
+  const out = new Map<string, SreshtaInfo>();
+  if (rows.length === 0) return out;
+  try {
+    const [index, members] = await Promise.all([given?.index ?? loadOwnedKontakti(sb), given?.members ?? listMembers()]);
+    const byId = new Map(members.map((m) => [m.id, m]));
+    const found = rows.map((r) => ({ id: r.id, k: index.find(r.phone, r.email ?? null) }));
+    const kontakti = [...new Map(found.filter((f) => f.k).map((f) => [f.k!.id, f.k!])).values()];
+    const produkti = await produktZaKontakti(sb, kontakti);
+    for (const f of found) {
+      const m = f.k ? byId.get(f.k.owner_id) ?? null : null;
+      const isCloser = !!m && m.role === "sales";
+      out.set(f.id, {
+        closerId: isCloser ? m!.id : null,
+        closer: isCloser ? m!.full_name : null,
+        produkt: f.k ? produkti.get(f.k.id) ?? null : null,
+      });
+    }
+  } catch (e) {
+    console.error("[sreshta-kontakt]", e instanceof Error ? e.message : e);
+    for (const r of rows) if (!out.has(r.id)) out.set(r.id, PRAZNO);
+  }
+  return out;
+}
