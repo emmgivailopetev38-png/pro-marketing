@@ -1646,6 +1646,8 @@ export async function upsertBooking(input: {
   log_activity?: boolean;
   /** „ivailo“ = срещата е в календара на Ивайло (Cal.com consultation, 50/50) — клоузърът не я получава. */
   vodi?: "ivailo";
+  /** Кой я записа от /ekip — id на човека или „owner“ (филтърът „👤 Мои“ в „💜 Срещите“, 09.12.2026). */
+  booked_by?: { id: string; name: string };
 }): Promise<{ id: string | null; created: boolean; error: string | null }> {
   const sb = createServiceClient();
 
@@ -1675,7 +1677,12 @@ export async function upsertBooking(input: {
     timeline: input.timeline?.trim() ?? null,
     meeting_url: input.meeting_url?.trim() ?? null,
     services_interested: input.services_interested ?? null,
-    raw_payload: { source: input.source ?? "hermes", notes: input.notes ?? null, cal_uid: input.cal_uid ?? null },
+    raw_payload: {
+      source: input.source ?? "hermes",
+      notes: input.notes ?? null,
+      cal_uid: input.cal_uid ?? null,
+      ...(input.booked_by ? { booked_by: input.booked_by } : {}),
+    },
     updated_at: new Date().toISOString(),
   };
 

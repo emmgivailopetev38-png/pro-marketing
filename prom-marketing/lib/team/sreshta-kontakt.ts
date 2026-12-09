@@ -21,29 +21,53 @@ type Sb = ReturnType<typeof createServiceClient>;
 
 export interface OwnedKontakt {
   id: string;
-  owner_id: string;
+  /** null — само при `{ all: true }`: картон без собственик */
+  owner_id: string | null;
   source: string | null;
   company: string | null;
   business: string | null;
+  /** етапът на картона (won = платил) — за изхода в „💜 Срещите“ (09.12.2026) */
+  stage: string | null;
 }
 
 export interface OwnedIndex {
   find(phone: string | null | undefined, email: string | null | undefined): OwnedKontakt | null;
 }
 
-/** Картоните със собственик — по телефон и по имейл. */
-export async function loadOwnedKontakti(sb: Sb): Promise<OwnedIndex> {
-  const { rows } = await allRows<{ id: string; phone: string | null; email: string | null; owner_id: string | null; source: string | null; company: string | null; business: string | null }>(
-    (from, to) => sb.from("contacts").select("id, phone, email, owner_id, source, company, business").not("owner_id", "is", null).order("id", { ascending: true }).range(from, to)
-  );
+type KontaktRed = {
+  id: string;
+  phone: string | null;
+  email: string | null;
+  owner_id: string | null;
+  source: string | null;
+  company: string | null;
+  business: string | null;
+  stage: string | null;
+};
+
+/**
+ * Картоните със собственик — по телефон и по имейл. `all` (09.12.2026, филтрите в
+ * „💜 Срещите“) — и тези без собственик: продуктът и етапът трябват за всяка среща.
+ * Тогава при два картона с един телефон печели този със собственик.
+ */
+export async function loadOwnedKontakti(sb: Sb, opts: { all?: boolean } = {}): Promise<OwnedIndex> {
+  const { rows } = await allRows<KontaktRed>((from, to) => {
+    let q = sb.from("contacts").select("id, phone, email, owner_id, source, company, business, stage");
+    if (!opts.all) q = q.not("owner_id", "is", null);
+    return q.order("id", { ascending: true }).range(from, to);
+  });
   const byPhone = new Map<string, OwnedKontakt>();
   const byEmail = new Map<string, OwnedKontakt>();
+  const put = (map: Map<string, OwnedKontakt>, key: string, k: OwnedKontakt) => {
+    const prev = map.get(key);
+    if (!prev || !prev.owner_id || k.owner_id) map.set(key, k);
+  };
   for (const c of rows) {
-    if (!c.owner_id) continue;
-    const k: OwnedKontakt = { id: c.id, owner_id: c.owner_id, source: c.source, company: c.company, business: c.business };
+    if (!c.owner_id && !opts.all) continue;
+    const k: OwnedKontakt = { id: c.id, owner_id: c.owner_id ?? null, source: c.source, company: c.company, business: c.business, stage: c.stage ?? null };
     const p = phoneKey9(c.phone);
-    if (p) byPhone.set(p, k);
-    if (c.email) byEmail.set(c.email.trim().toLowerCase(), k);
+    if (p) put(byPhone, p, k);
+    if (c.email) put(byEmail, c.email.trim().toLowerCase(), k);
   }
   return {
     find(phone, email) {
@@ -79,7 +103,7 @@ export async function sreshtaInfo(
     const kontakti = [...new Map(found.filter((f) => f.k).map((f) => [f.k!.id, f.k!])).values()];
     const produkti = await produktZaKontakti(sb, kontakti);
     for (const f of found) {
-      const m = f.k ? byId.get(f.k.owner_id) ?? null : null;
+      const m = f.k?.owner_id ? byId.get(f.k.owner_id) ?? null : null;
       const isCloser = !!m && m.role === "sales";
       out.set(f.id, {
         closerId: isCloser ? m!.id : null,

@@ -7,13 +7,25 @@ import { MeetingCancel } from "./MeetingCancel";
 import { CopyPhone } from "./CopyPhone";
 import { MeetingNotes } from "./MeetingNotes";
 import { ProduktChip } from "./ProduktChip";
+import { MeetingCall } from "./MeetingCall";
 
 /**
  * „Съобщения за срещите“ на /ekip: за всяка предстояща среща — кое съобщение е
  * на ред (потвърждение с линка · напомняне ден преди · напомняне малко преди),
  * готово за копиране и пращане по Viber. Пратеното се отбелязва и не излиза пак.
  */
-export function MeetingMessages({ rows, setterName, viewer }: { rows: MeetingMsgRow[]; setterName: string; viewer: NoteViewer | null }) {
+export function MeetingMessages({
+  rows,
+  setterName,
+  viewer,
+  neVdigna,
+}: {
+  rows: MeetingMsgRow[];
+  setterName: string;
+  viewer: NoteViewer | null;
+  /** срещите, на чието обаждане за потвърждение не е вдигнал: id → кога (09.12.2026) */
+  neVdigna?: ReadonlyMap<string, string>;
+}) {
   if (rows.length === 0) return null;
   const due = rows.filter((r) => r.due);
   const rest = rows.filter((r) => !r.due);
@@ -28,7 +40,7 @@ export function MeetingMessages({ rows, setterName, viewer }: { rows: MeetingMsg
         отменената изчезва сама, а преместената излиза с новия час и напомнянията тръгват отначало.
       </p>
       {due.map((r) => (
-        <Row key={r.bookingId} r={r} kind={r.due as MeetingMsgKind} setterName={setterName} viewer={viewer} open />
+        <Row key={r.bookingId} r={r} kind={r.due as MeetingMsgKind} setterName={setterName} viewer={viewer} neVdignaAt={neVdigna?.get(r.bookingId) ?? null} open />
       ))}
       {rest.length > 0 && (
         <details className="rounded-2xl border border-white/10 p-3">
@@ -37,7 +49,7 @@ export function MeetingMessages({ rows, setterName, viewer }: { rows: MeetingMsg
           </summary>
           <div className="mt-3 space-y-3">
             {rest.map((r) => (
-              <Row key={r.bookingId} r={r} kind={null} setterName={setterName} viewer={viewer} open={false} />
+              <Row key={r.bookingId} r={r} kind={null} setterName={setterName} viewer={viewer} neVdignaAt={neVdigna?.get(r.bookingId) ?? null} open={false} />
             ))}
           </div>
         </details>
@@ -51,12 +63,14 @@ function Row({
   kind,
   setterName,
   viewer,
+  neVdignaAt,
   open,
 }: {
   r: MeetingMsgRow;
   kind: MeetingMsgKind | null;
   setterName: string;
   viewer: NoteViewer | null;
+  neVdignaAt: string | null;
   open: boolean;
 }) {
   const input = { name: r.name, whenIso: r.whenIso, meetingUrl: r.meetingUrl, setterName };
@@ -75,6 +89,11 @@ function Row({
             >
               💼 води {r.closer ?? "Ивайло"}
             </span>
+            {neVdignaAt && (
+              <span className="inline-flex items-center whitespace-nowrap rounded-full border border-amber-400/45 bg-amber-400/10 px-2 py-px text-[11px] font-semibold text-amber-200">
+                📵 не вдигна · {fmtSofia(neVdignaAt)}
+              </span>
+            )}
           </p>
           <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">
             {r.meetingUrl ? "🔗 с линк за срещата" : "📞 без линк · по телефона"}
@@ -102,6 +121,8 @@ function Row({
         </a>
         <MeetingCancel bookingId={r.bookingId} name={r.name} when={fmtSofia(r.whenIso)} />
       </div>
+      {/* Обаждането за потвърждение (09.12.2026, Сезер): „📵 Не вдигна“ я слага в едноименния филтър. */}
+      <MeetingCall bookingId={r.bookingId} neVdigna={!!neVdignaAt} />
       <MeetingNotes bookingId={r.bookingId} notes={r.notes} viewer={viewer} />
       {open ? (
         kinds.map((k) => (

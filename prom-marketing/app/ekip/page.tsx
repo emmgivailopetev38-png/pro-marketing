@@ -6,16 +6,16 @@ import { loadSetterQueue, searchLeads } from "@/lib/team/queue";
 import { loadProspectQueue } from "@/lib/team/prospects";
 import { loadTeamStari } from "@/lib/team/stari";
 import { STARI_HINT, stariHeading, type StariPile } from "@/lib/team/stari-rules";
-import { fmtSofia } from "@/lib/team/time";
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import type { QueueLead } from "@/lib/team/types";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { loadMeetingMessages, noteViewerOf } from "@/lib/team/sreshti";
-import { sreshtaInfo, type SreshtaInfo } from "@/lib/team/sreshta-kontakt";
-import { createServiceClient } from "@/lib/supabase/service";
-import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { loadSreshtiZaFiltar, type SreshtaFiltarRed } from "@/lib/team/sreshti-filtar";
+import { STATUS_PODRAZBIRANE, chipove, filtrirai, parseSreshtiFiltar, podrediSreshti, sreshtiHref } from "@/lib/team/sreshti-filtar-rules";
+import { SreshtiFiltri } from "@/components/ekip/SreshtiFiltri";
+import { SreshtiSpisak } from "@/components/ekip/SreshtiSpisak";
 import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
 import { ClosersProvider } from "@/components/ekip/ClosersContext";
@@ -26,7 +26,6 @@ import { EK_EMPTY, EkPageHead } from "@/components/ekip/ui";
 import { ZvaneneTabs } from "@/components/ekip/ZvaneneTabs";
 import { ScriptPanel } from "@/components/ekip/ScriptPanel";
 import { MeetingMessages } from "@/components/ekip/MeetingMessages";
-import { MeetingNotes } from "@/components/ekip/MeetingNotes";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 import { UebinarOpashki } from "@/components/ekip/UebinarOpashki";
 import { broiZaZvanene, zarediUebinarOpashka } from "@/lib/uebinar/prisastvie";
@@ -57,7 +56,16 @@ export const dynamic = "force-dynamic";
 export default async function EkipPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; vid?: string | string[]; as?: string | string[]; u?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    vid?: string | string[];
+    as?: string | string[];
+    u?: string | string[];
+    /** „💜 Срещите“: кой я букна · за какво е · как е минала (09.12.2026, Сезер) */
+    bk?: string | string[];
+    pr?: string | string[];
+    st?: string | string[];
+  }>;
 }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
@@ -79,7 +87,9 @@ export default async function EkipPage({
   const callerName = actor.kind === "member" ? actor.name : (preview?.full_name ?? actor.name);
   // Лентата „Моят напредък“ почва да чете още сега, успоредно с опашката.
   if (view === "novi" || view === "studeni") preloadNapredakStrip(actor);
-  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie] = await Promise.all([
+  // „💜 Срещите“ с филтрите: Ивайло вижда всички срещи, екипът (и прегледът ?as=) — срещите на екипа.
+  const sreshtiViewer: "owner" | "member" = actor.kind === "owner" && !preview ? "owner" : "member";
+  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
     q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
     ekipNav(actor),
@@ -92,6 +102,12 @@ export default async function EkipPage({
     view === "uebinar"
       ? Promise.all(IZDANIYA.map(async (i) => [i.label, i.slug === iz.slug ? undefined : await broiZaZvanene(viewerId, now, i)] as const))
       : Promise.resolve([] as ReadonlyArray<readonly [string, number | null | undefined]>),
+    view === "sreshti"
+      ? loadSreshtiZaFiltar(now, sreshtiViewer).catch((e) => {
+          console.error("[ekip] филтрите на срещите:", e instanceof Error ? e.message : e);
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
   // Изборът „кой води срещата“ излиза само при двама и повече клоузъри и когато записва
   // не самият клоузър (неговите срещи са си негови).
@@ -105,11 +121,17 @@ export default async function EkipPage({
   );
   const stari = view === "stari" ? await loadTeamStari(new Date(), viewerId, inQueue) : null;
   const todayMeetings = queue.booked;
-  // „📅 Уговорени срещи“: при кого е записан човекът и за кое е (08.12.2026, Сезер) — чете се само в този изглед.
-  const bookedInfo =
-    view === "sreshti" && todayMeetings.length > 0
-      ? await sreshtaInfo(createServiceClient(), todayMeetings.map((b) => ({ id: b.id, phone: b.attendee_phone }))).catch(() => new Map<string, SreshtaInfo>())
-      : new Map<string, SreshtaInfo>();
+  // „💜 Срещите“: филтрите (09.12.2026, Сезер) — „👤 Мои“ е гледащият (при прегледа — човекът от ?as=).
+  const sreshtiF = parseSreshtiFiltar(sp);
+  const moi = actor.kind === "member" ? actor.member.slug : (preview?.slug ?? "ivailo");
+  const sreshtiAs = preview ? preview.id : null;
+  const sreshtiRows: SreshtaFiltarRed[] = sreshtiVsichki ? podrediSreshti(filtrirai(sreshtiVsichki, sreshtiF, moi), now) : [];
+  const sreshtiChips = sreshtiVsichki ? chipove(sreshtiVsichki, sreshtiF, { moi, as: sreshtiAs }) : null;
+  const sreshtiPodrazbirane = !sreshtiF.bk && !sreshtiF.pr && sreshtiF.st === STATUS_PODRAZBIRANE;
+  const sreshtiIds = new Set(sreshtiRows.map((r) => r.id));
+  // Съобщенията за срещите следват филтрите; без филтри (или ако четенето е паднало) — както досега.
+  const msgsShown = sreshtiPodrazbirane || !sreshtiVsichki ? msgs : msgs.filter((m) => sreshtiIds.has(m.bookingId));
+  const neVdigna = new Map((sreshtiVsichki ?? []).filter((r) => r.neVdigna && r.zvan).map((r) => [r.id, r.zvan!.at] as const));
   const msgsDue = msgs.filter((m) => m.due).length;
   const counts = {
     fresh: queue.fresh.length,
@@ -383,34 +405,39 @@ export default async function EkipPage({
 
         {view === "sreshti" && (
           <>
-            {msgs.length === 0 ? (
-              <p className={EK_EMPTY}>
-                Няма предстоящи срещи с телефон за следващите дни.
-              </p>
+            {sreshtiChips ? (
+              <SreshtiFiltri
+                chips={sreshtiChips}
+                pokazani={sreshtiRows.length}
+                izchisti={sreshtiPodrazbirane ? null : sreshtiHref({ bk: null, pr: null, st: STATUS_PODRAZBIRANE }, sreshtiAs)}
+              />
             ) : (
-              <MeetingMessages rows={msgs} setterName={callerName} viewer={noteViewerOf(actor)} />
+              <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-100">
+                ⚠️ Филтрите на срещите не се заредиха — опресни страницата. Съобщенията за срещите са отдолу.
+              </p>
             )}
 
-            {todayMeetings.length > 0 && (
-              <section className="space-y-2">
-                <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-300">📅 Уговорени срещи</h2>
-                <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
-                  {todayMeetings.map((b) => (
-                    <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2 text-sm">
-                      <span className="font-medium">
-                        {b.attendee_name}
-                        <ProduktChip produkt={bookedInfo.get(b.id)?.produkt} small className="ml-2 align-middle" />
-                        <span className="ml-2 whitespace-nowrap text-xs font-normal text-emerald-200">💼 води {bookedInfo.get(b.id)?.closer ?? "Ивайло"}</span>
-                      </span>
-                      <span className="text-[var(--color-text-secondary)]">{fmtSofia(b.scheduled_at)}</span>
-                      {b.business && <span className="w-full text-xs text-[var(--color-text-tertiary)]">🧭 {b.business}</span>}
-                      <div className="w-full">
-                        <MeetingNotes bookingId={b.id} notes={b.teamNotes ?? []} viewer={noteViewerOf(actor)} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+            {msgsShown.length === 0 ? (
+              sreshtiPodrazbirane && (
+                <p className={EK_EMPTY}>
+                  Няма предстоящи срещи с телефон за следващите дни.
+                </p>
+              )
+            ) : (
+              <MeetingMessages rows={msgsShown} setterName={callerName} viewer={noteViewerOf(actor)} neVdigna={neVdigna} />
+            )}
+
+            {sreshtiVsichki && (
+              <SreshtiSpisak
+                rows={sreshtiRows}
+                viewer={noteViewerOf(actor)}
+                vKartite={new Set(msgsShown.map((m) => m.bookingId))}
+                praznoText={
+                  sreshtiPodrazbirane
+                    ? "Няма предстоящи срещи. Щом някой запише час — тук излиза с кой го записа и за какво е."
+                    : "Няма срещи с тези филтри. Смени някой чип или „✕ изчисти филтрите“."
+                }
+              />
             )}
           </>
         )}
