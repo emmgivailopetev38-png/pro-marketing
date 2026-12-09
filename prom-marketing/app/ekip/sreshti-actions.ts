@@ -19,6 +19,7 @@ import { salesAction } from "@/app/ekip/prodazhbi/actions";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { activeCloserIds } from "@/lib/team/visyashti";
+import { ZVAN_IZHODI, zvanZaSreshta, type ZvanIzhod } from "@/lib/team/sreshti-filtar-rules";
 
 /**
  * Изходът от минала среща, от водещия ѝ — петте изхода на клоузърите (Тео, 02.12.2026):
@@ -303,4 +304,60 @@ export async function meetingRecordingAction(_prev: EkipActionResult | null, for
   revalidatePath("/ekip");
   if (r.contact_id) revalidatePath(`/admin/clients/${r.contact_id}`);
   return { ok: true, message: "Записът е добавен — ще го анализираме. Задачата е отметната." };
+}
+
+/**
+ * „📵 Не вдигна“ / „✅ Вдигна“ на срещата (09.12.2026, Сезер: „и тука да има и графа
+ * „не вдигна““) — обаждането за потвърждение преди часа. Записва обикновено обаждане
+ * (`call`, изходът от Звънене) в картона; срещата излиза в „📵 Не вдигна“, докато
+ * последното обаждане след записването е без отговор. Картонът и срещата не мърдат.
+ */
+export async function meetingCallAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
+  let actor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const zabrana = pravoNa(actor, "sreshta");
+  if (zabrana) return { ok: false, error: zabrana };
+  const bookingId = String(formData.get("booking_id") ?? "").trim();
+  const izhod = String(formData.get("izhod") ?? "").trim();
+  if (!bookingId || !(ZVAN_IZHODI as readonly string[]).includes(izhod)) return { ok: false, error: "Непознат избор — опресни страницата." };
+  const sb = createServiceClient();
+  const { data: b } = await sb
+    .from("bookings")
+    .select("id, status, scheduled_at, attendee_email, attendee_phone")
+    .eq("id", bookingId)
+    .maybeSingle();
+  if (!b) return { ok: false, error: "Срещата не е намерена." };
+  if (!isLiveBooking(b.status as string | null)) return { ok: false, error: "Срещата вече има резултат — опресни страницата." };
+  const contact = await findContactByEmailOrPhone(b.attendee_email as string | null, b.attendee_phone as string | null).catch(() => null);
+  if (!contact) return { ok: false, error: "Картон в CRM-а няма — обаждането няма къде да се запише." };
+  const when = fmtSofia(String(b.scheduled_at));
+  const z = zvanZaSreshta({
+    izhod: izhod as ZvanIzhod,
+    bookingId,
+    when,
+    actor: { name: actor.name, memberId: actor.member?.id ?? null, slug: actor.slug },
+  });
+  const { error } = await sb.from("contact_activities").insert({
+    contact_id: contact.id,
+    activity_type: z.activity_type,
+    title: z.title,
+    body: null,
+    occurred_at: new Date().toISOString(),
+    created_by: z.created_by,
+    metadata: z.metadata,
+  });
+  if (error) return { ok: false, error: `Не се записа: ${error.message}` };
+  revalidatePath("/ekip");
+  revalidatePath(`/admin/clients/${contact.id}`);
+  return {
+    ok: true,
+    message:
+      izhod === "no_answer"
+        ? `Записано: не вдигна. Срещата (${when}) е в „📵 Не вдигна“, докато не се чуете — пробвай пак или прати съобщението по Viber.`
+        : `Записано: вдигна. Срещата (${when}) излезе от „📵 Не вдигна“.`,
+  };
 }

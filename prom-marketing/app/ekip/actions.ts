@@ -39,6 +39,7 @@ import { canMarkOutcome, hangingWarning } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { pratiNaUebinaraSega } from "@/lib/team/prati-na-uebinara";
+import { bookedByZaZapis } from "@/lib/team/sreshti-filtar-rules";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -417,6 +418,8 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           cal_uid: calUid ?? undefined,
           notes: [note, lateHour ? LATE_NOTE : null, `Записа: ${actor.name}`].filter(Boolean).join(" · "),
           source: "ekip",
+          // Кой записа — за „👤 Мои“ в „💜 Срещите“ (09.12.2026); подписът в бележката остава за старите екрани.
+          booked_by: bookedByZaZapis({ name: actor.name, memberId: actor.member?.id ?? null }),
           log_activity: false,
         });
         if (booking.error) return { ok: false, error: `Срещата не се записа: ${booking.error}` };
