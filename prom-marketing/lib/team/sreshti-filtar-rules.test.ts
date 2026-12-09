@@ -96,11 +96,17 @@ describe("izhodNaSreshta — как е минала", () => {
     expect(izhodNaSreshta({ status: "completed" })).toBe("provedena");
   });
 
+  it("оферта на срещата, после платил (картонът е won) → затворена", () => {
+    expect(izhodNaSreshta({ status: "completed", rawOutcome: "offered", stage: "won" })).toBe("zatvorena");
+    expect(izhodNaSreshta({ status: "completed", aktIzhod: "offered", stage: "won" })).toBe("zatvorena");
+    expect(izhodNaSreshta({ status: "completed", rawOutcome: "offered", stage: "proposal" })).toBe("oferta");
+    // DQ и no show не стават „затворени“ дори при won картон
+    expect(izhodNaSreshta({ status: "no_show", rawOutcome: "no_show", stage: "won" })).toBe("no_show");
+  });
+
   it("проведена и картонът е спечелен (платил) → затворена", () => {
     expect(izhodNaSreshta({ status: "completed", stage: "won" })).toBe("zatvorena");
     expect(izhodNaSreshta({ status: "completed", aktIzhod: "held", stage: "won" })).toBe("zatvorena");
-    // Изрично „оферта“ не се превръща в сделка само по етапа.
-    expect(izhodNaSreshta({ status: "completed", rawOutcome: "offered", stage: "won" })).toBe("oferta");
   });
 
   it("жива среща — без изход", () => {

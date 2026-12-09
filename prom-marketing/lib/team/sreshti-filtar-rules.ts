@@ -126,6 +126,8 @@ export function izhodNaSreshta(v: {
 }): Izhod | null {
   const o = readMeetingOutcome(v.rawOutcome) ?? v.aktIzhod ?? null;
   const won = str(v.stage) === "won";
+  // Оферта на срещата, а после човекът е платил (картонът е won) → затворена.
+  if (o === "offered" && won) return "zatvorena";
   if (o && o !== "held") return OT_IZHOD[o];
   if (v.setterDq) return "dq";
   const s = str(v.status);
