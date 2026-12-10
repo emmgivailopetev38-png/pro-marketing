@@ -40,6 +40,16 @@ export function chasSofia(iso: string): string {
   return new Intl.DateTimeFormat("bg-BG", { timeZone: "Europe/Sofia", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
 }
 
+/** Цветът на лентата Show-up: зелено от 60 % нагоре, жълто 40–59 %, червено под 40 %. */
+export function showupBoya(v: number): string {
+  return v >= 60 ? "var(--tb-good)" : v >= 40 ? "var(--tb-warn)" : "var(--tb-crit)";
+}
+
+/** Адресът на таблото със същия период и групиране, само с друг човек (null = целият екип). */
+export function ktoHref(basePath: string, params: { p?: string; ot?: string; do?: string; gr?: string }, kto: string | null): string {
+  return dashHref(basePath, { p: params.p, ot: params.ot, do: params.do, gr: params.gr, kto });
+}
+
 /** Адрес към таблото с дадените параметри (празните се пропускат). */
 export function dashHref(basePath: string, q: Record<string, string | null | undefined>): string {
   const sp = new URLSearchParams();

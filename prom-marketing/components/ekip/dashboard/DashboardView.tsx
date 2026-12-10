@@ -26,21 +26,23 @@ export function DashboardView({ data, basePath, params, bezIzhodHref }: Dashboar
   const sub = `${data.period.opisanie} · сравнено с ${data.period.opisaniePredi}${data.kto ? ` · само ${data.kto.name}` : ""}`;
   // При кратък период (днес, вчера, до 6 дни) графиката и „По дни“ показват последните 14 дни — за контекст.
   const obhvat = data.period.sega.dni < 7 ? "Последните 14 дни" : undefined;
+  // Мини-тенденциите в плочките — само когато редовете „По дни“ покриват точно периода.
+  const tilesDni = data.period.sega.dni >= 7 ? data.dni : undefined;
   return (
     <main className="space-y-4 px-4 py-4">
       <div className="space-y-4">
         <EkPageHead title="Табло" sub={sub} />
         <PeriodBar data={data} basePath={basePath} params={params} />
       </div>
-      <KpiTiles kpi={data.kpi} />
+      <KpiTiles kpi={data.kpi} dni={tilesDni} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Funia funia={data.funia} />
         <SreshtiKarta s={data.sreshti} bezIzhodHref={bezIzhodHref} />
       </div>
       <LiidoveGrafika dni={data.dni} grupirane={data.grupirane} obhvat={obhvat} />
-      <ShowTablici poProizhod={data.poProizhod} poZapisvane={data.poZapisvane} poProdukt={data.poProdukt} />
-      <EodSetteri setteri={data.setteri} obshto={data.setteriObshto} kto={data.kto} />
-      <EodCloseri closeri={data.closeri} obshto={data.closeriObshto} kto={data.kto} imaPari={data.imaPari} />
+      <ShowTablici poProizhod={data.poProizhod} poZapisvane={data.poZapisvane} poProdukt={data.poProdukt} hora={data.hora} basePath={basePath} params={params} />
+      <EodSetteri setteri={data.setteri} obshto={data.setteriObshto} kto={data.kto} basePath={basePath} params={params} />
+      <EodCloseri closeri={data.closeri} obshto={data.closeriObshto} kto={data.kto} imaPari={data.imaPari} basePath={basePath} params={params} />
       <PoDni dni={data.dni} obshto={data.dniObshto} grupirane={data.grupirane} basePath={basePath} params={params} obhvat={obhvat} />
       <KakSeSmyata />
       <p className="text-xs text-[var(--color-text-tertiary)]">Обновено {chasSofia(data.smetnatoV)}</p>

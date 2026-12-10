@@ -1,15 +1,18 @@
-import type { DashShowRed } from "@/lib/team/dashboard-types";
+import Link from "next/link";
+import type { DashChovek, DashShowRed } from "@/lib/team/dashboard-types";
 import { EK_CARD, EK_EMPTY } from "@/components/ekip/ui";
-import { TB, num, pct } from "./format";
+import { TB, ktoHref, num, pct, showupBoya } from "./format";
+import type { DashParams } from "./PeriodBar";
 import { SecHead } from "./Tip";
 
-function ShowMeter({ v }: { v: number | null }) {
+/** Процент + лента в цвета на състоянието (зелено ≥ 60 %, жълто 40–59 %, червено < 40 %). */
+export function ShowMeter({ v }: { v: number | null }) {
   if (v === null) return <span className="text-[var(--color-text-tertiary)]">—</span>;
   return (
     <span className="inline-flex items-center justify-end gap-2">
-      <span className="font-semibold text-[var(--color-text-primary)]">{pct(v)}</span>
+      <span className="font-semibold tabular-nums text-[var(--color-text-primary)]">{pct(v)}</span>
       <span aria-hidden className="block h-1.5 w-16 rounded-[4px] bg-[var(--tb-track)]">
-        <span className="block h-full rounded-[4px]" style={{ width: `${Math.max(0, Math.min(100, v))}%`, background: "var(--tb-good)" }} />
+        <span className="block h-full rounded-[4px]" style={{ width: `${Math.max(0, Math.min(100, v))}%`, background: showupBoya(v) }} />
       </span>
     </span>
   );
@@ -27,15 +30,29 @@ const COLS = ["Срещи", "Дошли", "Не дошли", "Без изход"
  * Една таблица, не три една до друга: колоните са подравнени и се сравнява с един поглед
  * (уебинар срещу реклама срещу записали се сами — въпросът от оперативката на 10.12.2026).
  */
-export function ShowTablici({ poProizhod, poZapisvane, poProdukt }: { poProizhod: DashShowRed[]; poZapisvane: DashShowRed[]; poProdukt: DashShowRed[] }) {
+export function ShowTablici({
+  poProizhod,
+  poZapisvane,
+  poProdukt,
+  hora,
+  basePath,
+  params,
+}: {
+  poProizhod: DashShowRed[];
+  poZapisvane: DashShowRed[];
+  poProdukt: DashShowRed[];
+  hora?: DashChovek[];
+  basePath?: string;
+  params?: DashParams;
+}) {
   const grupi = [
-    { title: "По произход на лийда", rows: poProizhod },
-    { title: "По това кой е записал срещата", rows: poZapisvane },
-    { title: "По продукт", rows: poProdukt },
+    { title: "По произход на лийда", rows: poProizhod, chovek: false },
+    { title: "По това кой е записал срещата", rows: poZapisvane, chovek: true },
+    { title: "По продукт", rows: poProdukt, chovek: false },
   ].filter((g) => g.rows.length > 0);
   return (
     <section className={EK_CARD}>
-      <SecHead title="Идват ли на срещите" sub="Срещи с час в периода, без отменените. Show-up = дошли ÷ (дошли + не дошли)." />
+      <SecHead title="Идват ли на срещите" sub="Срещи с час в периода, без отменените. Show-up = дошли ÷ (дошли + не дошли); лентата: зелена от 60 %, жълта 40–59 %, червена под 40 %." />
       {grupi.length === 0 ? (
         <div className={EK_EMPTY}>Няма срещи с час в този период.</div>
       ) : (
@@ -60,31 +77,40 @@ export function ShowTablici({ poProizhod, poZapisvane, poProdukt }: { poProizhod
                     {g.title}
                   </th>
                 </tr>
-                {g.rows.map((r) => (
-                  <tr key={r.key} className="hover:bg-white/[0.04]">
-                    <th scope="row" className={`${TB.tdFirst} max-w-[16rem] truncate font-normal text-[var(--color-text-primary)]`} title={r.label}>
-                      {r.label}
-                    </th>
-                    <td className={TB.td}>
-                      <N v={r.sreshti} />
-                    </td>
-                    <td className={TB.td}>
-                      <N v={r.provedeni} />
-                    </td>
-                    <td className={TB.td}>
-                      <N v={r.neDoshli} />
-                    </td>
-                    <td className={TB.td}>
-                      <N v={r.bezIzhod} />
-                    </td>
-                    <td className={TB.td}>
-                      <N v={r.predstoyat} />
-                    </td>
-                    <td className={TB.td}>
-                      <ShowMeter v={r.showRate} />
-                    </td>
-                  </tr>
-                ))}
+                {g.rows.map((r) => {
+                  const link = g.chovek && basePath && params && hora?.some((h) => h.key === r.key) ? ktoHref(basePath, params, r.key) : null;
+                  return (
+                    <tr key={r.key} className="hover:bg-white/[0.04]">
+                      <th scope="row" className={`${TB.tdFirst} max-w-[16rem] truncate font-normal text-[var(--color-text-primary)]`} title={r.label}>
+                        {link ? (
+                          <Link href={link} title={`Цялото табло само за ${r.label}`} className="underline-offset-2 hover:underline">
+                            {r.label}
+                          </Link>
+                        ) : (
+                          r.label
+                        )}
+                      </th>
+                      <td className={TB.td}>
+                        <N v={r.sreshti} />
+                      </td>
+                      <td className={TB.td}>
+                        <N v={r.provedeni} />
+                      </td>
+                      <td className={TB.td}>
+                        <N v={r.neDoshli} />
+                      </td>
+                      <td className={TB.td}>
+                        <N v={r.bezIzhod} />
+                      </td>
+                      <td className={TB.td}>
+                        <N v={r.predstoyat} />
+                      </td>
+                      <td className={TB.td}>
+                        <ShowMeter v={r.showRate} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             ))}
           </table>

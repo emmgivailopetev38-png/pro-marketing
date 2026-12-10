@@ -1,17 +1,33 @@
 import type { DashChovek, DashCloserRed } from "@/lib/team/dashboard-types";
 import { EK_CARD, EK_EMPTY, ekBadge } from "@/components/ekip/ui";
 import { TB, eur, num, pct } from "./format";
+import type { DashParams } from "./PeriodBar";
+import { ShowMeter } from "./ShowTablici";
 import { SecHead } from "./Tip";
-import { ChovekCell, ROW_HL } from "./EodSetteri";
+import { ChovekCell, ROW_HL, redHref } from "./EodSetteri";
 
 /** „Дневен отчет · срещи (EOD)“ — по човек, който води срещи, с ред „Общо“. */
-export function EodCloseri({ closeri, obshto, kto, imaPari }: { closeri: DashCloserRed[]; obshto: Omit<DashCloserRed, "chovek"> | null; kto: DashChovek | null; imaPari: boolean }) {
+export function EodCloseri({
+  closeri,
+  obshto,
+  kto,
+  imaPari,
+  basePath,
+  params,
+}: {
+  closeri: DashCloserRed[];
+  obshto: Omit<DashCloserRed, "chovek"> | null;
+  kto: DashChovek | null;
+  imaPari: boolean;
+  basePath?: string;
+  params?: DashParams;
+}) {
   const cols = ["Срещи", "Дошли", "Не дошли", "Show-up", "Без изход", "Предстоят", "Отменени", "DQ", "Оферти", "Сделки", "Затваряне", ...(imaPari ? ["Стойност"] : [])];
   const cells = (r: Omit<DashCloserRed, "chovek">) => [
     num(r.poGrafik),
     num(r.provedeni),
     num(r.neDoshli),
-    pct(r.showRate),
+    <ShowMeter key="showup" v={r.showRate} />,
     r.bezIzhod > 0 ? (
       <span className={ekBadge("amber")} title="Часът е минал, а никой не е отбелязал как е минала срещата">
         ⚠️ {num(r.bezIzhod)}
@@ -34,7 +50,7 @@ export function EodCloseri({ closeri, obshto, kto, imaPari }: { closeri: DashClo
         <div className={EK_EMPTY}>Няма срещи в този период.</div>
       ) : (
         <div className={`${TB.wrap} -mx-4 px-4`}>
-          <table className={`${TB.table} ${imaPari ? "min-w-[56rem]" : "min-w-[50rem]"}`}>
+          <table className={`${TB.table} ${imaPari ? "min-w-[60rem]" : "min-w-[54rem]"}`}>
             <thead>
               <tr className="border-b border-white/10">
                 <th scope="col" className={TB.thFirst}>
@@ -52,7 +68,7 @@ export function EodCloseri({ closeri, obshto, kto, imaPari }: { closeri: DashClo
                 const hl = kto?.key === r.chovek.key;
                 return (
                   <tr key={r.chovek.key} className={hl ? ROW_HL : "hover:bg-white/[0.04]"}>
-                    <ChovekCell c={r.chovek} highlight={hl} />
+                    <ChovekCell c={r.chovek} highlight={hl} href={redHref(basePath, params, r.chovek.key, hl)} />
                     {cells(r).map((v, i) => (
                       <td key={cols[i]} className={TB.td}>
                         {v}
