@@ -636,11 +636,6 @@
   border-radius: 16px;
 }
 
-/* Цитатът веднага под заглавието (в „Какво се променя в деня ви“), преди сравнението. */
-.citatGore {
-  margin-top: 24px;
-}
-
 .citat blockquote {
   margin: 0;
 }
@@ -1521,16 +1516,23 @@
   text-align: center;
 }
 
-.saobshtenie {
-  justify-self: end;
-  max-width: 92%;
+/* Поле от страницата на търговеца: малък етикет отгоре, стойността отдолу. */
+.telPole {
+  display: grid;
+  gap: 3px;
   padding: 10px 14px 12px;
-  border-radius: 18px 18px 6px 18px;
+  border-radius: 14px;
   background: #f4eee9;
   color: var(--tekst);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
+}
+
+.telPole span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--vtoro);
 }
 
 .cheteTel,
