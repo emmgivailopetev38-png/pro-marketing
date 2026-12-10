@@ -89,6 +89,9 @@ export default async function EkipPage({
   if (view === "novi" || view === "studeni") preloadNapredakStrip(actor);
   // „💜 Срещите“ с филтрите: Ивайло вижда всички срещи, екипът (и прегледът ?as=) — срещите на екипа.
   const sreshtiViewer: "owner" | "member" = actor.kind === "owner" && !preview ? "owner" : "member";
+  // „За какво е“ и в „🆕 Първо обаждане“ (09.12.2026, Сезер): същият ?pr= като в Срещите.
+  const noviPrRaw = (Array.isArray(sp.pr) ? sp.pr[0] : sp.pr) ?? "";
+  const noviPr = noviPrRaw === "ai_avtomatizacii" || noviPrRaw === "programa" ? noviPrRaw : null;
   const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
     q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
@@ -196,7 +199,9 @@ export default async function EkipPage({
           </section>
         )}
 
-        {view === "novi" && (
+        {view === "novi" && (() => {
+          const noviFresh = noviPr ? queue.fresh.filter((l) => l.produkt === noviPr) : queue.fresh;
+          return (
           <>
             <NapredakStrip actor={actor} />
             <Link href="/ekip/napredak#po-dni" data-po-dni-link className="block rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] text-[var(--color-text-secondary)] hover:bg-white/5">
@@ -206,25 +211,47 @@ export default async function EkipPage({
             <section className="space-y-3">
               <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-accent-cyan)]">
                 🆕 Нови за първи разговор · {queue.fresh.length}
-                {/* За кое са (07.12.2026): фирмите и програмата — чипът е и на всяка карта. */}
-                {queue.fresh.some((l) => l.produkt) && (
-                  <span className="ml-2 text-xs normal-case tracking-normal text-[var(--color-text-tertiary)]">
-                    <span title={PRODUKT_INFO.ai_avtomatizacii.hint}>🏢 {queue.fresh.filter((l) => l.produkt === "ai_avtomatizacii").length}</span>
-                    {" · "}
-                    <span title={PRODUKT_INFO.programa.hint}>🎓 {queue.fresh.filter((l) => l.produkt === "programa").length}</span>
-                  </span>
-                )}
               </h2>
+              {/* „За какво е“ и тук (09.12.2026, Сезер, гласово): същото 🏢/🎓 разделяне
+                  като в „💜 Срещите“, през същия ?pr= — чиповете са линкове и адресът се споделя. */}
+              {queue.fresh.some((l) => l.produkt) && (
+                <div className="-mx-4 flex snap-x gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="За какво е">
+                  {[
+                    { p: null, label: "Всички", broi: queue.fresh.length, hint: null },
+                    { p: "ai_avtomatizacii" as const, label: "🏢 AI автоматизации", broi: queue.fresh.filter((l) => l.produkt === "ai_avtomatizacii").length, hint: PRODUKT_INFO.ai_avtomatizacii.hint },
+                    { p: "programa" as const, label: "🎓 Програмата", broi: queue.fresh.filter((l) => l.produkt === "programa").length, hint: PRODUKT_INFO.programa.hint },
+                  ].map((c) => {
+                    const on = noviPr === c.p;
+                    const parts = [asId && preview ? `as=${encodeURIComponent(asId)}` : "", c.p ? `pr=${c.p}` : ""].filter(Boolean);
+                    return (
+                      <Link
+                        key={c.label}
+                        href={parts.length ? `/ekip?${parts.join("&")}` : "/ekip"}
+                        scroll={false}
+                        title={c.hint ?? undefined}
+                        aria-current={on ? "true" : undefined}
+                        className={`inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/20 text-[var(--color-accent-cyan)]" : "border-white/10 bg-white/[0.02] text-[var(--color-text-secondary)] hover:border-white/25"}`}
+                      >
+                        {c.label}
+                        <span className="tabular-nums text-[var(--color-text-tertiary)]">{c.broi}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
               {queue.fresh.length === 0 ? (
                 <p className={EK_EMPTY}>
                   Няма нови. Всеки нов лийд от рекламата идва тук сам — и на имейла ти.
                 </p>
+              ) : noviFresh.length === 0 ? (
+                <p className={EK_EMPTY}>Няма нови за този продукт — виж „Всички“.</p>
               ) : (
-                queue.fresh.map((l) => <LeadCard key={l.id} lead={l} mode="fresh" setterName={callerName} />)
+                noviFresh.map((l) => <LeadCard key={l.id} lead={l} mode="fresh" setterName={callerName} />)
               )}
             </section>
           </>
-        )}
+          );
+        })()}
 
         {view === "uebinar" && (
           <UebinarOpashki
