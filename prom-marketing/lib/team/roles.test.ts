@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -144,5 +144,21 @@ describe("roles: напомнянията (Росенка, 30.11.2026)", () => {
     expect(canSee({ role: "sales", permissions: null }, "napomnyaniya")).toBe(true);
     expect(canSee({ role: "manager", permissions: null }, "napomnyaniya")).toBe(true);
     expect(defaultModules("napomnyane")).toEqual(["napomnyaniya"]);
+  });
+});
+
+describe("roles: „Маркетинг“ (10.12.2026)", () => {
+  it("вижда го екипът по продажбите и маркетингът — мениджър, сетър, клоузър, маркетинг, собственик", () => {
+    for (const role of ["owner", "manager", "setter", "sales", "marketing"] as const) {
+      expect(canSee({ role, permissions: null }, "marketing")).toBe(true);
+    }
+    expect(navFor({ role: "setter", permissions: null }).map((n) => n.href)).toContain("/ekip/marketing");
+  });
+  it("изпълнението и напомнянията — не; напомнянията дори с отметка", () => {
+    expect(canSee({ role: "delivery", permissions: null }, "marketing")).toBe(false);
+    expect(canSee({ role: "napomnyane", permissions: { modules: { marketing: true } } }, "marketing")).toBe(false);
+  });
+  it("консултантът — никога, дори с отметка (рекламният разход са пари)", () => {
+    expect(canSee({ role: "manager", permissions: { modules: { marketing: true } }, org: "konsultant" }, "marketing")).toBe(false);
   });
 });

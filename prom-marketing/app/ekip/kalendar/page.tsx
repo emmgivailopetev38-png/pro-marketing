@@ -110,6 +110,14 @@ function Meeting({
             🎥 запис
           </a>
         )}
+        {/* Напомнянето на Ивайло (10.12.2026): запис без линк в системата се губи. Синхронът
+            закача записите сам; когато не е успял, клоузърът слага споделения линк в бележката
+            и нощната задача го взима оттам към картона. */}
+        {past && !m.recording && canNote && (
+          <span className={ekBadge("amber")}>
+            🎥 няма запис — сподели го от Fathom с пълен достъп (Share → „Anyone with the link“) и пусни линка в бележката
+          </span>
+        )}
         {canMove && <MeetingMove bookingId={m.id} past={past} />}
         {/* 04.12.2026 (Тео): срещата отпадна преди часа ѝ — отменя се веднага и часът се освобождава за друг. */}
         {canMove && !past && <MeetingCancel bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
@@ -215,6 +223,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📅 Календар · срещите</h1>
             <p className="text-sm text-[var(--color-text-secondary)]">
               Кой кога има среща, с кой линк е и как влиза в твоя календар. Нова среща се записва от картата на човека — „Записах среща“.
+              🎥 Записът от Fathom се закача сам; ако го няма, сподели го с пълен достъп и пусни линка в бележката към срещата — системата го прибира на картона.
             </p>
           </div>
           <nav className="flex flex-wrap gap-1.5" aria-label="Изглед">

@@ -60,7 +60,8 @@ export default async function CommandDeckPage() {
     : liveBoards;
 
   return (
-    <div className="cc-content deck-page">
+    // cc-stage (10.12.2026): палубата е спектакъл пред клиенти — остава тъмна и в светлия изглед
+    <div className="cc-stage cc-content deck-page">
       <header className="deck-page-head">
         <div>
           <p className="hud text-[var(--color-accent-cyan)]">ProMarketing · Командна палуба</p>

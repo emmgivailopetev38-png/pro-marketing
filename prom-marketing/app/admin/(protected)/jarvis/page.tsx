@@ -11,7 +11,7 @@ const REVENUE_EXCLUDED_STATUSES = new Set(["draft", "cancelled", "excluded"]);
 
 export default async function AdminJarvisPage() {
   // Демо достъпът (клоузърът пред клиент) вижда измислена фирма, не нашите числа.
-  if (await isDemoViewer()) return <JarvisDeck briefing={demoBriefing()} />;
+  if (await isDemoViewer()) return <JarvisStage briefing={demoBriefing()} />;
 
   const supabase = createServiceClient();
   const now = new Date();
@@ -95,5 +95,15 @@ export default async function AdminJarvisPage() {
     manualReview: (manualReviewRes.data ?? []).length,
   };
 
-  return <JarvisDeck briefing={briefing} />;
+  return <JarvisStage briefing={briefing} />;
+}
+
+/** Тъмен остров (10.12.2026): маркерът .cc-stage държи JARVIS тъмен и в светлия изглед — показва се пред клиенти. */
+function JarvisStage({ briefing }: { briefing: JarvisBriefing }) {
+  return (
+    <>
+      <div className="cc-stage" hidden aria-hidden />
+      <JarvisDeck briefing={briefing} />
+    </>
+  );
 }
