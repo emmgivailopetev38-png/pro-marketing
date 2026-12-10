@@ -2,16 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { ObyaviDemo } from "./ObyaviDemo";
 
 /**
- * Лична страница „демо + оферта“ за Иво Иванов (имоти и автомобили):
+ * Лична страница „демо“ за Иво Иванов (имоти и автомобили):
  * обявите от imot.bg / mobile.bg / cars.bg във Facebook групите с Claude.
  * Текстът е 1 към 1 от „Оферти/Иво Иванов - Имоти и коли/tekst-lending.md“.
  * Лична оферта: не влиза в индекса. Линкът от писмото е с ?k=…, който
  * DemoViewTracker в app/demo/layout.tsx записва в картона.
  */
 
-const TITLE = "Демо и оферта за Иво · обявите във Facebook групите с AI · ProMarketing";
+const TITLE = "Демо за Иво · обявите във Facebook групите с AI · ProMarketing";
 const DESCRIPTION =
-  "Демо и оферта за Иво: Claude взима обявите от imot.bg и mobile.bg, качва ги във Facebook групите, подновява ги и отговаря на първите въпроси.";
+  "Демо за Иво: Claude взима обявите от imot.bg и mobile.bg, качва ги във Facebook групите, подновява ги и отговаря на първите въпроси.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
