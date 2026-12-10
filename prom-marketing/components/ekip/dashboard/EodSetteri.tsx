@@ -1,7 +1,10 @@
+import Link from "next/link";
 import type { DashChovek, DashSetterRed } from "@/lib/team/dashboard-types";
 import { TEAM_ROLE_SHORT } from "@/lib/team/types";
 import { EK_CARD, EK_EMPTY, ekBadge } from "@/components/ekip/ui";
-import { TB, num, pct } from "./format";
+import { TB, ktoHref, num, pct } from "./format";
+import type { DashParams } from "./PeriodBar";
+import { ShowMeter } from "./ShowTablici";
 import { SecHead } from "./Tip";
 
 const ROLE: Partial<Record<DashChovek["role"], string>> = {
@@ -16,8 +19,9 @@ export function roleLabel(role: DashChovek["role"]): string {
   return ROLE[role] ?? TEAM_ROLE_SHORT[role] ?? role;
 }
 
-/** Име + роля в първата колона (общо за двата отчета). */
-export function ChovekCell({ c, highlight }: { c: DashChovek; highlight: boolean }) {
+/** Име + роля в първата колона (общо за двата отчета). С `href` името е линк — филтрира таблото. */
+export function ChovekCell({ c, highlight, href }: { c: DashChovek; highlight: boolean; href?: string | null }) {
+  const ime = <span className={`truncate ${highlight ? "font-semibold" : ""} text-[var(--color-text-primary)]`}>{c.name}</span>;
   return (
     <th
       scope="row"
@@ -25,11 +29,23 @@ export function ChovekCell({ c, highlight }: { c: DashChovek; highlight: boolean
       style={highlight ? { background: "color-mix(in srgb, var(--color-accent-cyan) 7%, var(--tb-gap))" } : undefined}
     >
       <span className="flex items-center gap-2">
-        <span className={`truncate ${highlight ? "font-semibold" : ""} text-[var(--color-text-primary)]`}>{c.name}</span>
+        {href ? (
+          <Link href={href} title={highlight ? "Обратно към целия екип" : `Цялото табло само за ${c.name}`} className="min-w-0 underline-offset-2 hover:underline">
+            {ime}
+          </Link>
+        ) : (
+          ime
+        )}
         <span className={ekBadge("neutral")}>{roleLabel(c.role)}</span>
       </span>
     </th>
   );
+}
+
+/** Линкът на реда: към същото табло, само за този човек; вече избран → обратно към целия екип. */
+export function redHref(basePath: string | undefined, params: DashParams | undefined, key: string, izbran: boolean): string | null {
+  if (!basePath || !params) return null;
+  return ktoHref(basePath, params, izbran ? null : key);
 }
 
 /** ▲/▼ спрямо предишния период — със знак и текст за екранния четец, не само с цвят. */
@@ -48,7 +64,19 @@ export function Strelka({ sega, predi }: { sega: number; predi: number }) {
 export const ROW_HL = "bg-[var(--color-accent-cyan)]/[0.07]";
 
 /** „Дневен отчет · звънене (EOD)“ — по човек, с ред „Общо“. */
-export function EodSetteri({ setteri, obshto, kto }: { setteri: DashSetterRed[]; obshto: Omit<DashSetterRed, "chovek"> | null; kto: DashChovek | null }) {
+export function EodSetteri({
+  setteri,
+  obshto,
+  kto,
+  basePath,
+  params,
+}: {
+  setteri: DashSetterRed[];
+  obshto: Omit<DashSetterRed, "chovek"> | null;
+  kto: DashChovek | null;
+  basePath?: string;
+  params?: DashParams;
+}) {
   const cols: { label: string; hint: string }[] = [
     { label: "Набирания", hint: "Всички обаждания в периода" },
     { label: "Вдигнали", hint: "Колко са вдигнали и какъв дял са от набиранията с отбелязан изход" },
@@ -76,7 +104,7 @@ export function EodSetteri({ setteri, obshto, kto }: { setteri: DashSetterRed[];
       {arrows ? <Strelka sega={r.zapisani} predi={r.prediZapisani} /> : <Strelka sega={0} predi={0} />}
       {malko(pct(r.zapisvanePct))}
     </>,
-    pct(r.showRate),
+    <ShowMeter key="showup" v={r.showRate} />,
     num(r.dq),
     num(r.naUebinar),
   ];
@@ -87,7 +115,7 @@ export function EodSetteri({ setteri, obshto, kto }: { setteri: DashSetterRed[];
         <div className={EK_EMPTY}>Няма обаждания в този период.</div>
       ) : (
         <div className={`${TB.wrap} -mx-4 px-4`}>
-          <table className={`${TB.table} min-w-[46rem]`}>
+          <table className={`${TB.table} min-w-[50rem]`}>
             <thead>
               <tr className="border-b border-white/10">
                 <th scope="col" className={TB.thFirst}>
@@ -105,7 +133,7 @@ export function EodSetteri({ setteri, obshto, kto }: { setteri: DashSetterRed[];
                 const hl = kto?.key === r.chovek.key;
                 return (
                   <tr key={r.chovek.key} className={hl ? ROW_HL : "hover:bg-white/[0.04]"}>
-                    <ChovekCell c={r.chovek} highlight={hl} />
+                    <ChovekCell c={r.chovek} highlight={hl} href={redHref(basePath, params, r.chovek.key, hl)} />
                     {cells(r, true).map((v, i) => (
                       <td key={cols[i].label} className={TB.td}>
                         {v}

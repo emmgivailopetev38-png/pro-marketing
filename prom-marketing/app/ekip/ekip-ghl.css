@@ -348,6 +348,9 @@ html:has(.ekip-ghl .ekip-sidebar) body { background: #f2f4f7; }
   --tb-neutral: #7c8798;
   --tb-track: rgba(255, 255, 255, 0.08);
   --tb-gap: #030308;
+  /* -ink: същите състояния като ТЕКСТ (промяната в плочките, стрелките) — достатъчен контраст на фона */
+  --tb-good-ink: #35d158;
+  --tb-crit-ink: #f27d7e;
 }
 .ekip-ghl:has(.ekip-sidebar) {
   --tb-s1: #155eef;
@@ -359,6 +362,8 @@ html:has(.ekip-ghl .ekip-sidebar) body { background: #f2f4f7; }
   --tb-neutral: #98a2b3;
   --tb-track: #eaecf0;
   --tb-gap: #ffffff;
+  --tb-good-ink: #0c7a26;
+  --tb-crit-ink: #c22f30;
 }
 
 /* ---- Цвят, зададен направо в елемента (style="color: #…") ----
