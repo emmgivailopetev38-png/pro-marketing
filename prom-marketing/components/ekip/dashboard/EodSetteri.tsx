@@ -1,0 +1,137 @@
+import type { DashChovek, DashSetterRed } from "@/lib/team/dashboard-types";
+import { TEAM_ROLE_SHORT } from "@/lib/team/types";
+import { EK_CARD, EK_EMPTY, ekBadge } from "@/components/ekip/ui";
+import { TB, num, pct } from "./format";
+import { SecHead } from "./Tip";
+
+const ROLE: Partial<Record<DashChovek["role"], string>> = {
+  setter: "сетър",
+  sales: "клоузър",
+  manager: "мениджър",
+  owner: "собственик",
+  napomnyane: "напомняния",
+};
+
+export function roleLabel(role: DashChovek["role"]): string {
+  return ROLE[role] ?? TEAM_ROLE_SHORT[role] ?? role;
+}
+
+/** Име + роля в първата колона (общо за двата отчета). */
+export function ChovekCell({ c, highlight }: { c: DashChovek; highlight: boolean }) {
+  return (
+    <th
+      scope="row"
+      className={`${TB.tdFirst} font-normal`}
+      style={highlight ? { background: "color-mix(in srgb, var(--color-accent-cyan) 7%, var(--tb-gap))" } : undefined}
+    >
+      <span className="flex items-center gap-2">
+        <span className={`truncate ${highlight ? "font-semibold" : ""} text-[var(--color-text-primary)]`}>{c.name}</span>
+        <span className={ekBadge("neutral")}>{roleLabel(c.role)}</span>
+      </span>
+    </th>
+  );
+}
+
+/** ▲/▼ спрямо предишния период — със знак и текст за екранния четец, не само с цвят. */
+export function Strelka({ sega, predi }: { sega: number; predi: number }) {
+  // Мястото се пази и без стрелка — иначе числата в колоната не стоят едно под друго.
+  if (sega === predi) return <span aria-hidden className="ml-1 inline-block w-2.5" />;
+  const up = sega > predi;
+  return (
+    <span className="ml-1 inline-block w-2.5 text-center text-[10px]" style={{ color: up ? "var(--tb-good)" : "var(--tb-crit)" }} title={`Преди: ${num(predi)}`}>
+      <span aria-hidden>{up ? "▲" : "▼"}</span>
+      <span className="sr-only">{`${up ? "нагоре" : "надолу"} от ${num(predi)}`}</span>
+    </span>
+  );
+}
+
+export const ROW_HL = "bg-[var(--color-accent-cyan)]/[0.07]";
+
+/** „Дневен отчет · звънене (EOD)“ — по човек, с ред „Общо“. */
+export function EodSetteri({ setteri, obshto, kto }: { setteri: DashSetterRed[]; obshto: Omit<DashSetterRed, "chovek"> | null; kto: DashChovek | null }) {
+  const cols: { label: string; hint: string }[] = [
+    { label: "Набирания", hint: "Всички обаждания в периода" },
+    { label: "Вдигнали", hint: "Колко са вдигнали и какъв дял са от набиранията с отбелязан изход" },
+    { label: "Разговори", hint: "Истински разговори — „Говорихме“ и сродните бутони" },
+    { label: "Follow-up", hint: "Обаждания към хора, които екипът вече е търсил" },
+    { label: "Записани", hint: "Записани срещи и какъв дял са от вдигналите" },
+    { label: "Show-up", hint: "От срещите, които е записал: дошли ÷ (дошли + не дошли)" },
+    { label: "DQ", hint: "Отпаднали при обаждането — не са за нас" },
+    { label: "Уебинар", hint: "Пратени на уебинара" },
+  ];
+  const malko = (v: string) => <span className="ml-1.5 inline-block min-w-[2.75rem] text-xs font-normal text-[var(--color-text-tertiary)]">{v}</span>;
+  const cells = (r: Omit<DashSetterRed, "chovek">, arrows: boolean) => [
+    <>
+      {num(r.nabirania)}
+      {arrows ? <Strelka sega={r.nabirania} predi={r.prediNabirania} /> : <Strelka sega={0} predi={0} />}
+    </>,
+    <>
+      {num(r.vdignali)}
+      {malko(pct(r.vdignaliPct))}
+    </>,
+    num(r.razgovori),
+    num(r.followUp),
+    <>
+      {num(r.zapisani)}
+      {arrows ? <Strelka sega={r.zapisani} predi={r.prediZapisani} /> : <Strelka sega={0} predi={0} />}
+      {malko(pct(r.zapisvanePct))}
+    </>,
+    pct(r.showRate),
+    num(r.dq),
+    num(r.naUebinar),
+  ];
+  return (
+    <section className={EK_CARD}>
+      <SecHead title="Дневен отчет · звънене (EOD)" sub="Всеки, който е звънял в периода. Малкият процент е делът; ▲▼ — спрямо предишния период." />
+      {setteri.length === 0 ? (
+        <div className={EK_EMPTY}>Няма обаждания в този период.</div>
+      ) : (
+        <div className={`${TB.wrap} -mx-4 px-4`}>
+          <table className={`${TB.table} min-w-[46rem]`}>
+            <thead>
+              <tr className="border-b border-white/10">
+                <th scope="col" className={TB.thFirst}>
+                  Човек
+                </th>
+                {cols.map((c) => (
+                  <th key={c.label} scope="col" className={TB.th} title={c.hint}>
+                    {c.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {setteri.map((r) => {
+                const hl = kto?.key === r.chovek.key;
+                return (
+                  <tr key={r.chovek.key} className={hl ? ROW_HL : "hover:bg-white/[0.04]"}>
+                    <ChovekCell c={r.chovek} highlight={hl} />
+                    {cells(r, true).map((v, i) => (
+                      <td key={cols[i].label} className={TB.td}>
+                        {v}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+            {obshto && (
+              <tfoot>
+                <tr className="border-t border-white/10 font-semibold">
+                  <th scope="row" className={TB.tdFirst}>
+                    Общо
+                  </th>
+                  {cells(obshto, false).map((v, i) => (
+                    <td key={cols[i].label} className={TB.td}>
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
