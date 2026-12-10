@@ -229,7 +229,7 @@ export function ObyaviDemo() {
 
       <div className={st.gornaLenta}>
         <div className={st.obvivka}>
-          <b>ProMarketing</b> · Демо и оферта, приготвени за Иво Иванов · 10.12.2026
+          <b>ProMarketing</b> · Демо, приготвено за Иво Иванов · 10.12.2026
         </div>
       </div>
 
@@ -241,15 +241,12 @@ export function ObyaviDemo() {
               <p className={st.nadzaglavie}>За Иво · имоти и автомобили</p>
               <h1 className={st.h1}>30 обяви на ден във Facebook групите, без човек да седи по час над тях</h1>
               <p className={st.podzaglavie}>
-                С Тео се чухте в четвъртък. Ето как ще изглежда при теб: Claude взима обявите ти от imot.bg и mobile.bg, качва ги в
+                С Теодор Стоев се чухте в четвъртък. Ето как ще изглежда при теб: Claude взима обявите ти от imot.bg и mobile.bg, качва ги в
                 10–15-те групи, подновява ги през ден и отговаря на първите въпроси. Сериозните купувачи звънят директно на теб.
               </p>
               <div className={st.heroButoni}>
                 <a href="#demo" onClick={kam("demo")} className={`${st.btn} ${st.btnGlaven}`}>
                   {PLAY} Пусни демото
-                </a>
-                <a href="#oferta" onClick={kam("oferta")} className={`${st.btn} ${st.btnVtori}`}>
-                  Виж офертата
                 </a>
               </div>
             </div>
@@ -308,100 +305,9 @@ export function ObyaviDemo() {
         {/* 3. Демото */}
         <Demo namaleno={namaleno} />
 
-        {/* 4. Офертата */}
-        <section id="oferta" className={st.sekcia} aria-labelledby="oferta-z">
+        {/* 4. Въпроси */}
+        <section className={st.sekcia} aria-label="Въпроси">
           <div className={st.obvivka}>
-            <h2 id="oferta-z" className={st.h2}>
-              Офертата: цялостна инсталация и обучение
-            </h2>
-            <p className={st.sekciaPod}>Правим го ние, при теб, и те учим да го командваш.</p>
-
-            <ol className={st.triKoloni}>
-              <li className={st.kolona}>
-                <h3 className={st.kolonaZ}>Проблемът</h3>
-                <p>
-                  Час на ден, 30 часа на месец, отиват в качване на едни и същи обяви. Човекът ти пресява коментари, вместо да звъни и да
-                  води огледи.
-                </p>
-              </li>
-              <li className={st.kolona}>
-                <h3 className={st.kolonaZ}>Как го решаваме</h3>
-                <p>Claude прави качването, подновяването и първите отговори всеки ден, по задачи, които ние настройваме на твоя компютър.</p>
-              </li>
-              <li className={`${st.kolona} ${st.kolonaPolza}`}>
-                <h3 className={st.kolonaZ}>Ползата</h3>
-                <p>
-                  30-те часа се връщат при човека ти за огледи и продажби. Обявите стоят отгоре в групите всеки ден, а ти знаеш как работи
-                  всичко.
-                </p>
-              </li>
-            </ol>
-
-            <div className={st.ofertaMrezha}>
-              <div>
-                <h3 className={st.h3}>Какво влиза</h3>
-                <ul className={st.otmetki}>
-                  {[
-                    "Claude на твоя компютър, инсталиран и настроен от нас. Автоматичните задачи вървят всеки ден: качване в групите, подновяване, отговори.",
-                    "Връзка с imot.bg, mobile.bg и cars.bg: даваш линк или нова обява, системата прави останалото.",
-                    "AI текстове за всяка обява: заглавие, описание и 3 варианта за различните групи.",
-                    "Снимките: изсветляване и изправяне. Кратко видео от снимките за всяка обява, с етикет за AI по правилата на ЕС.",
-                    "Отговори на коментари и съобщения с цената и телефона ти. Сериозните ти идват като известие.",
-                    "Твоята система: табло с обявите, групите и запитванията.",
-                    "Видео уроци за всичко, което правим, да ги пуснеш, когато ти потрябват.",
-                    "Обучение лично за теб и до 2 души от екипа ти.",
-                  ].map((t) => (
-                    <li key={t}>
-                      <span className={st.otmetkaKrag} aria-hidden="true">
-                        <Otmetka />
-                      </span>
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className={st.cena} aria-label="Цената">
-                <p className={st.cenaGlavna}>
-                  <span className={st.cenaChislo}>3 900 €</span> <span className={st.cenaDds}>с ДДС</span>
-                </p>
-                <p className={st.cenaPod}>еднократно · цялата инсталация и обучението · 30–60 дни</p>
-                <p className={st.chesten}>
-                  Месечният абонамент за Claude е на твое име и го плащаш директно на тях. С него вървят задачите всеки ден. Компютърът, на
-                  който работи, трябва да е включен в часовете за качване.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Как върви + 6. Въпроси */}
-        <section className={st.sekcia} aria-label="Как върви и въпроси">
-          <div className={`${st.obvivka} ${st.dveKoloni}`}>
-            <div>
-              <h2 className={st.h2}>Как върви</h2>
-              <ol className={st.vreme}>
-                {[
-                  ["Понеделник, 14.12, 12:00", "минаваме офертата с Тео и отговаряме на всичко."],
-                  [
-                    "Първата седмица",
-                    "инсталираме Claude при теб и пускаме качването в групите. Започваме оттам, защото там е часът ти на ден.",
-                  ],
-                  ["Следващите седмици", "текстовете, снимките, видеата и отговорите."],
-                  ["До ден 60", "всичко работи, а ти и екипът сте минали обучението."],
-                ].map(([koga, kakvo], i) => (
-                  <li key={koga} className={i === 0 ? st.vremeParvo : undefined}>
-                    <span className={st.vremeNomer} aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <p>
-                      <b>{koga}</b> · {kakvo}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
             <div>
               <h2 className={st.h2}>Въпроси</h2>
               <div className={st.vaprosi}>
@@ -415,8 +321,6 @@ export function ObyaviDemo() {
                     "Не. Затова са обучението и видео уроците. Командваш го на български: „качи новите обяви“, „поднови колите“.",
                   ],
                   ["А колите?", "Влизат. mobile.bg и cars.bg минават по същия път като имотите."],
-                  ["Ако нещо спре по време на инсталацията?", "През 30–60-те дни на инсталацията го оправяме ние."],
-                  ["Как се плаща?", "3 900 € с ДДС, еднократно. Начина на плащане го уговаряме в понеделник с Тео."],
                 ].map(([v, o]) => (
                   <details key={v} className={st.vapros}>
                     <summary>
@@ -442,7 +346,7 @@ export function ObyaviDemo() {
               Влез в разговора в Google Meet
             </a>
             <p className={st.kraiRed}>
-              Въпроси преди това: Тео, <a href={`tel:${TEO_TEL}`}>0878 555 890</a>
+              Въпроси преди това: Теодор Стоев, <a href={`tel:${TEO_TEL}`}>0878 555 890</a>
             </p>
           </div>
         </section>
