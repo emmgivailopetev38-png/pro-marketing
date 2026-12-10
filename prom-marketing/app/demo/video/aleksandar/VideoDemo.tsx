@@ -105,16 +105,6 @@ const SEDMICA: { n: number; pred?: string; sled?: string; t: string; drob?: bool
   { n: 4.5, pred: "~", sled: " ч", t: "толкова щеше да е при 30 мин на видео", drob: true, vid: "staro" },
 ];
 
-const VLIZA = [
-  "Claude на твоя компютър, настроен да обработва новите клипове в папката всеки ден, сам.",
-  "Рязане на паузите и грешните дубли, субтитри на български дума по дума, кука в първите 2 секунди, музика, корица.",
-  "Клипове от лайвовете: след всеки лайв по няколко къси клипа от моментите с най-много коментари, с покана за следващия лайв.",
-  "Асистент за сценарии: от идеята ти прави скеч кадър по кадър, с текст за екрана и описание.",
-  "Твоят стил: 2–3 шаблона (шрифт, цветове, начало и край), направени заедно с теб. 2 кръга корекции.",
-  "Обучение за теб (и още един човек, ако имаш помощник): как да снимаш, за да излезе добре (светлина, звук, телефонът изправен) и как да командваш системата.",
-  "30 дни поддръжка след пускането.",
-];
-
 const VAPROSI: [string, string][] = [
   [
     "Трябва ли да уча монтаж?",
@@ -122,14 +112,13 @@ const VAPROSI: [string, string][] = [
   ],
   [
     "Какво става, ако не ми хареса как изглежда?",
-    "Стила го правим заедно в първия ден, после имаш 2 кръга корекции. Всяко видео го гледаш, преди да тръгне.",
+    "Стила го правим заедно с теб. Всяко видео го гледаш, преди да тръгне.",
   ],
   [
     "Ще личи ли, че е правено с AI?",
     "Лицето и гласът са твои. Claude реже, подрежда и пише субтитрите. Ако ползваме AI глас или картина, слагаме надпис „🤖 AI“.",
   ],
   ["Какъв компютър ми трябва?", "Лаптоп от последните 4–5 години стига, Mac или Windows. Минута видео се обработва за няколко минути."],
-  ["Колко ще ми излиза на месец?", "Абонаментът за Claude, от около 20 € на месец. Месечна такса към нас няма."],
   [
     "Защо да не наема монтажист?",
     "Монтажистът взима на видео и чакаш него. Тук видеото е готово, докато си направиш кафе, и системата остава твоя.",
@@ -397,7 +386,7 @@ export function VideoDemo() {
 
       <div className={st.gornaLenta}>
         <div className={st.obvivka}>
-          <b>ProMarketing</b> · Демо и оферта, приготвени за Александър Димитров · 10.12.2026
+          <b>ProMarketing</b> · Демо, приготвено за Александър Димитров · 10.12.2026
         </div>
       </div>
 
@@ -414,16 +403,13 @@ export function VideoDemo() {
                 Видеото, което сега ти взима 30 минути монтаж, <span className={st.h1Akcent}>готово за около 5</span>
               </h1>
               <p className={st.podzaglavie}>
-                С Тео се чухте в четвъртък. Ето как ще изглежда при теб: снимаш на телефона както досега, а Claude на компютъра ти реже
+                С Теодор Стоев се чухте в четвъртък. Ето как ще изглежда при теб: снимаш на телефона както досега, а Claude на компютъра ти реже
                 паузите, слага субтитри, кука в първите 2 секунди, музика и корица. От всеки лайв вади и по няколко къси клипа. Ти само
                 гледаш и казваш „качвам“.
               </p>
               <div className={st.heroButoni}>
                 <a href="#demo" onClick={kam("demo")} className={`${st.btn} ${st.btnGlaven}`}>
                   {PLAY} Пусни демото
-                </a>
-                <a href="#oferta" onClick={kam("oferta")} className={`${st.btn} ${st.btnVtori}`}>
-                  Виж офертата
                 </a>
               </div>
               <p className={st.sledvashtaStapka}>
@@ -525,113 +511,12 @@ export function VideoDemo() {
           </div>
         </section>
 
-        {/* 5. Офертата */}
-        <section id="oferta" className={`${st.sekcia} ${st.oferta}`} aria-labelledby="oferta-z">
+        {/* 5. По-нататък */}
+        <section className={st.sekcia} aria-label="По-нататък">
           <div className={st.obvivka}>
-            <h2 id="oferta-z" className={st.h2}>
-              Офертата
-            </h2>
-
-            <ul className={st.triKoloni}>
-              <li className={st.kolona}>
-                <h3 className={st.kolonaZ}>
-                  <span className={st.kolonaIkona} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22">
-                      <rect x="7" y="2.8" width="10" height="18.4" rx="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                      <path d="M10.5 18h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                  </span>
-                  Ти
-                </h3>
-                <p>снимаш на телефона и казваш „качвам“</p>
-              </li>
-              <li className={`${st.kolona} ${st.kolonaClaude}`}>
-                <h3 className={st.kolonaZ}>
-                  <span className={st.kolonaIkona} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22">
-                      <rect x="4" y="5" width="16" height="11" rx="1.8" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                      <path d="M2.5 19h19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                  </span>
-                  Claude на твоя компютър
-                </h3>
-                <p>реже, слага субтитри, кука, музика и корица, всеки ден, сам</p>
-              </li>
-              <li className={st.kolona}>
-                <h3 className={st.kolonaZ}>
-                  <span className={st.kolonaIkona} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22">
-                      <circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                      <path d="M3.5 19.5a5.5 5.5 0 0 1 11 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                      <path d="M15.5 5.6a3.2 3.2 0 0 1 0 6M17 14.3a5.5 5.5 0 0 1 3.5 5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                  </span>
-                  Ние
-                </h3>
-                <p>инсталираме, настройваме стила ти и те обучаваме</p>
-              </li>
-            </ul>
-
-            <div className={st.ofertaMrezha}>
-              <div>
-                <h3 className={st.h3}>Какво влиза</h3>
-                <ol className={st.vliza}>
-                  {VLIZA.map((t, i) => (
-                    <li key={t}>
-                      <span className={st.vlizaNomer} aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <aside className={st.cena} aria-label="Цената">
-                <p className={st.cenaGlavna}>
-                  <span className={st.cenaChislo}>1 500 €</span> <span className={st.cenaDds}>+ ДДС</span>
-                </p>
-                <p className={st.cenaPod}>1 800 € с ДДС · еднократно · инсталацията и обучението · до 3 седмици</p>
-                <p className={st.plashtane}>
-                  <b>Плащане:</b> 50 % при старта, 50 % когато системата върви на твоя компютър.
-                </p>
-                <p className={st.chesten}>
-                  Абонаментът за Claude е на твое име (от около 20 € на месец), плащаш го директно на тях. Компютърът трябва да е
-                  включен, докато обработва. Твоето лице и гласът ти остават. Ако някой път ползваме AI глас или картина, видеото носи
-                  надпис „🤖 AI“, както иска законът в ЕС.
-                </p>
-              </aside>
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Как върви + 7. По-нататък */}
-        <section className={st.sekcia} aria-label="Как върви и по-нататък">
-          <div className={`${st.obvivka} ${st.dveKoloni}`}>
-            <div>
-              <h2 className={st.h2}>Как върви</h2>
-              <ol className={st.vreme}>
-                {[
-                  ["Ден 1", "разговор 30 мин: гледаме твоите клипове и решаваме стила"],
-                  ["Седмица 1", "инсталация на компютъра ти и първите 5 видеа от твой суров материал"],
-                  ["Седмица 2", "клиповете от лайва и асистентът за сценарии"],
-                  ["До седмица 3", "обучението, предаваме ти системата, от тук 30 дни поддръжка"],
-                ].map(([koga, kakvo], i) => (
-                  <li key={koga} className={i === 0 ? st.vremeParvo : undefined}>
-                    <span className={st.vremeNomer} aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <p>
-                      <b>{koga}</b> · {kakvo}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
             <div>
               <h2 className={st.h2}>После, „нагоре и нагоре“</h2>
-              <p className={st.sekciaPod}>Тези неща ги спомена и ще ги направим, когато решиш. Сега не влизат в цената.</p>
+              <p className={st.sekciaPod}>Тези неща ги спомена и ще ги направим, когато решиш.</p>
               <ul className={st.posle}>
                 {[
                   [
@@ -686,14 +571,14 @@ export function VideoDemo() {
             </p>
             <div className={st.kraiButoni}>
               <a className={`${st.btn} ${st.btnZhalt}`} href={`tel:${TEO_TEL}`}>
-                📞 Обади се на Тео
+                📞 Обади се на Теодор
               </a>
               <a className={`${st.btn} ${st.btnKontur}`} href={VIBER}>
-                💬 Пиши на Тео във Viber
+                💬 Пиши на Теодор във Viber
               </a>
             </div>
             <p className={st.kraiRed}>
-              Тео, <a href={`tel:${TEO_TEL}`}>{TEO_VIDIM}</a>
+              Теодор Стоев, <a href={`tel:${TEO_TEL}`}>{TEO_VIDIM}</a>
             </p>
           </div>
         </section>
