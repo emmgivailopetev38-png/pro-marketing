@@ -369,3 +369,12 @@ html:has(.ekip-ghl .ekip-sidebar) body { background: #f2f4f7; }
 .ekip-ghl:has(.ekip-sidebar) :is([style^="color:"], [style*=";color:"], [style*="; color:"]):not([style*="var(--"]):not(.ekip-sidebar *):not(.cc-bg *) {
   filter: brightness(0.5) saturate(1.5);
 }
+
+/* ---- Златното от таблото на уебинара извън тъмния остров (избраната дата в „Екипът“):
+   на бяло #d9a74a е бледо (контраст 1,8) → тъмно злато; островът .cc-bg си връща своето. ---- */
+.ekip-ghl:has(.ekip-sidebar) {
+  --cc-gold: #8f5f0a;
+}
+.ekip-ghl:has(.ekip-sidebar) .cc-bg {
+  --cc-gold: #d9a74a;
+}

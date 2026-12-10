@@ -15,6 +15,10 @@ describe("tema: изгледът на /ekip", () => {
     expect(temaOt("нещо", "svetla")).toBe("svetla");
   });
 
+  it("по подразбиране е светлият изглед (от 10.12.2026, след проверката на живо)", () => {
+    expect(TEMA_PO_PODRAZBIRANE).toBe("svetla");
+  });
+
   it("бутонът „Смени изгледа“ обръща на другия", () => {
     expect(drugataTema("svetla")).toBe("tamna");
     expect(drugataTema("tamna")).toBe("svetla");

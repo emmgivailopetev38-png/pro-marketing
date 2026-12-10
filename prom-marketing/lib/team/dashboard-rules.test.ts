@@ -386,6 +386,18 @@ describe("buildDashboard · отчетите (EOD)", () => {
     expect(D.setteri.find((r) => r.chovek.key === "dimitar")).toBeUndefined();
   });
 
+  it("напусналият с работа само в предишния период не е ред; активният с такава работа — е", () => {
+    // 30.11 е в предишния прозорец на 7d (27.11 – 3.12).
+    const stari = [...AKT, call("c-star", "2026-11-30T09:00:00Z", "no_answer", "Димитър")];
+    const d = buildDashboard({ ...VHOD, aktivnosti: stari }, { period: PERIOD, now: NOW, vizhdaPari: () => true });
+    expect(d.setteri.find((r) => r.chovek.key === "dimitar")).toBeUndefined();
+    const aktiven = buildDashboard(
+      { ...VHOD, aktivnosti: stari, hora: HORA.map((h) => (h.key === "dimitar" ? { ...h, active: true, role: "sales" as const } : h)) },
+      { period: PERIOD, now: NOW, vizhdaPari: () => true }
+    );
+    expect(aktiven.setteri.find((r) => r.chovek.key === "dimitar")).toMatchObject({ nabirania: 0, prediNabirania: 1 });
+  });
+
   it("клоузърите: по кой води, оферти и сделки по датата им, сборът", () => {
     expect(D.closeri.map((r) => r.chovek.key)).toEqual(["georgi", "ivailo"]);
     expect(D.closeri[0]).toMatchObject({ poGrafik: 4, provedeni: 1, neDoshli: 1, otmeneni: 1, bezIzhod: 1, predstoyat: 1, dq: 0, oferti: 1, sdelki: 2, showRate: 50, closeRate: null, stoinost: 1500 });

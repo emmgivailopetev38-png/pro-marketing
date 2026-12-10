@@ -659,8 +659,11 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
     const stP = statsZa(c.key, predi);
     const z = zapisaniZa(c.key, sega).length;
     const zP = zapisaniZa(c.key, predi).length;
-    const imaRabota = st.calls > 0 || z > 0 || stP.calls > 0 || zP > 0;
-    if (!imaRabota && !(c.active && c.role === "setter")) continue;
+    const imaSega = st.calls > 0 || z > 0;
+    const imaPredi = stP.calls > 0 || zP > 0;
+    // Напусналият, който е работил само в предишния период, не е ред в днешния отчет
+    // (10.12.2026: Димитър излизаше с нули заради обажданията си от октомври).
+    if (!imaSega && !(c.active && (imaPredi || c.role === "setter"))) continue;
     const negovi = zhivi.filter((s) => s.buker.param === c.key && vChas(s.scheduledAt, sega));
     const rz = razbivka(negovi, nowMs);
     const kn = st.calls - st.unknown;

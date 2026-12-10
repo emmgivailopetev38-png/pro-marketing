@@ -10,7 +10,7 @@ export type Tema = "svetla" | "tamna";
 export const TEMA_COOKIE = "ekip_tema";
 
 /** Какво вижда човек, който още не е избирал. */
-export const TEMA_PO_PODRAZBIRANE: Tema = "tamna";
+export const TEMA_PO_PODRAZBIRANE: Tema = "svetla";
 
 /** Стойността на бисквитката → изгледът. Всичко непознато пада на подразбирането. */
 export function temaOt(cookie: string | null | undefined, poPodrazbirane: Tema = TEMA_PO_PODRAZBIRANE): Tema {
