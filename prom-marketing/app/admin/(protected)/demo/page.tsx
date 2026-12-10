@@ -24,6 +24,9 @@ export default async function DemoPage() {
   const totalViews = sessions.reduce((s, x) => s + x.view_count, 0);
 
   return (
+    <>
+    {/* cc-stage (10.12.2026): страницата с демо линковете за клиенти остава тъмна и в светлия изглед */}
+    <div className="cc-stage" hidden aria-hidden />
     <ModulePlaceholder
       icon="🎬"
       title="Demo режим за клиенти"
@@ -113,5 +116,6 @@ export default async function DemoPage() {
         </section>
       )}
     </ModulePlaceholder>
+    </>
   );
 }

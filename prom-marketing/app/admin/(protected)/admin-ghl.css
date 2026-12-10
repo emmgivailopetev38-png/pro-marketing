@@ -1,0 +1,413 @@
+/* =====================================================================
+   Тема „светла" за /admin (10.12.2026) — същата визия като /ekip
+   (app/ekip/ekip-ghl.css), по модела на GoHighLevel: тъмно меню вляво,
+   светло платно, бели карти, синьо за действие. САМО представяне —
+   нито една от ~56-те страници не е пипана.
+
+   Как работи: страниците са писани за тъмния команден център с едни и
+   същи класове (cc-panel, cc-kpi, border-white/10, bg-black/30,
+   var(--color-text-*)). Tailwind 4 смята всеки цвят от променлива, затова
+   тук променливите се сменят само в платното и всичко се пребоядисва
+   наведнъж. Изключенията са изброени поименно по-долу.
+
+   Обхват: .admin-ghl стои на платното .cc-bg (слага го AdminShell според
+   бисквитката admin_tema) — НЕ на корена, за да остане менюто тъмно.
+   Тъмни острови: страница с маркер .cc-stage (JARVIS, Палубата, Гласовото
+   демо, Demo) — показват се пред клиенти и остават тъмни винаги; затова
+   всяко правило тук е под `.admin-ghl:not(:has(.cc-stage))`.
+   ===================================================================== */
+
+.admin-ghl:not(:has(.cc-stage)) {
+  /* палитрата на темата — 1:1 с /ekip, за да изглеждат двете зони еднакво */
+  --ghl-canvas: #f2f4f7;
+  --ghl-surface: #ffffff;
+  --ghl-sunken: #f9fafb;
+  --ghl-ink: #101828;
+  --ghl-ink-2: #475467;
+  --ghl-ink-3: #667085;
+  --ghl-line: #eaecf0;
+  --ghl-line-strong: #d0d5dd;
+  --ghl-blue: #155eef;
+  --ghl-blue-dark: #004eeb;
+  --ghl-blue-soft: #eff4ff;
+  --ghl-green: #12b76a;
+  --ghl-green-ink: #027a48;
+  --ghl-green-soft: #ecfdf3;
+  --ghl-red: #f04438;
+  --ghl-red-ink: #b42318;
+  --ghl-red-soft: #fef3f2;
+  --ghl-amber: #f79009;
+  --ghl-amber-ink: #b54708;
+  --ghl-amber-soft: #fffaeb;
+  --ghl-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --ghl-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+
+  /* палитрата на командния център (злато/стомана/нефрит), потъмнена за бяло —
+     ползва се направо в cc-kpi, фунията, таблиците, CommandBar */
+  --cc-gold: #8f5f0a;
+  --cc-gold2: #a8730f;
+  --cc-steel: #475467;
+  --cc-jade: #027a48;
+  --cc-ember: #b54708;
+  --cc-red: #b42318;
+
+  /* токените на бранда, които всички админ страници вече ползват */
+  --color-bg-void: var(--ghl-canvas);
+  --color-bg-deep: var(--ghl-surface);
+  --color-bg-glass: var(--ghl-surface);
+  --color-accent-cyan: var(--ghl-blue); /* историческо име; в светлия изглед — синьото за действие */
+  --color-accent-violet: #6938ef;
+  --color-accent-magenta: #dd2590;
+  --color-text-primary: var(--ghl-ink);
+  --color-text-secondary: var(--ghl-ink-2);
+  --color-text-tertiary: var(--ghl-ink-3);
+  --color-border-default: var(--ghl-line);
+  --color-border-bright: rgba(21, 94, 239, 0.45);
+  --color-background: var(--ghl-canvas);
+  --color-foreground: var(--ghl-ink);
+  --color-card: var(--ghl-surface);
+  --color-card-foreground: var(--ghl-ink);
+  --color-popover: var(--ghl-surface);
+  --color-popover-foreground: var(--ghl-ink);
+  --color-primary: var(--ghl-blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--ghl-blue-soft);
+  --color-secondary-foreground: var(--ghl-ink);
+  --color-muted: var(--ghl-sunken);
+  --color-muted-foreground: var(--ghl-ink-2);
+  --color-accent: var(--ghl-blue-soft);
+  --color-accent-foreground: var(--ghl-ink);
+  --color-border: var(--ghl-line);
+  --color-input: var(--ghl-line-strong);
+  --color-ring: var(--ghl-blue);
+
+  /* „бялото" на тъмната тема (рамки border-white/10, разделители, hover, text-white/70) става мастилено */
+  --color-white: #101828;
+
+  /* светлите нюанси за текст върху тъмно (…-50/100/200/300) стават тъмни върху светло */
+  --color-emerald-50: oklch(37.8% 0.077 168.94);
+  --color-emerald-100: oklch(37.8% 0.077 168.94);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-amber-50: oklch(41.4% 0.112 45.904);
+  --color-amber-100: oklch(41.4% 0.112 45.904);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-red-50: oklch(39.6% 0.141 25.723);
+  --color-red-100: oklch(39.6% 0.141 25.723);
+  --color-red-200: oklch(44.4% 0.177 26.899);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-rose-50: oklch(41% 0.159 10.272);
+  --color-rose-100: oklch(41% 0.159 10.272);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-violet-50: oklch(38% 0.189 293.745);
+  --color-violet-100: oklch(38% 0.189 293.745);
+  --color-violet-200: oklch(43.2% 0.232 292.759);
+  --color-violet-300: oklch(49.1% 0.27 292.581);
+  --color-sky-50: oklch(39.1% 0.09 240.876);
+  --color-sky-100: oklch(39.1% 0.09 240.876);
+  --color-sky-200: oklch(44.3% 0.11 240.79);
+  --color-sky-300: oklch(50% 0.134 242.749);
+  --color-orange-50: oklch(40.8% 0.123 38.172);
+  --color-orange-100: oklch(40.8% 0.123 38.172);
+  --color-orange-200: oklch(47% 0.157 37.304);
+  --color-orange-300: oklch(55.3% 0.195 38.402);
+  --color-cyan-50: oklch(39.8% 0.07 227.392);
+  --color-cyan-100: oklch(39.8% 0.07 227.392);
+  --color-cyan-200: oklch(45% 0.085 224.283);
+  --color-cyan-300: oklch(52% 0.105 223.128);
+  --color-indigo-50: oklch(35.9% 0.144 278.697);
+  --color-indigo-100: oklch(35.9% 0.144 278.697);
+  --color-indigo-200: oklch(39.8% 0.195 277.366);
+  --color-indigo-300: oklch(45.7% 0.24 277.023);
+  --color-fuchsia-50: oklch(40.1% 0.17 325.612);
+  --color-fuchsia-100: oklch(40.1% 0.17 325.612);
+  --color-fuchsia-200: oklch(45.2% 0.211 324.591);
+  --color-fuchsia-300: oklch(51.8% 0.253 323.949);
+  --color-teal-50: oklch(38.6% 0.063 188.416);
+  --color-teal-100: oklch(38.6% 0.063 188.416);
+  --color-teal-200: oklch(43.7% 0.078 188.216);
+  --color-teal-300: oklch(51.1% 0.096 186.391);
+  --color-slate-50: oklch(37.2% 0.044 257.287);
+  --color-slate-100: oklch(37.2% 0.044 257.287);
+  --color-slate-200: oklch(44.6% 0.043 257.281);
+  --color-slate-300: oklch(44.6% 0.043 257.281);
+  --color-green-50: oklch(39.3% 0.095 152.535);
+  --color-green-100: oklch(39.3% 0.095 152.535);
+  --color-green-200: oklch(44.8% 0.119 151.328);
+  --color-green-300: oklch(52.7% 0.154 150.069);
+  --color-yellow-50: oklch(42.1% 0.095 57.708);
+  --color-yellow-100: oklch(42.1% 0.095 57.708);
+  --color-yellow-200: oklch(47.6% 0.114 61.907);
+  --color-yellow-300: oklch(55.4% 0.135 66.442);
+  --color-blue-50: oklch(37.9% 0.146 265.522);
+  --color-blue-100: oklch(37.9% 0.146 265.522);
+  --color-blue-200: oklch(42.4% 0.199 265.638);
+  --color-blue-300: oklch(48.8% 0.243 264.376);
+  --color-purple-50: oklch(38.1% 0.176 304.987);
+  --color-purple-100: oklch(38.1% 0.176 304.987);
+  --color-purple-200: oklch(43.8% 0.218 303.724);
+  --color-purple-300: oklch(49.6% 0.265 301.924);
+  --color-pink-50: oklch(40.8% 0.153 2.432);
+  --color-pink-100: oklch(40.8% 0.153 2.432);
+  --color-pink-200: oklch(45.9% 0.187 3.815);
+  --color-pink-300: oklch(52.5% 0.223 3.958);
+  --color-lime-50: oklch(40.5% 0.101 131.063);
+  --color-lime-100: oklch(40.5% 0.101 131.063);
+  --color-lime-200: oklch(45.3% 0.124 130.933);
+  --color-lime-300: oklch(53.2% 0.157 131.589);
+
+  /* цветовете на графиките — същите като светлото „Табло“ в /ekip */
+  --tb-s1: #155eef;
+  --tb-s2: #f47230;
+  --tb-good: #0aac23;
+  --tb-warn: #fbb315;
+  --tb-serious: #f18a59;
+  --tb-crit: #dc3c3d;
+  --tb-neutral: #98a2b3;
+  --tb-track: #eaecf0;
+  --tb-gap: #ffffff;
+  --tb-good-ink: #0c7a26;
+  --tb-crit-ink: #c22f30;
+
+  /* HUD шрифтът остава (Golos Text е и за текст), но без ледения стил */
+  color-scheme: light;
+  background: var(--ghl-canvas);
+  color: var(--ghl-ink);
+  box-shadow: none; /* без златната винетка по ръбовете */
+}
+
+/* Цветовете на графиките и в тъмния команден център — ако някоя админ страница ползва
+   компонентите на „Табло“ (--tb-*), да има стойности и без светлия изглед. */
+.admin-v2 {
+  --tb-s1: #338ced;
+  --tb-s2: #e76624;
+  --tb-good: #0aac23;
+  --tb-warn: #fbb315;
+  --tb-serious: #f18a59;
+  --tb-crit: #eb6263;
+  --tb-neutral: #7c8798;
+  --tb-track: rgba(255, 255, 255, 0.08);
+  --tb-gap: #030308;
+  --tb-good-ink: #35d158;
+  --tb-crit-ink: #f27d7e;
+}
+
+/* ---- Атмосферата на командния център изключена: мрежа, аурора, сканлиния, зърно, зареждане ---- */
+.admin-ghl:not(:has(.cc-stage))::before,
+.admin-ghl:not(:has(.cc-stage))::after { content: none; display: none; }
+.admin-ghl:not(:has(.cc-stage)) > .cc-scan,
+.admin-ghl:not(:has(.cc-stage)) > .cc-grain,
+.admin-ghl:not(:has(.cc-stage)) .cc-trace { display: none; }
+/* .cc-boot е извън платното (пряко в .admin-v2) — гаси се през :has */
+/* ⚠️ :has() не може да се влага в :has() — затова двете проверки стоят една до друга на елемента. */
+.admin-v2:has(.admin-ghl):not(:has(.cc-stage)) > .cc-boot { display: none; }
+/* при превъртане отвъд края — същото платно, не черно */
+html:has(.admin-ghl):not(:has(.cc-stage)) body { background: #f2f4f7; }
+
+/* ---- Лентата горе (CommandBar) — бяла, с тънка линия ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--ghl-line);
+  box-shadow: none;
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-bar-sep { background: var(--ghl-line-strong); }
+
+/* ---- Карти: бяла повърхност, тънка граница, лека сянка — без стъкло и сияние ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-panel,
+.admin-ghl:not(:has(.cc-stage)) .cc-panel-accent {
+  background: var(--ghl-surface);
+  border: 1px solid var(--ghl-line);
+  border-radius: 12px;
+  box-shadow: var(--ghl-shadow-xs);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-panel:hover {
+  border-color: var(--ghl-line-strong);
+  box-shadow: var(--ghl-shadow-sm);
+}
+/* ъгловите скоби са HUD украса — в светлото ги няма */
+.admin-ghl:not(:has(.cc-stage)) .cc-panel::before,
+.admin-ghl:not(:has(.cc-stage)) .cc-panel::after { content: none; display: none; }
+
+/* KPI плочката: бяла карта, тънка цветна лента горе (цветът --kpi си остава), без петното и наклона */
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi {
+  background: var(--ghl-surface);
+  border: 1px solid var(--ghl-line);
+  border-radius: 12px;
+  box-shadow: var(--ghl-shadow-xs);
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi::before {
+  height: 3px;
+  background: var(--kpi, var(--ghl-blue));
+  box-shadow: none;
+  opacity: 1;
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi::after { content: none; display: none; }
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi:hover {
+  transform: none;
+  border-color: var(--ghl-line-strong);
+  box-shadow: var(--ghl-shadow-sm);
+}
+/* числото: плътен цвят вместо градиентен текст; --kpi е пастел за тъмно (#d9a74a, #35c08c…) → потъмнен */
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi-value,
+.admin-ghl:not(:has(.cc-stage)) .cc-kpi:hover .cc-kpi-value {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--kpi, var(--ghl-ink));
+  filter: brightness(0.55) saturate(1.4);
+}
+
+/* плочките за навигация */
+.admin-ghl:not(:has(.cc-stage)) .cc-navcard {
+  background: var(--ghl-surface);
+  border: 1px solid var(--ghl-line);
+  border-radius: 12px;
+  box-shadow: var(--ghl-shadow-xs);
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-navcard::after { content: none; display: none; }
+.admin-ghl:not(:has(.cc-stage)) .cc-navcard:hover {
+  transform: none;
+  border-color: rgba(21, 94, 239, 0.45);
+  box-shadow: var(--ghl-shadow-sm);
+}
+
+/* ---- Заглавие: плътно мастило, без градиент и анимация ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ghl-ink);
+  animation: none;
+  letter-spacing: -0.01em;
+}
+
+/* ---- HUD етикети: тъмносиви, спокойни ---- */
+.admin-ghl:not(:has(.cc-stage)) .hud { color: var(--ghl-ink-3); }
+.admin-ghl:not(:has(.cc-stage)) .hud-tag { color: var(--ghl-ink-3); }
+
+/* ---- Чип и бутони ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-chip {
+  background: var(--ghl-surface);
+  border: 1px solid var(--ghl-line-strong);
+  color: var(--ghl-ink-2);
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-chip b { color: var(--ghl-ink); }
+.admin-ghl:not(:has(.cc-stage)) .cc-btn {
+  background: var(--ghl-surface);
+  border: 1px solid var(--ghl-line-strong);
+  color: var(--ghl-ink);
+  box-shadow: var(--ghl-shadow-xs);
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-btn:hover { background: var(--ghl-sunken); border-color: var(--ghl-line-strong); }
+/* главният бутон — плътно синьо с бял текст, както в /ekip */
+.admin-ghl:not(:has(.cc-stage)) .cc-btn-primary {
+  background: var(--ghl-blue);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--ghl-shadow-xs);
+}
+.admin-ghl:not(:has(.cc-stage)) .cc-btn-primary:hover { background: var(--ghl-blue-dark); box-shadow: var(--ghl-shadow-sm); }
+
+/* ---- „На живо“ точката остава зелена, без сиянието ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-livedot { background: var(--ghl-green); box-shadow: 0 0 0 3px var(--ghl-green-soft); }
+
+/* ---- Таблиците: светли, редове с тънки граници, hover светлосиво ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-table thead th,
+.admin-ghl:not(:has(.cc-stage)) table thead th {
+  background: var(--ghl-sunken);
+  backdrop-filter: none;
+  color: var(--ghl-ink-3) !important;
+  border-bottom: 1px solid var(--ghl-line) !important;
+}
+.admin-ghl:not(:has(.cc-stage)) table thead { background: var(--ghl-sunken); }
+.admin-ghl:not(:has(.cc-stage)) .cc-table tbody td,
+.admin-ghl:not(:has(.cc-stage)) table tbody td { border-bottom-color: var(--ghl-line); }
+.admin-ghl:not(:has(.cc-stage)) table tbody tr:nth-child(even) { background: #fcfcfd; }
+.admin-ghl:not(:has(.cc-stage)) .cc-table tbody tr:hover,
+.admin-ghl:not(:has(.cc-stage)) table tbody tr:hover { background: var(--ghl-canvas) !important; }
+.admin-ghl:not(:has(.cc-stage)) .cc-table tbody tr:hover td:first-child,
+.admin-ghl:not(:has(.cc-stage)) table tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--ghl-blue); }
+
+/* ---- Фунията: цветните ленти остават, пистата е светла, без сияние ---- */
+.admin-ghl:not(:has(.cc-stage)) .cc-funnel-track { background: var(--tb-track); }
+.admin-ghl:not(:has(.cc-stage)) .cc-funnel-bar { box-shadow: none; }
+.admin-ghl:not(:has(.cc-stage)) .cc-funnel-label { color: var(--ghl-ink-2); }
+
+/* ---- Полетата: бели, със сива рамка; фокус — синьо ---- */
+.admin-ghl:not(:has(.cc-stage)) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.admin-ghl:not(:has(.cc-stage)) select,
+.admin-ghl:not(:has(.cc-stage)) textarea {
+  background-color: var(--ghl-surface);
+  border-color: var(--ghl-line-strong);
+  color: var(--ghl-ink);
+  box-shadow: var(--ghl-shadow-xs);
+}
+.admin-ghl:not(:has(.cc-stage)) input::placeholder,
+.admin-ghl:not(:has(.cc-stage)) textarea::placeholder { color: var(--ghl-ink-3); }
+.admin-ghl:not(:has(.cc-stage)) input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-ghl:not(:has(.cc-stage)) select:focus,
+.admin-ghl:not(:has(.cc-stage)) textarea:focus {
+  background-color: var(--ghl-surface);
+  border-color: var(--ghl-blue);
+  box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.18);
+}
+.admin-ghl:not(:has(.cc-stage)) input[type="checkbox"] { accent-color: var(--ghl-blue); }
+.admin-ghl:not(:has(.cc-stage)) :focus-visible { outline-color: rgba(21, 94, 239, 0.45); }
+
+/* скролбарите — светли */
+.admin-ghl:not(:has(.cc-stage)) { scrollbar-color: #d0d5dd transparent; }
+.admin-ghl:not(:has(.cc-stage)) ::-webkit-scrollbar-track { background: transparent; }
+.admin-ghl:not(:has(.cc-stage)) ::-webkit-scrollbar-thumb { background: #d0d5dd; border-color: #ffffff; }
+.admin-ghl:not(:has(.cc-stage)) ::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
+
+/* празните състояния: тънка сива щриховка вместо тактическата */
+.admin-ghl:not(:has(.cc-stage)) .border-dashed {
+  border-color: var(--ghl-line-strong);
+  background-image: repeating-linear-gradient(135deg, transparent 0 16px, rgba(16, 24, 40, 0.025) 16px 17px);
+}
+
+.admin-ghl:not(:has(.cc-stage)) ::selection { background: rgba(21, 94, 239, 0.18); color: var(--ghl-ink); }
+
+/* ---- Tailwind класовете от тъмната тема (копие на подхода от /ekip) ---- */
+
+/* бял текст стои само върху плътен цвят (броячи, бутони) — остава бял */
+.admin-ghl:not(:has(.cc-stage)) .text-white { color: #ffffff; }
+.admin-ghl:not(:has(.cc-stage)) .text-black { color: var(--ghl-ink); }
+
+/* повърхностите: почти прозрачно бяло върху тъмно → бяла карта / светлосива вдлъбнатина */
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.015\],
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.02\],
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.03\],
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.04\] { background-color: var(--ghl-surface); }
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.05\],
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.06\],
+.admin-ghl:not(:has(.cc-stage)) .bg-white\/\[0\.07\] { background-color: var(--ghl-sunken); }
+
+/* вдлъбнатите полета (bg-black/20–40): светлосиво; воалите на модалите (fixed) и плътното черно остават */
+.admin-ghl:not(:has(.cc-stage)) .bg-black\/20,
+.admin-ghl:not(:has(.cc-stage)) .bg-black\/25,
+.admin-ghl:not(:has(.cc-stage)) .bg-black\/30,
+.admin-ghl:not(:has(.cc-stage)) .bg-black\/40:not(.fixed) { background-color: var(--ghl-sunken); }
+
+/* главните бутони с акцентния фон: плътно синьо с бял текст */
+.admin-ghl:not(:has(.cc-stage)) [class~="bg-[var(--color-accent-cyan)]"] { color: #ffffff; }
+.admin-ghl:not(:has(.cc-stage)) [class~="bg-[var(--color-accent-cyan)]"]:hover { background-color: var(--ghl-blue-dark); }
+
+/* картите: по-малък радиус и лека сянка, както в таблата на /ekip */
+.admin-ghl:not(:has(.cc-stage)) .rounded-2xl { border-radius: 12px; }
+.admin-ghl:not(:has(.cc-stage)) .rounded-xl { border-radius: 10px; }
+.admin-ghl:not(:has(.cc-stage)) .rounded-2xl.border:is(.bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-white\/\[0\.04\]) { box-shadow: var(--ghl-shadow-xs); }
+
+/* заглавията */
+.admin-ghl:not(:has(.cc-stage)) :is(h1, h2, h3, h4) { letter-spacing: -0.01em; }
+
+/* ---- Цвят, зададен направо в елемента (style="color: #…") ----
+   Много админ страници носят пастелен цвят, мислен за тъмен фон (#d9a74a, #35c08c, #f0c87a…).
+   На бяло не се чете → потъмнява се на място, без да се пипа кодът им — точно както в /ekip.
+   Цветовете през променливи (var(--…)) вече са преобърнати и не се пипат.
+   Двата записа на „; color:“ — както го пише сървърът и както го пише браузърът. */
+.admin-ghl:not(:has(.cc-stage)) :is([style^="color:"], [style*=";color:"], [style*="; color:"]):not([style*="var(--"]) {
+  filter: brightness(0.5) saturate(1.5);
+}

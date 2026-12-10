@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Megaphone,
   MessageSquare,
   Mic,
   MonitorPlay,
@@ -56,6 +57,7 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   zadachi: { label: "Задачи", icon: ListChecks },
   saobshtenia: { label: "Съобщения", icon: MessageSquare },
   napredak: { label: "Напредък", icon: TrendingUp },
+  marketing: { label: "Маркетинг", icon: Megaphone },
   tablo: { label: "Табло на уебинара", icon: MonitorPlay },
   klasacia: { label: "Сделки и класация", icon: Trophy },
   ekipat: { label: "Екипът", icon: UsersRound },
@@ -73,11 +75,15 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   belezhki: { label: "Бележки", icon: StickyNote },
 };
 
-/** Групите в менюто вляво — таблото най-горе, после работата, числата, продажбата, помощта. */
+/**
+ * Групите в менюто вляво — по важност, най-важното горе (10.12.2026, Ивайло): таблото, после
+ * работата (звъненето, календарът и лийдовете преди продажбите и напомнянията), числата (с
+ * „Маркетинг“ веднага след „Напредък“), продажбата, помощта. Само подредба — нищо не е махнато.
+ */
 const GROUPS: Array<{ title: string | null; modules: string[] }> = [
   { title: null, modules: ["dashboard"] },
-  { title: "Работа", modules: ["zvanene", "napomnyaniya", "prodazhbi", "kalendar", "liidove", "zadachi", "saobshtenia"] },
-  { title: "Числа", modules: ["napredak", "tablo", "klasacia", "ekipat", "biznes"] },
+  { title: "Работа", modules: ["zvanene", "kalendar", "liidove", "prodazhbi", "saobshtenia", "zadachi", "napomnyaniya"] },
+  { title: "Числа", modules: ["napredak", "marketing", "tablo", "klasacia", "ekipat", "biznes"] },
   { title: "Продажба", modules: ["razgovori", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
 ];

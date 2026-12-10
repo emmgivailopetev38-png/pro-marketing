@@ -3,9 +3,11 @@ import {
   LayoutDashboard, Users, Sparkles, Calendar, Inbox, Mail, Megaphone, Target,
   BarChart3, Receipt, SearchCheck, Calculator, Repeat, Satellite, FolderOpen,
   LineChart, Share2, Bot, MessageCircle, Clapperboard, PieChart, Activity, Bell,
-  AlertTriangle, CheckCircle2, Star, Phone, PhoneCall, Clock, ExternalLink, Orbit, type LucideIcon,
+  AlertTriangle, CheckCircle2, Star, Phone, PhoneCall, Clock, ExternalLink, Orbit,
+  CalendarPlus, UserCheck, Handshake, Percent, Wallet, Briefcase, ArrowRight, Landmark,
+  type LucideIcon,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import {
@@ -16,8 +18,8 @@ import {
   type ContactStage,
 } from "@/lib/contacts/types";
 import { KpiCard } from "@/components/admin/KpiCard";
-import { RadialGauge } from "@/components/admin/RadialGauge";
 import { CommandCore } from "@/components/admin/CommandCore";
+import { TabloPlochka, promyanaBroi, promyanaOtDelta } from "@/components/admin/TabloPlochka";
 import { formatMoney } from "@/lib/crm/labels";
 import {
   isBillableInvoice,
@@ -28,8 +30,11 @@ import {
 } from "@/lib/crm/accounting-metrics";
 import { PipelineBars } from "@/components/admin/charts/PipelineBars";
 import { DonutChart } from "@/components/admin/charts/DonutChart";
-import { Sparkline, type SparklinePoint } from "@/components/admin/charts/Sparkline";
+import type { SparklinePoint } from "@/components/admin/charts/Sparkline";
 import { loadPari } from "@/lib/crm/pari-data";
+import { loadDashboard } from "@/lib/team/dashboard";
+import type { DashDenRed, DashKpi } from "@/lib/team/dashboard-types";
+import { num, pct } from "@/components/ekip/dashboard/format";
 
 export const dynamic = "force-dynamic";
 
@@ -137,8 +142,11 @@ export default async function AdminDashboard() {
     .select("id", { count: "exact", head: true })
     .eq("activity_type", "team_assigned")
     .eq("metadata->>split", "true")
-    .gte("occurred_at", new Date(Date.now() - 7 * 86_400_000).toISOString())
+    .gte("occurred_at", sevenAgo)
     .then((r) => r.count ?? 0, () => 0);
+  // „Екипът · продажби“ — същите числа като в /ekip/dashboard за последните 7 дни (целият екип,
+  // погледът на собственика). Ако нещо гръмне — плочките не се показват, остава само линкът.
+  const ekipPromise = loadDashboard({ viewer: { kind: "owner" }, p: "7d" }).catch(() => null);
 
   const [contactsRes, activitiesRes, bookingsRes, metaLeadsRes, invoicesRes, manualReviewRes, paymentsRes, expensesRes, metaReportsRes, gpsRes, recurringRes, offersRes, projectsRes] = await Promise.all([
     // Беше select("*") — теглеше и `notes` (свободен текст, може да е дълъг),
@@ -192,6 +200,7 @@ export default async function AdminDashboard() {
 
   const pari = await pariPromise;
   const moiNovi = await moiNoviPromise;
+  const ekip = await ekipPromise;
   const pariSoon = pari ? pari.upcoming.filter((u) => u.daysLeft <= 7).reduce((s, u) => s + u.amount, 0) : 0;
   const pariFocus = pari ? ([...pari.summaries].reverse().find((s) => s.clientIncome > 0 || s.out > 0) ?? null) : null;
 
@@ -459,304 +468,225 @@ export default async function AdminDashboard() {
   const pipelineShare =
     pipelineEur + wonEur > 0 ? Math.round((pipelineEur / (pipelineEur + wonEur)) * 100) : 0;
 
+  // ── Мини-тенденциите в „Моят бизнес“ ───────────────────────────────────
+  // Смятат се от вече заредените активности и контакти — нула нови заявки.
+  const activityTrend = activitySparkline.map((p) => p.value);
+  const newContacts30 = active.filter((c) => c.created_at >= thirtyAgo);
+  const newContactsTrend = buildSparkline(newContacts30.map((c) => ({ occurred_at: c.created_at })), 30).map((p) => p.value);
+  const emailsTrend = buildSparkline(
+    allActivities.filter((a) => a.activity_type === "email_sent" && a.occurred_at >= fourteenAgo),
+    14
+  ).map((p) => p.value);
+  const thirtyLabel = new Date(nowMs - 30 * DAY_MS).toLocaleDateString("bg-BG", { day: "2-digit", month: "short" });
+  const redSignals = pari ? pari.signals.filter((s) => s.level === "red") : [];
+
+  // ── Екипът · продажби (7 дни) ──────────────────────────────────────────
+  const ekipKpi = ekip
+    ? EKIP_KLUCHOVE.map((key) => ekip.kpi.find((k) => k.key === key)).filter((k): k is DashKpi => !!k)
+    : [];
+
   return (
     <div className="min-h-screen">
-      <div className="cc-content space-y-7 p-5 md:p-10">
-        {/* ─── Command-center header ──────────────────────────────────── */}
-        <header className="cc-panel cc-panel-accent relative overflow-hidden p-6 md:p-7">
+      <div className="cc-content space-y-6 p-5 md:p-8">
+        {/* ─── Главата ─────────────────────────────────────────────────── */}
+        <header className="cc-panel cc-panel-accent relative overflow-hidden px-5 py-4 md:px-6 md:py-5">
           <div className="cc-trace" aria-hidden />
           <CommandCore />
           <div className="relative z-[1]">
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div>
-              <p className="hud text-[var(--color-accent-cyan)]">ProMarketing · Команден център</p>
-              <h1 className="cc-title mt-2 font-display text-4xl font-bold md:text-5xl">Преглед на CRM</h1>
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                <span className="hud-tag" style={{ color: "#f0c87a" }}>{"// MISSION CONTROL"}</span>
-                <span className="hud text-[var(--color-text-tertiary)]">·</span>
-                <span className="font-mono text-[11px] capitalize text-[var(--color-text-secondary)]">{todayLabel}</span>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="hud text-[var(--color-accent-cyan)]">ProMarketing · Команден център</p>
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h1 className="cc-title font-display text-3xl font-bold md:text-4xl">Табло</h1>
+                  <span className="font-mono text-[11px] capitalize text-[var(--color-text-secondary)]">{todayLabel}</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/admin/deck" className="cc-btn cc-btn-primary"><Orbit className="h-4 w-4" strokeWidth={2} /> Командна палуба</Link>
+                <Link href="/admin/clients" className="cc-btn"><Users className="h-4 w-4" strokeWidth={1.75} /> Клиенти</Link>
+                <Link href="/admin/bookings" className="cc-btn"><Calendar className="h-4 w-4" strokeWidth={1.75} /> Срещи · {upcomingBookings.length}</Link>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/admin/deck" className="cc-btn cc-btn-primary"><Orbit className="h-4 w-4" strokeWidth={2} /> Командна палуба</Link>
-              <Link href="/admin/clients" className="cc-btn"><Users className="h-4 w-4" strokeWidth={1.75} /> Всички клиенти</Link>
-              <Link href="/admin/bookings" className="cc-btn"><Calendar className="h-4 w-4" strokeWidth={1.75} /> Срещи · {upcomingBookings.length}</Link>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className="cc-chip"><span style={{ color: "#d9a74a" }}>●</span> Активни <b>{active.length}</b></span>
+              <span className="cc-chip"><span style={{ color: "#e5c069" }}>●</span> Pipeline <b>€{pipelineEur.toLocaleString("bg-BG")}</b></span>
+              <span className="cc-chip"><span style={{ color: needToHearToday > 0 ? "#e2574e" : "#35c08c" }}>●</span> За чуване днес <b>{needToHearToday}</b></span>
+              <span className="cc-chip"><span style={{ color: overdueFollowups.length > 0 ? "#e2574e" : "#35c08c" }}>●</span> Просрочени <b>{overdueFollowups.length}</b></span>
+              <span className="cc-chip"><span style={{ color: "#35c08c" }}>●</span> Получени YTD <b>{formatMoney(receivedYtd)}</b></span>
             </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <span className="cc-chip"><span style={{ color: "#d9a74a" }}>●</span> Активни <b>{active.length}</b></span>
-            <span className="cc-chip"><span style={{ color: "#e5c069" }}>●</span> Pipeline <b>€{pipelineEur.toLocaleString("bg-BG")}</b></span>
-            <span className="cc-chip"><span style={{ color: needToHearToday > 0 ? "#e2574e" : "#35c08c" }}>●</span> За чуване днес <b>{needToHearToday}</b></span>
-            <span className="cc-chip"><span style={{ color: overdueFollowups.length > 0 ? "#e2574e" : "#35c08c" }}>●</span> Просрочени <b>{overdueFollowups.length}</b></span>
-            <span className="cc-chip"><span style={{ color: "#35c08c" }}>●</span> Получени YTD <b>{formatMoney(receivedYtd)}</b></span>
-          </div>
           </div>
         </header>
 
-        {/* ─── Instrument cluster (radial gauges) ──────────────────────── */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <RadialGauge pct={conversionPct} display={`${conversionPct}%`} label="Конверсия" color="#35c08c" />
-          <RadialGauge pct={marginPct} display={`${marginPct}%`} label="YTD Марж" color="#f0c87a" />
-          <RadialGauge pct={pipelineShare} display={`€${pipelineEur.toLocaleString("bg-BG")}`} label="Pipeline активен" color="#e5c069" />
-        </section>
-
-        {/* ─── Фуния 30 дни + Ели на живо ──────────────────────────────── */}
-        <section className="grid gap-4 lg:grid-cols-3">
-          <div className="cc-panel p-5 lg:col-span-2">
-            <p className="hud-tag mb-2.5">{"// FUNNEL.30D"}</p>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold">
-                <Target className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Фунията · последните 30 дни
-              </h3>
-              <Link href="/admin/konversii" className="hud hover:text-[var(--color-accent-cyan)]">пълният анализ →</Link>
-            </div>
-            <div className="cc-funnel">
-              {funnelSteps.map((s, i) => (
-                <div key={s.label} className="cc-funnel-row">
-                  <span className="cc-funnel-label">{s.label}</span>
-                  <div className="cc-funnel-track">
-                    <div
-                      className="cc-funnel-bar"
-                      style={{ width: `${Math.max(2, Math.round((s.value / funnelMax) * 100))}%`, "--fb": s.color, animationDelay: `${i * 0.08}s` } as CSSProperties}
-                    />
-                  </div>
-                  <span className="cc-funnel-num">
-                    {s.value}{" "}
-                    <small>{i === 0 ? "100%" : `${Math.round((s.value / funnelMax) * 100)}%`}</small>
-                  </span>
-                </div>
+        {/* ─── Екипът · продажби (7 дни) — един клик до Sales екипа ───── */}
+        <section className="cc-panel p-5" aria-label="Екипът · продажби">
+          <SekciaGlava
+            icon={Briefcase}
+            title="Екипът · продажби"
+            sub={ekip ? `последните 7 дни · ${ekip.period.opisanie} · сравнено с ${ekip.period.opisaniePredi}` : "последните 7 дни"}
+          />
+          {ekipKpi.length > 0 && ekip && (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+              {ekipKpi.map((k) => (
+                <TabloPlochka
+                  key={k.key}
+                  label={k.label}
+                  value={k.vid === "procent" ? pct(k.value) : num(k.value)}
+                  hint={k.poyasnenie || undefined}
+                  icon={EKIP_IKONA[k.key]}
+                  color={EKIP_CVYAT[k.key]}
+                  promyana={promyanaOtDelta(k.delta, k.vid, k.nagoreEDobre)}
+                  trend={ekipSeriya(k.key, ekip.dni)}
+                  bar={k.key === "showup" ? k.value : undefined}
+                  title={`${k.label}: ${k.vid === "procent" ? pct(k.value) : num(k.value)} · преди: ${k.vid === "procent" ? pct(k.predi) : num(k.predi)}`}
+                />
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-[var(--color-text-tertiary)]">
-              Нови контакти от {new Date(nowMs - 30 * DAY_MS).toLocaleDateString("bg-BG", { day: "2-digit", month: "short" })} насам и докъде са стигнали.
-            </p>
-          </div>
+          )}
+          <Link
+            href="/ekip/dashboard"
+            className="cc-btn cc-btn-primary mt-4 flex w-full items-center justify-center gap-2 py-3.5 text-[15px]"
+          >
+            Отвори таблото на екипа <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
+          </Link>
+        </section>
 
-          <div className="cc-panel p-5">
-            <p className="hud-tag mb-2.5">{"// ELI.LIVE"}</p>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold">
-                <Phone className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Ели днес
-              </h3>
-              <span className="inline-flex items-center gap-2"><span className="cc-livedot" /><span className="hud">на живо</span></span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <p className="cc-kpi-value font-mono text-2xl font-bold" style={{ "--kpi": "#d9a74a" } as CSSProperties}>{eliDials}</p>
-                <p className="hud mt-1">Набирания</p>
-              </div>
-              <div>
-                <p className="cc-kpi-value font-mono text-2xl font-bold" style={{ "--kpi": "#35c08c" } as CSSProperties}>{eliTalks}</p>
-                <p className="hud mt-1">Разговори</p>
-              </div>
-              <div>
-                <p className="cc-kpi-value font-mono text-2xl font-bold" style={{ "--kpi": "#e5c069" } as CSSProperties}>{eliPickupPct == null ? "—" : `${eliPickupPct}%`}</p>
-                <p className="hud mt-1">Вдигат</p>
-              </div>
-            </div>
-            <p className="mt-4 text-[11px] text-[var(--color-text-tertiary)]">
-              Автоматичните набирания и истинските разговори от полунощ насам.
-            </p>
-            <Link href="/admin/zvanene" className="cc-btn mt-4 w-full justify-center text-[13px]">
-              <PhoneCall className="h-4 w-4" strokeWidth={1.75} /> Към звъненето
-            </Link>
+        {/* ─── Моят бизнес — главните числа с мини-тенденции ──────────── */}
+        <section aria-label="Моят бизнес">
+          <h2 className="hud mb-3">Моят бизнес</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            <TabloPlochka
+              label="Конверсия"
+              value={`${conversionPct}%`}
+              hint={`${wonCount} спечелени от ${reachedContacted} контактувани`}
+              icon={Percent}
+              color="#35c08c"
+              bar={conversionPct}
+            />
+            <TabloPlochka
+              label="YTD марж"
+              value={`${marginPct}%`}
+              hint={`печалба ${formatMoney(profitYtd)} от получени ${formatMoney(receivedYtd)}`}
+              icon={Wallet}
+              color="#f0c87a"
+              bar={marginPct}
+              href="/admin/accounting"
+            />
+            <TabloPlochka
+              label="Pipeline активен"
+              value={`€${pipelineEur.toLocaleString("bg-BG")}`}
+              hint={`${pipelineShare}% от pipeline + спечелени`}
+              icon={Target}
+              color="#e5c069"
+              bar={pipelineShare}
+              barColor="#e5c069"
+              href="/admin/follow-up"
+            />
+            <TabloPlochka
+              label="Нови контакти · 30 дни"
+              value={num(newContacts30.length)}
+              hint={`от ${thirtyLabel} · по дни`}
+              icon={Sparkles}
+              color="#d9a74a"
+              trend={newContactsTrend}
+              href="/admin/new-leads"
+            />
+            <TabloPlochka
+              label="Активност · 30 дни"
+              value={num(last30.length)}
+              hint="имейли, разговори, бележки, срещи — по дни"
+              icon={Activity}
+              color="#8ea3c4"
+              trend={activityTrend}
+            />
           </div>
         </section>
 
-        {/* ─── 🆕 Моите нови (50/50) ─────────────────────────────────────── */}
-        <Link
-          href="/admin/moi-novi"
-          className="flex items-center justify-between gap-4 rounded-xl border-2 border-[#f97316]/50 bg-[#f97316]/10 px-5 py-4 transition hover:bg-[#f97316]/15"
-        >
-          <div>
-            <p className="font-display text-xl font-bold text-[#f97316]">🆕 Моите нови лийдове</p>
-            <p className="text-xs text-[var(--color-text-secondary)]">Твоята половина от рекламата · кого Ели не записа · кого да звъннеш</p>
-          </div>
-          <span className="text-3xl font-bold text-[#f97316]">{moiNovi}</span>
-        </Link>
-
-        {/* ─── Daily focus ─────────────────────────────────────────────── */}
-        <section>
+        {/* ─── Днес: моите нови + 4-те числа за деня ──────────────────── */}
+        <section aria-label="Днес">
           <h2 className="hud mb-3">Днес</h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <KpiCard label="Днес ги чуй" value={needToHearToday} hint="просрочени + днешни, още не чути" color={needToHearToday > 0 ? "#e2574e" : "#35c08c"} href="/admin/follow-up" />
-            <KpiCard label="Оферта изпратена" value={offerSentCount} hint="чакат решение" color="#e5c069" href="/admin/follow-up" />
-            <KpiCard label="Презентация изпратена" value={presentationSentCount} hint="чакат фийдбек" color="#c98e5a" href="/admin/follow-up" />
-            <KpiCard label="Чакаме плащане" value={awaitingPaymentCount} hint="неплатени фактури" color="#d9a74a" href="/admin/invoices" />
-          </div>
-        </section>
-
-        {/* ─── Доставка (оферти → проекти) ─────────────────────────────── */}
-        <section>
-          <h2 className="hud mb-3">Доставка</h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <KpiCard label="Отворени оферти" value={openOffers.length} hint={formatMoney(openOffersSum)} color="#e5c069" href="/admin/offers" />
-            <KpiCard label="Активни проекти" value={activeProjects.length} hint={formatMoney(activeProjectsSum)} color="#d9a74a" href="/admin/projects" />
-            <KpiCard label="Закъсняващи проекти" value={lateProjects} hint="минал краен срок" color={lateProjects > 0 ? "#e2574e" : "#35c08c"} href="/admin/projects" />
-            <KpiCard label="Приети оферти" value={offersAll.filter((o) => o.status === "accepted").length} hint="станали проекти" color="#35c08c" href="/admin/offers" />
-          </div>
-        </section>
-
-        {/* ─── Счетоводство YTD ────────────────────────────────────────── */}
-        <section>
-          <h2 className="hud mb-3">Счетоводство · от началото на годината</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <KpiCard label="Приход" value={formatMoney(revenueYtd)} hint={`от ${startOfYearDate}`} color="#e5c069" href="/admin/accounting" />
-            <KpiCard label="Получени" value={formatMoney(receivedYtd)} hint="YTD плащания" color="#35c08c" href="/admin/payments" />
-            <KpiCard label="Повтарящ се / мес" value={formatMoney(totalMrr)} hint={`GPS ${formatMoney(gpsMrr)} · абонаменти ${formatMoney(subsMrr)}`} color="#35c08c" href="/admin/recurring" />
-            <KpiCard label="Разходи" value={formatMoney(expensesYtd)} hint="YTD разходи" color="#e08a3c" href="/admin/expenses" />
-            <KpiCard label="Печалба" value={formatMoney(profitYtd)} hint="YTD получени − разходи" color={profitYtd >= 0 ? "#35c08c" : "#e2574e"} href="/admin/accounting" />
-            <KpiCard label="Неплатени" value={formatMoney(unpaidInvoicesTotal)} hint="чакащи фактури" color="#e08a3c" href="/admin/invoices" />
-            <KpiCard label="GPS YTD" value={formatMoney(gpsRevenueYtd)} hint={`${gpsInvoicesYtd.length} фактури · ${gpsOpenYtd} чакат`} color="#d9a74a" href="/admin/gps" />
-            <KpiCard label="Meta лидове YTD" value={metaLeadsYtd || "—"} hint={`Разход: ${metaSpendHint} · отделни валути`} color="#1877F2" href="/admin/meta-ads" />
-          </div>
-        </section>
-
-        {/* ─── Пари · равносметка ──────────────────────────────────────── */}
-        {pari && (
-          <section>
-            <h2 className="hud mb-3">Пари · кредити, падежи, теглено в брой</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <KpiCard label="Дълг общо" value={formatMoney(pari.totals.payableCompany + pari.totals.payablePersonal)} hint={`фирма ${formatMoney(pari.totals.payableCompany)} · лично ${formatMoney(pari.totals.payablePersonal)}`} color="#e08a3c" href="/admin/pari" />
-              <KpiCard label="Плащания до 7 дни" value={formatMoney(pariSoon)} hint={`${pari.upcoming.filter((u) => u.daysLeft <= 7).length} падежа · вноски ${formatMoney(pari.totals.installmentsCompany + pari.totals.installmentsPersonal)}/мес`} color={pariSoon > 0 ? "#e5c069" : "#35c08c"} href="/admin/pari" />
-              <KpiCard label="Ни дължат" value={formatMoney(pari.totals.receivable)} hint={pari.totals.potential > 0 ? `+ ${formatMoney(pari.totals.potential)} за договаряне` : "вземания по договори"} color="#35c08c" href="/admin/pari" />
-              <KpiCard label="Теглени в брой" value={formatMoney(pariFocus?.cashWithdrawn ?? 0)} hint={pariFocus ? `${pariFocus.month} · от клиенти ${formatMoney(pariFocus.clientIncome)}` : "—"} color={(pariFocus?.cashWithdrawn ?? 0) > 1000 ? "#e2574e" : "#d9a74a"} href="/admin/pari" />
-            </div>
-            {pari.signals.filter((s) => s.level === "red").length > 0 && (
-              <p className="mt-2 text-xs text-red-300">
-                ⚠️ {pari.signals.filter((s) => s.level === "red").map((s) => s.title).join(" · ")}{" "}
-                <Link href="/admin/pari" className="underline">
-                  виж
-                </Link>
-              </p>
-            )}
-          </section>
-        )}
-
-        {/* ─── Ключови метрики ─────────────────────────────────────────── */}
-        <section>
-          <h2 className="hud mb-3">Ключови метрики</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <KpiCard label="Активни клиенти" value={active.length} hint={`нови 7д · общо ${allContacts.length}`} delta={activeDelta} color="#d9a74a" href="/admin/clients" />
-            <KpiCard label="Превърнати в сделка" value={`${conversionPct}%`} hint={`${wonCount} спечелени от ${reachedContacted}`} color="#35c08c" />
-            <KpiCard label="Pipeline стойност" value={`€${pipelineEur.toLocaleString("bg-BG")}`} hint={`оферти + преговори · спечелени €${wonEur.toLocaleString("bg-BG")}`} color="#e5c069" />
-            <KpiCard label="Срещи този месец" value={completedThisMonth} hint={`предстоящи ${upcomingBookings.length}`} delta={bookingsDelta} color="#8ea3c4" href="/admin/bookings" />
-            <KpiCard label="Имейли 7 дни" value={emailsLast7} hint="пратени към клиенти" delta={emailsDelta} color="#c98e5a" href="/admin/email" />
-            <KpiCard label="Просрочени" value={overdueFollowups.length} hint={overdueFollowups.length > 0 ? "нужно действие" : "всичко чисто"} color={overdueFollowups.length > 0 ? "#e2574e" : "#35c08c"} />
-          </div>
-        </section>
-
-        {/* ─── Визуализации ────────────────────────────────────────────── */}
-        <section className="grid gap-4 lg:grid-cols-3">
-          <div className="cc-panel p-5">
-            <p className="hud-tag mb-2.5">{"// PIPELINE.01"}</p>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold"><BarChart3 className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Етапи на сделките</h3>
-              <span className="hud">{active.length} активни</span>
-            </div>
-            <PipelineBars segments={pipelineSegments} />
-          </div>
-
-          <div className="cc-panel p-5">
-            <p className="hud-tag mb-2.5">{"// SOURCES.02"}</p>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold"><PieChart className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Източници на лидове</h3>
-              <span className="hud">всичко</span>
-            </div>
-            {sourceSlices.length > 0 ? (
-              <DonutChart slices={sourceSlices} centerValue={String(active.length)} centerLabel="лидове" />
-            ) : (
-              <p className="text-sm text-[var(--color-text-tertiary)]">Няма данни още</p>
-            )}
-          </div>
-
-          <div className="cc-panel p-5">
-            <p className="hud-tag mb-2.5">{"// ACTIVITY.03"}</p>
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold"><Activity className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Активност · 30 дни</h3>
-              <span className="hud">{last30.length} действия</span>
-            </div>
-            <p className="mb-3 text-[11px] text-[var(--color-text-tertiary)]">
-              Имейли, разговори, бележки, срещи — всичко по дни
-            </p>
-            <Sparkline points={activitySparkline} color="#d9a74a" height={80} showAxis />
-            <div className="mt-3 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[var(--color-text-tertiary)]">
-              <span>{new Date(nowMs - 30 * DAY_MS).toLocaleDateString("bg-BG", { day: "2-digit", month: "short" })}</span>
-              <span>днес</span>
+          <div className="grid gap-3 lg:grid-cols-5">
+            <Link
+              href="/admin/moi-novi"
+              className="cc-panel flex items-center justify-between gap-4 p-4 transition hover:brightness-110 lg:col-span-1 lg:flex-col lg:items-start lg:justify-center"
+              style={{ borderLeft: "3px solid #f97316" }}
+            >
+              <div>
+                <p className="font-display text-base font-bold" style={{ color: "#f97316" }}>🆕 Моите нови лийдове</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-[var(--color-text-secondary)]">Твоята половина от рекламата · кого Ели не записа · кого да звъннеш</p>
+              </div>
+              <span className="font-mono text-3xl font-bold tabular-nums" style={{ color: "#f97316" }}>{moiNovi}</span>
+            </Link>
+            <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-4">
+              <KpiCard label="Днес ги чуй" value={needToHearToday} hint="просрочени + днешни, още не чути" color={needToHearToday > 0 ? "#e2574e" : "#35c08c"} href="/admin/follow-up" />
+              <KpiCard label="Оферта изпратена" value={offerSentCount} hint="чакат решение" color="#e5c069" href="/admin/follow-up" />
+              <KpiCard label="Презентация изпратена" value={presentationSentCount} hint="чакат фийдбек" color="#c98e5a" href="/admin/follow-up" />
+              <KpiCard label="Чакаме плащане" value={awaitingPaymentCount} hint="неплатени фактури" color="#d9a74a" href="/admin/invoices" />
             </div>
           </div>
         </section>
 
-        {/* ─── Днес / Утре + Просрочени ────────────────────────────────── */}
+        {/* ─── Днес и утре + Просрочени ────────────────────────────────── */}
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="cc-panel p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold"><Bell className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Днес и утре</h3>
-              <span className="hud">{todayTomorrowBookings.length + todayTomorrowFollowups.length} ангажимента</span>
-            </div>
+            <SekciaGlava icon={Bell} title="Днес и утре" right={`${todayTomorrowBookings.length + todayTomorrowFollowups.length} ангажимента`} />
             {todayTomorrowBookings.length === 0 && todayTomorrowFollowups.length === 0 ? (
-              <p className="text-sm text-[var(--color-text-tertiary)]">
-                Свободен график — добра възможност за outreach.
-              </p>
+              <p className="text-sm text-[var(--color-text-tertiary)]">Свободен график — добра възможност за outreach.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {todayTomorrowBookings.map((b) => (
-                  <div key={b.id} className="flex items-center gap-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
-                    <Calendar className="h-4 w-4 shrink-0 text-emerald-300" strokeWidth={1.75} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{b.attendee_name}</p>
-                      <p className="text-[11px] text-[var(--color-text-tertiary)] truncate">{b.business ?? b.attendee_email}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs font-mono text-emerald-300">{formatBookingTime(b.scheduled_at)}</p>
-                      {b.meeting_url && (
-                        <a href={b.meeting_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-[var(--color-accent-cyan)] hover:underline">
-                          отвори <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <Red
+                    key={b.id}
+                    icon={Calendar}
+                    ton="#35c08c"
+                    title={b.attendee_name}
+                    sub={b.business ?? b.attendee_email}
+                    right={
+                      <>
+                        <p className="font-mono text-xs" style={{ color: "#35c08c" }}>{formatBookingTime(b.scheduled_at)}</p>
+                        {b.meeting_url && (
+                          <a href={b.meeting_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-[var(--color-accent-cyan)] hover:underline">
+                            отвори <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </>
+                    }
+                  />
                 ))}
                 {todayTomorrowFollowups.map((c) => (
-                  <Link key={c.id} href={`/admin/clients/${c.id}`} className="flex items-center gap-3 rounded-lg border border-[var(--color-border-default)] bg-black/20 p-3 transition hover:border-[var(--color-accent-cyan)]/40">
-                    <Phone className="h-4 w-4 shrink-0 text-[var(--color-accent-cyan)]" strokeWidth={1.75} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{c.full_name || c.email || "—"}</p>
-                      <p className="text-[11px] text-[var(--color-text-tertiary)] truncate">{c.company ?? STAGE_LABEL[c.stage]}</p>
-                    </div>
-                    <p className="text-xs font-mono text-[var(--color-accent-cyan)]">{formatFollowup(c.next_followup_at!)}</p>
-                  </Link>
+                  <Red
+                    key={c.id}
+                    href={`/admin/clients/${c.id}`}
+                    icon={Phone}
+                    title={c.full_name || c.email || "—"}
+                    sub={c.company ?? STAGE_LABEL[c.stage]}
+                    right={<p className="font-mono text-xs text-[var(--color-accent-cyan)]">{formatFollowup(c.next_followup_at!)}</p>}
+                  />
                 ))}
               </div>
             )}
           </div>
 
-          <div className={`cc-panel p-5 ${overdueFollowups.length > 0 ? "!border-red-500/35" : ""}`}>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold">
-                {overdueFollowups.length > 0 ? (
-                  <><AlertTriangle className="h-4 w-4 text-red-400" strokeWidth={1.75} /> Просрочени</>
-                ) : (
-                  <><CheckCircle2 className="h-4 w-4 text-emerald-400" strokeWidth={1.75} /> Всичко чисто</>
-                )}
-              </h3>
-              <span className="hud">{overdueFollowups.length} клиента</span>
-            </div>
+          <div className="cc-panel p-5" style={overdueFollowups.length > 0 ? { borderColor: "rgba(226, 87, 78, 0.4)" } : undefined}>
+            <SekciaGlava
+              icon={overdueFollowups.length > 0 ? AlertTriangle : CheckCircle2}
+              iconColor={overdueFollowups.length > 0 ? "#e2574e" : "#35c08c"}
+              title={overdueFollowups.length > 0 ? "Просрочени" : "Всичко чисто"}
+              right={`${overdueFollowups.length} клиента`}
+            />
             {overdueFollowups.length === 0 ? (
-              <p className="text-sm text-[var(--color-text-tertiary)]">
-                Няма просрочени follow-up. Продължавай в същия дух.
-              </p>
+              <p className="text-sm text-[var(--color-text-tertiary)]">Няма просрочени follow-up. Продължавай в същия дух.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {overdueFollowups.slice(0, 5).map((c) => (
-                  <Link key={c.id} href={`/admin/clients/${c.id}`} className="flex items-center gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-3 transition hover:bg-red-500/20">
-                    <Clock className="h-4 w-4 shrink-0 text-red-300" strokeWidth={1.75} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{c.full_name || c.email || "—"}</p>
-                      <p className="text-[11px] text-[var(--color-text-tertiary)] truncate">{STAGE_LABEL[c.stage]} · {c.company ?? "—"}</p>
-                    </div>
-                    <p className="text-xs font-mono text-red-300">{formatFollowup(c.next_followup_at!)}</p>
-                  </Link>
+                  <Red
+                    key={c.id}
+                    href={`/admin/clients/${c.id}`}
+                    icon={Clock}
+                    ton="#e2574e"
+                    title={c.full_name || c.email || "—"}
+                    sub={`${STAGE_LABEL[c.stage]} · ${c.company ?? "—"}`}
+                    right={<p className="font-mono text-xs" style={{ color: "#e2574e" }}>{formatFollowup(c.next_followup_at!)}</p>}
+                  />
                 ))}
                 {overdueFollowups.length > 5 && (
                   <Link href="/admin/clients" className="block py-2 text-center text-xs text-[var(--color-text-tertiary)] hover:text-[var(--color-accent-cyan)]">
@@ -768,69 +698,180 @@ export default async function AdminDashboard() {
           </div>
         </section>
 
-        {/* ─── Топ възможности ─────────────────────────────────────────── */}
-        {topOpportunities.length > 0 && (
-          <section className="cc-panel p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 font-display text-base font-semibold"><Star className="h-4 w-4 text-[var(--color-accent-cyan)]" strokeWidth={1.75} /> Топ възможности</h3>
-              <span className="hud">най-близо до сделка</span>
+        {/* ─── Продажби: ключовите метрики, фунията, Ели, етапи, източници ─ */}
+        <section aria-label="Продажби" className="space-y-4">
+          <h2 className="hud">Продажби</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <TabloPlochka label="Активни клиенти" value={num(active.length)} hint={`нови 7д · общо ${allContacts.length}`} promyana={promyanaBroi(activeDelta)} color="#d9a74a" icon={Users} href="/admin/clients" />
+            <TabloPlochka label="Превърнати в сделка" value={`${conversionPct}%`} hint={`${wonCount} спечелени от ${reachedContacted}`} color="#35c08c" icon={Handshake} />
+            <TabloPlochka label="Pipeline стойност" value={`€${pipelineEur.toLocaleString("bg-BG")}`} hint={`оферти + преговори · спечелени €${wonEur.toLocaleString("bg-BG")}`} color="#e5c069" icon={Target} />
+            <TabloPlochka label="Срещи този месец" value={num(completedThisMonth)} hint={`предстоящи ${upcomingBookings.length}`} promyana={promyanaBroi(bookingsDelta)} color="#8ea3c4" icon={Calendar} href="/admin/bookings" />
+            <TabloPlochka label="Имейли 7 дни" value={num(emailsLast7)} hint="пратени към клиенти" promyana={promyanaBroi(emailsDelta)} color="#c98e5a" icon={Mail} trend={emailsTrend} href="/admin/email" />
+            <TabloPlochka label="Просрочени" value={num(overdueFollowups.length)} hint={overdueFollowups.length > 0 ? "нужно действие" : "всичко чисто"} color={overdueFollowups.length > 0 ? "#e2574e" : "#35c08c"} icon={overdueFollowups.length > 0 ? AlertTriangle : CheckCircle2} />
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="cc-panel p-5 lg:col-span-2">
+              <SekciaGlava icon={Target} title="Фунията · последните 30 дни" right={<Link href="/admin/konversii" className="hud hover:text-[var(--color-accent-cyan)]">пълният анализ →</Link>} />
+              <div className="cc-funnel">
+                {funnelSteps.map((s, i) => (
+                  <div key={s.label} className="cc-funnel-row">
+                    <span className="cc-funnel-label">{s.label}</span>
+                    <div className="cc-funnel-track">
+                      <div
+                        className="cc-funnel-bar"
+                        style={{ width: `${Math.max(2, Math.round((s.value / funnelMax) * 100))}%`, "--fb": s.color, animationDelay: `${i * 0.08}s` } as CSSProperties}
+                      />
+                    </div>
+                    <span className="cc-funnel-num">
+                      {s.value}{" "}
+                      <small>{i === 0 ? "100%" : `${Math.round((s.value / funnelMax) * 100)}%`}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] text-[var(--color-text-tertiary)]">Нови контакти от {thirtyLabel} насам и докъде са стигнали.</p>
             </div>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
-              {topOpportunities.map((c) => (
-                <Link key={c.id} href={`/admin/clients/${c.id}`} className="cc-navcard block p-3">
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-wider" style={{ color: STAGE_COLOR[c.stage] }}>
-                    {STAGE_LABEL[c.stage]}
-                  </p>
-                  <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">{c.full_name || c.email || "—"}</p>
-                  {c.company && <p className="truncate text-[11px] text-[var(--color-text-tertiary)]">{c.company}</p>}
-                  {c.deal_value_eur != null && Number(c.deal_value_eur) > 0 && (
-                    <p className="mt-2 font-mono text-sm font-bold text-emerald-300">
-                      €{Number(c.deal_value_eur).toLocaleString("bg-BG")}
+
+            <div className="cc-panel flex flex-col p-5">
+              <SekciaGlava
+                icon={Phone}
+                title="Ели днес"
+                right={<span className="inline-flex items-center gap-2"><span className="cc-livedot" /><span className="hud">на живо</span></span>}
+              />
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <EliChislo value={eliDials} label="Набирания" color="#d9a74a" />
+                <EliChislo value={eliTalks} label="Разговори" color="#35c08c" />
+                <EliChislo value={eliPickupPct == null ? "—" : `${eliPickupPct}%`} label="Вдигат" color="#e5c069" />
+              </div>
+              {eliPickupPct != null && (
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-border-default)]" role="presentation">
+                  <div className="h-full rounded-full" style={{ width: `${Math.max(2, eliPickupPct)}%`, background: "#e5c069" }} />
+                </div>
+              )}
+              <p className="mt-3 text-[11px] text-[var(--color-text-tertiary)]">Автоматичните набирания и истинските разговори от полунощ насам.</p>
+              <Link href="/admin/zvanene" className="cc-btn mt-auto w-full justify-center pt-2.5 text-[13px]">
+                <PhoneCall className="h-4 w-4" strokeWidth={1.75} /> Към звъненето
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="cc-panel p-5">
+              <SekciaGlava icon={BarChart3} title="Етапи на сделките" right={`${active.length} активни`} />
+              <PipelineBars segments={pipelineSegments} />
+            </div>
+            <div className="cc-panel p-5">
+              <SekciaGlava icon={PieChart} title="Източници на лидове" right="всичко" />
+              {sourceSlices.length > 0 ? (
+                <DonutChart slices={sourceSlices} centerValue={String(active.length)} centerLabel="лидове" />
+              ) : (
+                <p className="text-sm text-[var(--color-text-tertiary)]">Няма данни още</p>
+              )}
+            </div>
+          </div>
+
+          {topOpportunities.length > 0 && (
+            <div className="cc-panel p-5">
+              <SekciaGlava icon={Star} title="Топ възможности" right="най-близо до сделка" />
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+                {topOpportunities.map((c) => (
+                  <Link key={c.id} href={`/admin/clients/${c.id}`} className="cc-navcard block p-3">
+                    <p className="mb-1 font-mono text-[9px] uppercase tracking-wider" style={{ color: STAGE_COLOR[c.stage] }}>
+                      {STAGE_LABEL[c.stage]}
                     </p>
-                  )}
-                </Link>
-              ))}
+                    <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">{c.full_name || c.email || "—"}</p>
+                    {c.company && <p className="truncate text-[11px] text-[var(--color-text-tertiary)]">{c.company}</p>}
+                    {c.deal_value_eur != null && Number(c.deal_value_eur) > 0 && (
+                      <p className="mt-2 font-mono text-sm font-bold" style={{ color: "#35c08c" }}>
+                        €{Number(c.deal_value_eur).toLocaleString("bg-BG")}
+                      </p>
+                    )}
+                  </Link>
+                ))}
+              </div>
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
-        {/* ─── Бърза навигация ─────────────────────────────────────────── */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="hud mb-3">CRM ядро</h2>
-            <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
-              <NavCard href="/admin/clients" label="Клиенти" hint="всички контакти" />
-              <NavCard href="/admin/new-leads" label="Нови лидове" hint={`72ч · ${newLeads72h}`} />
-              <NavCard href="/admin/bookings" label="Срещи" hint={`${upcomingBookings.length} предстоящи`} />
-              <NavCard href="/admin/leads" label="Meta лидове" hint={unprocessedMetaLeads > 0 ? `${unprocessedMetaLeads} необработени` : "обработени"} />
-              <NavCard href="/admin/email" label="Имейли" hint="прати към клиент" />
-              <NavCard href="/admin/ads" label="Реклами" hint="Meta кампании" />
+        {/* ─── Доставка (оферти → проекти) ─────────────────────────────── */}
+        <section aria-label="Доставка">
+          <h2 className="hud mb-3">Доставка · оферти → проекти</h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard label="Отворени оферти" value={openOffers.length} hint={formatMoney(openOffersSum)} color="#e5c069" href="/admin/offers" />
+            <KpiCard label="Активни проекти" value={activeProjects.length} hint={formatMoney(activeProjectsSum)} color="#d9a74a" href="/admin/projects" />
+            <KpiCard label="Закъсняващи проекти" value={lateProjects} hint="минал краен срок" color={lateProjects > 0 ? "#e2574e" : "#35c08c"} href="/admin/projects" />
+            <KpiCard label="Приети оферти" value={offersAll.filter((o) => o.status === "accepted").length} hint="станали проекти" color="#35c08c" href="/admin/offers" />
+          </div>
+        </section>
+
+        {/* ─── Пари: счетоводството YTD и кредитите/падежите една до друга ─ */}
+        <section className={`grid gap-4 ${pari ? "xl:grid-cols-2" : ""}`} aria-label="Пари">
+          <div className="cc-panel p-5">
+            <SekciaGlava icon={Receipt} title="Счетоводство · от началото на годината" right={`от ${startOfYearDate}`} />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
+              <KpiCard label="Приход" value={formatMoney(revenueYtd)} hint={`от ${startOfYearDate}`} color="#e5c069" href="/admin/accounting" />
+              <KpiCard label="Получени" value={formatMoney(receivedYtd)} hint="YTD плащания" color="#35c08c" href="/admin/payments" />
+              <KpiCard label="Повтарящ се / мес" value={formatMoney(totalMrr)} hint={`GPS ${formatMoney(gpsMrr)} · абонаменти ${formatMoney(subsMrr)}`} color="#35c08c" href="/admin/recurring" />
+              <KpiCard label="Разходи" value={formatMoney(expensesYtd)} hint="YTD разходи" color="#e08a3c" href="/admin/expenses" />
+              <KpiCard label="Печалба" value={formatMoney(profitYtd)} hint="YTD получени − разходи" color={profitYtd >= 0 ? "#35c08c" : "#e2574e"} href="/admin/accounting" />
+              <KpiCard label="Неплатени" value={formatMoney(unpaidInvoicesTotal)} hint="чакащи фактури" color="#e08a3c" href="/admin/invoices" />
+              <KpiCard label="GPS YTD" value={formatMoney(gpsRevenueYtd)} hint={`${gpsInvoicesYtd.length} фактури · ${gpsOpenYtd} чакат`} color="#d9a74a" href="/admin/gps" />
+              <KpiCard label="Meta лидове YTD" value={metaLeadsYtd || "—"} hint={`Разход: ${metaSpendHint} · отделни валути`} color="#1877F2" href="/admin/meta-ads" />
             </div>
           </div>
 
-          <div>
-            <h2 className="hud mb-3">Продажби и счетоводство</h2>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-              <NavCard href="/admin/follow-up" label="Sales follow-up" hint={needToHearToday > 0 ? `${needToHearToday} за чуване днес` : "всичко чисто"} />
-              <NavCard href="/admin/accounting" label="Счетоводно табло" hint="приходи и плащания" />
-              <NavCard href="/admin/invoices" label="Фактури" hint={awaitingPaymentCount > 0 ? `${awaitingPaymentCount} чакат плащане` : "всичко платено"} />
-              <NavCard href="/admin/manual-review" label="Ръчна проверка" hint={manualReviewOpen > 0 ? `${manualReviewOpen} отворени` : "чисто"} />
-              <NavCard href="/admin/expenses" label="Разходи" hint="към доставчици" />
-              <NavCard href="/admin/recurring" label="Абонаменти" hint={subsActive.length > 0 ? `${subsActive.length} активни · ${formatMoney(subsMrr)}/мес` : "месечни услуги"} />
-              <NavCard href="/admin/gps" label="GPS устройства" hint={gpsActive.length > 0 ? `${gpsActive.length} активни · ${formatMoney(gpsMrr)}/мес` : "монтажи, история"} />
-              <NavCard href="/admin/documents" label="Документи" hint="фактури, OCR" />
-              <NavCard href="/admin/meta-ads" label="Meta анализ" hint="реклами днес" />
+          {pari && (
+            <div className="cc-panel p-5" style={redSignals.length > 0 ? { borderColor: "rgba(226, 87, 78, 0.4)" } : undefined}>
+              <SekciaGlava icon={Landmark} title="Пари · кредити, падежи, теглено в брой" right={<Link href="/admin/pari" className="hud hover:text-[var(--color-accent-cyan)]">всичко →</Link>} />
+              <div className="grid grid-cols-2 gap-3">
+                <KpiCard label="Дълг общо" value={formatMoney(pari.totals.payableCompany + pari.totals.payablePersonal)} hint={`фирма ${formatMoney(pari.totals.payableCompany)} · лично ${formatMoney(pari.totals.payablePersonal)}`} color="#e08a3c" href="/admin/pari" />
+                <KpiCard label="Плащания до 7 дни" value={formatMoney(pariSoon)} hint={`${pari.upcoming.filter((u) => u.daysLeft <= 7).length} падежа · вноски ${formatMoney(pari.totals.installmentsCompany + pari.totals.installmentsPersonal)}/мес`} color={pariSoon > 0 ? "#e5c069" : "#35c08c"} href="/admin/pari" />
+                <KpiCard label="Ни дължат" value={formatMoney(pari.totals.receivable)} hint={pari.totals.potential > 0 ? `+ ${formatMoney(pari.totals.potential)} за договаряне` : "вземания по договори"} color="#35c08c" href="/admin/pari" />
+                <KpiCard label="Теглени в брой" value={formatMoney(pariFocus?.cashWithdrawn ?? 0)} hint={pariFocus ? `${pariFocus.month} · от клиенти ${formatMoney(pariFocus.clientIncome)}` : "—"} color={(pariFocus?.cashWithdrawn ?? 0) > 1000 ? "#e2574e" : "#d9a74a"} href="/admin/pari" />
+              </div>
+              {redSignals.length > 0 && (
+                <p className="mt-3 flex items-start gap-2 rounded-md px-3 py-2 text-xs" style={{ color: "#e2574e", background: "rgba(226, 87, 78, 0.08)" }}>
+                  <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                  <span>
+                    {redSignals.map((s) => s.title).join(" · ")}{" "}
+                    <Link href="/admin/pari" className="underline">виж</Link>
+                  </span>
+                </p>
+              )}
             </div>
-          </div>
+          )}
+        </section>
 
-          <div>
-            <h2 className="hud mb-3">Канали и автоматизация</h2>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-              <NavCard href="/admin/social" label="Социални мрежи" hint="скелет · готов за свързване" />
-              <NavCard href="/admin/chatbots" label="Чатботове" hint="база знания + сесии" />
-              <NavCard href="/admin/whatsapp" label="WhatsApp" hint="inbox · очаква верификация" />
-              <NavCard href="/admin/demo" label="Demo за клиенти" hint="публични мостри" />
-            </div>
+        {/* ─── Бързо към ───────────────────────────────────────────────── */}
+        <section className="cc-panel p-5" aria-label="Бързо към">
+          <h2 className="hud mb-3">Бързо към</h2>
+          <div className="space-y-3">
+            <BarzoRed title="CRM ядро">
+              <NavChip href="/admin/clients" label="Клиенти" hint="всички контакти" />
+              <NavChip href="/admin/new-leads" label="Нови лидове" hint={`72ч · ${newLeads72h}`} />
+              <NavChip href="/admin/bookings" label="Срещи" hint={`${upcomingBookings.length} предстоящи`} />
+              <NavChip href="/admin/leads" label="Meta лидове" hint={unprocessedMetaLeads > 0 ? `${unprocessedMetaLeads} необработени` : "обработени"} alert={unprocessedMetaLeads > 0} />
+              <NavChip href="/admin/email" label="Имейли" hint="прати към клиент" />
+              <NavChip href="/admin/ads" label="Реклами" hint="Meta кампании" />
+            </BarzoRed>
+            <BarzoRed title="Продажби и счетоводство">
+              <NavChip href="/admin/follow-up" label="Sales follow-up" hint={needToHearToday > 0 ? `${needToHearToday} за чуване днес` : "всичко чисто"} alert={needToHearToday > 0} />
+              <NavChip href="/admin/accounting" label="Счетоводно табло" hint="приходи и плащания" />
+              <NavChip href="/admin/invoices" label="Фактури" hint={awaitingPaymentCount > 0 ? `${awaitingPaymentCount} чакат плащане` : "всичко платено"} />
+              <NavChip href="/admin/manual-review" label="Ръчна проверка" hint={manualReviewOpen > 0 ? `${manualReviewOpen} отворени` : "чисто"} alert={manualReviewOpen > 0} />
+              <NavChip href="/admin/expenses" label="Разходи" hint="към доставчици" />
+              <NavChip href="/admin/recurring" label="Абонаменти" hint={subsActive.length > 0 ? `${subsActive.length} активни · ${formatMoney(subsMrr)}/мес` : "месечни услуги"} />
+              <NavChip href="/admin/gps" label="GPS устройства" hint={gpsActive.length > 0 ? `${gpsActive.length} активни · ${formatMoney(gpsMrr)}/мес` : "монтажи, история"} />
+              <NavChip href="/admin/documents" label="Документи" hint="фактури, OCR" />
+              <NavChip href="/admin/meta-ads" label="Meta анализ" hint="реклами днес" />
+            </BarzoRed>
+            <BarzoRed title="Канали и автоматизация">
+              <NavChip href="/admin/social" label="Социални мрежи" hint="скелет · готов за свързване" />
+              <NavChip href="/admin/chatbots" label="Чатботове" hint="база знания + сесии" />
+              <NavChip href="/admin/whatsapp" label="WhatsApp" hint="inbox · очаква верификация" />
+              <NavChip href="/admin/demo" label="Demo за клиенти" hint="публични мостри" />
+            </BarzoRed>
           </div>
         </section>
       </div>
@@ -838,15 +879,115 @@ export default async function AdminDashboard() {
   );
 }
 
-function NavCard({ href, label, hint }: { href: string; label: string; hint: string }) {
+// ── Екипът · продажби: кои 5 числа и как изглеждат ──────────────────────
+const EKIP_KLUCHOVE: DashKpi["key"][] = ["liidove", "nabirania", "zapisani", "showup", "sdelki"];
+
+const EKIP_IKONA: Record<DashKpi["key"], LucideIcon> = {
+  liidove: Users,
+  nabirania: PhoneCall,
+  vdignali: PhoneCall,
+  zapisani: CalendarPlus,
+  showup: UserCheck,
+  sdelki: Handshake,
+};
+
+const EKIP_CVYAT: Record<DashKpi["key"], string> = {
+  liidove: "#338ced",
+  nabirania: "#d9a74a",
+  vdignali: "#d9a74a",
+  zapisani: "#c98e5a",
+  showup: "#35c08c",
+  sdelki: "#e5c069",
+};
+
+/** Серията за мини-тенденцията — от редовете „По дни“ (най-новият ден идва пръв → обръщаме). Като в KpiTiles. */
+function ekipSeriya(key: DashKpi["key"], dni: DashDenRed[]): (number | null)[] {
+  const r = [...dni].reverse();
+  switch (key) {
+    case "liidove":
+      return r.map((d) => d.liidove);
+    case "nabirania":
+      return r.map((d) => d.nabirania);
+    case "vdignali":
+      return r.map((d) => (d.nabirania > 0 ? (100 * d.vdignali) / d.nabirania : null));
+    case "zapisani":
+      return r.map((d) => d.zapisani);
+    case "showup":
+      return r.map((d) => {
+        const n = d.provedeni + d.neDoshli;
+        return n > 0 ? (100 * d.provedeni) / n : null;
+      });
+    case "sdelki":
+      return r.map((d) => d.sdelki);
+  }
+}
+
+// ── Дребните части на страницата ─────────────────────────────────────────
+
+function SekciaGlava({ icon: Icon, iconColor, title, sub, right }: { icon: LucideIcon; iconColor?: string; title: string; sub?: string; right?: ReactNode }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+      <div className="min-w-0">
+        <h3 className="flex items-center gap-2 font-display text-base font-semibold">
+          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: iconColor ?? "var(--color-accent-cyan)" }} /> {title}
+        </h3>
+        {sub && <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">{sub}</p>}
+      </div>
+      {right != null && (typeof right === "string" ? <span className="hud">{right}</span> : right)}
+    </div>
+  );
+}
+
+function EliChislo({ value, label, color }: { value: number | string; label: string; color: string }) {
+  return (
+    <div>
+      <p className="cc-kpi-value font-mono text-2xl font-bold tabular-nums" style={{ "--kpi": color } as CSSProperties}>{value}</p>
+      <p className="hud mt-1">{label}</p>
+    </div>
+  );
+}
+
+/** Ред в списъците „Днес и утре“ / „Просрочени“: икона, име, пояснение, час вдясно. */
+function Red({ href, icon: Icon, ton, title, sub, right }: { href?: string; icon: LucideIcon; ton?: string; title: string; sub: string; right: ReactNode }) {
+  const cls = "flex items-center gap-3 rounded-lg border border-[var(--color-border-default)] px-3 py-2.5 transition";
+  const style: CSSProperties = ton ? { borderLeft: `3px solid ${ton}` } : {};
+  const inner = (
+    <>
+      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} style={{ color: ton ?? "var(--color-accent-cyan)" }} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">{title}</p>
+        <p className="truncate text-[11px] text-[var(--color-text-tertiary)]">{sub}</p>
+      </div>
+      <div className="shrink-0 text-right">{right}</div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={`${cls} hover:border-[var(--color-accent-cyan)]/50`} style={style}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls} style={style}>
+      {inner}
+    </div>
+  );
+}
+
+function BarzoRed({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 md:flex-row md:items-start">
+      <p className="hud w-52 shrink-0 pt-2">{title}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function NavChip({ href, label, hint, alert }: { href: string; label: string; hint: string; alert?: boolean }) {
   const Icon = NAV_ICON[href] ?? LayoutDashboard;
   return (
-    <Link href={href} className="cc-navcard block p-4">
-      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-default)] bg-white/[0.03] text-[var(--color-accent-cyan)]">
-        <Icon className="h-5 w-5" strokeWidth={1.75} />
-      </span>
-      <p className="mt-3 text-sm font-bold text-[var(--color-text-primary)]">{label}</p>
-      <p className="text-[10px] text-[var(--color-text-tertiary)]">{hint}</p>
+    <Link href={href} className="cc-chip transition hover:border-[var(--color-accent-cyan)]/50" title={`${label} · ${hint}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-cyan)]" strokeWidth={1.75} />
+      <b>{label}</b>
+      <span className="text-[var(--color-text-tertiary)]" style={alert ? { color: "#e2574e" } : undefined}>{hint}</span>
     </Link>
   );
 }

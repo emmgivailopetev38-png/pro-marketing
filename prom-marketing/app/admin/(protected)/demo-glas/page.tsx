@@ -17,7 +17,8 @@ export const metadata = { robots: { index: false, follow: false }, title: "Гл�
  */
 export default function GlasovoDemoPage() {
   return (
-    <div style={{ maxWidth: 720 }}>
+    // cc-stage (10.12.2026): демото за клиенти остава тъмно и в светлия изглед
+    <div className="cc-stage" style={{ maxWidth: 720 }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>Гласово демо за клиенти</h1>
       <p style={{ opacity: 0.75, marginBottom: 24, lineHeight: 1.6 }}>
         Натисни и подай телефона на клиента. Отсреща е измислен автосервиз — агентът

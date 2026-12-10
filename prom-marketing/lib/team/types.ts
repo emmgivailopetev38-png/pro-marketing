@@ -54,6 +54,9 @@ export const TEAM_MODULES = [
   "oferti",
   "komisioni",
   "napredak",
+  // „Маркетинг“ (10.12.2026, Ивайло): целият текущ маркетинг на едно място — разходът, живите
+  // кампании и €/проведена среща. До числата, защото е за екипа по продажбите и за маркетинга.
+  "marketing",
   "belezhki",
   "demo",
   "razgovori",
@@ -103,6 +106,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   ceni: "Цени",
   komisioni: "Комисионни",
   napredak: "Напредък · моите числа",
+  marketing: "Маркетинг · разход, живите кампании, € на проведена среща",
   belezhki: "Бележки · за системата",
   demo: "Демо · системата, сайтът, видеата",
   oferti: "Оферти · PDF за клиента",
@@ -130,6 +134,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   ceni: "/ekip/ceni",
   komisioni: "/ekip/komisioni",
   napredak: "/ekip/napredak",
+  marketing: "/ekip/marketing",
   belezhki: "/ekip/belezhki",
   demo: "/ekip/demo",
   oferti: "/ekip/oferti",
