@@ -1,9 +1,8 @@
-/* Демо за Велизар (Натур Алимент: производство и разнос на месо). Същото светло семейство като демата на Иво
-   и Александър, със свой акцент: бордо „месарско“ червено за бутоните, H1 и номерата на стъпките.
-   Студената верига: охладено е светло синьо, замразено е по-наситено ледено синьо (с ❄).
-   Зеленото е само за активния разговор (точката, която пулсира, и вълната на гласа).
+/* Демо за Велизар (Натур Алимент), v2. Палитрата и шрифтът са от v1: бордо „месарско“ червено за бутоните и H1,
+   топъл светъл фон, тъмни „екрани“. Студената верига: охладено е светло синьо, замразено е наситено ледено синьо (с ❄).
+   Зеленото е само за живото: обаждане в разговор, точката, вълната на гласа и броячите на таблото.
    Двете фирми са неутрални чипове (топло сиво-кафяво и графит), за да не се бъркат със синьото.
-   Екраните (телефоните, плейърът, отговорът на анализа) са тъмни; всичко около тях е светло.
+   Смелото нещо е едно: тъмното табло с обажданията. Всичко около него е светло и тихо.
    Един шрифт: Manrope (--d-body от app/demo/layout.tsx), тежък за заглавията и числата. */
 
 .koren {
@@ -12,7 +11,7 @@
   --karta: #ffffff;
   --tekst: #1f1b16;
   --vtoro: #554e46;
-  --treto: #736b62;
+  --treto: #6b635a;
   --liniya: #e4dfd6;
   --liniya2: #cec6b9;
   --bordo: #9b1c2e;
@@ -27,6 +26,9 @@
   --zeleno-tamno: #145c36;
   --zeleno-svetlo: #e3f4ea;
   --zeleno-ekran: #5fd394;
+  --kehlibar: #fff4d9;
+  --kehlibar-liniya: #edd08a;
+  --kehlibar-tamno: #6f4a00;
   --firma1-fon: #ede3d3;
   --firma1: #5a4128;
   --firma1-liniya: #d6c4a8;
@@ -37,9 +39,15 @@
   --ekran3: #352c2f;
   color-scheme: light;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--fon);
   color: var(--tekst);
-  font-family: var(--d-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    var(--d-body),
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   font-size: 18px;
   line-height: 1.55;
   /* Стандартните кирилски форми (както в другите демота), не локалните на lang="bg". */
@@ -54,15 +62,19 @@
   box-sizing: border-box;
 }
 
-/* Глобалните заглавия са с широкия шрифт на сайта; тук е Manrope. */
-.koren :where(h1, h2, h3, h4) {
+.koren :where(h1, h2, h3, h4, h5) {
   font-family: inherit;
   margin: 0;
 }
 
-.koren :where(button, input) {
+.koren :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
+}
+
+.koren :where(button) {
+  background: none;
+  border: 0;
 }
 
 .koren :focus-visible {
@@ -72,9 +84,9 @@
 
 .obvivka {
   width: 100%;
-  max-width: 1136px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding-inline: 20px;
+  padding-inline: 16px;
 }
 
 .skrito {
@@ -113,7 +125,7 @@
   justify-content: center;
   gap: 10px;
   min-height: 56px;
-  padding: 0 26px;
+  padding: 0 24px;
   border: 1.5px solid transparent;
   border-radius: 12px;
   font-size: 17px;
@@ -128,75 +140,90 @@
     color 0.15s ease;
 }
 
-.btn:disabled {
-  opacity: 0.42;
+.koren .btn:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 
-.btnGlaven {
+.koren .btnGlaven {
   background: var(--bordo);
   color: #fff;
 }
 
-.btnGlaven:not(:disabled):hover {
+.koren .btnGlaven:not(:disabled):hover {
   background: var(--bordo-tamen);
 }
 
-.btnVtori {
+.koren .btnVtori {
   background: var(--karta);
   color: var(--tekst);
   border-color: var(--liniya2);
 }
 
-.btnVtori:not(:disabled):hover {
+.koren .btnVtori:not(:disabled):hover {
   border-color: var(--tekst);
 }
 
-.btnTih {
+.koren .btnTih {
   background: transparent;
   color: var(--tekst);
   border-color: var(--liniya2);
 }
 
-.btnTih:hover {
+.koren .btnTih:hover {
   border-color: var(--tekst);
 }
 
-.btnMalak {
+.koren .btnMalak {
   min-height: 48px;
   padding: 0 16px;
   font-size: 16px;
 }
 
-.btnSvetal {
+.koren .btnSvetal {
   background: #fff;
   color: var(--bordo-tamen);
 }
 
-.btnSvetal:hover {
+.koren .btnSvetal:hover {
   background: var(--bordo-svetal);
 }
 
-.btnKontur {
+.koren .btnKontur {
   background: transparent;
   color: #fff;
   border-color: rgba(255, 255, 255, 0.45);
 }
 
-.btnKontur:hover {
+.koren .btnKontur:hover {
   border-color: #fff;
+}
+
+/* Връзка в текста, която е бутон (сменя екрана). */
+.vrazka {
+  display: inline;
+  padding: 0;
+  color: var(--bordo);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* ───────── общи за секциите ───────── */
 
 .sekcia {
-  padding: 64px 0;
+  padding: 56px 0;
   scroll-margin-top: 8px;
 }
 
 .sekciaByala {
   background: var(--karta);
   border-block: 1px solid var(--liniya);
+}
+
+.kotva {
+  scroll-margin-top: 8px;
 }
 
 .h2 {
@@ -228,7 +255,7 @@
   color: var(--vtoro);
 }
 
-/* ───────── зелената точка: разговорът е на живо ───────── */
+/* ───────── дребни общи елементи ───────── */
 
 .zelenaTochka {
   position: relative;
@@ -249,7 +276,15 @@
   animation: pulsira 1.6s ease-out infinite;
 }
 
-/* Вълната на гласа: няколко ленти, които се движат. */
+.sivaTochka {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
 .valna {
   display: inline-flex;
   align-items: center;
@@ -279,10 +314,8 @@
   animation-delay: 0.65s;
 }
 
-/* Студената верига и двете фирми. */
 .vid,
-.firma,
-.etiket {
+.firma {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
@@ -315,12 +348,6 @@
   border-color: var(--firma2-fon);
 }
 
-.etiket {
-  background: var(--bordo-svetal);
-  color: var(--bordo-tamen);
-  border: 1px solid var(--bordo-sreden);
-}
-
 .kg {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -337,7 +364,7 @@
 /* ───────── 1. начало ───────── */
 
 .hero {
-  padding: 36px 0 60px;
+  padding: 36px 0 56px;
 }
 
 .heroMrezha {
@@ -383,15 +410,21 @@
 
 .heroButoni {
   display: grid;
-  gap: 12px;
-  margin-top: 30px;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.heroPod {
+  margin-top: 10px;
+  font-size: 15.5px;
+  color: var(--vtoro);
 }
 
 .sledvashtaStapka {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 20px;
   max-width: 52ch;
   padding: 14px 16px;
   background: var(--karta);
@@ -418,7 +451,6 @@
   color: var(--bordo);
 }
 
-/* Телефонът вдясно се показва само на широк екран: на телефона демото е малко по-надолу. */
 .heroVizia {
   display: none;
 }
@@ -578,7 +610,7 @@
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 10px;
-  padding: 20px 18px 22px;
+  padding: 20px 16px 22px;
   background: var(--karta);
 }
 
@@ -655,178 +687,177 @@
   color: var(--vtoro);
 }
 
-/* ───────── 3. демото ───────── */
+/* ───────── 3. системата (рамката) ───────── */
 
 .demo {
-  background: var(--karta);
+  background: var(--fon2);
   border-block: 1px solid var(--liniya);
 }
 
-.kontroli {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.sistema {
   margin-top: 28px;
+  overflow: hidden;
+  background: var(--karta);
+  border: 1px solid var(--liniya2);
+  border-radius: 20px;
+  box-shadow: 0 40px 80px -50px rgba(60, 12, 22, 0.55);
+  scroll-margin-top: 10px;
 }
 
-/* Лентата с напредъка: 1 Вечерта · 2 Обаждането · 3 Офисът · 4 Анализът. */
-.napredak {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  background: var(--fon2);
-  border: 1px solid var(--liniya);
-  border-radius: 14px;
+.sistemaGlava {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 14px;
+  background: var(--ekran);
+  color: #fff;
 }
 
-.napredak button {
+.sistemaIme {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 52px;
-  padding: 6px 10px;
-  border-radius: 10px;
+  gap: 10px;
   font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--vtoro);
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.8);
 }
 
-.napredak button[aria-current="step"] {
-  background: var(--karta);
-  color: var(--tekst);
-  box-shadow:
-    0 1px 2px rgba(31, 27, 22, 0.1),
-    0 0 0 1px var(--liniya2);
+.sistemaIme b {
+  color: #fff;
+  font-weight: 800;
 }
 
-.napredakNomer {
+.sistemaLogo {
   display: grid;
   place-items: center;
   flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--karta);
-  border: 1.5px solid var(--liniya2);
-  color: var(--treto);
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.napredakNomer svg {
-  width: 15px;
-  height: 15px;
-}
-
-.napredak button[data-s="aktivna"] .napredakNomer {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--bordo);
-  border-color: var(--bordo);
+  font-size: 13px;
+  font-weight: 800;
   color: #fff;
 }
 
-.napredak button[data-s="gotova"] .napredakNomer,
-.napredak button[data-s="otvorena"] .napredakNomer {
-  background: var(--bordo-svetal);
-  border-color: var(--bordo-sreden);
-  color: var(--bordo);
-}
-
-.stapki {
-  position: relative;
-  margin-top: 24px;
-}
-
-.stapka {
-  position: relative;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  column-gap: 14px;
-  align-items: center;
-  padding: 22px 0;
-  border-top: 1px solid var(--liniya);
-  scroll-margin-top: 16px;
-}
-
-.stapka:first-child {
-  border-top: 0;
-}
-
-.vazel {
-  grid-column: 1;
-  grid-row: 1;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--liniya2);
-  border-radius: 50%;
-  background: var(--fon2);
-  color: var(--treto);
-  font-size: 17px;
-  font-weight: 800;
+.sistemaChas {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
   font-variant-numeric: tabular-nums;
 }
 
-.stapka[data-s="aktivna"] .vazel {
-  background: var(--bordo);
-  border-color: var(--bordo);
-  color: #fff;
+.sistemaTyalo {
+  display: grid;
 }
 
-.stapka[data-s="gotova"] .vazel,
-.stapka[data-s="otvorena"] .vazel {
-  background: var(--bordo-svetal);
-  border-color: var(--bordo-sreden);
-  color: var(--bordo);
+/* Менюто: на телефон лента с раздели, която се скролва в себе си. */
+.meniu {
+  min-width: 0;
+  background: var(--fon);
+  border-bottom: 1px solid var(--liniya);
 }
 
-.stapkaZ {
-  grid-column: 2;
-  grid-row: 1;
+.meniu ul {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  gap: 4px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
-.stapkaNomer {
-  font-size: 14px;
-  font-weight: 700;
+.meniu li {
+  flex: none;
+}
+
+.meniu button {
+  display: grid;
+  gap: 1px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.meniu button:hover {
+  background: var(--fon2);
+}
+
+.meniu button[aria-current="page"] {
+  background: var(--karta);
+  box-shadow:
+    inset 0 -3px 0 var(--bordo),
+    0 0 0 1px var(--liniya);
+}
+
+.meniuIme {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.meniuZa {
+  font-size: 13px;
+  line-height: 1.3;
   color: var(--vtoro);
 }
 
-.stapkaIme {
-  font-size: 21px;
+.ekran {
+  min-width: 0;
+  padding: 18px 14px 20px;
+}
+
+.ekranZ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: 24px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
 
-.stapka[data-s="zaklyuchena"] .stapkaIme {
-  color: var(--treto);
+.ekranZ span {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vtoro);
 }
 
-.stapkaTyalo {
-  grid-column: 1 / -1;
+.ekranTyalo {
   display: grid;
-  gap: 18px;
-  padding-top: 18px;
+  gap: 16px;
+  margin-top: 12px;
 }
 
-.tekstStapka {
+.ekranUvod {
   max-width: 64ch;
   font-size: 17px;
   line-height: 1.5;
   color: var(--vtoro);
+}
+
+.praznoEkran {
+  padding: 22px 18px;
+  border: 1.5px dashed var(--liniya2);
+  border-radius: 14px;
+  font-size: 16px;
+  color: var(--vtoro);
+}
+
+.vodach {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--liniya);
 }
 
 .dvoyno {
@@ -842,10 +873,11 @@
 }
 
 .karta {
+  min-width: 0;
   overflow: hidden;
   background: var(--karta);
   border: 1px solid var(--liniya);
-  border-radius: 16px;
+  border-radius: 14px;
 }
 
 .kartaGlava {
@@ -853,31 +885,11 @@
   background: var(--fon);
   border-bottom: 1px solid var(--liniya);
   font-size: 16px;
+  font-weight: 800;
   line-height: 1.35;
 }
 
-.kartaGlava b {
-  font-weight: 800;
-}
-
-.kartaTyalo {
-  display: grid;
-  gap: 12px;
-  padding: 14px 16px 16px;
-}
-
-.spinnerMalak {
-  display: inline-block;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--bordo-sreden);
-  border-top-color: var(--bordo);
-  border-radius: 50%;
-  animation: varti 0.8s linear infinite;
-}
-
-/* ───────── стъпка 1: списъкът за утре ───────── */
+/* ───────── екран: списък за утре ───────── */
 
 .spisak li + li {
   border-top: 1px solid var(--liniya);
@@ -967,19 +979,38 @@
 }
 
 .izbor button:disabled[aria-pressed="false"] {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .broyach {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 6px;
+  gap: 4px 18px;
   padding: 12px 16px;
   background: var(--fon);
   border-top: 1px solid var(--liniya);
   font-size: 16px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+.promoKutia {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bordo-svetal);
+  border: 1px solid var(--bordo-sreden);
+  border-radius: 14px;
+}
+
+.promoKutiaZ {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.promoKutia .vrazka {
+  justify-self: start;
+  min-height: 44px;
 }
 
 .promocii {
@@ -991,7 +1022,7 @@
 .promo {
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--bordo-svetal);
+  background: var(--karta);
   border: 1px solid var(--bordo-sreden);
   color: var(--bordo-tamen);
   font-size: 15px;
@@ -1010,25 +1041,441 @@
   color: var(--zamr);
 }
 
-/* ───────── стъпка 2: обаждането ───────── */
+/* ───────── екран: обаждания (таблото на живо) ───────── */
 
-.razgovorMrezha {
+.tablo {
   display: grid;
-  gap: 18px;
+  gap: 14px;
+  padding: 14px;
+  background: var(--ekran);
+  border-radius: 16px;
+  color: #fff;
 }
 
-.razgovorKolona {
-  display: grid;
+.tablo :focus-visible {
+  outline-color: #fff;
+}
+
+.taboloGlava {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+}
+
+.taboloChas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.taboloChas b {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.taboloChas .zelenaTochka {
+  background: var(--zeleno-ekran);
+}
+
+.taboloButoni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.koren .btnTablo {
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.koren .btnTabloTih {
+  min-height: 48px;
+  padding: 0 16px;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 15.5px;
+}
+
+.koren .btnTabloTih:hover {
+  border-color: #fff;
+}
+
+.broyachi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+.broyachi > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--ekran2);
+}
+
+.broyachi dt {
+  order: 2;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.broyachi dd {
+  order: 1;
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  animation: iskacha 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.broyachi > div[data-akcent="1"] dd {
+  color: var(--zeleno-ekran);
+}
+
+.broyachOt {
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.taboloMrezha {
+  display: grid;
+  gap: 16px;
+}
+
+.taboloLyavo {
+  display: grid;
+  align-content: start;
+  gap: 16px;
   min-width: 0;
 }
 
-/* „Телефонът“: тъмна рамка с плейъра горе и разговора под него. */
+.obazhdania {
+  display: grid;
+  gap: 6px;
+}
+
+.obRed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 12px;
+  background: var(--karta);
+  border: 1px solid var(--liniya);
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.obRed:hover {
+  border-color: var(--liniya2);
+}
+
+.obRed[aria-pressed="true"] {
+  border-color: var(--bordo);
+  box-shadow: 0 0 0 1px var(--bordo);
+}
+
+.obChas {
+  grid-row: 1 / span 2;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--vtoro);
+  font-variant-numeric: tabular-nums;
+}
+
+.obIme {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.obStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--vtoro);
+  font-variant-numeric: tabular-nums;
+}
+
+.obRed[data-faza="chaka"] .obIme {
+  color: var(--vtoro);
+}
+
+.obRed[data-faza="zvani"] {
+  background: var(--kehlibar);
+  border-color: var(--kehlibar-liniya);
+}
+
+.obRed[data-faza="zvani"] .obStatus {
+  color: var(--kehlibar-tamno);
+}
+
+.obRed[data-faza="govori"] {
+  background: var(--zeleno-svetlo);
+  border-color: #9fd3b4;
+}
+
+.obRed[data-faza="govori"] .obStatus {
+  color: var(--zeleno-tamno);
+}
+
+.obRed[data-faza="gotovo"] .obStatus {
+  color: var(--tekst);
+  animation: poyava 0.3s ease-out both;
+}
+
+.obRed[data-faza="gotovo"][data-ishod="zayavka"] .obStatus {
+  color: var(--zeleno-tamno);
+}
+
+.obRed[data-faza="gotovo"][data-ishod="malka"] .obStatus {
+  color: var(--kehlibar-tamno);
+}
+
+.zvaniIkona {
+  display: inline-block;
+  animation: zvani 0.6s ease-in-out infinite;
+}
+
+/* Лентата „Какво стана“ */
+
+.lenta2 {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lentaZ {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.lentaRedove {
+  display: grid;
+  overflow: hidden;
+  background: var(--karta);
+  border: 1px solid var(--liniya);
+  border-radius: 12px;
+}
+
+.lentaRed {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--liniya);
+  font-size: 15px;
+  line-height: 1.4;
+  animation: poyava 0.35s ease-out both;
+}
+
+.lentaRed:first-child {
+  border-top: 0;
+}
+
+.lentaChas {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lentaKoi {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bordo-svetal);
+  color: var(--bordo-tamen);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lentaKoi[data-koi="chovek"] {
+  background: var(--fon2);
+  color: var(--vtoro);
+}
+
+.lentaTekst {
+  grid-column: 1 / -1;
+}
+
+.lentaPrazno {
+  padding: 14px 12px;
+  font-size: 15px;
+  color: var(--vtoro);
+}
+
+/* Картата на обаждането, като картона след разговор в CRM-а */
+
+.kartaOb {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--fon);
+  border: 1px solid var(--liniya2);
+  border-radius: 16px;
+  scroll-margin-top: 12px;
+}
+
+.kartaObGlava h4 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.kartaObGlava p {
+  font-size: 14.5px;
+  color: var(--vtoro);
+}
+
+.kartaObPrazno {
+  font-size: 16px;
+  color: var(--vtoro);
+}
+
+.kartaObZhivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--zeleno-tamno);
+  font-variant-numeric: tabular-nums;
+}
+
+.kartaObPoleta {
+  display: grid;
+  margin: 0;
+  background: var(--karta);
+  border: 1px solid var(--liniya);
+  border-radius: 12px;
+}
+
+.kartaObPoleta > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--liniya);
+}
+
+.kartaObPoleta > div:first-child {
+  border-top: 0;
+}
+
+.kartaObPoleta dt {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--vtoro);
+}
+
+.kartaObPoleta dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.kartaObRezultat {
+  font-weight: 800;
+}
+
+.kartaObRezultat[data-ishod="zayavka"] {
+  color: var(--zeleno-tamno);
+}
+
+.kartaObRezultat[data-ishod="malka"] {
+  color: var(--kehlibar-tamno);
+}
+
+.kartaObZadacha {
+  font-weight: 700;
+}
+
+.porachka {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.porachka li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.porachka b {
+  font-weight: 800;
+}
+
+.kartaObPrepis {
+  display: grid;
+  gap: 10px;
+}
+
+.kartaObPodZ {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.prepis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prepis .balon[data-koi="klient"] {
+  background: var(--karta);
+  border: 1px solid var(--liniya);
+}
+
+.zapisanoOt {
+  font-size: 13.5px;
+  color: var(--vtoro);
+}
+
+/* ───────── плейърът със записа (от v1) ───────── */
+
+.pleyarObvivka {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
 .tel2 {
-  padding: 10px;
+  padding: 8px;
   background: var(--ekran);
-  border-radius: 28px;
-  box-shadow: 0 30px 60px -36px rgba(80, 14, 26, 0.55);
+  border-radius: 22px;
   color: #fff;
 }
 
@@ -1039,9 +1486,9 @@
 .pleyar {
   display: grid;
   gap: 12px;
-  padding: 14px;
+  padding: 12px;
   background: var(--ekran2);
-  border-radius: 20px;
+  border-radius: 16px;
 }
 
 .pleyarGore {
@@ -1084,9 +1531,9 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 56px;
-  padding: 0 22px;
-  border-radius: 14px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 12px;
   background: var(--bordo);
   color: #fff;
   font-size: 17px;
@@ -1095,11 +1542,16 @@
   transition: background-color 0.15s ease;
 }
 
-.pusniBtn:hover {
+.koren .pusniBtn {
+  background: var(--bordo);
+  color: #fff;
+}
+
+.koren .pusniBtn:hover {
   background: var(--bordo-tamen);
 }
 
-.pusniBtn[data-sviri="1"] {
+.koren .pusniBtn[data-sviri="1"] {
   background: #fff;
   color: var(--ekran);
 }
@@ -1117,13 +1569,13 @@
   background: var(--fon2);
 }
 
-.lentaRed {
+/* Лентата на напредъка на записа: <input type="range">, висока 44px за пръста. */
+.pleyarLenta {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-/* Лентата на напредъка: <input type="range">, висока 44px за пръста, видимо е само тънката линия. */
 .lenta {
   --p: 0%;
   flex: 1 1 auto;
@@ -1139,7 +1591,11 @@
 .lenta::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--zeleno-ekran) 0 var(--p), rgba(255, 255, 255, 0.22) var(--p) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--zeleno-ekran) 0 var(--p),
+    rgba(255, 255, 255, 0.22) var(--p) 100%
+  );
 }
 
 .lenta::-webkit-slider-thumb {
@@ -1193,10 +1649,7 @@
 .pleyarBtn {
   min-height: 44px;
   padding: 0 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
   border-radius: 10px;
-  background: transparent;
-  color: #fff;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -1205,11 +1658,17 @@
     border-color 0.15s ease;
 }
 
-.pleyarBtn:not(:disabled):hover {
+.koren .pleyarBtn {
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+}
+
+.koren .pleyarBtn:not(:disabled):hover {
   border-color: #fff;
 }
 
-.pleyarBtn[aria-pressed="true"] {
+.koren .pleyarBtn[aria-pressed="true"] {
   background: #fff;
   border-color: #fff;
   color: var(--ekran);
@@ -1233,48 +1692,15 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* На телефона: заявката като лента под плейъра. На широк екран картата е до разговора и лентата не трябва. */
-.kompaktna {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 44px;
-  margin-top: 10px;
-  padding: 8px 14px;
-  background: var(--karta);
-  border-radius: 14px;
-  color: var(--tekst);
-  font-size: 14.5px;
-  line-height: 1.35;
-}
-
-.kompaktnaZ {
-  flex: none;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.kompaktnaRed {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
-  color: var(--vtoro);
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  animation: poyava 0.3s ease-out both;
-}
-
 .chat {
   display: flex;
   flex-direction: column;
   gap: 10px;
   height: 340px;
-  margin-top: 10px;
-  padding: 10px 6px 12px;
+  margin-top: 8px;
+  padding: 8px 6px 12px;
   overflow-y: auto;
-  border-radius: 18px;
+  border-radius: 14px;
 }
 
 .chatPodskazka {
@@ -1286,9 +1712,9 @@
 }
 
 .balon {
-  max-width: 86%;
+  max-width: 88%;
   padding: 10px 14px 12px;
-  border-radius: 18px 18px 18px 6px;
+  border-radius: 16px 16px 16px 6px;
   background: var(--ekran3);
   color: #fff;
   overflow-wrap: anywhere;
@@ -1298,7 +1724,7 @@
 
 .balon[data-koi="klient"] {
   align-self: flex-end;
-  border-radius: 18px 18px 6px 18px;
+  border-radius: 16px 16px 6px 16px;
   background: #f4eee9;
   color: var(--tekst);
 }
@@ -1312,7 +1738,7 @@
 }
 
 .balon p {
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.45;
 }
 
@@ -1324,7 +1750,7 @@
   font-size: 13px;
   font-weight: 800;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .balonKoi .valna {
@@ -1345,219 +1771,7 @@
   color: var(--vtoro);
 }
 
-.zayavkaKolona {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  min-width: 0;
-}
-
-.zayavka {
-  overflow: hidden;
-  background: var(--karta);
-  border: 1px solid var(--liniya);
-  border-radius: 16px;
-  box-shadow: 0 18px 40px -30px rgba(31, 27, 22, 0.45);
-}
-
-.zayavkaTyalo {
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-}
-
-.zayavkaPrazno {
-  display: grid;
-  place-items: center;
-  gap: 8px;
-  min-height: 120px;
-  padding: 16px;
-  border: 1.5px dashed var(--liniya2);
-  border-radius: 12px;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--treto);
-  text-align: center;
-}
-
-.slusha {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  color: var(--zeleno);
-}
-
-.zayavkaRedove {
-  display: grid;
-  gap: 8px;
-}
-
-.zayavkaRed {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--fon);
-  border: 1px solid var(--liniya);
-  border-radius: 12px;
-  animation: vliza 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.zayavkaArtikul {
-  font-size: 16.5px;
-  line-height: 1.35;
-}
-
-.zayavkaArtikul b {
-  font-weight: 800;
-}
-
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.statusOk,
-.statusPratena {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 800;
-  line-height: 1.4;
-  animation: iskacha 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-}
-
-.statusOk {
-  background: var(--zeleno-svetlo);
-  color: var(--zeleno-tamno);
-}
-
-.statusPratena {
-  background: var(--bordo-svetal);
-  color: var(--bordo-tamen);
-}
-
-.zadacha {
-  padding: 12px 14px;
-  background: var(--karta);
-  border: 1.5px dashed var(--firma1-liniya);
-  border-radius: 14px;
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.4;
-  animation: spuska 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.sled {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  background: var(--fon);
-  border: 1px solid var(--liniya);
-  border-radius: 18px;
-  animation: poyava 0.35s ease-out both;
-}
-
-.malkiChisla {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.malkiChisla li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  background: var(--karta);
-  border: 1px solid var(--liniya);
-  border-radius: 14px;
-  font-size: 14.5px;
-  line-height: 1.3;
-  color: var(--vtoro);
-}
-
-.malkiChisla b {
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--tekst);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ───────── стъпка 3: офисът ───────── */
-
-.ofisMrezha {
-  display: grid;
-  gap: 18px;
-  align-items: start;
-}
-
-.malakTel {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  max-width: 360px;
-  padding: 16px 14px;
-  background: var(--ekran);
-  border-radius: 26px;
-  color: #fff;
-}
-
-.malakTelGlava {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.72);
-  text-align: center;
-}
-
-/* Поле от страницата на търговеца: малък етикет отгоре, стойността отдолу. */
-.telPole {
-  display: grid;
-  gap: 3px;
-  padding: 10px 14px 12px;
-  border-radius: 14px;
-  background: #f4eee9;
-  color: var(--tekst);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.telPole span {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--vtoro);
-}
-
-.cheteTel,
-.prieta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-  animation: poyava 0.3s ease-out both;
-}
-
-.cheteTel {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.cheteTel .spinnerMalak {
-  border-color: rgba(255, 255, 255, 0.25);
-  border-top-color: #fff;
-}
-
-.prieta {
-  color: var(--zeleno-ekran);
-}
+/* ───────── екран: заявки ───────── */
 
 .tablicaGlava {
   display: flex;
@@ -1568,10 +1782,10 @@
   padding: 12px 14px;
   background: var(--fon);
   border-bottom: 1px solid var(--liniya);
-  font-size: 16px;
 }
 
-.tablicaGlava b {
+.tablicaZ {
+  font-size: 17px;
   font-weight: 800;
 }
 
@@ -1596,20 +1810,30 @@
     color 0.15s ease;
 }
 
-.filtri button:hover {
+.koren .filtri button {
+  border: 1.5px solid var(--liniya2);
+  background: var(--karta);
+}
+
+.koren .filtri button:hover {
   border-color: var(--tekst);
 }
 
-.filtri button[aria-pressed="true"] {
+.koren .filtri button[aria-pressed="true"] {
   background: var(--tekst);
   border-color: var(--tekst);
   color: #fff;
 }
 
-/* Таблицата е само за широк екран; на телефона същите редове са карти. */
+/* Широката таблица се скролва в собствената си рамка. */
+.tablicaSkrol {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
 .tablica {
-  display: none;
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 15.5px;
   line-height: 1.4;
@@ -1626,7 +1850,7 @@
 }
 
 .tablica td {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-top: 1px solid var(--liniya);
   vertical-align: middle;
 }
@@ -1639,18 +1863,18 @@
   font-weight: 800;
 }
 
-.tablica .kgKol {
+.kgKol {
   font-weight: 800;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.tablica tr[data-nov="1"] td {
-  animation: poyava 0.4s ease-out both;
+.tablica th.kgKol {
+  text-align: right;
 }
 
-.tablica tr[data-ok="1"] td {
-  background: #f3faf5;
+.tablica tr[data-nov="1"] td {
+  animation: poyava 0.4s ease-out both;
 }
 
 .otkade {
@@ -1660,88 +1884,260 @@
   white-space: nowrap;
 }
 
-.vProizvodstvo {
+.hape {
   display: inline-flex;
-  align-items: center;
-  width: fit-content;
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--zeleno-svetlo);
-  color: var(--zeleno-tamno);
+  background: var(--kehlibar);
+  border: 1px solid var(--kehlibar-liniya);
+  color: var(--kehlibar-tamno);
   font-size: 13.5px;
   font-weight: 800;
   line-height: 1.45;
   white-space: nowrap;
+}
+
+.hape[data-ok="1"] {
+  background: var(--zeleno-svetlo);
+  border-color: #b9dcc6;
+  color: var(--zeleno-tamno);
   animation: iskacha 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
 }
 
-.tablica .vProizvodstvo {
+.tablicaDolu {
   display: flex;
-  margin-top: 4px;
-}
-
-.redKarti {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-}
-
-.redKarta {
-  display: grid;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
   padding: 12px 14px;
-  background: var(--karta);
-  border: 1px solid var(--liniya);
-  border-radius: 12px;
-}
-
-.redKarta[data-nov="1"] {
-  animation: vliza 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.redKarta[data-ok="1"] {
-  background: #f3faf5;
-  border-color: #b9dcc6;
-}
-
-.redKartaKlient {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--vtoro);
-}
-
-.redKartaArtikul {
-  font-size: 16.5px;
-  line-height: 1.35;
-}
-
-.redKartaArtikul b {
-  font-weight: 800;
-}
-
-.broyachTablica {
-  padding: 12px 16px;
   background: var(--fon);
   border-top: 1px solid var(--liniya);
-  font-size: 15.5px;
+}
+
+.sbor {
+  font-size: 16px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.ofisDolu {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
+.ofisMrezha {
+  display: grid;
+  gap: 18px;
+  align-items: start;
 }
 
-/* ───────── стъпка 4: анализът ───────── */
+/* Телефонът на търговеца */
+.malakTel {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  padding: 16px 14px 18px;
+  background: var(--ekran);
+  border-radius: 26px;
+  color: #fff;
+}
+
+.malakTel :focus-visible {
+  outline-color: #fff;
+}
+
+.malakTelGlava {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+.telPole {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px 10px;
+  border-radius: 14px;
+  background: #f4eee9;
+  color: var(--tekst);
+}
+
+.telPole > span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--vtoro);
+}
+
+.telPole select,
+.telPole textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--liniya2);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.telPole textarea {
+  resize: vertical;
+}
+
+.telPole :focus-visible {
+  outline-color: var(--bordo);
+}
+
+.telPodskazka {
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.telPrazno {
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.razpoznato {
+  display: grid;
+  gap: 8px;
+}
+
+.razpFirma {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ekran2);
+}
+
+.razpFirma ul {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+}
+
+.razpFirma b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nepoznat {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--kehlibar);
+  color: var(--kehlibar-tamno);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.telStatus {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--zeleno-ekran);
+}
+
+.telStatus:empty {
+  display: none;
+}
+
+/* Листът за производството: бял лист като за печат */
+.list {
+  min-width: 0;
+  padding: 22px 20px 18px;
+  background: #fff;
+  border: 1px solid #ddd6ca;
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 #ddd6ca,
+    0 2px 0 #fff,
+    0 3px 0 #ddd6ca,
+    0 24px 40px -30px rgba(31, 27, 22, 0.45);
+}
+
+.listGlava {
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--tekst);
+}
+
+.listGlava h4 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.listGlava p {
+  font-size: 14.5px;
+  color: var(--vtoro);
+}
+
+.listFirma {
+  margin-top: 16px;
+}
+
+.listFirma h5 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.listTablica {
+  width: 100%;
+  margin-top: 4px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.listTablica th,
+.listTablica td {
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--liniya2);
+  text-align: left;
+}
+
+.listTablica thead th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vtoro);
+}
+
+.listTablica td + td,
+.listTablica th + th {
+  padding-left: 10px;
+}
+
+.listTablica tfoot th,
+.listTablica tfoot td {
+  border-bottom: 0;
+  border-top: 1.5px solid var(--tekst);
+  font-weight: 800;
+}
+
+.listTablica .kgKol {
+  text-align: right;
+}
+
+.listDolu {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--vtoro);
+}
+
+/* ───────── екран: анализ ───────── */
+
+.analizMrezha {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
 
 .otchet {
-  padding: 18px;
-  background: var(--fon);
-  border: 1px solid var(--liniya);
-  border-radius: 20px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 .otchetGlava {
@@ -1751,11 +2147,10 @@
   gap: 8px 12px;
 }
 
-.otchetGlava b {
-  font-size: 20px;
+.otchetGlava h4 {
+  font-size: 19px;
   font-weight: 800;
   line-height: 1.25;
-  letter-spacing: -0.01em;
 }
 
 .otchetGlava span {
@@ -1769,24 +2164,26 @@
 
 .plochki {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 16px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--liniya);
+  border: 1px solid var(--liniya);
+  border-radius: 14px;
 }
 
 .plochka {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 6px;
+  padding: 12px 14px;
   background: var(--karta);
-  border: 1px solid var(--liniya);
-  border-radius: 14px;
 }
 
 .plochka dt {
   order: 2;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.3;
   color: var(--vtoro);
 }
@@ -1794,159 +2191,614 @@
 .plochkaChislo {
   order: 1;
   margin: 0;
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
-.plochkaPod {
-  order: 3;
-  margin: -4px 0 0;
-  font-size: 13.5px;
-  line-height: 1.3;
-  color: var(--treto);
-}
-
-.plochka[data-vid="akcent"] {
+.plochka[data-akcent="1"] {
   background: var(--bordo);
-  border-color: var(--bordo);
   color: #fff;
 }
 
-.plochka[data-vid="akcent"] dt {
-  color: rgba(255, 255, 255, 0.9);
+.plochka[data-akcent="1"] dt {
+  color: rgba(255, 255, 255, 0.92);
 }
 
-.otchetBlokove {
-  display: grid;
-  gap: 12px;
-}
-
-.blok {
-  min-width: 0;
-  padding: 16px 18px;
-  background: var(--karta);
-  border: 1px solid var(--liniya);
-  border-radius: 16px;
-}
-
-.blokZ {
-  margin-bottom: 8px;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.blokRedove li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--liniya);
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.blokRedove li:first-child {
-  border-top: 0;
-  padding-top: 2px;
-}
-
-.blokRedove b {
-  font-weight: 800;
-}
-
-.zaPoseshtenie {
-  flex: none;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--bordo-svetal);
-  border: 1px solid var(--bordo-sreden);
-  color: var(--bordo-tamen);
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.45;
-  white-space: nowrap;
-}
-
-.blokTekst {
-  font-size: 16px;
-  line-height: 1.45;
-}
-
-.blokPitai {
-  display: grid;
-  gap: 10px;
-}
-
-.blokPitai .blokZ {
-  margin-bottom: 0;
-}
-
-.pitania {
+.grupa {
   display: grid;
   gap: 8px;
 }
 
-.pitania button {
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--liniya2);
+.grupaZ {
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.grupaRedove {
+  display: grid;
+  gap: 6px;
+}
+
+.grupaBtn {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 40px 8px 12px;
+  position: relative;
+  background: var(--karta);
   border-radius: 12px;
-  background: var(--fon);
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
 }
 
-.pitania button:hover {
-  border-color: var(--tekst);
+.koren .grupaBtn {
+  border: 1px solid var(--liniya);
 }
 
-.pitania button[aria-pressed="true"] {
+.koren .grupaBtn:hover {
+  border-color: var(--liniya2);
+}
+
+.grupaBtn::after {
+  content: "+";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vtoro);
+  transform: translateY(-50%);
+}
+
+.grupaBtn[aria-expanded="true"]::after {
+  content: "−";
+}
+
+.grupaBtn b {
+  font-weight: 800;
+}
+
+.grupaBtn span {
+  font-size: 14.5px;
+  color: var(--vtoro);
+  font-variant-numeric: tabular-nums;
+}
+
+.dosie {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px 14px 14px;
+  background: var(--fon);
+  border: 1px solid var(--liniya);
+  border-radius: 12px;
+  animation: poyava 0.25s ease-out both;
+}
+
+.dosieRed {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.dosieRed b {
+  font-weight: 800;
+}
+
+.stalbove {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  height: 120px;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--liniya2);
+}
+
+.stalbKolona {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.stalb {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+  border-radius: 4px 4px 0 0;
+  background: var(--liniya2);
+}
+
+.stalb[data-tazi="1"] {
+  background: var(--bordo);
+}
+
+.stalbStoynost {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.obichaynoLiniya {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 1.5px dashed var(--vtoro);
+  pointer-events: none;
+}
+
+.stalbEtiketi {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--vtoro);
+  text-align: center;
+}
+
+/* Телефонът с чата: съобщението в 8:00 и „Питай го“ */
+.chatTel {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  max-width: 400px;
+  justify-self: center;
+  overflow: hidden;
+  background: var(--ekran);
+  border-radius: 26px;
+  padding: 8px;
+  color: var(--tekst);
+}
+
+.chatTel :focus-visible {
+  outline-color: #fff;
+}
+
+.chatTelGlava {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  color: #fff;
+}
+
+.chatTelGlava > span:last-child {
+  display: grid;
+  line-height: 1.25;
+}
+
+.chatTelGlava b {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.chatTelGlava > span:last-child span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.chatTelAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bordo);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.chatTelTyalo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 380px;
+  padding: 12px 10px;
+  overflow-y: auto;
+  background: #efe8e0;
+  border-radius: 18px 18px 6px 6px;
+}
+
+.chatTelTyalo:focus-visible {
+  outline-color: var(--bordo);
+  outline-offset: -3px;
+}
+
+.chatChas {
+  align-self: center;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--vtoro);
+}
+
+.chatBot,
+.chatTi {
+  max-width: 90%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  animation: poyava 0.25s ease-out both;
+}
+
+.chatBot p + p {
+  margin-top: 3px;
+}
+
+.chatBot b {
+  font-weight: 800;
+}
+
+.chatTi {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--bordo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.chatPitai {
+  display: grid;
+  gap: 6px;
+  padding: 10px 6px 4px;
+  color: #fff;
+}
+
+.chatPitai p {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.chatPitai button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.koren .chatPitai button {
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.koren .chatPitai button:not(:disabled):hover {
+  border-color: #fff;
+}
+
+.chatPitai button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.chatDreben {
+  padding: 6px 8px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ───────── екран: промоции ───────── */
+
+.promoSpisak li + li {
+  border-top: 1px solid var(--liniya);
+}
+
+.promoRed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 14px;
+}
+
+.promoRed[data-na="1"] {
   background: var(--bordo-svetal);
+}
+
+.promoOtmetka {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.promoOtmetka input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--bordo);
+}
+
+.promoOtmetka > span {
+  display: grid;
+}
+
+.promoOtmetka b {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.promoCena {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--vtoro);
+}
+
+.promoCena input {
+  width: 76px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1.5px solid var(--liniya2);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.promoCena input:disabled {
+  background: var(--fon2);
+  color: var(--vtoro);
+}
+
+.promoCena input[aria-invalid="true"] {
   border-color: var(--bordo);
+}
+
+.promoGreshka {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--bordo-tamen);
 }
 
-.otgovor {
-  min-height: 72px;
-  padding: 14px 16px;
+.agentShteKazhe {
+  margin: 0;
+  padding: 18px;
   background: var(--ekran);
-  border-radius: 14px;
+  border-radius: 18px 18px 18px 6px;
   color: #fff;
-  font-size: 16.5px;
-  line-height: 1.5;
 }
 
-.kursor {
-  display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  background: #fff;
-  animation: migne 0.9s steps(1, end) infinite;
+.agentShteKazhe figcaption {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-.kraiDemo {
+.agentShteKazhe blockquote {
+  margin: 8px 0 0;
+}
+
+.agentShteKazhe p {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* ───────── сметни го ───────── */
+
+.smetka {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.plazgachi {
+  display: grid;
+  gap: 18px;
+}
+
+.plazgach {
+  display: grid;
+  gap: 4px;
+}
+
+.plazgachIme {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 16.5px;
+  font-weight: 700;
 }
 
-.kraiDemo .btn {
-  flex: 1 1 auto;
+.plazgachIme b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--bordo);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ───────── 4. какво се променя ───────── */
+.plazgach input {
+  --p: 50%;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.plazgach input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--bordo) 0 var(--p),
+    var(--liniya) var(--p) 100%
+  );
+}
+
+.plazgach input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border: 3px solid var(--bordo);
+  border-radius: 50%;
+  background: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.plazgach input::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--liniya);
+}
+
+.plazgach input::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bordo);
+}
+
+.plazgach input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--bordo);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.plazgachGranici {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--vtoro);
+  font-variant-numeric: tabular-nums;
+}
+
+.smetkaRezultat {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 22px 20px;
+  background: var(--fon);
+  border-left: 5px solid var(--bordo);
+  border-radius: 6px 16px 16px 6px;
+}
+
+.smetkaGolyamo {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.smetkaGolyamo b {
+  font-size: clamp(48px, 6vw + 20px, 72px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--bordo);
+  font-variant-numeric: tabular-nums;
+}
+
+.smetkaMesec {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.smetkaMesec b {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.smetkaKak {
+  font-size: 15px;
+  color: var(--vtoro);
+}
+
+/* ───────── това вече работи ───────── */
+
+.videa {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.video {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+}
+
+.video video {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  border-radius: 16px;
+  background: var(--ekran);
+  object-fit: contain;
+}
+
+.video[data-format="45"] video {
+  aspect-ratio: 4 / 5;
+  max-width: 420px;
+}
+
+.video figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--vtoro);
+}
+
+.video figcaption b {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--tekst);
+}
+
+.videoKuka {
+  font-weight: 700;
+  color: var(--tekst);
+}
+
+.aiEtiket {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fon2);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tekst);
+}
+
+/* ───────── какво се променя ───────── */
 
 .sravnenie {
   margin-top: 28px;
@@ -2008,7 +2860,7 @@
   color: var(--bordo-tamen);
 }
 
-/* ───────── 5. как агентът научава стоката ───────── */
+/* ───────── как агентът научава стоката ───────── */
 
 .triKoloni {
   display: grid;
@@ -2049,7 +2901,12 @@
   font-weight: 800;
 }
 
-/* ───────── 6. после ───────── */
+/* ───────── после ───────── */
+
+.sekciaPosle {
+  background: var(--karta);
+  border-top: 1px solid var(--liniya);
+}
 
 .posle {
   display: grid;
@@ -2080,9 +2937,10 @@
   font-size: 22px;
 }
 
-/* ───────── 7. въпроси ───────── */
+/* ───────── въпроси ───────── */
 
 .sekciaVaprosi {
+  background: var(--karta);
   padding-top: 0;
 }
 
@@ -2155,7 +3013,7 @@
   transform: translate(-50%, -50%) rotate(0deg);
 }
 
-/* ───────── 8. край ───────── */
+/* ───────── край ───────── */
 
 .krai {
   padding: 64px 0 68px;
@@ -2244,34 +3102,6 @@
   }
 }
 
-@keyframes spuska {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes vliza {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes varti {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes pulsira {
   from {
     opacity: 0.55;
@@ -2293,12 +3123,16 @@
   }
 }
 
-@keyframes migne {
-  0% {
-    opacity: 1;
+@keyframes zvani {
+  0%,
+  100% {
+    transform: rotate(0deg);
   }
-  50% {
-    opacity: 0;
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
   }
 }
 
@@ -2310,7 +3144,6 @@
     transition: none !important;
   }
 
-  /* Без движение вълната стои като неподвижни ленти с различна височина. */
   .valna span {
     transform: scaleY(0.6);
   }
@@ -2323,24 +3156,30 @@
 /* ───────── по-широки екрани ───────── */
 
 @media (min-width: 480px) {
-  .napredak {
+  .broyachi {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .napredak button {
-    flex-direction: column;
-    gap: 4px;
-    min-height: 64px;
-    font-size: 14.5px;
+  .obRed {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .obChas {
+    grid-row: auto;
+  }
+
+  .obStatus {
+    justify-content: flex-end;
+    text-align: right;
   }
 }
 
 @media (min-width: 560px) {
-  .heroButoni {
-    display: flex;
-    flex-wrap: wrap;
+  .obvivka {
+    padding-inline: 20px;
   }
 
+  .heroButoni,
   .kraiButoni {
     display: flex;
     flex-wrap: wrap;
@@ -2352,10 +3191,6 @@
     gap: 14px;
   }
 
-  .malkiChisla {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .pleyarDolu {
     display: flex;
     flex-wrap: wrap;
@@ -2365,12 +3200,28 @@
     padding: 0 18px;
   }
 
-  .pusniBtn {
-    width: auto;
+  .vodach {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .kraiDemo .btn {
-    flex: none;
+  .lentaRed {
+    grid-template-columns: 48px auto minmax(0, 1fr);
+  }
+
+  .lentaTekst {
+    grid-column: auto;
+  }
+
+  .kartaObPoleta > div {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .plochki {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2379,25 +3230,8 @@
     padding-inline: 32px;
   }
 
-  .kontroli {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    background: var(--fon);
-    border: 1px solid var(--liniya);
-    border-radius: 18px;
-  }
-
-  .kontroli nav {
-    flex: 0 1 620px;
-  }
-
-  .napredak button {
-    flex-direction: row;
-    gap: 8px;
-    min-height: 52px;
-    font-size: 16px;
+  .ekran {
+    padding: 24px 24px 26px;
   }
 
   .chisla {
@@ -2406,36 +3240,6 @@
 
   .chisloGolyamo {
     font-size: clamp(30px, 3.2vw + 8px, 48px);
-  }
-
-  .tablica {
-    display: table;
-  }
-
-  .redKarti {
-    display: none;
-  }
-
-  .ofisDolu {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .ofisDolu .dreben {
-    flex: 1 1 260px;
-  }
-
-  .plochki {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .plochkaChislo {
-    font-size: 40px;
-  }
-
-  .otchet {
-    padding: 28px;
   }
 
   .triKoloni {
@@ -2447,53 +3251,56 @@
   }
 
   .chat {
-    height: 400px;
+    height: 380px;
+  }
+
+  .ofisMrezha {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  }
+
+  .smetka {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+  }
+
+  .videa {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
   }
 }
 
 @media (min-width: 900px) {
-  /* Линията между кръгчетата: от долния край на този кръг до горния на следващия. */
-  .stapka:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: 25px;
-    top: 86px;
-    bottom: -26px;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--liniya);
+  .sistemaTyalo {
+    grid-template-columns: 200px minmax(0, 1fr);
   }
 
-  .stapka[data-s="gotova"]:not(:last-child)::after {
-    background: var(--bordo-sreden);
+  .meniu {
+    border-bottom: 0;
+    border-right: 1px solid var(--liniya);
   }
 
-  .stapka {
-    grid-template-columns: 52px minmax(0, 1fr);
-    column-gap: 24px;
-    padding: 30px 0;
-    border-top: 0;
+  .meniu ul {
+    flex-direction: column;
+    padding: 12px 10px;
+    overflow: visible;
   }
 
-  .vazel {
-    align-self: start;
-    width: 52px;
-    height: 52px;
-    font-size: 19px;
+  .meniu button {
+    width: 100%;
+    white-space: normal;
+    padding: 10px 12px;
   }
 
-  .stapkaIme {
-    font-size: 26px;
-  }
-
-  .stapkaTyalo {
-    grid-column: 2;
+  .meniu button[aria-current="page"] {
+    box-shadow:
+      inset 3px 0 0 var(--bordo),
+      0 0 0 1px var(--liniya);
   }
 
   .dvoyno {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: start;
-    gap: 32px;
+    gap: 24px;
   }
 
   .tochki {
@@ -2501,32 +3308,21 @@
     column-gap: 48px;
   }
 
-  /* Разговорът вляво, заявката вдясно; лентата под плейъра вече не трябва. */
-  .razgovorMrezha {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: start;
-    gap: 28px;
-  }
-
-  .kompaktna {
-    display: none;
-  }
-
-  .zayavkaKolona {
-    position: sticky;
-    top: 16px;
-  }
-
-  .chat {
-    height: 440px;
-  }
-
-  .otchetBlokove {
+  .taboloMrezha {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
   }
 
-  .blokPitai {
-    grid-column: 1 / -1;
+  .kartaOb {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+
+  .kartaObPoleta > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 
   .sravnenieGlava {
@@ -2566,7 +3362,7 @@
 
 @media (min-width: 1024px) {
   .sekcia {
-    padding: 104px 0;
+    padding: 96px 0;
   }
 
   .sekciaVaprosi {
@@ -2596,11 +3392,174 @@
   .krai {
     padding: 96px 0 100px;
   }
+
+  .analizMrezha {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+
+  .ekranTyalo .ofisMrezha {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .kartaObPoleta > div {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+  }
 }
 
-@media (min-width: 1100px) {
-  .ofisMrezha {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 28px;
+@media (min-width: 1180px) {
+  .taboloMrezha {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
+}
+
+/* ───────── добавки: отметки в менюто, водачът, „Накратко“ ───────── */
+
+.meniuOtmetka {
+  margin-left: 6px;
+  color: var(--zeleno);
+  font-weight: 800;
+}
+
+.vodachBroi {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--vtoro);
+  font-variant-numeric: tabular-nums;
+}
+
+.nakratko {
+  display: grid;
+  gap: 0;
+  max-width: 860px;
+  margin: 24px 0 0;
+  border-top: 2px solid var(--tekst);
+}
+
+.nakratko > div {
+  display: grid;
+  gap: 2px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--liniya2);
+}
+
+.nakratko dt {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--bordo);
+}
+
+.nakratko dd {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+@media (min-width: 720px) {
+  .nakratko > div {
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+/* На телефон общата таблица става списък по клиенти, без хоризонтален скрол:
+   името на клиента стои веднъж над редовете му; всеки ред е артикул, кг и
+   статус, а под тях чиповете. */
+@media (max-width: 719px) {
+  .tablica {
+    min-width: 0;
+  }
+
+  .tablica thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tablica tbody {
+    display: grid;
+    padding: 2px 14px 10px;
+  }
+
+  .tablica tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 9px 0;
+    border-top: 1px solid var(--liniya);
+  }
+
+  .tablica tr::before {
+    content: "";
+    order: 4;
+    flex: 0 0 100%;
+    height: 0;
+  }
+
+  .tablica tr[data-parvi="1"] {
+    margin-top: 8px;
+    border-top: 0;
+  }
+
+  .tablica td,
+  .tablica tbody tr:first-child td {
+    padding: 0;
+    border: 0;
+  }
+
+  .tablica td:nth-child(1) {
+    display: none;
+  }
+
+  .tablica tr[data-parvi="1"] td:nth-child(1) {
+    display: block;
+    order: 0;
+    flex: 0 0 100%;
+    padding-bottom: 2px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--tekst);
+  }
+
+  .tablica td:nth-child(2) {
+    order: 1;
+    flex: 1 1 40%;
+    font-size: 16px;
+  }
+
+  .tablica td:nth-child(3) {
+    order: 2;
+    font-size: 16px;
+  }
+
+  .tablica td:nth-child(3)::after {
+    content: " кг";
+  }
+
+  .tablica td:nth-child(7) {
+    order: 3;
+  }
+
+  .tablica td:nth-child(4) {
+    order: 5;
+  }
+
+  .tablica td:nth-child(5) {
+    order: 6;
+  }
+
+  .tablica td:nth-child(6) {
+    order: 7;
+  }
+}
+
+.taboloBelezhka {
+  max-width: 44ch;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
 }
