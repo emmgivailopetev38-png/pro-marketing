@@ -35,6 +35,8 @@ export const TEAM_ROLE_SHORT: Record<TeamRole, string> = {
  * на профили“ без нова роля.
  */
 export const TEAM_MODULES = [
+  // „Табло“ (10.12.2026) — първо в менюто: числата на екипа и дневният отчет (EOD).
+  "dashboard",
   "ekipat",
   "biznes",
   "kalendar",
@@ -84,6 +86,7 @@ export function isKonsultant(m: { org?: string | null } | null | undefined): boo
 export const NAPOMNYANE_MODULE: TeamModule = "napomnyaniya";
 
 export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
+  dashboard: "Табло · лийдове, обаждания, срещи и дневен отчет (EOD)",
   ekipat: "Екипът · хора, срещи и числа (мениджър)",
   biznes: "Бизнесът · реклами, цена на лийд, история (мениджър)",
   kalendar: "Календар · срещите на екипа",
@@ -110,6 +113,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
 };
 
 export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
+  dashboard: "/ekip/dashboard",
   ekipat: "/ekip/ekipat",
   biznes: "/ekip/biznes",
   kalendar: "/ekip/kalendar",

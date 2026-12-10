@@ -1,0 +1,51 @@
+import type { Dashboard } from "@/lib/team/dashboard-types";
+import { EkPageHead } from "@/components/ekip/ui";
+import { chasSofia } from "./format";
+import { PeriodBar, type DashParams } from "./PeriodBar";
+import { KpiTiles } from "./KpiTiles";
+import { Funia } from "./Funia";
+import { SreshtiKarta } from "./SreshtiKarta";
+import { LiidoveGrafika } from "./LiidoveGrafika";
+import { ShowTablici } from "./ShowTablici";
+import { EodSetteri } from "./EodSetteri";
+import { EodCloseri } from "./EodCloseri";
+import { PoDni } from "./PoDni";
+import { KakSeSmyata } from "./KakSeSmyata";
+
+export interface DashboardViewProps {
+  data: Dashboard;
+  /** „/ekip/dashboard“ */
+  basePath: string;
+  params: DashParams;
+  /** къде води „N срещи чакат да отбележиш…“ */
+  bezIzhodHref: string;
+}
+
+/** „Табло“ — цялото тяло на страницата под шапката. */
+export function DashboardView({ data, basePath, params, bezIzhodHref }: DashboardViewProps) {
+  const sub = `${data.period.opisanie} · сравнено с ${data.period.opisaniePredi}${data.kto ? ` · само ${data.kto.name}` : ""}`;
+  // При кратък период (днес, вчера, до 6 дни) графиката и „По дни“ показват последните 14 дни — за контекст.
+  const obhvat = data.period.sega.dni < 7 ? "Последните 14 дни" : undefined;
+  return (
+    <main className="space-y-4 px-4 py-4">
+      <div className="space-y-4">
+        <EkPageHead title="Табло" sub={sub} />
+        <PeriodBar data={data} basePath={basePath} params={params} />
+      </div>
+      <KpiTiles kpi={data.kpi} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Funia funia={data.funia} />
+        <SreshtiKarta s={data.sreshti} bezIzhodHref={bezIzhodHref} />
+      </div>
+      <LiidoveGrafika dni={data.dni} grupirane={data.grupirane} obhvat={obhvat} />
+      <ShowTablici poProizhod={data.poProizhod} poZapisvane={data.poZapisvane} poProdukt={data.poProdukt} />
+      <EodSetteri setteri={data.setteri} obshto={data.setteriObshto} kto={data.kto} />
+      <EodCloseri closeri={data.closeri} obshto={data.closeriObshto} kto={data.kto} imaPari={data.imaPari} />
+      <PoDni dni={data.dni} obshto={data.dniObshto} grupirane={data.grupirane} basePath={basePath} params={params} obhvat={obhvat} />
+      <KakSeSmyata />
+      <p className="text-xs text-[var(--color-text-tertiary)]">Обновено {chasSofia(data.smetnatoV)}</p>
+    </main>
+  );
+}
+
+export default DashboardView;

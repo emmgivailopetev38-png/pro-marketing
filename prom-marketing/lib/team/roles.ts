@@ -25,9 +25,9 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // Мениджърът на продажбите (от 24.11.2026, RevStream): хората, срещите и числата на екипа,
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
-  manager: ["ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
-  setter: ["zvanene", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
-  sales: ["prodazhbi", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  manager: ["dashboard", "ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  setter: ["dashboard", "zvanene", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
+  sales: ["dashboard", "prodazhbi", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "napomnyaniya"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   marketing: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   // Напомнянията (30.11.2026, Росенка): звъни САМО на записаните за уебинара преди него.
@@ -74,6 +74,9 @@ export function visibleModules(member: Who | null | undefined): TeamModule[] {
  */
 export function homeFor(member: Who | null | undefined): string {
   if (!member || member.role === "owner") return "/ekip";
+  // Мениджърът влиза на „Табло“ (10.12.2026, Рей: свикнал е с Go High Level — първо числата, после хората).
+  // Сетърът и клоузърът остават на работата си (опашката, продажбите); таблото им е първо в менюто.
+  if (member.role === "manager" && canSee(member, "dashboard")) return TEAM_MODULE_HREF.dashboard;
   const order: TeamModule[] = ["ekipat", "zvanene", "prodazhbi", "liidove", "proekti", "zadachi", "saobshtenia", "materiali", NAPOMNYANE_MODULE];
   const first = order.find((m) => canSee(member, m));
   return first ? TEAM_MODULE_HREF[first] : "/ekip/zadachi";

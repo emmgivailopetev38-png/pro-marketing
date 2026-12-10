@@ -1,0 +1,371 @@
+/* =====================================================================
+   Тема „светла" за /ekip (10.12.2026) — визията на Sales CRM-а по модела на
+   GoHighLevel: тъмносиньо меню вляво, светло платно, бели карти, синьо за
+   действие. САМО представяне — нито един компонент не е пипан.
+
+   Как работи: екраните на екипа са писани за тъмен фон с едни и същи класове
+   (border-white/10, bg-white/[0.03], text-emerald-200, var(--color-text-*)).
+   Tailwind 4 смята всеки цвят от променлива (var(--color-white) и т.н.), затова
+   тук променливите се сменят само вътре в зоната на екипа и всичките ~90 екрана
+   се пребоядисват наведнъж. Изключенията (бял текст върху плътен цвят, полета,
+   тъмни острови) са изброени поименно по-долу.
+
+   Обхват: .ekip-ghl (слага го app/ekip/layout.tsx) + страница с меню
+   (.ekip-sidebar). Входът и поканата нямат меню и остават както са.
+   Връщане към стария изглед: бисквитка ekip_tema=staro (бутон в менюто).
+   ===================================================================== */
+
+.ekip-ghl:has(.ekip-sidebar) {
+  /* палитрата на темата */
+  --ghl-canvas: #f2f4f7;
+  --ghl-surface: #ffffff;
+  --ghl-sunken: #f9fafb;
+  --ghl-ink: #101828;
+  --ghl-ink-2: #475467;
+  --ghl-ink-3: #667085;
+  --ghl-line: #eaecf0;
+  --ghl-line-strong: #d0d5dd;
+  --ghl-blue: #155eef;
+  --ghl-blue-dark: #004eeb;
+  --ghl-blue-soft: #eff4ff;
+  --ghl-green: #12b76a;
+  --ghl-green-ink: #027a48;
+  --ghl-green-soft: #ecfdf3;
+  --ghl-red: #f04438;
+  --ghl-red-ink: #b42318;
+  --ghl-red-soft: #fef3f2;
+  --ghl-amber: #f79009;
+  --ghl-amber-ink: #b54708;
+  --ghl-amber-soft: #fffaeb;
+  --ghl-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --ghl-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+
+  /* токените на бранда, които всички екрани вече ползват */
+  --color-bg-void: var(--ghl-canvas);
+  --color-bg-deep: var(--ghl-surface);
+  --color-bg-glass: var(--ghl-surface);
+  --color-accent-cyan: var(--ghl-blue); /* историческо име; стойността е синьото за действие */
+  --color-accent-violet: #6938ef;
+  --color-accent-magenta: #dd2590;
+  --color-text-primary: var(--ghl-ink);
+  --color-text-secondary: var(--ghl-ink-2);
+  --color-text-tertiary: var(--ghl-ink-3);
+  --color-border-default: var(--ghl-line);
+  --color-border-bright: rgba(21, 94, 239, 0.45);
+  --color-background: var(--ghl-canvas);
+  --color-foreground: var(--ghl-ink);
+  --color-card: var(--ghl-surface);
+  --color-card-foreground: var(--ghl-ink);
+  --color-popover: var(--ghl-surface);
+  --color-popover-foreground: var(--ghl-ink);
+  --color-primary: var(--ghl-blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--ghl-blue-soft);
+  --color-secondary-foreground: var(--ghl-ink);
+  --color-muted: var(--ghl-sunken);
+  --color-muted-foreground: var(--ghl-ink-2);
+  --color-accent: var(--ghl-blue-soft);
+  --color-accent-foreground: var(--ghl-ink);
+  --color-border: var(--ghl-line);
+  --color-input: var(--ghl-line-strong);
+  --color-ring: var(--ghl-blue);
+
+  /* „бялото" на тъмната тема (рамки border-white/10, разделители, hover) става мастилено */
+  --color-white: #101828;
+
+  /* светлите нюанси за текст върху тъмно (…-50/100/200/300) стават тъмни върху светло */
+  --color-emerald-50: oklch(37.8% 0.077 168.94);
+  --color-emerald-100: oklch(37.8% 0.077 168.94);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-amber-50: oklch(41.4% 0.112 45.904);
+  --color-amber-100: oklch(41.4% 0.112 45.904);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-red-50: oklch(39.6% 0.141 25.723);
+  --color-red-100: oklch(39.6% 0.141 25.723);
+  --color-red-200: oklch(44.4% 0.177 26.899);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-rose-50: oklch(41% 0.159 10.272);
+  --color-rose-100: oklch(41% 0.159 10.272);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-violet-50: oklch(38% 0.189 293.745);
+  --color-violet-100: oklch(38% 0.189 293.745);
+  --color-violet-200: oklch(43.2% 0.232 292.759);
+  --color-violet-300: oklch(49.1% 0.27 292.581);
+  --color-sky-50: oklch(39.1% 0.09 240.876);
+  --color-sky-100: oklch(39.1% 0.09 240.876);
+  --color-sky-200: oklch(44.3% 0.11 240.79);
+  --color-sky-300: oklch(50% 0.134 242.749);
+  --color-orange-50: oklch(40.8% 0.123 38.172);
+  --color-orange-100: oklch(40.8% 0.123 38.172);
+  --color-orange-200: oklch(47% 0.157 37.304);
+  --color-orange-300: oklch(55.3% 0.195 38.402);
+  --color-cyan-50: oklch(39.8% 0.07 227.392);
+  --color-cyan-100: oklch(39.8% 0.07 227.392);
+  --color-cyan-200: oklch(45% 0.085 224.283);
+  --color-cyan-300: oklch(52% 0.105 223.128);
+  --color-indigo-50: oklch(35.9% 0.144 278.697);
+  --color-indigo-100: oklch(35.9% 0.144 278.697);
+  --color-indigo-200: oklch(39.8% 0.195 277.366);
+  --color-indigo-300: oklch(45.7% 0.24 277.023);
+  --color-fuchsia-50: oklch(40.1% 0.17 325.612);
+  --color-fuchsia-100: oklch(40.1% 0.17 325.612);
+  --color-fuchsia-200: oklch(45.2% 0.211 324.591);
+  --color-fuchsia-300: oklch(51.8% 0.253 323.949);
+  --color-teal-50: oklch(38.6% 0.063 188.416);
+  --color-teal-100: oklch(38.6% 0.063 188.416);
+  --color-teal-200: oklch(43.7% 0.078 188.216);
+  --color-teal-300: oklch(51.1% 0.096 186.391);
+  --color-slate-50: oklch(37.2% 0.044 257.287);
+  --color-slate-100: oklch(37.2% 0.044 257.287);
+  --color-slate-200: oklch(44.6% 0.043 257.281);
+  --color-slate-300: oklch(44.6% 0.043 257.281);
+  --color-green-50: oklch(39.3% 0.095 152.535);
+  --color-green-100: oklch(39.3% 0.095 152.535);
+  --color-green-200: oklch(44.8% 0.119 151.328);
+  --color-green-300: oklch(52.7% 0.154 150.069);
+  --color-yellow-50: oklch(42.1% 0.095 57.708);
+  --color-yellow-100: oklch(42.1% 0.095 57.708);
+  --color-yellow-200: oklch(47.6% 0.114 61.907);
+  --color-yellow-300: oklch(55.4% 0.135 66.442);
+  --color-blue-50: oklch(37.9% 0.146 265.522);
+  --color-blue-100: oklch(37.9% 0.146 265.522);
+  --color-blue-200: oklch(42.4% 0.199 265.638);
+  --color-blue-300: oklch(48.8% 0.243 264.376);
+  --color-purple-50: oklch(38.1% 0.176 304.987);
+  --color-purple-100: oklch(38.1% 0.176 304.987);
+  --color-purple-200: oklch(43.8% 0.218 303.724);
+  --color-purple-300: oklch(49.6% 0.265 301.924);
+  --color-pink-50: oklch(40.8% 0.153 2.432);
+  --color-pink-100: oklch(40.8% 0.153 2.432);
+  --color-pink-200: oklch(45.9% 0.187 3.815);
+  --color-pink-300: oklch(52.5% 0.223 3.958);
+  --color-lime-50: oklch(40.5% 0.101 131.063);
+  --color-lime-100: oklch(40.5% 0.101 131.063);
+  --color-lime-200: oklch(45.3% 0.124 130.933);
+  --color-lime-300: oklch(53.2% 0.157 131.589);
+
+  /* заглавията са със същия шрифт като текста — без широкия дисплеен шрифт */
+  --font-display: var(--font-body);
+
+  color-scheme: light;
+  background: var(--ghl-canvas);
+  color: var(--ghl-ink);
+}
+
+/* зад страницата (при превъртане отвъд края) — същото платно, светли скролбари */
+html:has(.ekip-ghl .ekip-sidebar) { color-scheme: light; }
+html:has(.ekip-ghl .ekip-sidebar) body { background: #f2f4f7; }
+
+/* менюто вляво е тъмносиньо и в светлия изглед — там бялото си остава бяло */
+.ekip-ghl:has(.ekip-sidebar) .ekip-sidebar { --color-white: #fff; color-scheme: dark; }
+
+/* ---- Изключения ---- */
+
+/* бял текст стои само върху плътен цвят (броячи, етикети върху снимка) — остава бял */
+.ekip-ghl:has(.ekip-sidebar) .text-white { color: #ffffff; }
+.ekip-ghl:has(.ekip-sidebar) .text-black { color: var(--ghl-ink); }
+
+/* повърхностите на картите: почти прозрачно бяло върху тъмно → бяла карта върху платното */
+.ekip-ghl:has(.ekip-sidebar) .bg-white\/\[0\.015\],
+.ekip-ghl:has(.ekip-sidebar) .bg-white\/\[0\.02\],
+.ekip-ghl:has(.ekip-sidebar) .bg-white\/\[0\.03\],
+.ekip-ghl:has(.ekip-sidebar) .bg-white\/\[0\.04\] { background-color: var(--ghl-surface); }
+
+/* вдлъбнатите полета (bg-black/20–30): светло сиво; плътното черно и воалите върху снимки остават */
+.ekip-ghl:has(.ekip-sidebar) .bg-black\/20,
+.ekip-ghl:has(.ekip-sidebar) .bg-black\/25,
+.ekip-ghl:has(.ekip-sidebar) .bg-black\/30 { background-color: var(--ghl-sunken); }
+.ekip-ghl:has(.ekip-sidebar) :is(input, select, textarea):is(.bg-black\/20, .bg-black\/25, .bg-black\/30) {
+  background-color: var(--ghl-surface);
+  border-color: var(--ghl-line-strong);
+  box-shadow: var(--ghl-shadow-xs);
+}
+.ekip-ghl:has(.ekip-sidebar) :is(input, select, textarea):focus-visible {
+  outline: 2px solid rgba(21, 94, 239, 0.35);
+  outline-offset: 0;
+  border-color: var(--ghl-blue);
+  border-radius: inherit;
+}
+
+/* главните бутони: плътно синьо с бял текст */
+.ekip-ghl:has(.ekip-sidebar) [class~="bg-[var(--color-accent-cyan)]"] { color: #ffffff; }
+.ekip-ghl:has(.ekip-sidebar) [class~="bg-[var(--color-accent-cyan)]"]:hover { background-color: var(--ghl-blue-dark); }
+
+/* картите: по-малък радиус и лека сянка, както в таблата */
+.ekip-ghl:has(.ekip-sidebar) .rounded-2xl { border-radius: 12px; }
+.ekip-ghl:has(.ekip-sidebar) .rounded-xl { border-radius: 10px; }
+.ekip-ghl:has(.ekip-sidebar) .rounded-2xl.border:is(.bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-white\/\[0\.04\]) { box-shadow: var(--ghl-shadow-xs); }
+
+/* заглавията на секции: без главни букви и разредка — спокойни, четими */
+.ekip-ghl:has(.ekip-sidebar) .uppercase[class*="tracking-"] { text-transform: none; letter-spacing: 0; }
+.ekip-ghl:has(.ekip-sidebar) h1, .ekip-ghl:has(.ekip-sidebar) h2, .ekip-ghl:has(.ekip-sidebar) h3, .ekip-ghl:has(.ekip-sidebar) h4 { letter-spacing: -0.01em; }
+
+/* числата в таблици и карти се подравняват по колони */
+.ekip-ghl:has(.ekip-sidebar) table, .ekip-ghl:has(.ekip-sidebar) .tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* лентата горе: бяла, с тънка линия */
+.ekip-ghl:has(.ekip-sidebar) .ekip-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--ghl-line);
+}
+
+/* ---- Тъмен остров: таблото на уебинара (.cc-bg) е рисувано за тъмно и остава така ---- */
+.ekip-ghl:has(.ekip-sidebar) .cc-bg {
+  --color-bg-void: #030308;
+  --color-bg-deep: #0a0a1f;
+  --color-bg-glass: rgba(255, 255, 255, 0.03);
+  --color-accent-cyan: #06b6d4;
+  --color-accent-violet: #7c3aed;
+  --color-accent-magenta: #ec4899;
+  --color-text-primary: #f5f7ff;
+  --color-text-secondary: #a0a8c0;
+  --color-text-tertiary: #4a5070;
+  --color-border-default: rgba(124, 58, 237, 0.15);
+  --color-border-bright: rgba(6, 182, 212, 0.4);
+  --color-white: #fff;
+  --color-emerald-50: oklch(97.9% 0.021 166.113);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-amber-50: oklch(98.7% 0.022 95.277);
+  --color-amber-100: oklch(96.2% 0.059 95.617);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-red-50: oklch(97.1% 0.013 17.38);
+  --color-red-100: oklch(93.6% 0.032 17.717);
+  --color-red-200: oklch(88.5% 0.062 18.334);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-rose-50: oklch(96.9% 0.015 12.422);
+  --color-rose-100: oklch(94.1% 0.03 12.58);
+  --color-rose-200: oklch(89.2% 0.058 10.001);
+  --color-rose-300: oklch(81% 0.117 11.638);
+  --color-violet-50: oklch(96.9% 0.016 293.756);
+  --color-violet-100: oklch(94.3% 0.029 294.588);
+  --color-violet-200: oklch(89.4% 0.057 293.283);
+  --color-violet-300: oklch(81.1% 0.111 293.571);
+  --color-sky-50: oklch(97.7% 0.013 236.62);
+  --color-sky-100: oklch(95.1% 0.026 236.824);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  --color-orange-50: oklch(98% 0.016 73.684);
+  --color-orange-100: oklch(95.4% 0.038 75.164);
+  --color-orange-200: oklch(90.1% 0.076 70.697);
+  --color-orange-300: oklch(83.7% 0.128 66.29);
+  --color-cyan-50: oklch(98.4% 0.019 200.873);
+  --color-cyan-100: oklch(95.6% 0.045 203.388);
+  --color-cyan-200: oklch(91.7% 0.08 205.041);
+  --color-cyan-300: oklch(86.5% 0.127 207.078);
+  --color-indigo-50: oklch(96.2% 0.018 272.314);
+  --color-indigo-100: oklch(93% 0.034 272.788);
+  --color-indigo-200: oklch(87% 0.065 274.039);
+  --color-indigo-300: oklch(78.5% 0.115 274.713);
+  --color-fuchsia-50: oklch(97.7% 0.017 320.058);
+  --color-fuchsia-100: oklch(95.2% 0.037 318.852);
+  --color-fuchsia-200: oklch(90.3% 0.076 319.62);
+  --color-fuchsia-300: oklch(83.3% 0.145 321.434);
+  --color-teal-50: oklch(98.4% 0.014 180.72);
+  --color-teal-100: oklch(95.3% 0.051 180.801);
+  --color-teal-200: oklch(91% 0.096 180.426);
+  --color-teal-300: oklch(85.5% 0.138 181.071);
+  --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-green-50: oklch(98.2% 0.018 155.826);
+  --color-green-100: oklch(96.2% 0.044 156.743);
+  --color-green-200: oklch(92.5% 0.084 155.995);
+  --color-green-300: oklch(87.1% 0.15 154.449);
+  --color-yellow-50: oklch(98.7% 0.026 102.212);
+  --color-yellow-100: oklch(97.3% 0.071 103.193);
+  --color-yellow-200: oklch(94.5% 0.129 101.54);
+  --color-yellow-300: oklch(90.5% 0.182 98.111);
+  --color-blue-50: oklch(97% 0.014 254.604);
+  --color-blue-100: oklch(93.2% 0.032 255.585);
+  --color-blue-200: oklch(88.2% 0.059 254.128);
+  --color-blue-300: oklch(80.9% 0.105 251.813);
+  --color-purple-50: oklch(97.7% 0.014 308.299);
+  --color-purple-100: oklch(94.6% 0.033 307.174);
+  --color-purple-200: oklch(90.2% 0.063 306.703);
+  --color-purple-300: oklch(82.7% 0.119 306.383);
+  --color-pink-50: oklch(97.1% 0.014 343.198);
+  --color-pink-100: oklch(94.8% 0.028 342.258);
+  --color-pink-200: oklch(89.9% 0.061 343.231);
+  --color-pink-300: oklch(82.3% 0.12 346.018);
+  --color-lime-50: oklch(98.6% 0.031 120.757);
+  --color-lime-100: oklch(96.7% 0.067 122.328);
+  --color-lime-200: oklch(93.8% 0.127 124.321);
+  --color-lime-300: oklch(89.7% 0.196 126.665);
+
+  color-scheme: dark;
+  background: #030308;
+  color: #f5f7ff;
+  border-radius: 12px;
+  margin: 0 16px;
+  padding-bottom: 16px;
+}
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-white\/\[0\.015\] { background-color: rgba(255, 255, 255, 0.015); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-white\/\[0\.02\] { background-color: rgba(255, 255, 255, 0.02); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-white\/\[0\.03\] { background-color: rgba(255, 255, 255, 0.03); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-white\/\[0\.04\] { background-color: rgba(255, 255, 255, 0.04); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-black\/20 { background-color: rgba(0, 0, 0, 0.2); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .bg-black\/30 { background-color: rgba(0, 0, 0, 0.3); }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .rounded-2xl { border-radius: 1rem; box-shadow: none; }
+.ekip-ghl:has(.ekip-sidebar) .cc-bg .rounded-xl { border-radius: 0.75rem; }
+
+/* лентата горе е бяла по цялата ширина, макар страницата да е в по-тясна колона */
+.ekip-ghl:has(.ekip-sidebar) .ekip-topbar {
+  box-shadow: 0 0 0 100vmax rgba(255, 255, 255, 0.92);
+  clip-path: inset(0 -100vmax -1px -100vmax);
+  border-bottom-color: transparent;
+}
+.ekip-ghl:has(.ekip-sidebar) .ekip-topbar::after {
+  content: "";
+  position: absolute;
+  left: -100vmax;
+  right: -100vmax;
+  bottom: 0;
+  height: 1px;
+  background: var(--ghl-line);
+}
+
+/* ---- Менюто вляво (и в двата изгледа): тънък, ненатрапчив скролбар ---- */
+.ekip-sidebar nav { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+
+/* ---- Цветовете на графиките в „Табло“ (и в двата изгледа) ----
+   Проверени с валидатора за палитри: серия 1 синьо, серия 2 оранжево (различими и при
+   цветна слепота); състоянията (добре / внимание / проблем) вървят винаги с надпис. */
+.ekip-zona {
+  --tb-s1: #338ced;
+  --tb-s2: #e76624;
+  --tb-good: #0aac23;
+  --tb-warn: #fbb315;
+  --tb-serious: #f18a59;
+  --tb-crit: #eb6263;
+  --tb-neutral: #7c8798;
+  --tb-track: rgba(255, 255, 255, 0.08);
+  --tb-gap: #030308;
+}
+.ekip-ghl:has(.ekip-sidebar) {
+  --tb-s1: #155eef;
+  --tb-s2: #f47230;
+  --tb-good: #0aac23;
+  --tb-warn: #fbb315;
+  --tb-serious: #f18a59;
+  --tb-crit: #dc3c3d;
+  --tb-neutral: #98a2b3;
+  --tb-track: #eaecf0;
+  --tb-gap: #ffffff;
+}
+
+/* ---- Цвят, зададен направо в елемента (style="color: #…") ----
+   Около дузина места (числата в „Продажби“, „Проекти“, „Задачи“, баджовете на етапите, цените)
+   носят пастелен цвят, мислен за тъмен фон. На бяло не се чете → потъмнява се на място, без да
+   се пипа кодът им. Цветовете през променливи (var(--…)) вече са преобърнати и не се пипат.
+   Двата записа на „; color:“ — както го пише сървърът и както го пише браузърът. */
+.ekip-ghl:has(.ekip-sidebar) :is([style^="color:"], [style*=";color:"], [style*="; color:"]):not([style*="var(--"]):not(.ekip-sidebar *):not(.cc-bg *) {
+  filter: brightness(0.5) saturate(1.5);
+}

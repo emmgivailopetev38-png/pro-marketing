@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -70,6 +70,34 @@ describe("roles: кой какво вижда", () => {
   it("махнатата отметка по роля се пази като изрично „не“", () => {
     const fd = adminForm(defaultModules("sales").filter((m) => m !== "ceni"));
     expect(permissionsFromForm(modulesFromForm(fd), "sales")).toEqual({ modules: { ceni: false } });
+  });
+});
+
+describe("roles: „Табло“ (10.12.2026)", () => {
+  it("вижда го екипът по продажбите — мениджър, сетър, клоузър — и собственикът", () => {
+    for (const role of ["manager", "setter", "sales", "owner"] as const) {
+      expect(canSee({ role, permissions: null }, "dashboard")).toBe(true);
+    }
+  });
+  it("първо е в менюто", () => {
+    expect(visibleModules({ role: "setter", permissions: null })[0]).toBe("dashboard");
+    expect(navFor({ role: "manager", permissions: null })[0].href).toBe("/ekip/dashboard");
+  });
+  it("мениджърът влиза направо на него; сетърът и клоузърът остават на работата си", () => {
+    expect(homeFor({ role: "manager", permissions: null })).toBe("/ekip/dashboard");
+    expect(homeFor({ role: "setter", permissions: null })).toBe("/ekip");
+    expect(homeFor({ role: "sales", permissions: null })).toBe("/ekip/prodazhbi");
+  });
+  it("мениджър без отметката се връща на „Екипът“", () => {
+    expect(homeFor({ role: "manager", permissions: { modules: { dashboard: false } } })).toBe("/ekip/ekipat");
+  });
+  it("изпълнение и маркетинг — само с отметка; напомнянията и консултантът — никога", () => {
+    expect(canSee({ role: "delivery", permissions: null }, "dashboard")).toBe(false);
+    expect(canSee({ role: "marketing", permissions: { modules: { dashboard: true } } }, "dashboard")).toBe(true);
+    expect(canSee({ role: "napomnyane", permissions: { modules: { dashboard: true } } }, "dashboard")).toBe(false);
+    const konsultant = { role: "manager" as const, permissions: { modules: { dashboard: true } }, org: "konsultant" };
+    expect(canSee(konsultant, "dashboard")).toBe(false);
+    expect(homeFor(konsultant)).toBe("/ekip/ekipat");
   });
 });
 

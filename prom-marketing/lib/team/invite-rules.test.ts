@@ -48,7 +48,9 @@ describe("нивото мениджър", () => {
     expect(defaultModules("manager")).not.toContain("oferti");
     expect(defaultModules("manager")).not.toContain("prodazhbi");
     expect(defaultModules("manager")).not.toContain("komisioni");
-    expect(homeFor({ role: "manager", permissions: null })).toBe("/ekip/ekipat");
+    // от 10.12.2026 мениджърът влиза на „Табло“; „Екипът“ остава една стъпка по-надолу
+    expect(homeFor({ role: "manager", permissions: null })).toBe("/ekip/dashboard");
+    expect(homeFor({ role: "manager", permissions: { modules: { dashboard: false } } })).toBe("/ekip/ekipat");
   });
 
   it("„Бизнесът“ е ниво като таблото — отметка не го дава на сетър или клоузър", () => {

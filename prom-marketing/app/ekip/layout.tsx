@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { TEMA_COOKIE, temaOt } from "@/lib/team/tema";
+import "./ekip-ghl.css";
 
 export const metadata: Metadata = {
   title: "ProMarketing CRM · екип",
@@ -15,10 +18,18 @@ export const metadata: Metadata = {
  * всяко докосване на поле. С мишка всичко си остава компактно, както е. `overflow-x-clip`
  * пази страницата от хоризонтален скрол, ако нещо широко (таблица, дълъг линк) избяга —
  * широките таблици скролват вътре в своята кутия.
+ *
+ * Изгледът (10.12.2026): светлата тема по модела на GoHighLevel е клас `ekip-ghl`
+ * (app/ekip/ekip-ghl.css) — само цветове, нищо от поведението. Кой изглед вижда човекът
+ * решава бисквитката `ekip_tema` (бутонът „Изглед“ в менюто); без нея — подразбирането.
  */
-export default function EkipLayout({ children }: { children: React.ReactNode }) {
+export default async function EkipLayout({ children }: { children: React.ReactNode }) {
+  const tema = temaOt((await cookies()).get(TEMA_COOKIE)?.value);
   return (
-    <div className="ekip-zona min-h-screen overflow-x-clip [overflow-wrap:break-word] bg-[var(--color-bg-void)] text-[var(--color-text-primary)] lg:has-[.ekip-sidebar]:pl-60">
+    <div
+      data-tema={tema}
+      className={`ekip-zona ${tema === "svetla" ? "ekip-ghl " : ""}min-h-screen overflow-x-clip [overflow-wrap:break-word] bg-[var(--color-bg-void)] text-[var(--color-text-primary)] lg:has-[.ekip-sidebar]:pl-60`}
+    >
       {children}
     </div>
   );
