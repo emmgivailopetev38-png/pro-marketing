@@ -55,6 +55,7 @@ const SOURCE_LABEL: Record<string, string> = {
   hermes: "Хермес",
   manual: "Ръчно",
   akademia: "Академията",
+  ekip_ruchno: "➕ На ръка от екипа",
 };
 
 /** Етапът с думи — само в търсачката, където излизат и хора извън опашката. */

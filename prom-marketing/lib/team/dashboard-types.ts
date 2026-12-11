@@ -79,7 +79,7 @@ export interface DashChovek {
 // ── Откъде идва човекът ─────────────────────────────────────────────────────
 
 /** Произходът на лийда — по contacts.source (виж proizhodOtIzvor в правилата). */
-export const DASH_PROIZHODI = ["reklama", "uebinar", "sait", "eli", "drugo"] as const;
+export const DASH_PROIZHODI = ["reklama", "uebinar", "sait", "eli", "ruchno", "drugo"] as const;
 export type DashProizhod = (typeof DASH_PROIZHODI)[number];
 
 export const DASH_PROIZHOD_LABEL: Record<DashProizhod, string> = {
@@ -87,6 +87,8 @@ export const DASH_PROIZHOD_LABEL: Record<DashProizhod, string> = {
   uebinar: "Уебинар",
   sait: "Сайт и лендинги",
   eli: "Ели · гласов агент",
+  /** „➕ Нов лийд“ на ръка от екипа (11.12.2026): препоръка, лична мрежа, събитие… */
+  ruchno: "Ръчно · от екипа",
   drugo: "Друго",
 };
 

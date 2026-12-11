@@ -6,6 +6,7 @@
 import { DQ_OUTCOME, TALKED_OUTCOMES } from "./napredak-rules";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
 import { izvorOpisanie } from "@/lib/leads/produkt";
+import { eRuchenLiid, ruchenIzvorLabel } from "@/lib/leads/ruchen";
 import { storyText } from "./istoria-rules";
 
 export const LEAD_STATUSES = ["nov", "ne_vdiga", "govorili", "sreshta", "doshal", "ne_doshal", "oferta", "klient", "dq", "otkaz"] as const;
@@ -185,9 +186,14 @@ export function izdanieOtZapisvaniya(
   return { izdaniya: labels, posledno: labels[labels.length - 1] };
 }
 
-/** Откъде е дошъл — кратко, за списъка. */
-export function sourceLabel(source: string | null | undefined, ad: { campaign?: string | null; ad?: string | null; form?: string | null } | null): string {
+/** Откъде е дошъл — кратко, за списъка. `ref` = contacts.source_ref (при ръчния лийд — откъде е). */
+export function sourceLabel(
+  source: string | null | undefined,
+  ad: { campaign?: string | null; ad?: string | null; form?: string | null } | null,
+  ref?: string | null
+): string {
   const s = (source ?? "").trim();
+  if (eRuchenLiid(s)) return ruchenIzvorLabel(ref);
   if (s === "meta_lead") {
     const name = (ad?.ad || ad?.campaign || ad?.form || "").trim();
     return name ? `Meta · ${name}` : "Meta реклама";

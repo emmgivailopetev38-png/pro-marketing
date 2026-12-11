@@ -157,6 +157,14 @@ describe("студената по аудитория и флаг", () => {
     expect(audienceFor(null, "hermes")).toBeNull();
   });
 
+  it("вписаните на ръка от екипа („➕ Нов лийд“) не получават нито студената, нито топлата поредица", () => {
+    expect(audienceFor("ai_avtomatizacii", "ekip_ruchno")).toBeNull();
+    expect(audienceFor("programa", "ekip_ruchno")).toBeNull();
+    expect(audienceFor(null, "ekip_ruchno")).toBeNull();
+    expect(coldPlan({ source: "ekip_ruchno", produkt: "ai_avtomatizacii", v2: true })).toEqual({ skip: "no_audience" });
+    expect(coldPlan({ source: "ekip_ruchno", produkt: "programa", v2: true })).toEqual({ skip: "no_audience" });
+  });
+
   it("идва първото НЕпратено писмо и чак 20 ч след предишното", () => {
     const steps = PROGRAMA_COLD;
     expect(dueColdStep({ steps, ageDays: 8, sentKeys: new Set(["g1_dobre_doshal"]) })?.key).toBe("g2_istoriya");

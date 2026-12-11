@@ -227,7 +227,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       email: c.email,
       company: c.company,
       business: c.business,
-      source: sourceLabel(c.source, ad),
+      source: sourceLabel(c.source, ad, c.source_ref),
       uebinar: isUebinarSource(c.source) || moiRegs.length > 0,
       izdanie: iz.posledno,
       izdaniya: iz.izdaniya,

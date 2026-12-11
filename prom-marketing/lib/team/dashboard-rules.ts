@@ -25,6 +25,7 @@ import {
 } from "./napredak-rules";
 import type { Buker, Izhod } from "./sreshti-filtar-rules";
 import type { Produkt } from "@/lib/leads/produkt";
+import { eRuchenLiid } from "@/lib/leads/ruchen";
 import {
   DASH_GRUPIRANE,
   DASH_PERIODI,
@@ -269,6 +270,7 @@ export function proizhodOtIzvor(source: string | null | undefined): DashProizhod
   const s = (source ?? "").trim().toLowerCase();
   if (!s) return "drugo";
   if (s === "meta_lead") return "reklama";
+  if (eRuchenLiid(s)) return "ruchno";
   if (s.startsWith("uebinar") || s === "tombola_uebinar" || s.startsWith("razgovor")) return "uebinar";
   if (s.startsWith("voice")) return "eli";
   if (SAIT_IZVORI.has(s) || s.startsWith("sait")) return "sait";
@@ -510,9 +512,11 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
   const ekipa = vid("chovek") + vid("ivailo") + vid("ekip");
   const b2b = liid.filter((l) => l.produkt === "ai_avtomatizacii").length;
   const prog = liid.filter((l) => l.produkt === "programa").length;
+  // Ръчните („➕ Нов лийд“) влизат в „Нови лийдове“ — и преди 11.12 ги нямаше, затова се казват отделно.
+  const ruchni = liid.filter((l) => l.proizhod === "ruchno").length;
 
   const kpis: DashKpi[] = [
-    kpi("liidove", "Нови лийдове", "broi", liid.length, liidP.length, [broiChast(b2b, "🏢"), broiChast(prog, "🎓")].filter(Boolean).join(" · ")),
+    kpi("liidove", "Нови лийдове", "broi", liid.length, liidP.length, [broiChast(b2b, "🏢"), broiChast(prog, "🎓"), broiChast(ruchni, "ръчно")].filter(Boolean).join(" · ")),
     kpi("nabirania", "Набирания", "broi", cs.calls, csP.calls, `${cs.talked} разговора${cs.unknown > 0 ? ` · ${cs.unknown} без изход` : ""}`),
     kpi("vdignali", "Вдигнали", "procent", ratePct(cs.reached, known), ratePct(csP.reached, knownP), `${cs.reached} от ${known} набирания`),
     kpi(

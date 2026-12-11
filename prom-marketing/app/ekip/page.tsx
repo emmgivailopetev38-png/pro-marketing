@@ -30,6 +30,10 @@ import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakS
 import { UebinarOpashki } from "@/components/ekip/UebinarOpashki";
 import { broiZaZvanene, zarediUebinarOpashka } from "@/lib/uebinar/prisastvie";
 import { IZDANIYA, izdaniePoLabel } from "@/lib/uebinar/izdaniya";
+import { NovLiid } from "@/components/ekip/NovLiid";
+import { pravoNa } from "@/lib/team/prava";
+import { zarediKandidati } from "@/lib/team/ruchen-liid";
+import { mozheDaIzbira, type Kandidat } from "@/lib/team/ruchen-liid-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +96,10 @@ export default async function EkipPage({
   // „За какво е“ и в „🆕 Първо обаждане“ (09.12.2026, Сезер): същият ?pr= като в Срещите.
   const noviPrRaw = (Array.isArray(sp.pr) ? sp.pr[0] : sp.pr) ?? "";
   const noviPr = noviPrRaw === "ai_avtomatizacii" || noviPrRaw === "programa" ? noviPrRaw : null;
+  // „➕ Нов лийд“ на ръка (11.12.2026): сетър, клоузър, мениджър, Ивайло; „Чий е“ избират само Ивайло и мениджърът.
+  const novLiid = pravoNa(actor, "nov_liid") === null;
+  const izbiraChiy = novLiid && mozheDaIzbira(actor);
+  const kandidatiP = izbiraChiy ? zarediKandidati().catch(() => [] as Kandidat[]) : Promise.resolve([] as Kandidat[]);
   const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
     q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
@@ -123,6 +131,7 @@ export default async function EkipPage({
     [...queue.fresh, ...queue.given, ...queue.cancelled, ...queue.noshow, ...queue.retry, ...queue.waiting].map((l) => l.id)
   );
   const stari = view === "stari" ? await loadTeamStari(new Date(), viewerId, inQueue) : null;
+  const kandidati = await kandidatiP;
   const todayMeetings = queue.booked;
   // „💜 Срещите“: филтрите (09.12.2026, Сезер) — „👤 Мои“ е гледащият (при прегледа — човекът от ?as=).
   const sreshtiF = parseSreshtiFiltar(sp);
@@ -164,7 +173,9 @@ export default async function EkipPage({
             лийдове от ротацията. <Link href="/ekip" className="underline">Обратно към целия екип</Link>
           </p>
         )}
-        <EkPageHead title="📞 Звънене" sub="Кого да звъннеш сега — избери списък отдолу, натисни телефона и после какво стана." />
+        <EkPageHead title="📞 Звънене" sub="Кого да звъннеш сега — избери списък отдолу, натисни телефона и после какво стана.">
+          {novLiid && <NovLiid az={actor.name} mozheIzbira={izbiraChiy} kandidati={kandidati} />}
+        </EkPageHead>
         <ZvaneneTabs tabs={tabs} active={view} />
 
         {urgent && (

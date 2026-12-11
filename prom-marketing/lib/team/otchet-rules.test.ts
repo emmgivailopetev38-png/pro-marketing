@@ -501,8 +501,9 @@ describe("дневникът и копирането за Google Sheets", () => 
     const c = closerTsv(r.closeri).split("\n");
     for (const red of c) expect(red.split("\t")).toHaveLength(CLOSER_KOLONI.length);
     const g = c.find((x) => x.startsWith("2026-12-07\t" + GEORGI))!.split("\t");
-    // срещи 1, дошли 1, затворени 1, cash/revenue скрити, оценка и текст скрити, show-up 100%, DQ 0, качествени 1
-    expect(g).toEqual(["2026-12-07", GEORGI, "1", "1", "1", "", "", "", "", "", "100%", "0", "1"]);
+    // срещи 1, дошли 1, затворени 1, cash/revenue скрити, оценка, текстове и бележки скрити,
+    // show-up и качествени празни (ARRAYFORMULA на Рей — не се поставя върху тях), DQ 0
+    expect(g).toEqual(["2026-12-07", GEORGI, "1", "1", "1", "", "", "", "", "", "", "", "0", ""]);
   });
 });
 

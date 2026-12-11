@@ -30,6 +30,18 @@ describe("pravoNa — какво сървърът приема", () => {
     expect(mozhe(chlen("manager", "revstream"))).toEqual(VSICHKI);
   });
 
+  it("„➕ Нов лийд“ — Ивайло, сетърът, клоузърът и мениджърът; не консултантът, не „напомняне“, не изпълнение/маркетинг", () => {
+    expect(pravoNa({ kind: "owner" }, "nov_liid")).toBeNull();
+    expect(pravoNa(chlen("setter"), "nov_liid")).toBeNull();
+    expect(pravoNa(chlen("sales"), "nov_liid")).toBeNull();
+    expect(pravoNa(chlen("manager", "revstream"), "nov_liid")).toBeNull();
+    expect(pravoNa(chlen("manager", "konsultant"), "nov_liid")).toMatch(/само за преглед/);
+    expect(pravoNa(chlen("napomnyane"), "nov_liid")).toMatch(/само за напомнянията/);
+    expect(pravoNa(chlen("delivery"), "nov_liid")).not.toBeNull();
+    // отметка „Звънене“ на маркетинга не му дава нов лийд
+    expect(pravoNa(chlen("marketing", null, { zvanene: true }), "nov_liid")).not.toBeNull();
+  });
+
   it("изпълнение / маркетинг — не звънят и не пипат срещи", () => {
     expect(mozhe(chlen("delivery"))).toEqual([]);
     expect(mozhe(chlen("marketing"))).toEqual([]);

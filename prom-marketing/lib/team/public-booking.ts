@@ -2,6 +2,7 @@ import "server-only";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { upsertBooking } from "@/lib/crm/repository";
 import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
+import { eRuchenLiid } from "@/lib/leads/ruchen";
 import { assignContactToCloser, listClosers, meetUrlFor } from "./closer";
 import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-calendar";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
@@ -146,7 +147,7 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
 
   // Кой води срещата решава сървърът (05.12.2026): старият му клоузър, ако е свободен;
   // иначе този с по-малко срещи през седмицата; при равни — изборът на браузъра (наслуки).
-  const { data: owned } = await createServiceClient().from("contacts").select("owner_id").eq("id", contact.contact_id).maybeSingle();
+  const { data: owned } = await createServiceClient().from("contacts").select("owner_id, source").eq("id", contact.contact_id).maybeSingle();
   const chosenId = chooseCloser({
     freeIds,
     slot: input.slot,
@@ -209,7 +210,8 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   }).catch(() => {});
 
   // Същите три събития като при Cal.com, със същите id-та като в браузъра → Meta ги слива.
-  if (isCapiConfigured()) {
+  // Вписаният на ръка от екипа („➕ Нов лийд“) не е от реклама — към Meta от сървъра не отива нищо.
+  if (isCapiConfigured() && !eRuchenLiid((owned?.source as string | null | undefined) ?? null)) {
     const [fn, ...rest] = name.split(/\s+/);
     const uid = `crm_${booking.id}`;
     const user_data = {

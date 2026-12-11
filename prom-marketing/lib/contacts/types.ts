@@ -113,9 +113,11 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   viber_sent: "Изпратено по Viber",
   escalated: "Върнат на Ивайло · 7 дни без отговор",
   system_note: "Бележка за системата",
+  ekip_ruchno: "Добавен на ръка от екипа",
 };
 
 export const ACTIVITY_ICON: Record<string, string> = {
+  ekip_ruchno: "➕",
   team_assigned: "🤝",
   escalated: "⏫",
   viber_sent: "💜",

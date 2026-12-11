@@ -2,6 +2,7 @@ import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "./produkt";
+import { RUCHEN_AKTIVNOST } from "./ruchen";
 
 /**
  * Продуктът на лийдовете от базата — едно четене за всички екрани („Звънене“,
@@ -9,13 +10,13 @@ import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost
  *
  * Чете само активностите, по които се познава: `meta_lead` (с продукта, който
  * уебхукът записва, или кампанията/формата), `uebinar_registration` и
- * `website_form` (/konsultacia и /programa). От metadata — само нужните ключове,
+ * `website_form` (/konsultacia и /programa), `ekip_ruchno` („➕ Нов лийд“ на ръка). От metadata — само нужните ключове,
  * не целите отговори.
  */
 
 type Sb = ReturnType<typeof createServiceClient>;
 
-const TIPOVE = ["meta_lead", "uebinar_registration", "website_form"];
+const TIPOVE = ["meta_lead", "uebinar_registration", "website_form", RUCHEN_AKTIVNOST];
 const KLYUCHOVE = ["produkt", "page_id", "form_id", "form_name", "campaign_name", "adset_name", "meta_lead_id"] as const;
 const COLS = ["contact_id", "activity_type", "occurred_at", ...KLYUCHOVE.map((k) => `${k}:metadata->>${k}`)].join(", ");
 /** id-та на заявка — `.in()` отива в адреса и дълъг списък го чупи */

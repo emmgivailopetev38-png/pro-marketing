@@ -1,5 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
+import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
 import { listActiveMembers } from "./repository";
 import { intakePool, leadOwner, nextInRotation, rotationPool } from "./routing-rules";
 import type { TeamMember } from "./types";
@@ -79,7 +80,8 @@ async function splitToIvailo(contactId: string): Promise<boolean> {
     if (share <= 0) return false;
     const sb = createServiceClient();
     const [{ count: routed }, { count: mine }] = await Promise.all([
-      sb.from("contacts").select("id", { count: "exact", head: true }).gte("routed_at", SPLIT_FROM),
+      // Вписаните на ръка от екипа („➕ Нов лийд“) не са от рекламата — не броят в 50/50.
+      sb.from("contacts").select("id", { count: "exact", head: true }).gte("routed_at", SPLIT_FROM).neq("source", RUCHEN_IZVOR),
       sb
         .from("contact_activities")
         .select("id", { count: "exact", head: true })

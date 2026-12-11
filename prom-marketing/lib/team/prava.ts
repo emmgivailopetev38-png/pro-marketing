@@ -31,7 +31,9 @@ export type EkipDeistvie =
   /** „🎥 Оперативки“ — добавя, поправя и скрива запис (11.12.2026): само мениджърът и Ивайло */
   | "operativki"
   /** „Отчет EOD“ — записва дневния отчет (11.12.2026): своя — сетърът и клоузърът; на всеки — мениджърът */
-  | "otchet";
+  | "otchet"
+  /** „➕ Нов лийд“ на ръка (11.12.2026): сетърът, клоузърът и мениджърът; не консултантът и не „напомняне“ */
+  | "nov_liid";
 
 export type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
 
@@ -44,6 +46,7 @@ const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly stri
   zatoplyane_skrii: ["manager"],
   operativki: ["manager"],
   otchet: ["setter", "sales", "manager"],
+  nov_liid: ["setter", "sales", "manager"],
 };
 
 const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {

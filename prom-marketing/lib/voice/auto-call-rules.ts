@@ -266,9 +266,11 @@ export function formOtseyan(profile: FormProfile, fieldData: Array<{ name?: stri
 }
 
 const LEAD_TYPES = new Set(["meta_lead", "website_form"]);
-/** Картони, на които Ели не звъни: курсистите от Академията, трейдинг фунията и
- *  директната фуния за консултация (/konsultacia, /programa) — там звъни сетърът лично. */
-const SKIP_SOURCES = new Set(["akademia", "trading_funnel", "konsultacia", "programa"]);
+/** Картони, на които Ели не звъни: курсистите от Академията, трейдинг фунията,
+ *  директната фуния за консултация (/konsultacia, /programa) — там звъни сетърът лично —
+ *  и вписаните на ръка от екипа („➕ Нов лийд“, 11.12.2026, RUCHEN_IZVOR в lib/leads/ruchen.ts):
+ *  на тях им звъни човекът, който ги е довел. */
+export const SKIP_SOURCES: ReadonlySet<string> = new Set(["akademia", "trading_funnel", "konsultacia", "programa", "ekip_ruchno"]);
 const REPLY_TYPES = new Set(["viber_received", "whatsapp_received", "email_received", "email_reply"]);
 const TALK_TYPES = new Set(["meeting", "meeting_outcome", "offer_sent", "presentation_sent"]);
 const CLIENT_TYPES = new Set(["payment_received", "invoice", "project_created"]);

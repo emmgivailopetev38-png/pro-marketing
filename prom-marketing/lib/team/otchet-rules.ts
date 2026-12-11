@@ -318,7 +318,17 @@ export interface EodZapis {
   struggles: string | null;
   createdBy: string | null;
   updatedAt: string | null;
+  /** колоната „Notes“ на Рей — идва само от таблицата (синхронът, lib/team/otchet-sheet-rules.ts) */
+  notes?: string | null;
+  /** кога таблицата на Рей за последно е променила този отчет; null = никога („📄 от таблицата“) */
+  otTablicata?: string | null;
 }
+
+/**
+ * Числата, писани НА РЪКА в таблицата на Рей (Calls Booked, Showed up…) — пазят се само за
+ * сравнение с бутоните („⚠️ в таблицата: 3“); истината са числата от CRM-а.
+ */
+export type TablicaChisla = Partial<Record<"nabirania" | "vdignali" | "followUp" | "zapisani" | "sreshti" | "dojdoha" | "zatvoreni" | "dq", number>>;
 
 /** Ред от базата → запис; непознатото → null. */
 export function zapisOtReda(r: Record<string, unknown>): EodZapis | null {
@@ -345,6 +355,8 @@ export function zapisOtReda(r: Record<string, unknown>): EodZapis | null {
     struggles: txt(r.struggles),
     createdBy: txt(r.created_by),
     updatedAt: typeof r.updated_at === "string" ? r.updated_at : null,
+    notes: txt(r.notes),
+    otTablicata: typeof r.sheet_synced_at === "string" ? r.sheet_synced_at : null,
   };
 }
 
@@ -838,6 +850,8 @@ export interface DnevnikSetter {
   zapis: EodZapis | null;
   vizhdaPari: boolean;
   vizhdaTekst: boolean;
+  /** писаното на ръка в таблицата на Рей, когато се различава от бутоните; null = няма разлика */
+  tablica: TablicaChisla | null;
 }
 
 export interface DnevnikCloser {
@@ -847,26 +861,47 @@ export interface DnevnikCloser {
   zapis: EodZapis | null;
   vizhdaPari: boolean;
   vizhdaTekst: boolean;
+  tablica: TablicaChisla | null;
 }
 
-function imaRabotaS(a: SetterAvto): boolean {
+export function imaRabotaS(a: SetterAvto): boolean {
   return a.nabirania > 0 || a.zapisani > 0;
 }
 
-function imaRabotaC(a: CloserAvto): boolean {
+export function imaRabotaC(a: CloserAvto): boolean {
   return a.sreshti > 0 || a.zatvoreni > 0;
+}
+
+const TABLICA_POLETA: Record<EodVid, ReadonlyArray<keyof TablicaChisla>> = {
+  setter: ["nabirania", "vdignali", "followUp", "zapisani"],
+  closer: ["sreshti", "dojdoha", "zatvoreni", "dq"],
+};
+
+/** Само числата от таблицата, които НЕ са същите като от бутоните; няма такива → null. */
+export function razlikiSTablicata(vid: EodVid, avto: SetterAvto | CloserAvto, t: TablicaChisla | null | undefined): TablicaChisla | null {
+  if (!t) return null;
+  const out: TablicaChisla = {};
+  const a = avto as unknown as Record<string, number>;
+  for (const k of TABLICA_POLETA[vid]) {
+    const v = t[k];
+    if (typeof v === "number" && v !== (a[k] ?? 0)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /**
  * Редовете на дневника: ден × човек, най-новите горе. Ред има, когато в деня има работа от
- * този вид или попълнен отчет — както в листа на Рей един ред е един ден на един човек.
+ * този вид, попълнен отчет или число в таблицата на Рей, което се различава от бутоните —
+ * както в листа на Рей един ред е един ден на един човек.
+ * `tablica` — ключ `${den}|${vid}|${човек}` → писаното на ръка в таблицата (синхронът).
  */
 export function dnevnikRedove(
   poDni: ReadonlyArray<{ den: string; avto: AvtoPeriod }>,
   zapisi: readonly EodZapis[],
   hora: readonly DashChovek[],
   g: OtchetGledasht,
-  vizhdaPari: (c: DashChovek) => boolean
+  vizhdaPari: (c: DashChovek) => boolean,
+  tablica: ReadonlyMap<string, TablicaChisla> = new Map()
 ): { setteri: DnevnikSetter[]; closeri: DnevnikCloser[] } {
   const byKey = new Map(hora.map((c) => [c.key, c]));
   const zap = new Map(zapisi.map((z) => [`${z.den}|${z.vid}|${z.chovekKey}`, z]));
@@ -877,16 +912,18 @@ export function dnevnikRedove(
     const sKeys = new Set<string>();
     for (const r of avto.setteri) {
       const z = zap.get(`${den}|setter|${r.chovek.key}`) ?? null;
-      if (!imaRabotaS(r.avto) && !z) continue;
+      const t = razlikiSTablicata("setter", r.avto, tablica.get(`${den}|setter|${r.chovek.key}`));
+      if (!imaRabotaS(r.avto) && !z && !t) continue;
       sKeys.add(r.chovek.key);
-      setteri.push({ den, chovek: r.chovek, avto: r.avto, zapis: z, vizhdaPari: vizhdaPari(r.chovek), vizhdaTekst: vizhdaTekst(g, r.chovek.key) });
+      setteri.push({ den, chovek: r.chovek, avto: r.avto, zapis: z, vizhdaPari: vizhdaPari(r.chovek), vizhdaTekst: vizhdaTekst(g, r.chovek.key), tablica: t });
     }
     const cKeys = new Set<string>();
     for (const r of avto.closeri) {
       const z = zap.get(`${den}|closer|${r.chovek.key}`) ?? null;
-      if (!imaRabotaC(r.avto) && !z) continue;
+      const t = razlikiSTablicata("closer", r.avto, tablica.get(`${den}|closer|${r.chovek.key}`));
+      if (!imaRabotaC(r.avto) && !z && !t) continue;
       cKeys.add(r.chovek.key);
-      closeri.push({ den, chovek: r.chovek, avto: r.avto, zapis: z, vizhdaPari: vizhdaPari(r.chovek), vizhdaTekst: vizhdaTekst(g, r.chovek.key) });
+      closeri.push({ den, chovek: r.chovek, avto: r.avto, zapis: z, vizhdaPari: vizhdaPari(r.chovek), vizhdaTekst: vizhdaTekst(g, r.chovek.key), tablica: t });
     }
     for (const z of zapisi) {
       if (z.den !== den) continue;
@@ -894,11 +931,32 @@ export function dnevnikRedove(
       if (!c) continue;
       if (z.vid === "setter" && !sKeys.has(c.key)) {
         sKeys.add(c.key);
-        setteri.push({ den, chovek: c, avto: NULA_SETTER, zapis: z, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, c.key) });
+        const t = razlikiSTablicata("setter", NULA_SETTER, tablica.get(`${den}|setter|${c.key}`));
+        setteri.push({ den, chovek: c, avto: NULA_SETTER, zapis: z, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, c.key), tablica: t });
       }
       if (z.vid === "closer" && !cKeys.has(c.key)) {
         cKeys.add(c.key);
-        closeri.push({ den, chovek: c, avto: NULA_CLOSER, zapis: z, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, c.key) });
+        const t = razlikiSTablicata("closer", NULA_CLOSER, tablica.get(`${den}|closer|${c.key}`));
+        closeri.push({ den, chovek: c, avto: NULA_CLOSER, zapis: z, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, c.key), tablica: t });
+      }
+    }
+    // Число в таблицата без работа и без отчет в CRM-а (напр. „3 срещи“, а бутоните не са натиснати).
+    for (const [k, chisla] of tablica) {
+      const [d, vid, key] = k.split("|");
+      if (d !== den) continue;
+      const c = byKey.get(key);
+      if (!c) continue;
+      if (vid === "setter" && !sKeys.has(key)) {
+        const t = razlikiSTablicata("setter", NULA_SETTER, chisla);
+        if (!t) continue;
+        sKeys.add(key);
+        setteri.push({ den, chovek: c, avto: NULA_SETTER, zapis: null, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, key), tablica: t });
+      }
+      if (vid === "closer" && !cKeys.has(key)) {
+        const t = razlikiSTablicata("closer", NULA_CLOSER, chisla);
+        if (!t) continue;
+        cKeys.add(key);
+        closeri.push({ den, chovek: c, avto: NULA_CLOSER, zapis: null, vizhdaPari: vizhdaPari(c), vizhdaTekst: vizhdaTekst(g, key), tablica: t });
       }
     }
   }
@@ -906,9 +964,13 @@ export function dnevnikRedove(
   return { setteri: setteri.sort(red), closeri: closeri.sort(red) };
 }
 
-/** Колоните на листовете на Рей — точно в този ред. */
+/**
+ * Колоните на листовете на Рей — точно в този ред (11.12.2026 Рей добави „Notes“ в „Closer EOD“).
+ * „Show Up Rate“ и „Qualified Calls“ са ARRAYFORMULA на Рей: в TSV-то остават празни —
+ * поставена стойност там чупи формулата му за целия лист.
+ */
 export const SETTER_KOLONI = ["Date", "Name", "Dials", "People Contacted", "Messages Sent", "Follow Ups", "Calls Booked", "Cash Collected", "Revenue Generated", "Daily Rating (1-10)", "Objections Preventing Sets", "Struggles/Help Needed"] as const;
-export const CLOSER_KOLONI = ["Date", "Name", "Calls Booked", "Showed up", "Closed Sets", "Cash Collected", "Revenue Generated", "Daily Rating (1-10)", "Objections Preventing Close", "Struggles/Help Needed", "Show Up Rate", "DQ's", "Qualified Calls (Showed up minus DQ's)"] as const;
+export const CLOSER_KOLONI = ["Date", "Name", "Calls Booked", "Showed up", "Closed Sets", "Cash Collected", "Revenue Generated", "Daily Rating (1-10)", "Objections Preventing Close", "Struggles/Help Needed", "Notes", "Show Up Rate", "DQ's", "Qualified Calls (Showed up minus DQ's)"] as const;
 
 /** Клетка за TSV: без табулации и нови редове (те чупят реда в Google Sheets). */
 function kletka(v: string | number | null | undefined): string {
@@ -944,7 +1006,6 @@ export function setterTsv(redove: readonly DnevnikSetter[]): string {
 export function closerTsv(redove: readonly DnevnikCloser[]): string {
   return redove
     .map((r) => {
-      const show = delPct(r.avto.dojdoha, r.avto.sreshti);
       return [
         r.den,
         r.chovek.name,
@@ -956,9 +1017,12 @@ export function closerTsv(redove: readonly DnevnikCloser[]): string {
         r.vizhdaTekst ? r.zapis?.rating ?? "" : "",
         r.vizhdaTekst ? r.zapis?.objections ?? "" : "",
         r.vizhdaTekst ? r.zapis?.struggles ?? "" : "",
-        show === null ? "" : `${show}%`,
+        r.vizhdaTekst ? r.zapis?.notes ?? "" : "",
+        // Show Up Rate — формулата на Рей
+        "",
         r.avto.dq,
-        r.avto.kachestveni,
+        // Qualified Calls — формулата на Рей
+        "",
       ]
         .map(kletka)
         .join("\t");
@@ -1141,6 +1205,8 @@ export interface IzgledVhod {
   /** парите на човека: „Табло“ (seesMoneyOf) + всеки своите */
   vizhdaPari: (c: DashChovek) => boolean;
   sp: Record<string, string | undefined>;
+  /** писаното на ръка в таблицата на Рей (`${den}|${vid}|${човек}`) — само за „Дневник“ */
+  tablica?: ReadonlyMap<string, TablicaChisla>;
 }
 
 /** Кои хора се избират в „Моят ден“ за шефа: сетърите и клоузърите, после останалите с работа в деня. */
@@ -1287,7 +1353,8 @@ export function izgledDnevnik(a: IzgledVhod): DnevnikDanni {
     zapisi.filter((z) => z.den >= s.ot && z.den <= s.doDnes),
     vhod.hora,
     g,
-    a.vizhdaPari
+    a.vizhdaPari,
+    a.tablica
   );
   return { vid: "dnevnik", sedmica: s, setteri: r.setteri, closeri: r.closeri, tsvSetteri: setterTsv(r.setteri), tsvCloseri: closerTsv(r.closeri) };
 }

@@ -23,6 +23,7 @@
  * Четенето от базата е в produkt-db.ts.
  */
 import { IVAILO_PAGE_ID, PRO_MARKETING_PAGE_ID } from "@/lib/meta/pages";
+import { RUCHEN_AKTIVNOST } from "./ruchen";
 
 export const PRODUKTI = ["ai_avtomatizacii", "programa"] as const;
 export type Produkt = (typeof PRODUKTI)[number];
@@ -175,6 +176,8 @@ export interface ProduktVhod {
   meta?: (MetaZayavka & { at?: string | null }) | null;
   /** последното записване за програмата: уебинар, /konsultacia, /programa */
   programaAt?: string | null;
+  /** „➕ Нов лийд“ на ръка от екипа (11.12.2026): изборът „За какво“ и кога е вписан */
+  ruchno?: { produkt: Produkt; at: string } | null;
   company?: string | null;
   business?: string | null;
 }
@@ -200,6 +203,11 @@ function krai(p: Prisada): Produkt | null {
 export function produktZaLiid(v: ProduktVhod): Produkt | null {
   const meta = v.meta && imaInfo(v.meta) ? (prisadaOtMeta(v.meta) ?? "ai_avtomatizacii") : null;
   const programa = str(v.programaAt) ? vreme(v.programaAt) : null;
+  // Вписан на ръка с „За какво“ — той е заявката, докато не дойде по-нова (Meta форма, записване).
+  if (v.ruchno && isProdukt(v.ruchno.produkt)) {
+    const t = vreme(v.ruchno.at);
+    if ((!meta || t >= vreme(v.meta?.at)) && (programa === null || t >= programa)) return v.ruchno.produkt;
+  }
   if (meta && programa !== null) return programa > vreme(v.meta?.at) ? "programa" : krai(meta);
   if (meta) return krai(meta);
   if (programa !== null) return "programa";
@@ -243,14 +251,17 @@ export interface ProduktAktivnost {
 /**
  * Последната Meta заявка и последното записване за програмата — от активностите
  * на един човек, в какъвто и да е ред: `meta_lead`, `uebinar_registration` и
- * `website_form` от /konsultacia и /programa.
+ * `website_form` от /konsultacia и /programa; плюс „За какво“ от „➕ Нов лийд“ (`ekip_ruchno`).
  */
-export function signaliOtAktivnosti(rows: readonly ProduktAktivnost[]): Pick<ProduktVhod, "meta" | "programaAt"> {
+export function signaliOtAktivnosti(rows: readonly ProduktAktivnost[]): Pick<ProduktVhod, "meta" | "programaAt" | "ruchno"> {
   let meta: (MetaZayavka & { at: string }) | null = null;
   let programaAt: string | null = null;
+  let ruchno: { produkt: Produkt; at: string } | null = null;
   for (const r of rows) {
     const md = r.metadata ?? {};
-    if (r.activity_type === "meta_lead") {
+    if (r.activity_type === RUCHEN_AKTIVNOST) {
+      if (isProdukt(md.produkt) && (!ruchno || vreme(r.occurred_at) > vreme(ruchno.at))) ruchno = { produkt: md.produkt, at: r.occurred_at };
+    } else if (r.activity_type === "meta_lead") {
       const z: MetaZayavka = {
         produkt: md.produkt,
         page_id: str(md.page_id) || null,
@@ -269,5 +280,5 @@ export function signaliOtAktivnosti(rows: readonly ProduktAktivnost[]): Pick<Pro
       if (!programaAt || vreme(r.occurred_at) > vreme(programaAt)) programaAt = r.occurred_at;
     }
   }
-  return { meta, programaAt };
+  return { meta, programaAt, ruchno };
 }

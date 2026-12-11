@@ -62,6 +62,8 @@ export interface NewLeadForTeam {
   offerLabel?: string | null;
   /** за кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); влиза първо в темата и в таблицата */
   produkt?: Produkt | null;
+  /** Изречението под заглавието; по подразбиране — за човек, оставил телефона си току-що (реклама/форма). */
+  podzaglavie?: string | null;
 }
 
 /**
@@ -98,7 +100,7 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
   const link = `${SITE}/ekip#lead-${lead.contactId}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p><strong>Нов човек за звънене — ${escapeHtml(name)}</strong></p>
-<p>Оставил е телефона си току-що. Най-топъл е сега — звънни до няколко минути.</p>
+<p>${escapeHtml(lead.podzaglavie?.trim() || "Оставил е телефона си току-що. Най-топъл е сега — звънни до няколко минути.")}</p>
 <table style="border-collapse:collapse;">
 ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertical-align:top;">${k}:</td><td>${v}</td></tr>`).join("\n")}
 </table>

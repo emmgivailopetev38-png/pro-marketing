@@ -7,6 +7,7 @@ import { normEmail, type ClientWhy } from "./klienti-rules";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { AUTOMATION_EXCLUDED_STAGES } from "./sequence-guard";
 import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import { eRuchenLiid } from "@/lib/leads/ruchen";
 import { bookingsFor, talkSignals } from "./razgovor-rules";
 import { isOptedOut, loadOptOuts } from "./opt-out";
 import {
@@ -261,6 +262,11 @@ export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } 
     const clientWhy = clients.get(c.id);
     if (clientWhy) {
       skip(`client_${clientWhy}`);
+      continue;
+    }
+    // „➕ Нов лийд“ на ръка — хората от мрежата на екипа не получават автоматични писма (11.12.2026)
+    if (eRuchenLiid(c.source)) {
+      skip("ruchen_liid");
       continue;
     }
     const audience = audienceFor(produkti.get(c.id) ?? null, c.source);

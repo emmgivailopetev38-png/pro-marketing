@@ -246,6 +246,21 @@ describe("сигналите от активностите на картона",
     ];
     expect(produktZaLiid({ source: "uebinar-dopalnitelen-dohod-dekemvri", ...signaliOtAktivnosti(rows) })).toBe("ai_avtomatizacii");
   });
+
+  it("„➕ Нов лийд“ на ръка: изборът „За какво“ важи, докато не дойде по-нова заявка", () => {
+    const ruchno = (produkt: string, at = "2026-12-11T10:00:00Z") => ({ activity_type: "ekip_ruchno", occurred_at: at, metadata: { produkt } });
+    // сам — неговият избор, дори с попълнена фирма
+    expect(produktZaLiid({ source: "ekip_ruchno", company: "Строй ООД", ...signaliOtAktivnosti([ruchno("programa")]) })).toBe("programa");
+    expect(produktZaLiid({ source: "ekip_ruchno", ...signaliOtAktivnosti([ruchno("ai_avtomatizacii")]) })).toBe("ai_avtomatizacii");
+    // по-стара Meta заявка не го бие; по-нова — бие
+    const staraMeta = { activity_type: "meta_lead", occurred_at: "2026-12-01T10:00:00Z", metadata: { ...B2B, produkt: "ai_avtomatizacii" } };
+    expect(produktZaLiid({ source: "ekip_ruchno", ...signaliOtAktivnosti([staraMeta, ruchno("programa")]) })).toBe("programa");
+    const novaZapis = { activity_type: "uebinar_registration", occurred_at: "2026-12-12T10:00:00Z", metadata: {} };
+    expect(produktZaLiid({ source: "ekip_ruchno", ...signaliOtAktivnosti([ruchno("ai_avtomatizacii"), novaZapis]) })).toBe("programa");
+    // непознат продукт в metadata — няма сигнал; без друго не личи
+    expect(signaliOtAktivnosti([ruchno("nesto")]).ruchno).toBeNull();
+    expect(produktZaLiid({ source: "ekip_ruchno", ...signaliOtAktivnosti([ruchno("nesto")]) })).toBeNull();
+  });
 });
 
 describe("етикетите", () => {

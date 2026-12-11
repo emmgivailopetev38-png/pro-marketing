@@ -212,6 +212,7 @@ function sourceLabel(s: string): string {
     cal_booking: "📅 Cal.com",
     email: "✉️ Имейл",
     manual: "✋ Ръчно",
+    ekip_ruchno: "➕ На ръка (екипът)",
   };
   return map[s] ?? izvorEtiket(s) ?? s;
 }

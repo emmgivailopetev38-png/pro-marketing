@@ -15,6 +15,7 @@ import { applyCalCancel, applyCalReschedule, type CalChangeResult } from "@/lib/
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { eRuchenKontakt } from "@/lib/team/ruchen-liid";
 import { handleCancelledBooking } from "@/lib/team/cancelled";
 
 export const dynamic = "force-dynamic";
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
   });
 
   // Mirror into contacts dashboard — upsert by email, log a booking activity.
-  await upsertContactAndLog({
+  const kontakt = await upsertContactAndLog({
     full_name: row.attendee_name,
     email: row.attendee_email,
     phone: row.attendee_phone,
@@ -210,7 +211,8 @@ export async function POST(request: Request) {
 
   // Mirror the conversion to Meta's Conversions API for accurate ad attribution.
   // Only fire on the first creation, not on reschedules/cancellations.
-  if (triggerEvent === "BOOKING_CREATED" && isCapiConfigured()) {
+  // Вписаният на ръка от екипа („➕ Нов лийд“) не е от реклама — към Meta не отива нищо.
+  if (triggerEvent === "BOOKING_CREATED" && isCapiConfigured() && !(await eRuchenKontakt(supabase, kontakt?.contact_id))) {
     const [firstName, ...rest] = (row.attendee_name ?? "").split(/\s+/);
     const user_data = {
       email: row.attendee_email,

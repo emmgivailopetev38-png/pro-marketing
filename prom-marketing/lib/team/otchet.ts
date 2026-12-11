@@ -32,6 +32,7 @@ import {
   type EodZapis,
   type OtchetDanni,
   type OtchetGledasht,
+  type TablicaChisla,
 } from "./otchet-rules";
 
 /**
@@ -45,6 +46,8 @@ import {
 
 const NA_ZAYAVKA = 150;
 const POLETA = "chovek_key, member_id, den, vid, messages_sent, cash_collected, revenue_generated, rating, objections, struggles, created_by, updated_at";
+/** + бележката и знакът „от таблицата“ (миграция 20261211160000_ekip_eod_sheet.sql) */
+const POLETA_SHEET = `${POLETA}, notes, sheet_synced_at`;
 
 export function gledashtOt(actor: TeamActor): OtchetGledasht {
   return actor.kind === "owner" ? { kind: "owner", key: OWNER_REF.key } : { kind: "member", key: actor.member.slug, role: actor.member.role, org: actor.member.org ?? null };
@@ -62,9 +65,15 @@ function nyamaTablica(code: string | undefined): boolean {
 export async function loadEodZapisi(ot: string, doD: string): Promise<{ zapisi: EodZapis[]; vklyuchena: boolean }> {
   try {
     const sb = createServiceClient();
-    const r = await allRows<Record<string, unknown>>((from, to) =>
-      sb.from("ekip_eod").select(POLETA).gte("den", ot).lte("den", doD).order("den", { ascending: true }).order("chovek_key", { ascending: true }).range(from, to)
+    let r = await allRows<Record<string, unknown>>((from, to) =>
+      sb.from("ekip_eod").select(POLETA_SHEET).gte("den", ot).lte("den", doD).order("den", { ascending: true }).order("chovek_key", { ascending: true }).range(from, to)
     );
+    // Миграцията за таблицата на Рей още не е приложена → без бележката (колоната я няма).
+    if (r.error && /column .*(notes|sheet_synced_at).* does not exist|42703/i.test(r.error)) {
+      r = await allRows<Record<string, unknown>>((from, to) =>
+        sb.from("ekip_eod").select(POLETA).gte("den", ot).lte("den", doD).order("den", { ascending: true }).order("chovek_key", { ascending: true }).range(from, to)
+      );
+    }
     if (r.error) {
       // allRows връща само текста — „relation … does not exist“ / „Could not find the table“ значи, че я няма.
       const lipsva = /does not exist|could not find the table|PGRST205|42P01/i.test(r.error);
@@ -76,6 +85,27 @@ export async function loadEodZapisi(ot: string, doD: string): Promise<{ zapisi: 
     console.error("[otchet] ekip_eod:", e);
     return { zapisi: [], vklyuchena: true };
   }
+}
+
+/**
+ * Писаното на ръка в таблицата на Рей за дните [ot, do] (паметта на синхрона, ekip_eod_sheet):
+ * ключ `${den}|${vid}|${човек}` → числата. Няма таблицата/грешка → празно (Дневникът е същият като преди).
+ */
+async function loadTablica(ot: string, doD: string): Promise<Map<string, TablicaChisla>> {
+  const out = new Map<string, TablicaChisla>();
+  try {
+    const sb = createServiceClient();
+    const r = await allRows<{ den: string; vid: string; chovek_key: string; chisla: TablicaChisla | null }>((from, to) =>
+      sb.from("ekip_eod_sheet").select("den, vid, chovek_key, chisla").gte("den", ot).lte("den", doD).order("den", { ascending: true }).order("chovek_key", { ascending: true }).range(from, to)
+    );
+    if (r.error) return out;
+    for (const x of r.rows) {
+      if (x.chisla && typeof x.chisla === "object" && Object.keys(x.chisla).length > 0) out.set(`${String(x.den).slice(0, 10)}|${x.vid}|${x.chovek_key}`, x.chisla);
+    }
+  } catch {
+    // Таблицата я няма → без сравнението с таблицата.
+  }
+  return out;
 }
 
 /** Материалът на таблото за дните [ot, do] — със същите граници като „Табло“ с „Свой период“ ?ot=&do=. */
@@ -142,10 +172,14 @@ export async function loadOtchet(a: { actor: TeamActor; sp: Sp; bezIzhodHref: st
   const g = gledashtOt(a.actor);
   const vid = parseOtchetVid(a.sp.vid, g);
   const dni = dniZaIzgled(vid, a.sp, now);
-  const [m, z] = await Promise.all([material(viewerOt(a.actor), dni.ot, dni.doAvto, now), loadEodZapisi(dni.ot, dni.doZapisi)]);
+  const [m, z, tablica] = await Promise.all([
+    material(viewerOt(a.actor), dni.ot, dni.doAvto, now),
+    loadEodZapisi(dni.ot, dni.doZapisi),
+    vid === "dnevnik" ? loadTablica(dni.ot, dni.doAvto) : Promise.resolve(new Map<string, TablicaChisla>()),
+  ]);
   // Парите: както в „Табло“ (seesMoneyOf) + всеки своите.
   const vizhdaPari = (c: DashChovek) => m.vizhdaPari(c) || c.key === g.key;
-  const vhod = { vhod: m.vhod, zapisi: z.zapisi, g, now, vizhdaPari, sp: a.sp };
+  const vhod = { vhod: m.vhod, zapisi: z.zapisi, g, now, vizhdaPari, sp: a.sp, tablica };
 
   let izgled: OtchetDanni["izgled"];
   if (vid === "den") {

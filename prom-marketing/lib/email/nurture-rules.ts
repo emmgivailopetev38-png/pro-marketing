@@ -14,6 +14,7 @@
  *
  * Чист файл (без база, без "server-only") — тестове и прегледът го четат направо.
  */
+import { eRuchenLiid } from "@/lib/leads/ruchen";
 import { firstStepForForm, LEAD_SEQUENCE, LEAD_SOURCES, VOICE_LEAD_SEQUENCE } from "./lead-steps";
 import { WARM_SEQUENCE, WARM_TRACKS, type WarmTrack } from "./warm-steps";
 import {
@@ -84,8 +85,11 @@ export const PROGRAMA_COLD_SOURCES: readonly string[] = ["konsultacia", "program
  * На коя аудитория пишем. Продуктът е от `produktZaKontakti` (последната заявка
  * печели). Неизвестен → 🏢 само ако е дошъл от meta_lead / website_form / voice_web;
  * иначе никой (личните контакти от Хермес, ръчните — не са лийдове).
+ * Вписаните на ръка от екипа („➕ Нов лийд“, ekip_ruchno) — никога: на тях им звъни човекът,
+ * който ги е довел, без автоматични писма (11.12.2026).
  */
 export function audienceFor(produkt: string | null | undefined, source: string | null | undefined): Audience | null {
+  if (eRuchenLiid(source)) return null;
   if (produkt === "ai_avtomatizacii" || produkt === "programa") return produkt;
   if (PROGRAMA_COLD_SOURCES.includes(source ?? "")) return "programa";
   return FIRMI_SOURCES.includes(source ?? "") ? "ai_avtomatizacii" : null;

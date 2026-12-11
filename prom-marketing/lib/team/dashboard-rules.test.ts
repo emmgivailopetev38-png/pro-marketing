@@ -151,6 +151,7 @@ describe("proizhodOtIzvor", () => {
     ["akademia", "sait"],
     ["site_chatbot", "sait"],
     ["sait_landing", "sait"],
+    ["ekip_ruchno", "ruchno"],
     ["hermes", "drugo"],
     ["", "drugo"],
     [null, "drugo"],
@@ -264,6 +265,16 @@ describe("buildDashboard · горният ред", () => {
   it("delta е null при нула преди", () => {
     const d = buildDashboard({ ...VHOD, liidove: VHOD.liidove.filter((l) => l.id !== "L4") }, { period: PERIOD, now: NOW, vizhdaPari: () => true });
     expect(kpiOf(d, "liidove")).toMatchObject({ value: 3, predi: 0, delta: null });
+  });
+
+  it("ръчните („➕ Нов лийд“) влизат в „Нови лийдове“ и се казват отделно — „ръчно N“", () => {
+    const d = buildDashboard(
+      { ...VHOD, liidove: [...VHOD.liidove, { id: "R1", createdAt: "2026-12-09T12:00:00Z", produkt: "ai_avtomatizacii", proizhod: "ruchno" }] },
+      { period: PERIOD, now: NOW, vizhdaPari: () => true }
+    );
+    expect(kpiOf(d, "liidove")).toMatchObject({ value: 4, predi: 1, poyasnenie: "🏢 2 · 🎓 1 · ръчно 1" });
+    // без ръчни — пояснението е както досега
+    expect(kpiOf(D, "liidove").poyasnenie).not.toContain("ръчно");
   });
 });
 

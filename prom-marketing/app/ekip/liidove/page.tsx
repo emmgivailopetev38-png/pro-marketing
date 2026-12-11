@@ -14,6 +14,10 @@ import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 import { listClosers } from "@/lib/team/closer";
 import { isKonsultant } from "@/lib/team/types";
+import { NovLiid } from "@/components/ekip/NovLiid";
+import { pravoNa } from "@/lib/team/prava";
+import { zarediKandidati } from "@/lib/team/ruchen-liid";
+import { mozheDaIzbira, type Kandidat } from "@/lib/team/ruchen-liid-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +52,15 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
   const bezPari = actor.kind === "member" && isKonsultant(actor.member);
   // „📅 Запиши среща“ на реда (30.11.2026): за който записва срещи — сетър, клоузър, собственик.
   const canBook = canOpen || allowed(actor, "prodazhbi");
+  // „➕ Нов лийд“ на ръка (11.12.2026): сетър, клоузър, мениджър, Ивайло; „Чий е“ избират само Ивайло и мениджърът.
+  const novLiid = pravoNa(actor, "nov_liid") === null;
+  const izbiraChiy = novLiid && mozheDaIzbira(actor);
   // Клоузърите се четат успоредно с лийдовете, не след тях (една обиколка по-малко).
-  const [nav, view, allClosers] = await Promise.all([
+  const [nav, view, allClosers, kandidati] = await Promise.all([
     ekipNav(actor),
     loadLeads({ status: sp.s ?? null, q: sp.q ?? null, who: sp.who ?? null, ot: sp.ot ?? null }),
     canBook ? listClosers().catch(() => []) : Promise.resolve([]),
+    izbiraChiy ? zarediKandidati().catch(() => [] as Kandidat[]) : Promise.resolve([] as Kandidat[]),
   ]);
   // Изборът „кой води“ — както в опашката: при двама и повече и когато не записва самият клоузър.
   const closerOptions =
@@ -71,11 +79,14 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-5xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="liidove" unread={nav.unread} />
       <main className="space-y-4 px-4 py-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📋 Всички лийдове · {view.total}</h1>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Всеки, дошъл от реклама, сайта, Ели или уебинара — чути и нечути, със срещите и кой го води. Числата са на живо.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📋 Всички лийдове · {view.total}</h1>
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              Всеки, дошъл от реклама, сайта, Ели, уебинара или вписан на ръка от екипа — чути и нечути, със срещите и кой го води. Числата са на живо.
+            </p>
+          </div>
+          {novLiid && <NovLiid az={actor.name} mozheIzbira={izbiraChiy} kandidati={kandidati} />}
         </div>
 
         <form action="/ekip/liidove" className="flex flex-wrap gap-2">

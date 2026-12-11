@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SPRYANA_PROGRAMA, SREShTA_IMA,
+  SKIP_SOURCES,
   AUTO_LOG_TYPE,
   DEFAULT_OPTIONS,
   formAnswersSummary,
@@ -17,6 +18,7 @@ import { SPRYANA_PROGRAMA, SREShTA_IMA,
   type AcContact,
   type AcOptions,
 } from "./auto-call-rules";
+import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
 
 const ELI = "agent_eli";
 const opts: AcOptions = { ...DEFAULT_OPTIONS, eliAgentId: ELI, skipPhones: new Set() };
@@ -212,6 +214,13 @@ describe("нов лийд", () => {
 
   it("Академията и трейдингът не са за Ели", () => {
     expect(decide(contact({ source: "akademia" }), [lead()], false, NOW, opts)).toEqual({ skip: "източник akademia" });
+  });
+
+  it("вписаните на ръка от екипа („➕ Нов лийд“) не са за Ели — нито като нови, нито като неявили се", () => {
+    expect(SKIP_SOURCES.has(RUCHEN_IZVOR)).toBe(true);
+    expect(decide(contact({ source: RUCHEN_IZVOR }), [lead()], false, NOW, opts)).toEqual({ skip: `източник ${RUCHEN_IZVOR}` });
+    const noshow = act("note", "2026-10-27T12:00:00Z", { title: "🙈 Не се яви на срещата", metadata: { kind: "noshow", missed_at: "2026-10-27T09:00:00Z" } });
+    expect(decide(contact({ source: RUCHEN_IZVOR }), [noshow], false, NOW, opts)).toEqual({ skip: `източник ${RUCHEN_IZVOR}` });
   });
 
   it("списъкът „не звъни“", () => {
