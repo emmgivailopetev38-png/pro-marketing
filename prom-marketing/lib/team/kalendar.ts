@@ -10,6 +10,7 @@ import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import { readMeetingNotes } from "./sreshta-belezhki";
+import { zapisaOt } from "./sreshta-closer-rules";
 import type { TeamMember } from "./types";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet. */
@@ -24,10 +25,11 @@ export interface CalendarData {
 
 const DAY = 86_400_000;
 
+/** Кой я записа: booked_by → подписът „Записа: …“ (sreshta-closer-rules.ts) → Ели по гласовия вход. */
 function bookedByOf(raw: unknown): string | null {
+  const ime = zapisaOt(raw);
+  if (ime) return ime;
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const m = typeof r.notes === "string" ? /Записа:\s*([^·\n]+)/.exec(r.notes) : null;
-  if (m) return m[1].trim();
   return r.source === "voice" || r.source === "voice_public" ? "Ели" : null;
 }
 
@@ -79,10 +81,11 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
   const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
   const defaultId = closerList[0]?.id ?? null;
   const byId = new Map(members.map((m) => [m.id, m]));
-  // Кой води срещата и за кое е човекът (🏢 / 🎓) — едно правило с „💜 Срещите“ (sreshta-kontakt.ts).
+  // Кой води срещата и за кое е човекът (🏢 / 🎓) — едно правило с „💜 Срещите“ (sreshta-kontakt.ts):
+  // замразеният в срещата клоузър, иначе собственикът на картона.
   const info = await sreshtaInfo(
     sb,
-    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email })),
+    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
     { index: owned, members }
   );
 
@@ -91,8 +94,10 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
     .map((b) => {
       const e = (b.attendee_email ?? "").trim().toLowerCase();
       const i = info.get(b.id);
+      // Замразеният клоузър остава и когато човекът вече не е клоузър (11.12.2026) —
+      // ролята не се проверява пак тук; Meet линкът е неговият, ако го има в екипа.
       const closer = i?.closerId ? byId.get(i.closerId) ?? null : null;
-      const isCloser = !!closer && closer.role === "sales";
+      const isCloser = !!i?.closerId;
       return {
         id: b.id,
         at: b.scheduled_at,
@@ -102,10 +107,10 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         email: e && !/^(bez-imeil@promarketing\.pw|unknown@unknown)$/.test(e) ? e : null,
         business: b.business,
         status: String(b.status ?? ""),
-        closerId: isCloser ? closer!.id : null,
-        closer: isCloser ? closer!.full_name : null,
+        closerId: isCloser ? i!.closerId : null,
+        closer: isCloser ? closer?.full_name ?? i!.closer : null,
         bookedBy: bookedByOf(b.raw_payload),
-        meetUrl: (b.meeting_url ?? "").trim() || (isCloser ? meetUrlFor(closer, defaultId) : null),
+        meetUrl: (b.meeting_url ?? "").trim() || (closer ? meetUrlFor(closer, defaultId) : null),
         recording: b.recording_url,
         spodelen: zaEkipa(b.raw_payload),
         notes: readMeetingNotes(b.raw_payload),

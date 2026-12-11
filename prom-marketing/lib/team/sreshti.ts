@@ -9,6 +9,7 @@ import type { Person } from "./sreshti-zastapvane";
 import { MEETING_MSG_LABEL, dueKind, sentKindsFor, type MeetingMsgKind } from "./sreshta-saobshtenia";
 import { loadIvailoClaimsForPeople } from "./ivailo";
 import { sreshtaInfo } from "./sreshta-kontakt";
+import { zapisaOt } from "./sreshta-closer-rules";
 import type { Produkt } from "@/lib/leads/produkt";
 import {
   changeMeetingNote,
@@ -45,13 +46,13 @@ export interface MeetingMsgRow {
   whenIso: string;
   meetingUrl: string | null;
   status: string;
-  /** кой е записал срещата (от бележката „Записа: …“), null = Cal.com/Ивайло */
+  /** кой е записал срещата (raw_payload.booked_by, иначе бележката „Записа: …“), null = Cal.com/Ивайло */
   bookedBy: string | null;
   sent: MeetingMsgKind[];
   due: MeetingMsgKind | null;
   /** 📝 бележките на екипа към срещата (raw_payload.team_notes) */
   notes: MeetingNote[];
-  /** клоузърът, който води срещата (собственикът на картона); null = Ивайло / не личи (08.12.2026) */
+  /** клоузърът, който води срещата (замразеният в нея, иначе собственикът на картона); null = Ивайло / не личи (08.12.2026) */
   closer: string | null;
   /** за кое е човекът — 🏢 AI автоматизации / 🎓 Програма; null = не личи (08.12.2026) */
   produkt: Produkt | null;
@@ -85,12 +86,15 @@ export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8)
   const shown = rows.filter((r) => !ivailos.has(String(r.id)));
   const info = await sreshtaInfo(
     sb,
-    shown.map((r) => ({ id: String(r.id), phone: (r.attendee_phone as string | null) ?? null, email: (r.attendee_email as string | null) ?? null }))
+    shown.map((r) => ({
+      id: String(r.id),
+      phone: (r.attendee_phone as string | null) ?? null,
+      email: (r.attendee_email as string | null) ?? null,
+      raw_payload: r.raw_payload,
+    }))
   );
   return shown.map((r) => {
     const raw = (r.raw_payload ?? null) as Record<string, unknown> | null;
-    const notes = String(raw?.notes ?? "");
-    const by = /Записа:\s*([^·\n]+)/.exec(notes);
     const whenIso = String(r.scheduled_at);
     const sent = sentKindsFor(raw, whenIso);
     return {
@@ -101,7 +105,7 @@ export async function loadMeetingMessages(now: Date = new Date(), daysAhead = 8)
       whenIso,
       meetingUrl: (r.meeting_url as string | null) ?? null,
       status: String(r.status ?? ""),
-      bookedBy: by ? by[1].trim() : null,
+      bookedBy: zapisaOt(raw),
       sent: [...sent],
       due: dueKind(whenIso, now, sent),
       notes: readMeetingNotes(raw),

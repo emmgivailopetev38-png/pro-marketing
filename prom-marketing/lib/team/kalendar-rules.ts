@@ -18,7 +18,7 @@ export interface CalMeeting {
   email: string | null;
   business: string | null;
   status: string;
-  /** клоузърът, който води (картонът е негов); null = Ивайло */
+  /** клоузърът, който води (замразеният в срещата, иначе собственикът на картона); null = Ивайло */
   closerId: string | null;
   closer: string | null;
   /** кой е записал срещата: човек от екипа, „Ели“ или null (сайтът / Ивайло) */

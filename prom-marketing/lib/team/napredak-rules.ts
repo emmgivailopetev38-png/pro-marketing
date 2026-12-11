@@ -46,11 +46,17 @@ export interface NapredakBooking {
   created_at: string;
   /** raw_payload.notes — тук стои подписът „Записа: <име>“ */
   notes: string | null;
+  /**
+   * Кой я записа — raw_payload.booked_by.name, иначе подписът (zapisaOt в
+   * sreshta-closer-rules.ts, 11.12.2026). Подаден ли е — печели пред `notes`.
+   */
+  zapisa?: string | null;
   /** преместена на друг час (raw_payload.moved_to) — броят се води от новия ред */
   moved?: boolean;
   /**
-   * Кой ВОДИ срещата — името на клоузъра, чийто е картонът (owner_id), по
-   * телефона или имейла на записа. Без картон на човек от екипа → null (Ивайло).
+   * Кой ВОДИ срещата — замразеният в нея клоузър (raw_payload.closer, 11.12.2026),
+   * иначе името на водещия на картона (owner_id), по телефона или имейла на
+   * записа. Без картон на човек от екипа → null (Ивайло).
    * До 24.11.2026 проведените/неявилите се се броеше само на този, който е
    * ЗАПИСАЛ срещата — клоузърът, който я води, виждаше 0 проведени.
    */
@@ -178,13 +184,14 @@ export function splitByPerson(activities: NapredakActivity[], persons: PersonRef
 const BOOKED_BY = /Записа:\s*([^·(\n]+)/u;
 
 /**
- * Кой е записал срещата. Екипът подписва бележката („… · Записа: Димитър“);
- * всичко без подпис — Cal.com, Хермес, ръчно от телефона — е на Ивайло.
+ * Кой е записал срещата. Първо raw_payload.booked_by (`zapisa`, от 09.12.2026), после
+ * подписът в бележката („… · Записа: Димитър“); всичко без тях — Cal.com, Хермес,
+ * ръчно от телефона — е на Ивайло.
  */
-export function bookedBy(b: Pick<NapredakBooking, "notes">, teamNames: string[]): Actor {
-  const m = b.notes ? BOOKED_BY.exec(b.notes) : null;
-  if (m) {
-    const actor = normalizeActor(m[1].trim(), teamNames);
+export function bookedBy(b: Pick<NapredakBooking, "notes" | "zapisa">, teamNames: string[]): Actor {
+  for (const ime of [b.zapisa ?? null, b.notes ? BOOKED_BY.exec(b.notes)?.[1] ?? null : null]) {
+    if (!ime?.trim()) continue;
+    const actor = normalizeActor(ime.trim(), teamNames);
     if (actor.kind !== "auto") return actor;
   }
   return { kind: "owner", name: "Ивайло" };

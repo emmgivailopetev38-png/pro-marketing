@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin/require-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getMemberById } from "@/lib/team/repository";
 import { ASSIGN_TYPE } from "@/lib/team/queue-rules";
+import { closerNaBadeshtiSreshti } from "@/lib/team/closer";
 import { ensurePortalToken, setPortalEnabled } from "@/lib/portal/repository";
 import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
@@ -38,6 +39,12 @@ export async function setContactOwnerAction(formData: FormData): Promise<void> {
   if (!c || c.owner_id === ownerId) return;
   await sb.from("contacts").update({ owner_id: ownerId }).eq("id", contactId);
   const member = ownerId ? await getMemberById(ownerId) : null;
+  // Изричната смяна стига и до бъдещите живи срещи на човека (11.12.2026): даден на клоузър →
+  // води ги той; върнат при Ивайло → води ги Ивайло. Миналите срещи пазят своя клоузър;
+  // даден на сетър/друг — срещите не мърдат (сетърът не води срещи).
+  if (!ownerId || member?.role === "sales") {
+    await closerNaBadeshtiSreshti({ contactId, closer: member?.role === "sales" ? member : null, by, mode: "vsichki" });
+  }
   await sb
     .from("contact_activities")
     .insert({

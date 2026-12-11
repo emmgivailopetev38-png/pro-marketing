@@ -183,6 +183,9 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     notes: [note, `Записа се сам от ${otKade} · води ${closer.full_name}`].filter(Boolean).join(" · "),
     source: "booking",
     v: input.v ?? null,
+    // При кой е — замразено в срещата (11.12.2026): и когато картонът е на друг (сетър), води я той.
+    closer,
+    closer_by: "сайта",
   });
   if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
 

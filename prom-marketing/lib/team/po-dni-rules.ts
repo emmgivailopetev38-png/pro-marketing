@@ -104,7 +104,7 @@ function emptyRow(day: string): PoDniRow {
 
 export function poDniRows(args: {
   mine: NapredakActivity[];
-  bookings: Array<Pick<NapredakBooking, "created_at" | "notes" | "moved">>;
+  bookings: Array<Pick<NapredakBooking, "created_at" | "notes" | "zapisa" | "moved">>;
   person: PersonRef;
   teamNames: string[];
   month: string;

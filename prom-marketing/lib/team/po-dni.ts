@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { listActiveMembers, slugify } from "./repository";
 import { napredakOutcome } from "./prospects-rules";
 import { OWNER_REF, splitByPerson, type NapredakActivity, type PersonRef } from "./napredak-rules";
+import { zapisaOt } from "./sreshta-closer-rules";
 import { callsOfDay, monthWindow, parseDay, parseMonth, poDniRows, poDniTotal, type DayCall, type PoDniRow } from "./po-dni-rules";
 import type { TeamRole } from "./types";
 
@@ -103,6 +104,7 @@ export async function loadPoDni(args: LoadPoDniArgs): Promise<PoDniData> {
   const bookings = bookingsRes.rows.map((b) => ({
     created_at: b.created_at,
     notes: (b.raw_payload?.notes as string | null) ?? null,
+    zapisa: zapisaOt(b.raw_payload),
     moved: !!b.raw_payload?.moved_to,
   }));
 

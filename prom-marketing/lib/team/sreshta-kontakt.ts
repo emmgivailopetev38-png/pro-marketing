@@ -5,6 +5,7 @@ import { produktZaKontakti } from "@/lib/leads/produkt-db";
 import type { Produkt } from "@/lib/leads/produkt";
 import { phoneKey9 } from "./manager-rules";
 import { listMembers } from "./repository";
+import { closerNaSreshta } from "./sreshta-closer-rules";
 import type { TeamMember } from "./types";
 
 /**
@@ -12,9 +13,11 @@ import type { TeamMember } from "./types";
  * срещите да се вижда кой какъв е — за програмата или B2B… и за кого съм букнал
  * въпросния човек“).
  *
- * Срещата няма свой клоузър — води я собственикът на картона (contacts.owner_id),
- * намерен по телефона (последните 9 цифри) или имейла. Едно четене за „📅
- * Календар“ и „💜 Срещите“, за да казват едно и също.
+ * Кой я води: клоузърът, замразен в самата среща (raw_payload.closer, 11.12.2026 —
+ * „при кой е букнат никога да не изчезва“); старите срещи без него — собственикът на
+ * картона (contacts.owner_id), намерен по телефона (последните 9 цифри) или имейла.
+ * Правилото е в sreshta-closer-rules.ts. Едно четене за „📅 Календар“, „💜 Срещите“,
+ * „Табло“ и „Съобщения за срещите“, за да казват едно и също.
  */
 
 type Sb = ReturnType<typeof createServiceClient>;
@@ -88,10 +91,14 @@ export interface SreshtaInfo {
 
 const PRAZNO: SreshtaInfo = { closerId: null, closer: null, produkt: null };
 
-/** За всяка среща (по id): кой я води и за кое е човекът. При грешка — празно, срещата пак излиза. */
+/**
+ * За всяка среща (по id): кой я води и за кое е човекът. `raw_payload` на срещата носи
+ * замразения клоузър (затова е задължителен); без ключа `closer` важи собственикът на картона.
+ * При грешка — пак замразеният (ако го има), иначе празно; срещата пак излиза.
+ */
 export async function sreshtaInfo(
   sb: Sb,
-  rows: ReadonlyArray<{ id: string; phone: string | null | undefined; email?: string | null }>,
+  rows: ReadonlyArray<{ id: string; phone: string | null | undefined; email?: string | null; raw_payload: unknown }>,
   given?: { index?: OwnedIndex; members?: TeamMember[] }
 ): Promise<Map<string, SreshtaInfo>> {
   const out = new Map<string, SreshtaInfo>();
@@ -99,21 +106,20 @@ export async function sreshtaInfo(
   try {
     const [index, members] = await Promise.all([given?.index ?? loadOwnedKontakti(sb), given?.members ?? listMembers()]);
     const byId = new Map(members.map((m) => [m.id, m]));
-    const found = rows.map((r) => ({ id: r.id, k: index.find(r.phone, r.email ?? null) }));
+    const found = rows.map((r) => ({ r, k: index.find(r.phone, r.email ?? null) }));
     const kontakti = [...new Map(found.filter((f) => f.k).map((f) => [f.k!.id, f.k!])).values()];
     const produkti = await produktZaKontakti(sb, kontakti);
-    for (const f of found) {
-      const m = f.k?.owner_id ? byId.get(f.k.owner_id) ?? null : null;
-      const isCloser = !!m && m.role === "sales";
-      out.set(f.id, {
-        closerId: isCloser ? m!.id : null,
-        closer: isCloser ? m!.full_name : null,
-        produkt: f.k ? produkti.get(f.k.id) ?? null : null,
+    for (const { r, k } of found) {
+      const owner = k?.owner_id ? byId.get(k.owner_id) ?? null : null;
+      out.set(r.id, {
+        ...closerNaSreshta(r.raw_payload, owner, byId),
+        produkt: k ? produkti.get(k.id) ?? null : null,
       });
     }
   } catch (e) {
     console.error("[sreshta-kontakt]", e instanceof Error ? e.message : e);
-    for (const r of rows) if (!out.has(r.id)) out.set(r.id, PRAZNO);
+    // Замразеният клоузър не иска база — не се губи и при грешка в четенето на картоните.
+    for (const r of rows) if (!out.has(r.id)) out.set(r.id, { ...PRAZNO, ...closerNaSreshta(r.raw_payload, null) });
   }
   return out;
 }

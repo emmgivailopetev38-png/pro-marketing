@@ -6,6 +6,7 @@ import { listActiveMembers, slugify } from "./repository";
 import { loadTasksFor } from "./tasks";
 import { napredakOutcome } from "./prospects-rules";
 import { phoneKey9 } from "./manager-rules";
+import { readZamrazenCloser, zapisaOt } from "./sreshta-closer-rules";
 import type { TeamActor } from "./session";
 import type { TeamMember, TeamRole } from "./types";
 import {
@@ -139,15 +140,23 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
   const bookings: NapredakBooking[] = bookingsRes.rows.map((b) => {
     const phone = phoneKey9((b.attendee_phone as string | null) ?? null);
     const email = String(b.attendee_email ?? "").trim().toLowerCase();
+    // Кой я води: замразеният в срещата клоузър (11.12.2026), иначе водещият на картона.
+    const z = readZamrazenCloser(b.raw_payload);
     return {
       id: String(b.id),
       status: String(b.status ?? ""),
       scheduled_at: String(b.scheduled_at),
       created_at: String(b.created_at),
       notes: ((b.raw_payload as Record<string, unknown> | null)?.notes as string | null) ?? null,
+      zapisa: zapisaOt(b.raw_payload),
       moved: !!(b.raw_payload as Record<string, unknown> | null)?.moved_to,
       outcome: bookingOutcome((b.raw_payload as Record<string, unknown> | null)?.outcome, outcomeActs.get(String(b.id))),
-      closer: (phone ? ownerByPhone.get(phone) : undefined) ?? (email ? ownerByEmail.get(email) : undefined) ?? null,
+      closer:
+        z !== undefined
+          ? z.id
+            ? nameById.get(z.id) ?? z.name
+            : null
+          : (phone ? ownerByPhone.get(phone) : undefined) ?? (email ? ownerByEmail.get(email) : undefined) ?? null,
     };
   });
 

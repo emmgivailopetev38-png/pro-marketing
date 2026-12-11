@@ -212,6 +212,13 @@ describe("кой е записал срещата", () => {
     expect(bookedBy({ notes: null }, TEAM).kind).toBe("owner");
     expect(bookedBy({ notes: "Записа: Някой Друг" }, TEAM).kind).toBe("owner");
   });
+  it("raw_payload.booked_by (zapisa) печели пред подписа; изгубен подпис не губи записалия", () => {
+    expect(bookedBy({ notes: "Записа: Ivan Tashev", zapisa: "Димитър" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    expect(bookedBy({ notes: null, zapisa: "Димитър" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    // Непознато име в booked_by → подписът, после Ивайло.
+    expect(bookedBy({ notes: "Записа: Димитър", zapisa: "Някой Друг" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    expect(bookedBy({ notes: null, zapisa: "  " }, TEAM).kind).toBe("owner");
+  });
 });
 
 describe("обемът", () => {

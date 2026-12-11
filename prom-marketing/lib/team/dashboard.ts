@@ -233,7 +233,7 @@ export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; le
   const [info, staroWon, kontaktiPari, produkti] = await Promise.all([
     sreshtaInfo(
       sb,
-      bookingRows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email })),
+      bookingRows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
       { index, members }
     ),
     // Спечелен и преди loadFrom → това не е нова сделка, а повторно отбелязване.

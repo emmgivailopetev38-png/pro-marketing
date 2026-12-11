@@ -227,6 +227,9 @@ export async function POST(request: Request) {
       meeting_url: meetingUrl ?? undefined,
       notes: notes ?? undefined,
       cal_uid: calUid ?? undefined,
+      // При кой е — замразено в срещата (11.12.2026): клоузърът от поканата или Ивайло (null).
+      closer: closer ? { id: closer.id, full_name: closer.full_name } : null,
+      closer_by: "Ели",
     });
     if (booking.error) console.error("[voice/public/book] crm", booking.error);
     if (meetingUrl && booking.id) {

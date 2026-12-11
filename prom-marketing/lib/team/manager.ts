@@ -4,6 +4,7 @@ import { listMembers } from "./repository";
 import { loadNapredakAll } from "./napredak";
 import { intakePool, rotationPool } from "./routing-rules";
 import { sortClosers } from "./closer-rules";
+import { readZamrazenCloser, zapisaOt } from "./sreshta-closer-rules";
 import {
   REVSTREAM_TERMS,
   dealSplit,
@@ -102,10 +103,10 @@ export interface ManagerBoard {
 const OPEN_STAGES = ["contacted", "discovery", "presentation_sent", "offer_sent", "negotiating"];
 const DAY = 86_400_000;
 
+/** Кой я записа: booked_by → подписът „Записа: …“ (sreshta-closer-rules.ts) → Ели по гласовия вход. */
 function bookedByOf(raw: unknown): string | null {
-  const notes = raw && typeof raw === "object" ? (raw as Record<string, unknown>).notes : null;
-  const m = typeof notes === "string" ? /Записа:\s*([^·\n]+)/.exec(notes) : null;
-  if (m) return m[1].trim();
+  const ime = zapisaOt(raw);
+  if (ime) return ime;
   const src = raw && typeof raw === "object" ? (raw as Record<string, unknown>).source : null;
   return src === "voice" || src === "voice_public" ? "Ели" : null;
 }
@@ -230,15 +231,18 @@ export async function loadManagerBoard(viewer: Viewer, days = 30, now: Date = ne
   for (const b of (bookings ?? []) as B[]) {
     const k = phoneKey9(b.attendee_phone);
     const c = (k ? byPhone.get(k) : undefined) ?? (b.attendee_email ? byEmail.get(b.attendee_email.toLowerCase()) : undefined);
-    // Само срещите на екипа по продажбите — тези на Ивайло не са за мениджъра.
-    if (!c?.owner_id || !teamIds.includes(c.owner_id)) continue;
+    // Кой я води: замразеният в срещата клоузър (11.12.2026), иначе водещият на картона.
+    const z = readZamrazenCloser(b.raw_payload);
+    const vodi = z !== undefined ? z.id : c?.owner_id ?? null;
+    // Само срещите на екипа по продажбите — тези на Ивайло (и замразените „без клоузър“) не са за мениджъра.
+    if (!vodi || !teamIds.includes(vodi)) continue;
     meetings.push({
       id: b.id,
       at: b.scheduled_at,
       name: (b.attendee_name ?? "").trim() || "Без име",
       business: b.business,
       status: String(b.status ?? ""),
-      closer: nameById.get(c.owner_id) ?? null,
+      closer: nameById.get(vodi) ?? z?.name ?? null,
       bookedBy: bookedByOf(b.raw_payload),
       recording: b.recording_url,
     });

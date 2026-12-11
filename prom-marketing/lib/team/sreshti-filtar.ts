@@ -89,7 +89,7 @@ export async function loadSreshtiZaFiltar(
 
   const info = await sreshtaInfo(
     sb,
-    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email })),
+    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
     { index, members }
   );
   const kontakt = new Map(rows.map((b) => [b.id, index.find(b.attendee_phone, b.attendee_email)]));

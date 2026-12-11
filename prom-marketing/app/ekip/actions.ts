@@ -11,7 +11,7 @@ import { canGiveUp, isNoAnswer, type AttemptRow } from "@/lib/team/queue-rules";
 import { upsertBooking } from "@/lib/crm/repository";
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { createCalBooking, isCalWriteConfigured } from "@/lib/cal/create-booking";
-import { assignContactToCloser, closerForBookingBy, closerForMeeting, meetUrlFor } from "@/lib/team/closer";
+import { assignContactToCloser, closerForBookingBy, closerForMeeting, closerNaPredstoyashta, meetUrlFor } from "@/lib/team/closer";
 import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "@/lib/team/closer-calendar";
 import { calRefusalReason } from "@/lib/team/closer-calendar-rules";
 import {
@@ -40,6 +40,7 @@ import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { pratiNaUebinaraSega } from "@/lib/team/prati-na-uebinara";
 import { bookedByZaZapis } from "@/lib/team/sreshti-filtar-rules";
+import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -50,9 +51,10 @@ function str(fd: FormData, key: string): string {
 }
 
 /**
- * Срещите около този час, всяка с водещия си (клоузърът на картона, по телефон
- * или имейл). От 24.11.2026 клоузърите са двама и водят срещи по едно и също
- * време — затова новата среща се сравнява само със срещите на своя водещ.
+ * Срещите около този час, всяка с водещия си (замразеният в срещата клоузър, иначе
+ * клоузърът на картона, по телефон или имейл). От 24.11.2026 клоузърите са двама и
+ * водят срещи по едно и също време — затова новата среща се сравнява само със
+ * срещите на своя водещ.
  */
 async function loadBusyMeetings(
   sb: ReturnType<typeof createServiceClient>,
@@ -63,7 +65,7 @@ async function loadBusyMeetings(
   const [{ data }, owned] = await Promise.all([
     sb
       .from("bookings")
-      .select("attendee_name, attendee_email, attendee_phone, scheduled_at, duration_minutes")
+      .select("attendee_name, attendee_email, attendee_phone, scheduled_at, duration_minutes, raw_payload")
       .not("status", "in", `(${FREE_STATUSES.join(",")})`)
       .gt("scheduled_at", new Date(startMs - LOOKBACK_MINUTES * 60_000).toISOString())
       .lt("scheduled_at", new Date(startMs + LOOKAHEAD_MINUTES * 60_000).toISOString()),
@@ -85,13 +87,14 @@ async function loadBusyMeetings(
   return (data ?? []).map((b) => {
     const k = last9(b.attendee_phone);
     const e = realEmail(b.attendee_email);
+    const z = readZamrazenCloser(b.raw_payload);
     return {
       name: b.attendee_name ?? "без име",
       startIso: b.scheduled_at,
       minutes: b.duration_minutes,
       email: b.attendee_email,
       phone: b.attendee_phone,
-      leaderId: (k ? byPhone.get(k) : undefined) ?? (e ? byEmail.get(e) : undefined) ?? null,
+      leaderId: z !== undefined ? z.id : (k ? byPhone.get(k) : undefined) ?? (e ? byEmail.get(e) : undefined) ?? null,
     };
   });
 }
@@ -298,10 +301,14 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         // без нея я няма в календара му и в Meet той чака да го пуснат (04.11, Благой).
         // При двама клоузъри: картон с клоузър остава при него; иначе — който записва (ако е клоузър),
         // изборът на сетъра или честното редуване (lib/team/closer-rules.ts).
+        // Нов час при предстояща среща = преместване: без изричен избор новата остава при
+        // клоузъра, замразен в старата (11.12.2026, „при кой е букнат никога да не изчезва“).
+        const wantedId =
+          str(formData, "closer_id") || (await closerNaPredstoyashta({ email, phone: c.phone }).catch(() => null)) || null;
         const picked = await closerForBookingBy({
           contactId,
           actorMemberId: actor.member?.id ?? null,
-          wantedId: str(formData, "closer_id") || null,
+          wantedId,
         }).catch(() => ({ closer: null, closers: [] as Awaited<ReturnType<typeof closerForBookingBy>>["closers"] }));
         const closers = picked.closers;
         let closer = picked.closer;
@@ -420,6 +427,9 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           source: "ekip",
           // Кой записа — за „👤 Мои“ в „💜 Срещите“ (09.12.2026); подписът в бележката остава за старите екрани.
           booked_by: bookedByZaZapis({ name: actor.name, memberId: actor.member?.id ?? null }),
+          // При кой е — замразено в срещата (11.12.2026): смяна на картона после не я мести със задна дата.
+          closer: closer && forCloser ? closer : null,
+          closer_by: actor.name,
           log_activity: false,
         });
         if (booking.error) return { ok: false, error: `Срещата не се записа: ${booking.error}` };

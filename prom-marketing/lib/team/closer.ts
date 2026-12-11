@@ -1,6 +1,8 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
+import { LIVE_BOOKING_STATUSES, upcomingOfPerson, type BookingLite } from "@/lib/crm/booking-status";
 import { ASSIGN_TYPE } from "./queue-rules";
+import { readZamrazenCloser, zamraziCloser } from "./sreshta-closer-rules";
 import { CLOSER_ROTATION_FROM, FOLLOWUP_ACTIVITY_TYPES, closerForBooking, isFirstMeeting, sortClosers } from "./closer-rules";
 import { listMembers } from "./repository";
 import { isManualGive, isSplitToIvailo } from "./ivailo-rules";
@@ -104,7 +106,85 @@ export async function assignContactToCloser(args: {
     metadata: { kind: "sales", to_member_id: args.closer.id, to_name: args.closer.full_name, reason: args.reason, auto: true, by_member_id: args.byMemberId ?? null },
     created_by: args.createdBy ?? "система",
   });
+  await closerNaBadeshtiSreshti({ contactId: args.contactId, closer: args.closer, by: args.createdBy ?? "система", mode: "samo_bez" });
   return true;
+}
+
+/**
+ * Клоузърът, замразен в най-близката предстояща жива среща на човека (11.12.2026) —
+ * за новия час, който я замества („Записах среща“ при вече записана = преместване).
+ * null — няма такава среща или тя е при Ивайло. При грешка — null.
+ */
+export async function closerNaPredstoyashta(who: { email?: string | null; phone?: string | null }, now: Date = new Date()): Promise<string | null> {
+  try {
+    if (!who.email && !who.phone) return null;
+    const sb = createServiceClient();
+    const { data } = await sb
+      .from("bookings")
+      .select("id, status, scheduled_at, attendee_email, attendee_phone, raw_payload")
+      .in("status", [...LIVE_BOOKING_STATUSES])
+      .gt("scheduled_at", now.toISOString())
+      .order("scheduled_at", { ascending: true })
+      .limit(300);
+    type Row = BookingLite & { raw_payload: Record<string, unknown> | null };
+    for (const r of upcomingOfPerson((data ?? []) as Row[], who, now)) {
+      const z = readZamrazenCloser(r.raw_payload);
+      if (z !== undefined) return z.id;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Клоузърът на БЪДЕЩИТЕ живи срещи на този картон (raw_payload.closer, 11.12.2026 —
+ * „при кой е букнат никога да не изчезва“). Минала среща не се пипа никога.
+ *   samo_bez — само срещите без замразен клоузър (картонът току-що е даден на клоузъра:
+ *              изборът, направен при записа, остава);
+ *   vsichki  — всички бъдещи живи (изричната смяна на водещия от Ивайло).
+ * `closer: null` = води Ивайло. Странично действие: никога не хвърля; връща колко срещи е пипнало.
+ */
+export async function closerNaBadeshtiSreshti(args: {
+  contactId: string;
+  closer: Pick<TeamMember, "id" | "full_name"> | null;
+  by: string;
+  mode: "samo_bez" | "vsichki";
+  now?: Date;
+}): Promise<number> {
+  try {
+    const now = args.now ?? new Date();
+    const sb = createServiceClient();
+    const { data: c } = await sb.from("contacts").select("email, phone").eq("id", args.contactId).maybeSingle();
+    const who = { email: (c?.email as string | null) ?? null, phone: (c?.phone as string | null) ?? null };
+    if (!who.email && !who.phone) return 0;
+    const { data } = await sb
+      .from("bookings")
+      .select("id, status, scheduled_at, attendee_email, attendee_phone, raw_payload")
+      .in("status", [...LIVE_BOOKING_STATUSES])
+      .gt("scheduled_at", now.toISOString())
+      .order("scheduled_at", { ascending: true })
+      .limit(300);
+    type Row = BookingLite & { raw_payload: Record<string, unknown> | null };
+    const rows = upcomingOfPerson((data ?? []) as Row[], who, now);
+    let n = 0;
+    for (const r of rows) {
+      const z = readZamrazenCloser(r.raw_payload);
+      if (args.mode === "samo_bez" && z !== undefined) continue;
+      if (z !== undefined && (z.id ?? null) === (args.closer?.id ?? null)) continue;
+      const { error } = await sb
+        .from("bookings")
+        .update({ raw_payload: { ...(r.raw_payload ?? {}), closer: zamraziCloser(args.closer, args.by, now) }, updated_at: now.toISOString() })
+        .eq("id", r.id)
+        // Само докато е бъдеща: ако междувременно е минала, не се пренаписва.
+        .gt("scheduled_at", now.toISOString());
+      if (!error) n++;
+    }
+    return n;
+  } catch (e) {
+    console.error("[closer] бъдещите срещи:", e instanceof Error ? e.message : e);
+    return 0;
+  }
 }
 
 /**
@@ -174,6 +254,8 @@ export async function assignMeetingToCloser(args: {
     metadata: { kind: "sales", to_member_id: closer.id, to_name: closer.full_name, reason: args.reason, auto: true, by_member_id: args.byMemberId ?? null },
     created_by: args.createdBy ?? "система",
   });
+  // Бъдещите срещи на човека, още без клоузър (напр. току-що записаната от Ели или Хермес), стават негови.
+  await closerNaBadeshtiSreshti({ contactId: args.contactId, closer, by: args.createdBy ?? "система", mode: "samo_bez" });
   return closer;
 }
 

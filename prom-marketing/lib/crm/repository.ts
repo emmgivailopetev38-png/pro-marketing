@@ -5,6 +5,7 @@ import { alignStage, alignStatus, dayKey, nextWorkingDayAt } from "@/lib/contact
 import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
 import { sameInstant, stampMsgsForMove } from "./booking-status";
+import { slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
 import {
@@ -1650,6 +1651,14 @@ export async function upsertBooking(input: {
   booked_by?: { id: string; name: string };
   /** Ключът на писмото от `?v=` на /booking (11.12.2026) — кое писмо доведе часа. */
   v?: string | null;
+  /**
+   * При кой клоузър е записана срещата — замразява се в raw_payload.closer (11.12.2026,
+   * lib/team/sreshta-closer-rules.ts). null = води Ивайло. Без него (undefined) ключът не
+   * се пише и клоузърът идва от базата (тригерът) или от даването на картона. `vodi: "ivailo"` = null.
+   */
+  closer?: { id: string; full_name: string } | null;
+  /** Кой замразява клоузъра (raw_payload.closer.by) — човекът от екипа, „сайта“, „Ели“. */
+  closer_by?: string;
 }): Promise<{ id: string | null; created: boolean; error: string | null }> {
   const sb = createServiceClient();
 
@@ -1665,6 +1674,9 @@ export async function upsertBooking(input: {
     .select("id, raw_payload")
     .eq("cal_booking_id", key)
     .maybeSingle();
+
+  // Клоузърът е известен при записа → замразява се в срещата; „води Ивайло“ = без клоузър.
+  const closer = input.closer !== undefined ? input.closer : input.vodi === "ivailo" ? null : undefined;
 
   const payload: Record<string, unknown> = {
     cal_booking_id: key,
@@ -1685,17 +1697,18 @@ export async function upsertBooking(input: {
       cal_uid: input.cal_uid ?? null,
       ...(input.booked_by ? { booked_by: input.booked_by } : {}),
       ...(input.v ? { v: input.v } : {}),
+      ...(closer !== undefined ? { closer: zamraziCloser(closer, input.closer_by ?? input.source ?? "система") } : {}),
     },
     updated_at: new Date().toISOString(),
   };
 
   if (existing) {
-    // Повторен запис на същата среща не забравя къде е в календара: поканата към
-    // клоузъра и отметката от общия календар остават (иначе се пращат и слагат втори път).
-    const prevRaw = ((existing as { raw_payload?: Record<string, unknown> | null }).raw_payload ?? {}) as Record<string, unknown>;
-    const keep: Record<string, unknown> = {};
-    for (const k of ["closer_invite", "gcal_event_id", "gcal_added_at"]) if (prevRaw[k] != null) keep[k] = prevRaw[k];
-    if (Object.keys(keep).length) payload.raw_payload = { ...(payload.raw_payload as Record<string, unknown>), ...keep };
+    // Повторен запис на същата среща (синхронът на календара, Хермес, второ „Записах среща“)
+    // не забравя нищо, което новият не носи изрично: кой я води и кой я записа (и подписа
+    // „Записа: …“), поканите в календарите (иначе се пращат втори път), отметката от общия
+    // календар, бележките и изхода — lib/team/sreshta-closer-rules.ts → slejRawPayload.
+    const prevRaw = (existing as { raw_payload?: Record<string, unknown> | null }).raw_payload ?? null;
+    payload.raw_payload = slejRawPayload(prevRaw, payload.raw_payload as Record<string, unknown>);
     const { error } = await sb.from("bookings").update(payload).eq("id", existing.id);
     if (error) return { id: existing.id, created: false, error: error.message ?? "update failed" };
     return { id: existing.id, created: false, error: null };
