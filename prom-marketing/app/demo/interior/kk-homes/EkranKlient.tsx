@@ -168,7 +168,7 @@ export function EkranKlient({ d }: { d: Demo }) {
             <p className={st.viberGlava}>Viber · клиентът ти</p>
             <div className={st.viberBalon}>
               <p>
-                {`Здравейте! Ето как ще изглежда Вашият апартамент. С вариант „${v.ime}“ бюджетът до ключ е ${otDoDumi(o.ot, o.do)}. В PDF-а са и другите 2 варианта.`}
+                {`Здравейте! Пращаме Ви апартамента в 3D. С вариант „${v.ime}“ бюджетът до ключ е ${otDoDumi(o.ot, o.do)}. В PDF-а са и другите 2 варианта.`}
               </p>
               <p className={st.viberFail}>
                 📎 list-za-klienta-variant-{vhod.variant}.pdf · 1 страница

@@ -85,7 +85,7 @@ export function protivorechiya(a: Otgovori): Protivorechie[] {
   if (parvi(a, "stil") === "B" && ima(a, "ne_haresva", "tamni")) {
     r.push({
       id: "tamni",
-      zaglavie: "Избира „Графит и орех“ и отбелязва тъмните стени като нехаресани",
+      zaglavie: "Избира „Графит и орех“, а не харесва тъмни стени",
       tekst: "Стил B е тъмен по замисъл и стените му са графитени.",
       predlozhenie: "Предложение: графитът остава на пода и кухнята, стените са топло бели.",
     });
