@@ -29,7 +29,9 @@ export type EkipDeistvie =
   /** „🔥 Затоплящи материали“ — скрива линк: само мениджърът и Ивайло */
   | "zatoplyane_skrii"
   /** „🎥 Оперативки“ — добавя, поправя и скрива запис (11.12.2026): само мениджърът и Ивайло */
-  | "operativki";
+  | "operativki"
+  /** „Отчет EOD“ — записва дневния отчет (11.12.2026): своя — сетърът и клоузърът; на всеки — мениджърът */
+  | "otchet";
 
 export type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
 
@@ -41,6 +43,7 @@ const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly stri
   zatoplyane: ["setter", "sales", "manager"],
   zatoplyane_skrii: ["manager"],
   operativki: ["manager"],
+  otchet: ["setter", "sales", "manager"],
 };
 
 const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
@@ -51,6 +54,7 @@ const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
 /** Действия, за които освен ролята трябва и модулът (мениджър с изключени „Оперативки“ не пише там). */
 const I_MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
   operativki: "operativki",
+  otchet: "otchet",
 };
 
 /** null = може; иначе — грешката на български за екрана. */

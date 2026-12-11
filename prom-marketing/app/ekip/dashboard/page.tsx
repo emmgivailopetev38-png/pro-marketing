@@ -8,6 +8,8 @@ import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { DashboardView } from "@/components/ekip/dashboard/DashboardView";
 import { OperativkaLenta } from "@/components/ekip/dashboard/OperativkaLenta";
 import { poslednaOperativka } from "@/lib/team/operativki";
+import { loadEodLenta } from "@/lib/team/otchet";
+import { EodLentaView } from "@/components/ekip/otchet/EodLentaView";
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +33,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const params = { p: edno(sp.p), ot: edno(sp.ot), do: edno(sp.do), kto: edno(sp.kto), gr: edno(sp.gr) };
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
-  const [nav, data, operativka] = await Promise.all([
+  const vizhdaOtchet = allowed(actor, "otchet");
+  const [nav, data, operativka, eodLenta] = await Promise.all([
     ekipNav(actor),
     loadDashboard({ viewer, ...params }),
     // „🎥 Последна оперативка“ — само за който вижда модула; при 0 записа лентата я няма.
     allowed(actor, "operativki") ? poslednaOperativka() : Promise.resolve(null),
+    // „Попълни дневния отчет“ / „Не са попълнили днес“ — само за който вижда „Отчет EOD“ (11.12.2026).
+    vizhdaOtchet ? loadEodLenta(actor) : Promise.resolve(null),
   ]);
   // Изходът на минала среща се отбелязва в „Календар“ (там е и „⚠️ N“); който няма календар — в „Срещите“.
   const bezIzhodHref = allowed(actor, "kalendar") ? "/ekip/kalendar" : "/ekip?vid=sreshti&st=bez_izhod";
@@ -43,7 +48,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div className="mx-auto max-w-6xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="dashboard" unread={nav.unread} />
-      <DashboardView data={data} basePath="/ekip/dashboard" params={params} bezIzhodHref={bezIzhodHref} lenta={operativka ? <OperativkaLenta o={operativka} /> : null} />
+      <DashboardView data={data} basePath="/ekip/dashboard" params={params} bezIzhodHref={bezIzhodHref} lenta={operativka ? <OperativkaLenta o={operativka} /> : null}
+        otchetHref={vizhdaOtchet ? "/ekip/otchet" : null}
+        eodLenta={eodLenta ? <EodLentaView l={eodLenta} /> : null}
+      />
     </div>
   );
 }

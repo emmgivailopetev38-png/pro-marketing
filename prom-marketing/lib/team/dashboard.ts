@@ -17,8 +17,9 @@ import {
   type DashOfertaVhod,
   type DashSdelkaVhod,
   type DashSreshtaVhod,
+  type DashVhod,
 } from "./dashboard-rules";
-import { DASH_GRUPIRANE, type Dashboard, type DashChovek, type DashGrupirane } from "./dashboard-types";
+import { DASH_GRUPIRANE, type Dashboard, type DashChovek, type DashGrupirane, type DashPeriod } from "./dashboard-types";
 import type { TeamMember } from "./types";
 
 /**
@@ -88,15 +89,49 @@ function eWon(r: Pick<SdelkaRed, "title" | "metadata">): boolean {
   return /→\s*won\s*$/.test(r.title ?? "");
 }
 
-export async function loadDashboard(a: LoadDashboardArgs): Promise<Dashboard> {
-  const now = a.now ?? new Date();
-  const period = dashPeriod({ p: a.p, ot: a.ot, do: a.do, now });
+/**
+ * От кога се чете за даден период — точно както таблото го е чело винаги:
+ * предишният период, „По дни“ (14 дни при кратък период) и поне 35 дни история за follow-up.
+ * Изнесено (11.12.2026) за „Отчет EOD“ — същият период дава същите числа.
+ */
+export function dashGranici(period: DashPeriod, now: Date): { loadFrom: string; leadFrom: string } {
   // „По дни“ при кратък период показва 14 дни назад — и тях трябва да ги има.
   const covStart = period.sega.dni >= 7 ? Date.parse(period.sega.from) : Date.parse(period.sega.toEnd) - 14 * DAY;
   const prediFrom = Date.parse(period.predi.from);
-  const loadFrom = new Date(Math.min(prediFrom, covStart, now.getTime() - ISTORIA_DNI * DAY)).toISOString();
-  const leadFrom = new Date(Math.min(prediFrom, covStart)).toISOString();
+  return {
+    loadFrom: new Date(Math.min(prediFrom, covStart, now.getTime() - ISTORIA_DNI * DAY)).toISOString(),
+    leadFrom: new Date(Math.min(prediFrom, covStart)).toISOString(),
+  };
+}
 
+/** Материалът на таблото: входът за buildDashboard + кой чии пари вижда. */
+export interface DashMaterial {
+  vhod: DashVhod;
+  vizhdaPari: (c: DashChovek) => boolean;
+  members: TeamMember[];
+}
+
+export async function loadDashboard(a: LoadDashboardArgs): Promise<Dashboard> {
+  const now = a.now ?? new Date();
+  const period = dashPeriod({ p: a.p, ot: a.ot, do: a.do, now });
+  const { loadFrom, leadFrom } = dashGranici(period, now);
+  const { vhod, vizhdaPari } = await loadDashMaterial({ viewer: a.viewer, loadFrom, leadFrom, now });
+  return buildDashboard(vhod, {
+    period,
+    now,
+    kto: a.kto ?? null,
+    // Само изричното и валидно ?gr=; иначе правилата решават по покритите дни.
+    grupirane: (DASH_GRUPIRANE as readonly string[]).includes(a.gr ?? "") ? (a.gr as DashGrupirane) : null,
+    vizhdaPari,
+  });
+}
+
+/**
+ * Четенето от базата (обажданията, срещите, лийдовете, офертите, сделките) от `loadFrom` нататък.
+ * Общо за „Табло“ и „Отчет EOD“ — едно четене, едни правила, едни числа.
+ */
+export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; leadFrom: string; now: Date }): Promise<DashMaterial> {
+  const { loadFrom, leadFrom, now } = a;
   const sb = createServiceClient();
   const pobPoCreated = (tip: string, select: string) =>
     allRows<SdelkaRed>((from, to) =>
@@ -310,15 +345,5 @@ export async function loadDashboard(a: LoadDashboardArgs): Promise<Dashboard> {
     return !!m && seesMoneyOf(viewer, m);
   };
 
-  return buildDashboard(
-    { hora, aktivnosti, teamNames, sreshti, liidove, sdelki, oferti: ofertiVhod },
-    {
-      period,
-      now,
-      kto: a.kto ?? null,
-      // Само изричното и валидно ?gr=; иначе правилата решават по покритите дни.
-      grupirane: (DASH_GRUPIRANE as readonly string[]).includes(a.gr ?? "") ? (a.gr as DashGrupirane) : null,
-      vizhdaPari,
-    }
-  );
+  return { vhod: { hora, aktivnosti, teamNames, sreshti, liidove, sdelki, oferti: ofertiVhod }, vizhdaPari, members };
 }

@@ -92,3 +92,15 @@ describe("pravoNa — „Оперативки“ (11.12.2026)", () => {
     expect(pravoNa(chlen("manager", null, { operativki: false }), "operativki")).toMatch(/Нямаш достъп/);
   });
 });
+
+describe("pravoNa — „Отчет EOD“ (11.12.2026)", () => {
+  it("пишат сетърът, клоузърът, мениджърът и Ивайло (кой чий отчет — в otchet-rules)", () => {
+    expect(pravoNa({ kind: "owner" }, "otchet")).toBe(null);
+    for (const role of ["setter", "sales", "manager"] as const) expect(pravoNa(chlen(role), "otchet")).toBe(null);
+  });
+  it("консултантът, напомнянията и изключеният модул — не", () => {
+    expect(pravoNa(chlen("manager", "konsultant"), "otchet")).toMatch(/само за преглед/);
+    expect(pravoNa(chlen("napomnyane"), "otchet")).toMatch(/само за напомнянията/);
+    expect(pravoNa(chlen("setter", null, { otchet: false }), "otchet")).toMatch(/Нямаш достъп/);
+  });
+});

@@ -37,6 +37,9 @@ export const TEAM_ROLE_SHORT: Record<TeamRole, string> = {
 export const TEAM_MODULES = [
   // „Табло“ (10.12.2026) — първо в менюто: числата на екипа и дневният отчет (EOD).
   "dashboard",
+  // „Отчет EOD“ (11.12.2026, Ивайло): таблицата на Рей в CRM-а — числата от бутоните + каквото човекът
+  // дописва в края на деня (съобщения, cash, revenue, оценка, възражения, трудности). Веднага след „Табло“.
+  "otchet",
   "ekipat",
   "biznes",
   "kalendar",
@@ -114,6 +117,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   demo: "Демо · системата, сайтът, видеата",
   oferti: "Оферти · PDF за клиента",
   razgovori: "Разговори · записите и разборите на срещите",
+  otchet: "Отчет EOD · таблицата на Рей: ден, седмица, месец",
   operativki: "Оперативки · записите от срещите на екипа (Fathom)",
   trenirovka: "Тренировка · разговор с AI лийд",
   tablo: "Таблото на уебинара · записани, дошли, разговори (продажбите, без парите)",
@@ -122,6 +126,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
 
 export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   dashboard: "/ekip/dashboard",
+  otchet: "/ekip/otchet",
   ekipat: "/ekip/ekipat",
   biznes: "/ekip/biznes",
   kalendar: "/ekip/kalendar",

@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "otchet", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -185,5 +185,28 @@ describe("roles: „Оперативки“ (11.12.2026)", () => {
   });
   it("формата по ролята не записва нищо за модула", () => {
     expect(permissionsFromForm(modulesFromForm(adminForm(defaultModules("manager"))), "manager")).toEqual({});
+  });
+});
+
+describe("roles: „Отчет EOD“ (11.12.2026)", () => {
+  it("вижда го екипът по продажбите — мениджър, сетър, клоузър — и собственикът; в менюто е веднага след „Табло“", () => {
+    for (const role of ["owner", "manager", "setter", "sales"] as const) {
+      expect(canSee({ role, permissions: null }, "otchet")).toBe(true);
+    }
+    expect(navFor({ role: "setter", permissions: null }).slice(0, 2).map((n) => n.href)).toEqual(["/ekip/dashboard", "/ekip/otchet"]);
+  });
+  it("изпълнението и маркетингът — само с отметка", () => {
+    for (const role of ["delivery", "marketing"] as const) {
+      expect(canSee({ role, permissions: null }, "otchet")).toBe(false);
+      expect(canSee({ role, permissions: { modules: { otchet: true } } }, "otchet")).toBe(true);
+    }
+  });
+  it("напомнянията и консултантът — никога, дори с отметка", () => {
+    expect(canSee({ role: "napomnyane", permissions: { modules: { otchet: true } } }, "otchet")).toBe(false);
+    expect(canSee({ role: "manager", permissions: { modules: { otchet: true } }, org: "konsultant" }, "otchet")).toBe(false);
+  });
+  it("началната страница не се мени", () => {
+    expect(homeFor({ role: "manager", permissions: null })).toBe("/ekip/dashboard");
+    expect(homeFor({ role: "setter", permissions: null })).toBe("/ekip");
   });
 });

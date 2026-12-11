@@ -9,6 +9,7 @@ import {
   Bot,
   Briefcase,
   CalendarDays,
+  ClipboardList,
   ChartColumn,
   Clapperboard,
   Dumbbell,
@@ -50,6 +51,7 @@ export interface EkipNavItem {
 /** Името и иконата на всеки модул в менюто — една дума, една икона, без украса. */
 const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   dashboard: { label: "Табло", icon: LayoutDashboard },
+  otchet: { label: "Отчет EOD", icon: ClipboardList },
   zvanene: { label: "Звънене", icon: Phone },
   napomnyaniya: { label: "Напомняния", icon: Bell },
   prodazhbi: { label: "Продажби", icon: Briefcase },
@@ -83,7 +85,7 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
  * „Маркетинг“ веднага след „Напредък“), продажбата, помощта. Само подредба — нищо не е махнато.
  */
 const GROUPS: Array<{ title: string | null; modules: string[] }> = [
-  { title: null, modules: ["dashboard"] },
+  { title: null, modules: ["dashboard", "otchet"] },
   { title: "Работа", modules: ["zvanene", "kalendar", "liidove", "prodazhbi", "saobshtenia", "zadachi", "napomnyaniya"] },
   { title: "Числа", modules: ["napredak", "marketing", "tablo", "klasacia", "ekipat", "biznes"] },
   { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },

@@ -33,6 +33,7 @@ import {
   Megaphone,
   LineChart,
   Clapperboard,
+  ClipboardList,
   Settings,
   LogOut,
   ChevronRight,
@@ -120,6 +121,8 @@ const LINK_GROUPS: LinkGroup[] = [
       { href: "/admin/belezhki", label: "Бележки от екипа", icon: StickyNote },
       // записите от оперативките на продажбите — живеят в /ekip (11.12.2026)
       { href: "/ekip/operativki", label: "Оперативки · записи", icon: Clapperboard },
+      // таблицата на Рей (EOD): ден, седмица, месец, дневник — живее в /ekip (11.12.2026)
+      { href: "/ekip/otchet", label: "Отчет EOD · Рей", icon: ClipboardList },
       { href: "/admin/materiali", label: "Материали · обучение", icon: BookOpen },
       { href: "/admin/agent-rules", label: "Правила за работниците", icon: GraduationCap },
       { href: "/admin/trenirovka", label: "Тренировка МВП", icon: GraduationCap },

@@ -61,6 +61,15 @@ export function Strelka({ sega, predi }: { sega: number; predi: number }) {
   );
 }
 
+/** „Отчетът по таблицата на Рей →“ — в заглавията на двата EOD отчета. */
+export function OtchetLink({ href }: { href: string }) {
+  return (
+    <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-accent-cyan)] hover:underline lg:min-h-0">
+      Отчетът по таблицата на Рей →
+    </Link>
+  );
+}
+
 export const ROW_HL = "bg-[var(--color-accent-cyan)]/[0.07]";
 
 /** „Дневен отчет · звънене (EOD)“ — по човек, с ред „Общо“. */
@@ -70,12 +79,15 @@ export function EodSetteri({
   kto,
   basePath,
   params,
+  otchetHref,
 }: {
   setteri: DashSetterRed[];
   obshto: Omit<DashSetterRed, "chovek"> | null;
   kto: DashChovek | null;
   basePath?: string;
   params?: DashParams;
+  /** линкът към „Отчет EOD“ — само за който вижда модула (11.12.2026) */
+  otchetHref?: string | null;
 }) {
   const cols: { label: string; hint: string }[] = [
     { label: "Набирания", hint: "Всички обаждания в периода" },
@@ -110,7 +122,9 @@ export function EodSetteri({
   ];
   return (
     <section className={EK_CARD}>
-      <SecHead title="Дневен отчет · звънене (EOD)" sub="Всеки, който е звънял в периода. Малкият процент е делът; ▲▼ — спрямо предишния период." />
+      <SecHead title="Дневен отчет · звънене (EOD)" sub="Всеки, който е звънял в периода. Малкият процент е делът; ▲▼ — спрямо предишния период.">
+        {otchetHref && <OtchetLink href={otchetHref} />}
+      </SecHead>
       {setteri.length === 0 ? (
         <div className={EK_EMPTY}>Няма обаждания в този период.</div>
       ) : (

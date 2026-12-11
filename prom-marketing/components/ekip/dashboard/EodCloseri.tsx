@@ -4,7 +4,7 @@ import { TB, eur, num, pct } from "./format";
 import type { DashParams } from "./PeriodBar";
 import { ShowMeter } from "./ShowTablici";
 import { SecHead } from "./Tip";
-import { ChovekCell, ROW_HL, redHref } from "./EodSetteri";
+import { ChovekCell, OtchetLink, ROW_HL, redHref } from "./EodSetteri";
 
 /** „Дневен отчет · срещи (EOD)“ — по човек, който води срещи, с ред „Общо“. */
 export function EodCloseri({
@@ -14,6 +14,7 @@ export function EodCloseri({
   imaPari,
   basePath,
   params,
+  otchetHref,
 }: {
   closeri: DashCloserRed[];
   obshto: Omit<DashCloserRed, "chovek"> | null;
@@ -21,6 +22,8 @@ export function EodCloseri({
   imaPari: boolean;
   basePath?: string;
   params?: DashParams;
+  /** линкът към „Отчет EOD“ — само за който вижда модула (11.12.2026) */
+  otchetHref?: string | null;
 }) {
   const cols = ["Срещи", "Дошли", "Не дошли", "Show-up", "Без изход", "Предстоят", "Отменени", "DQ", "Оферти", "Сделки", "Затваряне", ...(imaPari ? ["Стойност"] : [])];
   const cells = (r: Omit<DashCloserRed, "chovek">) => [
@@ -45,7 +48,9 @@ export function EodCloseri({
   ];
   return (
     <section className={EK_CARD}>
-      <SecHead title="Дневен отчет · срещи (EOD)" sub="Срещите по час в периода; офертите и сделките — по датата им. Затваряне = сделки ÷ дошли." />
+      <SecHead title="Дневен отчет · срещи (EOD)" sub="Срещите по час в периода; офертите и сделките — по датата им. Затваряне = сделки ÷ дошли.">
+        {otchetHref && <OtchetLink href={otchetHref} />}
+      </SecHead>
       {closeri.length === 0 ? (
         <div className={EK_EMPTY}>Няма срещи в този период.</div>
       ) : (
