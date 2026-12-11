@@ -35,10 +35,10 @@ const GRUPI: { id: SmetkaGrupa; ime: string }[] = [
 ];
 
 const BROKER: { id: BrokerRed; ime: string }[] = [
-  { id: "materiali", ime: "Материали" },
-  { id: "kuhnyaMebeli", ime: "Кухня и мебели по поръчка" },
-  { id: "banya", ime: "Баня" },
-  { id: "izpalnenie", ime: "Изпълнение" },
+  { id: "materiali", ime: "Подове, стени и врати" },
+  { id: "kuhnyaMebeli", ime: "Кухня и мебели, с изработката" },
+  { id: "banya", ime: "Баня, с монтажа" },
+  { id: "izpalnenie", ime: "Ремонтни работи" },
 ];
 
 const pct = (x: number) => `${chislo(x * 100, 0)} %`;

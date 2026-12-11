@@ -135,7 +135,8 @@ export function mebeliPlosti(mebeli: Mebel[]): MebelPlosti {
     else {
       const polici = m.vid === "garderob" ? 3 + Math.ceil(sh / 1.2) - 1 : 1;
       plosht += 2 * v * d + 2 * sh * d + polici * sh * d + sh * v;
-      if (m.vid === "garderob") panti += Math.ceil(sh / 0.5) * (v > 1.6 ? 3 : 2);
+      // гардероб: четен брой врати (~0,5–0,6 м), по 4 панти на врата над 2 м
+      if (m.vid === "garderob") panti += Math.max(2, 2 * Math.round(sh / 1.1)) * (v > 2 ? 4 : v > 1.6 ? 3 : 2);
       if (m.vid === "shkafKoridor") panti += Math.ceil(sh / 0.6) * 2;
     }
   }

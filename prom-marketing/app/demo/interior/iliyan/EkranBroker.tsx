@@ -120,6 +120,9 @@ export function EkranBroker({ d }: { d: Demo }) {
             </div>
           ))}
         </dl>
+        <p className={st.dreben}>
+          Не влизат: дограма, отопление, уреди, осветителни тела и мека мебел.
+        </p>
 
         <div className={st.a5Varianti}>
           <p>Трите варианта, бюджет от–до · примерно</p>

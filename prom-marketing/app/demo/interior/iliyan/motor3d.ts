@@ -87,7 +87,7 @@ export class Motor {
     c.className = klasove.kanava;
     c.tabIndex = 0;
     c.setAttribute("role", "application");
-    c.setAttribute("aria-label", "3D модел на примерния апартамент. Влачете, за да се огледате; стрелките ходят.");
+    c.setAttribute("aria-label", "3D модел на примерния апартамент. Плъзни, за да се огледаш. Ходиш със стрелките.");
     c.style.touchAction = "none";
     holder.appendChild(c);
     this.preliv = document.createElement("div");
