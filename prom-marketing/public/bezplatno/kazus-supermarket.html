@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>„Чудо! Чудо! Чудо!“ Супермаркет и AI след 2 срещи · Pro Marketing</title>
+<meta name="description" content="Истински казус: супермаркет с 20 години история и над 30 души. Две срещи с нас: AI анализира маржовете и подготви първите заявки като чернова.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/fu.css">
+<style>
+  /* корица: истинските камери на магазина отгоре */
+  .cover-bg { position: absolute; left: 0; right: 0; top: 0; height: 760px; z-index: -1; overflow: hidden; }
+  .cover-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: saturate(.9) brightness(.92); }
+  .cover-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,14,.5) 0%, rgba(11,11,14,.12) 30%, rgba(11,11,14,.8) 74%, var(--night) 100%); }
+  .real { position: absolute; z-index: 3; background: rgba(11,11,14,.8); border: 1.5px solid rgba(216,187,128,.65); color: var(--gold-2); font-family: var(--label); font-weight: 600; font-size: 18px; letter-spacing: .2em; text-transform: uppercase; padding: 9px 18px; border-radius: 999px; white-space: nowrap; }
+  .cover .real { right: 96px; top: 124px; }
+  .page.cover h1 { font-size: 64px; line-height: 1.12; font-weight: 500; }
+  .page.cover h1 .big { display: block; font-size: 100px; white-space: nowrap; line-height: 1; font-style: italic; font-weight: 600; color: var(--gold-2); margin-bottom: 18px; letter-spacing: -.01em; }
+  .page.cover .lead { font-size: 34px; margin-top: 30px; }
+
+  /* огромното число */
+  .mega { font-family: var(--head); font-weight: 600; font-size: 156px; line-height: .92; color: var(--gold-3); letter-spacing: -.02em; }
+  .mega small { font-size: 64px; font-style: italic; font-weight: 500; }
+  .mega-k { font-size: 28px; line-height: 1.38; color: var(--ink-2); margin: 12px 0 22px; }  h2.sm { font-size: 54px; margin-bottom: 26px; }
+
+  /* редове */
+  .ba { display: grid; gap: 14px; }
+  .ba .row { display: grid; grid-template-columns: 170px 1fr; gap: 22px; align-items: start; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 18px 26px; font-size: 28px; line-height: 1.38; }
+  .ba .row .t { font-family: var(--label); font-weight: 600; font-size: 19px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-top: 8px; }
+  .ba .row.res { background: var(--night); color: var(--ivory); border-color: transparent; }
+  .ba .row.res .t { color: var(--gold-2); }
+
+  /* хронология */
+  .tl { list-style: none; border-left: 2px solid rgba(168,131,74,.45); margin: 4px 0 0 12px; }
+  .tl li { position: relative; padding: 0 0 18px 38px; font-size: 26px; line-height: 1.36; color: var(--ink-2); }
+  .tl li:last-child { padding-bottom: 0; }
+  .tl li::before { content: ""; position: absolute; left: -11px; top: 11px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 6px rgba(168,131,74,.18); }
+  .tl li b { font-family: var(--head); font-style: italic; font-weight: 600; color: var(--gold-3); margin-right: 8px; }
+  .tl li .say { font-family: var(--head); font-style: italic; font-weight: 600; color: var(--ink); font-size: 30px; }
+  .tl li.hot::before { background: var(--wine); box-shadow: 0 0 0 6px rgba(140,58,58,.2); }
+
+  /* снимки */
+  .shot { position: relative; border-radius: 18px; overflow: hidden; border: 1.5px solid var(--line); background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .shot .real { right: 14px; bottom: 14px; font-size: 14px; padding: 6px 12px; }
+  .cap { font-family: var(--label); font-size: 19px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+  .stack { display: grid; gap: 16px; }
+
+  /* видео + чат */
+  .duo { display: grid; grid-template-columns: 270px 1fr; gap: 28px; align-items: stretch; margin-top: 22px; }
+  .duo .frame { position: relative; display: block; border-radius: 20px; overflow: hidden; min-height: 330px; border: 1.5px solid var(--line); }
+  .duo .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 30%; }
+  .duo .frame .real { left: 12px; top: 12px; font-size: 13px; padding: 6px 11px; }
+  .duo .frame .vlbl { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px; background: linear-gradient(0deg, rgba(11,11,14,.9), transparent); color: var(--ivory); font-family: var(--label); font-size: 17px; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+  .play { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); width: 108px; height: 108px; border-radius: 50%; background: rgba(11,11,14,.74); border: 2px solid var(--gold-2); }
+  .play::after { content: ""; position: absolute; left: 41px; top: 30px; border-left: 36px solid var(--gold-2); border-top: 24px solid transparent; border-bottom: 24px solid transparent; }
+  .chatcol { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .bub { align-self: flex-start; background: #fff; border: 1.5px solid var(--line); border-radius: 22px 22px 22px 6px; padding: 12px 20px 8px; font-size: 29px; line-height: 1.25; color: var(--ink); }
+  .bub i { display: block; font-style: normal; font-family: var(--label); font-size: 17px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .bub.me { align-self: flex-end; background: #7360f2; border-color: #7360f2; color: #fff; border-radius: 22px 22px 6px 22px; font-size: 24px; max-width: 470px; }
+  .bub.me i { color: rgba(255,255,255,.75); }
+
+  /* стена с думите */
+  .wall { display: grid; gap: 24px; }
+  .wall .q { border-left: 3px solid var(--gold-2); padding: 4px 0 4px 30px; font-family: var(--head); font-style: italic; font-weight: 500; font-size: 37px; line-height: 1.28; color: var(--ivory); }
+  .wall .q small { display: block; font-family: var(--label); font-style: normal; font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: rgba(246,241,231,.58); margin-top: 8px; }
+
+  /* какво взимате */
+  .offer { display: grid; gap: 12px; }
+  .offer .o { display: grid; grid-template-columns: 70px 1fr; gap: 20px; align-items: start; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px 26px; }
+  .offer .o .n { font-family: var(--head); font-style: italic; font-weight: 600; font-size: 52px; line-height: 1; color: var(--gold); }
+  .offer .o h3 { font-size: 32px; margin-bottom: 4px; }
+  .offer .o p { font-size: 25px; line-height: 1.36; margin: 0; color: var(--ink-2); }
+
+  .quote.slim { padding: 30px 36px 24px; }
+  .quote.slim p { font-size: 31px; margin-bottom: 10px; }
+  .honest { font-size: 26px; line-height: 1.42; }
+</style>
+</head><body>
+
+<!-- 1 · корица -->
+<section class="page dark cover">
+ <div class="cover-bg"><img src="assets/kazus-magazin/kameri-magazin.jpg" alt=""></div>
+ <span class="real">Реален кадър · камерите на магазина</span>
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Pro Marketing · истински казус</div><div class="num"></div></div>
+ <div class="spacer"></div>
+ <div class="kicker">Супермаркет · декември 2026</div>
+ <h1><span class="big">„Чудо! Чудо! Чудо!“</span>Собственик на супермаркет, в мига, в който AI поема компютъра му.</h1>
+ <p class="lead">20 години магазин, над 30 души, 2 срещи с нас. На втората ни показа какво е направил AI с данните на магазина само за 3 дни.</p>
+ <div><span class="pill">Реални кадри</span><span class="pill">Думите му, дословно</span><span class="pill">4 минути</span></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 2 · преди -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Преди нас</div>
+ <h2>Знаеше къде губи. Нямаше кой да го сметне.</h2>
+ <div class="ba">
+  <div class="row"><span class="t">Магазинът</span><span>Хранителен магазин от 20 години, над 30 души персонал, собствена кухня за готвено.</span></div>
+  <div class="row"><span class="t">Сутрин</span><span>Около час отива само за заявките към доставчиците. После идва заприхождаването на документите.</span></div>
+  <div class="row"><span class="t">През деня</span><span>Доставки и клиенти едновременно. Ревизиите и маржовете остават „за после“.</span></div>
+  <div class="row res"><span class="t">Целта му</span><span>Хората му да имат време да мислят и да ръководят залата. Никого не съкращава.</span></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="quote slim"><p>Аз нямам туй време, те нямат туй време… Дистрибутори броят, завеждат документи… хем клиенти, хем доставки. Много работа.</p><div class="who">Собственикът · среща 11.12</div></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 3 · среща 1 -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Среща 1 · 08.12 · 1 ч 27 мин</div>
+ <h2 class="sm">AI на неговия компютър. След срещата ни праща видео.</h2>
+ <ul class="tl">
+  <li><b>14:10</b>Инсталираме AI асистента на компютъра в офиса и на телефона му. Свързваме пощата, календара и документите.</li>
+  <li class="hot"><b>34-та мин.</b>AI поема компютъра за първи път. <span class="say">„Чудо! Чудо! Чудо!“</span></li>
+  <li><b>Веднага след това</b><span class="say">„Това е полезно на такива като мен. Само ще му говориш.“</span></li>
+ </ul>
+ <div class="duo">
+  <a class="frame" href="https://promarketing.pw/otzivi/video/magazin.mp4"><img src="assets/kazus-magazin/kadar-ekran.jpg" alt="Компютърът в офиса на магазина"><span class="real">Реален кадър</span><span class="play"></span><span class="vlbl">Видеото му · 20 сек</span></a>
+  <div class="chatcol">
+   <div class="bub">Работи🙂<i>15:56</i></div>
+   <div class="bub me">Яко идеален си, виж важно е как ще го обучиш и дадеш командата 🤣<i>15:58</i></div>
+   <div class="bub">Много яко<i>16:33</i></div>
+   <div class="bub">В момента прави заявка<i>16:34</i></div>
+  </div>
+ </div>
+ <p class="cap">Чатът от Viber на 08.12, дословно. Името и фирмата са скрити във видеото.</p>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 4 · между срещите -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Между двете срещи · 3 дни</div>
+ <h2 class="sm">Дава на AI данните от складовата програма. Излизат 2 презентации.</h2>
+ <div class="shot"><img src="assets/kazus-magazin/slaid-signali.jpg" alt="Слайд: Четири сигнала, които да не пропуснем"><span class="real">Реален кадър · 11.12</span></div>
+ <p class="cap">Слайд от презентацията, която AI направи върху данните на магазина. Замъглени са числата, които издават кой е.</p>
+ <div class="spacer"></div>
+ <div class="quote slim"><p>Гледай, обороти, печалба, марж, клиенти на ден… Имаме здрава основа… Много яко, човек.</p><div class="who">Собственикът · среща 11.12, докато ни показва анализа</div></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 5 · какво откри -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Среща 2 · 11.12 · какво откри AI</div>
+ <div class="mega">1 050 € <small>на месец</small></div>
+ <p class="mega-k">Толкова дава +1,5 пункта марж само в един отдел, по сметката на AI. Това е прогноза върху неговите числа, още не е измерена печалба.</p>
+ <div class="shot"><img src="assets/kazus-magazin/slaid-meso.jpg" alt="Слайд: Месото расте най-бързо, но печели малко"><span class="real">Реален кадър · 11.12</span></div>
+ <div class="spacer"></div>
+ <div class="quote slim"><p>И туй са пропуснати ползи. Нито клиентът ще ги усети, нито нищо… И аз ги знаех тез неща, ама нямаше кой да ми помогне да се направи.</p><div class="who">Собственикът · среща 11.12</div></div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 6 · още същия ден -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Какво направи с това</div>
+ <h2 class="sm">Още същия ден офисът коригира цените на 21 продукта.</h2>
+ <ul class="tl">
+  <li><b>Преди срещата</b>Иска от AI 50 продукта с нисък марж, от които да започнат. Разпечатва списъка и го дава в офиса.</li>
+  <li class="hot"><b>На срещата</b><span class="say">„21 продукта вече сме ги бутнали. Представяш ли си?“</span></li>
+  <li><b>Кухнята</b>AI открива, че цените на продуктите за готвеното са въведени на ръка, затова реалният марж е неизвестен. <span class="say">„То го откри грешката.“</span></li>
+  <li><b>Накрая</b>Настройваме нощна задача: AI подготвя заявките към доставчиците и ги праща в пощата му като чернова. Първата проба излиза с 5 доставчика за събота.</li>
+  <li><b>От 14.12</b>Седмичен отчет за собственика, насрочен за всеки понеделник. AI сам предлага още: следене на покупните цени и месечни ревизии.</li>
+ </ul>
+ <div class="spacer"></div>
+ <div class="honest"><b>Честно:</b> още не е на автопилот. Нощната задача е минала една проба. Заявките идват като чернова и той ги одобрява, а връзката със складовата програма се довършва с фирмата, която я поддържа.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 7 · думите му -->
+<section class="page dark">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Думите му, дословно от записите</div>
+ <div class="wall">
+  <div class="q">„Чудо! Чудо! Чудо!“<small>08.12 · първият път, когато AI поема компютъра му</small></div>
+  <div class="q">„Аз почнах да го използвам много, човек. Аз просто знам какво ми трябва на моята работа.“<small>11.12</small></div>
+  <div class="q">„Та бе, то страшна работа. Аз ги знам тез неща, ама ей го сега, той ги прави бързо.“<small>11.12</small></div>
+  <div class="q">„Само тез две неща ще им освободят много време… Два-три часа вече, човек.“<small>11.12 · за заявките и документите в офиса · неговата сметка</small></div>
+  <div class="q">„Не, бе, аз го виждам, че ще стане.“<small>11.12</small></div>
+  <div class="q">„Усещам ги нещата, бе, човек… И сега не съм закъснял. Навреме е.“<small>11.12</small></div>
+ </div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 8 · за Вас -->
+<section class="page">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Какво от това можем при Вас</div>
+ <h2>Същото, с Вашите задачи и Вашите числа</h2>
+ <div class="offer">
+  <div class="o"><span class="n">01</span><div><h3>AI обучение за Вас и екипа</h3><p>На български, върху Вашата работа. Той го каза най-точно: „Само ще му говориш.“</p></div></div>
+  <div class="o"><span class="n">02</span><div><h3>Автоматизация на рутината</h3><p>Заявките и отчетите се подготвят сами, по график. Вие одобрявате.</p></div></div>
+  <div class="o"><span class="n">03</span><div><h3>AI агент на Вашия компютър</h3><p>Работи с пощата и документите Ви. Пускате го и от телефона.</p></div></div>
+  <div class="o"><span class="n">04</span><div><h3>Анализ на фирмата</h3><p>AI чете продажбите и маржовете Ви и показва къде изтичат пари.</p></div></div>
+ </div>
+ <div class="spacer"></div>
+ <div class="tip"><b>Как започваме:</b> с една задача, която Ви взима време всеки ден. В супермаркета първата беше сутрешната заявка към доставчиците.</div>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<!-- 9 · стъпка -->
+<section class="page dark">
+ <div class="top"><div class="brand"><img src="assets/pm-mark-160.png" alt="">Казусът „Супермаркет“</div><div class="num"></div></div>
+ <div class="kicker">Следващата стъпка</div>
+ <h2>Коя задача Ви изяжда сутринта?</h2>
+ <p class="lead">Напишете я в отговор на съобщението, с което Ви пратихме този файл. На среща ще Ви покажем как би изглеждало при Вас, с Вашата задача.</p>
+ <div class="spacer"></div>
+ <div class="wall" style="margin-bottom:44px"><div class="q">„Аз го знаех, че е така. Аз го разбирах. Ама, нали, дойде моментът да го инсталирам и да го включа да работи… Значи въобще не съм закъснял.“<small>Собственикът на супермаркета · 11.12</small></div></div>
+ <a class="cta" href="https://promarketing.pw/booking">Изберете час за среща <small>promarketing.pw/booking</small></a>
+ <p class="small muted" style="margin-top:28px;font-size:23px">Казусът е истински, от записите на срещите на 08.12 и 11.12.2026 и от чата във Viber. Името на клиента не го казваме. Сметката за маржа е прогноза на AI върху неговите данни. Резултатите при всяка фирма са различни.</p>
+ <div class="bot"><div class="bar"></div><span><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9.2"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>petevai.com · promarketing.pw</span><span>Pro Marketing</span></div>
+</section>
+
+<script src="assets/fu.js"></script>
+</body></html>
