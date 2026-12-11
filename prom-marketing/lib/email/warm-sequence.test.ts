@@ -227,10 +227,10 @@ describe("редът на писмата", () => {
     expect(nextWarmStep(contact(), t, NOW)).toEqual({ skip: "sequence_done" });
   });
 
-  it("човек без разговор влиза 12 дни след създаването си, когато студената е изтекла", () => {
+  it("човек без разговор влиза 14 дни след създаването си, когато студената е изтекла (s4 е на ден 11)", () => {
     const c = contact({ created_at: ago(20), last_heard_from_at: null });
     const start = warmStartAt(c, touches({ firstTalk: null, lastTouch: null }));
-    expect(Math.round((NOW - start) / DAY)).toBe(8);
+    expect(Math.round((NOW - start) / DAY)).toBe(6);
   });
 
   it("камерите идват рано — четвърто писмо в общия кръг", () => {

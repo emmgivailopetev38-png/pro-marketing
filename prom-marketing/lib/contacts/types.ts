@@ -86,7 +86,7 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   email_sent: "Изпратен имейл",
   email_received: "Получен имейл",
   email: "Имейл",
-  demo_view: "Отвори демото от писмото",
+  demo_view: "Отвори демото или отзивите от писмото",
   call: "Телефонен разговор",
   meeting: "Среща на живо",
   note: "Бележка",

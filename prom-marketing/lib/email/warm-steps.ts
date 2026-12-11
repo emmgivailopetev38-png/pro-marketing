@@ -71,12 +71,20 @@ function greeting(name: string | null): { hi: string; hiT: string } {
    ПЪТЕКИТЕ — по това докъде е стигнал човекът
    ═══════════════════════════════════════════════════════════════════════════ */
 
-export type WarmTrack = "govorili" | "prezentacia" | "oferta" | "obshta";
+/**
+ * `neyavil` (записан, не дойде) и `ne_vdigna` (звъняхме, никой не вдигна) са от
+ * v2 (11.12.2026, `NURTURE_V2=on`) — текстовете им са в steps-firmi-v2.ts и
+ * steps-programa.ts, изборът е в nurture-rules.ts (`warmTrackV2`). Тук нямат
+ * стари писма: без флага не се избират.
+ */
+export type WarmTrack = "govorili" | "prezentacia" | "oferta" | "neyavil" | "ne_vdigna" | "obshta";
 
 export const TRACK_LABEL: Record<WarmTrack, string> = {
   govorili: "Говорили сме",
   prezentacia: "Презентация на масата",
   oferta: "Оферта на масата",
+  neyavil: "Записан, не дойде",
+  ne_vdigna: "Звъняхме, не вдигна",
   obshta: "Общ кръг",
 };
 
@@ -378,6 +386,9 @@ export const WARM_TRACKS: Record<WarmTrack, SequenceStep[]> = {
   govorili: TRACK_GOVORILI,
   prezentacia: TRACK_PREZENTACIA,
   oferta: TRACK_OFERTA,
+  // Без стари текстове — при v2 идват от steps-firmi-v2.ts / steps-programa.ts (nurture-rules.ts).
+  neyavil: [],
+  ne_vdigna: [],
   obshta: [],
 };
 

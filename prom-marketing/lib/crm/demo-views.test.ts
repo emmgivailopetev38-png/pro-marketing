@@ -12,7 +12,7 @@ vi.mock("@/lib/notifications/telegram", () => ({
   },
 }));
 
-import { demoKeyRange, demoPageLabel, isDemoPath, recordDemoView } from "./demo-views";
+import { demoKeyRange, demoPageLabel, isDemoPath, isOtziviPath, recordDemoView } from "./demo-views";
 
 const ID = "27b44907-5643-4674-bda0-93ebf7fdacdf";
 const MORNING = new Date("2026-10-20T07:00:00Z");
@@ -49,6 +49,35 @@ describe("ключът и страниците", () => {
     expect(isDemoPath("/demo/protokol/tisoft/x")).toBe(false);
     expect(demoPageLabel("/demo/protokol/tisoft")).toBe("Протоколи · ТИСОФТ НЕТ");
     expect(demoPageLabel("/demo/protokol")).toBe("Протоколи (пожароизвестяване)");
+  });
+});
+
+describe("видео отзивите (/otzivi, 11.12.2026)", () => {
+  it("пътят и името", () => {
+    expect(isDemoPath("/otzivi")).toBe(true);
+    expect(isOtziviPath("/otzivi/")).toBe(true);
+    expect(isDemoPath("/otzivi/x")).toBe(false);
+    expect(isDemoPath("/otzivi-x")).toBe(false);
+    expect(demoPageLabel("/otzivi")).toBe("видео отзивите");
+  });
+
+  it("„👀 Гледа отзивите“ в картона + Telegram; отделен ред от демото за същия ден", async () => {
+    const r = await recordDemoView("27b44907", "/otzivi", MORNING);
+    expect(r.logged).toBe(true);
+    await recordDemoView("27b44907", "/demo", new Date("2026-10-20T08:00:00Z"));
+    const again = await recordDemoView("27b44907", "/otzivi", new Date("2026-10-20T09:00:00Z"));
+    expect(again.reason).toBe("already_today");
+    expect(views()).toHaveLength(2);
+    const [o, d] = views() as Array<Record<string, unknown>>;
+    expect(o.contact_id).toBe(ID);
+    expect(o.title).toBe("👀 Гледа отзивите");
+    expect((o.metadata as Record<string, unknown>).kind).toBe("otzivi");
+    expect((o.metadata as { pages: string[] }).pages).toEqual(["видео отзивите"]);
+    expect(d.title).toBe("👀 Отвори демото от писмото (голямото демо)");
+    expect(h.tg).toEqual([
+      ["Стефан Христов", "видео отзивите", ID],
+      ["Стефан Христов", "голямото демо", ID],
+    ]);
   });
 });
 

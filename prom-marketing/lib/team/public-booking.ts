@@ -97,6 +97,8 @@ export interface PublicBookingInput {
   business?: string | null;
   note?: string | null;
   sourceUrl?: string | null;
+  /** `?v=` от адреса — ключът на писмото, довело човека (11.12.2026). Влиза в `bookings.raw_payload.v`. */
+  v?: string | null;
   fbp?: string | null;
   fbc?: string | null;
   ip?: string | null;
@@ -180,6 +182,7 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     meeting_url: meetUrl ?? undefined,
     notes: [note, `Записа се сам от ${otKade} · води ${closer.full_name}`].filter(Boolean).join(" · "),
     source: "booking",
+    v: input.v ?? null,
   });
   if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
 

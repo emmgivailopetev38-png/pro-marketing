@@ -46,7 +46,11 @@ const VID: Record<LeadFormaVid, { form: string; label: string; input: string; er
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 
-/** UTM-ите и fbclid от адреса (рекламата ги слага). */
+/**
+ * UTM-ите и fbclid от адреса (рекламата ги слага) + `v` — ключът на писмото
+ * (/konsultacia?v=…, 11.12.2026), за да се види кое писмо доведе лийда.
+ * /api/lead взима `v` само ако го има в схемата си; иначе zod го пропуска тихо.
+ */
 function fromUrl(): Record<string, string> {
   const out: Record<string, string> = {};
   try {
@@ -55,6 +59,8 @@ function fromUrl(): Record<string, string> {
       const v = q.get(k);
       if (v) out[k] = v.slice(0, k === "fbclid" ? 500 : 200);
     }
+    const pismo = q.get("v")?.trim() ?? "";
+    if (/^[\w.:-]{1,64}$/.test(pismo)) out.v = pismo;
   } catch {
     /* без UTM */
   }

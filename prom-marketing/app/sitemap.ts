@@ -35,6 +35,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 03.11.2026 — успехите: числа, видеа, зад кадър.
     { url: abs("/uspehi"), lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 },
     { url: abs("/portfolio"), lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 },
+    // 11.12.2026 — видео отзивите (строителят замъглен, Иво, Нели, Кати).
+    { url: abs("/otzivi"), lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 },
     { url: abs("/obuchenia-s-vaucher"), lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 },
 
     // Хъбът на ръководствата и всяко ръководство. Идват директно от

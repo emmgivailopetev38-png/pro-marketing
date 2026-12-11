@@ -14,7 +14,7 @@ function store(): Storage | null {
 }
 
 /**
- * Маякът на личния линк от писмата (`/demo?k=…`).
+ * Маякът на личния линк от писмата (`/demo?k=…`, `/otzivi?k=…`).
  *
  * Ключът се помни за сесията, за да се брои и браншовото демо, в което човекът
  * влезе от хъба (линковете там са без `k`). Всяка страница се праща веднъж на
@@ -25,7 +25,8 @@ export function DemoViewTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pathname?.startsWith("/demo") || navigator.webdriver) return;
+    // /demo* и /otzivi (видео отзивите от писмата, 11.12.2026) — същият личен ключ `k`.
+    if (!(pathname?.startsWith("/demo") || pathname === "/otzivi") || navigator.webdriver) return;
     const s = store();
     const fromUrl = new URLSearchParams(window.location.search).get("k")?.trim().toLowerCase() ?? "";
     if (/^[0-9a-f]{8}$/.test(fromUrl)) s?.setItem(KEY, fromUrl);

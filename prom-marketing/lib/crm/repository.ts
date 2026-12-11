@@ -1648,6 +1648,8 @@ export async function upsertBooking(input: {
   vodi?: "ivailo";
   /** Кой я записа от /ekip — id на човека или „owner“ (филтърът „👤 Мои“ в „💜 Срещите“, 09.12.2026). */
   booked_by?: { id: string; name: string };
+  /** Ключът на писмото от `?v=` на /booking (11.12.2026) — кое писмо доведе часа. */
+  v?: string | null;
 }): Promise<{ id: string | null; created: boolean; error: string | null }> {
   const sb = createServiceClient();
 
@@ -1682,6 +1684,7 @@ export async function upsertBooking(input: {
       notes: input.notes ?? null,
       cal_uid: input.cal_uid ?? null,
       ...(input.booked_by ? { booked_by: input.booked_by } : {}),
+      ...(input.v ? { v: input.v } : {}),
     },
     updated_at: new Date().toISOString(),
   };

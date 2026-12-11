@@ -4,6 +4,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { NA_ZHIVO } from "./na-zhivo";
 import { EV_IMEIL, SLUG, ZAPAZENO, podatel, prati } from "./izprashtane";
 import { otpisvaneLink } from "./otpisvane";
+import { isOptedOut, loadOptOuts, type OptOuts } from "@/lib/email/opt-out";
 import { kluchImeil, kluchTelefon, uebinarKluch } from "./prisastvie-rules";
 import {
   EV_SLED,
@@ -140,6 +141,18 @@ export async function pratiSledUebinara(
   );
   const dnesImat = new Set(dnes.map((d) => d.related_contact_id).filter(Boolean) as string[]);
 
+  // Едно отписване за всички потоци (11.12.2026, lib/email/opt-out.ts): натиснал ли е
+  // „Спри писмата“ в поредиците — и по друг картон със същия имейл — „След уебинара“
+  // също мълчи. Не се прочете ли — днес не тръгва нищо (утре пак).
+  let otpisaniVsichki: OptOuts;
+  try {
+    otpisaniVsichki = await loadOptOuts(sb);
+  } catch (e) {
+    console.error("[uebinar/sled] отписаните", e instanceof Error ? e.message : e);
+    skip("грешка при отписаните");
+    return out;
+  }
+
   for (const id of ostavat) {
     if (Date.now() > args.doKoga) break;
 
@@ -176,7 +189,7 @@ export async function pratiSledUebinara(
       stage: c.stage,
       followup_status: c.followup_status,
       zapisalChas,
-      otpisan: args.otpisani.has(id),
+      otpisan: args.otpisani.has(id) || isOptedOut(otpisaniVsichki, c),
       akademia: args.akademia.has(id),
       ekip: ekip.has(kluchImeil(c.email) ?? ""),
       opiti,

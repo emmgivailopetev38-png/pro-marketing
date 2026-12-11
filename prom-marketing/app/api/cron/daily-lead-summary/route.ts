@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { runLeadSequence } from "@/lib/email/lead-sequence";
 import { runWarmSequence } from "@/lib/email/warm-sequence";
 import { TRACK_LABEL } from "@/lib/email/warm-steps";
+import { AUDIENCE_LABEL, FLOW_LABEL } from "@/lib/email/nurture-rules";
 import { consistencySummary, runCrmConsistency } from "@/lib/crm/consistency";
 import { createServiceClient } from "@/lib/supabase/service";
 import { syncAllSources } from "@/lib/leads/import";
@@ -10,7 +11,8 @@ import { buildDailyCrmReport } from "@/lib/email/daily-crm-report";
 import { engagementSummary, loadEngagement } from "@/lib/crm/email-replies";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// 300 сек като /api/cron/uebinar (11.12.2026): с v2 писмата са до ~2×40 на сутрин, по ~1 сек всяко.
+export const maxDuration = 300;
 
 type SeqOut = Awaited<ReturnType<typeof runLeadSequence>> | { error: string };
 type WarmOut = Awaited<ReturnType<typeof runWarmSequence>> | { error: string };
@@ -21,13 +23,16 @@ type WarmOut = Awaited<ReturnType<typeof runWarmSequence>> | { error: string };
  * топлият кръг, за да се види обхватът преди първото писмо.
  */
 function automationSummary(sequence: SeqOut, warm: WarmOut): { html: string; text: string } {
+  // 11.12.2026 (имейл маркетинг v2): броят по аудитория (🏢 / 🎓) и по поток —
+  // за да се вижда коя машина работи, а не само общото число.
   const cold =
     "error" in sequence
       ? `Студената поредица: грешка — ${sequence.error}`
-      : `Студената поредица: ${sequence.sent} изпратени · ${sequence.checked} проверени`;
+      : `Студената поредица: ${sequence.sent} изпратени (🏢 ${sequence.byAudience.ai_avtomatizacii} · 🎓 ${sequence.byAudience.programa}) · ${sequence.checked} проверени · v2 ${sequence.v2 ? "ВКЛ" : "изкл"}`;
 
   let warmLine: string;
   let warmList: string[] = [];
+  let warmCounts = "";
   if ("error" in warm) {
     warmLine = `Топлият кръг: грешка — ${warm.error}`;
   } else if (warm.mode === "off") {
@@ -35,16 +40,26 @@ function automationSummary(sequence: SeqOut, warm: WarmOut): { html: string; tex
   } else {
     const label = warm.mode === "dry" ? "ПРОБЕН режим — би пратил" : "изпратени";
     warmLine = `Топлият кръг: ${label} ${warm.details.length} писма · ${warm.checked} проверени`;
-    warmList = warm.details.slice(0, 25).map((d) => `${d.name ?? d.contact_id} · ${TRACK_LABEL[d.track]} · ${d.step}`);
+    // По аудитория → поток: „🏢 път. Не вдигна 4 · 🏢 общ кръг 12 · 🎓 9 думи 3“.
+    const counts = new Map<string, number>();
+    for (const d of warm.details) {
+      const k = `${AUDIENCE_LABEL[d.audience]} ${d.flow === "pateka" ? `пътека „${TRACK_LABEL[d.track]}“` : FLOW_LABEL[d.flow]}`;
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    warmCounts = [...counts.entries()].map(([k, n]) => `${k}: ${n}`).join(" · ");
+    warmList = warm.details
+      .slice(0, 25)
+      .map((d) => `${AUDIENCE_LABEL[d.audience]} ${d.name ?? d.contact_id} · ${TRACK_LABEL[d.track]} · ${d.step}`);
   }
 
   const html = `<div style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#0d1221;max-width:680px;background:#f5f7fa;border-radius:8px;padding:14px 18px;margin-top:12px">
     <h2 style="margin:0 0 6px;font-size:15px;color:#0066cc">✉️ Автоматичните писма тази сутрин</h2>
     <p style="margin:0 0 4px">${cold}</p>
     <p style="margin:0">${warmLine}</p>
+    ${warmCounts ? `<p style="margin:4px 0 0;color:#444">${warmCounts}</p>` : ""}
     ${warmList.length ? `<ul style="margin:6px 0 0;padding-left:20px;color:#444">${warmList.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
   </div>`;
-  const text = `\n\n✉️ АВТОМАТИЧНИТЕ ПИСМА ТАЗИ СУТРИН\n${cold}\n${warmLine}${warmList.length ? `\n${warmList.map((l) => `  ${l}`).join("\n")}` : ""}\n`;
+  const text = `\n\n✉️ АВТОМАТИЧНИТЕ ПИСМА ТАЗИ СУТРИН\n${cold}\n${warmLine}${warmCounts ? `\n${warmCounts}` : ""}${warmList.length ? `\n${warmList.map((l) => `  ${l}`).join("\n")}` : ""}\n`;
   return { html, text };
 }
 
@@ -99,9 +114,12 @@ export async function GET(request: Request) {
   // 2b. Продажбената поредица към лийдовете — един такт на ден.
   // Живее тук, защото Vercel Hobby дава 2 крона и двата са заети. Никога не
   // бива да събори отчета, затова е в try/catch.
+  // Двата двигателя делят ~200 сек от 300-те на функцията — след срока писмата се
+  // оставят за утре (броят се като „deadline“), а отчетът тръгва навреме.
+  const sendDeadline = Date.now() + 200_000;
   let sequence: Awaited<ReturnType<typeof runLeadSequence>> | { error: string };
   try {
-    sequence = await runLeadSequence(createServiceClient());
+    sequence = await runLeadSequence(createServiceClient(), { deadline: sendDeadline });
   } catch (e) {
     sequence = { error: e instanceof Error ? e.message : "unknown" };
   }
@@ -112,7 +130,7 @@ export async function GET(request: Request) {
   // причина: сутрешният отчет е по-важен от всяко писмо.
   let warm: Awaited<ReturnType<typeof runWarmSequence>> | { error: string };
   try {
-    warm = await runWarmSequence(createServiceClient());
+    warm = await runWarmSequence(createServiceClient(), { deadline: sendDeadline });
   } catch (e) {
     warm = { error: e instanceof Error ? e.message : "unknown" };
   }

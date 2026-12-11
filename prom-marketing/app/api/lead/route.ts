@@ -32,6 +32,8 @@ import { reLeadVerdict } from "@/lib/team/relead-rules";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { escapeHtml } from "@/lib/text/escape";
 import { PROGRAMA } from "@/lib/site/programa";
+import { emailKeyFromParam, nurtureV2 } from "@/lib/email/nurture-rules";
+import { sendProgramaFirstNow } from "@/lib/email/lead-sequence";
 import {
   FORM_ID,
   IME,
@@ -64,6 +66,8 @@ const schema = z.object({
   utm_content: utm,
   utm_term: utm,
   fbclid: z.string().trim().max(500).optional(),
+  /** ключът на писмото от ?v= (11.12.2026) — кое писмо доведе заявката; невалиден → пропуска се, не чупи формата */
+  v: z.string().trim().max(200).optional(),
   /** honeypot — човек не го вижда и не го попълва */
   website: z.string().max(200).optional(),
 });
@@ -202,6 +206,8 @@ export async function POST(request: Request) {
     ...utmMap,
     fbclid: d.fbclid ?? null,
     event_id: eventId,
+    // Кое писмо от поредиците доведе заявката (bookingLink → /konsultacia?v=<ключ>).
+    v: emailKeyFromParam(d.v),
   };
   const { data: act, error: actErr } = await sb
     .from("contact_activities")
@@ -224,6 +230,14 @@ export async function POST(request: Request) {
 
   // Всичко странично — след отговора, за да не чака човекът.
   after(async () => {
+    // 0) 🎓 Първото писмо (g1) веднага — само при NURTURE_V2=on. Идемпотентно по ключа,
+    //    спират го клиент / отписан / дубликат (lib/email/lead-sequence.ts). Не чака нищо друго.
+    if (nurtureV2()) {
+      await sendProgramaFirstNow(sb, contactId).catch((e) => {
+        console.error("[api/lead] g1", e instanceof Error ? e.message : e);
+      });
+    }
+
     // 1) Към екипа: само нов човек или такъв, който още може да е „нов“ (не клиент, не в тръбата).
     const stage = existing?.stage ?? "lead";
     let relead = false;

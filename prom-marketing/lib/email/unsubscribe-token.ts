@@ -34,3 +34,29 @@ export function unsubscribeUrl(contactId: string): string | undefined {
   const t = unsubscribeToken(contactId);
   return t ? `${SITE}/api/email/unsubscribe?c=${contactId}&t=${t}` : undefined;
 }
+
+/**
+ * Съгласието за седмичните писма (🎓, ЗЕС чл. 261 — 11.12.2026): „Да, пращай ми“.
+ *
+ * Същият ключ, но с друга цел в подписа (`saglasie:`), затова линкът за
+ * отписване не може да мине за съгласие и обратно — токените са различни.
+ */
+const CONSENT_PURPOSE = "saglasie:";
+
+export function consentToken(contactId: string): string | null {
+  const key = secret();
+  if (!key) return null;
+  return createHmac("sha256", key).update(`${CONSENT_PURPOSE}${contactId}`).digest("base64url").slice(0, 22);
+}
+
+export function verifyConsentToken(contactId: string, token: string): boolean {
+  const expected = consentToken(contactId);
+  if (!expected || !token || expected.length !== token.length) return false;
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+}
+
+/** Адресът „Да, пращай ми“. `undefined` без ключ — тогава писмото тръгва без линка. */
+export function consentUrl(contactId: string): string | undefined {
+  const t = consentToken(contactId);
+  return t ? `${SITE}/api/email/saglasie?c=${contactId}&t=${t}` : undefined;
+}

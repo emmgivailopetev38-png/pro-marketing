@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { bookWithCloser, publicCloserSlots } from "@/lib/team/public-booking";
+import { vOtZapisa } from "@/lib/team/public-booking-rules";
 import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,8 @@ const schema = z.object({
   /** капан за ботове — човек не го вижда и не го попълва */
   website: z.string().max(0).optional().nullable(),
   source_url: z.string().max(500).optional().nullable(),
+  /** ключът на писмото (`?v=`); ако липсва, се взима от source_url */
+  v: z.string().max(200).optional().nullable(),
 });
 
 function otRazgovor(sourceUrl: string | null | undefined): boolean {
@@ -79,6 +82,7 @@ export async function POST(request: Request) {
       business: d.business ?? null,
       note: d.note ?? null,
       sourceUrl: d.source_url ?? null,
+      v: vOtZapisa(d.v, d.source_url),
       fbp: cookie(ck, "_fbp"),
       fbc: cookie(ck, "_fbc"),
       ip: (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || null,

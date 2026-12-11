@@ -67,6 +67,92 @@ export interface BuildCtx {
   followupStatus?: string | null;
   source?: string;
   unsubscribeUrl?: string;
+  /**
+   * За кого е писмото (11.12.2026): 🏢 фирма за AI автоматизации или 🎓 човек
+   * за програмата „Пари с AI“. Различни текстове, различен подпис, различен
+   * линк за записване. Без стойност = 🏢 (както беше досега).
+   */
+  produkt?: SeqProdukt;
+  /** Ключът на писмото — влиза в линка за записване (`?v=`), за да се види кое писмо доведе часа. */
+  src?: string;
+  /** Линк „да, искам седмичните писма“ (съгласие за 🎓, ЗЕС чл. 261) — подписан като отписването. */
+  consentUrl?: string;
+}
+
+/** 🏢 фирми (Pro Marketing) или 🎓 програмата (Ивайло Петев AI) — същите ключове като lib/leads/produkt.ts. */
+export type SeqProdukt = "ai_avtomatizacii" | "programa";
+
+export function isPrograma(ctx?: BuildCtx): boolean {
+  return ctx?.produkt === "programa";
+}
+
+/** Страницата за записване: 🏢 /booking (45 мин за фирмата), 🎓 /konsultacia (стратегическият разговор). */
+export const BOOKING_URL = `${SITE}/booking`;
+export const KONSULTACIA_URL = `${SITE}/konsultacia`;
+/** Страницата с видео отзивите (`app/otzivi`) — котвите са id-тата в `dokazatelstva.ts`. */
+export const OTZIVI_URL = `${SITE}/otzivi`;
+
+/**
+ * Директният линк за записване — никога „да се чуем ли?“ (правилото на Ивайло).
+ * `?v=<ключа на писмото>` стига до картона заедно с часа, за да се мери кое писмо води до среща.
+ */
+export function bookingLink(ctx?: BuildCtx, src?: string): string {
+  const base = isPrograma(ctx) ? KONSULTACIA_URL : BOOKING_URL;
+  const v = src ?? ctx?.src;
+  return v ? `${base}?v=${encodeURIComponent(v)}` : base;
+}
+
+/**
+ * Линк към едно видео на страницата с отзивите. Носи личния ключ `?k=` като
+ * демото — гледането влиза в картона („👀 Гледа отзивите“).
+ */
+export function otziviLink(ctx?: BuildCtx, anchor?: string): string {
+  const k = (ctx?.contactId ?? "").split("-")[0];
+  const q = k ? `?k=${k}` : "";
+  const sec = isPrograma(ctx) ? (q ? "&" : "?") + "za=programa" : "";
+  return `${OTZIVI_URL}${q}${sec}${anchor ? `#${anchor}` : ""}`;
+}
+
+/** Едно видео доказателство за писмо: кадър с ▶, който води към страницата с видеото. */
+export interface VideoProof {
+  /** котвата на страницата /otzivi и името на картинката `/otzivi/email/<id>.jpg` */
+  id: string;
+  /** кой е — точно както клиентът е одобрил („Клиент от строителството“, „Иво · кредитен консултант“) */
+  who: string;
+  /** един ред: резултатът или цитатът, дословно и с източник („по неговите думи“) */
+  line: string;
+  /** alt текстът на картинката */
+  alt: string;
+}
+
+/** Миниатюрата 16:9 с ▶ и „📍 Реален клиент“ (генерирана от истинския кадър). */
+export function videoThumb(id: string): string {
+  return `${SITE}/otzivi/email/${id}.jpg`;
+}
+
+/** Видео карта за HTML писмото: картинка с ▶ + един ред под нея. Една на писмо (Хормози: 1 картинка). */
+export function videoCard(v: VideoProof, ctx?: BuildCtx): string {
+  const href = otziviLink(ctx, v.id);
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0;border-collapse:collapse;max-width:520px;width:100%">
+<tr><td><a href="${href}" style="display:block;text-decoration:none"><img src="${videoThumb(v.id)}" width="520" alt="${v.alt.replace(/"/g, "&quot;")}" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:10px"></a></td></tr>
+<tr><td style="padding:9px 2px 0;font-size:14px;line-height:1.55;color:#31413a"><a href="${href}" style="color:#0b6b4a;font-weight:600;text-decoration:none">▶ ${v.who}</a> · ${v.line}</td></tr>
+</table>`;
+}
+
+/** Същото за текстовата версия. */
+export function videoCardText(v: VideoProof, ctx?: BuildCtx): string {
+  return `▶ ${v.who} · ${v.line}\n${otziviLink(ctx, v.id)}`;
+}
+
+/**
+ * Правният ред най-долу (ЗЕТ чл. 4–5, ЗЕС чл. 261, GDPR чл. 21): кой праща,
+ * защо човекът получава писмото, отказ с един клик. Без него писмото не тръгва.
+ */
+export function legalLine(ctx?: BuildCtx): string {
+  const zashto = isPrograma(ctx)
+    ? "Получаваш това писмо, защото остави заявка за разговор или обучение при Ивайло Петев."
+    : "Получаваш това писмо, защото остави заявка за AI автоматизации на promarketing.pw или във форма на Pro Marketing във Facebook/Instagram.";
+  return `${zashto} Про Маркетинг ЕООД · ЕИК 207223552 · Пловдив · ${PHONE}`;
 }
 
 /**
@@ -92,6 +178,7 @@ export function demoLink(ctx?: BuildCtx, slug?: string): string {
  * Отговорът на самия имейл е сложен най-отгоре — той е най-лесното нещо.
  */
 export function signature(ctx?: BuildCtx): string {
+  if (isPrograma(ctx)) return signaturePrograma(ctx);
   return `<div style="margin:26px 0 0;padding-top:18px;border-top:1px solid #e3e8e5">
 <p style="margin:0 0 10px"><strong style="color:#1d2320">Ивайло Петев</strong> · Pro Marketing LTD</p>
 <p style="margin:0 0 6px;color:#31413a">Искаш да се чуем веднага? <strong>Просто отговори на този имейл</strong> — идва право при мен и чета всичко лично.</p>
@@ -105,16 +192,13 @@ export function signature(ctx?: BuildCtx): string {
 <a href="${SITE}/automation-audit" style="color:#0b6b4a">безплатен AI одит</a> ·
 <a href="${YT}" style="color:#0b6b4a">YouTube</a> ·
 <a href="${VIBER_URL}" style="color:#0b6b4a">Viber канал</a>
-</p>${
-    ctx?.unsubscribeUrl
-      ? `
-<p style="margin:14px 0 0;color:#8d9691;font-size:12px">Не искаш повече писма от мен? <a href="${ctx.unsubscribeUrl}" style="color:#8d9691;text-decoration:underline">спри ги с един клик</a> — нищо не се променя между нас.</p>`
-      : ""
-  }</div>`;
+</p>
+${footerHtml(ctx)}</div>`;
 }
 
 /** Същият подпис, но за текстовата версия. */
 export function signatureText(ctx?: BuildCtx): string {
+  if (isPrograma(ctx)) return signatureProgramaText(ctx);
   return `—
 Ивайло Петев · Pro Marketing LTD
 
@@ -127,7 +211,62 @@ Petev.ai — сайт + CRM в едно: ${PETEVAI_URL}
 Живо демо: ${demoLink(ctx)}
 Запази 45 минути: ${SITE}/booking
 Безплатен AI одит: ${SITE}/automation-audit
-YouTube: ${YT}${ctx?.unsubscribeUrl ? `\n\nНе искаш повече писма? Спри ги оттук: ${ctx.unsubscribeUrl}` : ""}`;
+YouTube: ${YT}${footerText(ctx)}`;
+}
+
+
+/**
+ * Долната част на всяко писмо (и 🏢, и 🎓): съгласието за седмичните писма (само
+ * ако има линк), отказ с един клик и правният ред. Сиво и малко — но винаги там.
+ */
+function footerHtml(ctx?: BuildCtx): string {
+  const parts: string[] = [];
+  if (ctx?.consentUrl) {
+    parts.push(`Искаш ли по едно полезно писмо седмично от мен? <a href="${ctx.consentUrl}" style="color:#0b6b4a;text-decoration:underline">Да, пращай ми</a>.`);
+  }
+  if (ctx?.unsubscribeUrl) {
+    parts.push(`Не искаш повече писма от мен? <a href="${ctx.unsubscribeUrl}" style="color:#8d9691;text-decoration:underline">спри ги с един клик</a>, нищо не се променя между нас.`);
+  }
+  parts.push(legalLine(ctx));
+  return `<p style="margin:14px 0 0;color:#8d9691;font-size:12px;line-height:1.6">${parts.join("<br>")}</p>`;
+}
+
+function footerText(ctx?: BuildCtx): string {
+  const parts: string[] = [];
+  if (ctx?.consentUrl) parts.push(`Искаш ли по едно полезно писмо седмично от мен? Натисни тук: ${ctx.consentUrl}`);
+  if (ctx?.unsubscribeUrl) parts.push(`Не искаш повече писма? Спри ги оттук: ${ctx.unsubscribeUrl}`);
+  parts.push(legalLine(ctx));
+  return `\n\n${parts.join("\n")}`;
+}
+
+/**
+ * 🎓 Подписът за програмата. Човекът е видял Ивайло, не Pro Marketing — затова
+ * без демотата за фирми и без гласовия агент за бизнеса; линкът е разговорът.
+ */
+function signaturePrograma(ctx?: BuildCtx): string {
+  return `<div style="margin:26px 0 0;padding-top:18px;border-top:1px solid #e3e8e5">
+<p style="margin:0 0 10px"><strong style="color:#1d2320">Ивайло Петев</strong> · AI за продажби и маркетинг</p>
+<p style="margin:0 0 6px;color:#31413a">Имаш въпрос? <strong>Просто отговори на този имейл</strong>, чета всичко лично.</p>
+<p style="margin:0 0 6px;color:#31413a">Или <a href="${bookingLink(ctx)}" style="color:#0b6b4a;font-weight:600">си избери час за разговор</a> (безплатен е, 45 минути).</p>
+<p style="margin:10px 0 0;color:#4a5651;font-size:14px">
+<a href="${PETEVAI_URL}" style="color:#0b6b4a">petevai.com</a> ·
+<a href="${SITE}" style="color:#0b6b4a">promarketing.pw</a> ·
+<a href="${YT}" style="color:#0b6b4a">YouTube</a> ·
+<a href="${VIBER_URL}" style="color:#0b6b4a">Viber канал</a>
+</p>
+${footerHtml(ctx)}</div>`;
+}
+
+function signatureProgramaText(ctx?: BuildCtx): string {
+  return `—
+Ивайло Петев · AI за продажби и маркетинг
+
+Имаш въпрос? Просто отговори на този имейл, чета всичко лично.
+Или си избери час за разговор (безплатен е, 45 минути): ${bookingLink(ctx)}
+
+🌐 petevai.com · promarketing.pw
+YouTube: ${YT}
+Viber канал: ${VIBER_URL}${footerText(ctx)}`;
 }
 
 /** Обратна съвместимост за старата поредица, която ползва константа. */

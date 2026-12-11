@@ -32,6 +32,16 @@ export interface SendArgs {
   /** Where replies land (one address or several). Defaults to EMAIL_REPLY_TO env or the From address. */
   replyTo?: string | string[];
   attachments?: SendAttachment[];
+  /**
+   * Допълнителни заглавки (11.12.2026): поредиците пращат `List-Unsubscribe` +
+   * `List-Unsubscribe-Post` — Gmail/Yahoo показват бутон „Отписване“ до подателя,
+   * вместо човекът да натисне „Спам“ (това гори домейна на цялата поща на CRM-а).
+   */
+  headers?: Record<string, string>;
+  /** Тагове в Resend (само латиница, цифри, _ и -) — поток, стъпка, аудитория. */
+  tags?: Array<{ name: string; value: string }>;
+  /** Idempotency-Key към Resend — повторен опит със същия ключ не праща второ писмо. */
+  idempotencyKey?: string;
 }
 
 // ── Релей за чужда система (ccgroup-crm на Иво няма свой Resend ключ) ───────
@@ -113,25 +123,30 @@ export async function sendEmail(args: SendArgs): Promise<{ id: string | null; er
     const nonEmpty = (v?: string | string[]) => (Array.isArray(v) ? (v.length > 0 ? v : undefined) : v || undefined);
     const cc = nonEmpty(args.cc);
     const bcc = nonEmpty(args.bcc);
-    const { data, error } = await client.emails.send({
-      from,
-      to: args.to,
-      subject: args.subject,
-      html: args.html,
-      text: args.text,
-      ...(cc ? { cc } : {}),
-      ...(bcc ? { bcc } : {}),
-      ...(replyTo ? { replyTo } : {}),
-      ...(args.attachments && args.attachments.length > 0
-        ? {
-            attachments: args.attachments.map((a) => ({
-              filename: a.filename,
-              content: a.content,
-              contentType: a.contentType,
-            })),
-          }
-        : {}),
-    });
+    const { data, error } = await client.emails.send(
+      {
+        from,
+        to: args.to,
+        subject: args.subject,
+        html: args.html,
+        text: args.text,
+        ...(cc ? { cc } : {}),
+        ...(bcc ? { bcc } : {}),
+        ...(replyTo ? { replyTo } : {}),
+        ...(args.attachments && args.attachments.length > 0
+          ? {
+              attachments: args.attachments.map((a) => ({
+                filename: a.filename,
+                content: a.content,
+                contentType: a.contentType,
+              })),
+            }
+          : {}),
+        ...(args.headers && Object.keys(args.headers).length > 0 ? { headers: args.headers } : {}),
+        ...(args.tags && args.tags.length > 0 ? { tags: args.tags } : {}),
+      },
+      args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : undefined
+    );
     if (error) {
       return { id: null, error: error.message ?? String(error) };
     }

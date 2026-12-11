@@ -3,7 +3,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/resend";
 import { sendMagnetToExisting, sendSequenceStep } from "@/lib/email/lead-sequence";
-import { firstStepForForm } from "@/lib/email/lead-steps";
+import { firstColdStepFirmi, nurtureV2 } from "@/lib/email/nurture-rules";
+import { PROGRAMA_COLD } from "@/lib/email/steps-programa";
 import { getPageAccessToken, META_PAGE_ID } from "@/lib/meta/page-token";
 import { stranicaZaToken } from "@/lib/meta/pages";
 import { forwardLead, pageTokenFor, partnerForPage, type PartnerForward } from "@/lib/meta/partner-pages";
@@ -274,17 +275,38 @@ async function processLead(leadgenId: string, formId: string | null, pageId: str
   // Старият пасивен welcome („получихме запитването, ще се чуем") не продаваше
   // нищо. Сега тръгва стъпка 1: лично написано, с една конкретна следваща
   // стъпка. Изключва се с META_AUTO_WELCOME=false.
+  // 11.12.2026 (имейл маркетинг v2): първото писмо е по продукта. 🎓 (формата
+  // „Ивайло Петев AI“) получава g1 от ivailopetev.com само при NURTURE_V2=on —
+  // без флага НИЩО (не и писмото за фирми). 🏢 и неясните — както досега, а при
+  // v2 доказателствата вместо демотата (лийд магнитите пазят своето).
   const autoWelcomeEnabled = process.env.META_AUTO_WELCOME !== "false";
+  const v2 = nurtureV2();
   if (!existing && emailLower && autoWelcomeEnabled) {
-    await sendSequenceStep({
-      supabase,
-      contactId,
-      to: emailLower,
-      fullName,
-      // Формата на лийд магнита („AI наръчник“) получава писмо с наръчника; останалите — демотата.
-      step: firstStepForForm(detail.form_id ?? formId),
-    }).catch(() => {});
-  } else if (existing && emailLower && autoWelcomeEnabled) {
+    if (produkt === "programa") {
+      if (v2) {
+        await sendSequenceStep({
+          supabase,
+          contactId,
+          to: emailLower,
+          fullName,
+          step: PROGRAMA_COLD[0],
+          source: "meta_lead",
+          produkt: "programa",
+        }).catch(() => {});
+      }
+    } else {
+      await sendSequenceStep({
+        supabase,
+        contactId,
+        to: emailLower,
+        fullName,
+        // Формата на лийд магнита („AI наръчник“) получава писмо с наръчника; останалите — демотата (v2: доказателствата).
+        step: firstColdStepFirmi("meta_lead", detail.form_id ?? formId, v2),
+        source: "meta_lead",
+        produkt: "ai_avtomatizacii",
+      }).catch(() => {});
+    }
+  } else if (existing && emailLower && autoWelcomeEnabled && produkt !== "programa") {
     // Картонът го има от преди, но материалът е поискан СЕГА — получава го веднага
     // (веднъж на материал). Форма, която не е лийд магнит, не праща нищо — както досега.
     await sendMagnetToExisting({ supabase, contactId, to: emailLower, fullName, formId: detail.form_id ?? formId }).catch(() => {});
