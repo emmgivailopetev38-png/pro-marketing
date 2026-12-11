@@ -1,0 +1,2310 @@
+/* „Какво получаваш“ за Свилен (Езера и градини – СЕД). Светло, едро, за телефон във Viber.
+   Палитрата е от езерото и двора: дълбока вода (основният цвят), трева (готово ✓), варовик (фонът),
+   пясък (бележките „примерно“) и един акцент, жълтата водна лилия (главният бутон в уау-то).
+   Един шрифт: Manrope (--d-body от app/demo/layout.tsx). Смелото е само в уау-то (тъмната вода). */
+
+.koren {
+  --fon: #eef2ea;
+  --bjalo: #ffffff;
+  --tekst: #15211b;
+  --vtoro: #46524c;
+  --treto: #5d6963;
+  --liniya: #d6ddd2;
+  --liniya2: #bcc6b8;
+  --voda: #0d5148;
+  --voda-tamna: #093b34;
+  --voda-svetla: #dcebe5;
+  --treva: #2f6a2b;
+  --treva-svetla: #e3efdc;
+  --pyasak: #f3e9d4;
+  --pyasak-liniya: #e3cfa3;
+  --pyasak-tekst: #6e5018;
+  --liliya: #f2b632;
+  --viber: #6c56d9;
+  --viber-fon: #efecfb;
+  --chat-siv: #f0f2f5;
+  --fb: #1764d8;
+  color-scheme: light;
+  background: var(--fon);
+  color: var(--tekst);
+  font-family: var(--d-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  font-feature-settings: "locl" 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+.koren *,
+.koren *::before,
+.koren *::after {
+  box-sizing: border-box;
+}
+
+:where(.koren) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+
+:where(.koren) :where(h1, h2, h3, h4) {
+  font-family: inherit;
+}
+
+:where(.koren) :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.koren) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.koren :focus-visible {
+  outline: 3px solid var(--voda);
+  outline-offset: 3px;
+}
+
+.obvivka {
+  width: 100%;
+  max-width: 1136px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+.uzko {
+  max-width: 820px;
+}
+
+.skrito {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ───────── бутони ───────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btnVoda {
+  background: var(--voda);
+  color: #fff;
+}
+
+.btnVoda:not(:disabled):hover {
+  background: var(--voda-tamna);
+}
+
+.btnLiliya {
+  background: var(--liliya);
+  color: var(--tekst);
+}
+
+.btnLiliya:not(:disabled):hover {
+  background: #f6c656;
+}
+
+.btnPrazen {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.btnPrazen:hover {
+  border-color: #fff;
+}
+
+.btnBjal {
+  background: #fff;
+  color: var(--voda);
+  border-color: var(--liniya);
+}
+
+.btnBjal:hover {
+  border-color: var(--voda);
+}
+
+.btnViber {
+  background: var(--viber);
+  color: #fff;
+}
+
+.btnViber:not(:disabled):hover {
+  background: #5944c4;
+}
+
+.btnViber:disabled {
+  opacity: 1;
+  background: var(--treva);
+}
+
+.btnTih {
+  background: #fff;
+  color: var(--tekst);
+  border-color: var(--liniya2);
+}
+
+.btnTih:not(:disabled):hover {
+  border-color: var(--tekst);
+}
+
+.btnFb {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #e2e5ea;
+  color: var(--tekst);
+  font-size: 17px;
+}
+
+.btnFb:hover {
+  background: #d4d8de;
+}
+
+.btnMalak {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 17px;
+}
+
+.btnCyal {
+  width: 100%;
+}
+
+.primerno {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 9px;
+  border: 1px solid var(--pyasak-liniya);
+  border-radius: 999px;
+  background: var(--pyasak);
+  color: var(--pyasak-tekst);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ───────── общи за секциите ───────── */
+
+.sekcia {
+  padding: 56px 0;
+  scroll-margin-top: 8px;
+}
+
+.sekciaBjala {
+  background: var(--bjalo);
+  border-block: 1px solid var(--liniya);
+}
+
+.h2 {
+  font-size: clamp(28px, 2.2vw + 20px, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.h3 {
+  margin-top: 48px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.pod {
+  margin-top: 12px;
+  max-width: 60ch;
+  font-size: 18px;
+  color: var(--vtoro);
+}
+
+.podsetka {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--voda);
+}
+
+.belezhkaMalka {
+  margin-top: 16px;
+  font-size: 17px;
+  color: var(--treto);
+}
+
+.akcentRed {
+  margin-top: 20px;
+  max-width: 40ch;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--voda);
+}
+
+.dveKoloni {
+  display: grid;
+  gap: 28px;
+}
+
+.tekstKolona {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tekstKolona > .prevk {
+  margin-top: 22px;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ───────── 1. начало ───────── */
+
+.hero {
+  padding: 36px 0 28px;
+  background-image: repeating-radial-gradient(
+    ellipse 70% 45% at 100% 0%,
+    transparent 0 46px,
+    rgba(13, 81, 72, 0.06) 46px 48px
+  );
+}
+
+.heroMrezha {
+  display: grid;
+  gap: 32px;
+}
+
+.nadzaglavie {
+  margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--voda);
+}
+
+.h1 {
+  max-width: 18ch;
+  font-size: clamp(34px, 4.6vw + 16px, 64px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.podzaglavie {
+  margin-top: 18px;
+  max-width: 54ch;
+  font-size: 19px;
+  color: var(--vtoro);
+}
+
+.heroBtn {
+  margin-top: 26px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.heroMini {
+  display: none;
+}
+
+.kotvi {
+  margin-top: 30px;
+}
+
+.kotvi ul {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 16px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.kotvi ul::-webkit-scrollbar {
+  display: none;
+}
+
+.kotvi li {
+  flex: none;
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
+}
+
+.kotvi a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--liniya2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tekst);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kotvi a:hover {
+  border-color: var(--voda);
+}
+
+/* ───────── 2. това чухме от теб ───────── */
+
+.chuhme {
+  margin-top: 24px;
+  display: grid;
+}
+
+.chuhme li {
+  padding: 18px 0 12px;
+  border-top: 1px solid var(--liniya);
+}
+
+.chuhme li:last-child {
+  border-bottom: 1px solid var(--liniya);
+}
+
+.chuhme p {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.chuhme a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--voda);
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.primerniEkrani {
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid var(--pyasak-liniya);
+  border-radius: 12px;
+  background: var(--pyasak);
+  color: var(--pyasak-tekst);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* ───────── 3. уау-то: офертата от гласово ───────── */
+
+.wow {
+  padding: 56px 0 64px;
+  scroll-margin-top: 0;
+  background: radial-gradient(130% 70% at 15% 0%, #136a5e 0%, var(--voda) 55%, #0a463e 100%);
+  color: #fff;
+}
+
+.wow :focus-visible,
+.krai :focus-visible {
+  outline-color: var(--liliya);
+}
+
+.wowPod {
+  margin-top: 12px;
+  max-width: 60ch;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.wowKontroli {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 12px;
+}
+
+.wowButoni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wowButoni .btn {
+  flex: 1 1 auto;
+}
+
+.wowBelezhka {
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.prevk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--liniya);
+  border-radius: 14px;
+  background: #e4eae0;
+}
+
+.prevk button {
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--vtoro);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.prevk button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--tekst);
+  box-shadow:
+    0 1px 2px rgba(21, 33, 27, 0.12),
+    0 0 0 1px var(--liniya2);
+}
+
+.prevkTamen {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.prevkTamen button {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.prevkTamen button[aria-pressed="true"] {
+  color: var(--voda);
+  box-shadow: none;
+}
+
+.wowMrezha {
+  margin-top: 24px;
+  display: grid;
+  gap: 22px;
+}
+
+/* чатът */
+
+.chat {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--viber-fon);
+  color: var(--tekst);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.55);
+}
+
+.chatGlava,
+.viberGlava {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chatGlava {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2def4;
+  background: #fff;
+}
+
+.chatGlava b,
+.viberGlava b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.chatGlava span,
+.viberGlava span {
+  display: block;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.chatAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--voda);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.chatTyalo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 380px;
+  padding: 16px 14px 18px;
+}
+
+.glasovo {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 280px);
+  padding: 10px 14px 10px 10px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--viber);
+  color: #fff;
+}
+
+.glasovoPlay {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 14px;
+}
+
+.glasovo[data-varvi="1"] .glasovoPlay {
+  background: var(--liliya);
+  color: var(--tekst);
+}
+
+.valna {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+}
+
+.valna rect {
+  fill: rgba(255, 255, 255, 0.45);
+}
+
+.valna rect[data-on="1"] {
+  fill: #fff;
+}
+
+.glasovoVreme {
+  flex: none;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatOt {
+  align-self: flex-end;
+  margin-top: -4px;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.tekstGlas {
+  align-self: flex-end;
+  max-width: 94%;
+  padding: 10px 14px 12px;
+  border: 1px dashed #c4bbec;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.tekstGlasEtiket {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--treto);
+}
+
+.tekstGlas p {
+  margin-top: 2px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.duma {
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.dumaSkrita {
+  opacity: 0;
+}
+
+.pishe {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.pishe span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--treto);
+  animation: pishe 1s ease-in-out infinite;
+}
+
+.pishe span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.pishe span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.balonAi {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 10px 14px 10px;
+  border-radius: 18px 18px 18px 4px;
+  background: #fff;
+  animation: poyava 0.3s ease-out;
+}
+
+.balonAi p {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.aiEtiket,
+.aiEtiketTamen {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--voda-svetla);
+  color: var(--voda);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.aiEtiketTamen {
+  margin-top: 0;
+}
+
+/* документът */
+
+.dokStrana {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.dokPrimerno {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--liliya);
+}
+
+.dok {
+  position: relative;
+  padding: 20px 18px 22px;
+  border-top: 6px solid var(--voda-tamna);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tekst);
+  box-shadow:
+    0 1px 0 #d9ccae,
+    0 24px 48px -22px rgba(0, 0, 0, 0.6);
+}
+
+.dokPrazno {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 1;
+  padding: 8px 16px;
+  border: 1px solid var(--liniya);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--treto);
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.dokGlava {
+  position: relative;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--voda);
+}
+
+.dokFirma {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--voda);
+}
+
+.dokAdres {
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.dokZa {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.dokRedove {
+  margin-top: 4px;
+}
+
+.dokRedove li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e9ede6;
+}
+
+.dokIme {
+  grid-column: 1 / -1;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dokKol {
+  font-size: 15px;
+  color: var(--treto);
+  font-variant-numeric: tabular-nums;
+}
+
+.dokSuma {
+  font-size: 17px;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dokObshto {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px solid var(--tekst);
+}
+
+.dokObshto span {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dokObshto b {
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dokSrok {
+  position: relative;
+  margin-top: 8px;
+  font-size: 17px;
+  color: var(--vtoro);
+}
+
+.dokSrok span {
+  color: var(--treto);
+}
+
+/* Редовете излизат един по един: скритият ред е сива черта на същото място (без подскачане). */
+.dokGlava > *,
+.dokRedove li > *,
+.dokObshto > *,
+.dokSrok {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.dokGlava[data-v="0"] > *,
+.dokRedove li[data-v="0"] > *,
+.dokObshto[data-v="0"] > *,
+.dokSrok[data-v="0"] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.dokGlava[data-v="0"]::before,
+.dokRedove li[data-v="0"]::before,
+.dokObshto[data-v="0"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 68%;
+  height: 12px;
+  border-radius: 6px;
+  background: #edf1ea;
+}
+
+.dokObshto[data-v="0"]::before {
+  left: auto;
+  right: 0;
+  width: 40%;
+}
+
+.pechat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 6px 14px;
+  border: 3px solid var(--treva);
+  border-radius: 10px;
+  color: var(--treva);
+  font-size: 19px;
+  font-weight: 800;
+  transform: rotate(-4deg);
+  animation: pechat 0.4s ease-out;
+}
+
+.status {
+  min-height: 1.5em;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--liliya);
+}
+
+.dokButoni {
+  display: grid;
+  gap: 10px;
+}
+
+.dokPotvarzhdenie {
+  grid-column: 1 / -1;
+  min-height: 1.5em;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* малката картинка на готовата оферта */
+
+.mini {
+  max-width: 340px;
+}
+
+.miniList {
+  padding: 16px 16px 14px;
+  border-top: 5px solid var(--voda-tamna);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tekst);
+  box-shadow: 0 20px 40px -22px rgba(13, 50, 40, 0.55);
+  transform: rotate(-1.5deg);
+}
+
+.miniZa {
+  margin: 6px 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.mini ul li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid #e9ede6;
+  font-size: 17px;
+}
+
+.mini ul li span {
+  color: var(--vtoro);
+}
+
+.mini ul li b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini ul li.miniOshte {
+  color: var(--treto);
+}
+
+.miniObshto {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.miniObshto b {
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pechatMalak {
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-width: 2px;
+  font-size: 15px;
+  animation: none;
+}
+
+.miniPod {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--treto);
+  text-align: center;
+}
+
+/* ───────── 4. сайтът с два входа ───────── */
+
+.dnesSnas {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.dnesSnas p {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dnesSnas p:last-child {
+  font-weight: 800;
+}
+
+.dnesSnas span {
+  display: inline-block;
+  min-width: 68px;
+  margin-right: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  vertical-align: 2px;
+}
+
+.dnesSnas p:first-child span {
+  background: var(--pyasak);
+  color: var(--pyasak-tekst);
+}
+
+.dnesSnas p:last-child span {
+  background: var(--treva-svetla);
+  color: var(--treva);
+}
+
+.telefon {
+  justify-self: center;
+  width: min(100%, 340px);
+  padding: 11px;
+  border-radius: 42px;
+  background: #1c2521;
+  box-shadow: 0 30px 60px -30px rgba(13, 40, 30, 0.6);
+}
+
+.telefonEkran {
+  display: flex;
+  flex-direction: column;
+  min-height: 610px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #fff;
+}
+
+.adres {
+  margin: 12px 14px 0;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #f0f2ef;
+  color: var(--treto);
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saitNachalo {
+  display: grid;
+  gap: 8px;
+  padding: 16px 14px 18px;
+}
+
+.saitLogo {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--voda);
+}
+
+.saitPod {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.saitVapros {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.vhodove {
+  display: grid;
+  gap: 12px;
+}
+
+.vhod {
+  display: grid;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border: 2px solid var(--liniya);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.vhod:hover {
+  border-color: var(--voda);
+}
+
+.vhodIl {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.vhodIme {
+  padding: 10px 14px 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.vhodPod {
+  padding: 2px 14px 0;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--treto);
+}
+
+.saitStranica {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 18px;
+  animation: poyava 0.28s ease-out;
+}
+
+.nazad {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--liniya2);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stranicaIl {
+  display: block;
+  width: 100%;
+  height: 128px;
+  border-radius: 12px;
+}
+
+.stranicaZ {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--voda);
+}
+
+.uslugi {
+  display: grid;
+  gap: 6px;
+}
+
+.uslugi li {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--fon);
+}
+
+.uslugi b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.uslugi span {
+  display: block;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.snimkiEtiket {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--vtoro);
+}
+
+.snimkiRed {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.snimkiRed span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: repeating-linear-gradient(45deg, #eef2ea 0 8px, #e2e8de 8px 16px);
+  color: var(--treto);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.saitToast {
+  min-height: 1.4em;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--treva);
+}
+
+/* ───────── 5. цените ───────── */
+
+.viberSaob {
+  width: 100%;
+  max-width: 580px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--viber-fon);
+}
+
+.viberBalon {
+  margin-top: 12px;
+  padding: 14px 14px 12px;
+  border-radius: 4px 18px 18px 18px;
+  background: #fff;
+}
+
+.ceniZaglavie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ceniZaglavie p {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.ceniObobshtenie {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--vtoro);
+}
+
+.ceniSpisak {
+  margin-top: 10px;
+}
+
+.ceniSpisak li {
+  padding: 12px 0;
+  border-top: 1px solid #e9ede6;
+}
+
+.ceniIme {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ceniIme span {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--treto);
+}
+
+.ceniChisla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ceniChisla dt {
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--treto);
+}
+
+.ceniChisla dd {
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nagore {
+  color: var(--voda);
+}
+
+.nadolu {
+  color: #85560f;
+}
+
+.ceniKrai {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #e9ede6;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--vtoro);
+}
+
+/* ───────── 6. постовете ───────── */
+
+.postKolona {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.snimkaBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #a7cd84;
+  cursor: pointer;
+}
+
+.snimkaBtn:disabled {
+  cursor: default;
+}
+
+.snimkaIl {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.snimkaEtiket {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(21, 33, 27, 0.85);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pisheRed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  color: var(--vtoro);
+}
+
+.pisheRed .pishe {
+  background: var(--fon);
+}
+
+.fbPost,
+.reklama {
+  overflow: hidden;
+  border: 1px solid var(--liniya);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 26px -18px rgba(13, 40, 30, 0.45);
+}
+
+.fbPost {
+  animation: poyava 0.3s ease-out;
+}
+
+.fbGlava {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.fbGlava b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.fbGlava span {
+  display: block;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.fbAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--treva);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.popravka {
+  margin: 0 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--treva);
+}
+
+.fbTekst {
+  padding: 6px 14px 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.fbSnimka {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.pitane {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.pitane > p {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.pitane > .aiEtiket {
+  justify-self: start;
+  margin: 0 0 -6px;
+}
+
+.pitaneButoni {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.publikuvano {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.publikuvano p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--treva-svetla);
+  color: var(--treva);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* ───────── 7. коментарите и съобщенията ───────── */
+
+.nishki {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.messenger {
+  overflow: hidden;
+  border: 1px solid var(--liniya);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.messengerGlava {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e9ede6;
+}
+
+.messengerGlava b {
+  display: block;
+  font-size: 15px;
+  color: var(--fb);
+}
+
+.messengerGlava span {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.messengerTyalo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+.mKlient,
+.mAi {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.mKlient {
+  align-self: flex-start;
+}
+
+.mAi {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.mKlient p,
+.mAi p {
+  padding: 9px 13px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.mKlient p {
+  border-radius: 18px 18px 18px 4px;
+  background: var(--chat-siv);
+}
+
+.mAi p {
+  border-radius: 18px 18px 4px 18px;
+  background: var(--fb);
+  color: #fff;
+}
+
+.mOt {
+  margin: 2px 6px;
+  font-size: 15px;
+  color: var(--treto);
+}
+
+.predadeno {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--treva);
+  border-radius: 10px;
+  background: var(--treva-svetla);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.predadeno b {
+  color: var(--treva);
+}
+
+.predadenoVapros {
+  border-left-color: #b7811a;
+  background: var(--pyasak);
+}
+
+.predadenoVapros b {
+  color: var(--pyasak-tekst);
+}
+
+.nishkaBelezhka {
+  margin-top: 4px;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--vtoro);
+}
+
+/* ───────── 8. рекламите ───────── */
+
+.reklami {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.reklama {
+  display: flex;
+  flex-direction: column;
+}
+
+.reklamaTekst {
+  padding: 0 14px 10px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.reklamaIl {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.reklamaDolu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 14px;
+  background: var(--chat-siv);
+}
+
+.reklamaDolu p {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.izvestieMyasto {
+  margin-top: 16px;
+}
+
+.izvestie {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--tekst);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.45;
+  animation: poyava 0.3s ease-out;
+}
+
+.izvestie b {
+  display: block;
+}
+
+/* ───────── 9. AI-ят на компютъра ───────── */
+
+.prozorec {
+  margin-top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--liniya2);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 30px 60px -34px rgba(13, 40, 30, 0.45);
+}
+
+.prozorecLenta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--liniya);
+  background: #edf1ec;
+}
+
+.prozorecLenta b {
+  font-size: 17px;
+}
+
+.prozorecLenta .primerno {
+  margin-left: auto;
+}
+
+.tochkiProzorec {
+  display: flex;
+  gap: 6px;
+}
+
+.tochkiProzorec i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e8695d;
+}
+
+.tochkiProzorec i:nth-child(2) {
+  background: #f2bd4f;
+}
+
+.tochkiProzorec i:nth-child(3) {
+  background: #5fbf55;
+}
+
+.prozorecTyalo {
+  display: grid;
+}
+
+.denKolona {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--liniya);
+  background: #f7f9f6;
+}
+
+.denZ {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--treto);
+}
+
+.den li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e6ebe4;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.den li:last-child {
+  border-bottom: 0;
+}
+
+.denChas {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--voda);
+  font-variant-numeric: tabular-nums;
+}
+
+.denZadacha {
+  min-width: 0;
+}
+
+.denOk {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--treva-svetla);
+  color: var(--treva);
+}
+
+.prozorecChat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.pcAz,
+.pcClaude {
+  max-width: 90%;
+  padding: 10px 14px;
+}
+
+.pcAz {
+  align-self: flex-end;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--voda-svetla);
+}
+
+.pcGlas {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--voda);
+}
+
+.pcAz p,
+.pcClaude p {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.pcClaude {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--chat-siv);
+}
+
+.prikachen {
+  display: inline-flex;
+  padding: 8px 12px;
+  border: 1px solid var(--liniya2);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* ───────── 10. учим те ───────── */
+
+.pateka {
+  margin-top: 26px;
+  display: grid;
+  gap: 18px;
+}
+
+.pateka li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.pateka li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 52px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--liniya2);
+}
+
+.patekaN {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--voda);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* ───────── 11. клиентите ни ───────── */
+
+.videa {
+  margin-top: 28px;
+  display: grid;
+  gap: 36px;
+}
+
+.videoKarta {
+  display: grid;
+  gap: 14px;
+}
+
+.videoRamka {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #000;
+}
+
+.videoRamka video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videoTekst {
+  display: grid;
+  gap: 4px;
+}
+
+.realen {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--treva);
+}
+
+.videoKoi {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.videoRolya {
+  font-size: 17px;
+  color: var(--treto);
+}
+
+.videoRezultat {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 3px solid var(--liliya);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.videoNapravihme {
+  margin-top: 4px;
+  font-size: 17px;
+  color: var(--vtoro);
+}
+
+.videoNapravihme span {
+  font-weight: 800;
+  color: var(--tekst);
+}
+
+.videoZaTeb {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--voda);
+}
+
+.skriinshoti {
+  margin-top: 16px;
+  display: grid;
+  gap: 20px;
+}
+
+.skriinshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--liniya);
+  border-radius: 14px;
+}
+
+.skriinshot figcaption {
+  margin-top: 8px;
+  font-size: 17px;
+  color: var(--treto);
+}
+
+.vsichki {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 26px;
+  color: var(--voda);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────── 12. въпроси ───────── */
+
+.vaprosi {
+  margin-top: 20px;
+  border-top: 1px solid var(--liniya);
+}
+
+.vapros {
+  border-bottom: 1px solid var(--liniya);
+}
+
+.vapros summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 16px 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+
+.vapros summary::-webkit-details-marker {
+  display: none;
+}
+
+.vapros p {
+  padding: 0 44px 20px 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--vtoro);
+}
+
+.plus {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--liniya2);
+  border-radius: 50%;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tekst);
+  transform: translate(-50%, -50%);
+}
+
+.plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+  transition: transform 0.2s ease;
+}
+
+.vapros[open] .plus {
+  border-color: var(--voda);
+}
+
+.vapros[open] .plus::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+/* ───────── 13. край ───────── */
+
+.krai {
+  padding: 60px 0 68px;
+  background: radial-gradient(130% 80% at 85% 0%, #136a5e 0%, var(--voda) 55%, #0a463e 100%);
+  color: #fff;
+}
+
+.kraiMrezha {
+  display: grid;
+  gap: 36px;
+}
+
+.kraiZ {
+  font-size: clamp(32px, 3vw + 20px, 52px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.kraiTekst {
+  margin: 12px 0 24px;
+  font-size: 19px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.kraiButoni {
+  display: grid;
+  gap: 12px;
+}
+
+.kraiButoni .btnBjal {
+  border-color: #fff;
+}
+
+.kraiRed {
+  margin-top: 22px;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.krai .miniPod {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dolu {
+  padding: 22px 0 32px;
+  font-size: 17px;
+  color: var(--vtoro);
+}
+
+/* ───────── движение: само при действие ───────── */
+
+@keyframes poyava {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pishe {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes pechat {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koren *,
+  .koren *::before,
+  .koren *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ───────── по-широки екрани ───────── */
+
+@media (min-width: 560px) {
+  .obvivka {
+    padding-inline: 24px;
+  }
+
+  .kotvi ul {
+    padding-inline: 24px;
+  }
+
+  .heroBtn {
+    width: auto;
+  }
+
+  .dokButoni {
+    grid-template-columns: auto 1fr;
+  }
+
+  .kraiButoni {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .videa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (min-width: 720px) {
+  .wowKontroli {
+    grid-template-columns: minmax(0, 420px) auto;
+    align-items: center;
+    column-gap: 20px;
+  }
+
+  .wowBelezhka {
+    grid-column: 1 / -1;
+  }
+
+  .wowButoni .btn {
+    flex: none;
+  }
+
+  .reklami {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prozorecTyalo {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+
+  .denKolona {
+    border-bottom: 0;
+    border-right: 1px solid var(--liniya);
+  }
+
+  .prozorecChat {
+    padding: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .obvivka {
+    padding-inline: 32px;
+  }
+
+  .kotvi ul {
+    flex-wrap: wrap;
+    max-width: 1136px;
+    margin: 0 auto;
+    padding-inline: 32px;
+    overflow: visible;
+  }
+
+  .heroMrezha {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .heroMini {
+    display: block;
+  }
+
+  .chuhme {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+
+  .chuhme li:nth-last-child(2) {
+    border-bottom: 1px solid var(--liniya);
+  }
+
+  .dveKoloni {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .wowMrezha {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  .nishki {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .pateka {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .pateka li {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .pateka li:not(:last-child)::after {
+    left: 60px;
+    right: 0;
+    top: 23px;
+    width: auto;
+    height: 2px;
+  }
+
+  .videa {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .videoRamka {
+    max-width: none;
+  }
+
+  .skriinshoti {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .kraiMrezha {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: center;
+    gap: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sekcia {
+    padding: 96px 0;
+  }
+
+  .wow {
+    padding: 96px 0 104px;
+  }
+
+  .hero {
+    padding: 72px 0 40px;
+  }
+
+  .podzaglavie {
+    font-size: 21px;
+  }
+
+  .krai {
+    padding: 96px 0 100px;
+  }
+}
