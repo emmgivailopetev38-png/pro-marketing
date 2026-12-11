@@ -19,10 +19,12 @@ export interface DashboardViewProps {
   params: DashParams;
   /** къде води „N срещи чакат да отбележиш…“ */
   bezIzhodHref: string;
+  /** лентата „🎥 Последна оперативка“ под плочките; няма я — нищо (11.12.2026) */
+  lenta?: React.ReactNode;
 }
 
 /** „Табло“ — цялото тяло на страницата под шапката. */
-export function DashboardView({ data, basePath, params, bezIzhodHref }: DashboardViewProps) {
+export function DashboardView({ data, basePath, params, bezIzhodHref, lenta }: DashboardViewProps) {
   const sub = `${data.period.opisanie} · сравнено с ${data.period.opisaniePredi}${data.kto ? ` · само ${data.kto.name}` : ""}`;
   // При кратък период (днес, вчера, до 6 дни) графиката и „По дни“ показват последните 14 дни — за контекст.
   const obhvat = data.period.sega.dni < 7 ? "Последните 14 дни" : undefined;
@@ -35,6 +37,7 @@ export function DashboardView({ data, basePath, params, bezIzhodHref }: Dashboar
         <PeriodBar data={data} basePath={basePath} params={params} />
       </div>
       <KpiTiles kpi={data.kpi} dni={tilesDni} />
+      {lenta}
       <div className="grid gap-4 lg:grid-cols-2">
         <Funia funia={data.funia} />
         <SreshtiKarta s={data.sreshti} bezIzhodHref={bezIzhodHref} />

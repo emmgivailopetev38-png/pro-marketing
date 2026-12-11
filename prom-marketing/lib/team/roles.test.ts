@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -160,5 +160,30 @@ describe("roles: „Маркетинг“ (10.12.2026)", () => {
   });
   it("консултантът — никога, дори с отметка (рекламният разход са пари)", () => {
     expect(canSee({ role: "manager", permissions: { modules: { marketing: true } }, org: "konsultant" }, "marketing")).toBe(false);
+  });
+});
+
+describe("roles: „Оперативки“ (11.12.2026)", () => {
+  it("вижда ги екипът по продажбите — мениджър, сетър, клоузър — и собственикът", () => {
+    for (const role of ["owner", "manager", "setter", "sales"] as const) {
+      expect(canSee({ role, permissions: null }, "operativki")).toBe(true);
+    }
+    expect(navFor({ role: "sales", permissions: null }).map((n) => n.href)).toContain("/ekip/operativki");
+  });
+  it("изпълнението и маркетингът — само с отметка", () => {
+    for (const role of ["delivery", "marketing"] as const) {
+      expect(canSee({ role, permissions: null }, "operativki")).toBe(false);
+      expect(canSee({ role, permissions: { modules: { operativki: true } } }, "operativki")).toBe(true);
+    }
+  });
+  it("напомнянията и консултантът — никога, дори с отметка", () => {
+    expect(canSee({ role: "napomnyane", permissions: { modules: { operativki: true } } }, "operativki")).toBe(false);
+    expect(canSee({ role: "manager", permissions: { modules: { operativki: true } }, org: "konsultant" }, "operativki")).toBe(false);
+  });
+  it("може да се махне на отделен човек", () => {
+    expect(canSee({ role: "setter", permissions: { modules: { operativki: false } } }, "operativki")).toBe(false);
+  });
+  it("формата по ролята не записва нищо за модула", () => {
+    expect(permissionsFromForm(modulesFromForm(adminForm(defaultModules("manager"))), "manager")).toEqual({});
   });
 });

@@ -6,6 +6,8 @@ import { loadDashboard } from "@/lib/team/dashboard";
 import type { Viewer } from "@/lib/team/manager-rules";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { DashboardView } from "@/components/ekip/dashboard/DashboardView";
+import { OperativkaLenta } from "@/components/ekip/dashboard/OperativkaLenta";
+import { poslednaOperativka } from "@/lib/team/operativki";
 
 export const dynamic = "force-dynamic";
 
@@ -29,14 +31,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const params = { p: edno(sp.p), ot: edno(sp.ot), do: edno(sp.do), kto: edno(sp.kto), gr: edno(sp.gr) };
   const viewer: Viewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member };
-  const [nav, data] = await Promise.all([ekipNav(actor), loadDashboard({ viewer, ...params })]);
+  const [nav, data, operativka] = await Promise.all([
+    ekipNav(actor),
+    loadDashboard({ viewer, ...params }),
+    // „🎥 Последна оперативка“ — само за който вижда модула; при 0 записа лентата я няма.
+    allowed(actor, "operativki") ? poslednaOperativka() : Promise.resolve(null),
+  ]);
   // Изходът на минала среща се отбелязва в „Календар“ (там е и „⚠️ N“); който няма календар — в „Срещите“.
   const bezIzhodHref = allowed(actor, "kalendar") ? "/ekip/kalendar" : "/ekip?vid=sreshti&st=bez_izhod";
 
   return (
     <div className="mx-auto max-w-6xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="dashboard" unread={nav.unread} />
-      <DashboardView data={data} basePath="/ekip/dashboard" params={params} bezIzhodHref={bezIzhodHref} />
+      <DashboardView data={data} basePath="/ekip/dashboard" params={params} bezIzhodHref={bezIzhodHref} lenta={operativka ? <OperativkaLenta o={operativka} /> : null} />
     </div>
   );
 }

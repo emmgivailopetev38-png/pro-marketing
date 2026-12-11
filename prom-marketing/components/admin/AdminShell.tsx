@@ -118,6 +118,8 @@ const LINK_GROUPS: LinkGroup[] = [
     items: [
       { href: "/admin/ekip", label: "Екип", icon: UserCog },
       { href: "/admin/belezhki", label: "Бележки от екипа", icon: StickyNote },
+      // записите от оперативките на продажбите — живеят в /ekip (11.12.2026)
+      { href: "/ekip/operativki", label: "Оперативки · записи", icon: Clapperboard },
       { href: "/admin/materiali", label: "Материали · обучение", icon: BookOpen },
       { href: "/admin/agent-rules", label: "Правила за работниците", icon: GraduationCap },
       { href: "/admin/trenirovka", label: "Тренировка МВП", icon: GraduationCap },

@@ -27,7 +27,9 @@ export type EkipDeistvie =
   /** „🔥 Затоплящи материали“ — добавя линк (07.12.2026) */
   | "zatoplyane"
   /** „🔥 Затоплящи материали“ — скрива линк: само мениджърът и Ивайло */
-  | "zatoplyane_skrii";
+  | "zatoplyane_skrii"
+  /** „🎥 Оперативки“ — добавя, поправя и скрива запис (11.12.2026): само мениджърът и Ивайло */
+  | "operativki";
 
 export type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
 
@@ -38,11 +40,17 @@ const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly stri
   sreshta: ["setter", "sales", "manager"],
   zatoplyane: ["setter", "sales", "manager"],
   zatoplyane_skrii: ["manager"],
+  operativki: ["manager"],
 };
 
 const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
   analiz: "razgovori",
   napomnyane: "napomnyaniya",
+};
+
+/** Действия, за които освен ролята трябва и модулът (мениджър с изключени „Оперативки“ не пише там). */
+const I_MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
+  operativki: "operativki",
 };
 
 /** null = може; иначе — грешката на български за екрана. */
@@ -54,6 +62,8 @@ export function pravoNa(kto: Kto, d: EkipDeistvie): string | null {
   const modul = MODUL[d];
   if (modul) return canSee(m, modul) ? null : "Нямаш достъп до това действие.";
   const roli = ROLI[d as keyof typeof ROLI];
+  const iModul = I_MODUL[d];
+  if (iModul && !canSee(m, iModul)) return "Нямаш достъп до това действие.";
   if (roli.includes(m.role)) return null;
   // Профил с включена опашка / лийдове / продажби (отметка в /admin/ekip) — звъни, пише срещи
   // и праща затоплящи материали (затова може и да добави линк към тях).

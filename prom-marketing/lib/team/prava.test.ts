@@ -73,3 +73,22 @@ describe("pravoNa — 🔥 затоплящите материали (07.12.2026
     expect(skriva(chlen("marketing", null, { liidove: true }))).toBe(false);
   });
 });
+
+describe("pravoNa — „Оперативки“ (11.12.2026)", () => {
+  it("пишат само Ивайло и мениджърът", () => {
+    expect(pravoNa({ kind: "owner" }, "operativki")).toBe(null);
+    expect(pravoNa(chlen("manager", "revstream"), "operativki")).toBe(null);
+  });
+  it("сетърът и клоузърът само гледат", () => {
+    expect(pravoNa(chlen("setter"), "operativki")).toMatch(/Нямаш права/);
+    expect(pravoNa(chlen("sales"), "operativki")).toMatch(/Нямаш права/);
+  });
+  it("консултантът, напомнянията и изпълнението с отметка — не", () => {
+    expect(pravoNa(chlen("manager", "konsultant"), "operativki")).toMatch(/само за преглед/);
+    expect(pravoNa(chlen("napomnyane"), "operativki")).toMatch(/само за напомнянията/);
+    expect(pravoNa(chlen("delivery", null, { operativki: true }), "operativki")).not.toBe(null);
+  });
+  it("мениджър с изключен модул — не", () => {
+    expect(pravoNa(chlen("manager", null, { operativki: false }), "operativki")).toMatch(/Нямаш достъп/);
+  });
+});

@@ -60,6 +60,9 @@ export const TEAM_MODULES = [
   "belezhki",
   "demo",
   "razgovori",
+  // „Оперативки“ (11.12.2026, Ивайло): записите от ежедневните срещи на екипа по продажбите (Fathom) —
+  // линкът, какво решихме и кой какво поема. До „Разговори“, защото и двете са записи за гледане.
+  "operativki",
   "trenirovka",
   "tablo",
   "napomnyaniya",
@@ -111,6 +114,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   demo: "Демо · системата, сайтът, видеата",
   oferti: "Оферти · PDF за клиента",
   razgovori: "Разговори · записите и разборите на срещите",
+  operativki: "Оперативки · записите от срещите на екипа (Fathom)",
   trenirovka: "Тренировка · разговор с AI лийд",
   tablo: "Таблото на уебинара · записани, дошли, разговори (продажбите, без парите)",
   napomnyaniya: "Напомняния · звънене преди уебинара",
@@ -139,6 +143,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   demo: "/ekip/demo",
   oferti: "/ekip/oferti",
   razgovori: "/ekip/razgovori",
+  operativki: "/ekip/operativki",
   trenirovka: "/ekip/trenirovka",
   tablo: "/ekip/tablo",
   napomnyaniya: "/ekip/napomnyaniya",
