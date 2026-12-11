@@ -1,0 +1,168 @@
+/* GRIT: черно, бяло и червено. Тук са основата на страницата, началото и секциите. */
+
+.korin {
+  --g-bg: #0a0a0a;
+  --g-panel: #131313;
+  --g-line: #2d2d2d;
+  --g-text: #f4f1ea;
+  --g-dim: #b3ada3;
+  --g-red: #d90000;
+  --g-red2: #ff4a3d;
+  --g-paper: #efebe3;
+  --g-ink: #0a0a0a;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--g-bg);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.4px), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.4px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 2px;
+  color: var(--g-text);
+  font-family: var(--g-tekst), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.korin * { box-sizing: border-box; }
+.korin button, .korin a, .korin summary { -webkit-tap-highlight-color: transparent; }
+.korin :focus-visible { outline: 3px solid var(--g-red2); outline-offset: 2px; }
+.pruzhina { height: 14px; background: repeating-linear-gradient(135deg, var(--g-red) 0 14px, #f4f1ea 14px 28px, #0a0a0a 28px 42px); }
+
+/* Началото */
+.nachalo {
+  position: relative; overflow: hidden; display: grid; gap: 28px;
+  padding: 30px max(16px, calc((100% - 1150px) / 2)) 40px;
+}
+.nachalo::before {
+  content: "GRIT"; position: absolute; right: -4%; top: -2%; z-index: 0;
+  font: 700 clamp(160px, 46vw, 520px)/0.9 var(--g-display); letter-spacing: -0.02em;
+  color: transparent; -webkit-text-stroke: 2px rgba(244, 241, 234, 0.13); pointer-events: none;
+}
+.nachaloLyavo, .bilet { position: relative; z-index: 1; }
+.nad { margin: 0 0 12px; font: 700 15px/1.4 var(--g-tekst); letter-spacing: 0.1em; text-transform: uppercase; color: var(--g-red2); }
+.h1 { margin: 0; font: 700 clamp(44px, 12.5vw, 124px)/0.95 var(--g-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.h1 span { display: inline-block; padding: 0 0.12em; background: var(--g-red); color: #fff; transform: rotate(-2deg); }
+.podzagl { margin: 14px 0 6px; font: 700 clamp(22px, 5vw, 34px)/1.15 var(--g-display); text-transform: uppercase; color: var(--g-text); }
+.uvod { max-width: 36em; margin: 0 0 8px; font-size: 18px; color: var(--g-dim); }
+.btnGolyam {
+  display: block; width: 100%; min-height: 58px; margin: 16px 0 10px; padding: 12px 16px; text-align: center; text-decoration: none;
+  background: var(--g-red); color: #fff; border: 3px solid #fff; box-shadow: 5px 5px 0 #000;
+  font: 700 22px/1.1 var(--g-display); text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer;
+}
+.btnGolyam:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+.sledvashta { margin: 4px 0 0; font-size: 15px; color: var(--g-dim); }
+.bilet {
+  align-self: center; padding: 16px 16px 26px; background: var(--g-paper); color: var(--g-ink);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 94% 100%, 88% calc(100% - 12px), 82% 100%, 76% calc(100% - 12px), 70% 100%, 64% calc(100% - 12px), 58% 100%, 52% calc(100% - 12px), 46% 100%, 40% calc(100% - 12px), 34% 100%, 28% calc(100% - 12px), 22% 100%, 16% calc(100% - 12px), 10% 100%, 4% calc(100% - 12px), 0 100%);
+}
+.biletGlava { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; font: 700 22px/1.1 var(--g-display); text-transform: uppercase; }
+.biletGlava em { font: 700 15px/1.3 var(--g-tekst); font-style: normal; padding: 1px 8px; background: var(--g-ink); color: #fff; text-transform: none; }
+.biletDen { margin: 4px 0 10px; font-size: 15px; color: #4a4640; }
+.biletChisla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.biletChisla div { padding: 8px; border: 2px solid var(--g-ink); }
+.biletChisla dt { font-size: 15px; color: #4a4640; }
+.biletChisla dd { margin: 0; font: 700 40px/1 var(--g-display); }
+.biletKraj { margin: 14px 0 0; padding: 8px; text-align: center; border: 3px solid #0b7a32; color: #0b7a32; font: 700 26px/1.1 var(--g-display); text-transform: uppercase; transform: rotate(-2deg); }
+
+/* Секциите */
+.sekcia { padding: 46px max(16px, calc((100% - 1150px) / 2)); }
+.hartiena { background: var(--g-paper); color: var(--g-ink); }
+.hartiena .belezhka, .hartiena .uvodSekcia { color: #4a4640; }
+.tumna { background: #111; border-block: 2px solid var(--g-line); }
+.chervena { background: var(--g-red); color: #fff; }
+.h2 { margin: 0 0 22px; font: 700 clamp(34px, 9vw, 64px)/0.98 var(--g-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.h2 b { display: inline-block; padding: 0 0.16em; background: var(--g-red); color: #fff; transform: rotate(-1.5deg); font-weight: 700; }
+.chervena .h2 b { background: #000; }
+.hartiena .h2 b { background: var(--g-ink); }
+.uvodSekcia { max-width: 40em; margin: 0 0 20px; color: var(--g-dim); }
+.belezhka { margin: 18px 0 0; font-size: 15px; line-height: 1.45; color: var(--g-dim); }
+.belezhkaSvetla { margin: 22px 0 0; font-size: 15px; color: #ffe3e0; }
+.podZ { margin: 28px 0 12px; font: 700 24px/1.1 var(--g-display); text-transform: uppercase; }
+
+.chuhmeSpisak { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.chuhmeSpisak li { padding: 12px 14px; background: #fff; border: 2px solid var(--g-ink); box-shadow: 4px 4px 0 var(--g-red); font-weight: 600; }
+
+.roli { display: grid; gap: 12px; }
+.rolya { padding: 16px; background: #fff; border: 2px solid var(--g-ink); }
+.rolya h3 { margin: 0 0 4px; font: 700 26px/1.1 var(--g-display); text-transform: uppercase; }
+.rolya p { margin: 0; }
+.rolyaIkona { font-size: 30px; }
+
+.najKarti { display: grid; gap: 14px; }
+.najKarta { padding: 16px; background: #0a0a0a; border: 2px solid var(--g-text); box-shadow: 6px 6px 0 var(--g-red); }
+.najKarta h3 { margin: 0 0 6px; font: 700 26px/1.1 var(--g-display); text-transform: uppercase; }
+.najKarta h3 small { display: block; font: 500 15px/1.3 var(--g-tekst); text-transform: none; color: var(--g-dim); }
+.najKarta p { margin: 0 0 8px; }
+.izvor { font-size: 15px; color: var(--g-dim); }
+.vGrit { margin-top: 10px; padding: 10px; background: #230a08; border-left: 4px solid var(--g-red); font-size: 16px; }
+.praktiki { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.praktiki li { padding: 8px 12px; border: 2px solid var(--g-text); border-radius: 24px; font-size: 15px; font-weight: 600; }
+
+.dnesTablica { display: grid; gap: 10px; }
+.dnesZ { display: none; margin: 0; font: 700 22px/1 var(--g-display); text-transform: uppercase; }
+.dnesRed { display: grid; gap: 0; border: 2px solid var(--g-ink); background: #fff; }
+.dnesRed p { margin: 0; padding: 10px 12px; }
+.dnesRed p::before { display: block; font: 700 15px/1.3 var(--g-tekst); text-transform: uppercase; letter-spacing: 0.06em; color: #6b655c; content: "Често днес"; }
+.dnesRed .dnesGrit { background: var(--g-ink); color: #fff; font-weight: 600; }
+.dnesRed .dnesGrit::before { content: "С GRIT OS"; color: var(--g-red2); }
+
+.dni { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.dni li { display: flex; align-items: center; gap: 14px; padding: 14px; background: #000; color: #fff; border: 3px solid #fff; }
+.dniNomer { flex: none; font: 700 84px/0.9 var(--g-display); color: transparent; -webkit-text-stroke: 3px var(--g-red2); }
+.dniDen { margin: 0; font: 700 15px/1.3 var(--g-tekst); letter-spacing: 0.1em; text-transform: uppercase; color: var(--g-red2); }
+.dni h3 { margin: 0 0 4px; font: 700 28px/1.05 var(--g-display); text-transform: uppercase; }
+.dni li p:last-child { margin: 0; }
+
+.golyamaKarta {
+  display: block; padding: 24px 18px; background: var(--g-red); color: #fff; text-decoration: none;
+  border: 3px solid #fff; box-shadow: 8px 8px 0 #fff; max-width: 980px; margin: 0 8px 0 0;
+}
+.golyamaKarta:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 #fff; }
+.golyamaKartaZ { display: block; font: 700 clamp(26px, 6.4vw, 46px)/1.05 var(--g-display); text-transform: uppercase; }
+.golyamaKartaT { display: block; margin-top: 10px; font-size: 17px; }
+.cenaBelezhka { max-width: 40em; margin: 26px 0 0; font-size: 18px; font-weight: 600; }
+
+.vaprosi { display: grid; gap: 8px; max-width: 860px; }
+.vapros { background: #fff; border: 2px solid var(--g-ink); }
+.vapros summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 14px; cursor: pointer; list-style: none; font-weight: 700; }
+.vapros summary::-webkit-details-marker { display: none; }
+.vapros summary::after { content: "+"; flex: none; font: 700 30px/1 var(--g-display); color: var(--g-red); }
+.vapros[open] summary::after { content: "−"; }
+.vapros p { margin: 0; padding: 0 14px 14px; }
+
+.kraj { background: #000; border-top: 6px solid var(--g-red); }
+.butoni { display: grid; gap: 10px; max-width: 560px; margin-top: 24px; }
+.butoni .btnGolyam { margin: 0; }
+.btnVtori {
+  display: block; min-height: 52px; padding: 12px 16px; text-align: center; text-decoration: none;
+  color: var(--g-text); border: 2px solid var(--g-text); font: 700 18px/1.2 var(--g-tekst); cursor: pointer;
+}
+.btnVtori:hover { background: var(--g-text); color: #000; }
+.btnTih { min-height: 48px; padding: 8px 16px; background: transparent; color: var(--g-dim); border: 2px dashed #5a564e; font: 700 17px/1.2 var(--g-tekst); cursor: pointer; }
+.btnTih:hover { color: var(--g-text); border-color: var(--g-text); }
+.podpis { margin: 20px 0 0; font: 700 22px/1.2 var(--g-display); letter-spacing: 0.04em; }
+.dolna { padding: 18px 16px; text-align: center; background: #000; border-top: 2px solid var(--g-line); font-size: 15px; color: var(--g-dim); }
+.dolna p { margin: 0; }
+
+@media (min-width: 720px) {
+  .roli { grid-template-columns: repeat(2, 1fr); }
+  .najKarti { grid-template-columns: repeat(2, 1fr); }
+  .btnGolyam { width: auto; display: inline-block; min-width: 360px; }
+  .butoni .btnGolyam { display: block; }
+}
+@media (min-width: 960px) {
+  .nachalo { grid-template-columns: 1.35fr 1fr; align-items: center; padding-top: 52px; padding-bottom: 60px; }
+  .bilet { transform: rotate(1.6deg); }
+  .roli { grid-template-columns: repeat(4, 1fr); }
+  .najKarti { grid-template-columns: repeat(3, 1fr); }
+  .dnesTablica { grid-template-columns: 1fr 1fr; gap: 0; }
+  .dnesZ { display: block; padding: 8px 12px; }
+  .dnesZGrit { color: var(--g-red); }
+  .dnesRed { display: contents; }
+  .dnesRed p { border-bottom: 2px solid var(--g-ink); background: #fff; }
+  .dnesRed .dnesGrit { background: var(--g-ink); }
+  .dnesRed p::before { display: none; }
+  .dni { grid-template-columns: repeat(3, 1fr); }
+  .dni li { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btnGolyam:hover, .golyamaKarta:hover { transform: none; }
+}

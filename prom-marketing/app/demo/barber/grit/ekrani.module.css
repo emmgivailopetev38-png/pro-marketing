@@ -1,0 +1,168 @@
+/* Екраните на модулите: заглавия, карти, бутони, членската карта, отчетът. */
+
+.ekranGlava { margin-bottom: 8px; }
+.ekranZ { margin: 0; font: 700 28px/1.05 var(--g-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.zaKogo { margin: 4px 0 10px; font-size: 15px; line-height: 1.35; color: var(--g-dim); }
+.aiTag {
+  display: inline-block; padding: 1px 8px; border-radius: 3px; vertical-align: middle;
+  background: var(--g-red); color: #fff; font: 700 15px/1.4 var(--g-tekst); text-transform: none; letter-spacing: 0;
+}
+.primerno {
+  display: inline-block; padding: 0 7px; border: 1px solid var(--g-dim); border-radius: 3px;
+  color: var(--g-dim); font: 600 15px/1.35 var(--g-tekst); text-transform: none; letter-spacing: 0;
+}
+.ekranTekst { margin: 6px 0 10px; font-size: 16px; line-height: 1.5; }
+.belezhka { margin: 10px 0 4px; font-size: 15px; line-height: 1.4; color: var(--g-dim); }
+.balonAi {
+  margin: 8px 0; padding: 8px 10px; background: #1f1f1f; border-left: 4px solid var(--g-red);
+  font-size: 15px; line-height: 1.45; border-radius: 2px;
+}
+.kdo { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 700; color: #ff7a70; }
+.etiketAi { display: block; margin-top: 6px; }
+
+.btn {
+  display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px;
+  background: var(--g-red); color: #fff; border: 2px solid #fff; border-radius: 3px;
+  font: 800 16px/1.2 var(--g-tekst); text-align: center; cursor: pointer;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 #fff; }
+.btnVtori {
+  display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px;
+  background: transparent; color: var(--g-text); border: 2px solid var(--g-text); border-radius: 3px;
+  font: 700 16px/1.2 var(--g-tekst); text-align: center; cursor: pointer;
+}
+.btnVtori:hover { background: var(--g-text); color: #000; }
+.btnKraj {
+  min-height: 44px; margin: 4px 0 8px; padding: 0 14px; background: transparent; color: var(--g-red2);
+  border: 2px solid var(--g-red2); font: 800 16px/1 var(--g-tekst); cursor: pointer;
+}
+.btnGolyam {
+  display: block; width: 100%; min-height: 56px; margin: 12px 0; padding: 12px 16px;
+  background: var(--g-red); color: #fff; border: 3px solid #fff; box-shadow: 5px 5px 0 #000;
+  font: 700 22px/1.1 var(--g-display); text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer;
+}
+.btnGolyam:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+
+.tabove { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tab {
+  min-height: 44px; min-width: 44px; padding: 0 14px; background: #1b1b1b; color: var(--g-text);
+  border: 2px solid #3a3a3a; font: 700 16px/1.1 var(--g-tekst); cursor: pointer;
+}
+.tabAktiven { background: var(--g-text); color: #000; border-color: var(--g-text); }
+
+/* Начало */
+.nachalo { display: block; }
+.nadzaglavie { margin: 0; font: 700 15px/1.3 var(--g-tekst); color: var(--g-red2); text-transform: uppercase; letter-spacing: 0.08em; }
+.nachaloZ { margin: 6px 0 8px; font: 700 30px/1.05 var(--g-display); text-transform: uppercase; }
+.plochki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.plochka {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 88px; padding: 10px;
+  background: #1b1b1b; color: var(--g-text); border: 2px solid #3a3a3a; text-align: left; cursor: pointer; font-family: var(--g-tekst);
+}
+.plochka:hover { border-color: var(--g-red); background: #230a08; }
+.plochka b { font-size: 16px; line-height: 1.2; }
+.plochka small { font-size: 15px; line-height: 1.3; color: var(--g-dim); }
+.plochkaIkona { font-size: 24px; }
+
+/* Кутии, списъци, карти */
+.kutia { margin: 12px 0; padding: 10px; background: #0f0f0f; border: 2px solid var(--g-line); }
+.kutiaZ { margin: 0 0 6px; font: 700 20px/1.15 var(--g-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.spisak { list-style: none; margin: 0 0 8px; padding: 0; }
+.spisak li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--g-line); font-size: 15px; }
+.spisak li span { color: var(--g-dim); }
+.spisakProst { margin: 4px 0 10px; padding-left: 18px; font-size: 15px; line-height: 1.5; }
+.znak {
+  display: inline-block; padding: 0 8px; border: 1px solid var(--g-dim); border-radius: 3px;
+  font: 700 15px/1.4 var(--g-tekst); font-style: normal; color: var(--g-text);
+}
+.znakOk { background: #12301c; border-color: #3fbf6b; color: #bff0cf; }
+.znakSvobod { background: #2a0b09; border-color: var(--g-red2); color: #ffd0cc; }
+.potvardeno { margin: 8px 0; padding: 8px 10px; background: #12301c; border: 1px solid #3fbf6b; color: #d4f5df; font: 700 16px/1.35 var(--g-tekst); }
+.karti { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.kartaRed { padding: 10px; background: #0f0f0f; border: 2px solid var(--g-line); }
+.kartaGore { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 16px; }
+.kartaGore span { color: var(--g-dim); font-size: 15px; }
+.redBtn { display: flex; flex-direction: column; gap: 4px; }
+.cikalLenta { height: 8px; margin: 8px 0; background: #262626; }
+.cikalLenta i { display: block; height: 100%; background: var(--g-red); }
+.golyamoChislo { display: flex; align-items: center; gap: 12px; margin: 8px 0; padding: 10px; background: #2a0b09; border: 2px solid var(--g-red); }
+.golyamoChislo b { font: 700 52px/1 var(--g-display); color: #fff; }
+.golyamoChislo span { font-size: 15px; line-height: 1.4; }
+.zvezdi { color: #ffcf4d; font-size: 20px; letter-spacing: 2px; }
+.etapi { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; padding: 0; list-style: none; }
+.etapi li { padding: 2px 8px; border: 1px solid #3a3a3a; font-size: 15px; color: var(--g-dim); }
+.etapi .etapGotov { background: #12301c; border-color: #3fbf6b; color: #d4f5df; }
+
+/* Депозит: превключвател */
+.prevkluchvatel { margin: 14px 0 4px; padding-top: 10px; border-top: 2px dashed var(--g-line); }
+.prevkl { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0; background: transparent; color: var(--g-text); border: 0; font: 700 16px/1.3 var(--g-tekst); text-align: left; cursor: pointer; }
+.prevkl i { flex: none; width: 52px; height: 30px; border: 2px solid var(--g-text); border-radius: 15px; position: relative; background: #1b1b1b; }
+.prevkl i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--g-text); transition: transform 0.2s; }
+.prevklVkl i { background: var(--g-red); border-color: var(--g-red); }
+.prevklVkl i::after { transform: translateX(22px); background: #fff; }
+
+/* Картонът на клиента */
+.kartonKarta { display: grid; gap: 12px; padding: 10px; background: #0f0f0f; border: 2px solid var(--g-line); }
+.kartonSiluet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 320px; }
+.kartonSiluet figure { margin: 0; text-align: center; font-size: 15px; color: var(--g-dim); }
+.siluet { width: 100%; max-width: 130px; height: auto; background: #1b1b1b; border: 2px solid var(--g-line); }
+.siluetTyalo { fill: #8f897f; }
+.siluetKosa { fill: var(--g-red); }
+.kartonIme { margin: 0; font: 700 24px/1.1 var(--g-display); text-transform: uppercase; }
+.novaBelezhka { color: #d4f5df; }
+.chipoveMalki { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.chipMalyk { min-height: 44px; padding: 6px 12px; background: #1b1b1b; color: var(--g-text); border: 2px solid #3a3a3a; border-radius: 22px; font: 600 15px/1.2 var(--g-tekst); cursor: pointer; text-align: left; }
+.chipMalyk:hover { border-color: var(--g-text); }
+.chipVklyuchen { background: #230a08; border-color: var(--g-red); }
+
+/* GRIT Клуб */
+.klubSetka { display: grid; gap: 12px; }
+.pole { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 4px; font-size: 15px; }
+.pole span { color: var(--g-dim); font-weight: 600; }
+.pole input { min-height: 48px; padding: 0 12px; background: #0c0c0c; color: var(--g-text); border: 2px solid var(--g-text); font: 700 18px/1 var(--g-tekst); }
+.chlenskaKarta { padding: 14px; background: linear-gradient(135deg, #e10600 0%, #7a0300 100%); color: #fff; border: 3px solid #fff; box-shadow: 5px 5px 0 #000; }
+.chlenskaKarta p { margin: 0 0 4px; font-size: 16px; }
+.chlenskaZ { font: 700 30px/1 var(--g-display); letter-spacing: 0.1em; }
+.chlenskaCena { font: 700 22px/1.2 var(--g-display); }
+
+/* Съдържанието */
+.sedmitsa { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 8px 0; }
+.denBtn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 4px 0; background: #1b1b1b; color: var(--g-text); border: 2px solid #3a3a3a; cursor: pointer; font-family: var(--g-tekst); position: relative; }
+.denBtn b { font-size: 15px; }
+.denBtn i { font-style: normal; font-weight: 800; color: #3fbf6b; }
+.denOdobren { border-color: #3fbf6b; }
+
+/* Сутрешният отчет */
+.otchet { margin-top: 8px; }
+.tablica { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tablica caption { margin-bottom: 6px; text-align: left; font-weight: 700; font-size: 16px; }
+.tablica th, .tablica td { padding: 8px 4px; border-bottom: 1px solid var(--g-line); text-align: right; }
+.tablica th:first-child { text-align: left; font-weight: 600; }
+.tablica thead th { font-size: 15px; color: var(--g-dim); }
+.tablica td { font: 600 22px/1 var(--g-display); }
+.noshtPloshtki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.noshtPloshtki p { display: flex; flex-direction: column; margin: 0; padding: 8px; background: #1b1b1b; }
+.noshtPloshtki b { font: 700 34px/1 var(--g-display); color: #fff; }
+.noshtPloshtki span { font-size: 15px; line-height: 1.3; color: var(--g-dim); }
+.vnimanie { margin: 10px 0; padding: 10px; background: #1f1f1f; border-left: 4px solid var(--g-red); font-size: 16px; line-height: 1.45; }
+.vnimanie span { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 700; color: #ff7a70; }
+.gotovoZaDen {
+  margin: 14px 0 4px; padding: 14px; text-align: center; background: #12301c; border: 3px solid #3fbf6b;
+  font: 700 34px/1.1 var(--g-display); text-transform: uppercase; color: #d4f5df; transform: rotate(-1deg);
+}
+.redNov { animation: izlez 0.5s ease-out both; }
+@keyframes izlez { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 960px) {
+  .plochki { grid-template-columns: repeat(5, 1fr); }
+  .kartonKarta { grid-template-columns: 300px 1fr; }
+  .klubSetka { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .btn, .btnVtori { width: auto; min-width: 280px; }
+  .btnGolyam { width: auto; display: inline-block; }
+  .ekranZ { font-size: 36px; }
+  .redBtn { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .redNov { animation: none; }
+  .prevkl i::after, .btn:hover, .btnGolyam:hover { transition: none; transform: none; }
+}
