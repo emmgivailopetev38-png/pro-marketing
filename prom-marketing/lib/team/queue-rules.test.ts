@@ -296,7 +296,7 @@ describe("бележките по картон", () => {
     ], 3);
     expect(m.get("a")?.map((x) => x.body)).toEqual(["Бележка тест", "Интересува се от гласов агент", "трета"]);
     expect(m.get("b")).toHaveLength(1);
-    expect(NOTES_ON_CARD).toBe(5);
+    expect(NOTES_ON_CARD).toBeGreaterThanOrEqual(100);
   });
 
   it("бележка без текст носи заглавието си; съвсем празна не излиза", () => {

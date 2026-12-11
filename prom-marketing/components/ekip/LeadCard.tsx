@@ -340,10 +340,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       {/* Бележките — най-отгоре, най-новата първа: какво е казал човекът миналия път,
           с който и бутон да е записано („Само бележка“, „Говорихме, чуване пак“…). */}
       {notes.length > 0 && (
-        <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">📝 История на разговорите</p>
+        <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">
+          📝 История на разговорите{notes.length > 1 ? ` · ${notes.length}` : ""}
+        </p>
       )}
       {notes.length > 0 && (
-        <ul aria-label="Бележки" className="mt-1 space-y-1.5">
+        // Цялата история в кутия със скрол (11.12.2026, Тео: „няма скрол и по-старите бележки се скриват“).
+        <ul aria-label="Бележки" tabIndex={0} className="mt-1 max-h-80 space-y-1.5 overflow-y-auto overscroll-contain pr-1">
           {notes.map((n, i) =>
             n.kind === "imeil" ? (
               // Отговорът на човека на наше писмо — неговите думи, затова друг цвят и без „кой“.

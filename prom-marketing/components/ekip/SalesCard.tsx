@@ -196,7 +196,11 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
         {/* „История на лийда“ (30.11.2026): какво е разказал търговецът след всеки разговор. */}
         {row.stories.length > 0 && (
           <div aria-label="История на разговорите" className="space-y-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">📝 История на разговорите</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">
+              📝 История на разговорите{row.stories.length > 1 ? ` · ${row.stories.length}` : ""}
+            </p>
+            {/* Цялата история в кутия със скрол (11.12.2026, Тео: „няма скрол и по-старите бележки се скриват“). */}
+            <div tabIndex={0} className="max-h-80 space-y-1 overflow-y-auto overscroll-contain pr-1">
             {row.stories.map((s, i) => (
               <div key={`${s.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-2 py-1 text-[11px] leading-snug">
                 <p className="text-[10px] text-[var(--color-text-tertiary)]">
@@ -206,6 +210,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
                 <PokazhiVsichko text={s.text} lines={3} className="text-[var(--color-text-primary)]" />
               </div>
             ))}
+            </div>
           </div>
         )}
         {row.brief && <BriefBox brief={row.brief} />}

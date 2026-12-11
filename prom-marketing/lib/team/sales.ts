@@ -71,7 +71,7 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
   const ids = contacts.map((c) => c.id);
 
   // По страници — PostgREST реже ТИХО на 1 000 реда (така историята на част от хората изчезваше).
-  const [promises, { rows: acts }, { rows: briefActs }, { data: bookings }, produkti] = await Promise.all([
+  const [promises, { rows: acts }, { rows: briefActs }, { rows: storyActs }, { data: bookings }, produkti] = await Promise.all([
     openPromisesByContact(ids),
     ids.length
       ? allRows<Record<string, unknown>>((from, to) =>
@@ -93,6 +93,20 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
             .select("contact_id, title, body, occurred_at")
             .in("contact_id", ids)
             .like("title", `${BRIEF_PREFIX}%`)
+            .order("occurred_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(from, to)
+        )
+      : Promise.resolve({ rows: [] as Array<Record<string, unknown>>, error: null }),
+    // „История на разговорите“ — цялата, без 30-дневния прозорец на числата (11.12.2026, Тео:
+    // „по-старите бележки се скриват“). Само редовете с metadata — разказът живее там.
+    ids.length
+      ? allRows<Record<string, unknown>>((from, to) =>
+          sb
+            .from("contact_activities")
+            .select("contact_id, activity_type, title, occurred_at, created_by, metadata")
+            .in("contact_id", ids)
+            .not("metadata", "is", null)
             .order("occurred_at", { ascending: false })
             .order("id", { ascending: true })
             .range(from, to)
@@ -165,7 +179,7 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
     }
   }
 
-  const stories = storiesByContact((acts ?? []) as unknown as StoryRow[]);
+  const stories = storiesByContact((storyActs ?? []) as unknown as StoryRow[]);
   const briefs = pickBriefs((briefActs ?? []) as Array<{ contact_id: string; title: string | null; body: string | null; occurred_at: string }>);
 
   const rows: SalesRow[] = contacts.map((c) => ({

@@ -29,8 +29,12 @@ export interface LeadStory {
   text: string;
 }
 
-/** Колко истории стоят на картата в /ekip/prodazhbi. */
-export const STORIES_ON_CARD = 5;
+/**
+ * Колко истории стоят на картата в /ekip/prodazhbi. До 11.12.2026 бяха 5 и по-старите
+ * изчезваха (Тео, Viber 11.12: „няма скрол и по-старите бележки се скриват“). Сега е цялата
+ * история — картата я показва в кутия със скрол; таванът е само предпазител.
+ */
+export const STORIES_ON_CARD = 200;
 
 function str(v: unknown): string | null {
   return typeof v === "string" && v.trim() ? v.trim() : null;
