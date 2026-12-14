@@ -125,6 +125,7 @@ export function SpisakView({
   hora,
   periodQ,
   smetnatoV,
+  bezLichniSreshti = false,
 }: {
   spisak: Spisak;
   period: DashPeriod;
@@ -133,6 +134,8 @@ export function SpisakView({
   /** периодът като параметри: { p } или { ot, do } */
   periodQ: { p?: string; ot?: string; do?: string };
   smetnatoV: string;
+  /** членът гледа срещи: изгледът му крие личните срещи на Ивайло (както в „Табло“) */
+  bezLichniSreshti?: boolean;
 }) {
   const ime = (k: string) => hora.get(k)?.name ?? k;
   const filtriTekst = [
@@ -166,7 +169,8 @@ export function SpisakView({
           <span className="font-semibold text-[var(--color-text-primary)]">Как се смята: </span>
           {spisak.kakSeSmyata}
         </p>
-        <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">Редовете са извадени със същите правила като числото в таблото — бройката им е самото число. Клик на името отваря картона.</p>
+        <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">Редовете са извадени със същите правила като числото в таблото: бройката им е самото число. Клик на името отваря картона.</p>
+        {bezLichniSreshti && <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">Без личните срещи на Ивайло.</p>}
       </section>
 
       <nav aria-label="Период" className="-mx-4 overflow-x-auto px-4">

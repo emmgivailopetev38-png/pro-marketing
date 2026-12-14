@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   aktVidimZa,
   izhodNaObazhdane,
+  lichnoDemoAkt,
   izhodNaSreshta,
   kartonVidimZa,
   kolkoDaPokazhe,
@@ -49,6 +50,21 @@ describe("картонът — кой какво вижда", () => {
     expect(aktVidimZa({ type: "call" }, konsultant)).toBe(true);
     expect(aktVidimZa({ type: "invoice" }, ekip)).toBe(true);
     expect(aktVidimZa({ type: "invoice" }, owner)).toBe(true);
+  });
+
+  it("личните демота на Ивайло: записите demo_created/demo_sent/demo_view с такъв път — само той", () => {
+    const lichni = new Set(["/demo/protokol/tisoft"]);
+    const sazdadeno = { type: "demo_created", metadata: { demo_path: "/demo/protokol/tisoft" } };
+    const prateno = { type: "demo_sent", metadata: { demo_path: "/demo/protokol/tisoft" } };
+    const drugo = { type: "demo_sent", metadata: { demo_path: "/demo/programa/drug" } };
+    expect(lichnoDemoAkt(sazdadeno, lichni)).toBe(true);
+    expect(lichnoDemoAkt({ type: "demo_view", metadata: { demo_path: "/demo/protokol/tisoft" } }, lichni)).toBe(true);
+    expect(lichnoDemoAkt(drugo, lichni)).toBe(false);
+    expect(lichnoDemoAkt({ type: "note", metadata: { demo_path: "/demo/protokol/tisoft" } }, lichni)).toBe(false);
+    expect(aktVidimZa(sazdadeno, ekip, lichni)).toBe(false);
+    expect(aktVidimZa(prateno, ekip, lichni)).toBe(false);
+    expect(aktVidimZa(drugo, ekip, lichni)).toBe(true);
+    expect(aktVidimZa(sazdadeno, owner, lichni)).toBe(true);
   });
 
   it("срещите на Ивайло (без водещ от екипа) — само той", () => {

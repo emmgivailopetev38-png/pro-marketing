@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_REGISTAR, demoAktivnost, demoUrl, demoVidimZa, demoZaPath, demotaZaZapis, normalizePath, type DemoZapis } from "./registar";
+import { DEMO_REGISTAR, demoAktivnost, demoUrl, demoVidimZa, demoZaPath, demotaZaZapis, lichniPatishta, normalizePath, type DemoZapis } from "./registar";
 import { demoPratenoAkt, demoStatus, kanalOt, viewZaDemo } from "./demo-status-rules";
 
 const z = (path: string, contactId: string | null, extra: Partial<DemoZapis> = {}): DemoZapis => ({
@@ -41,6 +41,13 @@ describe("регистърът на личните демота", () => {
     expect(demoVidimZa({ lichno: true }, "member")).toBe(false);
     expect(demoVidimZa({ lichno: true }, "owner")).toBe(true);
     expect(demoVidimZa({}, "member")).toBe(true);
+  });
+
+  it("личните пътища: само редовете с lichno; регистърът има такива", () => {
+    expect([...lichniPatishta([{ path: "/demo/a/x", lichno: true }, { path: "/demo/a/y" }])]).toEqual(["/demo/a/x"]);
+    const vsichki = lichniPatishta();
+    expect(vsichki.size).toBe(DEMO_REGISTAR.filter((z) => z.lichno).length);
+    for (const z of DEMO_REGISTAR) expect(vsichki.has(z.path)).toBe(!!z.lichno);
   });
 
   it("идемпотентно: записват се само редовете с картон, които още ги няма", () => {

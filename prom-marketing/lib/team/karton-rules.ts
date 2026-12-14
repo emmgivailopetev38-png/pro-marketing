@@ -51,8 +51,19 @@ export const PARI_TIPOVE: ReadonlySet<string> = new Set([
   "offer",
 ]);
 
-export function aktVidimZa(a: Pick<KartonAkt, "type">, viewer: KartonViewer): boolean {
+/** Записите за демо (създадено, пратено, отворено) — носят metadata.demo_path. */
+export const DEMO_TIPOVE: ReadonlySet<string> = new Set(["demo_created", "demo_sent", "demo_view"]);
+
+/** Запис за лично демо на Ивайло (`lichno` в регистъра): пътят му е сред личните. */
+export function lichnoDemoAkt(a: Pick<KartonAkt, "type"> & { metadata?: KartonAkt["metadata"] }, lichni: ReadonlySet<string>): boolean {
+  const path = a.metadata?.demo_path;
+  return DEMO_TIPOVE.has(a.type) && typeof path === "string" && lichni.has(path);
+}
+
+/** Вижда ли зрителят записа: парите — с право за пари; личните демота на Ивайло — само той. */
+export function aktVidimZa(a: Pick<KartonAkt, "type"> & { metadata?: KartonAkt["metadata"] }, viewer: KartonViewer, lichni: ReadonlySet<string> = new Set()): boolean {
   if (viewer.kind === "owner") return true;
+  if (lichnoDemoAkt(a, lichni)) return false;
   return viewer.pari || !PARI_TIPOVE.has(a.type);
 }
 
@@ -99,7 +110,7 @@ const TIP: Record<string, string> = {
   voice_outbound: "🤖 Ели звъня",
   voice_call: "🤖 Разговор с Ели",
   voice_web_session: "🤖 Ели в сайта",
-  voice_callback: "🤖 Ели — обратно обаждане",
+  voice_callback: "🤖 Ели · обратно обаждане",
   uebinar_registration: "🎓 Записа се за уебинара",
   uebinar_prisastvie: "🎓 Уебинарът",
   uebinar_otpisvane: "🎓 Отписа се",
@@ -159,7 +170,7 @@ const IZHOD_OBAZHDANE: Record<string, string> = {
 };
 
 /** Изходът на обаждането с думи (metadata.outcome); непознат код — какъвто е. */
-export function izhodNaObazhdane(a: Pick<KartonAkt, "type" | "metadata">): string | null {
+export function izhodNaObazhdane(a: Pick<KartonAkt, "type"> & { metadata?: KartonAkt["metadata"] }): string | null {
   if (a.type !== "call") return null;
   const m = a.metadata ?? {};
   const v = m.outcome ?? m.result ?? m.izhod;

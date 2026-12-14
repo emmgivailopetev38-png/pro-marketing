@@ -25,14 +25,16 @@ export default async function SreshtaKamKartonPage({ params }: { params: Promise
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "liidove")) redirect(homeFor(actor.member));
   const { bookingId } = await params;
-  const { contactId, booking } = await kartonZaSreshta(bookingId);
+  const { contactId, ownerId, booking } = await kartonZaSreshta(bookingId);
   if (!booking) notFound();
-  if (contactId) redirect(`/ekip/liid/${contactId}#b-${booking.id}`);
 
   const [nav, members] = await Promise.all([ekipNav(actor), listMembers()]);
   const byId = new Map(members.map((m) => [m.id, m]));
-  const cl = closerNaSreshta(booking.raw_payload, null, byId);
+  // Водещият както в картона: замразеният клоузър, иначе собственикът на картона.
+  const cl = closerNaSreshta(booking.raw_payload, ownerId ? byId.get(ownerId) ?? null : null, byId);
+  // Видимостта е ПРЕДИ пренасочването: личната среща на Ивайло не води члена и до картона.
   if (actor.kind !== "owner" && !(cl.closerId && byId.has(cl.closerId))) notFound();
+  if (contactId) redirect(`/ekip/liid/${contactId}#b-${booking.id}`);
   const iz = izhodNaSreshta(booking.status, booking.at, new Date());
   const notes = readMeetingNotes(booking.raw_payload);
   const zapisa = bookedByOf(booking.raw_payload);
@@ -83,7 +85,7 @@ export default async function SreshtaKamKartonPage({ params }: { params: Promise
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-amber-300">⚠️ Не намерих картон с този телефон или имейл — затова тук е само срещата. Ако човекът е в CRM-а с друг номер, потърси го в „Лийдове“.</p>
+          <p className="mt-3 text-xs text-amber-300">⚠️ Не намерих картон с този телефон или имейл, затова тук е само срещата. Ако човекът е в CRM-а с друг номер, потърси го в „Лийдове“.</p>
         </section>
       </main>
     </div>

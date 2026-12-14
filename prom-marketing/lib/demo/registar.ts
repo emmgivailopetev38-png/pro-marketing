@@ -146,6 +146,11 @@ export function demoVidimZa(z: Pick<DemoZapis, "lichno">, viewer: "owner" | "mem
   return viewer === "owner" || !z.lichno;
 }
 
+/** Пътищата на личните демота на Ивайло — екипът не ги вижда и не ги отбелязва (картон, история, „Пратих демото“). */
+export function lichniPatishta(registar: readonly Pick<DemoZapis, "path" | "lichno">[] = DEMO_REGISTAR): Set<string> {
+  return new Set(registar.filter((z) => z.lichno).map((z) => z.path));
+}
+
 /** Редовете с картон, които още нямат запис „🎁 Демо“ в него (по metadata.demo_path). */
 export function demotaZaZapis(registar: readonly DemoZapis[], vecheZapisani: ReadonlySet<string>): DemoZapis[] {
   return registar.filter((z) => !!z.contactId && !vecheZapisani.has(z.path));

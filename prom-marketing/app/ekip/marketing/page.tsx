@@ -3,6 +3,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { loadMarketing, marketingPeriod } from "@/lib/team/marketing";
+import { spisakDostap } from "@/lib/team/spisak-prava";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { MarketingView } from "@/components/ekip/marketing/MarketingView";
 
@@ -22,12 +23,14 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "marketing")) redirect(homeFor(actor.member));
   const sp = await searchParams;
+  // Числата водят към /ekip/spisak само ако зрителят го отваря; срещите — само за собственика (виж MarketingView).
+  const pulen = spisakDostap(actor.kind === "owner" ? { kind: "owner" } : { kind: "member", slug: actor.slug, member: actor.member }).vid === "pulen";
   const [nav, data] = await Promise.all([ekipNav(actor), loadMarketing(marketingPeriod(sp.p), new Date(), { ot: edno(sp.ot), do: edno(sp.do) })]);
 
   return (
     <div className="mx-auto max-w-6xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="marketing" unread={nav.unread} />
-      <MarketingView data={data} basePath="/ekip/marketing" />
+      <MarketingView data={data} basePath="/ekip/marketing" vrati={{ liidove: pulen, sreshti: pulen && actor.kind === "owner" }} />
     </div>
   );
 }

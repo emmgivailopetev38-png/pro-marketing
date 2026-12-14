@@ -62,7 +62,7 @@ export function EodCloseri({
       L("oferti", num(r.oferti), "Оферти"),
       L("sdelki", num(r.sdelki), "Сделки"),
       r.closeRate !== null ? L("closerate", pct(r.closeRate), "Затваряне") : pct(r.closeRate),
-      ...(imaPari ? [r.stoinost !== null ? L("sdelki", eur(r.stoinost), "Стойност — сделките") : eur(r.stoinost)] : []),
+      ...(imaPari ? [r.stoinost !== null ? L("sdelki", eur(r.stoinost), "Стойност · сделките") : eur(r.stoinost)] : []),
     ];
   };
   return (

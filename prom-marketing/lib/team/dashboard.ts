@@ -115,8 +115,8 @@ export interface DashMaterial {
 
 export async function loadDashboard(a: LoadDashboardArgs): Promise<Dashboard> {
   const now = a.now ?? new Date();
-  // „От началото“ (15.12.2026): първият запис в базата — само когато е избран.
-  const nachalo = a.p === "vsichko" && !(a.ot && a.do) ? await nachaloNaBiznesa() : null;
+  // „От началото“ (15.12.2026): първият запис в базата — при „От началото“ и при свой период (долната граница на ?ot=).
+  const nachalo = a.p === "vsichko" || (a.ot && a.do) ? await nachaloNaBiznesa() : null;
   const period = dashPeriod({ p: a.p, ot: a.ot, do: a.do, now, nachalo });
   const { loadFrom, leadFrom } = dashGranici(period, now);
   const { vhod, vizhdaPari } = await loadDashMaterial({ viewer: a.viewer, loadFrom, leadFrom, now });

@@ -1,9 +1,8 @@
 import "server-only";
-import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt } from "@/lib/leads/produkt";
-import { DEMO_REGISTAR, demoUrl, type DemoZapis } from "@/lib/demo/registar";
+import { DEMO_REGISTAR, demoUrl, lichniPatishta, type DemoZapis } from "@/lib/demo/registar";
 import { demoStatus, type DemoAktRed, type DemoStatus } from "@/lib/demo/demo-status-rules";
 import { bookedByOf } from "./kalendar";
 import { phoneKey9 } from "./manager-rules";
@@ -12,7 +11,7 @@ import { closerNaSreshta } from "./sreshta-closer-rules";
 import { readMeetingNotes } from "./sreshta-belezhki";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { sourceLabel } from "./liidove-rules";
-import { aktVidimZa, kartonVidimZa, sreshtaVidimaZa, type KartonAkt, type KartonSreshta, type KartonViewer } from "./karton-rules";
+import { aktVidimZa, kartonVidimZa, lichnoDemoAkt, PARI_TIPOVE, sreshtaVidimaZa, type KartonAkt, type KartonSreshta, type KartonViewer } from "./karton-rules";
 
 /**
  * Четенето за картона на лийда (/ekip/liid/[id], 15.12.2026): човекът, откъде е дошъл,
@@ -48,20 +47,38 @@ export interface Karton {
   akt: KartonAkt[];
   /** общо записи в картона (за „покажи още“) — преди филтъра за парите */
   aktObshto: number;
+  /** колко от тях вижда този зрител (без парите без право и личните демота на Ивайло) — „N записа“ */
+  aktVidimi: number;
   sreshti: KartonSreshta[];
   demota: KartonDemo[];
 }
 
 type Sb = ReturnType<typeof createServiceClient>;
 
+/**
+ * Кандидатите по телефон (последните 9 цифри, с каквото и да е между тях — интервали, тирета)
+ * или имейл: само редовете, които МОЖЕ да съвпадат; точното сравнение остава при викащия.
+ */
+async function kandidati<T>(sb: Sb, tabl: "bookings" | "contacts", pola: string, telPole: string, mailPole: string, p: string | null, e: string): Promise<T[]> {
+  const zayavki = [];
+  if (p) zayavki.push(sb.from(tabl).select(pola).ilike(telPole, `%${p.split("").join("%")}%`).limit(1000));
+  if (e) zayavki.push(sb.from(tabl).select(pola).ilike(mailPole, `%${e}%`).limit(1000));
+  const res = await Promise.all(zayavki);
+  const out = new Map<string, T>();
+  for (const r of res) {
+    if (r.error) console.error(`[karton] ${tabl}:`, r.error.message);
+    for (const x of (r.data ?? []) as unknown as Array<T & { id: string }>) out.set(x.id, x);
+  }
+  return [...out.values()];
+}
+
 /** Срещите на човека — по телефона (последните 9 цифри) или имейла; преместените (moved_to) отпадат. */
 async function sreshtiNa(sb: Sb, phone: string | null, email: string | null): Promise<Array<{ id: string; scheduled_at: string; status: string | null; duration_minutes: number | null; meeting_url: string | null; recording_url: string | null; raw_payload: unknown }>> {
   const p = phoneKey9(phone);
   const e = (email ?? "").trim().toLowerCase();
   if (!p && !e) return [];
-  const { rows } = await allRows<{ id: string; attendee_phone: string | null; attendee_email: string | null }>((from, to) =>
-    sb.from("bookings").select("id, attendee_phone, attendee_email").order("id", { ascending: true }).range(from, to)
-  );
+  // Само кандидатите за този човек (не всички срещи), после същото точно сравнение като досега.
+  const rows = await kandidati<{ id: string; attendee_phone: string | null; attendee_email: string | null }>(sb, "bookings", "id, attendee_phone, attendee_email", "attendee_phone", "attendee_email", p, e);
   const ids = rows.filter((b) => (p && phoneKey9(b.attendee_phone) === p) || (e && (b.attendee_email ?? "").trim().toLowerCase() === e)).map((b) => b.id);
   if (ids.length === 0) return [];
   const { data } = await sb
@@ -99,8 +116,11 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     deal_value_eur: number | null;
   };
   if (!kartonVidimZa(k.source, viewer)) return null;
+  // Личните демота на Ивайло (`lichno` в регистъра): екипът не ги вижда — нито в „Демота“, нито в историята.
+  const lichni = lichniPatishta();
+  const member = viewer.kind === "member";
 
-  const [members, akt, demoAkt, bookings, ad, produktAkt] = await Promise.all([
+  const [members, akt, demoAkt, bookings, ad, produktAkt, pariBroi] = await Promise.all([
     listMembers(),
     sb
       .from("contact_activities")
@@ -121,6 +141,10 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
       ? sb.from("meta_leads").select("campaign_name, ad_name, form_name").eq("meta_lead_id", k.source_ref).maybeSingle()
       : Promise.resolve({ data: null }),
     loadProduktAktivnosti(sb, [id]).catch(() => new Map()),
+    // За „N записа“: колко записа с пари не вижда (само член без право за пари).
+    member && !viewer.pari
+      ? sb.from("contact_activities").select("id", { count: "exact", head: true }).eq("contact_id", id).in("activity_type", [...PARI_TIPOVE])
+      : Promise.resolve({ count: 0 }),
   ]);
 
   const byId = new Map(members.map((m) => [m.id, m]));
@@ -137,8 +161,11 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     by: a.created_by,
     metadata: a.metadata,
   }));
-  const pokazani = vsichkiAkt.filter((a) => aktVidimZa(a, viewer));
+  const pokazani = vsichkiAkt.filter((a) => aktVidimZa(a, viewer, lichni));
   const obshto = akt.count ?? vsichkiAkt.length;
+  const demoRedove = (demoAkt.data ?? []) as DemoAktRed[];
+  const skritiDemo = member ? demoRedove.filter((a) => lichnoDemoAkt({ type: a.activity_type, metadata: a.metadata ?? null }, lichni)).length : 0;
+  const aktVidimi = viewer.kind === "owner" ? obshto : Math.max(0, obshto - (pariBroi.count ?? 0) - skritiDemo);
   // Скъсана линия („покажи още“): срещите по-стари от последния показан запис чакат следващата страница.
   const granica = obshto > vsichkiAkt.length ? vsichkiAkt[vsichkiAkt.length - 1]?.at ?? null : null;
 
@@ -163,13 +190,13 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     .filter((s) => !granica || s.at >= granica);
 
   // 🎁 Демотата: от регистъра + всяко демо, записано в картона (и такова, което не е в регистъра).
-  const demoRedove = (demoAkt.data ?? []) as DemoAktRed[];
   const zapisi = new Map<string, Pick<DemoZapis, "path" | "contactId" | "tema" | "targovec" | "data">>();
   for (const z of DEMO_REGISTAR) if (z.contactId === id && (viewer.kind === "owner" || !z.lichno)) zapisi.set(z.path, z);
   for (const a of demoRedove) {
     const m = a.metadata ?? {};
     const path = typeof m.demo_path === "string" ? m.demo_path : null;
     if (!path || zapisi.has(path) || (a.activity_type !== "demo_created" && a.activity_type !== "demo_sent")) continue;
+    if (member && lichni.has(path)) continue;
     zapisi.set(path, { path, contactId: id, tema: typeof m.tema === "string" ? m.tema : path, targovec: typeof m.targovec === "string" ? m.targovec : null, data: a.occurred_at.slice(0, 10) });
   }
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
@@ -201,13 +228,14 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     dealValue: viewer.kind === "owner" || viewer.pari ? k.deal_value_eur : null,
     akt: pokazani,
     aktObshto: obshto,
+    aktVidimi,
     sreshti,
     demota,
   };
 }
 
 /** Картонът зад една среща — по телефона (последните 9 цифри) или имейла; null — няма такъв. */
-export async function kartonZaSreshta(bookingId: string): Promise<{ contactId: string | null; booking: { id: string; name: string; phone: string | null; email: string | null; at: string; status: string; business: string | null; raw_payload: unknown; recording: string | null } | null }> {
+export async function kartonZaSreshta(bookingId: string): Promise<{ contactId: string | null; ownerId?: string | null; booking: { id: string; name: string; phone: string | null; email: string | null; at: string; status: string; business: string | null; raw_payload: unknown; recording: string | null } | null }> {
   if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return { contactId: null, booking: null };
   const sb = createServiceClient();
   const { data } = await sb
@@ -230,11 +258,10 @@ export async function kartonZaSreshta(bookingId: string): Promise<{ contactId: s
   };
   const p = phoneKey9(b.attendee_phone);
   const e = (b.attendee_email ?? "").trim().toLowerCase();
-  const { rows } = await allRows<{ id: string; phone: string | null; email: string | null; owner_id: string | null }>((from, to) =>
-    sb.from("contacts").select("id, phone, email, owner_id").order("id", { ascending: true }).range(from, to)
-  );
+  // Само кандидатите (не всички картони), после същото точно сравнение като досега.
+  const rows = await kandidati<{ id: string; phone: string | null; email: string | null; owner_id: string | null }>(sb, "contacts", "id, phone, email, owner_id", "phone", "email", p, e === "bez-imeil@promarketing.pw" ? "" : e);
   // Печели картонът със собственик (както в sreshta-kontakt.ts), после по телефон, после по имейл.
   const hits = rows.filter((c) => (p && phoneKey9(c.phone) === p) || (e && e !== "bez-imeil@promarketing.pw" && (c.email ?? "").trim().toLowerCase() === e));
   hits.sort((x, y) => Number(!!y.owner_id) - Number(!!x.owner_id) || Number(!!(p && phoneKey9(y.phone) === p)) - Number(!!(p && phoneKey9(x.phone) === p)));
-  return { contactId: hits[0]?.id ?? null, booking };
+  return { contactId: hits[0]?.id ?? null, ownerId: hits[0]?.owner_id ?? null, booking };
 }

@@ -211,7 +211,7 @@ async function zarediIzvori(period: DashPeriod): Promise<MarketingIzvor[] | null
 export async function loadMarketing(p: MarketingPeriod, now: Date = new Date(), izbor?: { ot?: string | null; do?: string | null }): Promise<MarketingData> {
   const ot = izbor?.ot ?? null;
   const doD = izbor?.do ?? null;
-  const nachalo = p === "vsichko" && !(ot && doD) ? await nachaloNaBiznesa(now) : null;
+  const nachalo = p === "vsichko" || (ot && doD) ? await nachaloNaBiznesa(now) : null;
   const period = dashPeriod({ p, ot, do: doD, now, nachalo });
   const [reklami, dash, izvori] = await Promise.all([
     zarediReklami(period).catch((e) => {

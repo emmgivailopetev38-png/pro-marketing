@@ -133,8 +133,8 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
                 📞 Обади се
               </a>
             )}
-            {!samoChete && allowed(actor, "zvanene") && (k.phone || k.email) && (
-              <Link href={`/ekip?q=${encodeURIComponent(k.phone ?? k.email ?? "")}`} className={`${btn} border-[var(--color-accent-cyan)]/50 text-[var(--color-accent-cyan)]`}>
+            {!samoChete && allowed(actor, "zvanene") && k.phone && (
+              <Link href={`/ekip?k=${k.id}`} className={`${btn} border-[var(--color-accent-cyan)]/50 text-[var(--color-accent-cyan)]`}>
                 Отвори в Звънене →
               </Link>
             )}
@@ -144,13 +144,13 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
         {k.demota.length > 0 && (
           <section className={EK_CARD}>
             <h2 className={EK_H2}>🎁 Демота · {k.demota.length}</h2>
-            <p className="mb-2 mt-1 text-xs text-[var(--color-text-tertiary)]">Личният линк брои всяко отваряне. Щом го пратиш — „📤 Пратих демото“, за да се знае кога и как.</p>
+            <p className="mb-2 mt-1 text-xs text-[var(--color-text-tertiary)]">Личният линк брои всяко отваряне. Щом го пратиш, отбележи „📤 Пратих демото“, за да се знае кога и как.</p>
             <KartonDemota contactId={k.id} demota={k.demota} mozhe={!samoChete} />
           </section>
         )}
 
         <section className={EK_CARD}>
-          <h2 className={EK_H2}>🕓 Цялата история · {k.aktObshto} записа · {k.sreshti.length} срещи</h2>
+          <h2 className={EK_H2}>🕓 Цялата история · {k.aktVidimi} записа · {k.sreshti.length} срещи</h2>
           <p className="mb-3 mt-1 text-xs text-[var(--color-text-tertiary)]">
             Всичко с човека от първия ден: обаждания, бележки, срещи с изхода, оферти, писма, демота, смени на етапа. Най-новото горе.
           </p>

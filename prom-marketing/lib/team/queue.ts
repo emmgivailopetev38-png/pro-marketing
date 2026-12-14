@@ -518,7 +518,21 @@ export async function searchLeads(raw: string): Promise<QueueLead[]> {
   const { data } = looksLikePhone(q)
     ? await base().ilike("phone", `%${phoneDigits(q)}%`)
     : await base().or(`full_name.ilike.%${q}%,email.ilike.%${q}%,company.ilike.%${q}%`);
-  const found = (data ?? []) as ContactLite[];
+  return kartiZaTarsene(sb, (data ?? []) as ContactLite[]);
+}
+
+/**
+ * Един картон по id (?k=<uuid> в „Звънене“, 15.12.2026): линкът от картона не носи телефон или
+ * имейл в адреса. Същата карта и същите права като търсачката — само точно съвпадение по id.
+ */
+export async function searchLeadById(id: string): Promise<QueueLead[]> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return [];
+  const sb = createServiceClient();
+  const { data } = await sb.from("contacts").select(COLS).not("phone", "is", null).eq("id", id).limit(1);
+  return kartiZaTarsene(sb, (data ?? []) as ContactLite[]);
+}
+
+async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found: ContactLite[]): Promise<QueueLead[]> {
   if (found.length === 0) return [];
   const ids = found.map((c) => c.id);
   const [attempts, forms, notes, claims, eli, prisastvie, produkti] = await Promise.all([

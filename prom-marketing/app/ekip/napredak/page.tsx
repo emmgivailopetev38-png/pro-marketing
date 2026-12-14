@@ -3,6 +3,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { loadNapredak } from "@/lib/team/napredak";
+import { spisakDostap } from "@/lib/team/spisak-prava";
 import { parsePeriod } from "@/lib/team/napredak-rules";
 import { dniOtNachaloto } from "@/lib/team/nachalo";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
@@ -43,13 +44,15 @@ export default async function NapredakPage({ searchParams }: { searchParams: Pro
     // Разговорите по дни — ако не се заредят, таблото не пада заради тях.
     loadPoDni({ ...person, month: sp.m, day: sp.den }).catch(() => null),
   ]);
+  // Числата водят към /ekip/spisak само доколкото зрителят го отваря (spisak-prava).
+  const dostap = spisakDostap(actor.kind === "owner" ? { kind: "owner" } : { kind: "member", slug: actor.slug, member: actor.member });
   const shownWho = data.me.person.kind === "owner" ? null : isOwner ? data.me.person.key : null;
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="napredak" unread={nav.unread} />
       <main className="space-y-5 px-4 py-4">
-        <NapredakBoard data={data} tone="ekip" basePath="/ekip/napredak" who={shownWho} switcher={isOwner} tasksHref="/ekip/zadachi" spisak vsichkoDni={vsichkoDni} />
+        <NapredakBoard data={data} tone="ekip" basePath="/ekip/napredak" who={shownWho} switcher={isOwner} tasksHref="/ekip/zadachi" spisak={dostap.vid !== "nyama"} spisakSamoSvoi={dostap.vid === "svoi"} vsichkoDni={vsichkoDni} />
         {poDni && <RazgovoriPoDni data={poDni} basePath="/ekip/napredak" who={shownWho} days={sp.d === "all" ? undefined : days} />}
       </main>
     </div>

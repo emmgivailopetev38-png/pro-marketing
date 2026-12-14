@@ -36,7 +36,7 @@ export function SreshtiKarta({ s, bezIzhodHref, sq }: { s: DashSreshti; bezIzhod
         <>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <p className="text-[30px] font-semibold leading-none tabular-nums text-[var(--color-text-primary)]">
-              <ChisloLink href={sl(sq, "showup")} title="Show-up — дошли и не дошли">
+              <ChisloLink href={sl(sq, "showup")} title="Show-up · дошли и не дошли">
                 {pct(s.showRate)}
               </ChisloLink>
             </p>

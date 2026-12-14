@@ -5,7 +5,7 @@ import { requireTeamActor } from "@/lib/team/session";
 import { allowed } from "@/lib/team/nav";
 import { isKonsultant } from "@/lib/team/types";
 import { kartonVidimZa } from "@/lib/team/karton-rules";
-import { DEMO_REGISTAR, demoUrl, normalizePath } from "@/lib/demo/registar";
+import { DEMO_REGISTAR, demoUrl, lichniPatishta, normalizePath } from "@/lib/demo/registar";
 import { demoPratenoAkt, kanalOt } from "@/lib/demo/demo-status-rules";
 
 export interface PratihDemotoStanje {
@@ -36,6 +36,8 @@ export async function pratihDemotoAction(_prev: PratihDemotoStanje, fd: FormData
     return { status: "greshka", greshka: "Няма такъв картон." };
   }
   const reg = DEMO_REGISTAR.find((z) => z.path === path && z.contactId === contactId);
+  // Личното демо на Ивайло (`lichno`) е само негово: членът не го вижда, значи не го и отбелязва.
+  if ((reg?.lichno || lichniPatishta().has(path)) && actor.kind !== "owner") return { status: "greshka", greshka: "Това демо не е на този човек." };
   let tema = reg?.tema ?? null;
   if (!reg) {
     const { data: zapisano } = await sb
@@ -59,7 +61,7 @@ export async function pratihDemotoAction(_prev: PratihDemotoStanje, fd: FormData
     occurred_at: new Date().toISOString(),
     created_by: actor.name,
   });
-  if (error) return { status: "greshka", greshka: "Не се записа — опитай пак." };
+  if (error) return { status: "greshka", greshka: "Не се записа, опитай пак." };
   revalidatePath(`/ekip/liid/${contactId}`);
   revalidatePath("/ekip/demota");
   return { status: "ok" };

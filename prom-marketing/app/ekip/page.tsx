@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTeamActor } from "@/lib/team/session";
 import { getMemberById } from "@/lib/team/repository";
-import { loadSetterQueue, searchLeads } from "@/lib/team/queue";
+import { loadSetterQueue, searchLeadById, searchLeads } from "@/lib/team/queue";
 import { loadProspectQueue } from "@/lib/team/prospects";
 import { loadTeamStari } from "@/lib/team/stari";
 import { STARI_HINT, stariHeading, type StariPile } from "@/lib/team/stari-rules";
@@ -62,6 +62,8 @@ export default async function EkipPage({
 }: {
   searchParams: Promise<{
     q?: string | string[];
+    /** един картон по id (линкът „Отвори в Звънене“ от картона — без телефон/имейл в адреса) */
+    k?: string | string[];
     vid?: string | string[];
     as?: string | string[];
     u?: string | string[];
@@ -77,6 +79,7 @@ export default async function EkipPage({
 
   const sp = await searchParams;
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q ?? "").trim();
+  const k = (Array.isArray(sp.k) ? sp.k[0] : sp.k ?? "").trim();
   const view = parseZvaneneView(sp.vid);
   // „🎓 Уебинар“: изданието от ?u= (иначе последното минало) — всяко със своите групи (04.12.2026).
   const now = new Date();
@@ -102,7 +105,7 @@ export default async function EkipPage({
   const kandidatiP = izbiraChiy ? zarediKandidati().catch(() => [] as Kandidat[]) : Promise.resolve([] as Kandidat[]);
   const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
     loadSetterQueue(new Date(), viewerId),
-    q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
+    k ? searchLeadById(k) : q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
     ekipNav(actor),
     loadMeetingMessages().catch(() => []),
     loadProspectQueue(viewerId).catch(() => ({ due: [], fresh: [], later: 0, freshTotal: 0 })),
@@ -190,11 +193,11 @@ export default async function EkipPage({
 
         <SearchForm q={q} view={view} />
 
-        {q && (
+        {(k || q) && (
           <section className="space-y-3">
             <h2 className="flex items-baseline justify-between gap-3 text-sm font-semibold uppercase tracking-[0.15em] text-[var(--color-text-primary)]">
               <span>
-                🔍 „{q}“ · {found.length}
+                {k ? `🔍 картонът · ${found.length}` : `🔍 „${q}“ · ${found.length}`}
               </span>
               <Link href={zvaneneHref(view)} className="text-xs normal-case tracking-normal text-[var(--color-text-tertiary)] underline">
                 ✕ изчисти

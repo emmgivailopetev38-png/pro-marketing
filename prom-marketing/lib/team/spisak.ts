@@ -7,6 +7,7 @@ import type { Viewer } from "./manager-rules";
 import { nachaloNaBiznesa } from "./nachalo";
 import { spisakRedove, type Spisak } from "./spisak-rules";
 import { parseSpisakFiltri, type SpisakFiltri } from "./spisak-metriki";
+import { spisakFiltriZa, type SpisakDostap } from "./spisak-prava";
 
 /**
  * „Откъде идва числото“ (/ekip/spisak) — четенето. Същото четене като „Табло“
@@ -28,17 +29,19 @@ export interface SpisakDanni {
   smetnatoV: string;
 }
 
-export async function loadSpisak(a: { viewer: Viewer; sp: Record<string, Param>; now?: Date }): Promise<SpisakDanni> {
+/** null = този зрител няма право на тези редове (spisak-prava) — страницата го връща. */
+export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: Record<string, Param>; now?: Date }): Promise<SpisakDanni | null> {
   const now = a.now ?? new Date();
   const p = one(a.sp.p);
   const ot = one(a.sp.ot);
   const doD = one(a.sp.do);
-  const nachalo = p === "vsichko" && !(ot && doD) ? await nachaloNaBiznesa(now) : null;
+  const nachalo = p === "vsichko" || (ot && doD) ? await nachaloNaBiznesa(now) : null;
   // ?oti=&doi= — точни моменти (плъзгащият прозорец на „Напредък“); иначе периодите на таблото.
   const period = dashPeriodOtMomenti(one(a.sp.oti), one(a.sp.doi), now) ?? dashPeriod({ p, ot, do: doD, now, nachalo });
-  const filtri = parseSpisakFiltri(a.sp);
   const { loadFrom, leadFrom } = dashGranici(period, now);
   const m = await loadDashMaterial({ viewer: a.viewer, loadFrom, leadFrom, now });
+  const filtri = spisakFiltriZa(a.dostap, parseSpisakFiltri(a.sp), new Set(m.vhod.hora.map((c) => c.key)));
+  if (!filtri) return null;
   const spisak = spisakRedove(m.vhod, filtri, { period, now, vizhdaPari: m.vizhdaPari });
 
   // Имената (и откъде са дошли) на хората, които редовете още нямат.

@@ -99,7 +99,7 @@ export function KpiTiles({ kpi, dni, sq }: { kpi: DashKpi[]; dni?: DashDenRed[];
         const value = k.vid === "procent" ? pct(k.value) : num(k.value);
         const predi = k.vid === "procent" ? pct(k.predi) : num(k.predi);
         const href = sl(sq, METRIKA[k.key]);
-        const link = href ? { href, title: "Виж кои са — редовете зад числото" } : null;
+        const link = href ? { href, title: "Виж кои са: редовете зад числото" } : null;
         const inner = (
           <>
             <div className="flex items-start justify-between gap-2">

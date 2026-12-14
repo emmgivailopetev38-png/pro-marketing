@@ -5,7 +5,7 @@ import { listMembers } from "./repository";
 import { meetUrlFor } from "./closer";
 import { sortClosers } from "./closer-rules";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
-import { loadOwnedKontakti, sreshtaInfo } from "./sreshta-kontakt";
+import { loadOwnedKontakti, sreshtaInfo, type OwnedIndex } from "./sreshta-kontakt";
 import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
@@ -37,11 +37,21 @@ export function bookedByOf(raw: unknown): string | null {
  * withHanging: и по-старите минали срещи без изход (accepted/pending) — без таван назад
  * (30.11.2026: висящите от 13.11, 17.11 и 23.11 не се виждаха никъде).
  */
-export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhead = 45, withHanging = false): Promise<CalendarData> {
+/** Хората и картоните със собственик — четат се веднъж, когато една страница вика и календара, и историята. */
+export interface KalendarObshti {
+  members: Promise<TeamMember[]>;
+  owned: Promise<OwnedIndex>;
+}
+
+export function kalendarObshti(): KalendarObshti {
+  return { members: listMembers(), owned: loadOwnedKontakti(createServiceClient()) };
+}
+
+export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhead = 45, withHanging = false, obshti?: KalendarObshti): Promise<CalendarData> {
   const sb = createServiceClient();
   const fromIso = new Date(now.getTime() - daysBack * DAY).toISOString();
   const [members, bookings, owned, older] = await Promise.all([
-    listMembers(),
+    obshti?.members ?? listMembers(),
     allRows<{
       id: string;
       attendee_name: string | null;
@@ -65,7 +75,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         .order("id", { ascending: true })
         .range(from, to)
     ),
-    loadOwnedKontakti(sb),
+    obshti?.owned ?? loadOwnedKontakti(sb),
     withHanging
       ? sb
           .from("bookings")
@@ -165,10 +175,10 @@ async function toCalMeetings(
  * „🗂 История на срещите“ (15.12.2026, Ивайло: „календара да виждам назад какво се случва“):
  * всички срещи в периода [fromIso, toIso) — и отменените, с изхода.
  */
-export async function loadMeetingsBetween(fromIso: string, toIso: string): Promise<{ meetings: CalMeeting[]; members: TeamMember[] }> {
+export async function loadMeetingsBetween(fromIso: string, toIso: string, obshti?: KalendarObshti): Promise<{ meetings: CalMeeting[]; members: TeamMember[] }> {
   const sb = createServiceClient();
   const [members, bookings, owned] = await Promise.all([
-    listMembers(),
+    obshti?.members ?? listMembers(),
     allRows<BookingRed>((from, to) =>
       sb
         .from("bookings")
@@ -179,7 +189,7 @@ export async function loadMeetingsBetween(fromIso: string, toIso: string): Promi
         .order("id", { ascending: true })
         .range(from, to)
     ),
-    loadOwnedKontakti(sb),
+    obshti?.owned ?? loadOwnedKontakti(sb),
   ]);
   const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
   const meetings = await toCalMeetings(sb, bookings.rows, members, owned, closerList[0]?.id ?? null);

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
-import { feedUrlFor, firstMeetingDay, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
+import { feedUrlFor, firstMeetingDay, kalendarObshti, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
 import { broiPoIzhod, kalendarHref, periodOt } from "@/lib/team/kalendar-nazad-rules";
 import { sofiaLocalToIso } from "@/lib/team/time";
 import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
@@ -148,10 +148,17 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   if (!allowed(actor, "kalendar")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const now = new Date();
-  const [nav, data, parva] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true), firstMeetingDay().catch(() => null)]);
   // 🗂 Историята назад (15.12.2026): седмица/месец от адреса, до първата среща в базата.
-  const period = periodOt(sp, now.toLocaleDateString("sv-SE", { timeZone: TZ }), parva);
-  const istoria = await loadMeetingsBetween(sofiaLocalToIso(`${period.ot}T00:00`) ?? now.toISOString(), sofiaLocalToIso(`${period.doIzkl}T00:00`) ?? now.toISOString());
+  // Чете се заедно с календара (хората и картоните — веднъж за двете); периодът без първата среща
+  // е същият освен ако адресът сочи преди нея — само тогава историята се чете още веднъж.
+  const dnes = now.toLocaleDateString("sv-SE", { timeZone: TZ });
+  const obshti = kalendarObshti();
+  const istoriaZa = (p: { ot: string; doIzkl: string }) =>
+    loadMeetingsBetween(sofiaLocalToIso(`${p.ot}T00:00`) ?? now.toISOString(), sofiaLocalToIso(`${p.doIzkl}T00:00`) ?? now.toISOString(), obshti);
+  const bezParva = periodOt(sp, dnes, null);
+  const [nav, data, parva, istoriaBezParva] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true, obshti), firstMeetingDay().catch(() => null), istoriaZa(bezParva)]);
+  const period = periodOt(sp, dnes, parva);
+  const istoria = period.ot === bezParva.ot && period.doIzkl === bezParva.doIzkl ? istoriaBezParva : await istoriaZa(period);
   const viewer: CalViewer =
     actor.kind === "owner" ? { kind: "owner", id: null, name: actor.name, role: "owner" } : { kind: "member", id: actor.member.id, name: actor.member.full_name, role: actor.member.role };
   const closerIds = new Set(data.closers.map((c) => c.id));
@@ -402,7 +409,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
                 {broi.vsichki} срещи · ✅ {broi.doshli} дошли · 🙈 {broi.neDoshli} не дошли · ❌ {broi.otmeneni} отменени
                 {broi.bezIzhod > 0 ? <span className="text-amber-300"> · ⚠️ {broi.bezIzhod} без изход</span> : null}
-                {broi.predstoyat > 0 ? ` · 📅 ${broi.predstoyat} предстоят` : ""}. Цъкни „картонът →“ — там е всичко с човека от началото.
+                {broi.predstoyat > 0 ? ` · 📅 ${broi.predstoyat} предстоят` : ""}. Цъкни „картонът →“: там е всичко с човека от началото.
               </p>
             </div>
             <nav className="flex flex-wrap items-center gap-1.5" aria-label="Период">

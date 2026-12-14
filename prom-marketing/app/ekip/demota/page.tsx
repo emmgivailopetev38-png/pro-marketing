@@ -34,7 +34,7 @@ export default async function DemotaPage() {
         <div>
           <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">🎁 Демота · {redove.length}</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            Личните демота, направени за един човек след срещата. Линкът е личен — по него се вижда кога е отварял. Като го пратиш, отбележи го в картона му — „📤 Пратих демото“.
+            Личните демота, направени за един човек след срещата. Линкът е личен: по него се вижда кога е отварял. Като го пратиш, отбележи го в картона му: „📤 Пратих демото“.
           </p>
         </div>
         {redove.length === 0 ? (

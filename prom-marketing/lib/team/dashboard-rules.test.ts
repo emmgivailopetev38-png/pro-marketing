@@ -100,11 +100,20 @@ describe("dashPeriod", () => {
     expect([p.key, p.sega.doDen, p.sega.dni, p.sega.to]).toEqual(["izbor", "2026-12-10", 3, NOW.toISOString()]);
     expect(dashPeriod({ p: "30d", ot: "2026-12-08", do: "2026-12-01", now: NOW }).key).toBe("30d");
     expect(dashPeriod({ p: "30d", ot: "2026-02-31", do: "2026-03-01", now: NOW }).key).toBe("30d");
-    // Без таван (15.12.2026): дългият период си остава цял — до началото на бизнеса.
-    const dalag = dashPeriod({ ot: "2024-01-01", do: "2026-12-01", now: NOW });
-    expect(dalag.sega.dni).toBe(1066);
-    expect(dalag.sega.otDen).toBe("2024-01-01");
-    expect(dalag.sega.doDen).toBe("2026-12-01");
+    // Без таван (15.12.2026): дългият период стига до началото на бизнеса, но не по-назад от него.
+    const dalag = dashPeriod({ ot: "2024-01-01", do: "2026-12-01", nachalo: "2025-01-10", now: NOW });
+    expect([dalag.sega.otDen, dalag.sega.doDen, dalag.sega.dni]).toEqual(["2025-01-10", "2026-12-01", 691]);
+  });
+
+  it("izbor: долната граница е началото на бизнеса (?ot=1900-01-01 не прави 46 000 дни)", () => {
+    const p = dashPeriod({ ot: "1900-01-01", do: "2026-12-15", now: NOW });
+    expect([p.sega.otDen, p.sega.doDen]).toEqual(["2026-05-23", "2026-12-10"]);
+    expect(dashPeriod({ ot: "1900-01-01", do: "2026-12-15", nachalo: "2026-06-01", now: NOW }).sega.otDen).toBe("2026-06-01");
+    // целият период преди началото → един ден: началото
+    const predi = dashPeriod({ ot: "1900-01-01", do: "1950-01-01", now: NOW });
+    expect([predi.sega.otDen, predi.sega.doDen, predi.sega.dni]).toEqual(["2026-05-23", "2026-05-23", 1]);
+    // в рамките на бизнеса — непокътнат
+    expect(dashPeriod({ ot: "2026-06-01", do: "2026-06-30", now: NOW }).sega.otDen).toBe("2026-06-01");
   });
 
   it("vsichko: от първия запис до сега; преди — същият брой дни преди него", () => {
@@ -359,6 +368,17 @@ describe("buildDashboard · по дни", () => {
       ["2026-12-07", "7 – 10 дек", 8],
       ["2026-11-30", "4 – 6 дек", 1],
     ]);
+  });
+
+  it("над 366 дни — винаги по месец, дори при ?gr=den", () => {
+    const dalag = dashPeriod({ ot: "2025-01-01", do: "2026-12-10", nachalo: "2025-01-01", now: NOW });
+    expect(dalag.sega.dni).toBeGreaterThan(366);
+    const d = buildDashboard(VHOD, { period: dalag, now: NOW, grupirane: "den", vizhdaPari: () => true });
+    expect(d.grupirane).toBe("mesec");
+    expect(d.dni.length).toBe(24);
+    // до година ?gr= печели
+    const godina = dashPeriod({ ot: "2026-01-01", do: "2026-12-10", nachalo: "2025-01-01", now: NOW });
+    expect(buildDashboard(VHOD, { period: godina, now: NOW, grupirane: "den", vizhdaPari: () => true }).grupirane).toBe("den");
   });
 
   it("по месец", () => {

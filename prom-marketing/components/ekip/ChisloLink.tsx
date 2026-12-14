@@ -21,7 +21,7 @@ export function ChisloLink({
   className?: string;
 }) {
   if (!href) return <>{children}</>;
-  const t = title ? `${title} — виж кои са` : "Виж кои са";
+  const t = title ? `${title} · виж кои са` : "Виж кои са";
   return (
     <Link
       href={href}

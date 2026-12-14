@@ -64,6 +64,8 @@ export interface NapredakBoardProps {
    * затова не водят натам.
    */
   spisak?: boolean;
+  /** само „Напредък“ без „Табло“/„Отчет EOD“ (spisak-prava): водят само собствените числа */
+  spisakSamoSvoi?: boolean;
   /** „От началото“: колко дни назад е първият запис; няма → без бутона */
   vsichkoDni?: number | null;
 }
@@ -120,7 +122,7 @@ function Delta({ value, prev, unit = "" }: { value: number | null; prev: number;
   );
 }
 
-export function NapredakBoard({ data, tone, basePath, who = null, switcher = false, tasksHref, spisak, vsichkoDni }: NapredakBoardProps) {
+export function NapredakBoard({ data, tone, basePath, who = null, switcher = false, tasksHref, spisak, spisakSamoSvoi, vsichkoDni }: NapredakBoardProps) {
   const skin = SKIN[tone];
   const me = data.me;
   const v = me.cur.volume;
@@ -361,7 +363,7 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
 
       {/* Сравнението */}
       <Panel skin={skin} title="Спрямо другите" hint="същите числа за всеки в екипа за същия период; средното е по хората, които са работили">
-        <TeamTable rows={data.team} average={data.average} meKey={me.person.key} h={(m, key) => spH(spisak, data, m, key)} />
+        <TeamTable rows={data.team} average={data.average} meKey={me.person.key} h={(m, key) => (spisakSamoSvoi && key !== me.person.key ? null : spH(spisak, data, m, key))} />
       </Panel>
 
       <p className="text-[11px] text-[var(--color-text-tertiary)]">

@@ -258,8 +258,8 @@ export function spisakRedove(vhod: DashVhod, f: SpisakFiltri, o: SpisakOpcii): S
       return broi(obazhGrupa("razgovori", "Разговори", (s) => s.talked > 0));
     case "vdignali": {
       const da = obazhGrupa("vdignali", "Вдигнали (числител)", (s) => s.reached > 0);
-      const ne = obazhGrupa("nevdignali", "Не вдигнали — останалите от знаменателя", (s) => s.calls > 0 && s.unknown === 0 && s.reached === 0);
-      const bez = obazhGrupa("bezizhod", "Без изход — не влизат в процента", (s) => s.unknown > 0);
+      const ne = obazhGrupa("nevdignali", "Не вдигнали · останалите от знаменателя", (s) => s.calls > 0 && s.unknown === 0 && s.reached === 0);
+      const bez = obazhGrupa("bezizhod", "Без изход · не влизат в процента", (s) => s.unknown > 0);
       const r = procent(da, [ne]);
       return { ...r, grupi: [...r.grupi, bez] };
     }
@@ -300,7 +300,7 @@ export function spisakRedove(vhod: DashVhod, f: SpisakFiltri, o: SpisakOpcii): S
     case "kachestveni":
       return broi(sreshtiGrupa("kachestveni", "Качествени (дошли без DQ)", poKlasa("provedeni").filter((s) => s.izhod !== "dq")));
     case "showup":
-      return procent(sreshtiGrupa("provedeni", "Дошли (числител)", poKlasa("provedeni")), [sreshtiGrupa("nedoshli", "Не дошли — останалите от знаменателя", poKlasa("neDoshli"))]);
+      return procent(sreshtiGrupa("provedeni", "Дошли (числител)", poKlasa("provedeni")), [sreshtiGrupa("nedoshli", "Не дошли · останалите от знаменателя", poKlasa("neDoshli"))]);
     case "showupotchet":
       return procent(sreshtiGrupa("provedeni", "Дошли (числител)", poKlasa("provedeni")), [
         sreshtiGrupa("nedoshli", "Не дошли", poKlasa("neDoshli")),

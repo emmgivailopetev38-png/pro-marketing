@@ -104,13 +104,20 @@ function Kampanii({ title, sub, rows, uebinar }: { title: string; sub: string; r
 }
 
 /** „Маркетинг“ — тялото на страницата под шапката. Само показва; данните: lib/team/marketing.ts. */
-export function MarketingView({ data, basePath }: { data: MarketingData; basePath: string }) {
+/**
+ * `vrati` — кои числа водят към /ekip/spisak (spisak-prava): без достъп до списъка → нито едно;
+ * срещите от реклама се смятат със собственически изглед (lib/team/marketing.ts), затова водят
+ * натам само за собственика, иначе списъкът (с изгледа на члена) би показал друго число.
+ */
+export function MarketingView({ data, basePath, vrati = { liidove: true, sreshti: true } }: { data: MarketingData; basePath: string; vrati?: { liidove: boolean; sreshti: boolean } }) {
   const r = data.reklami;
   const s = data.sreshti;
   const izvoriObshto = data.izvori?.reduce((a, i) => a + i.broi, 0) ?? 0;
   // Всяко число от CRM-а води към редовете зад него (/ekip/spisak) — същият период.
   const pq = periodParams({ key: data.period.key, sega: { otDen: data.period.otDen, doDen: data.period.doDen } });
   const h = (m: SpisakMetrika, f: Partial<Omit<SpisakFiltri, "m">> = {}) => spisakHref(pq, { m, ...f });
+  const hL = (m: SpisakMetrika, f: Partial<Omit<SpisakFiltri, "m">> = {}) => (vrati.liidove ? h(m, f) : null);
+  const hS = (m: SpisakMetrika, f: Partial<Omit<SpisakFiltri, "m">> = {}) => (vrati.sreshti ? h(m, f) : null);
   const izbor = data.period.key === "izbor";
   return (
     <main className="space-y-4 px-4 py-4">
@@ -160,13 +167,13 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
               r && s ? (
                 <>
                   {eur(r.zaLiidove)} за лийдове ÷{" "}
-                  <ChisloLink href={h("provedeni", { proizhod: "reklama" })} title="Проведените срещи от реклама">
+                  <ChisloLink href={hS("provedeni", { proizhod: "reklama" })} title="Проведените срещи от реклама">
                     {num(s.provedeni)} проведени срещи
                   </ChisloLink>{" "}
                   на хора от рекламата
                 </>
               ) : (
-                "Няма данни — рекламите или срещите не се заредиха."
+                "Няма данни: рекламите или срещите не се заредиха."
               )
             }
           />
@@ -186,7 +193,7 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
               "Лийдовете не се заредиха."
             ) : (
               <>
-                <ChisloLink href={h("liidove", { proizhod: "reklama" })} title="Новите лийдове от Meta формата">
+                <ChisloLink href={hL("liidove", { proizhod: "reklama" })} title="Новите лийдове от Meta формата">
                   {num(data.liidoveReklama)} нови лийда
                 </ChisloLink>{" "}
                 от Meta формата в CRM-а
@@ -236,7 +243,7 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
                 <div key={x.k}>
                   <dt className="text-[13px] text-[var(--color-text-secondary)]">{x.k}</dt>
                   <dd className="text-2xl font-semibold tabular-nums text-[var(--color-text-primary)]">
-                    <ChisloLink href={h(x.m, { proizhod: "reklama" })} title={`${x.k} · от реклама`} hint={false}>
+                    <ChisloLink href={hS(x.m, { proizhod: "reklama" })} title={`${x.k} · от реклама`} hint={false}>
                       {num(x.v)}
                     </ChisloLink>
                   </dd>
@@ -246,7 +253,7 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
                 <dt className="text-[13px] text-[var(--color-text-secondary)]">Show-up</dt>
                 <dd>
                   {s.showRate !== null ? (
-                    <ChisloLink href={h("showup", { proizhod: "reklama" })} title="Show-up · от реклама">
+                    <ChisloLink href={hS("showup", { proizhod: "reklama" })} title="Show-up · от реклама">
                       <ShowMeter v={s.showRate} />
                     </ChisloLink>
                   ) : (
@@ -278,7 +285,7 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
                   <span className="tabular-nums text-[var(--color-text-secondary)]">
                     <span className="font-semibold text-[var(--color-text-primary)]">
                       {i.broi > 0 ? (
-                        <ChisloLink href={h("liidove", { proizhod: i.key })} title={`Нови лийдове · ${i.label}`} hint={false}>
+                        <ChisloLink href={hL("liidove", { proizhod: i.key })} title={`Нови лийдове · ${i.label}`} hint={false}>
                           {num(i.broi)}
                         </ChisloLink>
                       ) : (

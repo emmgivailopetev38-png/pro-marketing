@@ -61,6 +61,9 @@ const DNI_KRATKO = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
  */
 export const NACHALO_PODRAZBIRANE = "2026-05-23";
 
+/** Над толкова дни „По дни“ е само по месец. */
+export const MAX_DNI_PO_DEN = 366;
+
 /** „2026-12-10“ + n дни → ключ (календарна аритметика, без часови зони). */
 function addDays(key: string, n: number): string {
   const [y, m, d] = key.split("-").map(Number);
@@ -188,8 +191,11 @@ export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: stri
   let doD = validDay(a.do);
   if (ot && doD && ot <= doD && ot <= dnes) {
     if (doD > dnes) doD = dnes;
-    // Без таван (15.12.2026): всяко число трябва да може да се проследи до началото на бизнеса.
-    const otD = ot;
+    // Без таван (15.12.2026): всяко число трябва да може да се проследи до началото на бизнеса,
+    // но не по-назад от него (иначе ?ot=1900-01-01 прави десетки хиляди празни дни).
+    const nachalo = validDay(a.nachalo) ?? NACHALO_PODRAZBIRANE;
+    const otD = ot < nachalo ? nachalo : ot;
+    if (otD > doD) doD = otD;
     key = "izbor";
     const n = daysIncl(otD, doD);
     sega = prozorec(otD, doD, nowMs);
@@ -661,7 +667,8 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
   const covDo = period.sega.doDen;
   const covOt = period.sega.dni >= 7 ? period.sega.otDen : addDays(covDo, -13);
   const covDni = daysIncl(covOt, covDo);
-  const grupirane = o.grupirane ?? parseGrupirane(null, covDni);
+  // Над година — винаги по месец, каквото и да пише в ?gr= (иначе хиляди редове „по ден“).
+  const grupirane = covDni > MAX_DNI_PO_DEN ? "mesec" : o.grupirane ?? parseGrupirane(null, covDni);
   const kofaOt = (den: string): string => (grupirane === "den" ? den : grupirane === "sedmica" ? mondayOf(den) : den.slice(0, 7));
   const kofi = new Map<string, { red: DashDenRed; ot: string; do: string }>();
   for (let den = covDo; den >= covOt; den = addDays(den, -1)) {
