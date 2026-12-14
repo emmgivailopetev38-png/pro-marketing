@@ -3,6 +3,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { produktZaKontakti } from "@/lib/leads/produkt-db";
 import { listMembers } from "./repository";
+import { nachaloNaBiznesa } from "./nachalo";
 import { loadOwnedKontakti, sreshtaInfo } from "./sreshta-kontakt";
 import { outcomesByBooking } from "./izhodi-rules";
 import { napredakOutcome } from "./prospects-rules";
@@ -54,6 +55,7 @@ export interface LoadDashboardArgs {
 type AktRed = NapredakActivity & { id: string };
 type BookingRow = {
   id: string;
+  attendee_name?: string | null;
   attendee_phone: string | null;
   attendee_email: string | null;
   scheduled_at: string;
@@ -62,7 +64,7 @@ type BookingRow = {
   cal_booking_id: string | null;
   raw_payload: Record<string, unknown> | null;
 };
-type LiidRed = { id: string; created_at: string; source: string | null; company: string | null; business: string | null };
+type LiidRed = { id: string; created_at: string; source: string | null; company: string | null; business: string | null; full_name?: string | null };
 type SdelkaRed = {
   id: string;
   contact_id: string;
@@ -113,7 +115,9 @@ export interface DashMaterial {
 
 export async function loadDashboard(a: LoadDashboardArgs): Promise<Dashboard> {
   const now = a.now ?? new Date();
-  const period = dashPeriod({ p: a.p, ot: a.ot, do: a.do, now });
+  // „От началото“ (15.12.2026): първият запис в базата — само когато е избран.
+  const nachalo = a.p === "vsichko" && !(a.ot && a.do) ? await nachaloNaBiznesa() : null;
+  const period = dashPeriod({ p: a.p, ot: a.ot, do: a.do, now, nachalo });
   const { loadFrom, leadFrom } = dashGranici(period, now);
   const { vhod, vizhdaPari } = await loadDashMaterial({ viewer: a.viewer, loadFrom, leadFrom, now });
   return buildDashboard(vhod, {
@@ -174,7 +178,7 @@ export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; le
     allRows<BookingRow>((from, to) =>
       sb
         .from("bookings")
-        .select("id, attendee_phone, attendee_email, scheduled_at, created_at, status, cal_booking_id, raw_payload")
+        .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, created_at, status, cal_booking_id, raw_payload")
         .or(`created_at.gte.${loadFrom},scheduled_at.gte.${loadFrom}`)
         .order("created_at", { ascending: true })
         .order("id", { ascending: true })
@@ -184,7 +188,7 @@ export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; le
     allRows<LiidRed>((from, to) =>
       sb
         .from("contacts")
-        .select("id, created_at, source, company, business")
+        .select("id, created_at, source, company, business, full_name")
         .not("source", "in", EXCLUDED_SOURCES)
         .gte("created_at", leadFrom)
         .lte("created_at", now.toISOString())
@@ -326,6 +330,9 @@ export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; le
       closerKey: i?.closerId ? memberById.get(i.closerId)?.slug ?? null : null,
       produkt: i?.produkt ?? null,
       proizhod,
+      // За списъка „Откъде идва числото“ (15.12.2026) — не влизат в числата.
+      kontaktId: k?.id ?? null,
+      ime: b.attendee_name ?? null,
     });
   }
 
@@ -335,6 +342,8 @@ export async function loadDashMaterial(a: { viewer: Viewer; loadFrom: string; le
     createdAt: l.created_at,
     produkt: produkti.get(l.id) ?? null,
     proizhod: proizhodOtIzvor(l.source),
+    ime: l.full_name ?? null,
+    izvor: l.source,
   }));
 
   const viewer = a.viewer;

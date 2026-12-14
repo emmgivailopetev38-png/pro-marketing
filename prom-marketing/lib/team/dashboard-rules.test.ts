@@ -100,9 +100,23 @@ describe("dashPeriod", () => {
     expect([p.key, p.sega.doDen, p.sega.dni, p.sega.to]).toEqual(["izbor", "2026-12-10", 3, NOW.toISOString()]);
     expect(dashPeriod({ p: "30d", ot: "2026-12-08", do: "2026-12-01", now: NOW }).key).toBe("30d");
     expect(dashPeriod({ p: "30d", ot: "2026-02-31", do: "2026-03-01", now: NOW }).key).toBe("30d");
+    // Без таван (15.12.2026): дългият период си остава цял — до началото на бизнеса.
     const dalag = dashPeriod({ ot: "2024-01-01", do: "2026-12-01", now: NOW });
-    expect(dalag.sega.dni).toBe(366);
+    expect(dalag.sega.dni).toBe(1066);
+    expect(dalag.sega.otDen).toBe("2024-01-01");
     expect(dalag.sega.doDen).toBe("2026-12-01");
+  });
+
+  it("vsichko: от първия запис до сега; преди — същият брой дни преди него", () => {
+    const p = dashPeriod({ p: "vsichko", nachalo: "2026-05-23", now: NOW });
+    expect(p.key).toBe("vsichko");
+    expect(p.label).toBe("От началото");
+    expect([p.sega.otDen, p.sega.doDen, p.sega.dni, p.sega.to]).toEqual(["2026-05-23", "2026-12-10", 202, NOW.toISOString()]);
+    expect([p.predi.doDen, p.predi.dni]).toEqual(["2026-05-22", 202]);
+    // без подадено начало — подразбирането; бъдещото начало → днес
+    expect(dashPeriod({ p: "vsichko", now: NOW }).sega.otDen).toBe("2026-05-23");
+    expect(dashPeriod({ p: "vsichko", nachalo: "2027-01-01", now: NOW }).sega.otDen).toBe("2026-12-10");
+    expect(parseDashPeriod("vsichko")).toBe("vsichko");
   });
 
   it("смяната на часа (25.10.2026): денят е 25 часа, ключовете и броят дни са верни", () => {

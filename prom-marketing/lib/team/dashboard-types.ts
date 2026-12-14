@@ -16,7 +16,7 @@ import type { TeamRole } from "./types";
 // ── Период ──────────────────────────────────────────────────────────────────
 
 /** ?p= — готовите периоди; „izbor“ = свой период с ?ot=&do= (дни по София, YYYY-MM-DD). */
-export const DASH_PERIODI = ["dnes", "vchera", "7d", "30d", "mesec", "minal", "90d"] as const;
+export const DASH_PERIODI = ["dnes", "vchera", "7d", "30d", "mesec", "minal", "90d", "vsichko"] as const;
 export type DashPeriodKey = (typeof DASH_PERIODI)[number] | "izbor";
 
 export const DASH_PERIOD_LABEL: Record<DashPeriodKey, string> = {
@@ -27,6 +27,8 @@ export const DASH_PERIOD_LABEL: Record<DashPeriodKey, string> = {
   mesec: "Този месец",
   minal: "Минал месец",
   "90d": "90 дни",
+  /** от първия запис в базата (15.12.2026: „поне 3 месеца назад и дори от началото на бизнеса“) */
+  vsichko: "От началото",
   izbor: "Свой период",
 };
 

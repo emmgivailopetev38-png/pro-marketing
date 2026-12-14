@@ -55,8 +55,11 @@ const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MESECI_KRATKO = ["яну", "фев", "мар", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"];
 const MESECI = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
 const DNI_KRATKO = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
-/** Най-дългият свой период — година и ден (високосна година). */
-const MAX_DNI = 366;
+/**
+ * Денят, от който почва „От началото“, ако базата не е подала първия си запис
+ * (първият картон в CRM-а е от 23.05.2026). Страницата подава истинския (nachaloNaBiznesa).
+ */
+export const NACHALO_PODRAZBIRANE = "2026-05-23";
 
 /** „2026-12-10“ + n дни → ключ (календарна аритметика, без часови зони). */
 function addDays(key: string, n: number): string {
@@ -169,7 +172,7 @@ export function parseDashPeriod(v: Param): DashPeriodKey {
  * срещу вчера до 14:00, този месец до 10-ти 14:00 срещу миналия до 10-ти 14:00 —
  * иначе всеки незавършен период изглежда като срив.
  */
-export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: string | null; now: Date }): DashPeriod {
+export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: string | null; now: Date; nachalo?: string | null }): DashPeriod {
   const nowMs = a.now.getTime();
   const dnes = dayKey(a.now);
   const godina = dnes.slice(0, 4);
@@ -185,7 +188,8 @@ export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: stri
   let doD = validDay(a.do);
   if (ot && doD && ot <= doD && ot <= dnes) {
     if (doD > dnes) doD = dnes;
-    const otD = daysIncl(ot, doD) > MAX_DNI ? addDays(doD, -(MAX_DNI - 1)) : ot;
+    // Без таван (15.12.2026): всяко число трябва да може да се проследи до началото на бизнеса.
+    const otD = ot;
     key = "izbor";
     const n = daysIncl(otD, doD);
     sega = prozorec(otD, doD, nowMs);
@@ -226,6 +230,15 @@ export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: stri
         const predMinal = shiftMonth(minal, -1);
         sega = prozorec(`${minal}-01`, `${minal}-${String(lastDayOfMonth(minal)).padStart(2, "0")}`);
         predi = prozorec(`${predMinal}-01`, `${predMinal}-${String(lastDayOfMonth(predMinal)).padStart(2, "0")}`);
+        break;
+      }
+      case "vsichko": {
+        // „От началото“: от първия запис в базата до сега; преди — същият брой дни преди него.
+        let otD = validDay(a.nachalo) ?? NACHALO_PODRAZBIRANE;
+        if (otD > dnes) otD = dnes;
+        const n = daysIncl(otD, dnes);
+        sega = prozorec(otD, dnes, nowMs);
+        predi = prozorec(addDays(otD, -n), addDays(otD, -1), sashtiyaChas(addDays(otD, -1)));
         break;
       }
       default: {
@@ -292,6 +305,10 @@ export interface DashSreshtaVhod {
   closerKey: string | null;
   produkt: Produkt | null;
   proizhod: DashProizhod;
+  /** картонът на човека (contacts.id), ако се намира по телефон/имейл — за списъка „Откъде идва числото“ */
+  kontaktId?: string | null;
+  /** името от записването (bookings.attendee_name) */
+  ime?: string | null;
 }
 
 export interface DashLiidVhod {
@@ -299,6 +316,9 @@ export interface DashLiidVhod {
   createdAt: string;
   produkt: Produkt | null;
   proizhod: DashProizhod;
+  /** contacts.full_name и contacts.source — само за списъка, не влизат в числата */
+  ime?: string | null;
+  izvor?: string | null;
 }
 
 export interface DashSdelkaVhod {
@@ -334,31 +354,31 @@ export interface DashOpcii {
 
 // ── Помощните ───────────────────────────────────────────────────────────────
 
-interface W {
+export interface W {
   from: number;
   to: number;
   toEnd: number;
 }
 
-function msW(p: DashProzorec): W {
+export function msW(p: DashProzorec): W {
   return { from: Date.parse(p.from), to: Date.parse(p.to), toEnd: Date.parse(p.toEnd) };
 }
 
 /** Свършената работа: [from, to]. */
-function vRabota(iso: string, w: W): boolean {
+export function vRabota(iso: string, w: W): boolean {
   const t = Date.parse(iso);
   return t >= w.from && t <= w.to;
 }
 
 /** Срещите по час: [from, toEnd] — днешните по-късни също са тук (предстоят). */
-function vChas(iso: string, w: W): boolean {
+export function vChas(iso: string, w: W): boolean {
   const t = Date.parse(iso);
   return t >= w.from && t <= w.toEnd;
 }
 
-type Klasa = "provedeni" | "neDoshli" | "otmeneni" | "bezIzhod" | "predstoyat";
+export type Klasa = "provedeni" | "neDoshli" | "otmeneni" | "bezIzhod" | "predstoyat";
 
-function klasa(s: DashSreshtaVhod, nowMs: number): Klasa {
+export function klasa(s: DashSreshtaVhod, nowMs: number): Klasa {
   switch (s.izhod) {
     case "zatvorena":
     case "oferta":
@@ -385,7 +405,7 @@ function razbivka(list: readonly DashSreshtaVhod[], nowMs: number): Razbivka {
 }
 
 /** Срещата „на човека“ по час: записал я е, води я, или (за Ивайло) никой клоузър не я води. */
-function negovaPoChas(s: DashSreshtaVhod, key: string): boolean {
+export function negovaPoChas(s: DashSreshtaVhod, key: string): boolean {
   return s.buker.param === key || s.closerKey === key || (key === OWNER_REF.key && s.closerKey === null);
 }
 
@@ -435,7 +455,7 @@ function showRedove(list: readonly DashSreshtaVhod[], nowMs: number, keyOf: (s: 
 }
 
 /** Сделки ÷ дошли. Сделките са по деня на спечелването → може да са от по-стари срещи; над 100 % не е процент, а „—“. */
-function zatvaryane(sdelki: number, provedeni: number): number | null {
+export function zatvaryane(sdelki: number, provedeni: number): number | null {
   return sdelki > provedeni ? null : ratePct(sdelki, provedeni);
 }
 
@@ -445,7 +465,37 @@ function broiChast(n: number, dumi: string): string | null {
 
 // ── Сглобяването ────────────────────────────────────────────────────────────
 
-export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
+/**
+ * Общото смятане зад всяко число на таблото — изнесено (15.12.2026, „Откъде идва числото“),
+ * за да вадят buildDashboard и списъкът /ekip/spisak редовете от ЕДНИ И СЪЩИ функции:
+ * бройката в списъка е бройката в плочката по построение, не по съвпадение.
+ */
+export interface DashKontekst {
+  nowMs: number;
+  sega: W;
+  predi: W;
+  byKey: Map<string, DashChovek>;
+  kto: DashChovek | null;
+  ktoKey: string | null;
+  /** обажданията по човек (splitByPerson — като в „Напредък“) */
+  split: Map<string, NapredakActivity[]>;
+  aktZa: (key: string | null) => NapredakActivity[];
+  statsZa: (key: string | null, w: W) => CallStats;
+  /** обаждания към човек, когото някой от екипа вече е търсил по-рано */
+  followUp: Set<NapredakActivity>;
+  /** срещите без заменените (преместените) */
+  zhivi: DashSreshtaVhod[];
+  premesteni: DashSreshtaVhod[];
+  zapisaniZa: (key: string | null, w: W) => DashSreshtaVhod[];
+  poChasZa: (key: string | null, w: W, list?: readonly DashSreshtaVhod[]) => DashSreshtaVhod[];
+  liidoveV: (w: W) => DashLiidVhod[];
+  sdelkiZa: (key: string | null, w: W) => DashSdelkaVhod[];
+  ofertiZa: (key: string | null, w: W) => DashOfertaVhod[];
+  /** чий ред в „EOD · клоузъри“ е срещата (непознатият клоузър → Ивайло) */
+  closerNa: (s: DashSreshtaVhod) => string;
+}
+
+export function dashKontekst(vhod: DashVhod, o: Pick<DashOpcii, "period" | "now" | "kto">): DashKontekst {
   const nowMs = o.now.getTime();
   const period = o.period;
   const sega = msW(period.sega);
@@ -490,6 +540,15 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
   const liidoveV = (w: W) => vhod.liidove.filter((l) => vRabota(l.createdAt, w));
   const sdelkiZa = (key: string | null, w: W) => vhod.sdelki.filter((d) => vRabota(d.at, w) && (!key || d.personKey === key));
   const ofertiZa = (key: string | null, w: W) => vhod.oferti.filter((d) => vRabota(d.at, w) && (!key || d.personKey === key));
+  const closerNa = (s: DashSreshtaVhod) => (s.closerKey && byKey.has(s.closerKey) ? s.closerKey : OWNER_REF.key);
+
+  return { nowMs, sega, predi, byKey, kto, ktoKey, split, aktZa, statsZa, followUp, zhivi, premesteni, zapisaniZa, poChasZa, liidoveV, sdelkiZa, ofertiZa, closerNa };
+}
+
+export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
+  const period = o.period;
+  const { nowMs, sega, predi, kto, ktoKey, split, aktZa, statsZa, followUp, zhivi, premesteni, zapisaniZa, poChasZa, liidoveV, sdelkiZa, ofertiZa, closerNa } =
+    dashKontekst(vhod, o);
 
   // ── Горният ред ──
   const cs = statsZa(ktoKey, sega);
@@ -716,7 +775,7 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
   const poCloser = new Map<string, DashSreshtaVhod[]>();
   for (const s of zhivi) {
     if (!vChas(s.scheduledAt, sega)) continue;
-    const k = s.closerKey && byKey.has(s.closerKey) ? s.closerKey : OWNER_REF.key;
+    const k = closerNa(s);
     poCloser.set(k, [...(poCloser.get(k) ?? []), s]);
   }
   const closeri: DashCloserRed[] = [];
