@@ -4,6 +4,7 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { loadNapredak } from "@/lib/team/napredak";
 import { parsePeriod } from "@/lib/team/napredak-rules";
+import { dniOtNachaloto } from "@/lib/team/nachalo";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { NapredakBoard } from "@/components/ekip/NapredakBoard";
 import { loadPoDni } from "@/lib/team/po-dni";
@@ -22,7 +23,9 @@ export default async function NapredakPage({ searchParams }: { searchParams: Pro
   if (!allowed(actor, "napredak")) redirect(homeFor(actor.member));
 
   const sp = await searchParams;
-  const days = parsePeriod(sp.d);
+  // „От началото“ (?d=all, 15.12.2026): дните от първия запис в базата до днес.
+  const vsichkoDni = await dniOtNachaloto();
+  const days = sp.d === "all" ? vsichkoDni : parsePeriod(sp.d);
   const isOwner = actor.kind === "owner";
   const who = isOwner && sp.who ? sp.who : null;
 
@@ -46,8 +49,8 @@ export default async function NapredakPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-2xl pb-24">
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="napredak" unread={nav.unread} />
       <main className="space-y-5 px-4 py-4">
-        <NapredakBoard data={data} tone="ekip" basePath="/ekip/napredak" who={shownWho} switcher={isOwner} tasksHref="/ekip/zadachi" />
-        {poDni && <RazgovoriPoDni data={poDni} basePath="/ekip/napredak" who={shownWho} days={days} />}
+        <NapredakBoard data={data} tone="ekip" basePath="/ekip/napredak" who={shownWho} switcher={isOwner} tasksHref="/ekip/zadachi" spisak vsichkoDni={vsichkoDni} />
+        {poDni && <RazgovoriPoDni data={poDni} basePath="/ekip/napredak" who={shownWho} days={sp.d === "all" ? undefined : days} />}
       </main>
     </div>
   );

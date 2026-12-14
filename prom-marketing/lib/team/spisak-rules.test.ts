@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildDashboard, dashPeriod, type DashSreshtaVhod, type DashVhod } from "./dashboard-rules";
-import type { NapredakActivity } from "./napredak-rules";
+import { buildDashboard, dashPeriod, dashPeriodOtMomenti, type DashSreshtaVhod, type DashVhod } from "./dashboard-rules";
+import { OWNER_REF, actedAt, callStats, inWindow, splitByPerson, windowsFor, type NapredakActivity, type PersonRef } from "./napredak-rules";
 import type { Buker } from "./sreshti-filtar-rules";
 import type { DashChovek, DashPeriod } from "./dashboard-types";
 import { spisakBroi, spisakRedove } from "./spisak-rules";
@@ -310,6 +310,23 @@ describe("spisak · „От началото“", () => {
   });
 });
 
+describe("spisak · „Напредък“ (плъзгащ прозорец ?oti=&doi=)", () => {
+  it("обажданията, разговорите и вдигналите = callStats на „Напредък“ за човека", () => {
+    const refs: PersonRef[] = HORA.map((c) => (c.key === "ivailo" ? OWNER_REF : { key: c.key, name: c.name, role: c.role, kind: "team", memberId: c.memberId }));
+    const split = splitByPerson(VHOD.aktivnosti, refs, VHOD.teamNames);
+    for (const days of [1, 7, 30]) {
+      const { cur } = windowsFor({ days, now: NOW });
+      const p = dashPeriodOtMomenti(cur.from.toISOString(), cur.to.toISOString(), NOW)!;
+      for (const key of ["sezer", "ivailo"]) {
+        const v = callStats((split.get(key) ?? []).filter((a) => inWindow(actedAt(a), cur)));
+        expect([days, key, N({ m: "nabirania", kto: key }, p), N({ m: "razgovori", kto: key }, p), N({ m: "vdignali", kto: key }, p)]).toEqual([days, key, v.calls, v.talked, v.reached]);
+      }
+    }
+    expect(dashPeriodOtMomenti("боклук", NOW.toISOString(), NOW)).toBeNull();
+    expect(dashPeriodOtMomenti(NOW.toISOString(), "2026-12-01T00:00:00Z", NOW)).toBeNull();
+  });
+});
+
 describe("spisak · редовете", () => {
   it("обаждането: кой, изход, картон; студеното — без картон", () => {
     const vhod: DashVhod = {
@@ -346,6 +363,9 @@ describe("spisak · адресите", () => {
     expect(f).toEqual({ m: "showup", kto: "sezer", zapisal: null, vodi: null, proizhod: "reklama", produkt: null });
     expect(parseSpisakFiltri({ m: "боклук" }).m).toBe("liidove");
     expect(spisakHref({ p: "30d" }, { m: "nabirania", kto: "sezer" })).toBe("/ekip/spisak?m=nabirania&p=30d&kto=sezer");
+    expect(spisakHref({ oti: "2026-12-03T12:00:00.000Z", doi: "2026-12-10T12:00:00.000Z" }, { m: "razgovori" })).toBe(
+      "/ekip/spisak?m=razgovori&oti=2026-12-03T12%3A00%3A00.000Z&doi=2026-12-10T12%3A00%3A00.000Z"
+    );
     expect(spisakHref({ p: "izbor", ot: "2026-12-01", do: "2026-12-05" }, { m: "zapisani" })).toBe("/ekip/spisak?m=zapisani&ot=2026-12-01&do=2026-12-05");
     expect(periodParams(PERIOD)).toEqual({ p: "7d" });
     expect(periodParams(dashPeriod({ ot: "2026-12-01", do: "2026-12-02", now: NOW }))).toEqual({ ot: "2026-12-01", do: "2026-12-02" });

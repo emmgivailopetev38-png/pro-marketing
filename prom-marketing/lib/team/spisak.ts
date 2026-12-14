@@ -1,7 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { dashGranici, loadDashMaterial } from "./dashboard";
-import { dashPeriod, proizhodOtIzvor } from "./dashboard-rules";
+import { dashPeriod, dashPeriodOtMomenti, proizhodOtIzvor } from "./dashboard-rules";
 import type { DashChovek, DashPeriod } from "./dashboard-types";
 import type { Viewer } from "./manager-rules";
 import { nachaloNaBiznesa } from "./nachalo";
@@ -34,7 +34,8 @@ export async function loadSpisak(a: { viewer: Viewer; sp: Record<string, Param>;
   const ot = one(a.sp.ot);
   const doD = one(a.sp.do);
   const nachalo = p === "vsichko" && !(ot && doD) ? await nachaloNaBiznesa(now) : null;
-  const period = dashPeriod({ p, ot, do: doD, now, nachalo });
+  // ?oti=&doi= — точни моменти (плъзгащият прозорец на „Напредък“); иначе периодите на таблото.
+  const period = dashPeriodOtMomenti(one(a.sp.oti), one(a.sp.doi), now) ?? dashPeriod({ p, ot, do: doD, now, nachalo });
   const filtri = parseSpisakFiltri(a.sp);
   const { loadFrom, leadFrom } = dashGranici(period, now);
   const m = await loadDashMaterial({ viewer: a.viewer, loadFrom, leadFrom, now });

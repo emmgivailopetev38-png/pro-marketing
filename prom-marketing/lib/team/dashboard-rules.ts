@@ -265,6 +265,36 @@ export function dashPeriod(a: { p?: string | null; ot?: string | null; do?: stri
   };
 }
 
+/**
+ * Прозорец от точни моменти (15.12.2026) — за „Напредък“, който брои плъзгащо „последните N × 24 ч“,
+ * а не цели дни. Списъкът „Откъде идва числото“ с ?oti=&doi= брои точно в същия прозорец.
+ * Предишният е със същата дължина точно преди него. null = невалидни моменти.
+ */
+export function dashPeriodOtMomenti(fromIso: string | null | undefined, toIso: string | null | undefined, now: Date): DashPeriod | null {
+  const f = Date.parse(fromIso ?? "");
+  const t = Date.parse(toIso ?? "");
+  if (!Number.isFinite(f) || !Number.isFinite(t) || f > t) return null;
+  const to = Math.min(t, now.getTime());
+  const len = to - f;
+  const w = (a: number, b: number): DashProzorec => {
+    const otDen = dayKey(new Date(a));
+    const doDen = dayKey(new Date(b));
+    return { from: new Date(a).toISOString(), to: new Date(b).toISOString(), toEnd: new Date(b).toISOString(), otDen, doDen, dni: daysIncl(otDen, doDen) };
+  };
+  const sega = w(f, to);
+  const predi = w(f - len - 1, f - 1);
+  const godina = dayKey(now).slice(0, 4);
+  const chas = (ms: number) => `${opisanieOt(dayKey(new Date(ms)), dayKey(new Date(ms)), godina)} ${chasSofia(ms)}`;
+  return {
+    key: "izbor",
+    label: DASH_PERIOD_LABEL.izbor,
+    opisanie: `${chas(f)} – ${chas(to)}`,
+    opisaniePredi: `${chas(f - len - 1)} – ${chas(f - 1)}`,
+    sega,
+    predi,
+  };
+}
+
 /** ?gr= печели, ако е валидно; иначе до 31 дни — по ден, до 120 — по седмица, нагоре — по месец. */
 export function parseGrupirane(v: Param, dni: number): DashGrupirane {
   const s = one(v);

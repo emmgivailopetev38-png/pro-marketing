@@ -103,12 +103,15 @@ export function parseSpisakFiltri(sp: Record<string, Param>): SpisakFiltri {
  * (ключ „izbor“) — със същите параметри като в „Табло“.
  */
 export function spisakHref(
-  period: { p?: string | null; ot?: string | null; do?: string | null },
+  period: { p?: string | null; ot?: string | null; do?: string | null; oti?: string | null; doi?: string | null },
   f: Partial<Omit<SpisakFiltri, "m">> & { m: SpisakMetrika }
 ): string {
   const sp = new URLSearchParams();
   sp.set("m", f.m);
-  if (period.ot && period.do) {
+  if (period.oti && period.doi) {
+    sp.set("oti", period.oti);
+    sp.set("doi", period.doi);
+  } else if (period.ot && period.do) {
     sp.set("ot", period.ot);
     sp.set("do", period.do);
   } else if (period.p) sp.set("p", period.p);

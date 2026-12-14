@@ -35,3 +35,10 @@ export async function nachaloNaBiznesa(now: Date = new Date()): Promise<string> 
     return NACHALO_PODRAZBIRANE;
   }
 }
+
+/** „От началото“ в „Напредък“ (плъзгащ прозорец в дни): колко дни назад е първият запис, поне 1. */
+export async function dniOtNachaloto(now: Date = new Date()): Promise<number> {
+  const den = await nachaloNaBiznesa(now);
+  const ms = Date.parse(`${den}T00:00:00Z`);
+  return Number.isFinite(ms) ? Math.max(1, Math.ceil((now.getTime() - ms) / 86_400_000)) : 1;
+}
