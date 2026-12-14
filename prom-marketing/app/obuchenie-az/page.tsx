@@ -87,8 +87,8 @@ function Cta({ className = "" }: { className?: string }) {
       </a>
       <p className="mt-3 text-[13px] text-[var(--v2-faint)]">
         Звъним до минути в делник 10:00–18:00 ·{" "}
-        <a href="tel:+359876447159" className="text-[var(--v2-muted)] underline decoration-[var(--v2-line-bright)] underline-offset-4">
-          0876 447 159
+        <a href="tel:+359877399963" className="text-[var(--v2-muted)] underline decoration-[var(--v2-line-bright)] underline-offset-4">
+          0877 399 963
         </a>
       </p>
     </div>

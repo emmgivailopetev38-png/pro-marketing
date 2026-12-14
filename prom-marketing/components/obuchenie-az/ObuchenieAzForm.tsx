@@ -68,7 +68,7 @@ export function ObuchenieAzForm() {
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setStatus("error");
-        setError(json.error || "Нещо се обърка. Опитай пак или звънни на 0876 447 159.");
+        setError(json.error || "Нещо се обърка. Опитай пак или звънни на 0877 399 963.");
         track("obuchenie_az_submit_failed", { status: res.status });
         return;
       }
@@ -79,7 +79,7 @@ export function ObuchenieAzForm() {
       setStatus("done");
     } catch {
       setStatus("error");
-      setError("Няма връзка. Опитай пак или звънни на 0876 447 159.");
+      setError("Няма връзка. Опитай пак или звънни на 0877 399 963.");
     }
   }
 
@@ -92,8 +92,8 @@ export function ObuchenieAzForm() {
         <p className="font-display text-xl font-bold text-[var(--v2-ink)] sm:text-2xl">Готово!</p>
         <p className="mx-auto mt-2 max-w-sm text-[var(--v2-muted)]">
           Звъним ти до минути (делник 10:00–18:00) от{" "}
-          <a href="tel:+359876447159" className="font-semibold text-[var(--v2-ink)] underline decoration-[var(--v2-cyan)]/50 underline-offset-4">
-            0876 447 159
+          <a href="tel:+359877399963" className="font-semibold text-[var(--v2-ink)] underline decoration-[var(--v2-cyan)]/50 underline-offset-4">
+            0877 399 963
           </a>
           .
         </p>
@@ -175,7 +175,7 @@ export function ObuchenieAzForm() {
         {status === "sending" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Phone className="h-5 w-5" aria-hidden />}
         {status === "sending" ? "Изпращаме…" : "Звъннете ми"}
       </button>
-      <p className="text-center text-xs text-[var(--v2-faint)]">Звъним до минути в делник 10:00–18:00 · 0876 447 159</p>
+      <p className="text-center text-xs text-[var(--v2-faint)]">Звъним до минути в делник 10:00–18:00 · 0877 399 963</p>
     </form>
   );
 }

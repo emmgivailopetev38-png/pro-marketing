@@ -87,7 +87,7 @@ export async function POST(request: Request) {
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (limited(ip)) {
-    return NextResponse.json({ error: "Твърде много заявки. Опитай пак след няколко минути или звънни на 0876 447 159." }, { status: 429 });
+    return NextResponse.json({ error: "Твърде много заявки. Опитай пак след няколко минути или звънни на 0877 399 963." }, { status: 429 });
   }
 
   const phone = normalizeBgPhone(d.phone);
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
       .single();
     if (error || !created) {
       console.error("[leads/obuchenie-az] contact insert", error?.message);
-      return NextResponse.json({ error: "Не успяхме да запишем заявката. Звънни ни на 0876 447 159." }, { status: 500 });
+      return NextResponse.json({ error: "Не успяхме да запишем заявката. Звънни ни на 0877 399 963." }, { status: 500 });
     }
     contactId = created.id;
     // 13.11.2026 (Ивайло): евро лийдовете пак са на клоузъра — той ги чува и им
