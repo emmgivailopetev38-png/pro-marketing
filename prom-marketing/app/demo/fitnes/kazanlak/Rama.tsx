@@ -29,7 +29,7 @@ function vrataZa(s: Sastoyanie, faza: number): { sv: VrataSv; nadpis: string; po
     return { sv: "chaka", nadpis: `${STEFAN.kratko} идва в 19:05`, pod: `Картата му изтече на ${STEFAN.iztekla}.` };
   }
   if (s.stapka === 3) {
-    if (s.vlyazal) return { sv: "zeleno", nadpis: `Отворено · ${NOV.vlyazalV}`, pod: `${NOV.ime} влезе. Турникетът пусна 1 човек.` };
+    if (s.vlyazal) return { sv: "zeleno", nadpis: `Отворено · ${NOV.vlyazalV}`, pod: `${NOV.ime} влезе. Вратата пусна 1 човек.` };
     return { sv: "chaka", nadpis: "Чака QR код", pod: "Четецът е на вратата, до дръжката." };
   }
   if (s.reshenie === "otkazan") return { sv: "cherveno", nadpis: `${NOV.ime} не е пуснат`, pod: "Ти го отказа. Вратата няма да го пусне." };

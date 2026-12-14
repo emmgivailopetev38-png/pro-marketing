@@ -47,6 +47,7 @@ export function useMashina() {
   const [zapomnih, setZapomnih] = useState(false);
   const [pubNomer, setPubNomer] = useState(0);
   const taimer = useRef<number | null>(null);
+  const chakane = useRef<number | null>(null);
 
   const dalzhina = post ? tekstNaPost(post).length : 0;
   const pishe = mislene || (post !== null && pokazani < dalzhina);
@@ -54,6 +55,8 @@ export function useMashina() {
   const spri = () => {
     if (taimer.current !== null) window.clearInterval(taimer.current);
     taimer.current = null;
+    if (chakane.current !== null) window.clearTimeout(chakane.current);
+    chakane.current = null;
   };
 
   useEffect(() => spri, []);
@@ -92,7 +95,8 @@ export function useMashina() {
     }
     setMislene(true);
     setPokazani(0);
-    window.setTimeout(() => {
+    chakane.current = window.setTimeout(() => {
+      chakane.current = null;
       setMislene(false);
       taimer.current = window.setInterval(() => {
         setPokazani((n) => {

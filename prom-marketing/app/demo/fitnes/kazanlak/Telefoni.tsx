@@ -191,7 +191,7 @@ export type VrataSv = "chaka" | "zeleno" | "cherveno";
 export function Vrata({ sv, nadpis, pod, akt }: { sv: VrataSv; nadpis: string; pod: string; akt?: boolean }) {
   return (
     <figure className={st.vrata} data-sv={sv} data-akt={akt ? "" : undefined}>
-      <figcaption className={st.telZa}>вратата и турникетът</figcaption>
+      <figcaption className={st.telZa}>вратата на фитнеса</figcaption>
       <div className={st.vrataTyalo}>
         <div className={st.svetlina} aria-hidden />
         <div className={st.chetec} aria-hidden>

@@ -70,7 +70,7 @@ export function FitnesDemo() {
                 ▶ Пусни молбата на един нов човек
               </button>
             </div>
-            <p className={st.sledvashta}>Следващата стъпка: Теодор Стоев ще ти се обади, за да видите вратата и турникета.</p>
+            <p className={st.sledvashta}>Следващата стъпка: Теодор Стоев ще ти се обади, за да видите вратите на входа.</p>
           </div>
           <div className={st.heroKarta} aria-hidden>
             <div className={st.heroIzvestie}>🔔 Нова молба · {NOV.molbaV}</div>
