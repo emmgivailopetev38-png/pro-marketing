@@ -75,7 +75,9 @@ async function kandidati<T>(sb: Sb, tabl: "bookings" | "contacts", pola: string,
 /** Срещите на човека — по телефона (последните 9 цифри) или имейла; преместените (moved_to) отпадат. */
 async function sreshtiNa(sb: Sb, phone: string | null, email: string | null): Promise<Array<{ id: string; scheduled_at: string; status: string | null; duration_minutes: number | null; meeting_url: string | null; recording_url: string | null; raw_payload: unknown }>> {
   const p = phoneKey9(phone);
-  const e = (email ?? "").trim().toLowerCase();
+  const eSurov = (email ?? "").trim().toLowerCase();
+  // Служебният имейл на ръчните лийдове не е човек: по него срещи не се търсят.
+  const e = eSurov === "bez-imeil@promarketing.pw" ? "" : eSurov;
   if (!p && !e) return [];
   // Само кандидатите за този човек (не всички срещи), после същото точно сравнение като досега.
   const rows = await kandidati<{ id: string; attendee_phone: string | null; attendee_email: string | null }>(sb, "bookings", "id, attendee_phone, attendee_email", "attendee_phone", "attendee_email", p, e);

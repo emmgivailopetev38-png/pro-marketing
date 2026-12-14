@@ -9,6 +9,7 @@
  *  · само „Маркетинг“ или нищо от горните → „няма“ (в „Маркетинг“ числата не са линкове).
  * Непознат или неразрешен параметър → собственото или отказ, никога „всички“.
  */
+import { SKRITI_IZTOCHNICI } from "./karton-rules";
 import { canSee } from "./roles";
 import type { SpisakFiltri, SpisakMetrika } from "./spisak-metriki";
 import type { TeamMember } from "./types";
@@ -47,4 +48,15 @@ const BEZ_SRESHTI: ReadonlySet<SpisakMetrika> = new Set<SpisakMetrika>(["liidove
 /** Изгледът на члена крие личните срещи на Ивайло (както „Табло“) — казва се под числото само тогава. */
 export function bezLichniSreshti(actorKind: "owner" | "member", m: SpisakMetrika): boolean {
   return actorKind === "member" && !BEZ_SRESHTI.has(m);
+}
+
+/** Така излиза редът на личен контакт на Ивайло пред член на екипа: брои се, но без име и без линк. */
+export const LICHEN_KONTAKT = "Личен контакт на Ивайло";
+
+/**
+ * Личните контакти на Ивайло (източник hermes/manual) са скрити в „Лийдове“ и в картона.
+ * В списъка зад числото редът им остава (бройката = плочката), но членът не вижда кой е.
+ */
+export function skritZaChlen(actorKind: "owner" | "member", source: string | null | undefined): boolean {
+  return actorKind !== "owner" && SKRITI_IZTOCHNICI.has((source ?? "").trim());
 }

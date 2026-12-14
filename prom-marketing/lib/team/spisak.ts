@@ -7,7 +7,7 @@ import type { Viewer } from "./manager-rules";
 import { nachaloNaBiznesa } from "./nachalo";
 import { spisakRedove, type Spisak } from "./spisak-rules";
 import { parseSpisakFiltri, type SpisakFiltri } from "./spisak-metriki";
-import { spisakFiltriZa, type SpisakDostap } from "./spisak-prava";
+import { LICHEN_KONTAKT, SVOI_METRIKI, skritZaChlen, spisakFiltriZa, type SpisakDostap } from "./spisak-prava";
 
 /**
  * „Откъде идва числото“ (/ekip/spisak) — четенето. Същото четене като „Табло“
@@ -32,6 +32,9 @@ export interface SpisakDanni {
 /** null = този зрител няма право на тези редове (spisak-prava) — страницата го връща. */
 export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: Record<string, Param>; now?: Date }): Promise<SpisakDanni | null> {
   const now = a.now ?? new Date();
+  // Отказът е преди тежкото четене: без право или с метрика извън собствените обаждания не товарим таблото.
+  if (a.dostap.vid === "nyama") return null;
+  if (a.dostap.vid === "svoi" && !SVOI_METRIKI.has(parseSpisakFiltri(a.sp).m)) return null;
   const p = one(a.sp.p);
   const ot = one(a.sp.ot);
   const doD = one(a.sp.do);
@@ -45,7 +48,9 @@ export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: 
   const spisak = spisakRedove(m.vhod, filtri, { period, now, vizhdaPari: m.vizhdaPari });
 
   // Имената (и откъде са дошли) на хората, които редовете още нямат.
-  const lipsvat = [...new Set(spisak.grupi.flatMap((g) => g.redove).filter((r) => r.kontaktId && (!r.ime || !r.proizhod)).map((r) => r.kontaktId!))];
+  // За член се чете източникът на ВСЕКИ картон в списъка: личните контакти на Ивайло излизат без име и без линк.
+  const chlen = a.viewer.kind !== "owner";
+  const lipsvat = [...new Set(spisak.grupi.flatMap((g) => g.redove).filter((r) => r.kontaktId && (chlen || !r.ime || !r.proizhod)).map((r) => r.kontaktId!))];
   if (lipsvat.length > 0) {
     const sb = createServiceClient();
     const kontakti = new Map<string, { full_name: string | null; source: string | null }>();
@@ -56,13 +61,19 @@ export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: 
       if (r.error) console.error("[spisak] имената:", r.error.message);
       for (const c of (r.data ?? []) as Array<{ id: string; full_name: string | null; source: string | null }>) kontakti.set(c.id, c);
     }
+    const zaChetene = new Set(lipsvat);
     for (const g of spisak.grupi)
       for (const r of g.redove) {
-        if (!r.kontaktId || !lipsvat.includes(r.kontaktId)) continue;
+        if (!r.kontaktId || !zaChetene.has(r.kontaktId)) continue;
         const k = kontakti.get(r.kontaktId);
         // Картонът го няма (изтрит) → без линк, вместо линк към празна страница.
         if (!k) {
           if (!res.some((x) => x.error)) r.kontaktId = null;
+          continue;
+        }
+        if (skritZaChlen(a.viewer.kind, k.source)) {
+          r.kontaktId = null;
+          r.ime = LICHEN_KONTAKT;
           continue;
         }
         if (!r.ime) r.ime = k.full_name;

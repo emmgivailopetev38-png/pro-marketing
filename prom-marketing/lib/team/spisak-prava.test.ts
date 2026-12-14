@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bezLichniSreshti, spisakDostap, spisakFiltriZa } from "./spisak-prava";
+import { LICHEN_KONTAKT, bezLichniSreshti, skritZaChlen, spisakDostap, spisakFiltriZa } from "./spisak-prava";
 import { parseSpisakFiltri } from "./spisak-metriki";
 import { KONSULTANT_ORG, type TeamRole } from "./types";
 
@@ -64,5 +64,20 @@ describe("bezLichniSreshti", () => {
     expect(bezLichniSreshti("member", "nabirania")).toBe(false);
     expect(bezLichniSreshti("member", "liidove")).toBe(false);
     expect(bezLichniSreshti("owner", "provedeni")).toBe(false);
+  });
+});
+
+describe("личните контакти на Ивайло в списъка", () => {
+  it("член не вижда името на картон с източник hermes или manual", () => {
+    expect(skritZaChlen("member", "hermes")).toBe(true);
+    expect(skritZaChlen("member", " manual ")).toBe(true);
+  });
+  it("собственикът ги вижда, а обикновените лийдове ги виждат всички", () => {
+    expect(skritZaChlen("owner", "hermes")).toBe(false);
+    expect(skritZaChlen("member", "meta_lead")).toBe(false);
+    expect(skritZaChlen("member", null)).toBe(false);
+  });
+  it("надписът не носи име", () => {
+    expect(LICHEN_KONTAKT).toBe("Личен контакт на Ивайло");
   });
 });
