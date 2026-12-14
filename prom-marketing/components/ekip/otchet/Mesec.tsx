@@ -6,6 +6,15 @@ import { roleLabel } from "@/components/ekip/dashboard/EodSetteri";
 import { MesecBar } from "./Chasti";
 import { VazrMesecView } from "./Vazrazhenia";
 import type { OtchetNav } from "./nav";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { otchetSpisak, type OtchetSpQ } from "./spisak";
+
+/** Периодите на месеца за линковете „→ виж кои са“: този и предишният (до същия ден). */
+interface MesecQ {
+  vid: "setter" | "closer";
+  sega: OtchetSpQ;
+  predi: OtchetSpQ;
+}
 
 function stoinost(m: MetrikaRed, v: number | null): string {
   if (m.vid === "procent") return pct(v);
@@ -26,7 +35,15 @@ function Prisada({ p }: { p: MetrikaRed["prisada"] }) {
   return <span className={ekBadge(tone)}>{PRISADA_LABEL[p]}</span>;
 }
 
-function ChovekMesec({ c, vsichki }: { c: MesecChovek; vsichki: string }) {
+function ChovekMesec({ c, vsichki, mq }: { c: MesecChovek; vsichki: string; mq?: MesecQ }) {
+  const L = (m: MetrikaRed, q: OtchetSpQ | undefined, v: number | null, koga: string) => {
+    const href = v !== null && mq ? otchetSpisak(q, mq.vid, m.key, c.chovek?.key ?? null) : null;
+    return (
+      <ChisloLink href={href} title={`${m.label} · ${c.chovek?.name ?? vsichki} · ${koga}`} hint={false}>
+        {stoinost(m, v)}
+      </ChisloLink>
+    );
+  };
   return (
     <div className="space-y-2">
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
@@ -65,8 +82,8 @@ function ChovekMesec({ c, vsichki }: { c: MesecChovek; vsichki: string }) {
                 <th scope="row" className={`${TB.tdFirst} font-normal`}>
                   {m.label}
                 </th>
-                <td className={TB.td}>{stoinost(m, m.sega)}</td>
-                <td className={`${TB.td} text-[var(--color-text-secondary)]`}>{stoinost(m, m.predi)}</td>
+                <td className={TB.td}>{L(m, mq?.sega, m.sega, "този месец")}</td>
+                <td className={`${TB.td} text-[var(--color-text-secondary)]`}>{L(m, mq?.predi, m.predi, "предишният")}</td>
                 <td className={TB.td}>{promyana(m)}</td>
                 <td className={TB.td}>
                   <Prisada p={m.prisada} />
@@ -84,7 +101,7 @@ function ChovekMesec({ c, vsichki }: { c: MesecChovek; vsichki: string }) {
   );
 }
 
-function Blok({ title, sub, hora, vsichki, prazno }: { title: string; sub: string; hora: MesecChovek[]; vsichki: string; prazno: string }) {
+function Blok({ title, sub, hora, vsichki, prazno, mq }: { title: string; sub: string; hora: MesecChovek[]; vsichki: string; prazno: string; mq?: MesecQ }) {
   return (
     <section className={EK_CARD}>
       <SecHead title={title} sub={sub} />
@@ -93,7 +110,7 @@ function Blok({ title, sub, hora, vsichki, prazno }: { title: string; sub: strin
       ) : (
         <div className="space-y-6">
           {hora.map((c) => (
-            <ChovekMesec key={c.chovek?.key ?? "vsichki"} c={c} vsichki={vsichki} />
+            <ChovekMesec key={c.chovek?.key ?? "vsichki"} c={c} vsichki={vsichki} mq={mq} />
           ))}
         </div>
       )}
@@ -104,6 +121,9 @@ function Blok({ title, sub, hora, vsichki, prazno }: { title: string; sub: strin
 /** „Месец“ — Monthly Report на Рей: този месец срещу предишния, с присъдата за всеки показател. */
 export function Mesec({ d, nav }: { d: MesecDanni; nav: OtchetNav }) {
   const q = { vid: "mesec", m: d.mesec.tozi ? undefined : d.mesec.mesec };
+  const setteri = d.setteri.flatMap((c) => (c.chovek ? [c.chovek.key] : []));
+  const sega = { ot: d.mesec.ot, do: d.mesec.doDnes };
+  const predi = { ot: d.mesec.predishenOt, do: d.mesec.predishenDoSravni };
   return (
     <div className="space-y-4">
       <MesecBar m={d.mesec} nav={nav} />
@@ -113,9 +133,9 @@ export function Mesec({ d, nav }: { d: MesecDanni; nav: OtchetNav }) {
         <span>{d.mesec.predishenLabel}</span>. При процентите промяната е в процентни пунктове (пп). DQ е само за сведение и не се
         оценява.
       </p>
-      <Blok title="Сетъри" sub="Повече е по-добре навсякъде." hora={d.setteri} vsichki="Всички сетъри" prazno="Няма звънене и в двата месеца." />
+      <Blok title="Сетъри" sub="Повече е по-добре навсякъде." hora={d.setteri} vsichki="Всички сетъри" prazno="Няма звънене и в двата месеца." mq={{ vid: "setter", sega: { ...sega, setteri }, predi: { ...predi, setteri } }} />
       <VazrMesecView b={d.vazrSetteri} nav={nav} q={{ ...q, vc: d.vazrCloseri.izbran ?? undefined }} param="vs" />
-      <Blok title="Клоузъри" sub="Повече е по-добре навсякъде освен при DQ." hora={d.closeri} vsichki="Всички клоузъри" prazno="Няма срещи и в двата месеца." />
+      <Blok title="Клоузъри" sub="Повече е по-добре навсякъде освен при DQ." hora={d.closeri} vsichki="Всички клоузъри" prazno="Няма срещи и в двата месеца." mq={{ vid: "closer", sega, predi }} />
       <VazrMesecView b={d.vazrCloseri} nav={nav} q={{ ...q, vs: d.vazrSetteri.izbran ?? undefined }} param="vc" />
     </div>
   );

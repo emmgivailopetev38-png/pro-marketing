@@ -5,6 +5,11 @@ import { SecHead } from "@/components/ekip/dashboard/Tip";
 import { SedmicaBar } from "./Chasti";
 import { KopiraiTsv } from "./KlientskiChasti";
 import type { OtchetNav } from "./nav";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { otchetSpisak } from "./spisak";
+
+/** Денят и човекът на реда → списъкът зад числото (15.12.2026). */
+const hDen = (vid: "setter" | "closer", pole: string, den: string, key: string) => otchetSpisak({ ot: den, do: den }, vid, pole, key);
 
 const SKRITO = <span className="text-[var(--color-text-tertiary)]" title="Вижда го само човекът и мениджърът">·</span>;
 const PRAZNO = <span className="text-[var(--color-text-tertiary)]">—</span>;
@@ -30,10 +35,12 @@ function Ime({ den, ime, bezOtchet, otTablicata }: { den: string; ime: string; b
 }
 
 /** Числото от бутоните; ако в таблицата на Рей е писано друго — „⚠️ в таблицата: 3“ под него. */
-function Broi({ n, t }: { n: number; t: number | undefined }) {
+function Broi({ n, t, href }: { n: number; t: number | undefined; href?: string | null }) {
   return (
     <td className={`${TB.td} align-top`}>
-      {num(n)}
+      <ChisloLink href={href} hint={false}>
+        {num(n)}
+      </ChisloLink>
       {t !== undefined && (
         <span className="block whitespace-nowrap text-[11px] text-amber-300" title="Писано на ръка в таблицата на Рей. Числото тук е от бутоните в CRM-а — оправи бутоните, ако таблицата е права.">
           ⚠️ в таблицата: {num(t)}
@@ -80,11 +87,11 @@ function SetterList({ redove }: { redove: DnevnikSetter[] }) {
           {redove.map((r) => (
             <tr key={`${r.den}|${r.chovek.key}`} className="hover:bg-white/[0.04]">
               <Ime den={r.den} ime={r.chovek.name} bezOtchet={!r.zapis} otTablicata={!!r.zapis?.otTablicata} />
-              <Broi n={r.avto.nabirania} t={t(r.tablica, "nabirania")} />
-              <Broi n={r.avto.vdignali} t={t(r.tablica, "vdignali")} />
+              <Broi n={r.avto.nabirania} t={t(r.tablica, "nabirania")} href={hDen("setter", "nabirania", r.den, r.chovek.key)} />
+              <Broi n={r.avto.vdignali} t={t(r.tablica, "vdignali")} href={hDen("setter", "vdignali", r.den, r.chovek.key)} />
               <td className={`${TB.td} align-top`}>{r.zapis?.messagesSent != null ? num(r.zapis.messagesSent) : PRAZNO}</td>
-              <Broi n={r.avto.followUp} t={t(r.tablica, "followUp")} />
-              <Broi n={r.avto.zapisani} t={t(r.tablica, "zapisani")} />
+              <Broi n={r.avto.followUp} t={t(r.tablica, "followUp")} href={hDen("setter", "followUp", r.den, r.chovek.key)} />
+              <Broi n={r.avto.zapisani} t={t(r.tablica, "zapisani")} href={hDen("setter", "zapisani", r.den, r.chovek.key)} />
               <td className={`${TB.td} align-top`}>{r.vizhdaPari ? (r.zapis?.cash != null ? eur(r.zapis.cash) : PRAZNO) : SKRITO}</td>
               <td className={`${TB.td} align-top`}>{r.vizhdaPari ? (r.zapis?.revenue != null ? eur(r.zapis.revenue) : PRAZNO) : SKRITO}</td>
               <td className={`${TB.td} align-top`}>{r.vizhdaTekst ? (r.zapis?.rating != null ? num(r.zapis.rating) : PRAZNO) : SKRITO}</td>
@@ -131,7 +138,9 @@ function CloserList({ redove }: { redove: DnevnikCloser[] }) {
             <tr key={`${r.den}|${r.chovek.key}`} className="hover:bg-white/[0.04]">
               <Ime den={r.den} ime={r.chovek.name} bezOtchet={!r.zapis} otTablicata={!!r.zapis?.otTablicata} />
               <td className={`${TB.td} align-top`}>
-                {num(r.avto.sreshti)}
+                <ChisloLink href={hDen("closer", "sreshti", r.den, r.chovek.key)} hint={false}>
+                  {num(r.avto.sreshti)}
+                </ChisloLink>
                 {r.avto.bezIzhod > 0 && (
                   <span className="ml-1 text-[11px] text-amber-300" title="Срещи с минал час без отбелязан изход">
                     ⚠️{r.avto.bezIzhod}
@@ -143,17 +152,25 @@ function CloserList({ redove }: { redove: DnevnikCloser[] }) {
                   </span>
                 )}
               </td>
-              <Broi n={r.avto.dojdoha} t={t(r.tablica, "dojdoha")} />
-              <Broi n={r.avto.zatvoreni} t={t(r.tablica, "zatvoreni")} />
+              <Broi n={r.avto.dojdoha} t={t(r.tablica, "dojdoha")} href={hDen("closer", "dojdoha", r.den, r.chovek.key)} />
+              <Broi n={r.avto.zatvoreni} t={t(r.tablica, "zatvoreni")} href={hDen("closer", "zatvoreni", r.den, r.chovek.key)} />
               <td className={`${TB.td} align-top`}>{r.vizhdaPari ? (r.zapis?.cash != null ? eur(r.zapis.cash) : PRAZNO) : SKRITO}</td>
               <td className={`${TB.td} align-top`}>{r.vizhdaPari ? (r.zapis?.revenue != null ? eur(r.zapis.revenue) : PRAZNO) : SKRITO}</td>
               <td className={`${TB.td} align-top`}>{r.vizhdaTekst ? (r.zapis?.rating != null ? num(r.zapis.rating) : PRAZNO) : SKRITO}</td>
               <Tekst v={r.zapis?.objections} vizhda={r.vizhdaTekst} />
               <Tekst v={r.zapis?.struggles} vizhda={r.vizhdaTekst} />
               <Tekst v={r.zapis?.notes} vizhda={r.vizhdaTekst} />
-              <td className={`${TB.td} align-top`}>{pct(delPct(r.avto.dojdoha, r.avto.sreshti))}</td>
-              <Broi n={r.avto.dq} t={t(r.tablica, "dq")} />
-              <td className={`${TB.td} align-top`}>{num(r.avto.kachestveni)}</td>
+              <td className={`${TB.td} align-top`}>
+                <ChisloLink href={r.avto.sreshti > 0 ? hDen("closer", "showUp", r.den, r.chovek.key) : null} hint={false}>
+                  {pct(delPct(r.avto.dojdoha, r.avto.sreshti))}
+                </ChisloLink>
+              </td>
+              <Broi n={r.avto.dq} t={t(r.tablica, "dq")} href={hDen("closer", "dq", r.den, r.chovek.key)} />
+              <td className={`${TB.td} align-top`}>
+                <ChisloLink href={hDen("closer", "kachestveni", r.den, r.chovek.key)} hint={false}>
+                  {num(r.avto.kachestveni)}
+                </ChisloLink>
+              </td>
             </tr>
           ))}
         </tbody>

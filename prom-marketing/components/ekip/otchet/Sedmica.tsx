@@ -6,6 +6,8 @@ import { roleLabel } from "@/components/ekip/dashboard/EodSetteri";
 import { BezIzhod, SedmicaBar } from "./Chasti";
 import { VazrSedmica } from "./Vazrazhenia";
 import type { OtchetNav } from "./nav";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { otchetSpisak, type OtchetSpQ } from "./spisak";
 
 const SBOR = "bg-[var(--color-accent-cyan)]/[0.06] font-semibold";
 
@@ -25,9 +27,21 @@ function ImeKletka({ r, vsichki }: { r: { chovek: SetterRed["chovek"] }; vsichki
 }
 
 /** Таблицата „Сетъри“ на Рей: набирания · свързани · съобщения · записани · booking rate. */
-export function SetteriTablica({ redove, obshto }: { redove: SetterRed[]; obshto: SetterRed | null }) {
+export function SetteriTablica({ redove, obshto, q }: { redove: SetterRed[]; obshto: SetterRed | null; q?: OtchetSpQ }) {
   const cols = ["Набирания", "Свързани", "Съобщения", "Записани", "Booking rate"];
-  const cells = (r: SetterRed) => [num(r.nabirania), num(r.vdignali), num(r.saobshtenia), num(r.zapisani), pct(r.bookingRate)];
+  const qq = q ? { ...q, setteri: redove.map((r) => r.chovek!.key) } : undefined;
+  const L = (r: SetterRed, pole: string, v: string, t: string) => (
+    <ChisloLink href={otchetSpisak(qq, "setter", pole, r.chovek?.key ?? null)} title={`${t} · ${r.chovek?.name ?? "всички сетъри"}`} hint={false}>
+      {v}
+    </ChisloLink>
+  );
+  const cells = (r: SetterRed) => [
+    L(r, "nabirania", num(r.nabirania), "Набирания"),
+    L(r, "vdignali", num(r.vdignali), "Свързани"),
+    num(r.saobshtenia),
+    L(r, "zapisani", num(r.zapisani), "Записани"),
+    r.bookingRate !== null ? L(r, "bookingRate", pct(r.bookingRate), "Booking rate") : pct(r.bookingRate),
+  ];
   if (!obshto) return <div className={EK_EMPTY}>Няма звънене и няма попълнени сетърски отчети тази седмица.</div>;
   return (
     <div className={`${TB.wrap} -mx-4 px-4`}>
@@ -70,16 +84,22 @@ export function SetteriTablica({ redove, obshto }: { redove: SetterRed[]; obshto
 }
 
 /** Таблицата „Клоузъри“ на Рей. Парите — само ако гледащият вижда поне един ред с пари. */
-export function CloseriTablica({ redove, obshto, imaPari }: { redove: CloserRed[]; obshto: CloserRed | null; imaPari: boolean }) {
+export function CloseriTablica({ redove, obshto, imaPari, q }: { redove: CloserRed[]; obshto: CloserRed | null; imaPari: boolean; q?: OtchetSpQ }) {
   const cols = ["Срещи", "Дошли", "Show-up", "DQ", "Качествени", "Затворени", "Close rate", ...(imaPari ? ["Cash", "Revenue", "Ср. cash на среща", "Ср. revenue на среща", "Cash срещу revenue"] : [])];
+  const L = (r: CloserRed, pole: string, v: string, t: string) => (
+    <ChisloLink href={otchetSpisak(q, "closer", pole, r.chovek?.key ?? null)} title={`${t} · ${r.chovek?.name ?? "всички клоузъри"}`} hint={false}>
+      {v}
+    </ChisloLink>
+  );
+  // Cash и revenue са дописани на ръка в отчета — не са редове в CRM-а, затова без линк.
   const cells = (r: CloserRed) => [
-    num(r.sreshti),
-    num(r.dojdoha),
-    pct(r.showUp),
-    num(r.dq),
-    num(r.kachestveni),
-    num(r.zatvoreni),
-    pct(r.closeRate),
+    L(r, "sreshti", num(r.sreshti), "Срещи"),
+    L(r, "dojdoha", num(r.dojdoha), "Дошли"),
+    r.showUp !== null ? L(r, "showUp", pct(r.showUp), "Show-up") : pct(r.showUp),
+    L(r, "dq", num(r.dq), "DQ"),
+    L(r, "kachestveni", num(r.kachestveni), "Качествени"),
+    L(r, "zatvoreni", num(r.zatvoreni), "Затворени"),
+    r.closeRate !== null ? L(r, "closeRate", pct(r.closeRate), "Close rate") : pct(r.closeRate),
     ...(imaPari ? [eur(r.cash), eur(r.revenue), eur(r.avgCash), eur(r.avgRevenue), pct(r.cashVsRevenue)] : []),
   ];
   if (!obshto) return <div className={EK_EMPTY}>Няма срещи и няма попълнени клоузърски отчети тази седмица.</div>;
@@ -187,7 +207,7 @@ export function Sedmica({ d, nav, bezIzhodHref }: { d: SedmicaDanni; nav: Otchet
       <SedmicaBar s={d.sedmica} nav={nav} vid="sedmica" />
       <section className={EK_CARD}>
         <SecHead title="Сетъри" sub="Booking rate = записани ÷ свързани. Тире значи, че няма свързани за седмицата." />
-        <SetteriTablica redove={d.setteri} obshto={d.setteriObshto} />
+        <SetteriTablica redove={d.setteri} obshto={d.setteriObshto} q={{ ot: d.sedmica.ot, do: d.sedmica.doDnes }} />
       </section>
       <VazrSedmica b={d.vazrSetteri} nav={nav} q={qVs} param="vs" />
       <section className={EK_CARD}>
@@ -197,7 +217,7 @@ export function Sedmica({ d, nav, bezIzhodHref }: { d: SedmicaDanni; nav: Otchet
         >
           <BezIzhod n={d.closeriObshto?.bezIzhod ?? 0} href={bezIzhodHref} />
         </SecHead>
-        <CloseriTablica redove={d.closeri} obshto={d.closeriObshto} imaPari={d.imaPari} />
+        <CloseriTablica redove={d.closeri} obshto={d.closeriObshto} imaPari={d.imaPari} q={{ ot: d.sedmica.ot, do: d.sedmica.doDnes }} />
       </section>
       <VazrSedmica b={d.vazrCloseri} nav={nav} q={qVc} param="vc" />
       <KoiPopalni redove={d.popalnili} dni={d.sedmica.dni} />

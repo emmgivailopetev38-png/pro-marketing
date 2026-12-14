@@ -4,12 +4,17 @@ import type { OtchetMesec, OtchetSedmica } from "@/lib/team/otchet-rules";
 import { ekBadge } from "@/components/ekip/ui";
 import { num } from "@/components/ekip/dashboard/format";
 import { lnk, chip, type OtchetNav } from "./nav";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
 
-/** Едно число „От CRM-а“: голямо число и името му отдолу. */
-export function Plochka({ label, value, sub }: { label: string; value: string; sub?: React.ReactNode }) {
+/** Едно число „От CRM-а“: голямо число и името му отдолу. С `href` числото води към редовете зад него. */
+export function Plochka({ label, value, sub, href }: { label: string; value: string; sub?: React.ReactNode; href?: string | null }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-      <p className="text-2xl font-bold tabular-nums leading-tight text-[var(--color-text-primary)]">{value}</p>
+      <p className="text-2xl font-bold tabular-nums leading-tight text-[var(--color-text-primary)]">
+        <ChisloLink href={href} title={label}>
+          {value}
+        </ChisloLink>
+      </p>
       <p className="mt-0.5 text-[13px] text-[var(--color-text-secondary)]">{label}</p>
       {sub && <p className="mt-0.5 text-xs text-[var(--color-text-tertiary)]">{sub}</p>}
     </div>

@@ -7,6 +7,7 @@ import { BezIzhod, Plochka } from "./Chasti";
 import { EodForma, type OtchetAction } from "./EodForma";
 import { IzborNaOtchet } from "./KlientskiChasti";
 import { chip, lnk, type OtchetNav } from "./nav";
+import { otchetSpisak } from "./spisak";
 
 /** „Моят ден“ — формата за края на деня: отгоре числата от CRM-а, отдолу дописването. */
 export function MoyatDen({
@@ -31,6 +32,10 @@ export function MoyatDen({
   const dnes = d.den === d.dnes;
   const kogaLabel = dnes ? `днес, ${denLabel(d.den)}` : denLabel(d.den);
   const kluch = `${d.chovek.key}|${d.eodVid}|${d.den}`;
+  // Всяко число води към редовете зад него — същият ден, същият човек.
+  const q = { ot: d.den, do: d.den };
+  const hs = (pole: string) => otchetSpisak(q, "setter", pole, d.chovek.key);
+  const hc = (pole: string) => otchetSpisak(q, "closer", pole, d.chovek.key);
 
   return (
     <div className="space-y-4">
@@ -61,19 +66,19 @@ export function MoyatDen({
         </SecHead>
         {d.setter && (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Plochka label="Набирания" value={num(d.setter.nabirania)} />
-            <Plochka label="Свързани" value={num(d.setter.vdignali)} sub="вдигнали" />
-            <Plochka label="Follow-up" value={num(d.setter.followUp)} />
-            <Plochka label="Записани срещи" value={num(d.setter.zapisani)} />
+            <Plochka label="Набирания" value={num(d.setter.nabirania)} href={hs("nabirania")} />
+            <Plochka label="Свързани" value={num(d.setter.vdignali)} sub="вдигнали" href={hs("vdignali")} />
+            <Plochka label="Follow-up" value={num(d.setter.followUp)} href={hs("followUp")} />
+            <Plochka label="Записани срещи" value={num(d.setter.zapisani)} href={hs("zapisani")} />
           </div>
         )}
         {d.closer && (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            <Plochka label="Срещи" value={num(d.closer.sreshti)} sub="с минал час" />
-            <Plochka label="Дошли" value={num(d.closer.dojdoha)} />
-            <Plochka label="DQ" value={num(d.closer.dq)} />
-            <Plochka label="Качествени" value={num(d.closer.kachestveni)} sub="дошли без DQ" />
-            <Plochka label="Затворени" value={num(d.closer.zatvoreni)} />
+            <Plochka label="Срещи" value={num(d.closer.sreshti)} sub="с минал час" href={hc("sreshti")} />
+            <Plochka label="Дошли" value={num(d.closer.dojdoha)} href={hc("dojdoha")} />
+            <Plochka label="DQ" value={num(d.closer.dq)} href={hc("dq")} />
+            <Plochka label="Качествени" value={num(d.closer.kachestveni)} sub="дошли без DQ" href={hc("kachestveni")} />
+            <Plochka label="Затворени" value={num(d.closer.zatvoreni)} href={hc("zatvoreni")} />
           </div>
         )}
         <p className="mt-3 text-xs text-[var(--color-text-tertiary)]">
