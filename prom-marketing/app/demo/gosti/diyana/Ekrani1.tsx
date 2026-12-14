@@ -126,7 +126,7 @@ export function Predava({ s, d }: { s: Sastoyanie; d: (a: Deistvie) => void }) {
         <Izbor
           etiket="Кога да ме търси"
           stoinosti={["spesno", "vsichko"]}
-          imena={{ spesno: "Само за спешното", vsichko: "За всичко, което не реши" }}
+          imena={{ spesno: "Само за спешното", vsichko: "И за повреди, които не реши" }}
           izbrano={s.kogaTarsi}
           smeni={(v) => d({ t: "kogaTarsi", v })}
         />

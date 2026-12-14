@@ -63,10 +63,10 @@ export function GostiDemo() {
         <div className={`${st.obvivka} ${st.heroMrezha}`}>
           <div>
             <p className={st.nadzaglavie}>За Дияна · двата апартамента под наем в Кабакум</p>
-            <h1 className={st.h1}>Гостите получават отговор за секунди. Ти разбираш само за важното.</h1>
+            <h1 className={st.h1}>Гостите получават отговор по всяко време. Ти разбираш само за важното.</h1>
             <p className={st.podzaglavie}>
               С Георги Мандаджиев се чухте в понеделник, 14.12. Ето как ще изглежда при теб: гостът пише по всяко време, на своя
-              език. AI асистентът отговаря след секунди с указанията за твоя апартамент. Каквото иска теб, идва при теб с едно
+              език. AI асистентът отговаря с указанията за твоя апартамент. Каквото иска теб, идва при теб с едно
               известие.
             </p>
             <div className={st.heroButoni}>
@@ -79,7 +79,7 @@ export function GostiDemo() {
             </p>
           </div>
           <div className={st.heroKarta} aria-hidden>
-            <div className={st.heroGlava}>21:52 · 🇩🇪 Йонас · Ап. 1</div>
+            <div className={st.heroGlava}>21:52 · 🇩🇪 Йонас · Ап. 1 · примерно</div>
             <div className={st.mehGost}>
               <p className={st.mehTekst}>Die Kochplatte geht nicht an.</p>
               <p className={st.mehPrevod}>🇧🇬 Котлонът не се включва.</p>

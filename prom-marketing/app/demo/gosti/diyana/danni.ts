@@ -81,7 +81,7 @@ export const GOSTI = {
 export const NOSHT: Sabitie[] = [
   { id: "kotlon", chas: "21:52", ap: 1, kanal: "Airbnb", gost: "Йонас", ezik: "de", vid: "vapros", zaglavie: "Котлонът не се включва", izhod: "resheno" },
   { id: "rezervacia", chas: "22:30", ap: 2, kanal: "Booking", gost: "Андрея", ezik: "ro", vid: "rezervacia", zaglavie: "Нова резервация за 19–20.12, 2 гости", izhod: "izprateno" },
-  { id: "parking", chas: "22:45", ap: 1, kanal: "Booking", gost: "Олена", ezik: "uk", vid: "vapros", zaglavie: "Къде е ключът за паркомястото", izhod: "resheno" },
+  { id: "parking", chas: "22:45", ap: 1, kanal: "Booking", gost: "Олена", ezik: "uk", vid: "vapros", zaglavie: "Пристига утре: къде е ключът за паркомястото", izhod: "resheno" },
   { id: "internet", chas: "23:20", ap: 1, kanal: "Airbnb", gost: "Йонас", ezik: "de", vid: "vapros", zaglavie: "Интернетът не работи", izhod: "predadeno" },
   { id: "dzhakuzi", chas: "00:15", ap: 2, kanal: "Airbnb", gost: "Майкъл", ezik: "en", vid: "vapros", zaglavie: "До колко може джакузито", izhod: "predadeno" },
   { id: "napuskane", chas: "07:30", ap: 1, kanal: "Airbnb", gost: "Йонас", ezik: "de", vid: "napomnyane", zaglavie: "Напомняне за напускане", izhod: "izprateno" },
@@ -103,7 +103,7 @@ export function rodoveZa(e: Sabitie, s: Sastoyanie): Red[] {
       ];
     case "parking":
       return [
-        { koi: "gost", chas: "22:45", tekst: "Де взяти ключ від паркомісця?", bg: "Откъде да взема ключа за паркомястото?" },
+        { koi: "gost", chas: "22:45", tekst: "Ми приїжджаємо завтра. Де взяти ключ від паркомісця?", bg: "Пристигаме утре. Откъде да взема ключа за паркомястото?" },
         { koi: "asistent", chas: "22:45", tekst: "Отговор след 6 секунди: къде е ключът, по твоето описание." },
       ];
     case "internet":

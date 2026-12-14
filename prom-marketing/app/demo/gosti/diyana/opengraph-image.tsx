@@ -31,7 +31,7 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", width: 620 }}>
           <div style={{ display: "flex", fontSize: 24, color: "#3d5563" }}>▶ Симулация · примерни гости</div>
           <div style={{ display: "flex", fontSize: 62, lineHeight: 1.1, marginTop: 16, letterSpacing: -1 }}>
-            Гостите получават отговор за секунди
+            Гостите получават отговор по всяко време
           </div>
           <div style={{ display: "flex", fontSize: 28, lineHeight: 1.35, color: "#3d5563", marginTop: 22 }}>
             На техния език, денем и нощем. При теб идва само важното.

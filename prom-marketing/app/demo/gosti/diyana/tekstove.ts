@@ -51,10 +51,14 @@ export function privetstvie(s: Sastoyanie): Balonche {
   };
 }
 
+/* Всеки разговор започва с това, че пише AI асистент (и на езика на госта). */
+const EN_AI = "Hi Michael, I'm the AI assistant of the Kabakum apartments. ";
+const BG_AI_MAYKAL = "Здравейте, Майкъл, аз съм AI асистентът на апартаментите в Кабакум. ";
+
 const LYUBIMCI: Record<Lyubimci, { tekst: string; bg: string }> = {
-  ne: { tekst: "Sorry, Michael, pets are not allowed in the apartments.", bg: "Съжаляваме, Майкъл, домашни любимци в апартаментите не се допускат." },
-  malko: { tekst: "A small dog is welcome, Michael. Please keep it off the beds and the sofa.", bg: "Малко куче е добре дошло, Майкъл. Моля, не го качвайте на леглата и дивана." },
-  da: { tekst: "Yes, Michael, pets are welcome. Bring its bowl, we have a towel for it.", bg: "Да, Майкъл, домашните любимци са добре дошли. Вземете му купичката, кърпа за него имаме." },
+  ne: { tekst: EN_AI + "Sorry, pets are not allowed in the apartments.", bg: BG_AI_MAYKAL + "Съжаляваме, домашни любимци в апартаментите не се допускат." },
+  malko: { tekst: EN_AI + "A small dog is welcome. Please keep it off the beds and the sofa.", bg: BG_AI_MAYKAL + "Малко куче е добре дошло. Моля, не го качвайте на леглата и дивана." },
+  da: { tekst: EN_AI + "Yes, pets are welcome. Bring its bowl, we have a towel for it.", bg: BG_AI_MAYKAL + "Да, домашните любимци са добре дошли. Вземете му купичката, кърпа за него имаме." },
 };
 
 export type VaprosGost = { ezik: Ezik; gost: string; vapros: string; vaprosBg: string; otgovor: (s: Sastoyanie) => { tekst: string; bg: string }; zavisiOt: string };
@@ -62,10 +66,10 @@ export type VaprosGost = { ezik: Ezik; gost: string; vapros: string; vaprosBg: s
 export const VAPROSI_GOSTI: VaprosGost[] = [
   {
     ezik: "de",
-    gost: "Йонас",
+    gost: "Лукас",
     vapros: "Können wir schon um 12 Uhr einchecken?",
     vaprosBg: "Може ли да се настаним още в 12 часа?",
-    otgovor: (s) => ({ tekst: `Leider erst ab ${s.nastanyavane}, Jonas. Dann ist die Wohnung frisch gereinigt.`, bg: `За съжаление, чак от ${s.nastanyavane}, Йонас. Тогава апартаментът е почистен.` }),
+    otgovor: (s) => ({ tekst: `Hallo Lukas, hier ist der KI-Assistent der Apartments in Kabakum. Leider erst ab ${s.nastanyavane}. Dann ist die Wohnung frisch gereinigt.`, bg: `Здравейте, Лукас, тук е AI асистентът на апартаментите в Кабакум. За съжаление, чак от ${s.nastanyavane}. Тогава апартаментът е почистен.` }),
     zavisiOt: "Настаняване от",
   },
   {
@@ -81,7 +85,7 @@ export const VAPROSI_GOSTI: VaprosGost[] = [
     gost: "Олена",
     vapros: "До котрої треба звільнити квартиру?",
     vaprosBg: "До колко часа трябва да освободим апартамента?",
-    otgovor: (s) => ({ tekst: `Виїзд до ${s.napuskane}, Олено. Ключі залиште, будь ласка, у скриньці біля входу.`, bg: `Напускане до ${s.napuskane}, Олена. Ключовете оставете, моля, в кутията до входа.` }),
+    otgovor: (s) => ({ tekst: `Вітаю, Олено! Я ШІ-асистент апартаментів у Кабакумі. Виїзд до ${s.napuskane}. Ключі залиште, будь ласка, у скриньці біля входу.`, bg: `Здравейте, Олена! Аз съм AI асистентът на апартаментите в Кабакум. Напускане до ${s.napuskane}. Ключовете оставете, моля, в кутията до входа.` }),
     zavisiOt: "Напускане до",
   },
 ];
