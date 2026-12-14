@@ -17,6 +17,8 @@ import { ProduktChip } from "@/components/ekip/ProduktChip";
 import { KartonLinia } from "@/components/ekip/KartonLinia";
 import { KartonDemota } from "@/components/ekip/KartonDemota";
 import { EK_CARD, EK_H2, ekBadge } from "@/components/ekip/ui";
+import { ZapisiRazgovori } from "@/components/ekip/ZapisiRazgovori";
+import { zapisiZaKontakt } from "@/lib/team/razgovor-zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +39,12 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const viewer: KartonViewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: seesAnyMoney({ kind: "member", member: actor.member }) };
   const limit = kolkoDaPokazhe(sp.n);
-  const [nav, k] = await Promise.all([ekipNav(actor), loadKarton(id, viewer, limit)]);
+  const [nav, k, zapisi] = await Promise.all([
+    ekipNav(actor),
+    loadKarton(id, viewer, limit),
+    // 🎙 Записите от разговорите (15.12.2026); без таблицата — празно, нищо не гърми.
+    zapisiZaKontakt(id, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member }).catch(() => ({ redove: [], ima: false })),
+  ]);
   if (!k) notFound();
 
   const samoChete = actor.kind === "member" && isKonsultant(actor.member);
@@ -146,6 +153,15 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
             <h2 className={EK_H2}>🎁 Демота · {k.demota.length}</h2>
             <p className="mb-2 mt-1 text-xs text-[var(--color-text-tertiary)]">Личният линк брои всяко отваряне. Щом го пратиш, отбележи „📤 Пратих демото“, за да се знае кога и как.</p>
             <KartonDemota contactId={k.id} demota={k.demota} mozhe={!samoChete} />
+          </section>
+        )}
+
+        {zapisi.redove.length > 0 && (
+          <section className={EK_CARD}>
+            <h2 className={EK_H2}>🎙 Записи от разговорите · {zapisi.redove.length}</h2>
+            <div className="mt-2">
+              <ZapisiRazgovori zapisi={zapisi.redove} chuva={zapisi.redove.some((z) => !!z.url)} />
+            </div>
           </section>
         )}
 

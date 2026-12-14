@@ -14,6 +14,10 @@ import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DA
 import { meetingMessage } from "@/lib/team/sreshta-saobshtenia";
 import { MAX_OPITI } from "@/lib/team/opiti-rules";
 import { EtapOpit } from "./EtapOpit";
+import { KakMina, zapomniZvane } from "./KakMina";
+import { GlasovaBelezhka } from "./GlasovaBelezhka";
+import { KachiZapis } from "./KachiZapis";
+import { PosledenZapis } from "./ZapisiRazgovori";
 import { etiketIzdanie } from "@/lib/team/prati-na-uebinara-rules";
 import { MessageBox } from "./MessageBox";
 import { ago } from "@/lib/team/time";
@@ -153,6 +157,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   // 7 опита (15.12.2026): предстоящото обаждане е седмото — не вдигне ли, картата излиза от опашката.
   const posleden = (lead.opit ?? 0) + 1 >= MAX_OPITI && lead.stage !== "lost" && lead.stage !== "won";
   const notes = lead.team_notes ?? [];
+  // Текстът от гласовата бележка се добавя към черновата, каквато е В МОМЕНТА (записът е асинхронен).
+  const dopalni = (t: string) => {
+    const cur = readDraft(lead.id).trim();
+    writeDraft(lead.id, cur ? `${cur}\n${t}` : t);
+  };
 
   const fromForm = lead.form_answers.find((a) => a.question === "С какво се занимава")?.answer ?? null;
   const saved = splitBusiness(lead.business);
@@ -243,6 +252,23 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       </div>
       {/* Етапът, опитът и картонът — на всяка карта (15.12.2026). */}
       <EtapOpit id={lead.id} stage={lead.stage} opit={lead.opit ?? 0} sledvasht={lead.next_followup_at} izcherpanAt={lead.izcherpan_at ?? null} />
+      {/* „Как мина?“ — излиза сам, когато се върнеш от телефона (15.12.2026). */}
+      <KakMina
+        contactId={lead.id}
+        name={name}
+        note={note}
+        onNote={onNote}
+        onAppend={dopalni}
+        onSaved={(r) => {
+          writeDraft(lead.id, "");
+          setTopSaved(r);
+        }}
+        onMeeting={() => {
+          setOpen(true);
+          document.getElementById(`lead-${lead.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
+      {lead.posleden_zapis && <PosledenZapis z={lead.posleden_zapis} />}
 
       {/* Човек на Ивайло (Академията, говорил с него, среща в календара му) — излиза
           само в търсачката, за да знае Димитър с кого говори, ако той се обади. */}
@@ -265,6 +291,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       <div className="mt-3 flex items-stretch gap-2">
         <a
           href={`tel:${lead.phone}`}
+          onClick={() => zapomniZvane(lead.id)}
           className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xl font-bold tabular-nums tracking-wide shadow-[0_8px_24px_-12px_rgba(6,182,212,0.7)] sm:text-2xl"
           style={{ background: "var(--color-accent-cyan)", color: "var(--color-bg-void)" }}
         >
@@ -453,6 +480,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           <div className="space-y-2">
             <NoteField value={note} onChange={onNote} compact />
             <NoteSaveBtn note={note} state={state} />
+            <ZapisBlok contactId={lead.id} onText={dopalni} />
             {/* 01.12.2026, Сезер: „не го виждам къде е“ — бутонът е най-горе, веднага под бележката. */}
             {lead.last_attempt?.outcome === "sent_to_webinar" && <VechePraten ime={setterName} phone={lead.phone} />}
             <PratiNaUebinaraBlok imaImeil={!!lead.email}>
@@ -508,6 +536,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           <div className="space-y-3">
             <NoteField value={note} onChange={onNote} />
             <NoteSaveBtn note={note} state={state} />
+            <ZapisBlok contactId={lead.id} onText={dopalni} />
             {/* Имейлът (ако картонът няма) е полето в срещата долу — едно поле „email“ във формата. */}
             <PratiNaUebinaraBlok imaImeil={!!lead.email} bezPole>
               <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
@@ -714,6 +743,20 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
  * Не е задължително — бързото отбелязване не се спира. На затворената карта
  * („Не вдигна“) остава малко и по желание.
  */
+/**
+ * „🎙 Кажи какво стана“ и „📎 Качи запис на разговора“ (15.12.2026) — до бележката, в
+ * затворената и в отворената карта. Нищо от тях не тръгва с формата: бутоните са type=button,
+ * файловото поле е без name.
+ */
+function ZapisBlok({ contactId, onText }: { contactId: string; onText: (t: string) => void }) {
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      <GlasovaBelezhka contactId={contactId} onText={onText} />
+      <KachiZapis contactId={contactId} />
+    </div>
+  );
+}
+
 function NoteField({ value, onChange, compact = false }: { value: string; onChange: (v: string) => void; compact?: boolean }) {
   if (compact) {
     return (

@@ -27,6 +27,8 @@ import {
 } from "./queue-rules";
 import { seesGiven, seesLead } from "./routing-rules";
 import { IZCHERPAN_TYPE, SIGNAL_TYPES } from "./opiti-rules";
+import { posledniZapisi } from "./razgovor-zapis";
+import type { ZapisKratko } from "./razgovor-zapis-rules";
 import { ELI_TYPES, summarizeEli, type EliInfo, type EliRow } from "./eli-rules";
 import { FRESH_WINDOW_DAYS, RELEAD_KIND } from "./relead-rules";
 import { loadRotationPool } from "./routing";
@@ -303,7 +305,8 @@ function toLead(
   claims: Map<string, IvailoClaim> = new Map(),
   eli: Map<string, EliInfo> = new Map(),
   prisastvie: Map<string, UebinarIstoriaRed[]> = new Map(),
-  produkti: Map<string, Produkt | null> = new Map()
+  produkti: Map<string, Produkt | null> = new Map(),
+  zapisi: Map<string, ZapisKratko> = new Map()
 ): QueueLead {
   const form = forms.get(c.id);
   const att = attempts.get(c.id);
@@ -334,6 +337,7 @@ function toLead(
     no_answers: att?.noAnswer ?? 0,
     opit: att?.opit ?? 0,
     izcherpan_at: att?.izcherpanAt ?? null,
+    posleden_zapis: zapisi.get(c.id) ?? null,
     team_notes: notes.get(c.id) ?? [],
     given_reason: att?.given?.reason ?? null,
     missed_at: att?.given?.missed_at ?? null,
@@ -474,14 +478,15 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
   const shown = [...freshContacts, ...cancelledContacts, ...noshowContacts, ...givenContacts, ...retry, ...waiting];
-  const [forms, notes, eli, prisastvie, produkti] = await Promise.all([
+  const [forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([
     loadForms(sb, shown),
     loadNotes(sb, shown.map((c) => c.id)),
     loadEli(sb, shown.map((c) => c.id)),
     loadPrisastvie(sb, shown.map((c) => c.id)),
     produktZaKontakti(sb, shown),
+    posledniZapisi(shown.map((c) => c.id)).catch(() => new Map<string, ZapisKratko>()),
   ]);
-  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti);
+  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({
     id: String(b.id),
@@ -538,7 +543,7 @@ export async function searchLeadById(id: string): Promise<QueueLead[]> {
 async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found: ContactLite[]): Promise<QueueLead[]> {
   if (found.length === 0) return [];
   const ids = found.map((c) => c.id);
-  const [attempts, forms, notes, claims, eli, prisastvie, produkti] = await Promise.all([
+  const [attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi] = await Promise.all([
     loadAttempts(sb, ids),
     loadForms(sb, found),
     loadNotes(sb, ids),
@@ -547,8 +552,9 @@ async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found:
     loadEli(sb, ids),
     loadPrisastvie(sb, ids),
     produktZaKontakti(sb, found),
+    posledniZapisi(ids).catch(() => new Map<string, ZapisKratko>()),
   ]);
-  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie, produkti));
+  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi));
 }
 
 /**
@@ -563,15 +569,16 @@ export async function loadLeadCards(ids: string[]): Promise<QueueLead[]> {
   const found = (data ?? []) as ContactLite[];
   if (found.length === 0) return [];
   const have = found.map((c) => c.id);
-  const [attempts, forms, notes, eli, prisastvie, produkti] = await Promise.all([
+  const [attempts, forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([
     loadAttempts(sb, have),
     loadForms(sb, found),
     loadNotes(sb, have),
     loadEli(sb, have),
     loadPrisastvie(sb, have),
     produktZaKontakti(sb, found),
+    posledniZapisi(have).catch(() => new Map<string, ZapisKratko>()),
   ]);
-  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti)]));
+  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi)]));
   return ids.flatMap((id) => {
     const lead = byId.get(id);
     return lead ? [lead] : [];

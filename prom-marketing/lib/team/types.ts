@@ -258,6 +258,8 @@ export interface QueueLead {
   opit?: number;
   /** „🪫 7 опита без отговор“ — кога; null = не е изчерпан. */
   izcherpan_at?: string | null;
+  /** Последният запис от разговор / гласова бележка (без линк — слуша се с бутон). */
+  posleden_zapis?: import("./razgovor-zapis-rules").ZapisKratko | null;
   /** Последните бележки в картона („Само бележка“ и др.), най-новата отгоре. */
   team_notes?: CardNote[];
   /** Ако е при екипа: защо — „не вдига“, „разбрахте се…“, „отказа срещата“. */
