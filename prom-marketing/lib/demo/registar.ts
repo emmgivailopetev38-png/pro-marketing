@@ -115,6 +115,14 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     targovec: "Георги",
     data: "2026-12-15",
   },
+  {
+    path: "/demo/gosti/diyana",
+    contactId: "3c8d991d-f4c0-4434-a273-7e1876b6bfaa",
+    ime: "Дияна Захариева · апартаменти под наем",
+    tema: "AI асистент за гостите: отговор на езика им, при теб само важното",
+    targovec: "Георги",
+    data: "2026-12-15",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */
