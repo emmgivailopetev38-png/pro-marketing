@@ -97,6 +97,27 @@ export function summarizeLeadActivities(rows: LeadActivityRow[]): Map<string, Le
   return out;
 }
 
+/**
+ * Скорост (15.12.2026): от metadata „Всички лийдове“ чете само тези ключове — изходът,
+ * DQ, Ели (duration_secs) и разказът на търговеца (storyText: note + полетата на
+ * дневника). Заявката ги взима с `ключ:metadata->ключ` (JSON стойността, със същия тип),
+ * не целия запис; metadataOtKolony ги сглобява обратно. Нов ключ в summarizeLeadActivities
+ * или storyText → добави го тук, иначе тестът в liidove-rules.test.ts пада.
+ */
+export const LEAD_TOUCH_META_KEYS = ["outcome", "kind", "duration_secs", "dq", "note", "talked", "they_promised", "we_promised", "happened", "next_step"] as const;
+
+/** Колоните за заявката: contact_id, activity_type, title, occurred_at, created_by + ключовете от metadata. */
+export const LEAD_TOUCH_COLS = ["contact_id", "activity_type", "title", "occurred_at", "created_by", ...LEAD_TOUCH_META_KEYS.map((k) => `${k}:metadata->${k}`)].join(", ");
+
+export type LeadTouchDbRow = Omit<LeadActivityRow, "metadata"> & Partial<Record<(typeof LEAD_TOUCH_META_KEYS)[number], unknown>>;
+
+/** Редът от тесната заявка → LeadActivityRow с metadata само от нужните ключове (липсващ / null ключ не се слага). */
+export function metadataOtKolony(r: LeadTouchDbRow): LeadActivityRow {
+  const metadata: Record<string, unknown> = {};
+  for (const k of LEAD_TOUCH_META_KEYS) if (r[k] !== null && r[k] !== undefined) metadata[k] = r[k];
+  return { contact_id: r.contact_id, activity_type: r.activity_type, title: r.title, occurred_at: r.occurred_at, created_by: r.created_by, metadata };
+}
+
 export interface LeadBookingRef {
   status: string;
   scheduled_at: string;

@@ -226,16 +226,21 @@ async function loadNotes(sb: Sb, ids: string[]): Promise<Map<string, CardNote[]>
 async function loadForms(sb: Sb, contacts: ContactLite[]): Promise<Map<string, FormInfo>> {
   const forms = new Map<string, FormInfo>();
   if (contacts.length === 0) return forms;
-  const { data: acts } = await sb
-    .from("contact_activities")
-    .select("contact_id, occurred_at, metadata")
-    .in("contact_id", contacts.map((c) => c.id))
-    .eq("activity_type", "meta_lead")
-    .order("occurred_at", { ascending: false })
-    .limit(1000);
+  // По страници (15.12.2026): кандидатите вече са всички от опашката, не само показаните —
+  // без страниците PostgREST реже ТИХО на 1 000 реда. От metadata — само meta_lead_id.
+  const { rows: acts } = await allRows<{ contact_id: string; meta_lead_id: unknown }>((from, to) =>
+    sb
+      .from("contact_activities")
+      .select("contact_id, occurred_at, meta_lead_id:metadata->meta_lead_id")
+      .in("contact_id", contacts.map((c) => c.id))
+      .eq("activity_type", "meta_lead")
+      .order("occurred_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
   const latest = new Map<string, string>();
-  for (const a of (acts ?? []) as Array<{ contact_id: string; metadata: Record<string, unknown> | null }>) {
-    const ref = a.metadata?.meta_lead_id;
+  for (const a of acts) {
+    const ref = a.meta_lead_id;
     if (!latest.has(a.contact_id) && typeof ref === "string" && ref) latest.set(a.contact_id, ref);
   }
   const refOf = (c: ContactLite) => latest.get(c.id) ?? (c.source === "meta_lead" && c.source_ref ? c.source_ref : null);
@@ -440,8 +445,24 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const mine = (c: ContactLite) => seesLead(viewerId, c.routed_to, pool);
   const myLeads = ((leadRows ?? []) as ContactLite[]).filter(mine);
   const myDue = ((dueRows ?? []) as ContactLite[]).filter(mine);
+  // Скорост (15.12.2026): картите на опашката (форма, бележки, Ели, уебинар, продукт, запис)
+  // се четат успоредно с опитите — за всички кандидати (същите id-та като за опитите), а
+  // не след тях само за показаните. Всичко е по id на картона, затова показаните получават
+  // точно същото; кой се показва решават правилата долу, както досега. Една обиколка по-малко.
+  const kandidati = [...new Map([...myLeads, ...myDue, ...assigned].map((c) => [c.id, c] as const)).values()];
+  const kandidatIds = kandidati.map((c) => c.id);
+  const kartiP = Promise.all([
+    loadForms(sb, kandidati),
+    loadNotes(sb, kandidatIds),
+    loadEli(sb, kandidatIds),
+    loadPrisastvie(sb, kandidatIds),
+    produktZaKontakti(sb, kandidati),
+    posledniZapisi(kandidatIds).catch(() => new Map<string, ZapisKratko>()),
+  ]);
+  // Ако опитите паднат, картите не бива да остават като необработена грешка.
+  kartiP.catch(() => undefined);
   const [attempts, claims] = await Promise.all([
-    loadAttempts(sb, [...new Set([...myLeads, ...myDue, ...assigned].map((c) => c.id))]),
+    loadAttempts(sb, kandidatIds),
     // Хората на Ивайло не са за екипа. При грешка в базата опашката излиза цяла,
     // както преди — по-добре един излишен картон, отколкото празен екран.
     loadIvailoClaims([...myLeads, ...myDue, ...assigned], { now }, sb).catch((e) => {
@@ -477,15 +498,8 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const retry = split.retry.filter((c) => !givenIds.has(c.id));
   const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
-  const shown = [...freshContacts, ...cancelledContacts, ...noshowContacts, ...givenContacts, ...retry, ...waiting];
-  const [forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([
-    loadForms(sb, shown),
-    loadNotes(sb, shown.map((c) => c.id)),
-    loadEli(sb, shown.map((c) => c.id)),
-    loadPrisastvie(sb, shown.map((c) => c.id)),
-    produktZaKontakti(sb, shown),
-    posledniZapisi(shown.map((c) => c.id)).catch(() => new Map<string, ZapisKratko>()),
-  ]);
+  // Показаните (fresh, cancelled, noshow, given, retry, waiting) са подмножество на кандидатите горе.
+  const [forms, notes, eli, prisastvie, produkti, zapisi] = await kartiP;
   const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({

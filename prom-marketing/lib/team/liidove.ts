@@ -18,7 +18,9 @@ import {
   isUebinarSource,
   summarizeLeadActivities,
   izdanieOtZapisvaniya,
-  type LeadActivityRow,
+  metadataOtKolony,
+  LEAD_TOUCH_COLS,
+  type LeadTouchDbRow,
   type LeadBookingRef,
   type LeadStatus,
   type LeadTouch,
@@ -125,24 +127,42 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   // по което се звъни; „за канене“ — само докато има обявено предстоящо издание.
   const aktivno = activeZvaneneEdition(now);
   const predstoyashto = predstoyashtoIzdanie(now);
-  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt] = await Promise.all([
-    allRows<C>((from, to) =>
-      sb
-        .from("contacts")
-        .select("id, full_name, phone, email, company, business, stage, source, source_ref, created_at, owner_id, routed_to, next_followup_at, followup_status, deal_value_eur")
-        .not("source", "in", EXCLUDED_SOURCES)
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: true })
-        .range(from, to)
-    ),
-    allRows<LeadActivityRow>((from, to) =>
-      sb
-        .from("contact_activities")
-        .select("contact_id, activity_type, title, occurred_at, created_by, metadata")
-        .in("activity_type", TOUCH_TYPES)
-        .order("occurred_at", { ascending: false })
-        .order("id", { ascending: true })
-        .range(from, to)
+  const contactsP = allRows<C>((from, to) =>
+    sb
+      .from("contacts")
+      .select("id, full_name, phone, email, company, business, stage, source, source_ref, created_at, owner_id, routed_to, next_followup_at, followup_status, deal_value_eur")
+      .not("source", "in", EXCLUDED_SOURCES)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
+  // Хората на Ивайло (Академия, говорил е сам, среща с него…) — виждат се, но с надпис „не му звъни“.
+  // Скорост (15.12.2026): почва веднага щом дойдат картоните, успоредно с другите четения,
+  // а не след най-бавното от тях. Същите картони, същото правило — само по-рано.
+  const claimsP: Promise<Map<string, { label: string }>> = contactsP
+    .then((contacts) =>
+      loadIvailoClaims(
+        contacts.rows.map((c) => ({ id: c.id, email: c.email, phone: c.phone, source: c.source, created_at: c.created_at })),
+        { now },
+        sb
+      )
+    )
+    .catch((e) => {
+      console.error("[liidove] ivailo claims", e instanceof Error ? e.message : e);
+      return new Map<string, { label: string }>();
+    });
+  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt, claims] = await Promise.all([
+    contactsP,
+    // Само нужните ключове от metadata (LEAD_TOUCH_COLS), не целия запис — 15.12.2026.
+    allRows<LeadTouchDbRow>(
+      (from, to) =>
+        sb
+          .from("contact_activities")
+          .select(LEAD_TOUCH_COLS)
+          .in("activity_type", TOUCH_TYPES)
+          .order("occurred_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to) as unknown as PromiseLike<{ data: LeadTouchDbRow[] | null; error: { message: string } | null }>
     ),
     allRows<{ status: string | null; scheduled_at: string; attendee_phone: string | null; attendee_email: string | null }>((from, to) =>
       sb.from("bookings").select("status, scheduled_at, attendee_phone, attendee_email").order("scheduled_at", { ascending: false }).order("id", { ascending: true }).range(from, to)
@@ -152,13 +172,15 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     ),
     listMembers(),
     // Всички записвания (всички издания) — изданията на човека и „📞 За канене“.
-    allRows<{ contact_id: string; metadata: { uebinar?: string | null; date_iso?: string | null } | null }>((from, to) =>
-      sb
-        .from("contact_activities")
-        .select("contact_id, metadata")
-        .eq("activity_type", "uebinar_registration")
-        .order("id")
-        .range(from, to)
+    // От metadata — само изданието и датата (същият JSON тип), не целия запис (15.12.2026).
+    allRows<{ contact_id: string; uebinar: string | null; date_iso: string | null }>(
+      (from, to) =>
+        sb
+          .from("contact_activities")
+          .select("contact_id, uebinar:metadata->uebinar, date_iso:metadata->date_iso")
+          .eq("activity_type", "uebinar_registration")
+          .order("id")
+          .range(from, to) as unknown as PromiseLike<{ data: Array<{ contact_id: string; uebinar: string | null; date_iso: string | null }> | null; error: { message: string } | null }>
     ),
     horaZaChipove(aktivno).catch((e) => {
       console.error("[liidove] chipove", e instanceof Error ? e.message : e);
@@ -169,17 +191,18 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       console.error("[liidove] produkt", e instanceof Error ? e.message : e);
       return new Map<string, ProduktAktivnost[]>();
     }),
+    claimsP,
   ]);
 
   const regsPoKontakt = new Map<string, Array<{ uebinar: string | null; date_iso: string | null }>>();
   for (const r of regs.rows) {
-    const red = { uebinar: r.metadata?.uebinar ?? null, date_iso: r.metadata?.date_iso ?? null };
+    const red = { uebinar: r.uebinar ?? null, date_iso: r.date_iso ?? null };
     regsPoKontakt.set(r.contact_id, [...(regsPoKontakt.get(r.contact_id) ?? []), red]);
   }
   const doKrayaIds = new Set(chipove.doKraya);
   const ostavatIds = new Set(chipove.ostavat);
   const nameById = new Map(members.map((m) => [m.id, m.full_name]));
-  const summary = summarizeLeadActivities(acts.rows);
+  const summary = summarizeLeadActivities(acts.rows.map(metadataOtKolony));
   const adByRef = new Map(metaLeads.rows.map((m) => [m.meta_lead_id, { campaign: m.campaign_name, ad: m.ad_name, form: m.form_name }]));
 
   const byPhone = new Map<string, LeadBookingRef[]>();
@@ -190,18 +213,6 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     if (k) byPhone.set(k, [...(byPhone.get(k) ?? []), ref]);
     const e = (b.attendee_email ?? "").trim().toLowerCase();
     if (e) byEmail.set(e, [...(byEmail.get(e) ?? []), ref]);
-  }
-
-  // Хората на Ивайло (Академия, говорил е сам, среща с него…) — виждат се, но с надпис „не му звъни“.
-  let claims = new Map<string, { label: string }>();
-  try {
-    claims = await loadIvailoClaims(
-      contacts.rows.map((c) => ({ id: c.id, email: c.email, phone: c.phone, source: c.source, created_at: c.created_at })),
-      { now },
-      sb
-    );
-  } catch (e) {
-    console.error("[liidove] ivailo claims", e instanceof Error ? e.message : e);
   }
 
   const all: LeadRow[] = contacts.rows.map((c) => {
