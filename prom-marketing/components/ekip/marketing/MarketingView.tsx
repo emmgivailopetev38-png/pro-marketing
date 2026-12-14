@@ -6,6 +6,8 @@ import { TB, chasSofia, eur, num, share } from "@/components/ekip/dashboard/form
 import { Sparkline } from "@/components/ekip/dashboard/Sparkline";
 import { ShowMeter } from "@/components/ekip/dashboard/ShowTablici";
 import { SecHead } from "@/components/ekip/dashboard/Tip";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { periodParams, spisakHref, type SpisakFiltri, type SpisakMetrika } from "@/lib/team/spisak-metriki";
 
 // Същите хапчета за период като в „Табло“ (components/ekip/dashboard/PeriodBar.tsx).
 const PILL = "inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap";
@@ -23,7 +25,7 @@ const denLabel = (den: string) => {
   return `${d}.${m}`;
 };
 
-function Plochka({ icon: Icon, label, value, pod, golyama }: { icon: LucideIcon; label: string; value: string; pod?: string; golyama?: boolean }) {
+function Plochka({ icon: Icon, label, value, pod, golyama }: { icon: LucideIcon; label: string; value: string; pod?: React.ReactNode; golyama?: boolean }) {
   return (
     <article className={`${EK_CARD} min-w-0 ${golyama ? "ring-1 ring-[var(--color-accent-cyan)]/40" : ""}`}>
       <div className="flex items-start justify-between gap-2">
@@ -106,6 +108,10 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
   const r = data.reklami;
   const s = data.sreshti;
   const izvoriObshto = data.izvori?.reduce((a, i) => a + i.broi, 0) ?? 0;
+  // Всяко число от CRM-а води към редовете зад него (/ekip/spisak) — същият период.
+  const pq = periodParams({ key: data.period.key, sega: { otDen: data.period.otDen, doDen: data.period.doDen } });
+  const h = (m: SpisakMetrika, f: Partial<Omit<SpisakFiltri, "m">> = {}) => spisakHref(pq, { m, ...f });
+  const izbor = data.period.key === "izbor";
   return (
     <main className="space-y-4 px-4 py-4">
       <div className="space-y-3">
@@ -122,6 +128,24 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
             <li className="pl-2 text-[13px] text-[var(--color-text-tertiary)]">{data.period.opisanie}</li>
           </ul>
         </nav>
+        <form method="get" action={basePath} className="flex flex-wrap items-center gap-2" aria-label="Свой период">
+          <input type="hidden" name="p" value="izbor" />
+          <span className={`text-[13px] ${izbor ? "font-medium text-[var(--color-accent-cyan)]" : "text-[var(--color-text-secondary)]"}`}>Свой период</span>
+          <label className="sr-only" htmlFor="mk-ot">
+            От
+          </label>
+          <input id="mk-ot" type="date" name="ot" required defaultValue={data.period.otDen} className="h-9 rounded-lg border border-white/10 bg-black/30 px-2 text-sm tabular-nums text-[var(--color-text-primary)]" />
+          <span aria-hidden className="text-[var(--color-text-tertiary)]">
+            –
+          </span>
+          <label className="sr-only" htmlFor="mk-do">
+            До
+          </label>
+          <input id="mk-do" type="date" name="do" required defaultValue={data.period.doDen} className="h-9 rounded-lg border border-white/10 bg-black/30 px-2 text-sm tabular-nums text-[var(--color-text-primary)]" />
+          <button type="submit" className="h-9 rounded-lg border border-white/10 px-3 text-sm font-medium text-[var(--color-text-primary)] hover:bg-white/[0.04]">
+            Покажи
+          </button>
+        </form>
       </div>
 
       {/* € на проведена среща е първото и най-голямото — по него се мери рекламата. */}
@@ -133,9 +157,17 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
             label="€ на проведена среща от реклама"
             value={eur2(data.eurNaSreshta)}
             pod={
-              r && s
-                ? `${eur(r.zaLiidove)} за лийдове ÷ ${num(s.provedeni)} проведени срещи на хора от рекламата`
-                : "Няма данни — рекламите или срещите не се заредиха."
+              r && s ? (
+                <>
+                  {eur(r.zaLiidove)} за лийдове ÷{" "}
+                  <ChisloLink href={h("provedeni", { proizhod: "reklama" })} title="Проведените срещи от реклама">
+                    {num(s.provedeni)} проведени срещи
+                  </ChisloLink>{" "}
+                  на хора от рекламата
+                </>
+              ) : (
+                "Няма данни — рекламите или срещите не се заредиха."
+              )
             }
           />
         </div>
@@ -149,7 +181,18 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
           icon={Users}
           label="€ на лийд от реклама"
           value={eur2(data.eurNaLiid)}
-          pod={data.liidoveReklama === null ? "Лийдовете не се заредиха." : `${num(data.liidoveReklama)} нови лийда от Meta формата в CRM-а`}
+          pod={
+            data.liidoveReklama === null ? (
+              "Лийдовете не се заредиха."
+            ) : (
+              <>
+                <ChisloLink href={h("liidove", { proizhod: "reklama" })} title="Новите лийдове от Meta формата">
+                  {num(data.liidoveReklama)} нови лийда
+                </ChisloLink>{" "}
+                от Meta формата в CRM-а
+              </>
+            )
+          }
         />
       </section>
 
@@ -185,20 +228,30 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
           ) : (
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {[
-                { k: "Срещи", v: s.zapisani },
-                { k: "Проведени", v: s.provedeni },
-                { k: "Не дошли", v: s.neDoshli },
-                { k: "Предстоят", v: s.predstoyat },
+                { k: "Срещи", v: s.zapisani, m: "pografik" as SpisakMetrika },
+                { k: "Проведени", v: s.provedeni, m: "provedeni" as SpisakMetrika },
+                { k: "Не дошли", v: s.neDoshli, m: "nedoshli" as SpisakMetrika },
+                { k: "Предстоят", v: s.predstoyat, m: "predstoyat" as SpisakMetrika },
               ].map((x) => (
                 <div key={x.k}>
                   <dt className="text-[13px] text-[var(--color-text-secondary)]">{x.k}</dt>
-                  <dd className="text-2xl font-semibold tabular-nums text-[var(--color-text-primary)]">{num(x.v)}</dd>
+                  <dd className="text-2xl font-semibold tabular-nums text-[var(--color-text-primary)]">
+                    <ChisloLink href={h(x.m, { proizhod: "reklama" })} title={`${x.k} · от реклама`} hint={false}>
+                      {num(x.v)}
+                    </ChisloLink>
+                  </dd>
                 </div>
               ))}
               <div className="col-span-2 sm:col-span-4">
                 <dt className="text-[13px] text-[var(--color-text-secondary)]">Show-up</dt>
                 <dd>
-                  <ShowMeter v={s.showRate} />
+                  {s.showRate !== null ? (
+                    <ChisloLink href={h("showup", { proizhod: "reklama" })} title="Show-up · от реклама">
+                      <ShowMeter v={s.showRate} />
+                    </ChisloLink>
+                  ) : (
+                    <ShowMeter v={s.showRate} />
+                  )}
                 </dd>
               </div>
             </dl>
@@ -223,7 +276,16 @@ export function MarketingView({ data, basePath }: { data: MarketingData; basePat
                     <span className="block h-full rounded-[4px] bg-[var(--tb-s1)]" style={{ width: `${dyal}%` }} />
                   </span>
                   <span className="tabular-nums text-[var(--color-text-secondary)]">
-                    <span className="font-semibold text-[var(--color-text-primary)]">{num(i.broi)}</span> · {Math.round(dyal)} %
+                    <span className="font-semibold text-[var(--color-text-primary)]">
+                      {i.broi > 0 ? (
+                        <ChisloLink href={h("liidove", { proizhod: i.key })} title={`Нови лийдове · ${i.label}`} hint={false}>
+                          {num(i.broi)}
+                        </ChisloLink>
+                      ) : (
+                        num(i.broi)
+                      )}
+                    </span>{" "}
+                    · {Math.round(dyal)} %
                   </span>
                 </li>
               );

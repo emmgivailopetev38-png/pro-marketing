@@ -5,7 +5,8 @@ import { IZDANIYA } from "@/lib/uebinar/izdaniya";
 import { etiketNaData } from "@/lib/tablo/metriki";
 import { loadDashboard } from "./dashboard";
 import { dashPeriod, proizhodOtIzvor } from "./dashboard-rules";
-import { DASH_PROIZHODI, DASH_PROIZHOD_LABEL, type DashPeriod, type DashProizhod } from "./dashboard-types";
+import { DASH_PERIODI, DASH_PERIOD_LABEL, DASH_PROIZHODI, DASH_PROIZHOD_LABEL, type DashPeriod, type DashPeriodKey, type DashProizhod } from "./dashboard-types";
+import { nachaloNaBiznesa } from "./nachalo";
 
 /**
  * „Маркетинг“ (/ekip/marketing, 10.12.2026, Ивайло): целият ТЕКУЩ маркетинг на фирмата на
@@ -19,9 +20,13 @@ import { DASH_PROIZHODI, DASH_PROIZHOD_LABEL, type DashPeriod, type DashProizhod
  * Всяка заявка, която гръмне, дава празен блок с ясен текст — страницата не пада.
  */
 
-export const MARKETING_PERIODI = ["7d", "30d"] as const;
-export type MarketingPeriod = (typeof MARKETING_PERIODI)[number];
-export const MARKETING_PERIOD_LABEL: Record<MarketingPeriod, string> = { "7d": "7 дни", "30d": "30 дни" };
+/**
+ * Периодите (15.12.2026): същите като в „Табло“ — днес … 90 дни, месец, минал месец, „От началото“
+ * и свой период ?ot=&do= — за да се сравнява и проследява назад до началото на бизнеса.
+ */
+export const MARKETING_PERIODI = DASH_PERIODI;
+export type MarketingPeriod = DashPeriodKey;
+export const MARKETING_PERIOD_LABEL: Record<MarketingPeriod, string> = DASH_PERIOD_LABEL;
 
 /** Личните контакти на Ивайло не са лийдове — същият филтър като в „Табло“ и „Всички лийдове“. */
 const EXCLUDED_SOURCES = "(hermes,manual)";
@@ -51,7 +56,7 @@ export interface MarketingIzvor {
 }
 
 export interface MarketingData {
-  period: { key: MarketingPeriod; label: string; opisanie: string };
+  period: { key: MarketingPeriod; label: string; opisanie: string; otDen: string; doDen: string };
   /** null = заявката към рекламите не мина */
   reklami: {
     obshto: number;
@@ -75,9 +80,10 @@ export interface MarketingData {
   eurNaRegistracia: number | null;
 }
 
+/** ?p= → периодът; непознатото → 7 дни (както досега). Свой период идва с ?ot=&do= в loadMarketing. */
 export function marketingPeriod(v: string | string[] | undefined): MarketingPeriod {
   const s = Array.isArray(v) ? v[0] : v;
-  return s === "30d" ? "30d" : "7d";
+  return (DASH_PERIODI as readonly string[]).includes(s ?? "") ? (s as MarketingPeriod) : "7d";
 }
 
 const UEBINAR_ETIKETI = IZDANIYA.map((i) => etiketNaData(i.dateISO));
@@ -202,8 +208,11 @@ async function zarediIzvori(period: DashPeriod): Promise<MarketingIzvor[] | null
   return DASH_PROIZHODI.map((key) => ({ key, label: DASH_PROIZHOD_LABEL[key], broi: broi.get(key) ?? 0 })).sort((a, b) => b.broi - a.broi);
 }
 
-export async function loadMarketing(p: MarketingPeriod, now: Date = new Date()): Promise<MarketingData> {
-  const period = dashPeriod({ p, now });
+export async function loadMarketing(p: MarketingPeriod, now: Date = new Date(), izbor?: { ot?: string | null; do?: string | null }): Promise<MarketingData> {
+  const ot = izbor?.ot ?? null;
+  const doD = izbor?.do ?? null;
+  const nachalo = p === "vsichko" && !(ot && doD) ? await nachaloNaBiznesa(now) : null;
+  const period = dashPeriod({ p, ot, do: doD, now, nachalo });
   const [reklami, dash, izvori] = await Promise.all([
     zarediReklami(period).catch((e) => {
       console.error("[marketing] рекламите:", e);
@@ -211,7 +220,7 @@ export async function loadMarketing(p: MarketingPeriod, now: Date = new Date()):
     }),
     // Целият екип (собственически изглед): тук се показват само бройки срещи по произход — без
     // имена и без пари на хора; членът иначе не би видял личните срещи на Ивайло от реклама.
-    loadDashboard({ viewer: { kind: "owner" }, p, now }).catch((e) => {
+    loadDashboard({ viewer: { kind: "owner" }, p, ot, do: doD, now }).catch((e) => {
       console.error("[marketing] таблото:", e);
       return null;
     }),
@@ -229,7 +238,7 @@ export async function loadMarketing(p: MarketingPeriod, now: Date = new Date()):
   const registracii = reklami ? reklami.uebinarni.reduce((s, k) => s + (k.registracii ?? 0), 0) : 0;
 
   return {
-    period: { key: p, label: MARKETING_PERIOD_LABEL[p], opisanie: period.opisanie },
+    period: { key: period.key, label: period.label, opisanie: period.opisanie, otDen: period.sega.otDen, doDen: period.sega.doDen },
     reklami,
     sreshti,
     izvori,

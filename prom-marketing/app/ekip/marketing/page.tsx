@@ -8,19 +8,21 @@ import { MarketingView } from "@/components/ekip/marketing/MarketingView";
 
 export const dynamic = "force-dynamic";
 
+const edno = (v: string | string[] | undefined): string | null => (Array.isArray(v) ? v[0] : v) || null;
+
 /**
  * „Маркетинг“ (10.12.2026, Ивайло): целият текущ маркетинг на фирмата на едно място — за
  * екипа по продажбите и за маркетинга. Разходът, живите кампании (уебинарните отделно),
  * € на проведена среща (най-отгоре — по него се мери рекламата) и откъде идват лийдовете.
  * Всичко се обновява само (синхронът с Meta всеки час + CRM-ът); само четене.
- * Периодът е в адреса (?p=7d|30d), за да може екранът да се праща като линк.
+ * Периодът е в адреса (?p= като в „Табло“, или свой ?ot=&do=), за да може екранът да се праща като линк.
  */
-export default async function MarketingPage({ searchParams }: { searchParams: Promise<{ p?: string | string[] }> }) {
+export default async function MarketingPage({ searchParams }: { searchParams: Promise<{ p?: string | string[]; ot?: string | string[]; do?: string | string[] }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "marketing")) redirect(homeFor(actor.member));
   const sp = await searchParams;
-  const [nav, data] = await Promise.all([ekipNav(actor), loadMarketing(marketingPeriod(sp.p))]);
+  const [nav, data] = await Promise.all([ekipNav(actor), loadMarketing(marketingPeriod(sp.p), new Date(), { ot: edno(sp.ot), do: edno(sp.do) })]);
 
   return (
     <div className="mx-auto max-w-6xl pb-24">
