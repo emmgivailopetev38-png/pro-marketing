@@ -99,6 +99,22 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     data: "2026-12-11",
     lichno: true,
   },
+  {
+    path: "/demo/fitnes/kazanlak",
+    contactId: "2608f4c9-3cb0-40ac-bd2b-8b184586738f",
+    ime: "Фитнесът в Казанлък · Фитнес добавки бг",
+    tema: "Вход без персонал: молба със снимка → одобрение от телефона → QR",
+    targovec: "Теодор",
+    data: "2026-12-15",
+  },
+  {
+    path: "/demo/linkedin/leven",
+    contactId: "90bd2d66-0b74-49ce-8c08-f69aa49a7dad",
+    ime: "Левен Димитров · почистване",
+    tema: "LinkedIn машината: публикации за офиси и кухни",
+    targovec: "Георги",
+    data: "2026-12-15",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */
