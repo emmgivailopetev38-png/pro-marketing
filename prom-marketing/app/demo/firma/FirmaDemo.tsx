@@ -31,6 +31,8 @@ export function FirmaDemo({ firma, link }: { firma: FirmaZaDemo; link: string })
   const lice = LICA[bransh];
   const s = sast[bransh];
   const ime = firma?.ime ?? lice.vasheIme;
+  // В съобщенията към краен клиент AI асистентът казва „кантората“ / „магазина“, не „Вашата кантора“.
+  const imeZaKlient = firma?.ime ?? lice.kraenIme;
   const grad = firma?.grad ?? "Пловдив";
   const uauGotovo = useCallback(() => setSast((x) => ({ ...x, [bransh]: { uauGotovo: true } })), [bransh]);
 
@@ -97,8 +99,8 @@ export function FirmaDemo({ firma, link }: { firma: FirmaZaDemo; link: string })
       </section>
 
       <div key={bransh} className={st.stapki}>
-        <Uau ref={uauButon} lice={lice} firma={ime} grad={grad} dnes={dnes} veche={s.uauGotovo} priKraj={uauGotovo} />
-        <Napomnyaniya lice={lice} firma={ime} s={s} dnes={dnes} />
+        <Uau ref={uauButon} lice={lice} firma={imeZaKlient} grad={grad} dnes={dnes} veche={s.uauGotovo} priKraj={uauGotovo} />
+        <Napomnyaniya lice={lice} firma={imeZaKlient} s={s} dnes={dnes} />
         <Vaprosi lice={lice} firma={ime} s={s} dnes={dnes} />
         <Roli lice={lice} />
         <Poluchavate lice={lice} />

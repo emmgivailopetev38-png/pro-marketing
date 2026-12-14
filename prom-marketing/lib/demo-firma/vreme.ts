@@ -15,10 +15,18 @@ export function datum(d: Date): string {
   return `${dve(d.getDate())}.${dve(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-/** Следващото 14-о число (срокът за ДДС декларацията), включително днес. */
+/** 14-о число; ако е събота или неделя, срокът е първият работен ден след него (празниците не се смятат). */
+function srokVMesec(god: number, mesec: number): Date {
+  const s = new Date(god, mesec, 14);
+  const den = s.getDay();
+  return den === 6 ? new Date(god, mesec, 16) : den === 0 ? new Date(god, mesec, 15) : s;
+}
+
+/** Следващият срок за ДДС декларацията, включително днес. */
 export function ddsSrok(d: Date): Date {
-  const s = new Date(d.getFullYear(), d.getMonth(), 14);
-  return d.getDate() <= 14 ? s : new Date(d.getFullYear(), d.getMonth() + 1, 14);
+  const dnes = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const tozi = srokVMesec(d.getFullYear(), d.getMonth());
+  return dnes <= tozi ? tozi : srokVMesec(d.getFullYear(), d.getMonth() + 1);
 }
 
 export function dniDo(ot: Date, do_: Date): number {
@@ -35,7 +43,10 @@ export function slovoDni(n: number): string {
 export function mesecDokumenti(d: Date): { ime: string; den28: string } {
   const srok = ddsSrok(d);
   const m = new Date(srok.getFullYear(), srok.getMonth() - 1, 28);
-  return { ime: MESECI[m.getMonth()], den28: datum(m) };
+  // Фактурата никога не е с бъдеща дата: ако 28-о още не е минало, датата ѝ е вчера.
+  const dnes = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const f = m < dnes ? m : new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  return { ime: MESECI[m.getMonth()], den28: datum(f) };
 }
 
 export function datumSrok(d: Date): string {

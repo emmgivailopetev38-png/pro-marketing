@@ -119,6 +119,12 @@ describe("датите", () => {
     expect(dniDo(new Date(2026, 11, 15), ddsSrok(new Date(2026, 11, 15)))).toBe(30);
     expect(mesecDokumenti(new Date(2026, 11, 15)).ime).toBe("декември");
     expect(mesecDokumenti(new Date(2026, 11, 10)).ime).toBe("ноември");
+    // фактурата не е с бъдеща дата; срокът се мести, когато 14-о е почивен ден
+    expect(mesecDokumenti(new Date(2026, 11, 15)).den28).toBe("14.12.2026");
+    expect(mesecDokumenti(new Date(2026, 11, 10)).den28).toBe("28.11.2026");
+    expect(datum(ddsSrok(new Date(2027, 1, 1)))).toBe("15.02.2027");
+    expect(datum(ddsSrok(new Date(2027, 1, 15)))).toBe("15.02.2027");
+    expect(datum(ddsSrok(new Date(2027, 1, 16)))).toBe("15.03.2027");
   });
 });
 
@@ -139,9 +145,8 @@ describe("текстът", () => {
     }
   });
 
-  it("„остават“ има само в реда за данните при адвоката", () => {
-    const sreshtania = vsichko.match(/остават/g) ?? [];
-    expect(sreshtania).toHaveLength(1);
-    expect(LICA.advokat.doverie).toContain("Данните остават при Вас");
+  it("редът за данните е честен и го има при трите лица", () => {
+    expect(vsichko).not.toContain("остават при Вас");
+    for (const l of Object.values(LICA)) expect(l.doverie).toContain("Данните на клиентите Ви са Ваши");
   });
 });

@@ -65,7 +65,7 @@ describe("страницата", () => {
     expect(within(rez).getByText("0000004127")).toBeTruthy();
     expect(within(rez).getByText(/за проверка/)).toBeTruthy();
     expect(screen.getAllByText(/Документи за месеца: 32 от 38 фирми/).length).toBe(2);
-    expect(screen.getAllByText("Получихме я, благодарим! Записахме я при документите Ви за месеца.")).toHaveLength(1);
+    expect(screen.getAllByText("Здравейте, аз съм AI асистентът на кантората. Получих фактурата и я записах при документите Ви за месеца. Счетоводителят ще я провери.")).toHaveLength(1);
   });
 
   it("при намалено движение всичко е готово веднага", () => {
