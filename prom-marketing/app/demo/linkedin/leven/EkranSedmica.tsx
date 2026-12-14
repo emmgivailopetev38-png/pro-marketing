@@ -16,7 +16,7 @@ export function EkranSedmica({ m }: { m: Mashina }) {
     <div>
       <p className={st.ekranUvod}>Седмицата 14–20 декември. Днес е вторник.</p>
       <div className={st.nastroika}>
-        <span id="ritam">Публикации на седмица</span>
+        <span id="ritam">Публикации на седмица (примерно, ти решаваш)</span>
         <div className={st.prevkl} role="group" aria-labelledby="ritam">
           {[3, 5, 7].map((b) => (
             <button

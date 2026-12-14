@@ -79,7 +79,7 @@ export function ChlenskaKarta({ ime, inic, do: valid }: { ime: string; inic: str
         </div>
       </div>
       <Qr ot={ime} />
-      <p className={st.kartaPod}>Покажи кода на четеца на вратата. Сменя се сам на 30 секунди.</p>
+      <p className={st.kartaPod}>Покажи кода на четеца на вратата. Сменя се сам (примерно на 30 секунди).</p>
     </div>
   );
 }

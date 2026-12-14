@@ -71,7 +71,7 @@ export function EkranPublikacia({ m }: { m: Mashina }) {
           placeholder="Напр. Днес измихме витрините на целия етаж"
           onChange={(e) => m.setMoiRed(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") m.napishi();
+            if (e.key === "Enter" && !m.pishe) m.napishi();
           }}
         />
         <button type="button" className={st.btnGlaven} onClick={m.napishi} disabled={m.pishe}>

@@ -72,8 +72,11 @@ export type Red = { v: string; tekst: string; vid: "vlez" | "plat" | "stop" | "m
 /* Лентата „Какво стана днес“, подредена по час. */
 export function lenta(s: Sastoyanie): Red[] {
   const r: Red[] = [];
-  for (const c of CHLENOVE) if (c.vlyazalV) r.push({ v: c.vlyazalV, tekst: `${c.ime} влезе`, vid: "vlez" });
-  for (const c of CHLENOVE) if (c.platilDnes) r.push({ v: c.vlyazalV ?? "", tekst: `${c.ime} поднови картата от линка`, vid: "plat" });
+  for (const c of CHLENOVE) {
+    /* подновяването е преди влизането: вратата пуска само активна карта */
+    if (c.platilDnes) r.push({ v: c.vlyazalV ?? "", tekst: `${c.ime} поднови картата от линка`, vid: "plat" });
+    if (c.vlyazalV) r.push({ v: c.vlyazalV, tekst: `${c.ime} влезе`, vid: "vlez" });
+  }
   r.push({ v: OTKAZANA_SUTRIN.v, tekst: `Отказа ${OTKAZANA_SUTRIN.ime}`, vid: "stop" });
   if (s.pravila.koi === "preporaka") {
     r.push({ v: "10:06", tekst: `${IVA.ime} пусната сама: препоръка от ${IVA.preporaka}`, vid: "ai" });
@@ -82,7 +85,7 @@ export function lenta(s: Sastoyanie): Red[] {
     r.push({ v: "10:20", tekst: `Одобри ${IVA.ime} (препоръка от ${IVA.preporaka})`, vid: "molba" });
     r.push({ v: "10:41", tekst: `${IVA.ime} влезе`, vid: "vlez" });
   }
-  r.push({ v: "10:43", tekst: `${IVA.ime} плати картата`, vid: "plat" });
+  r.push({ v: "10:24", tekst: `${IVA.ime} плати картата`, vid: "plat" });
   if (s.reshenie === "odobren") r.push({ v: "18:33", tekst: `Одобри ${NOV.ime}`, vid: "molba" });
   if (s.reshenie === "otkazan") r.push({ v: "18:33", tekst: `Отказа ${NOV.ime}`, vid: "stop" });
   if (s.platil) r.push({ v: "18:35", tekst: `${NOV.ime} плати картата`, vid: "plat" });

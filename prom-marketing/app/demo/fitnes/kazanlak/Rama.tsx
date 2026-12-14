@@ -124,7 +124,7 @@ export function Rama({ s, d }: { s: Sastoyanie; d: (a: Deistvie) => void }) {
         )}
         {n === 3 && (
           <>
-            <Telefon zaKogo="телефонът на Мартин" chas={NOV.vlyazalV}>
+            <Telefon zaKogo="телефонът на Мартин" chas={NOV.vlyazalV} akt>
               <ChlenskaKarta ime={NOV.ime} inic={NOV.inic} do={KARTA_DO} />
             </Telefon>
             <div className={st.vrataKolona} data-akt="">
@@ -178,7 +178,7 @@ export function Rama({ s, d }: { s: Sastoyanie; d: (a: Deistvie) => void }) {
             <div className={st.pravilaKolona} data-akt="">
               <PravilaPanel p={s.pravila} smeni={(p) => d({ t: "pravila", p })} />
             </div>
-            <Telefon zaKogo="отчетът ти вечерта, на живо" chas="21:00" akt>
+            <Telefon zaKogo="отчетът ти вечерта" chas="21:00" akt>
               <OtchetChat s={s} />
             </Telefon>
           </>
@@ -188,7 +188,9 @@ export function Rama({ s, d }: { s: Sastoyanie; d: (a: Deistvie) => void }) {
             <Telefon zaKogo="твоят телефон" chas="21:00" akt>
               <OtchetChat s={s} pishe />
             </Telefon>
-            <Lenta s={s} />
+            <div data-akt="">
+              <Lenta s={s} />
+            </div>
           </>
         )}
       </div>

@@ -42,7 +42,7 @@ function KomKarta({ k, m }: { k: Komentar; m: Mashina }) {
       </div>
 
       {k.vid === "zapitvane" ? (
-        <p className={st.predadeno}>📩 Това е запитване. Предадено на теб, с контакта на човека.</p>
+        <p className={st.predadeno}>📩 Това е запитване. Предадено на теб, с линк към профила на човека.</p>
       ) : null}
 
       {s === "publikuvan" ? (

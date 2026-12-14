@@ -42,7 +42,7 @@ function reduktor(c: Cyalo, a: Deistvie): Cyalo {
 }
 
 function kamDemoto() {
-  document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("demo")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
 export function FitnesDemo() {
