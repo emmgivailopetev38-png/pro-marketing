@@ -26,6 +26,7 @@ import {
   uebinarDatiBezParvoObazhdane,
 } from "./queue-rules";
 import { seesGiven, seesLead } from "./routing-rules";
+import { IZCHERPAN_TYPE, SIGNAL_TYPES } from "./opiti-rules";
 import { ELI_TYPES, summarizeEli, type EliInfo, type EliRow } from "./eli-rules";
 import { FRESH_WINDOW_DAYS, RELEAD_KIND } from "./relead-rules";
 import { loadRotationPool } from "./routing";
@@ -129,7 +130,7 @@ async function loadAttempts(sb: Sb, ids: string[]): Promise<Map<string, AttemptS
       .from("contact_activities")
       .select("contact_id, activity_type, title, occurred_at, created_by, metadata")
       .in("contact_id", ids)
-      .in("activity_type", [...ATTEMPT_TYPES, ASSIGN_TYPE, ESCALATED_TYPE])
+      .in("activity_type", [...ATTEMPT_TYPES, ASSIGN_TYPE, ESCALATED_TYPE, IZCHERPAN_TYPE, ...SIGNAL_TYPES])
       .order("occurred_at", { ascending: false })
       .order("id", { ascending: true })
       .range(from, to)
@@ -331,6 +332,8 @@ function toLead(
     attempts: att?.count ?? 0,
     last_attempt: att?.last ?? null,
     no_answers: att?.noAnswer ?? 0,
+    opit: att?.opit ?? 0,
+    izcherpan_at: att?.izcherpanAt ?? null,
     team_notes: notes.get(c.id) ?? [],
     given_reason: att?.given?.reason ?? null,
     missed_at: att?.given?.missed_at ?? null,

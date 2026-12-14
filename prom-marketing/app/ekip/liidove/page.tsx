@@ -85,6 +85,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
             <p className="text-sm text-[var(--color-text-secondary)]">
               Всеки, дошъл от реклама, сайта, Ели, уебинара или вписан на ръка от екипа — чути и нечути, със срещите и кой го води. Числата са на живо.
             </p>
+            <Link href="/ekip/izcherpani" className="mt-1 inline-block text-xs text-[var(--color-text-tertiary)] underline">
+              🪫 Изчерпани · 7 опита без отговор →
+            </Link>
           </div>
           {novLiid && <NovLiid az={actor.name} mozheIzbira={izbiraChiy} kandidati={kandidati} />}
         </div>

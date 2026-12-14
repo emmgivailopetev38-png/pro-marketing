@@ -503,3 +503,36 @@ describe("„🆕 Първо обаждане“ без записаните з�
     expect(uebinarDatiBezParvoObazhdane([{ dateISO: "a" }, { dateISO: "b" }], "c")).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("7-те опита в опашката (15.12.2026)", () => {
+  const t = (h: number) => `2026-12-${String(h).padStart(2, "0")}T08:00:00.000Z`;
+  const desc = (rows: AttemptRow[]) => [...rows].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+
+  it("нова заявка без нито един опит не е „опит“ — картонът остава в „🆕 Нови“", () => {
+    const s = summarizeAttempts([{ contact_id: "n", activity_type: "meta_lead", title: "заявка", occurred_at: t(1), created_by: null, metadata: {} }]);
+    expect(s.has("n")).toBe(false);
+  });
+
+  it("картата носи номера на опита от последния нов повод", () => {
+    const s = summarizeAttempts(
+      desc([
+        row("a", t(1), { ...member, outcome: "no_answer" }),
+        { contact_id: "a", activity_type: "email_received", title: "отговори", occurred_at: t(2), created_by: null, metadata: {} },
+        row("a", t(3), { ...member, outcome: "no_answer" }),
+        row("a", t(4), { ...member, outcome: "talked" }),
+      ])
+    );
+    expect(s.get("a")?.opit).toBe(2);
+    expect(s.get("a")?.count).toBe(3);
+  });
+
+  it("изчерпаният излиза от „за повторно“ и „чакат“", () => {
+    const sedem = Array.from({ length: 7 }, (_, i) => row("x", t(i + 1), { ...member, outcome: "no_answer" }));
+    const marker: AttemptRow = { contact_id: "x", activity_type: "izcherpan", title: "🪫", occurred_at: "2026-12-07T08:00:00.001Z", created_by: "Сезер", metadata: {} };
+    const attempts = summarizeAttempts(desc([...sedem, marker]));
+    expect(attempts.get("x")?.izcherpanAt).toBe(marker.occurred_at);
+    const s = splitTeamDue([{ id: "x", next_followup_at: t(1) }], attempts, t(20));
+    expect(s.retry).toEqual([]);
+    expect(s.waiting).toEqual([]);
+  });
+});

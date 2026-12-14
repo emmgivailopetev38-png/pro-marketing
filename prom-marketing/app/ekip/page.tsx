@@ -319,6 +319,14 @@ export default async function EkipPage({
 
         {view === "povtorno" && (
           <>
+            {/* 15.12.2026: след 7 опита без отговор картата излиза оттук — не изпада, стои в „🪫 Изчерпани“. */}
+            <Link
+              href="/ekip/izcherpani"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs text-[var(--color-text-secondary)]"
+            >
+              <span>🪫 Изчерпани · 7 опита без отговор</span>
+              <span className="shrink-0 text-[var(--color-text-tertiary)]">виж →</span>
+            </Link>
             {queue.cancelled.length > 0 && (
               <section className="space-y-3">
                 <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-rose-300">

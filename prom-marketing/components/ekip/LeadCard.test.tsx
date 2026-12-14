@@ -70,7 +70,8 @@ describe("новата карта и намерената през търсач�
 
   it("намерената показва етапа с думи и всички изходи след „Говорихме…“", () => {
     render(<LeadCard lead={{ ...lead, stage: "contacted" }} mode="search" />);
-    expect(screen.getByText("говорено")).toBeInTheDocument();
+    expect(screen.getByText("Етап: говорено")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Картон/ })).toHaveAttribute("href", `/ekip/liid/${lead.id}`);
     fireEvent.click(screen.getByRole("button", { name: /Говорихме…/ }));
     expect(screen.getByRole("button", { name: /Записах среща/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ивайло да му звънне/ })).toBeInTheDocument();
@@ -82,7 +83,8 @@ describe("кога да звънна пак — направо от картат
     render(<LeadCard lead={{ ...lead, last_attempt: null, attempts: 0 }} mode="fresh" />);
     const pick = screen.getByLabelText("Кога да звънна пак") as HTMLSelectElement;
     expect(pick).toBeInTheDocument();
-    expect(pick.value).toBe("3h");
+    // 15.12.2026: подразбирането е стълбата на 7-те опита; ръчният избор печели.
+    expect(pick.value).toBe("auto");
     expect(screen.getByRole("button", { name: /^📵 Не вдигна$/ })).toBeInTheDocument();
     // Старото „пак друг път…“, което отваряше целия панел, вече не е нужно.
     expect(screen.queryByRole("button", { name: /пак друг път/ })).not.toBeInTheDocument();
@@ -132,20 +134,18 @@ describe("бележките стоят на картата", () => {
   });
 });
 
-describe("„Спираме да звъним“ за хората, които не вдигат", () => {
-  it("след един „не вдигна“ бутонът го няма", () => {
-    render(<LeadCard lead={{ ...lead, no_answers: 1 }} mode="waiting" />);
+describe("до 7 опита (15.12.2026) — „Спираме да звъним“ вече го няма", () => {
+  it("след два „не вдигна“ бутонът го няма; картата казва кой опит е", () => {
+    render(<LeadCard lead={{ ...lead, no_answers: 2, attempts: 2, opit: 2 }} mode="waiting" />);
     expect(screen.queryByRole("button", { name: /Спираме да звъним/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Опит 3 от 7")).toBeInTheDocument();
   });
 
-  it("след два „не вдигна“ е до „Пак не вдигна“, с подсказка колко пъти", () => {
-    render(<LeadCard lead={{ ...lead, no_answers: 2, attempts: 2 }} mode="retry" />);
-    // При „за повторно“ формата е отворена — бутонът е в долния ред.
-    expect(screen.getByRole("button", { name: /Спираме да звъним/ })).toBeInTheDocument();
-    render(<LeadCard lead={{ ...lead, no_answers: 5, attempts: 5 }} mode="waiting" />);
-    expect(screen.getAllByRole("button", { name: /Спираме да звъним/ }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/Не вдигна 5 пъти/)).toBeInTheDocument();
-    expect(screen.getByText(/5 × не вдигна/)).toBeInTheDocument();
+  it("на седмия опит предупреждава, че е последен", () => {
+    render(<LeadCard lead={{ ...lead, no_answers: 6, attempts: 6, opit: 6 }} mode="waiting" />);
+    expect(screen.getByText("Последен опит (7 от 7)")).toBeInTheDocument();
+    expect(screen.getByText(/Това е 7-ият опит/)).toBeInTheDocument();
+    expect(screen.getByText(/6 × не вдигна/)).toBeInTheDocument();
   });
 
   it("затворен картон, намерен през търсачката, не го показва пак", () => {

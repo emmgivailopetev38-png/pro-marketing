@@ -77,3 +77,36 @@ describe("пак остави данни (relead) — седемте дни тр
     expect(escalationVerdict(rows, now).escalate).toBe(true);
   });
 });
+
+describe("escalation-rules · стълбата на 7-те опита (15.12.2026)", () => {
+  // now = вторник 22.09.2026 10:00 София
+  it("сетърът звъни по стълбата (насрочено, не просрочено) → не се връща на Ивайло", () => {
+    const rows = [row(1, "no_answer"), row(4, "no_answer"), row(8, "no_answer")];
+    const v = escalationVerdict(rows, now, undefined, new Date(now.getTime() + 86_400_000).toISOString());
+    expect(v.opit).toBe(3);
+    expect(v.naStalbata).toBe(true);
+    expect(v.escalate).toBe(false);
+  });
+
+  it("насроченото е просрочено с над 2 работни дни → ескалацията важи", () => {
+    const rows = [row(5, "no_answer"), row(8, "no_answer")];
+    // 5 дни назад = четвъртък; петък, понеделник, вторник = 3 работни дни
+    const v = escalationVerdict(rows, now, undefined, new Date(now.getTime() - 5 * 86_400_000).toISOString());
+    expect(v.naStalbata).toBe(false);
+    expect(v.escalate).toBe(true);
+  });
+
+  it("стигнал е 7 опита (последният с разговор) → старото правило", () => {
+    const rows = [row(1, "talked"), row(2, "no_answer"), row(3, "no_answer"), row(4, "no_answer"), row(5, "no_answer"), row(6, "no_answer"), row(8, "no_answer")];
+    const v = escalationVerdict(rows, now, undefined, new Date(now.getTime() + 86_400_000).toISOString());
+    expect(v.opit).toBe(7);
+    expect(v.escalate).toBe(true);
+  });
+
+  it("↩ върнат след изчерпване: седемте дни тръгват отначало", () => {
+    const rows = [row(1, "no_answer"), row(2, null, { activity_type: "team_assigned", metadata: { kind: "given", vrnat: true } }), row(9, "no_answer")];
+    const v = escalationVerdict(rows, now);
+    expect(v.teamAttempts).toBe(1);
+    expect(v.escalate).toBe(false);
+  });
+});

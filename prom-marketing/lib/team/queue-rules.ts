@@ -15,6 +15,9 @@
  */
 import { TZ, dayKey } from "@/lib/contacts/followup";
 import type { CardNote, LastAttempt } from "./types";
+import { IZCHERPAN_TYPE, SIGNAL_TYPES, opitiPoKontakt } from "./opiti-rules";
+
+const NE_SA_OPITI: ReadonlySet<string> = new Set<string>([...SIGNAL_TYPES, IZCHERPAN_TYPE]);
 
 /**
  * Датите (metadata.date_iso на записването), чиито записани НЕ са за „🆕 Първо
@@ -82,6 +85,10 @@ export interface AttemptSummary {
   escalated: boolean;
   /** колко от опитите са „не вдигна“ — на екипа и на Ивайло */
   noAnswer: number;
+  /** обажданията на екипа от последния нов повод (opiti-rules.ts) — „Опит N от 7“ */
+  opit: number;
+  /** изчерпан („7 опита без отговор“) и никой не е звънял след това; null = не е */
+  izcherpanAt: string | null;
 }
 
 /** Изходите, след които човекът може да върне обаждане и картата остава под ръка. */
@@ -130,8 +137,22 @@ export function lastAttemptFromRow(row: AttemptRow): LastAttempt {
 export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummary> {
   const out = new Map<string, AttemptSummary>();
   const touchedAfter = new Set<string>();
+  const opiti = opitiPoKontakt(rows);
   for (const a of rows) {
-    const cur = out.get(a.contact_id) ?? { count: 0, team: false, last: null, given: null, escalated: false, noAnswer: 0 };
+    // Новите поводи на човека и маркерът „изчерпан“ служат само за брояча (opiti-rules.ts):
+    // картон само с тях е „без опит“ и остава в „🆕 Нови“.
+    if (NE_SA_OPITI.has(a.activity_type)) continue;
+    const o = opiti.get(a.contact_id);
+    const cur = out.get(a.contact_id) ?? {
+      count: 0,
+      team: false,
+      last: null,
+      given: null,
+      escalated: false,
+      noAnswer: 0,
+      opit: o?.opit ?? 0,
+      izcherpanAt: o?.izcherpanAt ?? null,
+    };
     if (!out.has(a.contact_id)) out.set(a.contact_id, cur);
     if (a.activity_type === ESCALATED_TYPE) {
       // Върнат на Ивайло: важи, докато екипът не го докосне отново. По-старите
@@ -340,7 +361,7 @@ export function splitTeamDue<T extends { id: string; next_followup_at: string | 
 ): DueSplit<T> {
   const team = due.filter((c) => {
     const a = attempts.get(c.id);
-    return !!a && a.team && !a.last?.handoff && !a.escalated;
+    return !!a && a.team && !a.last?.handoff && !a.escalated && !a.izcherpanAt;
   });
   const retry = team.filter((c) => (c.next_followup_at ?? "") <= todayEnd);
   const retryIds = new Set(retry.map((c) => c.id));

@@ -7,7 +7,8 @@ import { requireTeamActor, type TeamActor } from "@/lib/team/session";
 import { alignStage, nextWorkingDayAt } from "@/lib/contacts/followup";
 import { defaultRetryAt, fmtSofia, sofiaLocalToIso } from "@/lib/team/time";
 import { retryFromPreset, talkedRetryAt } from "@/lib/team/retry-rules";
-import { canGiveUp, isNoAnswer, type AttemptRow } from "@/lib/team/queue-rules";
+import { ESCALATED_TYPE, canGiveUp, isNoAnswer, type AttemptRow } from "@/lib/team/queue-rules";
+import { IZCHERPAN_TITLE, IZCHERPAN_TYPE, MAX_OPITI, SIGNAL_TYPES, izcherpvaSe, opitiPoKontakt, stalbaSled } from "@/lib/team/opiti-rules";
 import { upsertBooking } from "@/lib/crm/repository";
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { createCalBooking, isCalWriteConfigured } from "@/lib/cal/create-booking";
@@ -45,6 +46,18 @@ import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
 const ATTEMPT_TYPES = ["call", "meeting", "viber_sent"];
+
+/** Колко обаждания на екипа има от последния нов повод (opiti-rules.ts) — преди това. */
+async function opitiDosega(sb: ReturnType<typeof createServiceClient>, contactId: string): Promise<number> {
+  const { data } = await sb
+    .from("contact_activities")
+    .select("contact_id, activity_type, occurred_at, metadata")
+    .eq("contact_id", contactId)
+    .in("activity_type", [...ATTEMPT_TYPES, "team_assigned", ESCALATED_TYPE, IZCHERPAN_TYPE, ...SIGNAL_TYPES])
+    .order("occurred_at", { ascending: false })
+    .limit(500);
+  return opitiPoKontakt((data ?? []) as AttemptRow[]).get(contactId)?.opit ?? 0;
+}
 
 function str(fd: FormData, key: string): string {
   return String(fd.get(key) ?? "").trim();
@@ -189,6 +202,11 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   let activity: { type: string; title: string; body: string | null; occurred_at?: string };
   let message: string;
   let hanging: EkipActionResult["hanging"];
+  /** „7 опита без отговор“ — маркерът се пише след обаждането (opiti-rules.ts) */
+  let izcherpan = false;
+  // Номерът на ТОВА обаждане в серията (до 7) — само за изходите, след които се звъни пак.
+  const napraven = ["no_answer", "callback", "talked", "will_call"].includes(action) ? (await opitiDosega(sb, contactId)) + 1 : 0;
+  if (napraven) meta.opit = napraven;
 
   try {
     switch (action) {
@@ -211,20 +229,29 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         return { ok: true, message: r.message, ...(r.say ? { say: r.say } : {}), ...(r.viberTekst ? { viberTekst: r.viberTekst, viberLink: r.viberLink ?? null } : {}) };
       }
       case "no_answer": {
-        // Бързите избори („след 3 часа“, „утре“, „след 3 дни“, „след 7 дни“, точен
-        // час) бият полето; без избор важи старото правило (3 ч / утре в 10:00).
+        // 7-ият опит без отговор → картата излиза от опашката („🪫 Изчерпани“), етапът не се пипа.
+        if (izcherpvaSe(napraven, true)) {
+          izcherpan = true;
+          patch.followup_status = null;
+          patch.next_followup_at = null;
+          meta.izcherpan = true;
+          activity = { type: "call", title: `Не вдигна · опит ${napraven} от ${MAX_OPITI} · спираме`, body: note || null };
+          message = `${MAX_OPITI} опита без отговор. Картата излиза от опашката и отива в „🪫 Изчерпани“; Ивайло или мениджърът може да я върне. Обади ли се сам, намираш го с търсачката.`;
+          break;
+        }
+        // Ръчният избор („след 3 часа“, „утре“, „след 3 дни“, „след 7 дни“, точен час) печели;
+        // „по стълбата“ (подразбирането) насрочва следващия опит сам (opiti-rules.ts → stalbaSled).
         const preset = str(formData, "retry_preset");
-        const fromPreset = preset ? retryFromPreset(preset, str(formData, "retry_at_custom")) : null;
+        const fromPreset = preset && preset !== "auto" ? retryFromPreset(preset, str(formData, "retry_at_custom")) : null;
         if (preset === "custom" && !fromPreset) return { ok: false, error: "Избери точния час за повторното звънене." };
-        const raw = str(formData, "retry_at");
-        const retryIso = fromPreset?.toISOString() ?? ((raw && sofiaLocalToIso(raw)) || defaultRetryAt().toISOString());
+        const retryIso = (fromPreset ?? stalbaSled(napraven) ?? defaultRetryAt()).toISOString();
         patch.followup_status = "needs_call";
         patch.next_followup_at = retryIso;
         if (reopened) patch.stage = "contacted";
         meta.retry_at = retryIso;
-        meta.retry_preset = preset || null;
-        activity = { type: "call", title: `Не вдигна · пак на ${fmtSofia(retryIso)}`, body: note || null };
-        message = `Отбелязано. Картата остава в „чакат обратно обаждане“; за повторно излиза на ${fmtSofia(retryIso)}. След 7 дни без резултат се връща на Ивайло сама.`;
+        meta.retry_preset = fromPreset ? preset : "auto";
+        activity = { type: "call", title: `Не вдигна · опит ${napraven} от ${MAX_OPITI} · пак на ${fmtSofia(retryIso)}`, body: note || null };
+        message = `Отбелязано (опит ${napraven} от ${MAX_OPITI}). Следващият опит излиза на ${fmtSofia(retryIso)}; дотогава картата е в „чакат обратно обаждане“.`;
         break;
       }
       case "callback": {
@@ -714,6 +741,19 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
       created_by: actor.name,
     });
     if (actErr) return { ok: false, error: `Активността не се записа: ${actErr.message}` };
+    if (izcherpan) {
+      // Милисекунда след обаждането — за да е по-нов от него при подреждането (opitiPoKontakt).
+      const { error: izErr } = await sb.from("contact_activities").insert({
+        contact_id: contactId,
+        activity_type: IZCHERPAN_TYPE,
+        title: IZCHERPAN_TITLE,
+        body: null,
+        occurred_at: new Date(new Date(activity.occurred_at ?? nowIso).getTime() + 1).toISOString(),
+        metadata: { izcherpan: true, opiti: napraven, team_member_slug: actor.slug },
+        created_by: actor.name,
+      });
+      if (izErr) return { ok: false, error: `Обаждането е записано, но картата не излезе от опашката: ${izErr.message}` };
+    }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Грешка при записа" };
   }

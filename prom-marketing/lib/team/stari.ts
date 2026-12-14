@@ -4,6 +4,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { ZV_ACTIVITY_TYPES, classify, type ZvAct, type ZvContact, type ZvRow } from "@/lib/zvanene/rules";
 import { loadIvailoClaims } from "./ivailo";
 import { loadLeadCards } from "./queue";
+import { izcherpaniSega } from "./izcherpani";
 import { loadRotationPool } from "./routing";
 import { STARI_NA_EKRAN, teamStari, type StariContact, type StariPile } from "./stari-rules";
 import type { QueueLead } from "./types";
@@ -64,6 +65,8 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
       ),
       sb.from("team_members").select("id"),
     ]);
+    // „🪫 Изчерпани · 7 опита“ не се връщат през „Стари и топли“ — само с „↩ Върни в опашката“.
+    const izcherpani = await izcherpaniSega(sb).catch(() => new Map<string, string>());
     const error = contacts.error ?? acts.error ?? members.error?.message ?? null;
     if (error) return { piles: EMPTY, error };
 
@@ -76,7 +79,7 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
     const byId = new Map(contacts.rows.map((c) => [c.id, c]));
     const rows: ZvRow[] = [];
     for (const c of contacts.rows) {
-      if (inQueue.has(c.id)) continue;
+      if (inQueue.has(c.id) || izcherpani.has(c.id)) continue;
       const r = classify(c, byContact.get(c.id) ?? [], now);
       if (r) rows.push(r);
     }

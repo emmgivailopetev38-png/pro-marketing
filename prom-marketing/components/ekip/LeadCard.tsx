@@ -12,7 +12,8 @@ import { BUSINESS_OPTIONS, type EkipActionResult, type LeadCardMode, type QueueL
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DAYS } from "@/lib/team/retry-rules";
 import { meetingMessage } from "@/lib/team/sreshta-saobshtenia";
-import { canGiveUp } from "@/lib/team/queue-rules";
+import { MAX_OPITI } from "@/lib/team/opiti-rules";
+import { EtapOpit } from "./EtapOpit";
 import { etiketIzdanie } from "@/lib/team/prati-na-uebinara-rules";
 import { MessageBox } from "./MessageBox";
 import { ago } from "@/lib/team/time";
@@ -56,18 +57,6 @@ const SOURCE_LABEL: Record<string, string> = {
   manual: "Ръчно",
   akademia: "Академията",
   ekip_ruchno: "➕ На ръка от екипа",
-};
-
-/** Етапът с думи — само в търсачката, където излизат и хора извън опашката. */
-const STAGE_LABEL: Record<string, string> = {
-  lead: "нов лийд",
-  contacted: "говорено",
-  discovery: "среща уговорена",
-  presentation_sent: "презентация пратена",
-  offer_sent: "оферта пратена",
-  negotiating: "преговори",
-  won: "клиент",
-  lost: "отказал / затворен",
 };
 
 function splitBusiness(b: string | null): { option: string; detail: string } {
@@ -149,7 +138,8 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   const [topSaved, setTopSaved] = useState<EkipActionResult | null>(null);
   // При отказана или пропусната среща формата е отворена веднага — целта е нов час, не бутон.
   const [open, setOpen] = useState(mode === "retry" || mode === "cancelled" || mode === "noshow");
-  const [preset, setPreset] = useState<string>("3h");
+  // „по стълбата“ (15.12.2026): следващият опит се насрочва сам; ръчен избор печели.
+  const [preset, setPreset] = useState<string>("auto");
   // Бележката е една за цялата карта и тръгва с бутона, който и да е натиснат —
   // и от затворената карта („Не вдигна“, „Иска той да се обади“), и от отворената.
   const [note, onNote] = useNoteDraft(lead.id);
@@ -160,8 +150,8 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   const noshow = mode === "noshow";
   const fromIvailo = given || cancelled || noshow;
   const noAnswers = lead.no_answers ?? 0;
-  // Два пъти не вдигна → третото обаждане може да е последното.
-  const giveUp = canGiveUp(noAnswers) && lead.stage !== "lost" && lead.stage !== "won";
+  // 7 опита (15.12.2026): предстоящото обаждане е седмото — не вдигне ли, картата излиза от опашката.
+  const posleden = (lead.opit ?? 0) + 1 >= MAX_OPITI && lead.stage !== "lost" && lead.stage !== "won";
   const notes = lead.team_notes ?? [];
 
   const fromForm = lead.form_answers.find((a) => a.question === "С какво се занимава")?.answer ?? null;
@@ -250,12 +240,9 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             🙈 не се яви{lead.missed_at ? ` · ${when(lead.missed_at)}` : ""}
           </span>
         )}
-        {(mode === "search" || mode === "stari") && (
-          <span className={ekBadge("neutral")}>
-            {STAGE_LABEL[lead.stage] ?? lead.stage}
-          </span>
-        )}
       </div>
+      {/* Етапът, опитът и картонът — на всяка карта (15.12.2026). */}
+      <EtapOpit id={lead.id} stage={lead.stage} opit={lead.opit ?? 0} sledvasht={lead.next_followup_at} izcherpanAt={lead.izcherpan_at ?? null} />
 
       {/* Човек на Ивайло (Академията, говорил с него, среща в календара му) — излиза
           само в търсачката, за да знае Димитър с кого говори, ако той се обади. */}
@@ -491,7 +478,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                   <SubmitBtn action="hide" className="border-white/15 text-[var(--color-text-tertiary)]">
                     🙈 Скрий
                   </SubmitBtn>
-                  {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
                 </>
               ) : (
                 <>
@@ -506,14 +492,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                     💬 Говорихме…
                   </button>
                   <WillCallBtn />
-                  {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
                 </>
               )}
             </div>
-            {giveUp && (
+            {posleden && (
               <p className="text-[11px] leading-snug text-rose-200/70">
-                📵 Не вдигна {noAnswers} пъти. Ако и сега не вдигне — „🚫 Спираме да звъним“: картата се затваря и никой няма
-                да му звъни повече.
+                📵 Това е {MAX_OPITI}-ият опит. Не вдигне ли и сега, картата излиза от опашката и отива в „🪫 Изчерпани“.
+                Етапът не се пипа и шефовете могат да я върнат.
               </p>
             )}
             {/* Кога да звънне пак — на самата карта, без да се отваря цялата форма. */}
@@ -677,7 +662,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 </SubmitBtn>
               </div>
               <p className="text-[10px] text-[var(--color-text-tertiary)]">
-                След 7 дни без резултат картата се връща на Ивайло сама, с цялата история.
+                До {MAX_OPITI} опита по стълбата: след 3 ч, следващия работен ден 10:00, по-следващия 15:00, после след 2, 3 и 5 дни. Седми без отговор → „🪫 Изчерпани“.
               </p>
             </div>
 
@@ -696,7 +681,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
               <SubmitBtn action="wrong_number" className="border-white/15 text-[var(--color-text-tertiary)]">
                 ⛔ Грешен номер
               </SubmitBtn>
-              {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
               <a
                 href={calUrl}
                 target="_blank"
@@ -856,19 +840,6 @@ function WillCallBtn() {
   return (
     <SubmitBtn action="will_call" className="border-teal-400/50 text-teal-200">
       📲 Иска той да се обади
-    </SubmitBtn>
-  );
-}
-
-/** Затваря картата на човек, който не вдига — с потвърждение, защото е краен изход. */
-function GiveUpBtn({ name, noAnswers }: { name: string; noAnswers: number }) {
-  return (
-    <SubmitBtn
-      action="give_up"
-      confirmText={`${name} не вдигна ${noAnswers} пъти. Спираме да му звъним? Картата излиза от всички списъци.`}
-      className="border-rose-400/40 text-rose-200"
-    >
-      🚫 Спираме да звъним
     </SubmitBtn>
   );
 }

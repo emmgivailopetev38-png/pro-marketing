@@ -9,10 +9,15 @@
 import { TZ, nextWorkingDayAt } from "@/lib/contacts/followup";
 import { sofiaLocalToIso } from "./time";
 
-export const RETRY_PRESETS = ["3h", "tomorrow", "3d", "7d", "custom"] as const;
+/**
+ * „auto“ (15.12.2026) = по стълбата на 7-те опита (opiti-rules.ts → stalbaSled): подразбирането.
+ * Другите са ръчен избор и печелят пред стълбата.
+ */
+export const RETRY_PRESETS = ["auto", "3h", "tomorrow", "3d", "7d", "custom"] as const;
 export type RetryPreset = (typeof RETRY_PRESETS)[number];
 
 export const RETRY_PRESET_LABEL: Record<RetryPreset, string> = {
+  auto: "по стълбата (авто)",
   "3h": "след 3 часа",
   tomorrow: "утре 10:00",
   "3d": "след 3 дни",
