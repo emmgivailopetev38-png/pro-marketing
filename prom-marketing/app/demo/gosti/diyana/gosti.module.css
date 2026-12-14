@@ -1,0 +1,182 @@
+/* Демо „Асистент за гостите“ (апартаментите в Кабакум). Светло: пясък, дълбоко морско синьо,
+   мастило и златисто като единствен акцент. Unbounded за заглавия, Golos Text за текста.
+   Телефонът е първи; без 100vh; без хоризонтален скрол; всяка стъпка рисува само своя екран. */
+
+.koren {--pyasak:#f4efe6; --pyasak2:#ebe3d4; --byalo:#fffdf9; --m:#0f2a3a; --m2:#3d5563; --m3:#52687a; --l1:#ddd3c2; --l2:#b9ad99; --more:#0f5e73; --more2:#0a4555; --moreF:#e3f0f2; --siv:#e9eef1; --zl:#f2b84b; --zlF:#fdf1d8; --zlT:#5c3d00; --zel:#1d7a4a; --zelF:#e1f3e8;
+  min-height:100%; background:var(--byalo); color:var(--m); font-family:var(--f-tekst), system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%; overflow-x:clip}
+.koren *, .koren *::before, .koren *::after {box-sizing:border-box}
+.koren p {margin:0}
+.koren h1, .koren h2, .koren h3 {margin:0; font-family:var(--f-display), "Arial", sans-serif; font-weight:700; line-height:1.15; letter-spacing:-.01em; text-wrap:balance}
+.koren :focus-visible {outline:3px solid var(--more); outline-offset:2px}
+.koren button {font:inherit; color:inherit}
+.koren a {color:var(--more)}
+
+.obvivka {width:100%; max-width:1160px; margin:0 auto; padding:0 16px}
+.h1 {font-size:clamp(30px, 7.4vw, 54px)}
+.h2 {font-size:clamp(24px, 5.4vw, 34px); margin-bottom:16px}
+.dreben {font-size:15px; color:var(--m3); margin-top:12px}
+.primerno {display:inline-block; vertical-align:middle; padding:0 7px; border-radius:4px; background:var(--zlF); color:var(--zlT); border:1px solid var(--zl); font-size:12px; font-weight:700; line-height:1.6; font-family:var(--f-tekst), sans-serif}
+.primernoTih {font-size:13px; color:var(--m3)}
+.belezhkaMalka {font-size:15px; color:var(--m3)}
+
+/* бутони */
+.btn {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:12px 18px; border-radius:10px; border:2px solid transparent; font-weight:700; font-size:17px; line-height:1.25; text-decoration:none; text-align:center; cursor:pointer; transition:background-color .15s, transform .1s}
+.btn:active {transform:translateY(1px)}
+.btn:disabled {opacity:.55; cursor:default}
+.koren .btnGlaven {background:var(--more); color:#fff}
+.btnGlaven:hover:not(:disabled) {background:var(--more2)}
+.koren .btnVtori {background:#fff; color:var(--more); border-color:var(--more)}
+.koren .btnTih {background:transparent; color:var(--m); border-color:var(--l2)}
+.koren .btnMalak {min-height:44px; padding:8px 12px; font-size:15px; background:#fff; border-color:var(--l2)}
+.puls {position:relative}
+.puls::after {content:""; position:absolute; inset:-5px; border-radius:13px; border:3px solid var(--zl); animation:puls 1.6s ease-out infinite; pointer-events:none}
+@keyframes puls {0% {opacity:.9; transform:scale(.97)} 100% {opacity:0; transform:scale(1.06)}}
+
+/* начало */
+.hero {padding:28px 0 40px; background:var(--pyasak); border-bottom:6px solid var(--more)}
+.heroMrezha {display:grid; gap:28px; align-items:center}
+.nadzaglavie {font-size:15px; font-weight:700; color:var(--more); margin-bottom:10px}
+.podzaglavie {font-size:18px; color:var(--m2); margin-top:16px; max-width:36em}
+.heroButoni {margin-top:22px}
+.heroButoni .btn {width:min(100%, 380px)}
+.sledvashta {margin-top:18px; padding:10px 14px; background:#fff; border-left:4px solid var(--zl); font-size:16px; max-width:36em}
+.heroKarta {background:#fff; border:2px solid var(--m); border-radius:22px; padding:14px; max-width:360px; display:grid; gap:8px}
+.heroGlava {font-weight:700; font-size:14px; color:var(--m3)}
+.heroGotovo {padding:10px; border-radius:10px; background:var(--zl); font-weight:700; text-align:center}
+
+/* секции */
+.sekcia {padding:44px 0}
+.sekciaTyasna {padding:32px 0}
+.sekciaPyasak {background:var(--pyasak)}
+.sekciaDemo {background:var(--pyasak); border-top:1px solid var(--l1); border-bottom:1px solid var(--l1)}
+.sekciaPod {color:var(--m2); margin:-6px 0 18px; max-width:40em}
+.chuhme {list-style:none; margin:0; padding:0; display:grid; gap:14px; max-width:46em}
+.chuhme li {padding-left:16px; border-left:4px solid var(--l1); color:var(--m2)}
+.chuhme li:first-child {border-left-color:var(--zl)}
+.chuhme b {display:block; color:var(--m); font-size:19px; line-height:1.35}
+
+/* рамката като софтуер */
+.rama {background:#fff; border:2px solid var(--m); border-radius:18px; overflow:hidden}
+.ramaLenta {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:var(--m); color:#fff; font-size:16px}
+.simulacia {font-size:13px; font-weight:700; padding:3px 9px; border-radius:4px; background:var(--zl); color:var(--m)}
+.menu {position:relative; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; border-bottom:1px solid var(--l1); background:var(--pyasak)}
+.menuBtn {flex:0 0 auto; min-width:44%; scroll-snap-align:start; min-height:56px; padding:8px 14px; border:0; border-bottom:3px solid transparent; background:transparent; text-align:left; cursor:pointer}
+.menuBtn b {display:block; font-size:16px}
+.menuBtn small {display:block; font-size:13px; color:var(--m3)}
+.menuBtn[aria-current="step"] {border-bottom-color:var(--zl); background:#fff}
+.vodachGore {padding:14px 16px 4px}
+.broi {font-size:14px; color:var(--m3); font-weight:600}
+.stapkaZ {font-size:22px; margin-top:2px}
+.stapkaT {font-size:16px; color:var(--m2); margin-top:4px; max-width:40em}
+.stsena {padding:14px 16px}
+.vodachDolu {display:grid; grid-template-columns:auto 1fr; gap:10px; padding:12px 16px max(12px, env(safe-area-inset-bottom)); border-top:1px solid var(--l1); background:var(--pyasak)}
+.pokazhiKraya {display:block; margin:0 auto; min-height:44px; padding:8px 14px; border:0; background:none; color:var(--m2); text-decoration:underline; cursor:pointer; font-size:15px}
+.belezhka {font-size:14px; color:var(--m3); padding:0 16px 14px; text-align:center}
+.dvePoleta {display:grid; gap:16px; align-items:start}
+.strana {display:grid; gap:12px; min-width:0}
+
+/* нощта */
+.potokKutia {display:grid; gap:10px}
+.potokGlava {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px}
+.potokButoni {display:flex; gap:8px}
+.potok {list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.sabitie {border:1px solid var(--l1); border-radius:12px; padding:10px 12px; background:#fff; animation:vliza .5s ease-out}
+@keyframes vliza {from {opacity:0; transform:translateY(8px)} to {opacity:1; transform:none}}
+.sabitieGore {display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:14px; color:var(--m3)}
+.chas {font-weight:700; color:var(--m); font-variant-numeric:tabular-nums}
+.chasMalak {font-size:13px; color:var(--m3); font-variant-numeric:tabular-nums; min-width:3.2em}
+.hap {font-size:13px; font-weight:700; padding:1px 8px; border-radius:999px; margin-left:auto}
+.hapZel {background:var(--zelF); color:var(--zel)}
+.hapZhalt {background:var(--zlF); color:var(--zlT)}
+.sabitieZ {display:block; font-size:17px; margin-top:4px}
+.redove {list-style:none; margin:6px 0 0; padding:0; display:grid; gap:4px; font-size:15px; color:var(--m2)}
+.redove li {display:flex; gap:8px}
+.redove li[data-koi="asistent"] {color:var(--more2)}
+.redPrevod {color:var(--m3)}
+.potokKrai {display:grid; gap:10px; padding:12px; border-radius:12px; background:var(--zelF); border:1px solid var(--zel)}
+
+/* телефонът */
+.tel {margin:0; display:flex; flex-direction:column; gap:6px; min-width:0; max-width:420px; width:100%}
+.telZaKogo {font-size:14px; font-weight:700; color:var(--m3)}
+.telTyalo {border:3px solid var(--m); border-radius:26px; overflow:hidden; background:var(--siv)}
+.telLenta {display:flex; justify-content:space-between; padding:6px 16px; font-size:13px; font-weight:700; background:var(--m); color:#fff}
+.telEkran {padding:12px; display:grid; gap:10px}
+.mehGost, .mehAz {padding:10px 12px; border-radius:16px; max-width:92%}
+.mehGost {background:#fff; border:1px solid var(--l1); justify-self:start; border-bottom-left-radius:4px}
+.mehAz {background:var(--more); color:#fff; justify-self:end; border-bottom-right-radius:4px}
+.mehKoi {display:block; font-size:12px; font-weight:700; opacity:.8}
+.mehTekst {white-space:pre-line; font-size:16px; line-height:1.45}
+.mehPrevod {white-space:pre-line; font-size:14px; line-height:1.4; margin-top:6px; padding-top:6px; border-top:1px dashed currentColor; opacity:.85}
+.ezik {font-size:14px; color:var(--m2)}
+.izvestie {background:#fff; border-radius:14px; padding:12px; border-left:5px solid var(--zl); display:grid; gap:4px; animation:vliza .4s ease-out}
+.izvestie small, .tiho p {color:var(--m3); font-size:14px}
+.tiho {background:#fff; border-radius:14px; padding:12px; display:grid; gap:4px; animation:vliza .4s ease-out}
+
+/* сегменти, избори, чипове */
+.segment {display:flex; flex-wrap:wrap; gap:6px}
+.segment button, .chipove button {min-height:44px; padding:8px 14px; border-radius:999px; border:2px solid var(--l2); background:#fff; cursor:pointer; font-weight:600; font-size:15px}
+.segment button[aria-pressed="true"], .chipove button[aria-pressed="true"] {background:var(--m); border-color:var(--m); color:#fff}
+.izbor {display:grid; gap:6px}
+.izborEtiket {font-weight:700; font-size:15px}
+.nastroiki {display:grid; gap:14px; padding:14px; border:1px solid var(--l1); border-radius:14px; background:var(--byalo)}
+.nastroikiZ {font-size:17px}
+.chipove {display:flex; flex-wrap:wrap; gap:8px}
+.fakti {margin:0; display:grid; gap:10px}
+.fakti div {padding:10px 12px; border-radius:10px; background:var(--pyasak)}
+.fakti dt {font-size:14px; color:var(--m3); font-weight:700}
+.fakti dd {margin:0}
+.rezervacia {display:grid; gap:2px; padding:12px 14px; border-radius:14px; background:var(--moreF); border:1px solid var(--more)}
+.rezervacia small {color:var(--m3); font-weight:700}
+.verigaRedove {margin:0; padding-left:22px; display:grid; gap:4px; color:var(--m2)}
+
+/* отчетът */
+.chatGlava {font-weight:700; font-size:15px; padding-bottom:6px; border-bottom:1px solid var(--l1)}
+.otchetRed {background:#fff; border-radius:14px; padding:10px 12px; margin-top:8px; animation:vliza .35s ease-out}
+.otchetKrai {margin-top:10px; padding:12px; border-radius:14px; background:var(--zl); font-family:var(--f-display), sans-serif; font-weight:700; font-size:18px; text-align:center; animation:vliza .35s ease-out}
+.otgovori {display:flex; gap:8px; margin-top:10px}
+.otgovori .btn {flex:1}
+.natisnato {display:block; margin-top:6px; color:var(--zel); font-weight:700}
+.pishe {margin-top:8px; font-size:14px; color:var(--m3); font-style:italic}
+
+/* секциите под демото */
+.nakratko {margin:0; display:grid; gap:10px}
+.nakratko div {display:grid; gap:2px; padding:12px 14px; border-left:4px solid var(--more); background:var(--moreF); border-radius:0 10px 10px 0}
+.nakratko dt {font-weight:700}
+.nakratko dd {margin:0; color:var(--m2)}
+.promyana {list-style:none; margin:0; padding:0; display:grid; gap:12px}
+.promyana li {background:#fff; border:1px solid var(--l1); border-radius:12px; padding:12px 14px}
+.promyanaZ {display:block; margin-bottom:6px}
+.promyanaDve {display:grid; gap:8px}
+.promyanaDve p {color:var(--m2)}
+.promyanaDve p:last-child {color:var(--m); font-weight:600}
+.promyanaDve small {display:block; font-size:13px; font-weight:700; color:var(--m3)}
+.promyanaDve p:last-child small {color:var(--more)}
+.vrazva {margin:0; display:grid; gap:16px; max-width:46em}
+.vrazva dt {font-weight:700; font-size:18px}
+.vrazva dd {margin:4px 0 0; color:var(--m2)}
+.vaprosi {display:grid; gap:8px; max-width:46em}
+.vaprosi details {border:1px solid var(--l1); border-radius:10px; background:#fff}
+.vaprosi summary {min-height:52px; padding:13px 16px; font-weight:700; cursor:pointer}
+.vaprosi details p {padding:0 16px 14px; color:var(--m2)}
+.krai {background:var(--pyasak)}
+.kraiRezultat {display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:14px; background:#fff; border:2px solid var(--m); margin-bottom:26px; max-width:520px}
+.kraiRezultat small {display:block; color:var(--m3)}
+.kraiIkona {font-size:30px}
+.kraiTekst {max-width:40em; color:var(--m2)}
+.kraiButoni {display:grid; gap:10px; margin-top:18px; max-width:420px}
+.podpis {padding:22px 16px max(22px, env(safe-area-inset-bottom)); text-align:center; font-size:14px; background:var(--m); color:#fff}
+
+@media (min-width:768px) {
+  .obvivka {padding:0 28px}
+  .heroMrezha {grid-template-columns:1.35fr 1fr}
+  .menuBtn {min-width:0; flex:1}
+  .stsena {padding:18px 22px}
+  .dvePoleta {grid-template-columns:1fr 1fr}
+  .promyanaDve {grid-template-columns:1fr 1fr}
+  .nakratko {grid-template-columns:1fr 1fr}
+  .kraiButoni {grid-template-columns:1fr 1fr; max-width:640px}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .koren *, .koren *::before, .koren *::after {animation:none !important; transition:none !important}
+}
