@@ -34,6 +34,7 @@ import {
   Users,
   UsersRound,
   Video,
+  Gift,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -73,6 +74,7 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   uebinar: { label: "Уебинарът", icon: Video },
   demo: { label: "Демо", icon: Clapperboard },
   materiali: { label: "Материали", icon: BookOpen },
+  demota: { label: "Демота", icon: Gift },
   proekti: { label: "Проекти", icon: Wrench },
   komisioni: { label: "Комисионни", icon: Award },
   asistent: { label: "AI асистент", icon: Bot },
@@ -88,7 +90,7 @@ const GROUPS: Array<{ title: string | null; modules: string[] }> = [
   { title: null, modules: ["dashboard", "otchet"] },
   { title: "Работа", modules: ["zvanene", "kalendar", "liidove", "prodazhbi", "saobshtenia", "zadachi", "napomnyaniya"] },
   { title: "Числа", modules: ["napredak", "marketing", "tablo", "klasacia", "ekipat", "biznes"] },
-  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "proekti", "komisioni"] },
+  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "demota", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
 ];
 

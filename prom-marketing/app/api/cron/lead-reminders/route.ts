@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runLeadReminders } from "@/lib/team/notify";
 import { settlePhoneBookings } from "@/lib/crm/phone-bookings";
+import { syncDemoRegistar } from "@/lib/demo/sync";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -38,5 +39,12 @@ export async function GET(request: Request) {
   } catch (e) {
     phone = { error: e instanceof Error ? e.message : "unknown" };
   }
-  return NextResponse.json({ ...result, phone_bookings: phone }, { status: result.ok ? 200 : 500 });
+  // 🎁 Личните демота от регистъра (lib/demo/registar.ts) влизат в картона сами — веднъж (15.12.2026).
+  let demota: Awaited<ReturnType<typeof syncDemoRegistar>> | { error: string };
+  try {
+    demota = await syncDemoRegistar();
+  } catch (e) {
+    demota = { error: e instanceof Error ? e.message : "unknown" };
+  }
+  return NextResponse.json({ ...result, phone_bookings: phone, demota }, { status: result.ok ? 200 : 500 });
 }

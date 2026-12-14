@@ -25,9 +25,9 @@ const DEFAULTS: Record<TeamRole, TeamModule[]> = {
   // Мениджърът на продажбите (от 24.11.2026, RevStream): хората, срещите и числата на екипа,
   // всички лийдове, бизнесът (реклами, цена на лийд), материалите и цените. Не звъни —
   // затова няма „Звънене“ и никога не влиза в разпределението на лийдовете.
-  manager: ["dashboard", "otchet", "ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "marketing", "uebinar", "materiali", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
-  setter: ["dashboard", "otchet", "zvanene", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
-  sales: ["dashboard", "otchet", "prodazhbi", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "ceni", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
+  manager: ["dashboard", "otchet", "ekipat", "tablo", "biznes", "kalendar", "liidove", "klasacia", "napredak", "marketing", "uebinar", "materiali", "demota", "ceni", "demo", "asistent", "zadachi", "saobshtenia", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
+  setter: ["dashboard", "otchet", "zvanene", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "demota", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
+  sales: ["dashboard", "otchet", "prodazhbi", "tablo", "kalendar", "liidove", "klasacia", "uebinar", "asistent", "zadachi", "saobshtenia", "materiali", "demota", "ceni", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "napomnyaniya"],
   delivery: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "belezhki"],
   marketing: ["proekti", "asistent", "zadachi", "saobshtenia", "materiali", "napredak", "marketing", "belezhki"],
   // Напомнянията (30.11.2026, Росенка): звъни САМО на записаните за уебинара преди него.

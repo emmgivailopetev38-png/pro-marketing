@@ -3,6 +3,7 @@ import { tgNotify } from "@/lib/notifications/telegram";
 import { isoToSofiaLocal } from "@/lib/team/time";
 import { VERTICAL_DEMOS } from "@/lib/email/sequence-layout";
 import { protokolEtiket } from "@/lib/protokol/firmi";
+import { demoZaPath } from "@/lib/demo/registar";
 
 /**
  * Личният линк към демото от писмата — `/demo?k=<първите 8 знака от id-то>`.
@@ -44,12 +45,18 @@ export function demoPageLabel(path: string): string {
   if (!slug) return "голямото демо";
   if (slug === "hotel") return "Хотел / СПА";
   if (slug === "protokol") return protokolEtiket(firma);
+  // Личните демота от регистъра (15.12.2026) — „3D агент за интериора · Илиян Бериша“.
+  const lichno = demoZaPath(path);
+  if (lichno) return `${lichno.tema} · ${lichno.ime}`;
   return VERTICAL_DEMOS.find((d) => d.slug === slug)?.label ?? slug;
 }
 
-/** /demo, /demo/<бранш>, персонализираните /demo/<демо>/<фирма> (напр. /demo/protokol/tisoft) и /otzivi. */
+/**
+ * /demo, /demo/<бранш>, персонализираните /demo/<демо>/<фирма> (напр. /demo/protokol/tisoft),
+ * подстраниците им /demo/<демо>/<фирма>/<част> (/demo/barber/grit/obuchenie, 15.12.2026) и /otzivi.
+ */
 export function isDemoPath(path: string): boolean {
-  return /^\/demo(\/[a-z0-9-]+){0,2}\/?$/.test(path) || isOtziviPath(path);
+  return /^\/demo(\/[a-z0-9-]+){0,3}\/?$/.test(path) || isOtziviPath(path);
 }
 
 export async function recordDemoView(
@@ -90,9 +97,11 @@ export async function recordDemoView(
     const pages = Array.isArray(meta.pages) ? (meta.pages as string[]) : [];
     if (pages.includes(page) || pages.length >= MAX_PAGES) return { logged: false, reason: "already_today" };
     const next = [...pages, page];
+    // Пътищата за деня (15.12.2026) — блокът „🎁 Демота“ в картона брои по тях кое демо е отваряно.
+    const paths = Array.isArray(meta.paths) ? (meta.paths as string[]) : typeof meta.path === "string" ? [meta.path] : [];
     await sb
       .from("contact_activities")
-      .update({ metadata: { ...meta, pages: next }, body: `Страници: ${next.join(", ")}` })
+      .update({ metadata: { ...meta, pages: next, paths: paths.includes(path) ? paths : [...paths, path] }, body: `Страници: ${next.join(", ")}` })
       .eq("id", today.id);
     return { logged: true };
   }
@@ -103,7 +112,7 @@ export async function recordDemoView(
     title: kind === "otzivi" ? "👀 Гледа отзивите" : `👀 Отвори демото от писмото (${page})`,
     body: `Страници: ${page}`,
     occurred_at: now.toISOString(),
-    metadata: { day, kind, pages: [page], k: k.toLowerCase(), path },
+    metadata: { day, kind, pages: [page], paths: [path], k: k.toLowerCase(), path },
     created_by: "demo_tracker",
   });
   await tgNotify.demoViewed(contact.full_name || contact.company || "Лийд", page, contact.id);

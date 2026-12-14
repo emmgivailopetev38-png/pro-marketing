@@ -46,7 +46,13 @@ describe("ключът и страниците", () => {
 
   it("персонализираното демо с протоколите (/demo/protokol/<фирма>)", () => {
     expect(isDemoPath("/demo/protokol/tisoft")).toBe(true);
-    expect(isDemoPath("/demo/protokol/tisoft/x")).toBe(false);
+    // 15.12.2026: и подстраниците на личните демота (/demo/barber/grit/obuchenie) — до 3 нива.
+    expect(isDemoPath("/demo/protokol/tisoft/x")).toBe(true);
+    expect(isDemoPath("/demo/barber/grit/obuchenie")).toBe(true);
+    expect(isDemoPath("/demo/a/b/c/d")).toBe(false);
+    expect(isDemoPath("/demo/barber/grit/../x")).toBe(false);
+    expect(demoPageLabel("/demo/interior/iliyan")).toBe("3D агент за интериора · Илиян Бериша");
+    expect(demoPageLabel("/demo/barber/grit/obuchenie")).toBe("GRIT OS + обучение по AI · GRIT Barber Studio · Пловдив");
     expect(demoPageLabel("/demo/protokol/tisoft")).toBe("Протоколи · ТИСОФТ НЕТ");
     expect(demoPageLabel("/demo/protokol")).toBe("Протоколи (пожароизвестяване)");
   });

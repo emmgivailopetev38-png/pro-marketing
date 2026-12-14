@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
-import { feedUrlFor, loadCalendar } from "@/lib/team/kalendar";
+import { feedUrlFor, firstMeetingDay, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
+import { broiPoIzhod, kalendarHref, periodOt } from "@/lib/team/kalendar-nazad-rules";
+import { sofiaLocalToIso } from "@/lib/team/time";
 import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
@@ -34,6 +36,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   completed: { label: "✅ проведена", cls: "text-emerald-300" },
   no_show: { label: "🙈 не се яви", cls: "text-rose-300" },
   cancelled: { label: "❌ отменена", cls: "text-orange-300" },
+  rejected: { label: "❌ отменена", cls: "text-orange-300" },
 };
 
 function Meeting({
@@ -121,9 +124,10 @@ function Meeting({
         {canMove && <MeetingMove bookingId={m.id} past={past} />}
         {/* 04.12.2026 (Тео): срещата отпадна преди часа ѝ — отменя се веднага и часът се освобождава за друг. */}
         {canMove && !past && <MeetingCancel bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
-        {canOpen && m.phone && (
-          <Link href={`/ekip?q=${encodeURIComponent(m.phone)}`} className="text-[var(--color-text-tertiary)] underline">
-            картата →
+        {/* 15.12.2026: към картона на лийда — цялата история от началото (/ekip/liid/[id]). */}
+        {canOpen && (
+          <Link href={`/ekip/liid/sreshta/${m.id}`} className="font-semibold text-[var(--color-accent-cyan)] underline">
+            картонът →
           </Link>
         )}
       </div>
@@ -137,13 +141,16 @@ function Meeting({
  * „📅 Календар“ — всички срещи на екипа на едно място: кой кога е зает, с кой
  * линк е срещата, как влиза в личния календар на всеки и как се записва (Fathom).
  */
-export default async function KalendarPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string; g?: string }> }) {
+export default async function KalendarPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string; g?: string; sedmica?: string; mesec?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "kalendar")) redirect(homeFor(actor.member));
   const sp = await searchParams;
   const now = new Date();
-  const [nav, data] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true)]);
+  const [nav, data, parva] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true), firstMeetingDay().catch(() => null)]);
+  // 🗂 Историята назад (15.12.2026): седмица/месец от адреса, до първата среща в базата.
+  const period = periodOt(sp, now.toLocaleDateString("sv-SE", { timeZone: TZ }), parva);
+  const istoria = await loadMeetingsBetween(sofiaLocalToIso(`${period.ot}T00:00`) ?? now.toISOString(), sofiaLocalToIso(`${period.doIzkl}T00:00`) ?? now.toISOString());
   const viewer: CalViewer =
     actor.kind === "owner" ? { kind: "owner", id: null, name: actor.name, role: "owner" } : { kind: "member", id: actor.member.id, name: actor.member.full_name, role: actor.member.role };
   const closerIds = new Set(data.closers.map((c) => c.id));
@@ -154,9 +161,13 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
 
   const nowIso = now.toISOString();
   const upcoming = groupByDay(list.filter((m) => m.at >= nowIso && isLive(m.status)));
-  const weekAgoIso = new Date(now.getTime() - 7 * 86_400_000).toISOString();
-  const past = list.filter((m) => m.at < nowIso && m.at >= weekAgoIso).sort((a, b) => b.at.localeCompare(a.at));
-  const unmarked = past.filter((m) => isLive(m.status)).length;
+  // Минала среща на екипа = води я човек от екипа (и бивш клоузър — замразен в срещата), не само днешните клоузъри.
+  const ekipIds = new Set(istoria.members.map((m) => m.id));
+  let past = visibleMeetings(istoria.meetings, viewer, scope, ekipIds);
+  if (pick) past = past.filter((m) => m.closerId === pick);
+  const pastDays = groupByDay([...past].sort((a, b) => a.at.localeCompare(b.at))).reverse();
+  const broi = broiPoIzhod(past, now);
+  const navHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g }, per);
   // ⚠️ Висящите — минали срещи без изход, БЕЗ таван назад (30.11.2026: 13.11, 17.11, 23.11 не се виждаха никъде).
   // Ивайло — всички; мениджърът — срещите на екипа (не личните на Ивайло); клоузърът — своите. Най-старите първи.
   const hanging = visibleHanging(
@@ -187,7 +198,8 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const isCloser = me?.role === "sales";
   const feed = isCloser ? null : feedUrlFor(me ? me.id : "owner");
   const webcal = feed ? feed.replace(/^https:/, "webcal:") : null;
-  const canOpen = allowed(actor, "zvanene");
+  // Картонът на лийда (15.12.2026) — за всеки, който вижда „Лийдове“.
+  const canOpen = allowed(actor, "liidove");
   const canNote = pravoNa(actor, "sreshta") === null;
   const noteViewer = noteViewerOf(actor);
   // „🕐 Премести“: клоузърът — своите срещи; сетърът, мениджърът и Ивайло — срещите на екипа (lib/team/premesti.ts).
@@ -379,23 +391,60 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
           </section>
         )}
 
-        <details className={card}>
-          <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.15em]">
-            🎥 Минали срещи · последните 7 дни · {past.length}
-            {unmarked > 0 ? <span className="ml-2 text-xs font-normal normal-case text-amber-300">⚠️ {unmarked} без отбелязан изход</span> : null}
-          </summary>
-          <ul className="mt-3 space-y-2">
-            {past.map((m) => (
-              <li key={m.id} className="list-none">
-                <p className="mb-1 text-[11px] text-[var(--color-text-tertiary)]">{shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))}</p>
-                <ul>
-                  <Meeting m={m} past canOpen={canOpen} canNote={canNote} noteViewer={noteViewer} canMove={mayMove(m) && isMovable(m.status)} />
-                </ul>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[11px] text-[var(--color-text-tertiary)]">Изходът (проведена · не се яви · DQ) се отбелязва от водещия в „💼 Продажби“.</p>
-        </details>
+        <section className={card} id="istoria">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🗂 История на срещите · {period.label}</h2>
+              <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
+                {broi.vsichki} срещи · ✅ {broi.doshli} дошли · 🙈 {broi.neDoshli} не дошли · ❌ {broi.otmeneni} отменени
+                {broi.bezIzhod > 0 ? <span className="text-amber-300"> · ⚠️ {broi.bezIzhod} без изход</span> : null}
+                {broi.predstoyat > 0 ? ` · 📅 ${broi.predstoyat} предстоят` : ""}. Цъкни „картонът →“ — там е всичко с човека от началото.
+              </p>
+            </div>
+            <nav className="flex flex-wrap items-center gap-1.5" aria-label="Период">
+              {period.prev ? (
+                <Link href={navHref(period.prev)} className={chip(false)}>
+                  ← {period.vid === "sedmica" ? "седмица" : "месец"}
+                </Link>
+              ) : (
+                <span className={`${chip(false)} opacity-40`}>← началото</span>
+              )}
+              {period.next ? (
+                <Link href={navHref(period.next)} className={chip(false)}>
+                  {period.vid === "sedmica" ? "седмица" : "месец"} →
+                </Link>
+              ) : (
+                <span className={`${chip(false)} opacity-40`}>днес</span>
+              )}
+              <Link href={navHref(period.smeni)} className={chip(false)}>
+                {period.vid === "sedmica" ? "📆 Целият месец" : "🗓 По седмици"}
+              </Link>
+              {!period.tekusht && (
+                <Link href={navHref(null)} className={chip(true)}>
+                  Тази седмица
+                </Link>
+              )}
+            </nav>
+          </div>
+          {pastDays.length === 0 ? (
+            <p className="mt-3 text-sm text-[var(--color-text-secondary)]">Няма срещи в този период.</p>
+          ) : (
+            <div className="mt-3 space-y-4">
+              {pastDays.map((d) => (
+                <div key={d.day}>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">{dayLabel(d.day)}</p>
+                  <ul className="space-y-2">
+                    {[...d.meetings].reverse().map((m) => {
+                      const minala = m.at < nowIso;
+                      return <Meeting key={m.id} m={m} past={minala} canOpen={canOpen} canNote={canNote} noteViewer={noteViewer} canMove={mayMove(m) && (!minala || isMovable(m.status))} />;
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[11px] text-[var(--color-text-tertiary)]">Изходът (проведена · не се яви · DQ) се отбелязва от водещия в „💼 Продажби“ или горе при висящите.</p>
+        </section>
 
         <section className="grid gap-4 lg:grid-cols-2">
           <div className={card}>

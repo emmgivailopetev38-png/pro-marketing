@@ -186,7 +186,11 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                 <li key={r.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <p className="text-sm font-semibold">
-                      {r.name} <span className={`ml-1 text-xs font-semibold ${st.cls}`}>{st.short}</span>
+                      {/* 15.12.2026: името води към картона — цялата история от началото. */}
+                      <Link href={`/ekip/liid/${r.id}`} className="underline decoration-white/25 underline-offset-2 hover:text-[var(--color-accent-cyan)]">
+                        {r.name}
+                      </Link>{" "}
+                      <span className={`ml-1 text-xs font-semibold ${st.cls}`}>{st.short}</span>
                       <ProduktChip produkt={r.produkt} small className="ml-2 align-middle" />
                     </p>
                     <p className="text-[11px] text-[var(--color-text-tertiary)]">дошъл {fmtSofia(r.createdAt)}</p>

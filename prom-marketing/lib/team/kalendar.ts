@@ -13,7 +13,7 @@ import { readMeetingNotes } from "./sreshta-belezhki";
 import { zapisaOt } from "./sreshta-closer-rules";
 import type { TeamMember } from "./types";
 
-/** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet. */
+/** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet; историята назад — loadMeetingsBetween. */
 
 export interface CalendarData {
   meetings: CalMeeting[];
@@ -26,7 +26,7 @@ export interface CalendarData {
 const DAY = 86_400_000;
 
 /** Кой я записа: booked_by → подписът „Записа: …“ (sreshta-closer-rules.ts) → Ели по гласовия вход. */
-function bookedByOf(raw: unknown): string | null {
+export function bookedByOf(raw: unknown): string | null {
   const ime = zapisaOt(raw);
   if (ime) return ime;
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
@@ -80,6 +80,48 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
 
   const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
   const defaultId = closerList[0]?.id ?? null;
+  const meetings = await toCalMeetings(sb, rows, members, owned, defaultId);
+
+  const today = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" });
+  return {
+    meetings,
+    setters: members
+      .filter((m) => m.active && m.role === "setter")
+      .map((m) => ({ id: m.id, name: m.full_name, org: (m.org ?? "").trim() || "promarketing", grafik: readGrafik(m.availability ?? null, today) })),
+    closers: closerList.map((m) => ({
+      id: m.id,
+      name: m.full_name,
+      meetUrl: meetUrlFor(m, defaultId),
+      org: (m.org ?? "").trim() || "promarketing",
+      grafik: readGrafik(m.availability ?? null, today),
+    })),
+    members,
+  };
+}
+
+type BookingRed = {
+  id: string;
+  attendee_name: string | null;
+  attendee_phone: string | null;
+  attendee_email: string | null;
+  scheduled_at: string;
+  status: string | null;
+  business: string | null;
+  meeting_url: string | null;
+  recording_url: string | null;
+  duration_minutes: number | null;
+  raw_payload: unknown;
+};
+const BOOKING_COLS = "id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload";
+
+/** Редовете от bookings → срещите за календара (кой води, кой записа, Meet, запис, бележки). Преместените (moved_to) отпадат. */
+async function toCalMeetings(
+  sb: ReturnType<typeof createServiceClient>,
+  rows: BookingRed[],
+  members: TeamMember[],
+  owned: Awaited<ReturnType<typeof loadOwnedKontakti>>,
+  defaultId: string | null
+): Promise<CalMeeting[]> {
   const byId = new Map(members.map((m) => [m.id, m]));
   // Кой води срещата и за кое е човекът (🏢 / 🎓) — едно правило с „💜 Срещите“ (sreshta-kontakt.ts):
   // замразеният в срещата клоузър, иначе собственикът на картона.
@@ -89,7 +131,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
     { index: owned, members }
   );
 
-  const meetings: CalMeeting[] = rows
+  return rows
     .filter((b) => !(b.raw_payload && typeof b.raw_payload === "object" && (b.raw_payload as Record<string, unknown>).moved_to))
     .map((b) => {
       const e = (b.attendee_email ?? "").trim().toLowerCase();
@@ -117,22 +159,39 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
         produkt: i?.produkt ?? null,
       };
     });
+}
 
-  const today = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" });
-  return {
-    meetings,
-    setters: members
-      .filter((m) => m.active && m.role === "setter")
-      .map((m) => ({ id: m.id, name: m.full_name, org: (m.org ?? "").trim() || "promarketing", grafik: readGrafik(m.availability ?? null, today) })),
-    closers: closerList.map((m) => ({
-      id: m.id,
-      name: m.full_name,
-      meetUrl: meetUrlFor(m, defaultId),
-      org: (m.org ?? "").trim() || "promarketing",
-      grafik: readGrafik(m.availability ?? null, today),
-    })),
-    members,
-  };
+/**
+ * „🗂 История на срещите“ (15.12.2026, Ивайло: „календара да виждам назад какво се случва“):
+ * всички срещи в периода [fromIso, toIso) — и отменените, с изхода.
+ */
+export async function loadMeetingsBetween(fromIso: string, toIso: string): Promise<{ meetings: CalMeeting[]; members: TeamMember[] }> {
+  const sb = createServiceClient();
+  const [members, bookings, owned] = await Promise.all([
+    listMembers(),
+    allRows<BookingRed>((from, to) =>
+      sb
+        .from("bookings")
+        .select(BOOKING_COLS)
+        .gte("scheduled_at", fromIso)
+        .lt("scheduled_at", toIso)
+        .order("scheduled_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    loadOwnedKontakti(sb),
+  ]);
+  const closerList = sortClosers(members.filter((m) => m.active && m.role === "sales"));
+  const meetings = await toCalMeetings(sb, bookings.rows, members, owned, closerList[0]?.id ?? null);
+  return { meetings, members };
+}
+
+/** Денят (София) на първата среща в базата — докъде стига историята назад; null — няма срещи. */
+export async function firstMeetingDay(): Promise<string | null> {
+  const sb = createServiceClient();
+  const { data } = await sb.from("bookings").select("scheduled_at").order("scheduled_at", { ascending: true }).limit(1).maybeSingle();
+  const at = (data as { scheduled_at: string } | null)?.scheduled_at;
+  return at ? new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" }) : null;
 }
 
 export interface CloserSlots {
