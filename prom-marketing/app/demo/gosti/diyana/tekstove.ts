@@ -52,13 +52,13 @@ export function privetstvie(s: Sastoyanie): Balonche {
 }
 
 /* Всеки разговор започва с това, че пише AI асистент (и на езика на госта). */
-const EN_AI = "Hi Michael, I'm the AI assistant of the Kabakum apartments. ";
-const BG_AI_MAYKAL = "Здравейте, Майкъл, аз съм AI асистентът на апартаментите в Кабакум. ";
+const EN_AI = "Hi Tom, I'm the AI assistant of the Kabakum apartments. ";
+const BG_AI_TOM = "Здравейте, Том, аз съм AI асистентът на апартаментите в Кабакум. ";
 
 const LYUBIMCI: Record<Lyubimci, { tekst: string; bg: string }> = {
-  ne: { tekst: EN_AI + "Sorry, pets are not allowed in the apartments.", bg: BG_AI_MAYKAL + "Съжаляваме, домашни любимци в апартаментите не се допускат." },
-  malko: { tekst: EN_AI + "A small dog is welcome. Please keep it off the beds and the sofa.", bg: BG_AI_MAYKAL + "Малко куче е добре дошло. Моля, не го качвайте на леглата и дивана." },
-  da: { tekst: EN_AI + "Yes, pets are welcome. Bring its bowl, we have a towel for it.", bg: BG_AI_MAYKAL + "Да, домашните любимци са добре дошли. Вземете му купичката, кърпа за него имаме." },
+  ne: { tekst: EN_AI + "Sorry, pets are not allowed in the apartments.", bg: BG_AI_TOM + "Съжаляваме, домашни любимци в апартаментите не се допускат." },
+  malko: { tekst: EN_AI + "A small dog is welcome. Please keep it off the beds and the sofa.", bg: BG_AI_TOM + "Малко куче е добре дошло. Моля, не го качвайте на леглата и дивана." },
+  da: { tekst: EN_AI + "Yes, pets are welcome. Please bring your pet's bowl. We have a towel for it.", bg: BG_AI_TOM + "Да, домашните любимци са добре дошли. Вземете му купичката, кърпа за него имаме." },
 };
 
 export type VaprosGost = { ezik: Ezik; gost: string; vapros: string; vaprosBg: string; otgovor: (s: Sastoyanie) => { tekst: string; bg: string }; zavisiOt: string };
@@ -74,7 +74,7 @@ export const VAPROSI_GOSTI: VaprosGost[] = [
   },
   {
     ezik: "en",
-    gost: "Майкъл",
+    gost: "Том",
     vapros: "Can we bring our dog?",
     vaprosBg: "Може ли да доведем кучето си?",
     otgovor: (s) => LYUBIMCI[s.lyubimci],
