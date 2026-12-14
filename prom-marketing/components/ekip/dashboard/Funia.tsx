@@ -2,9 +2,11 @@ import type { DashStapka } from "@/lib/team/dashboard-types";
 import { EK_CARD } from "@/components/ekip/ui";
 import { num, pct } from "./format";
 import { SecHead, Tip } from "./Tip";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { sl, type SpQ } from "./spisak-link";
 
 /** „Фуния на периода“ — един цвят върху сива пътечка; ширината е спрямо първата стъпка. */
-export function Funia({ funia }: { funia: DashStapka[] }) {
+export function Funia({ funia, sq }: { funia: DashStapka[]; sq?: SpQ }) {
   const base = funia[0]?.value ?? 0;
   const summary = funia.map((s) => `${s.label} ${num(s.value)}`).join(", ");
   return (
@@ -27,7 +29,11 @@ export function Funia({ funia }: { funia: DashStapka[] }) {
                   <Tip align={i === 0 ? "left" : "center"}>{tip}</Tip>
                 </span>
                 <span className="min-w-[4.5rem] text-right leading-tight">
-                  <span className="block text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">{num(s.value)}</span>
+                  <span className="block text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">
+                    <ChisloLink href={sl(sq, s.key)} title={s.label} hint={false}>
+                      {num(s.value)}
+                    </ChisloLink>
+                  </span>
                   {s.otPredishnata !== null && <span className="block text-[11px] tabular-nums text-[var(--color-text-tertiary)]">{pct(s.otPredishnata)} от горното</span>}
                 </span>
               </li>

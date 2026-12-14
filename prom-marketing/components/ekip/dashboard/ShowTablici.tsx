@@ -4,6 +4,9 @@ import { EK_CARD, EK_EMPTY } from "@/components/ekip/ui";
 import { TB, ktoHref, num, pct, showupBoya } from "./format";
 import type { DashParams } from "./PeriodBar";
 import { SecHead } from "./Tip";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import type { SpisakFiltri, SpisakMetrika } from "@/lib/team/spisak-metriki";
+import { sl, type SpQ } from "./spisak-link";
 
 /** Процент + лента в цвета на състоянието (зелено ≥ 60 %, жълто 40–59 %, червено < 40 %). */
 export function ShowMeter({ v }: { v: number | null }) {
@@ -19,8 +22,13 @@ export function ShowMeter({ v }: { v: number | null }) {
 }
 
 /** Нулата е бледа, за да изпъкват редовете с работа. */
-function N({ v }: { v: number }) {
-  return v === 0 ? <span className="text-[var(--color-text-tertiary)]">0</span> : <>{num(v)}</>;
+function N({ v, href, title }: { v: number; href?: string | null; title?: string }) {
+  if (v === 0) return <span className="text-[var(--color-text-tertiary)]">0</span>;
+  return (
+    <ChisloLink href={href} title={title} hint={false}>
+      {num(v)}
+    </ChisloLink>
+  );
 }
 
 const COLS = ["Срещи", "Дошли", "Не дошли", "Без изход", "Предстоят", "Show-up"];
@@ -37,6 +45,7 @@ export function ShowTablici({
   hora,
   basePath,
   params,
+  sq,
 }: {
   poProizhod: DashShowRed[];
   poZapisvane: DashShowRed[];
@@ -44,11 +53,13 @@ export function ShowTablici({
   hora?: DashChovek[];
   basePath?: string;
   params?: DashParams;
+  /** периодът и човекът на таблото — за линковете „→ виж кои са“ */
+  sq?: SpQ;
 }) {
-  const grupi = [
-    { title: "По произход на лийда", rows: poProizhod, chovek: false },
-    { title: "По това кой е записал срещата", rows: poZapisvane, chovek: true },
-    { title: "По продукт", rows: poProdukt, chovek: false },
+  const grupi: Array<{ title: string; rows: DashShowRed[]; chovek: boolean; filtar: (k: string) => Partial<SpisakFiltri> }> = [
+    { title: "По произход на лийда", rows: poProizhod, chovek: false, filtar: (k: string) => ({ proizhod: k as SpisakFiltri["proizhod"] }) },
+    { title: "По това кой е записал срещата", rows: poZapisvane, chovek: true, filtar: (k: string) => ({ zapisal: k }) },
+    { title: "По продукт", rows: poProdukt, chovek: false, filtar: (k: string) => ({ produkt: k }) },
   ].filter((g) => g.rows.length > 0);
   return (
     <section className={EK_CARD}>
@@ -79,6 +90,7 @@ export function ShowTablici({
                 </tr>
                 {g.rows.map((r) => {
                   const link = g.chovek && basePath && params && hora?.some((h) => h.key === r.key) ? ktoHref(basePath, params, r.key) : null;
+                  const h = (m: SpisakMetrika) => sl(sq, m, g.filtar(r.key));
                   return (
                     <tr key={r.key} className="hover:bg-white/[0.04]">
                       <th scope="row" className={`${TB.tdFirst} max-w-[16rem] truncate font-normal text-[var(--color-text-primary)]`} title={r.label}>
@@ -91,22 +103,28 @@ export function ShowTablici({
                         )}
                       </th>
                       <td className={TB.td}>
-                        <N v={r.sreshti} />
+                        <N v={r.sreshti} href={h("pografik")} title={`${r.label} · срещи`} />
                       </td>
                       <td className={TB.td}>
-                        <N v={r.provedeni} />
+                        <N v={r.provedeni} href={h("provedeni")} title={`${r.label} · дошли`} />
                       </td>
                       <td className={TB.td}>
-                        <N v={r.neDoshli} />
+                        <N v={r.neDoshli} href={h("nedoshli")} title={`${r.label} · не дошли`} />
                       </td>
                       <td className={TB.td}>
-                        <N v={r.bezIzhod} />
+                        <N v={r.bezIzhod} href={h("bezizhod")} title={`${r.label} · без изход`} />
                       </td>
                       <td className={TB.td}>
-                        <N v={r.predstoyat} />
+                        <N v={r.predstoyat} href={h("predstoyat")} title={`${r.label} · предстоят`} />
                       </td>
                       <td className={TB.td}>
-                        <ShowMeter v={r.showRate} />
+                        {r.showRate !== null ? (
+                          <ChisloLink href={h("showup")} title={`${r.label} · show-up`} hint={false}>
+                            <ShowMeter v={r.showRate} />
+                          </ChisloLink>
+                        ) : (
+                          <ShowMeter v={r.showRate} />
+                        )}
                       </td>
                     </tr>
                   );

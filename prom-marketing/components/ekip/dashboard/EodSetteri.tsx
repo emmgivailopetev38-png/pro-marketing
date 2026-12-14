@@ -6,6 +6,9 @@ import { TB, ktoHref, num, pct } from "./format";
 import type { DashParams } from "./PeriodBar";
 import { ShowMeter } from "./ShowTablici";
 import { SecHead } from "./Tip";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import type { SpisakFiltri, SpisakMetrika } from "@/lib/team/spisak-metriki";
+import { sl, type SpQ } from "./spisak-link";
 
 const ROLE: Partial<Record<DashChovek["role"], string>> = {
   setter: "сетър",
@@ -80,6 +83,7 @@ export function EodSetteri({
   basePath,
   params,
   otchetHref,
+  sq,
 }: {
   setteri: DashSetterRed[];
   obshto: Omit<DashSetterRed, "chovek"> | null;
@@ -88,7 +92,11 @@ export function EodSetteri({
   params?: DashParams;
   /** линкът към „Отчет EOD“ — само за който вижда модула (11.12.2026) */
   otchetHref?: string | null;
+  /** периодът на таблото — за „→ виж кои са“ (редовете са винаги целият екип, без ?kto=) */
+  sq?: SpQ;
 }) {
+  // „Общо“ на записаните е сборът САМО на хората в отчета (без записалите се сами и Ели).
+  const svoi = setteri.map((r) => r.chovek.key).join(",");
   const cols: { label: string; hint: string }[] = [
     { label: "Набирания", hint: "Всички обаждания в периода" },
     { label: "Вдигнали", hint: "Колко са вдигнали и какъв дял са от набиранията с отбелязан изход" },
@@ -100,26 +108,35 @@ export function EodSetteri({
     { label: "Уебинар", hint: "Пратени на уебинара" },
   ];
   const malko = (v: string) => <span className="ml-1.5 inline-block min-w-[2.75rem] text-xs font-normal text-[var(--color-text-tertiary)]">{v}</span>;
-  const cells = (r: Omit<DashSetterRed, "chovek">, arrows: boolean) => [
+  const cells = (r: Omit<DashSetterRed, "chovek">, arrows: boolean, key: string | null, ime: string) => {
+    const obazh = (m: SpisakMetrika) => sl(sq, m, key ? { kto: key } : {}, true);
+    const sresht = (m: SpisakMetrika) => sl(sq, m, { zapisal: key ?? svoi } as Partial<SpisakFiltri>, true);
+    const L = (href: string | null, v: React.ReactNode, t: string) => (
+      <ChisloLink href={href} title={`${t} · ${ime}`} hint={false}>
+        {v}
+      </ChisloLink>
+    );
+    return [
     <>
-      {num(r.nabirania)}
+      {L(obazh("nabirania"), num(r.nabirania), "Набирания")}
       {arrows ? <Strelka sega={r.nabirania} predi={r.prediNabirania} /> : <Strelka sega={0} predi={0} />}
     </>,
     <>
-      {num(r.vdignali)}
+      {L(obazh("vdignali"), num(r.vdignali), "Вдигнали")}
       {malko(pct(r.vdignaliPct))}
     </>,
-    num(r.razgovori),
-    num(r.followUp),
+    L(obazh("razgovori"), num(r.razgovori), "Разговори"),
+    L(obazh("followup"), num(r.followUp), "Follow-up"),
     <>
-      {num(r.zapisani)}
+      {L(sresht("zapisani"), num(r.zapisani), "Записани срещи")}
       {arrows ? <Strelka sega={r.zapisani} predi={r.prediZapisani} /> : <Strelka sega={0} predi={0} />}
-      {malko(pct(r.zapisvanePct))}
+      {r.zapisvanePct !== null && key ? L(sresht("zapisvane"), malko(pct(r.zapisvanePct)), "Записване %") : malko(pct(r.zapisvanePct))}
     </>,
-    <ShowMeter key="showup" v={r.showRate} />,
-    num(r.dq),
-    num(r.naUebinar),
+    r.showRate !== null ? L(sresht("showup"), <ShowMeter key="showup" v={r.showRate} />, "Show-up") : <ShowMeter key="showup" v={r.showRate} />,
+    L(obazh("dqobazhdane"), num(r.dq), "DQ"),
+    L(obazh("uebinar"), num(r.naUebinar), "Пратени на уебинара"),
   ];
+  };
   return (
     <section className={EK_CARD}>
       <SecHead title="Дневен отчет · звънене (EOD)" sub="Всеки, който е звънял в периода. Малкият процент е делът; ▲▼ — спрямо предишния период.">
@@ -148,7 +165,7 @@ export function EodSetteri({
                 return (
                   <tr key={r.chovek.key} className={hl ? ROW_HL : "hover:bg-white/[0.04]"}>
                     <ChovekCell c={r.chovek} highlight={hl} href={redHref(basePath, params, r.chovek.key, hl)} />
-                    {cells(r, true).map((v, i) => (
+                    {cells(r, true, r.chovek.key, r.chovek.name).map((v, i) => (
                       <td key={cols[i].label} className={TB.td}>
                         {v}
                       </td>
@@ -163,7 +180,7 @@ export function EodSetteri({
                   <th scope="row" className={TB.tdFirst}>
                     Общо
                   </th>
-                  {cells(obshto, false).map((v, i) => (
+                  {cells(obshto, false, null, "Общо").map((v, i) => (
                     <td key={cols[i].label} className={TB.td}>
                       {v}
                     </td>

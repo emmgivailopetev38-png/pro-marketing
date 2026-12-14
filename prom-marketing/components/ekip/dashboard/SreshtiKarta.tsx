@@ -4,18 +4,21 @@ import type { DashSreshti } from "@/lib/team/dashboard-types";
 import { EK_CARD } from "@/components/ekip/ui";
 import { num, pct } from "./format";
 import { SecHead, Swatch, Tip } from "./Tip";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import type { SpisakMetrika } from "@/lib/team/spisak-metriki";
+import { sl, type SpQ } from "./spisak-link";
 
 function sreshtiDuma(n: number): string {
   return n === 1 ? "среща" : "срещи";
 }
 
 /** „Срещите в периода“ — show-up горе, една разделена лента и легенда с числата. */
-export function SreshtiKarta({ s, bezIzhodHref }: { s: DashSreshti; bezIzhodHref: string }) {
+export function SreshtiKarta({ s, bezIzhodHref, sq }: { s: DashSreshti; bezIzhodHref: string; sq?: SpQ }) {
   const segs = [
-    { key: "provedeni", label: "Дошли", value: s.provedeni, color: "var(--tb-good)" },
-    { key: "neDoshli", label: "Не дошли", value: s.neDoshli, color: "var(--tb-crit)" },
-    { key: "bezIzhod", label: "Без отбелязан изход", value: s.bezIzhod, color: "var(--tb-warn)" },
-    { key: "predstoyat", label: "Предстоят", value: s.predstoyat, color: "var(--tb-neutral)" },
+    { key: "provedeni", m: "provedeni" as SpisakMetrika, label: "Дошли", value: s.provedeni, color: "var(--tb-good)" },
+    { key: "neDoshli", m: "nedoshli" as SpisakMetrika, label: "Не дошли", value: s.neDoshli, color: "var(--tb-crit)" },
+    { key: "bezIzhod", m: "bezizhod" as SpisakMetrika, label: "Без отбелязан изход", value: s.bezIzhod, color: "var(--tb-warn)" },
+    { key: "predstoyat", m: "predstoyat" as SpisakMetrika, label: "Предстоят", value: s.predstoyat, color: "var(--tb-neutral)" },
   ];
   const shown = segs.filter((x) => x.value > 0);
   const total = s.poGrafik;
@@ -32,9 +35,16 @@ export function SreshtiKarta({ s, bezIzhodHref }: { s: DashSreshti; bezIzhodHref
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="text-[30px] font-semibold leading-none tabular-nums text-[var(--color-text-primary)]">{pct(s.showRate)}</p>
+            <p className="text-[30px] font-semibold leading-none tabular-nums text-[var(--color-text-primary)]">
+              <ChisloLink href={sl(sq, "showup")} title="Show-up — дошли и не дошли">
+                {pct(s.showRate)}
+              </ChisloLink>
+            </p>
             <p className="text-[13px] text-[var(--color-text-secondary)]">
-              Show-up · {num(s.provedeni)} дошли от {num(yasni)} с ясен изход
+              Show-up · {num(s.provedeni)} дошли от {num(yasni)} с ясен изход ·{" "}
+              <ChisloLink href={sl(sq, "pografik")} title="Срещите по график" hint={false}>
+                {num(total)} по график
+              </ChisloLink>
             </p>
           </div>
           <p className="mt-1 text-[13px] text-[var(--color-text-tertiary)]">
@@ -74,7 +84,11 @@ export function SreshtiKarta({ s, bezIzhodHref }: { s: DashSreshti; bezIzhodHref
               <li key={x.key} className="flex items-center gap-2">
                 <Swatch color={x.color} />
                 <span className="text-[var(--color-text-secondary)]">{x.label}</span>
-                <span className="ml-auto font-semibold tabular-nums text-[var(--color-text-primary)]">{num(x.value)}</span>
+                <span className="ml-auto font-semibold tabular-nums text-[var(--color-text-primary)]">
+                  <ChisloLink href={sl(sq, x.m)} title={x.label} hint={false}>
+                    {num(x.value)}
+                  </ChisloLink>
+                </span>
               </li>
             ))}
           </ul>
@@ -82,12 +96,20 @@ export function SreshtiKarta({ s, bezIzhodHref }: { s: DashSreshti; bezIzhodHref
             <li className="flex items-center gap-2">
               <span aria-hidden className="inline-block size-2.5 shrink-0" />
               <span className="text-[var(--color-text-tertiary)]">Отменени (извън лентата)</span>
-              <span className="ml-auto tabular-nums text-[var(--color-text-secondary)]">{num(s.otmeneni)}</span>
+              <span className="ml-auto tabular-nums text-[var(--color-text-secondary)]">
+                <ChisloLink href={sl(sq, "otmeneni")} title="Отменени" hint={false}>
+                  {num(s.otmeneni)}
+                </ChisloLink>
+              </span>
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden className="inline-block size-2.5 shrink-0" />
               <span className="text-[var(--color-text-tertiary)]">Преместени (броят се с новия час)</span>
-              <span className="ml-auto tabular-nums text-[var(--color-text-secondary)]">{num(s.premesteni)}</span>
+              <span className="ml-auto tabular-nums text-[var(--color-text-secondary)]">
+                <ChisloLink href={sl(sq, "premesteni")} title="Преместени" hint={false}>
+                  {num(s.premesteni)}
+                </ChisloLink>
+              </span>
             </li>
           </ul>
 

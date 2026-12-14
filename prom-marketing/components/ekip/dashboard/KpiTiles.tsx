@@ -4,6 +4,8 @@ import type { DashDenRed, DashKpi } from "@/lib/team/dashboard-types";
 import { EK_CARD } from "@/components/ekip/ui";
 import { num, pct } from "./format";
 import { Sparkline } from "./Sparkline";
+import type { SpisakMetrika } from "@/lib/team/spisak-metriki";
+import { sl, type SpQ } from "./spisak-link";
 
 const ICON: Record<DashKpi["key"], LucideIcon> = {
   liidove: Users,
@@ -14,10 +16,17 @@ const ICON: Record<DashKpi["key"], LucideIcon> = {
   sdelki: Handshake,
 };
 
-/** Плочките, които водят някъде при клик — само където има естествена страница. */
-const HREF: Partial<Record<DashKpi["key"], { href: string; title: string }>> = {
-  liidove: { href: "/ekip/liidove", title: "Отваря „Лийдове“" },
-  zapisani: { href: "/ekip/kalendar", title: "Отваря „Календар“" },
+/**
+ * Всяка плочка води към „Откъде идва числото“ (15.12.2026) — точно редовете зад нея,
+ * със същия период и човек. Процентите показват двете групи (числител и знаменател).
+ */
+const METRIKA: Record<DashKpi["key"], SpisakMetrika> = {
+  liidove: "liidove",
+  nabirania: "nabirania",
+  vdignali: "vdignali",
+  zapisani: "zapisani",
+  showup: "showup",
+  sdelki: "sdelki",
 };
 
 /** Серията за мини-тенденцията — от редовете „По дни“ (най-новият ден идва пръв → обръщаме). */
@@ -82,14 +91,15 @@ function Delta({ k }: { k: DashKpi }) {
 }
 
 /** Шестте числа в горния ред. С `dni` всяка плочка носи и мини-тенденция през периода. */
-export function KpiTiles({ kpi, dni }: { kpi: DashKpi[]; dni?: DashDenRed[] }) {
+export function KpiTiles({ kpi, dni, sq }: { kpi: DashKpi[]; dni?: DashDenRed[]; sq?: SpQ }) {
   return (
     <section aria-label="Главните числа" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       {kpi.map((k) => {
         const Icon = ICON[k.key] ?? Users;
         const value = k.vid === "procent" ? pct(k.value) : num(k.value);
         const predi = k.vid === "procent" ? pct(k.predi) : num(k.predi);
-        const link = HREF[k.key];
+        const href = sl(sq, METRIKA[k.key]);
+        const link = href ? { href, title: "Виж кои са — редовете зад числото" } : null;
         const inner = (
           <>
             <div className="flex items-start justify-between gap-2">
@@ -98,9 +108,10 @@ export function KpiTiles({ kpi, dni }: { kpi: DashKpi[]; dni?: DashDenRed[] }) {
                 <Icon className="size-4" />
               </span>
             </div>
-            <p className="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-[var(--color-text-primary)] sm:text-[30px]">{value}</p>
+            <p className="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-[var(--color-text-primary)] decoration-[var(--color-accent-cyan)] underline-offset-4 group-hover:underline sm:text-[30px]">{value}</p>
             <Delta k={k} />
             {k.poyasnenie && <p className="mt-0.5 text-xs leading-4 text-[var(--color-text-tertiary)]">{k.poyasnenie}</p>}
+            {link && <p className="mt-1 hidden text-[11px] text-[var(--color-accent-cyan)] group-hover:block">→ виж кои са</p>}
             {dni && (
               <div className="mt-2">
                 <Sparkline points={seriya(k.key, dni)} />

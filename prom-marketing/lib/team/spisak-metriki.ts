@@ -123,3 +123,31 @@ export function spisakHref(
 export function periodParams(period: { key: string; sega: { otDen: string; doDen: string } }): { p?: string; ot?: string; do?: string } {
   return period.key === "izbor" ? { ot: period.sega.otDen, do: period.sega.doDen } : { p: period.key };
 }
+
+// ── „По дни“ → свой период ──────────────────────────────────────────────────
+
+function plusDni(key: string, n: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** Покритите дни на „По дни“: при период под 7 дни — последните 14 (както в buildDashboard). */
+export function pokritieNaDni(period: { sega: { otDen: string; doDen: string; dni: number } }): { ot: string; do: string } {
+  return { ot: period.sega.dni >= 7 ? period.sega.otDen : plusDni(period.sega.doDen, -13), do: period.sega.doDen };
+}
+
+/**
+ * Дните зад един ред от „По дни“ (ден, седмица от понеделник или месец), отрязани до покритите —
+ * линкът става „Свой период“ ?ot=&do= и списъкът брои точно като реда.
+ */
+export function dniNaReda(key: string, grupirane: "den" | "sedmica" | "mesec", pokritie: { ot: string; do: string }): { ot: string; do: string } {
+  let ot = key;
+  let doD = key;
+  if (grupirane === "sedmica") doD = plusDni(key, 6);
+  else if (grupirane === "mesec") {
+    ot = `${key}-01`;
+    const [y, m] = key.split("-").map(Number);
+    doD = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  }
+  return { ot: ot < pokritie.ot ? pokritie.ot : ot, do: doD > pokritie.do ? pokritie.do : doD };
+}

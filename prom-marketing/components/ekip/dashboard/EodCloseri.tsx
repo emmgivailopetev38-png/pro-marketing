@@ -5,6 +5,9 @@ import type { DashParams } from "./PeriodBar";
 import { ShowMeter } from "./ShowTablici";
 import { SecHead } from "./Tip";
 import { ChovekCell, OtchetLink, ROW_HL, redHref } from "./EodSetteri";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import type { SpisakMetrika } from "@/lib/team/spisak-metriki";
+import { sl, type SpQ } from "./spisak-link";
 
 /** „Дневен отчет · срещи (EOD)“ — по човек, който води срещи, с ред „Общо“. */
 export function EodCloseri({
@@ -15,6 +18,7 @@ export function EodCloseri({
   basePath,
   params,
   otchetHref,
+  sq,
 }: {
   closeri: DashCloserRed[];
   obshto: Omit<DashCloserRed, "chovek"> | null;
@@ -24,28 +28,43 @@ export function EodCloseri({
   params?: DashParams;
   /** линкът към „Отчет EOD“ — само за който вижда модула (11.12.2026) */
   otchetHref?: string | null;
+  /** периодът на таблото — за „→ виж кои са“ (редовете са винаги целият екип, без ?kto=) */
+  sq?: SpQ;
 }) {
   const cols = ["Срещи", "Дошли", "Не дошли", "Show-up", "Без изход", "Предстоят", "Отменени", "DQ", "Оферти", "Сделки", "Затваряне", ...(imaPari ? ["Стойност"] : [])];
-  const cells = (r: Omit<DashCloserRed, "chovek">) => [
-    num(r.poGrafik),
-    num(r.provedeni),
-    num(r.neDoshli),
-    <ShowMeter key="showup" v={r.showRate} />,
-    r.bezIzhod > 0 ? (
-      <span className={ekBadge("amber")} title="Часът е минал, а никой не е отбелязал как е минала срещата">
-        ⚠️ {num(r.bezIzhod)}
-      </span>
-    ) : (
-      num(0)
-    ),
-    num(r.predstoyat),
-    num(r.otmeneni),
-    num(r.dq),
-    num(r.oferti),
-    num(r.sdelki),
-    pct(r.closeRate),
-    ...(imaPari ? [eur(r.stoinost)] : []),
-  ];
+  const cells = (r: Omit<DashCloserRed, "chovek">, key: string | null, ime: string) => {
+    // Редът на човека → срещите, които ВОДИ (и неговите оферти/сделки); „Общо“ → целият екип.
+    const h = (m: SpisakMetrika) => sl(sq, m, key ? { vodi: key } : {}, true);
+    const L = (m: SpisakMetrika, v: React.ReactNode, t: string) => (
+      <ChisloLink href={h(m)} title={`${t} · ${ime}`} hint={false}>
+        {v}
+      </ChisloLink>
+    );
+    return [
+      L("pografik", num(r.poGrafik), "Срещи"),
+      L("provedeni", num(r.provedeni), "Дошли"),
+      L("nedoshli", num(r.neDoshli), "Не дошли"),
+      r.showRate !== null ? L("showup", <ShowMeter key="showup" v={r.showRate} />, "Show-up") : <ShowMeter key="showup" v={r.showRate} />,
+      r.bezIzhod > 0 ? (
+        L(
+          "bezizhod",
+          <span className={ekBadge("amber")} title="Часът е минал, а никой не е отбелязал как е минала срещата">
+            ⚠️ {num(r.bezIzhod)}
+          </span>,
+          "Без изход"
+        )
+      ) : (
+        num(0)
+      ),
+      L("predstoyat", num(r.predstoyat), "Предстоят"),
+      L("otmeneni", num(r.otmeneni), "Отменени"),
+      L("dq", num(r.dq), "DQ на срещата"),
+      L("oferti", num(r.oferti), "Оферти"),
+      L("sdelki", num(r.sdelki), "Сделки"),
+      r.closeRate !== null ? L("closerate", pct(r.closeRate), "Затваряне") : pct(r.closeRate),
+      ...(imaPari ? [r.stoinost !== null ? L("sdelki", eur(r.stoinost), "Стойност — сделките") : eur(r.stoinost)] : []),
+    ];
+  };
   return (
     <section className={EK_CARD}>
       <SecHead title="Дневен отчет · срещи (EOD)" sub="Срещите по час в периода; офертите и сделките — по датата им. Затваряне = сделки ÷ дошли.">
@@ -74,7 +93,7 @@ export function EodCloseri({
                 return (
                   <tr key={r.chovek.key} className={hl ? ROW_HL : "hover:bg-white/[0.04]"}>
                     <ChovekCell c={r.chovek} highlight={hl} href={redHref(basePath, params, r.chovek.key, hl)} />
-                    {cells(r).map((v, i) => (
+                    {cells(r, r.chovek.key, r.chovek.name).map((v, i) => (
                       <td key={cols[i]} className={TB.td}>
                         {v}
                       </td>
@@ -89,7 +108,7 @@ export function EodCloseri({
                   <th scope="row" className={TB.tdFirst}>
                     Общо
                   </th>
-                  {cells(obshto).map((v, i) => (
+                  {cells(obshto, null, "Общо").map((v, i) => (
                     <td key={cols[i]} className={TB.td}>
                       {v}
                     </td>

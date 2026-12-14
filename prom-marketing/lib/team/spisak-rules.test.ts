@@ -4,7 +4,7 @@ import type { NapredakActivity } from "./napredak-rules";
 import type { Buker } from "./sreshti-filtar-rules";
 import type { DashChovek, DashPeriod } from "./dashboard-types";
 import { spisakBroi, spisakRedove } from "./spisak-rules";
-import { parseSpisakFiltri, spisakHref, periodParams, SPISAK_METRIKI, type SpisakFiltri } from "./spisak-metriki";
+import { dniNaReda, parseSpisakFiltri, periodParams, pokritieNaDni, spisakHref, SPISAK_METRIKI, type SpisakFiltri } from "./spisak-metriki";
 import { avtoZaPeriod, setterAvto, closerAvto } from "./otchet-rules";
 
 /**
@@ -270,6 +270,43 @@ describe("spisak · „По дни“ — клик на ден = свой пер
       expect(N({ m: "nedoshli" }, period)).toBe(red.neDoshli);
       expect(N({ m: "sdelki" }, period)).toBe(red.sdelki);
     }
+  });
+});
+
+describe("spisak · „По дни“ по седмици и месеци, и „Общо“", () => {
+  it("редът на седмицата/месеца = свой период от неговите дни (отрязани до покритите)", () => {
+    for (const gr of ["sedmica", "mesec"] as const) {
+      for (const period of [dashPeriod({ p: "30d", now: NOW }), dashPeriod({ p: "dnes", now: NOW })]) {
+        const d = buildDashboard(VHOD, { period, now: NOW, grupirane: gr, kto: "sezer", vizhdaPari: ALL });
+        const pokr = pokritieNaDni(period);
+        for (const red of d.dni) {
+          const dn = dniNaReda(red.key, gr, pokr);
+          const p = dashPeriod({ ot: dn.ot, do: dn.do, now: NOW });
+          expect([red.key, N({ m: "nabirania", kto: "sezer" }, p), N({ m: "zapisani", kto: "sezer" }, p), N({ m: "pografik", kto: "sezer" }, p)]).toEqual([
+            red.key,
+            red.nabirania,
+            red.zapisani,
+            red.poGrafik,
+          ]);
+        }
+        const po = dashPeriod({ ot: pokr.ot, do: pokr.do, now: NOW });
+        expect([N({ m: "liidove" }, po), N({ m: "nabirania", kto: "sezer" }, po), N({ m: "sdelki", kto: "sezer" }, po)]).toEqual([d.dniObshto.liidove, d.dniObshto.nabirania, d.dniObshto.sdelki]);
+      }
+    }
+    expect(dniNaReda("2026-12-07", "sedmica", { ot: "2026-11-27", do: "2026-12-10" })).toEqual({ ot: "2026-12-07", do: "2026-12-10" });
+    expect(dniNaReda("2026-11", "mesec", { ot: "2026-11-27", do: "2026-12-10" })).toEqual({ ot: "2026-11-27", do: "2026-11-30" });
+  });
+});
+
+describe("spisak · „От началото“", () => {
+  it("бройките = таблото за целия период", () => {
+    const p = dashPeriod({ p: "vsichko", nachalo: "2026-11-01", now: NOW });
+    const d = buildDashboard(VHOD, { period: p, now: NOW, vizhdaPari: ALL });
+    expect(N({ m: "liidove" }, p)).toBe(kpi(d, "liidove").value);
+    expect(N({ m: "nabirania" }, p)).toBe(kpi(d, "nabirania").value);
+    expect(N({ m: "zapisani" }, p)).toBe(kpi(d, "zapisani").value);
+    expect(N({ m: "sdelki" }, p)).toBe(3); // c24 (30.11), c20, c21
+    expect(N({ m: "sdelki" }, p)).toBe(kpi(d, "sdelki").value);
   });
 });
 

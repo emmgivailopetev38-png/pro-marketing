@@ -11,6 +11,8 @@ import { EodSetteri } from "./EodSetteri";
 import { EodCloseri } from "./EodCloseri";
 import { PoDni } from "./PoDni";
 import { KakSeSmyata } from "./KakSeSmyata";
+import { periodParams } from "@/lib/team/spisak-metriki";
+import type { SpQ } from "./spisak-link";
 
 export interface DashboardViewProps {
   data: Dashboard;
@@ -33,6 +35,8 @@ export function DashboardView({ data, basePath, params, bezIzhodHref, lenta, otc
   const obhvat = data.period.sega.dni < 7 ? "Последните 14 дни" : undefined;
   // Мини-тенденциите в плочките — само когато редовете „По дни“ покриват точно периода.
   const tilesDni = data.period.sega.dni >= 7 ? data.dni : undefined;
+  // Всяко число води към „Откъде идва числото“ (/ekip/spisak) със същия период и човек.
+  const sq: SpQ = { ...periodParams(data.period), kto: data.kto?.key ?? null };
   return (
     <main className="space-y-4 px-4 py-4">
       <div className="space-y-4">
@@ -40,17 +44,17 @@ export function DashboardView({ data, basePath, params, bezIzhodHref, lenta, otc
         <PeriodBar data={data} basePath={basePath} params={params} />
       </div>
       {eodLenta}
-      <KpiTiles kpi={data.kpi} dni={tilesDni} />
+      <KpiTiles kpi={data.kpi} dni={tilesDni} sq={sq} />
       {lenta}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Funia funia={data.funia} />
-        <SreshtiKarta s={data.sreshti} bezIzhodHref={bezIzhodHref} />
+        <Funia funia={data.funia} sq={sq} />
+        <SreshtiKarta s={data.sreshti} bezIzhodHref={bezIzhodHref} sq={sq} />
       </div>
       <LiidoveGrafika dni={data.dni} grupirane={data.grupirane} obhvat={obhvat} />
-      <ShowTablici poProizhod={data.poProizhod} poZapisvane={data.poZapisvane} poProdukt={data.poProdukt} hora={data.hora} basePath={basePath} params={params} />
-      <EodSetteri setteri={data.setteri} obshto={data.setteriObshto} kto={data.kto} basePath={basePath} params={params} otchetHref={otchetHref} />
-      <EodCloseri closeri={data.closeri} obshto={data.closeriObshto} kto={data.kto} imaPari={data.imaPari} basePath={basePath} params={params} otchetHref={otchetHref} />
-      <PoDni dni={data.dni} obshto={data.dniObshto} grupirane={data.grupirane} basePath={basePath} params={params} obhvat={obhvat} />
+      <ShowTablici poProizhod={data.poProizhod} poZapisvane={data.poZapisvane} poProdukt={data.poProdukt} hora={data.hora} basePath={basePath} params={params} sq={sq} />
+      <EodSetteri setteri={data.setteri} obshto={data.setteriObshto} kto={data.kto} basePath={basePath} params={params} otchetHref={otchetHref} sq={sq} />
+      <EodCloseri closeri={data.closeri} obshto={data.closeriObshto} kto={data.kto} imaPari={data.imaPari} basePath={basePath} params={params} otchetHref={otchetHref} sq={sq} />
+      <PoDni dni={data.dni} obshto={data.dniObshto} grupirane={data.grupirane} basePath={basePath} params={params} obhvat={obhvat} sq={sq} period={data.period} />
       <KakSeSmyata />
       <p className="text-xs text-[var(--color-text-tertiary)]">Обновено {chasSofia(data.smetnatoV)}</p>
     </main>
