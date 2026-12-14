@@ -24,6 +24,7 @@ import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { ekBadge } from "@/components/ekip/ui";
 import { ProduktChip } from "@/components/ekip/ProduktChip";
 import { SvobodniChasove } from "@/components/ekip/SvobodniChasove";
+import { SesiiRevStream } from "@/components/ekip/SesiiRevStream";
 
 export const dynamic = "force-dynamic";
 
@@ -254,6 +255,9 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
             ))}
           </nav>
         </div>
+
+        {/* 📅 Час при Рей или Дани (RevStream): разбор, ролева игра, обсъждане. Консултантът само гледа, без линковете. */}
+        {!isKonsultant(me) && <SesiiRevStream />}
 
         {data.closers.length > 0 && (
           <section className={card} id="svobodni">
