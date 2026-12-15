@@ -3,6 +3,7 @@ import { useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
+import { eChastenPat } from "@/lib/site/chastni-patishta";
 
 let initialized = false;
 
@@ -30,7 +31,7 @@ function PageViewTracker() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || eChastenPat(pathname)) return;
     const qs = searchParams?.toString();
     const url = qs ? `${pathname}?${qs}` : pathname;
     posthog.capture("$pageview", { $current_url: window.location.origin + url });
@@ -40,11 +41,18 @@ function PageViewTracker() {
 }
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const chasten = eChastenPat(pathname);
   useEffect(() => {
+    if (chasten) {
+      // Частна страница: не тръгва; ако вече е тръгнал от публична, спира записа.
+      if (initialized) posthog.stopSessionRecording();
+      return;
+    }
     initPostHog();
-  }, []);
+  }, [chasten]);
 
-  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY || chasten) {
     return <>{children}</>;
   }
 

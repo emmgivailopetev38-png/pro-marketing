@@ -23,6 +23,8 @@ import "../v2/v2-design.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
+import { OtzivKarta } from "@/components/site/OtzivKarta";
+import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 
 const TITLE = "Видео отзиви · истински хора, истински резултати";
 const DESCRIPTION =
@@ -40,83 +42,6 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/otzivi/email/ivo.jpg", width: 1040, height: 585 }],
   },
-};
-
-type Karta = {
-  /** котвата и името на миниатюрата в public/otzivi/email/ */
-  id: string;
-  video: string;
-  poster: string;
-  /** продължителност, за етикета */
-  len: string;
-  who: string;
-  role: string;
-  /** дословно */
-  quote: string;
-  /** откъде е цитатът, ако не е в самото видео на картата */
-  cite?: string;
-  rezultat: string;
-  napravihme?: string;
-};
-
-const STROITEL: Karta = {
-  id: "stroitel",
-  video: "/otzivi/video/stroitel.mp4",
-  poster: "/otzivi/video/stroitel.jpg",
-  len: "1:15",
-  who: "Клиент от строителството",
-  role: "строи еднофамилни къщи · лицето е скрито по негово желание",
-  quote: "За месец имам 50–60 запитвания. Допреди това получавах 3–4 на месец.",
-  rezultat: "От 3–4 на 50–60 запитвания на месец, по неговите думи.",
-  napravihme: "Видеа и реклами с AI за месец напред. За 6 седмици (22.09–03.11) одобри 107 видеа и реклами (по CRM).",
-};
-
-const IVO: Karta = {
-  id: "ivo",
-  video: "/otzivi/video/ivo.mp4",
-  poster: "/otzivi/video/ivo.jpg",
-  len: "1:21",
-  who: "Иво",
-  role: "кредитен консултант, Плевен",
-  quote: "В момента времето е сведено до под две минути.",
-  rezultat: "Договор с клиент за под 2 минути, по неговите думи.",
-  napravihme: "AI система (CRM) за заявките, документите и договорите. В нея работят 8 автоматизации: 539 изпълнения от 26.10 до 04.12 (по базата му).",
-};
-
-const NELI_FIRMI: Karta = {
-  id: "neli",
-  video: "/otzivi/video/neli.mp4",
-  poster: "/otzivi/video/neli.jpg",
-  len: "1:25",
-  who: "Нели",
-  role: "основател на B2B платформа",
-  quote: "Определено много по-бързо стават нещата.",
-  rezultat: "Много по-бързо, по нейните думи. Колко часа спестява, не сме мерили.",
-  napravihme: "AI асистент за търсенето на специалисти, имейлите и статиите. Беше готов за 3–4 работни дни.",
-};
-
-const KATI: Karta = {
-  id: "kati",
-  video: "/otzivi/video/kati.mp4",
-  poster: "/otzivi/video/kati.jpg",
-  len: "1:45",
-  who: "Кати",
-  role: "терапевт и психолог, Пловдив · менторска програма",
-  quote: "Направих някакви 300 хиляди гледания близо… на един клип във Фейсбук!",
-  rezultat: "278 000 гледания на един клип във Facebook (по скрийншота ѝ от 19.11). Клипът е направен с AI, без платена реклама.",
-  napravihme: "Менторска програма. Сама прави видеата и профилите си с AI, а ние я водим.",
-};
-
-const NELI_HORA: Karta = {
-  id: "neli",
-  video: "/ivailo/viber/0412-v-otziv-neli.mp4",
-  poster: "/otzivi/video/30s/neli.jpg",
-  len: "0:23",
-  who: "Нели",
-  role: "основател на B2B платформа",
-  quote: "Обясняваш го дори за лаици като мен.",
-  cite: "от пълния запис на срещата, 25.11",
-  rezultat: "AI асистентът ѝ беше готов за 3–4 работни дни. „Определено много по-бързо стават нещата“, казва тя във видеото.",
 };
 
 type Sekcia = {
@@ -240,61 +165,5 @@ export default async function OtziviPage({
         </p>
       </footer>
     </div>
-  );
-}
-
-function OtzivKarta({ k }: { k: Karta }) {
-  return (
-    <article
-      id={k.id}
-      className="v2-card grid gap-5 md:grid-cols-[300px_1fr] md:gap-8"
-      style={{ scrollMarginTop: 16, transform: "none" }}
-    >
-      <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-xl md:max-w-none" style={{ aspectRatio: "9 / 16", background: "#000" }}>
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          poster={k.poster}
-          className="h-full w-full object-cover"
-          aria-label={`Видео отзив: ${k.who}, ${k.role}`}
-        >
-          <source src={k.video} type="video/mp4" />
-        </video>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <p className="v2-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--v2-mint)" }}>
-          📍 Реален кадър · {k.len}
-        </p>
-        <div>
-          <p className="text-[18px] font-bold leading-snug" style={{ color: "var(--v2-ink)" }}>{k.who}</p>
-          <p className="text-[14px]" style={{ color: "var(--v2-muted)" }}>{k.role}</p>
-        </div>
-        <blockquote
-          className="border-l-2 pl-4 text-[clamp(1.15rem,2.4vw,1.45rem)] font-semibold leading-snug"
-          style={{ borderColor: "var(--v2-cyan)", color: "var(--v2-ink)" }}
-        >
-          „{k.quote}“
-          {k.cite && (
-            <span className="mt-1 block text-[13px] font-normal" style={{ color: "var(--v2-faint)" }}>
-              {k.cite}
-            </span>
-          )}
-        </blockquote>
-        <dl className="grid gap-3 text-[15px] leading-relaxed">
-          <div>
-            <dt className="v2-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--v2-faint)" }}>Резултатът</dt>
-            <dd style={{ color: "var(--v2-ink)" }}>{k.rezultat}</dd>
-          </div>
-          {k.napravihme && (
-            <div>
-              <dt className="v2-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--v2-faint)" }}>Какво направихме</dt>
-              <dd style={{ color: "var(--v2-muted)" }}>{k.napravihme}</dd>
-            </div>
-          )}
-        </dl>
-      </div>
-    </article>
   );
 }
