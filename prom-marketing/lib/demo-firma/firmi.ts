@@ -35,7 +35,7 @@ export const FIRMI: readonly Firma[] = [
     nablyudenie: "Пример: работно време на сайта до 18:00.",
     contactId: null,
   },
-  // Кампания „3 ниши“, първата партида (проверени на сайтовете им 15.12.2026).
+  // Кампания „3 ниши“, първата партида (8 фирми, проверени на сайтовете им 15.12.2026; двама адвокати на свободна практика и един магазин чакат решение).
   {
     slug: "schetovodstvo-vasilevi-vt",
     ime: "Счетоводна кантора Василеви",
@@ -77,14 +77,6 @@ export const FIRMI: readonly Firma[] = [
     contactId: null,
   },
   {
-    slug: "magazin-1001stoki-gabrovo",
-    ime: "1001stoki.bg",
-    bransh: "magazin",
-    grad: "Габрово",
-    nablyudenie: "доставката е безплатна при поръчка над 40 €",
-    contactId: null,
-  },
-  {
     slug: "magazin-andi-pandi",
     ime: "Andi Pandi",
     bransh: "magazin",
@@ -106,22 +98,6 @@ export const FIRMI: readonly Firma[] = [
     bransh: "advokat",
     grad: "Бургас",
     nablyudenie: "консултациите, на място и онлайн, са само след предварително записан час",
-    contactId: null,
-  },
-  {
-    slug: "advokat-ivanov-plovdiv",
-    ime: "Адвокатска кантора „Иван Иванов“",
-    bransh: "advokat",
-    grad: "Пловдив",
-    nablyudenie: "работното време на кантората е от 9:00 до 18:00, а събота и неделя са почивни",
-    contactId: null,
-  },
-  {
-    slug: "advokat-stoykov-stara-zagora",
-    ime: "Адвокатска кантора „Стоян Стойков“",
-    bransh: "advokat",
-    grad: "Стара Загора",
-    nablyudenie: "кантората работи по изпълнително производство, недвижими имоти, трудово и семейно право",
     contactId: null,
   },
 ];
