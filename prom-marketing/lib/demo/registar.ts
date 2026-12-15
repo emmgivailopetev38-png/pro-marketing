@@ -123,6 +123,14 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     targovec: "Георги",
     data: "2026-12-15",
   },
+  {
+    path: "/demo/magazin/mincho",
+    contactId: "2608f4c9-3cb0-40ac-bd2b-8b184586738f",
+    ime: "Минчо · Фитнес добавки бг (магазинът)",
+    tema: "Табло „Откъде дойдоха поръчките“ + SEO и видеа за одобрение",
+    targovec: "Теодор",
+    data: "2026-12-15",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */
