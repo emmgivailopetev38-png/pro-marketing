@@ -7,6 +7,7 @@ import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
 import { ELI_TYPES } from "./eli-rules";
+import { SKRITI_IZTOCHNICI } from "./karton-rules";
 import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "@/lib/leads/produkt";
 import {
@@ -100,6 +101,31 @@ export interface LeadsView {
 
 const EXCLUDED_SOURCES = "(hermes,manual)";
 const TOUCH_TYPES = ["call", "meeting", "meeting_outcome", ...ELI_TYPES];
+
+/**
+ * Историята на един ред от „Всички лийдове“ — чете се чак когато човек отвори реда
+ * (15.12.2026; до тогава всичките 150 истории бяха в HTML-а и страницата тежеше 850 KB).
+ * Същите редове като `history` в loadLeads: последните 5 допира със заглавие, със
+ * същия разказ (summarizeLeadActivities). Личните контакти на Ивайло не се дават.
+ */
+export async function istoriaNaLiid(contactId: string): Promise<LeadTouch[] | null> {
+  const sb = createServiceClient();
+  const { data: c } = await sb.from("contacts").select("id, source").eq("id", contactId).maybeSingle();
+  if (!c || SKRITI_IZTOCHNICI.has(String((c as { source: string | null }).source ?? "").trim())) return null;
+  const { data, error } = await sb
+    .from("contact_activities")
+    .select(LEAD_TOUCH_COLS)
+    .eq("contact_id", contactId)
+    .in("activity_type", TOUCH_TYPES)
+    .not("title", "is", null)
+    .neq("title", "")
+    .order("occurred_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(5);
+  if (error) throw new Error(error.message);
+  const rows = ((data ?? []) as unknown as LeadTouchDbRow[]).map(metadataOtKolony);
+  return summarizeLeadActivities(rows).get(contactId)?.history ?? [];
+}
 
 export async function loadLeads(args: { status?: string | null; q?: string | null; who?: string | null; ot?: string | null; now?: Date }): Promise<LeadsView> {
   const sb = createServiceClient();

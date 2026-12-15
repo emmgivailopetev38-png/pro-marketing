@@ -11,7 +11,7 @@ import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { ProduktChip } from "@/components/ekip/ProduktChip";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
-import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
+import { IstoriaLiid } from "@/components/ekip/IstoriaLiid";
 import { listClosers } from "@/lib/team/closer";
 import { isKonsultant } from "@/lib/team/types";
 import { NovLiid } from "@/components/ekip/NovLiid";
@@ -21,7 +21,8 @@ import { mozheDaIzbira, type Kandidat } from "@/lib/team/ruchen-liid-rules";
 
 export const dynamic = "force-dynamic";
 
-const PAGE = 150;
+/** 15.12.2026: 100 реда на екрана (бяха 150) + „покажи още“. */
+const PAGE = 100;
 
 const MEETING: Record<string, string> = {
   completed: "дошъл",
@@ -243,30 +244,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                   {r.ivailo && <p className="mt-1 text-[11px] text-amber-300">{r.ivailo}</p>}
                   <div className="mt-1 flex flex-wrap items-center gap-3">
                     {r.history.length > 0 && (
-                      // Хронологията с разказите на търговците („История на лийда“, 30.11.2026).
-                      // С разказ — отворена, за да се чете веднага; само заглавия — свита.
-                      <details open={r.history.some((h) => h.story)} className="w-full text-[11px] text-[var(--color-text-secondary)]">
-                        <summary className="cursor-pointer text-[var(--color-text-tertiary)]">
-                          история · {r.history.length}
-                          {r.history.some((h) => h.story) ? ` · 📝 ${r.history.filter((h) => h.story).length} с разказ` : ""}
-                        </summary>
-                        <ul className="mt-1 space-y-1">
-                          {r.history.map((h, i) => (
-                            <li key={`${h.at}-${i}`}>
-                              <span className="text-[var(--color-text-tertiary)]">
-                                {fmtSofia(h.at)}
-                                {h.by ? ` · ${h.by}` : ""} ·{" "}
-                              </span>
-                              {h.title}
-                              {h.story && (
-                                <div className="mt-0.5 rounded-md border border-sky-400/25 bg-sky-400/[0.06] px-2 py-1 text-[var(--color-text-primary)]">
-                                  <PokazhiVsichko prefix="📝 " text={h.story} lines={3} />
-                                </div>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
+                      // Хронологията с разказите на търговците („История на лийда“, 30.11.2026) — чете се
+                      // чак при отваряне на реда (15.12.2026: иначе страницата тежеше 850 KB).
+                      <IstoriaLiid contactId={r.id} broi={r.history.length} sRazkaz={r.history.filter((h) => h.story).length} />
                     )}
                     {canBook && r.phone && !r.meeting?.upcoming && r.status !== "klient" && (
                       <ZapishiSreshta contactId={r.id} hasEmail={!!r.email} closers={closerOptions} />
