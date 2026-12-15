@@ -1,0 +1,21 @@
+/* Примерните снимки и основният дизайн върху тях. */
+
+.kadar {position:relative; overflow:hidden; aspect-ratio:1 / 1; border-radius:10px; background:#ddd; container-type:inline-size}
+.storie {aspect-ratio:9 / 16}
+.svg {position:absolute; inset:0; width:100%; height:100%; display:block}
+.razmazana {filter:blur(2.5px)}
+
+/* Твоят основен дизайн: ремонтите (бяла лента, оранжева черта) */
+.lenta {position:absolute; left:0; right:0; bottom:0; padding:6px 8px; font-size:14px; padding:6cqw 7cqw; font-family:var(--e-display), "Arial Narrow", sans-serif; font-weight:700; font-size:clamp(11px, 10.5cqw, 30px); line-height:1.05; text-transform:none}
+.logo {position:absolute; top:6px; padding:2px 5px; font-size:10px; top:5cqw; padding:2cqw 4cqw; font-size:clamp(9px, 6cqw, 14px); font-weight:700; letter-spacing:.04em; border-radius:4px}
+.dRemonti .lenta {background:#fff; color:#141414; border-left:5cqw solid #c2410c}
+.dRemonti .logo {left:5cqw; background:#c2410c; color:#fff}
+.storie.dRemonti .lenta {bottom:10cqw; margin:0 6cqw; border-radius:4px}
+
+/* Агенцията: черна лента с маджента линия */
+.dAgencia .lenta {background:#141414; color:#fff; box-shadow:inset 0 4px 0 #e0457b}
+.dAgencia .logo {right:5cqw; background:#fff; color:#141414; border-radius:999px}
+.storie.dAgencia .lenta {bottom:10cqw}
+
+.etiket {position:absolute; top:4px; right:4px; padding:1px 6px; border-radius:6px; background:rgba(20,20,20,.72); color:#fff; font-size:11px; font-weight:600; line-height:1.4}
+.dAgencia .etiket {right:auto; left:4px}

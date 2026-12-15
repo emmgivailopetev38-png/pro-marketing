@@ -131,6 +131,14 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     targovec: "Теодор",
     data: "2026-12-15",
   },
+  {
+    path: "/demo/marketing/erik",
+    contactId: "3527988b-a424-46b6-925a-7a45f969d8a7",
+    ime: "Ерик Велев · рекламна агенция и ремонти",
+    tema: "Маркетинг асистент за два бизнеса: седмицата от папка със снимки + отчет в понеделник",
+    targovec: "Теодор",
+    data: "2026-12-15",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */
