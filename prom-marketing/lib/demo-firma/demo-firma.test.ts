@@ -4,7 +4,7 @@ import { FIRMI, izgledZa, linkZapisvane, namiFirma } from "./firmi";
 import { LICA, REDA_LICA, namiChip } from "./lica";
 import { ARTIKULI, KOLICHKI, NOSHTNI_VAPROSI, PORACHKI } from "./magazin";
 import { BEZ_DOKUMENTI, VAPROSI_KLIENTI, VSICHKI_FIRMI } from "./schetovodstvo";
-import { datum, ddsSrok, dniDo, mesecDokumenti } from "./vreme";
+import { datum, ddsSrok, dniDo, mesecDokumenti, slovoDni } from "./vreme";
 
 const DNES = new Date(2026, 11, 10);
 const PREDI = { uauGotovo: false };
@@ -125,6 +125,10 @@ describe("датите", () => {
     expect(datum(ddsSrok(new Date(2027, 1, 1)))).toBe("15.02.2027");
     expect(datum(ddsSrok(new Date(2027, 1, 15)))).toBe("15.02.2027");
     expect(datum(ddsSrok(new Date(2027, 1, 16)))).toBe("15.03.2027");
+    // на самия ден на срока пише „днес“, не „0 дни“
+    expect(slovoDni(dniDo(new Date(2026, 11, 14), ddsSrok(new Date(2026, 11, 14))))).toBe("днес");
+    expect(slovoDni(dniDo(new Date(2027, 1, 15), ddsSrok(new Date(2027, 1, 15))))).toBe("днес");
+    expect(slovoDni(dniDo(new Date(2027, 1, 14), ddsSrok(new Date(2027, 1, 14))))).toBe("1 ден");
   });
 });
 

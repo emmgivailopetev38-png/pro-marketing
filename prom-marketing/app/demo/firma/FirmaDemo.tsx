@@ -101,7 +101,7 @@ export function FirmaDemo({ firma, link }: { firma: FirmaZaDemo; link: string })
       <div key={bransh} className={st.stapki}>
         <Uau ref={uauButon} lice={lice} firma={imeZaKlient} grad={grad} dnes={dnes} veche={s.uauGotovo} priKraj={uauGotovo} />
         <Napomnyaniya lice={lice} firma={imeZaKlient} s={s} dnes={dnes} />
-        <Vaprosi lice={lice} firma={ime} s={s} dnes={dnes} />
+        <Vaprosi lice={lice} firma={imeZaKlient} glava={ime} s={s} dnes={dnes} />
         <Roli lice={lice} />
         <Poluchavate lice={lice} />
         <Prizov lice={lice} firma={ime} s={s} dnes={dnes} link={link} />

@@ -36,7 +36,7 @@ export function dniDo(ot: Date, do_: Date): number {
 }
 
 export function slovoDni(n: number): string {
-  return n === 1 ? "1 ден" : `${n} дни`;
+  return n === 0 ? "днес" : n === 1 ? "1 ден" : `${n} дни`;
 }
 
 /** Месецът, за който се събират документите (преди месеца на срока). */

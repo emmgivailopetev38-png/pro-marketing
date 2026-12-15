@@ -12,7 +12,7 @@ import st from "./stil";
 
 type Saobshtenie = { id: number; ot: "klient" | "ai"; tekst: string; predadeno?: boolean };
 
-export function Vaprosi({ lice, firma, s, dnes }: { lice: Lice; firma: string; s: Sastoyanie; dnes: Date }) {
+export function Vaprosi({ lice, firma, glava, s, dnes }: { lice: Lice; firma: string; glava?: string; s: Sastoyanie; dnes: Date }) {
   const v = lice.vaprosi;
   const namaleno = useNamalenoDvizhenie();
   const [saob, setSaob] = useState<Saobshtenie[]>([
@@ -62,7 +62,7 @@ export function Vaprosi({ lice, firma, s, dnes }: { lice: Lice; firma: string; s
       <p className={st.uvod}>{v.uvod}</p>
       <div className={st.chatProzorec}>
         <p className={st.chatGlava}>
-          <span>Чат · {firma}</span>
+          <span>Чат · {glava ?? firma}</span>
           <span className={st.aiZnachka}>🤖 AI асистент</span>
         </p>
         <div className={st.chatSabitiya} ref={chat} aria-live="polite">
