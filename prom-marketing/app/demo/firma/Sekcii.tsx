@@ -103,7 +103,7 @@ export function Prizov({
 }) {
   return (
     <section className={`${st.sekciya} ${st.prizov}`} aria-labelledby="priz-z">
-      <Glava nomer={7} zaKogo="следващата стъпка" id="priz-z" zaglavie={`Запишете си 15 минути, за да го видим с ${lice.prizovS}`} />
+      <Glava nomer={7} zaKogo="следващата стъпка" id="priz-z" zaglavie={`Запишете си безплатна консултация, за да го видим с ${lice.prizovS}`} />
       <div className={st.otchetMalak}>
         <p className={st.otchetZaglavie}>{firma} · всяка сутрин в 8:00</p>
         <ul className={st.otchetRedove}>
@@ -116,9 +116,9 @@ export function Prizov({
         <p className={st.gotovo}>Готово за деня ✓</p>
       </div>
       <a className={st.btnGlaven} href={link}>
-        Запишете си 15 минути
+        Запишете си час
       </a>
-      <p className={st.belezhka}>За 15 минути показваме демото с Вашия случай и отговаряме на въпросите Ви.</p>
+      <p className={st.belezhka}>На консултацията показваме демото с Вашия случай и отговаряме на въпросите Ви. Онлайн е и е безплатна.</p>
     </section>
   );
 }

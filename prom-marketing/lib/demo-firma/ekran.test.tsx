@@ -36,7 +36,7 @@ describe("страницата", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Вашата кантора");
     fireEvent.click(screen.getByRole("tab", { name: "Магазин" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Вашият магазин");
-    expect(screen.getByRole("link", { name: "Запишете си 15 минути" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Запишете си час" }).getAttribute("href")).toBe(
       "/booking?utm_source=demo-firma",
     );
   });
@@ -46,7 +46,7 @@ describe("страницата", () => {
     render(<FirmaDemo firma={{ ime: f.ime, grad: f.grad, bransh: f.bransh }} link={linkZapisvane(f)} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Примерна адвокатска кантора");
     expect(screen.queryByRole("tablist")).toBeNull();
-    expect(screen.getByRole("link", { name: "Запишете си 15 минути" }).getAttribute("href")).toContain("&k=test-advokat");
+    expect(screen.getByRole("link", { name: "Запишете си час" }).getAttribute("href")).toContain("&k=test-advokat");
   });
 
   it("отчетът тръгва сам, „уау“-то с едно натискане сменя числото навсякъде", async () => {
