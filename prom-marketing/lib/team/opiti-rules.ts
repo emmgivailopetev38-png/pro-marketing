@@ -17,7 +17,7 @@
  * („7 опита без отговор“). Етапът НЕ се пипа — не е отказ и не е „не е за нас“. Връща се
  * с „↩ Върни в опашката“ (нов маркер `team_assigned` с vrnat = true → броячът тръгва от 0).
  */
-import { TZ, dayKey, nextWorkingDayAt } from "@/lib/contacts/followup";
+import { TZ, dayKey, ePraznik, nextWorkingDayAt } from "@/lib/contacts/followup";
 import { daysLaterAt, isWeekend } from "./retry-rules";
 import { isKonsultant } from "./types";
 
@@ -129,7 +129,7 @@ export function stalbaSled(napraven: number, now: Date = new Date(), tz: string 
     case 1: {
       const c = new Date(now.getTime() + 3 * 3_600_000);
       const min = sofiaMinutes(c, tz);
-      if (!isWeekend(c, tz) && min >= 9 * 60 && min <= 18 * 60) return c;
+      if (!isWeekend(c, tz) && !ePraznik(dayKey(c, tz)) && min >= 9 * 60 && min <= 18 * 60) return c;
       return nextWorkingDayAt(now, 10, tz);
     }
     case 2:
@@ -148,7 +148,7 @@ export function stalbaSled(napraven: number, now: Date = new Date(), tz: string 
 /** Делник ли е денят „YYYY-MM-DD“. */
 function eDelnik(key: string): boolean {
   const d = new Date(`${key}T12:00:00Z`).getUTCDay();
-  return d !== 0 && d !== 6;
+  return d !== 0 && d !== 6 && !ePraznik(key);
 }
 
 /**
