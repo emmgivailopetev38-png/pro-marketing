@@ -57,6 +57,8 @@ export interface SalesBoard {
     status: string;
     /** 🎥 линкът от записа (10.11.2026) */
     recording_url: string | null;
+    /** 🎥 записът не се иска: „не се яви“ / „отложихме“ в бележката (raw_payload.recording_skip, 15.12.2026) */
+    recording_skip?: boolean;
   }>;
 }
 
@@ -157,7 +159,7 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
     if (c && upcoming && !nextMeeting.has(c.id)) nextMeeting.set(c.id, { at: b.scheduled_at, note, url });
     // Моите срещи = тези, които водя (замразеният клоузър в срещата), и когато картонът е при друг (15.12.2026).
     if (!memberId || sreshtataENa(b.raw_payload, memberId, !!c)) {
-      meetings.push({ id: b.id, name: b.attendee_name, at: b.scheduled_at, contact_id: c?.id ?? null, phone: b.attendee_phone ?? c?.phone ?? null, note, meeting_url: url, status: b.status, recording_url: b.recording_url ?? null });
+      meetings.push({ id: b.id, name: b.attendee_name, at: b.scheduled_at, contact_id: c?.id ?? null, phone: b.attendee_phone ?? c?.phone ?? null, note, meeting_url: url, status: b.status, recording_url: b.recording_url ?? null, recording_skip: !!(b.raw_payload as { recording_skip?: unknown } | null)?.recording_skip });
     }
   }
 

@@ -50,7 +50,7 @@ export default async function ProdazhbiPage() {
   const pastOpen = board.meetings.filter((m) => isPast(m.at) && isLiveBooking(m.status));
   const pastDone = board.meetings.filter((m) => isPast(m.at) && !isLiveBooking(m.status));
   // 🎥 минали срещи (без „не се яви“) без линк от записа — за анализа на разговорите (10.11.2026)
-  const noRecording = board.meetings.filter((m) => isPast(m.at) && m.status !== "no_show" && !m.recording_url);
+  const noRecording = board.meetings.filter((m) => isPast(m.at) && m.status !== "no_show" && !m.recording_url && !m.recording_skip);
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
@@ -213,7 +213,7 @@ export default async function ProdazhbiPage() {
         )}
 
         {pastDone.length > 0 && (
-          <details open={pastDone.some((m) => m.status !== "no_show" && !m.recording_url)} className="rounded-2xl border border-white/10 p-3">
+          <details open={pastDone.some((m) => m.status !== "no_show" && !m.recording_url && !m.recording_skip)} className="rounded-2xl border border-white/10 p-3">
             <summary className="cursor-pointer text-sm text-[var(--color-text-tertiary)]">🗂 Минали срещи с резултат · 7 дни · {pastDone.length}</summary>
             <ul className="mt-2 divide-y divide-white/5 text-sm">
               {pastDone.map((m) => (

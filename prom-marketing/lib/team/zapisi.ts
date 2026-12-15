@@ -8,11 +8,25 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { createTask, setTaskStatus } from "@/lib/team/tasks";
 import { dayPlus } from "@/lib/team/tasks-rules";
 import { fmtSofia } from "@/lib/team/time";
-import { DAYS_BACK, cleanRecordingUrl, dueForReminder, needsRecording, reminderText, taskMark, type ZapisBooking } from "./zapisi-rules";
+import {
+  DAYS_BACK,
+  cleanRecordingUrl,
+  dueForReminder,
+  needsRecording,
+  openForNoteLink,
+  planNoteSync,
+  reminderText,
+  taskMark,
+  type SyncAct,
+  type SkipReason,
+  type SyncBooking,
+  type SyncStep,
+  type ZapisBooking,
+} from "./zapisi-rules";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
 const BOOKING_COLS =
-  "id, attendee_name, attendee_email, attendee_phone, scheduled_at, duration_minutes, status, recording_url, recording_added_at, recording_reminders, recording_reminded_at";
+  "id, attendee_name, attendee_email, attendee_phone, scheduled_at, duration_minutes, status, recording_url, recording_added_at, recording_reminders, recording_reminded_at, recording_skip:raw_payload->recording_skip";
 
 export interface ZapisMeeting extends ZapisBooking {
   name: string;
@@ -64,6 +78,8 @@ export async function saveRecording(args: {
   by: string;
   /** член на екипа → само срещи на негови картони */
   memberId?: string | null;
+  /** синхронът от бележките: само ако срещата още няма запис (бутонът може да сменя линка) */
+  onlyIfEmpty?: boolean;
 }): Promise<{ ok: boolean; error?: string; contact_id?: string | null; url?: string }> {
   const url = cleanRecordingUrl(args.url);
   if (!url) return { ok: false, error: "Това не е линк — трябва да почва с https://" };
@@ -90,11 +106,12 @@ export async function saveRecording(args: {
   }
 
   const nowIso = new Date().toISOString();
-  const { error } = await sb
-    .from("bookings")
-    .update({ recording_url: url, recording_added_at: nowIso, recording_added_by: args.by })
-    .eq("id", args.bookingId);
+  let upd = sb.from("bookings").update({ recording_url: url, recording_added_at: nowIso, recording_added_by: args.by }).eq("id", args.bookingId);
+  if (args.onlyIfEmpty) upd = upd.is("recording_url", null);
+  const { data: hit, error } = await upd.select("id");
   if (error) return { ok: false, error: error.message };
+  // Нищо не е обновено (друго извикване го е записало преди нас) → без втори ред в картона.
+  if ((hit ?? []).length === 0) return { ok: false, error: "Срещата вече има запис." };
 
   if (contactId) {
     await sb.from("contact_activities").insert({
@@ -129,6 +146,8 @@ export async function remindRecordings(memberId: string, now: Date = new Date())
   tasks_created: number;
   text: string;
 }> {
+  // Първо бележките: линкът и „не се яви“ от тях влизат в срещите, преди да се пита (15.12.2026).
+  await syncFromNotes(memberId, now);
   const sb = createServiceClient();
   const all = await memberMeetings(memberId, now);
   const missing = all.filter((m) => needsRecording(m, now));
@@ -139,7 +158,7 @@ export async function remindRecordings(memberId: string, now: Date = new Date())
     if ((ex ?? []).length > 0) continue;
     const r = await createTask({
       title: `🎥 Линк от записа — ${m.name} (${m.when})`,
-      description: `Добави линка от записа на срещата (Fathom / Meet / Drive), за да я анализираме: ${SITE}/ekip/prodazhbi → „🎥 Запис“, или го прати на асистента в Telegram. ${mark}`,
+      description: `Добави линка от записа на срещата (Fathom / Drive), за да я анализираме: ${SITE}/ekip/prodazhbi → „🎥 Запис“, в бележката към срещата, или го прати на асистента в Telegram. Не се е явил? Напиши го в бележката. ${mark}`,
       due_date: dayPlus(now, 0),
       priority: "high",
       assignee_id: memberId,
@@ -160,4 +179,131 @@ export async function remindRecordings(memberId: string, now: Date = new Date())
     SITE
   );
   return { missing, due, tasks_created: created, text };
+}
+
+// ── Синхрон от бележките (15.12.2026) ─────────────────────────────────────────
+// Бележката само записва линка или спира искането за запис (raw_payload.recording_skip).
+// Статус, изход и moved_to НЕ се пишат: тях ги сменя само бутонът, за да не тръгват
+// звънене, писма и числа от текстова догадка.
+
+export interface NoteSyncResult {
+  changes: number;
+  steps: SyncStep[];
+}
+
+const SYNC_COLS = `${BOOKING_COLS}, raw_payload`;
+const SKIP_WHY: Record<SkipReason, string> = {
+  no_show: "Не се е явил (по бележката), запис няма.",
+  moved: "Срещата е отложена (по бележката), запис няма.",
+};
+
+/** ilike без маски: `_` и `%` в имейла са буквални. */
+const likeExact = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** Отметва задачата „🎥 Линк от записа“ с бележка защо (без линк). */
+async function closeRecordingTask(bookingId: string, why: string, by: string): Promise<void> {
+  const sb = createServiceClient();
+  const { data: tasks } = await sb
+    .from("project_tasks")
+    .select("id, description")
+    .ilike("description", `%${taskMark(bookingId)}%`)
+    .neq("status", "done");
+  for (const t of (tasks ?? []) as Array<{ id: string; description: string | null }>) {
+    await sb.from("project_tasks").update({ description: `${t.description ?? ""}\n\n✅ ${why}` }).eq("id", t.id);
+    await setTaskStatus({ id: t.id, status: "done", actor: by }).catch(() => null);
+  }
+}
+
+/** Всички срещи на човека (по имейл и телефон) от 8 дни назад нататък — с бъдещите. */
+async function personBookings(contact: { email: string | null; phone: string | null }, now: Date): Promise<SyncBooking[]> {
+  const sb = createServiceClient();
+  const from = new Date(now.getTime() - (DAYS_BACK + 1) * 86_400_000).toISOString();
+  const byId = new Map<string, SyncBooking>();
+  const add = (rows: unknown) => {
+    for (const r of (rows ?? []) as SyncBooking[]) byId.set(r.id, r);
+  };
+  if (contact.email) {
+    const { data } = await sb.from("bookings").select(SYNC_COLS).ilike("attendee_email", likeExact(contact.email)).gte("scheduled_at", from).limit(50);
+    add(data);
+  }
+  const p9 = phone9(contact.phone);
+  if (p9.length === 9) {
+    const { data } = await sb.from("bookings").select(SYNC_COLS).ilike("attendee_phone", `%${p9}`).gte("scheduled_at", from).limit(50);
+    add(data);
+  }
+  return [...byId.values()];
+}
+
+/**
+ * Синхронът за ЕДИН картон: линкът от записа влиза като от бутона; „не се яви“ / „отложихме“
+ * само спират искането за запис. Идемпотентен (второ пускане не намира какво да прави), не хвърля.
+ */
+export async function syncContactNotes(contactId: string, now: Date = new Date()): Promise<NoteSyncResult> {
+  const empty: NoteSyncResult = { changes: 0, steps: [] };
+  try {
+    const sb = createServiceClient();
+    const { data: c } = await sb.from("contacts").select("id, email, phone").eq("id", contactId).maybeSingle();
+    if (!c) return empty;
+    const contact = c as { id: string; email: string | null; phone: string | null };
+    const bookings = await personBookings(contact, now);
+    const cands = bookings.filter((b) => openForNoteLink(b, now));
+    if (cands.length === 0) return empty;
+    const since = cands.map((b) => b.scheduled_at).sort()[0];
+    const { data: acts } = await sb
+      .from("contact_activities")
+      .select("id, activity_type, body, created_at, occurred_at, created_by, metadata")
+      .eq("contact_id", contact.id)
+      .gte("created_at", new Date(new Date(since).getTime() - 60_000).toISOString())
+      .order("created_at", { ascending: true })
+      .limit(300);
+    const steps = planNoteSync({ bookings, acts: (acts ?? []) as SyncAct[], now });
+    let changes = 0;
+    for (const s of steps) {
+      const by = `${s.by} · от бележката`;
+      if (s.kind === "recording") {
+        // Един линк — една среща: вече стои на друга среща → не се пипа.
+        const { data: taken } = await sb.from("bookings").select("id").eq("recording_url", s.url).limit(1);
+        if ((taken ?? []).length > 0) continue;
+        const r = await saveRecording({ bookingId: s.bookingId, url: s.url, by, onlyIfEmpty: true });
+        if (r.ok) changes++;
+        continue;
+      }
+      // Прясно четене на raw_payload — сливаме, не затриваме чуждото.
+      const { data: fresh } = await sb.from("bookings").select("raw_payload, recording_url").eq("id", s.bookingId).maybeSingle();
+      const f = fresh as { raw_payload?: Record<string, unknown> | null; recording_url?: string | null } | null;
+      if (!f || f.recording_url || (f.raw_payload ?? {}).recording_skip) continue;
+      const skip = { reason: s.reason, note: s.note, by, at: now.toISOString(), source: "belezhka", activity_id: s.actId };
+      const { data: hit, error } = await sb
+        .from("bookings")
+        .update({ raw_payload: { ...(f.raw_payload ?? {}), recording_skip: skip } })
+        .eq("id", s.bookingId)
+        .is("recording_url", null)
+        .select("id");
+      if (error || (hit ?? []).length === 0) continue;
+      await closeRecordingTask(s.bookingId, SKIP_WHY[s.reason], by);
+      changes++;
+    }
+    return { changes, steps };
+  } catch {
+    return empty;
+  }
+}
+
+/** Синхронът за всички картони на продавача със среща без запис — по 5 наведнъж. */
+export async function syncFromNotes(memberId: string, now: Date = new Date()): Promise<NoteSyncResult> {
+  const out: NoteSyncResult = { changes: 0, steps: [] };
+  try {
+    const all = await memberMeetings(memberId, now);
+    const ids = [...new Set(all.filter((m) => openForNoteLink(m, now) && m.contact_id).map((m) => m.contact_id as string))];
+    for (let i = 0; i < ids.length; i += 5) {
+      const rs = await Promise.all(ids.slice(i, i + 5).map((id) => syncContactNotes(id, now)));
+      for (const r of rs) {
+        out.changes += r.changes;
+        out.steps.push(...r.steps);
+      }
+    }
+    return out;
+  } catch {
+    return out;
+  }
 }

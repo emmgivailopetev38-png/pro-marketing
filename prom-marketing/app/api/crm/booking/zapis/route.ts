@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkHermesAuth } from "@/lib/crm/auth";
-import { memberMeetings, saveRecording } from "@/lib/team/zapisi";
+import { memberMeetings, saveRecording, syncFromNotes } from "@/lib/team/zapisi";
 import { needsRecording } from "@/lib/team/zapisi-rules";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +15,8 @@ export async function GET(request: Request) {
   const member = new URL(request.url).searchParams.get("member") ?? "";
   if (!z.string().uuid().safeParse(member).success) return NextResponse.json({ error: "member (uuid) е задължителен" }, { status: 400 });
   const now = new Date();
+  // Линкът и „не се яви“ от бележките влизат първо (15.12.2026).
+  await syncFromNotes(member, now);
   const all = await memberMeetings(member, now);
   const shape = (m: (typeof all)[number]) => ({ id: m.id, ime: m.name, koga: m.when, contact_id: m.contact_id, status: m.status, zapis: m.recording_url ?? null });
   return NextResponse.json({

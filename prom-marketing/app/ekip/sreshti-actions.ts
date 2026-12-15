@@ -10,7 +10,7 @@ import { handleNoShowBooking } from "@/lib/team/noshow";
 import { fmtSofia } from "@/lib/team/time";
 import { MEETING_MSG_KINDS, type MeetingMsgKind } from "@/lib/team/sreshta-saobshtenia";
 import type { EkipActionResult } from "@/lib/team/types";
-import { saveRecording } from "@/lib/team/zapisi";
+import { saveRecording, syncContactNotes } from "@/lib/team/zapisi";
 import { alignStage } from "@/lib/contacts/followup";
 import { canMarkOutcome, salesNaDrugKarton } from "@/lib/team/visyashti-rules";
 import { isMeetingOutcome, outcomePlan, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
@@ -234,6 +234,7 @@ export async function meetingNoteAction(_prev: EkipActionResult | null, formData
   if (!bookingId) return { ok: false, error: "Липсва срещата." };
   const r = await saveMeetingNote({ actor, bookingId, text: String(formData.get("note") ?? "") });
   if (!r.ok) return { ok: false, error: r.error ?? "Не се записа." };
+  if (r.contactId) await syncContactNotes(r.contactId);
   revalidatePath("/ekip");
   revalidatePath("/ekip/kalendar");
   revalidatePath("/ekip/prodazhbi");

@@ -37,6 +37,7 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
   private mode: "select" | "update" | "insert" | "delete" | "none" = "none";
   private patch?: Row;
   private inserted?: Row;
+  private returning = false;
 
   constructor(
     private store: Record<string, Row[]>,
@@ -54,6 +55,7 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
 
   select(): this {
     if (this.mode === "none") this.mode = "select";
+    else if (this.mode === "update") this.returning = true;
     return this;
   }
 
@@ -95,6 +97,42 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
 
   lt(col: string, val: string): this {
     this.filters.push((r) => String(r[col] ?? "") < val);
+    return this;
+  }
+
+  gt(col: string, val: string): this {
+    this.filters.push((r) => String(r[col] ?? "") > val);
+    return this;
+  }
+
+  neq(col: string, val: unknown): this {
+    this.filters.push((r) => colOf(r, col) !== val);
+    return this;
+  }
+
+  /** ilike (15.12.2026): без значение главни/малки, % = всичко, _ = един знак, \\x = буквално x. */
+  ilike(col: string, pattern: string): this {
+    let src = "";
+    for (let i = 0; i < pattern.length; i++) {
+      const ch = pattern[i];
+      if (ch === "\\" && i + 1 < pattern.length) src += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      else if (ch === "%") src += ".*";
+      else if (ch === "_") src += ".";
+      else src += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    const re = new RegExp(`^${src}$`, "is");
+    this.filters.push((r) => re.test(String(colOf(r, col) ?? "")));
+    return this;
+  }
+
+  /** not(col, "in", "(a,b)") и not(col, "is", null). */
+  not(col: string, op: string, val: unknown): this {
+    if (op === "in") {
+      const list = String(val).replace(/^\(|\)$/g, "").split(",").map((s) => s.trim());
+      this.filters.push((r) => !list.includes(String(colOf(r, col))));
+    } else if (op === "is") {
+      this.filters.push((r) => !(val === null ? r[col] === null || r[col] === undefined : r[col] === val));
+    }
     return this;
   }
 
@@ -158,8 +196,9 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
   ): PromiseLike<TResult1 | TResult2> {
     let result: { data: unknown; error: unknown };
     if (this.mode === "update") {
-      for (const r of this.matched()) Object.assign(r, this.patch);
-      result = { data: null, error: null };
+      const hit = this.matched();
+      for (const r of hit) Object.assign(r, this.patch);
+      result = { data: this.returning ? hit.map((r) => ({ id: r.id })) : null, error: null };
     } else if (this.mode === "delete") {
       const keep = this.rows().filter((r) => !this.filters.every((f) => f(r)));
       this.store[this.table] = keep;

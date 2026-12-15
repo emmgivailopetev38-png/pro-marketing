@@ -43,6 +43,7 @@ import { pravoNa } from "@/lib/team/prava";
 import { pratiNaUebinaraSega } from "@/lib/team/prati-na-uebinara";
 import { bookedByZaZapis } from "@/lib/team/sreshti-filtar-rules";
 import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
+import { syncContactNotes } from "@/lib/team/zapisi";
 
 /** Плейсхолдър за NOT NULL колоната в bookings — на наш домейн, за да не тръгне писмо към чужд човек. */
 const NO_EMAIL = "bez-imeil@promarketing.pw";
@@ -777,6 +778,8 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
     return { ok: false, error: e instanceof Error ? e.message : "Грешка при записа" };
   }
 
+  // 🎥 Линк от записа / „не се яви“ / „отложихме“ в бележката → срещата се отбелязва на мига (15.12.2026).
+  await syncContactNotes(contactId);
   revalidateAll(contactId);
   return { ok: true, message, keep: action === "note", ...(hanging?.length ? { hanging } : {}) };
 }
