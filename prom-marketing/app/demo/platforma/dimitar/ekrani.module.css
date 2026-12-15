@@ -1,0 +1,189 @@
+/* Екраните вътре в рамката. Променливите (--a, --as, --m…) идват от dimitar.module.css. */
+
+.podskazka {font-size:15px; font-weight:600; color:var(--at); background:var(--as); border-radius:10px; padding:8px 12px; margin-bottom:10px; max-width:64ch}
+.ekranUvod {margin-bottom:12px}
+.dreben {font-size:15px; color:var(--sivo); margin-top:6px}
+.redBtn {display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin-top:10px}
+
+.btnGlaven, .btnTihMalak, .btnMalak, .btnTelefon, .chip {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:11px 20px; border-radius:12px; font-weight:700; font-size:17px; line-height:1.25; cursor:pointer; border:2px solid transparent; text-align:center}
+.btnGlaven {background:var(--a); color:#fff; min-height:54px; padding:12px 26px}
+.btnGlaven:hover {background:var(--at)}
+.btnMalak {min-height:44px; padding:8px 16px; font-size:16px; background:var(--a); color:#fff}
+.btnTihMalak {min-height:44px; min-width:44px; padding:8px 14px; font-size:16px; background:var(--bialo); color:var(--m); border-color:var(--l2)}
+.chip {min-height:44px; padding:6px 14px; font-size:16px; background:var(--as); color:var(--at); border-color:transparent; border-radius:999px}
+.puls, .eziciPuls, .popraviPuls {position:relative}
+.puls::after, .eziciPuls::after, .popraviPuls::after {content:""; position:absolute; inset:-4px; border-radius:15px; border:2px solid var(--a); animation:puls 1.6s ease-out infinite; pointer-events:none}
+@keyframes puls {from {opacity:.9; transform:scale(1)} to {opacity:0; transform:scale(1.04)}}
+.vrazka {display:inline-flex; align-items:center; min-height:44px; padding:0 6px; border:none; background:none; color:var(--at); font-weight:700; text-decoration:underline; cursor:pointer}
+.statusOk {font-weight:700; color:#1f6b3a}
+.chaka {display:inline-block; font-weight:700; font-size:15px; color:#6b4a00; background:#fff1c2; border-radius:8px; padding:3px 10px}
+.zapomnih {font-size:15px; font-weight:700; color:#1f6b3a}
+.prazno {display:grid; place-content:center; justify-items:center; gap:6px; text-align:center; min-height:220px; border:2px dashed var(--l2); border-radius:14px; padding:20px; color:var(--m2)}
+.tochki {display:inline-flex; gap:3px; vertical-align:middle}
+.tochki i {width:7px; height:7px; border-radius:50%; background:var(--a); animation:tochka 1s infinite ease-in-out}
+.tochki i:nth-child(2) {animation-delay:.15s}
+.tochki i:nth-child(3) {animation-delay:.3s}
+@keyframes tochka {0%, 80%, 100% {opacity:.25} 40% {opacity:1}}
+
+/* Седмицата */
+.ezici {display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; padding:4px; border-radius:12px; background:var(--bialo); border:1px solid var(--l1); max-width:460px}
+.eziciPuls::after {border-radius:14px}
+.ezikBtn {min-height:44px; border:none; border-radius:9px; background:transparent; font-weight:700; font-size:16px; letter-spacing:.03em; cursor:pointer}
+.ezikAkt {background:var(--m); color:#fff}
+.upravlenie {display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; min-height:54px}
+.gotovoRed {font-size:16px}
+.gotovoRed b {color:#1f6b3a}
+.agentSega {margin-top:6px; font-size:15px; color:var(--m2); min-height:1.55em}
+.sedmicaMrezha {display:grid; gap:12px; margin-top:10px}
+.lenta {display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:5px}
+.den {display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; min-height:44px; padding:5px 3px; border-radius:10px; border:2px dashed var(--l2); background:transparent; cursor:pointer; color:var(--sivo)}
+.den:disabled {cursor:default}
+.denGotov {border-style:solid; border-color:var(--l1); background:var(--bialo); color:var(--m); animation:vliza .45s cubic-bezier(.2, .9, .3, 1.2)}
+.denPravi {border-color:var(--a); border-style:dashed; animation:migaRamka 1.2s ease-in-out infinite}
+.denIzbran {border-color:var(--a); box-shadow:0 0 0 2px var(--a)}
+.denIme {font-weight:700; font-size:14px}
+.ok {color:#1f6b3a}
+.denKadar {display:block; width:44px; height:44px; border-radius:6px; overflow:hidden; background:var(--pyasak)}
+.denKadarV {width:28px; height:50px}
+.denVid {font-size:12px; color:var(--sivo)}
+.denZ {display:none}
+@keyframes vliza {from {opacity:0; transform:translateY(8px) scale(.96)}}
+@keyframes migaRamka {50% {border-color:var(--l2)}}
+.pokazKutia {display:grid; justify-items:center; gap:10px}
+.smyana {animation:smyana .35s ease-out}
+@keyframes smyana {from {opacity:0; transform:translateY(4px)}}
+
+/* Постът и видеото */
+.post, .video {width:100%; display:grid; gap:0; animation:vliza .45s cubic-bezier(.2, .9, .3, 1.2)}
+.post {max-width:270px; background:var(--bialo); border:1px solid var(--l1); border-radius:12px; overflow:hidden; box-shadow:0 14px 30px -22px rgba(16,48,61,.55)}
+.post figcaption, .video figcaption {font-size:13px; color:var(--sivo); padding:6px 10px; text-align:center}
+.postGlava {display:flex; gap:8px; align-items:center; padding:8px 10px}
+.postGlava b {display:block; font-size:15px; line-height:1.2}
+.postGlava small {display:block; font-size:12px; color:var(--sivo)}
+.logo {display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; border:1.5px dashed var(--l2); font-size:11px; font-weight:700; color:var(--sivo); background:var(--pyasak)}
+.postTekst {display:grid; gap:2px; padding:0 10px 8px; font-size:15px; line-height:1.35}
+.postTekst span {color:var(--m2)}
+.postCta {display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#f0f2f5}
+.postCtaBtn {padding:6px 10px; border-radius:6px; background:var(--a); color:#fff; font-weight:700; font-size:14px; line-height:1.2; text-align:center}
+.video {max-width:200px; justify-items:center}
+.videoKadar {position:relative; width:100%; border-radius:16px; overflow:hidden; box-shadow:0 18px 36px -22px rgba(16,48,61,.7)}
+.videoLenta {position:absolute; left:8px; right:8px; top:8px; height:3px; border-radius:2px; background:rgba(255,255,255,.4); overflow:hidden}
+.videoLenta i {display:block; height:100%; width:100%; background:#fff}
+.videoLentaTeche i {animation:lenta 4.6s linear both}
+@keyframes lenta {from {width:0}}
+.videoAi {position:absolute; left:8px; top:16px; padding:2px 7px; border-radius:6px; background:rgba(16,48,61,.75); color:#fff; font-size:12px; font-weight:700}
+.videoPlay {position:absolute; left:50%; top:38%; translate:-50% -50%; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.85); color:var(--m); font-size:18px; padding-left:3px}
+.videoNadpis {position:absolute; left:0; right:0; bottom:0; display:grid; gap:4px; padding:40px 10px 12px; background:linear-gradient(transparent, rgba(10,30,40,.85) 40%); color:#fff; text-align:left}
+.videoNadpis b {font-size:16px; line-height:1.2}
+.videoNadpis small {font-size:13px; line-height:1.3; opacity:.92}
+.videoCta {justify-self:start; margin-top:4px; padding:5px 10px; border-radius:999px; background:#fff; color:var(--at); font-weight:700; font-size:13px}
+
+/* Одобри и поправи */
+.odobri, .poprava {display:grid; gap:6px; width:100%; max-width:460px; justify-items:start}
+.etiket {font-size:15px; font-weight:700}
+.pole {display:block; width:100%; min-height:50px; padding:10px 14px; border:2px solid var(--l2); border-radius:12px; font-size:17px; background:var(--bialo); color:var(--m)}
+
+/* Рекламите */
+.reklamiSpisak {display:grid; gap:8px}
+.reklama {display:grid; gap:6px; padding:12px; border-radius:12px; background:var(--bialo); border:1px solid var(--l1); justify-items:start}
+.reklamaNai {border-color:var(--a); box-shadow:inset 4px 0 0 var(--a)}
+.reklamaGlava {display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; justify-content:space-between; width:100%}
+.reklamaMeta {font-size:15px; color:var(--m2)}
+.st {font-size:13px; font-weight:700; border-radius:999px; padding:2px 9px}
+.stAktivna {background:#e3f3e8; color:#1f5a33}
+.stNai {background:var(--a); color:#fff}
+.stSpryana {background:#fdecea; color:#7a2218}
+.stPauza {background:#ececec; color:#3d3d3d}
+.stUchi {background:#fff1c2; color:#5c4000}
+.stalb {display:grid; gap:3px; width:100%}
+.stalbLenta {height:10px; border-radius:5px; background:#ece6da; overflow:hidden}
+.stalbLenta i {display:block; height:100%; border-radius:5px; background:var(--a)}
+.stalbChislo {font-size:15px; font-weight:600}
+.stalbChislo small {font-weight:400; color:var(--sivo)}
+.prichina {font-size:15px; color:#7a2218}
+.reklamiDolu {display:grid; gap:12px; margin-top:14px}
+.hvanato {display:grid; gap:6px; padding:12px 14px; border-radius:12px; background:#fdecea; border:1px solid #f0b8b0; color:#4a150e; justify-items:start}
+.hvanato .dreben {color:#6e3a32; margin:0}
+.hvanatoZ {font-weight:700}
+.hvanatoNovo {padding:8px 10px; border-radius:8px; background:var(--bialo); color:var(--m)}
+.hvanatoNovo small {display:block; font-size:13px; font-weight:700; color:var(--sivo)}
+.nastroika {display:grid; gap:8px; padding:12px 14px; border-radius:12px; background:var(--bialo); border:1px solid var(--l1)}
+.prevkl {display:grid; grid-template-columns:1fr 1fr; padding:3px; gap:3px; border-radius:11px; background:var(--pyasak); border:1px solid var(--l1)}
+.prevklBtn {min-height:48px; padding:6px 10px; border:none; border-radius:8px; background:transparent; font-weight:700; font-size:15px; line-height:1.25; cursor:pointer}
+.prevklAkt {background:var(--a); color:#fff}
+.kakvoStana {margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--bialo); border:1px solid var(--l1)}
+.kakvoStana ol {display:grid; gap:8px; margin-top:8px}
+.kakvoStana li {display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:start; padding-top:8px; border-top:1px solid var(--l1); font-size:15px}
+.redTekst {grid-column:1 / -1}
+.chas {font-size:13px; color:var(--sivo); align-self:center}
+.znakAgent, .znakTi {justify-self:start; font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px}
+.znakAgent {background:var(--as); color:var(--at)}
+.znakTi {background:var(--m); color:#fff}
+.redChaka {background:#fffbea; border-radius:8px; padding:8px !important}
+.redTi .redTekst {font-weight:600}
+
+/* Коментарите */
+.lentaBroiachi {display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:15px}
+.saob {display:grid; gap:10px; margin-top:12px}
+.saobKarta {display:grid; gap:6px; padding:12px; border-radius:12px; background:var(--bialo); border:1px solid var(--l1)}
+.saobPredadeno {border-color:#e0b84a; box-shadow:inset 4px 0 0 #e0b84a}
+.saobGlava {display:flex; gap:10px; align-items:center}
+.saobGlava b {display:block; font-size:15px}
+.saobGlava small {display:block; font-size:13px; color:var(--sivo)}
+.saobAvatar {display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:var(--l1); font-weight:700; flex:none}
+.balonVhod {justify-self:start; max-width:92%; padding:8px 12px; border-radius:4px 14px 14px 14px; background:#ecebe8}
+.prevod {display:block; font-size:14px; color:var(--sivo); font-style:italic}
+.balonOtgovor {display:grid; gap:2px; justify-self:end; max-width:92%; padding:8px 12px; border-radius:14px 4px 14px 14px; background:var(--as); font-size:16px}
+.otgovorIme {font-size:12px; font-weight:700; color:var(--at)}
+.predadeno {display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; padding:8px 10px 8px 12px; border-radius:10px; background:#fff1c2; color:#5c4000; font-weight:600; font-size:15px}
+
+/* Отчетът */
+.otchetMrezha {display:grid; gap:18px}
+.telefon {width:100%; max-width:390px; border-radius:28px; padding:10px; background:var(--m)}
+.telGlava {display:flex; gap:10px; align-items:center; padding:8px 10px 12px; color:#fff}
+.telGlava b {display:block}
+.telGlava small {display:block; font-size:13px; color:#c4d2d6}
+.telGlava .logo {border-color:#c4d2d6; color:#fff; background:transparent; font-size:16px}
+.chat {background:#e6ecea; border-radius:20px; padding:12px; min-height:340px}
+.chatRedove {display:grid; gap:6px}
+.chatRedove li {background:var(--bialo); border-radius:4px 14px 14px 14px; padding:8px 12px; font-size:15px; animation:vliza .3s ease-out}
+.chatRedove .chatGlava {background:var(--m); color:#fff; font-weight:700}
+.chatPishe {margin-top:8px; font-size:14px; color:var(--sivo); font-style:italic}
+.gotovo {margin-top:10px; padding:10px 12px; border-radius:12px; background:#1f6b3a; color:#fff; font-weight:700}
+.btnTelefon {width:100%; margin-top:10px; background:transparent; color:#fff; border-color:#5f7b85}
+.gradove {display:grid; gap:8px; align-content:start; max-width:420px}
+.gradove ul {display:grid; gap:6px}
+.gradove li {display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr) 28px; gap:8px; align-items:center; font-size:15px}
+.gradIme {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.izvorLenta {height:12px; border-radius:6px; background:#ece6da; overflow:hidden}
+.izvorLenta i {display:block; height:100%; border-radius:6px; background:var(--a)}
+
+@media (min-width:640px) {
+  .lenta {gap:8px}
+  .denKadar {width:56px; height:56px}
+  .denKadarV {width:36px; height:64px}
+  .post {max-width:320px}
+  .video {max-width:240px}
+  .reklamiDolu {grid-template-columns:1fr 1fr; align-items:start}
+}
+
+@media (min-width:900px) {
+  .sedmicaMrezha {grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas:"pokaz lenta"; align-items:start; gap:24px}
+  .pokazKutia {grid-area:pokaz}
+  .lenta {grid-area:lenta; grid-template-columns:1fr; gap:6px}
+  .den {flex-direction:row; justify-content:flex-start; gap:12px; padding:8px 12px; text-align:left}
+  .denIme {width:44px}
+  .denVid {width:52px}
+  .denZ {display:block; flex:1; font-size:15px; color:var(--m); font-weight:600; line-height:1.3}
+  .reklamiSpisak {grid-template-columns:1fr 1fr}
+  .otchetMrezha {grid-template-columns:auto 1fr; align-items:start; gap:32px}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .puls::after, .eziciPuls::after, .popraviPuls::after, .tochki i, .chatRedove li, .denGotov, .denPravi, .post, .video, .smyana, .videoLentaTeche i {animation:none}
+}
+
+/* На телефон, докато седмицата тече, подсказката се скрива: кадрите излизат над сгъвката. */
+@media (max-width:639px) {
+  .teche .podskazka {display:none}
+}

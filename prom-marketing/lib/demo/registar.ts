@@ -139,6 +139,14 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     targovec: "Теодор",
     data: "2026-12-15",
   },
+  {
+    path: "/demo/platforma/dimitar",
+    contactId: "ae41f24a-61d0-4e63-a99d-97d0cddfff4a",
+    ime: "Димитър Колев · платформа за настаняване",
+    tema: "Два AI агента: седмицата на 6 езика с едно натискане + рекламите на всеки 3 дни",
+    targovec: "Георги",
+    data: "2026-12-15",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */
