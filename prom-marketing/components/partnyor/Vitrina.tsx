@@ -1,6 +1,6 @@
 import { OtzivKarta } from "@/components/site/OtzivKarta";
 import type { Karta } from "@/lib/site/otzivi-videa";
-import { pyrvoIme, telE164, viberChat } from "@/lib/partnyor/rules";
+import { pyrvoIme, telE164, telZaPokaz, viberChat } from "@/lib/partnyor/rules";
 import type { PartnerRow } from "@/lib/partnyor/types";
 import { KlipVideo } from "@/app/otzivi/sreshti/KlipVideo";
 
@@ -30,7 +30,7 @@ function Cta({ partner }: { partner: PartnerRow }) {
   return (
     <div className="flex flex-col items-start gap-3">
       <a href={`tel:${tel}`} className="v2-btn v2-btn-primary is-lg">
-        📞 Обадете се на {ime} · {partner.phone} <span className="v2-arrow">→</span>
+        📞 Обадете се на {ime} · {telZaPokaz(partner.phone)} <span className="v2-arrow">→</span>
       </a>
       {vb && (
         <a href={vb} className="v2-btn">

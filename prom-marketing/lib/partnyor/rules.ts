@@ -254,3 +254,11 @@ export type PlashtaneVid = keyof typeof PLASHTANE_VID;
 export function isEik(v: unknown): boolean {
   return typeof v === "string" && /^\d{9}(\d{4})?$/.test(v.trim());
 }
+
+/** Телефонът за показване: +359896977703 → 0896 977 703 (българските мобилни); иначе както е. */
+export function telZaPokaz(phone: string | null | undefined): string {
+  const e = telE164(phone);
+  if (!e) return (phone ?? "").trim();
+  const m = /^\+359(\d{3})(\d{3})(\d{3})$/.exec(e);
+  return m ? `0${m[1]} ${m[2]} ${m[3]}` : e;
+}

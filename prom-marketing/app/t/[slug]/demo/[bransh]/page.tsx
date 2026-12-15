@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { partnerBySlug } from "@/lib/partnyor/repository";
-import { isValidSlug, pyrvoIme, telE164, viberChat } from "@/lib/partnyor/rules";
+import { isValidSlug, pyrvoIme, telE164, telZaPokaz, viberChat } from "@/lib/partnyor/rules";
 import { DemoShell } from "@/app/demo/demo-shell";
 import type { DemoKontakt } from "@/app/demo/demo-kontakt";
 import { VerticalDemo } from "@/app/demo/vertical-demo";
@@ -47,7 +47,7 @@ export default async function DemoNaTargovec({ params }: { params: Promise<{ slu
 
   const kontakt: DemoKontakt = {
     ime: pyrvoIme(partner.full_name),
-    telefon: partner.phone ?? "",
+    telefon: telZaPokaz(partner.phone),
     tel,
     viber: viberChat(partner.phone),
     slug: partner.slug,

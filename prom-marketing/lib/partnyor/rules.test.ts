@@ -18,6 +18,7 @@ import {
   viberForward,
   zapishiGledane,
   zaDnes,
+  telZaPokaz,
 } from "./rules";
 
 describe("partnyor rules", () => {
@@ -110,5 +111,14 @@ describe("partnyor rules", () => {
     expect(isEik("207223552")).toBe(true);
     expect(isEik("2072235521234")).toBe(true);
     expect(isEik("12345")).toBe(false);
+  });
+});
+
+describe("telZaPokaz", () => {
+  it("българският мобилен се показва с 0 и на групи", () => {
+    expect(telZaPokaz("+359896977703")).toBe("0896 977 703");
+    expect(telZaPokaz("0896977703")).toBe("0896 977 703");
+    expect(telZaPokaz("+44 20 7946 0000")).toBe("+442079460000");
+    expect(telZaPokaz(null)).toBe("");
   });
 });
