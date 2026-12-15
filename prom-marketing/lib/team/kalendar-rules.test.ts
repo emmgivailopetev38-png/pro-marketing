@@ -178,3 +178,18 @@ describe("🟢 свободни часове — мрежата за сетър�
     expect(r.cells.find((k) => k.hour === 14)!.st).toBe("free");
   });
 });
+
+describe("buknatiOtMen — „👤 Букнати от мен“ (15.12.2026)", () => {
+  it("оставя само срещите, записани от гледащия; без белег не влиза", async () => {
+    const { buknatiOtMen } = await import("./kalendar-rules");
+    const rows = [
+      { id: "1", bukerParam: "sezer" },
+      { id: "2", bukerParam: "rei" },
+      { id: "3", bukerParam: null },
+      { id: "4" },
+      { id: "5", bukerParam: "sezer" },
+    ];
+    expect(buknatiOtMen(rows, "sezer").map((r) => r.id)).toEqual(["1", "5"]);
+    expect(buknatiOtMen(rows, "ivailo")).toEqual([]);
+  });
+});

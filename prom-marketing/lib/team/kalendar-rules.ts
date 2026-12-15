@@ -23,6 +23,11 @@ export interface CalMeeting {
   closer: string | null;
   /** кой е записал срещата: човек от екипа, „Ели“ или null (сайтът / Ивайло) */
   bookedBy: string | null;
+  /**
+   * Кой я букна — Buker.param от „💜 Срещите“ (sreshti-filtar-rules.ts): slug-ът на човека
+   * или „ivailo“ / „sam“ / „eli“ / „ekip“. За „👤 Букнати от мен“ (15.12.2026).
+   */
+  bukerParam?: string | null;
   meetUrl: string | null;
   recording: string | null;
   /** Ивайло я е споделил с екипа за пример (bookings.raw_payload.za_ekipa, 07.12.2026) */
@@ -71,6 +76,15 @@ export function visibleMeetings(all: CalMeeting[], viewer: CalViewer, scope: Cal
   if (viewer.role === "sales") return team.filter((m) => m.closerId === viewer.id);
   if (viewer.role === "setter") return team.filter((m) => (m.bookedBy ?? "").trim().toLowerCase() === me);
   return team;
+}
+
+/**
+ * „👤 Букнати от мен“ в Календара (15.12.2026, Сезер и Рей): само срещите, които гледащият
+ * е записал. `moi` — Buker.param на гледащия (slug-ът му; за Ивайло „ivailo“). Белегът е
+ * raw_payload.booked_by (от 09.12.2026) или подписът „Записа: <име>“ в бележката (от 16.09.2026).
+ */
+export function buknatiOtMen<T extends Pick<CalMeeting, "bukerParam">>(rows: readonly T[], moi: string): T[] {
+  return rows.filter((m) => !!m.bukerParam && m.bukerParam === moi);
 }
 
 /** Изгледът по подразбиране: клоузърът гледа своите, останалите — целия екип. */

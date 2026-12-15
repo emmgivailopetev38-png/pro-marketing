@@ -22,7 +22,7 @@ describe("SreshtiFiltri · чиповете в „💜 Срещите“ (Сез
     expect(screen.getByRole("group", { name: "Кой я букна" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "За какво е" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Как е минала" })).toBeTruthy();
-    const moi = screen.getByRole("link", { name: /👤 Мои/ });
+    const moi = screen.getByRole("link", { name: /👤 Букнати от мен/ });
     expect(moi.getAttribute("aria-current")).toBe("true");
     expect(moi.textContent).toContain("2");
     const b2b = screen.getByRole("link", { name: /🏢 AI автоматизации/ });

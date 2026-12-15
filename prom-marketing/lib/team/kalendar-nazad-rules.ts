@@ -124,9 +124,9 @@ export function periodOt(sp: { sedmica?: string | null; mesec?: string | null },
 }
 
 /** Адресът на календара с периода, без да губи филтрите ?v, ?c, ?g. */
-export function kalendarHref(filtri: { v?: string | null; c?: string | null; g?: string | null }, period: string | null): string {
+export function kalendarHref(filtri: { v?: string | null; c?: string | null; g?: string | null; bk?: string | null }, period: string | null): string {
   const p = new URLSearchParams();
-  for (const k of ["v", "c", "g"] as const) {
+  for (const k of ["v", "c", "g", "bk"] as const) {
     const v = filtri[k];
     if (v) p.set(k, v);
   }

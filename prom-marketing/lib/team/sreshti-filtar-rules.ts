@@ -386,7 +386,7 @@ export function chipove(
   const drugi = [...hora.values()].sort((a, b) => red[a.b.vid] - red[b.b.vid] || b.total - a.total || a.b.ime.localeCompare(b.b.ime, "bg"));
   const bk: Chip[] = [
     { param: null, label: "Всички", count: broiBk(null), on: f.bk === null, href: href({ bk: null }), ton: "cyan" },
-    { param: "moi", label: "👤 Мои", count: broiBk("moi"), on: f.bk === "moi" || f.bk === opts.moi, href: href({ bk: "moi" }), ton: "cyan" },
+    { param: "moi", label: "👤 Букнати от мен", count: broiBk("moi"), on: f.bk === "moi" || f.bk === opts.moi, href: href({ bk: "moi" }), ton: "cyan" },
     ...drugi.map(({ b }) => ({
       param: b.param,
       label: bukerEtiket(b),

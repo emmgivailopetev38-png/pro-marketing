@@ -11,6 +11,7 @@ import { HANGING_STATUSES } from "./visyashti-rules";
 import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import { readMeetingNotes } from "./sreshta-belezhki";
 import { zapisaOt } from "./sreshta-closer-rules";
+import { bukerNaSreshta } from "./sreshti-filtar-rules";
 import type { TeamMember } from "./types";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet; историята назад — loadMeetingsBetween. */
@@ -162,6 +163,11 @@ async function toCalMeetings(
         closerId: isCloser ? i!.closerId : null,
         closer: isCloser ? closer?.full_name ?? i!.closer : null,
         bookedBy: bookedByOf(b.raw_payload),
+        bukerParam: bukerNaSreshta(
+          b.raw_payload && typeof b.raw_payload === "object" ? (b.raw_payload as Record<string, unknown>) : null,
+          null,
+          members
+        ).param,
         meetUrl: (b.meeting_url ?? "").trim() || (closer ? meetUrlFor(closer, defaultId) : null),
         recording: b.recording_url,
         spodelen: zaEkipa(b.raw_payload),

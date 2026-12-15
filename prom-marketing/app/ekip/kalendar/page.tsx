@@ -6,7 +6,7 @@ import { homeFor } from "@/lib/team/roles";
 import { feedUrlFor, firstMeetingDay, kalendarObshti, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
 import { broiPoIzhod, kalendarHref, periodOt } from "@/lib/team/kalendar-nazad-rules";
 import { sofiaLocalToIso } from "@/lib/team/time";
-import { busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
+import { buknatiOtMen, busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
@@ -142,7 +142,7 @@ function Meeting({
  * „📅 Календар“ — всички срещи на екипа на едно място: кой кога е зает, с кой
  * линк е срещата, как влиза в личния календар на всеки и как се записва (Fathom).
  */
-export default async function KalendarPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string; g?: string; sedmica?: string; mesec?: string }> }) {
+export default async function KalendarPage({ searchParams }: { searchParams: Promise<{ v?: string; c?: string; g?: string; bk?: string; sedmica?: string; mesec?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "kalendar")) redirect(homeFor(actor.member));
@@ -163,19 +163,27 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
     actor.kind === "owner" ? { kind: "owner", id: null, name: actor.name, role: "owner" } : { kind: "member", id: actor.member.id, name: actor.member.full_name, role: actor.member.role };
   const closerIds = new Set(data.closers.map((c) => c.id));
   const scope: CalScope = sp.v === "all" ? "all" : sp.v === "mine" ? "mine" : defaultScope(viewer);
-  let list = visibleMeetings(data.meetings, viewer, scope, closerIds);
-  const pick = sp.c && closerIds.has(sp.c) ? sp.c : null;
+  // „👤 Букнати от мен“ (15.12.2026, Сезер и Рей): само срещите, които гледащият е записал —
+  // от целия екип (за Ивайло — всичко), без значение кой ги води.
+  const moi = actor.kind === "member" ? actor.member.slug : "ivailo";
+  const buknati = sp.bk === "moi";
+  let list = buknati ? buknatiOtMen(visibleMeetings(data.meetings, viewer, "all", closerIds), moi) : visibleMeetings(data.meetings, viewer, scope, closerIds);
+  const pick = !buknati && sp.c && closerIds.has(sp.c) ? sp.c : null;
   if (pick) list = list.filter((m) => m.closerId === pick);
 
   const nowIso = now.toISOString();
   const upcoming = groupByDay(list.filter((m) => m.at >= nowIso && isLive(m.status)));
   // Минала среща на екипа = води я човек от екипа (и бивш клоузър — замразен в срещата), не само днешните клоузъри.
   const ekipIds = new Set(istoria.members.map((m) => m.id));
-  let past = visibleMeetings(istoria.meetings, viewer, scope, ekipIds);
+  let past = buknati ? buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi) : visibleMeetings(istoria.meetings, viewer, scope, ekipIds);
   if (pick) past = past.filter((m) => m.closerId === pick);
+  // Броячът до чипа: предстоящите + тези в избрания период назад, записани от гледащия.
+  const broiBuknati =
+    buknatiOtMen(visibleMeetings(data.meetings, viewer, "all", closerIds), moi).filter((m) => m.at >= now.toISOString() && isLive(m.status)).length +
+    buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi).length;
   const pastDays = groupByDay([...past].sort((a, b) => a.at.localeCompare(b.at))).reverse();
   const broi = broiPoIzhod(past, now);
-  const navHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g }, per);
+  const navHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g, bk: buknati ? "moi" : null }, per);
   // ⚠️ Висящите — минали срещи без изход, БЕЗ таван назад (30.11.2026: 13.11, 17.11, 23.11 не се виждаха никъде).
   // Ивайло — всички; мениджърът — срещите на екипа (не личните на Ивайло); клоузърът — своите. Най-старите първи.
   const hanging = visibleHanging(
@@ -248,11 +256,14 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
           </div>
           <nav className="flex flex-wrap gap-1.5" aria-label="Изглед">
             {viewer.kind === "member" && (viewer.role === "sales" || viewer.role === "setter") && (
-              <Link href={href("mine", null)} className={chip(scope === "mine" && !pick)}>
+              <Link href={href("mine", null)} className={chip(scope === "mine" && !pick && !buknati)}>
                 Моите
               </Link>
             )}
-            <Link href={href("all", null)} className={chip(scope === "all" && !pick)}>
+            <Link href="/ekip/kalendar?v=all&bk=moi" className={chip(buknati)} aria-current={buknati ? "true" : undefined}>
+              👤 Букнати от мен · {broiBuknati}
+            </Link>
+            <Link href={href("all", null)} className={chip(scope === "all" && !pick && !buknati)}>
               Целият екип
             </Link>
             {data.closers.map((c) => (
