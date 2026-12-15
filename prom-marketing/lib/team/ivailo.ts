@@ -4,7 +4,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { realEmail, samePerson } from "./sreshti-zastapvane";
 import {
   AKADEMIA_SOURCE,
-  CLAIM_ACTIVITY_TYPES,
+  SIGNAL_OR_FILTER,
   indexBookings,
   isAkademiaSignal,
   ivailoClaim,
@@ -29,30 +29,33 @@ type Sb = ReturnType<typeof createServiceClient>;
 
 const COLS = "contact_id, activity_type, title, body, occurred_at, created_at, created_by, metadata";
 /**
- * id-та на заявка: дългият списък в адреса се реже на парчета, а Supabase връща
- * най-много 1000 реда на заявка — 60 картона × до 13 реда остават под тавана.
+ * id-та на заявка. До 15.12.2026 бяха 60 картона × 4 отделни заявки (за 465 картона на
+ * „Звънене“ = 32 заявки към базата наведнъж, а пулът на PostgREST ги реди на опашка).
+ * Сега четирите условия са една заявка с `or` (същите редове, без дублите), парчетата са
+ * по 200 id-та (адресът е ~8 KB), а тавана от 1000 реда го поема allRows на страници.
  */
-const CHUNK = 60;
+const CHUNK = 200;
 /** За loadAkademiaIds — редовете се четат на страници по 1000, затова тавана не го е грижа. */
 const AKADEMIA_CHUNK = 100;
 
 async function loadSignalRows(sb: Sb, ids: string[]): Promise<SignalRow[]> {
   const parts = await Promise.all(
     chunks(ids, CHUNK).map((part) =>
-      Promise.all([
-        sb.from("contact_activities").select(COLS).in("contact_id", part).in("activity_type", [...CLAIM_ACTIVITY_TYPES]).limit(1000),
-        sb.from("contact_activities").select(COLS).in("contact_id", part).eq("created_by", "akademia").limit(1000),
-        // Бележка на Ивайло или Клод за Академията („Регистрира се в Академията…“).
-        sb.from("contact_activities").select(COLS).in("contact_id", part).eq("activity_type", "note").ilike("title", "%Академи%").limit(1000),
-        // Формите от рекламата — заявка в Академията веднага след тях не е „човек на Ивайло“ (12.11.2026).
-        sb.from("contact_activities").select(COLS).in("contact_id", part).eq("activity_type", "meta_lead").limit(1000),
-      ])
+      allRows<SignalRow>((from, to) =>
+        sb
+          .from("contact_activities")
+          .select(COLS)
+          .in("contact_id", part)
+          .or(SIGNAL_OR_FILTER)
+          .order("id", { ascending: true })
+          .range(from, to)
+      )
     )
   );
   const out: SignalRow[] = [];
-  for (const res of parts.flat()) {
-    if (res.error) throw new Error(`ivailo: ${res.error.message}`);
-    out.push(...((res.data ?? []) as SignalRow[]));
+  for (const res of parts) {
+    if (res.error) throw new Error(`ivailo: ${res.error}`);
+    out.push(...res.rows);
   }
   return out;
 }

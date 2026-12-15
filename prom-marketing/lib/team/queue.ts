@@ -135,7 +135,10 @@ async function loadAttempts(sb: Sb, ids: string[]): Promise<Map<string, AttemptS
       .in("activity_type", [...ATTEMPT_TYPES, ASSIGN_TYPE, ESCALATED_TYPE, IZCHERPAN_TYPE, ...SIGNAL_TYPES])
       .order("occurred_at", { ascending: false })
       .order("id", { ascending: true })
-      .range(from, to)
+      .range(from, to),
+    100_000,
+    // Цялата опашка (~465 картона) има ~1 800 опита — втората страница се иска веднага.
+    { eager: ids.length > 150 ? 2 : 1 }
   );
   return summarizeAttempts(rows);
 }
@@ -362,8 +365,27 @@ function toLead(
   };
 }
 
-/** Картоните с маркер „дадено на екипа“ — id-тата идват от активностите. */
+/**
+ * Картоните с маркер „дадено на екипа“ — id-тата идват от последните MAX_ASSIGNED маркера.
+ * 15.12.2026: маркерите и картоните идват в една заявка (вграден contacts по външния ключ),
+ * бяха две една след друга. Същото правило: последните 400 маркера → различните картони →
+ * с телефон и без „won“. Ако вграждането не мине — старият път с две заявки.
+ */
 async function loadAssigned(sb: Sb): Promise<ContactLite[]> {
+  const { data: joined, error } = await sb
+    .from("contact_activities")
+    .select(`contact_id, c:contacts(${COLS})`)
+    .eq("activity_type", ASSIGN_TYPE)
+    .order("occurred_at", { ascending: false })
+    .limit(MAX_ASSIGNED);
+  if (!error && joined) {
+    const byId = new Map<string, ContactLite>();
+    for (const r of joined as unknown as Array<{ contact_id: string; c: ContactLite | ContactLite[] | null }>) {
+      const c = Array.isArray(r.c) ? r.c[0] : r.c;
+      if (c && c.phone !== null && c.stage !== "won" && !byId.has(c.id)) byId.set(c.id, c);
+    }
+    return [...byId.values()];
+  }
   const { data: marks } = await sb
     .from("contact_activities")
     .select("contact_id")
@@ -403,12 +425,68 @@ async function loadUebinarZapisani(sb: Sb): Promise<Set<string>> {
   return new Set(rows.map((r) => r.contact_id));
 }
 
+/** Данните на картата (форма, бележки, Ели, уебинар, продукт, запис) — всичко по id на картона. */
+interface KartiDanni {
+  forms: Map<string, FormInfo>;
+  notes: Map<string, CardNote[]>;
+  eli: Map<string, EliInfo>;
+  prisastvie: Map<string, UebinarIstoriaRed[]>;
+  produkti: Map<string, Produkt | null>;
+  zapisi: Map<string, ZapisKratko>;
+}
+
+const PRAZNI_KARTI = (): KartiDanni => ({
+  forms: new Map(),
+  notes: new Map(),
+  eli: new Map(),
+  prisastvie: new Map(),
+  produkti: new Map(),
+  zapisi: new Map(),
+});
+
+async function zarediKarti(sb: Sb, contacts: ContactLite[]): Promise<KartiDanni> {
+  if (contacts.length === 0) return PRAZNI_KARTI();
+  const ids = contacts.map((c) => c.id);
+  const [forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([
+    loadForms(sb, contacts),
+    loadNotes(sb, ids),
+    loadEli(sb, ids),
+    loadPrisastvie(sb, ids),
+    produktZaKontakti(sb, contacts),
+    posledniZapisi(ids).catch(() => new Map<string, ZapisKratko>()),
+  ]);
+  return { forms, notes, eli, prisastvie, produkti, zapisi };
+}
+
+function slei(a: KartiDanni, b: KartiDanni): KartiDanni {
+  const m = <K, V>(x: Map<K, V>, y: Map<K, V>) => new Map([...x, ...y]);
+  return {
+    forms: m(a.forms, b.forms),
+    notes: m(a.notes, b.notes),
+    eli: m(a.eli, b.eli),
+    prisastvie: m(a.prisastvie, b.prisastvie),
+    produkti: m(a.produkti, b.produkti),
+    zapisi: m(a.zapisi, b.zapisi),
+  };
+}
+
+/**
+ * За кой изглед на „Звънене“ трябват пълните карти (15.12.2026). Табовете искат само
+ * бройки — бележките, формите и историята се четат само за списъците на екрана.
+ * „vsichki“ = както досега (всички списъци с пълни карти).
+ */
+export type KartiZa = "vsichki" | "novi" | "povtorno" | "ivailo" | "nikoi";
+
 /**
  * `viewerId` = човекът от екипа, чиято опашка се показва: той вижда само
  * лийдовете, влезли при него по ротацията (виж routing-rules.ts). null =
  * собственикът — вижда опашката на целия екип.
  */
-export async function loadSetterQueue(now: Date = new Date(), viewerId: string | null = null): Promise<SetterQueue> {
+export async function loadSetterQueue(
+  now: Date = new Date(),
+  viewerId: string | null = null,
+  kartiZa: KartiZa = "vsichki"
+): Promise<SetterQueue> {
   const sb = createServiceClient();
   const since = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
   const todayEnd = todayEndIso(now);
@@ -449,27 +527,20 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const mine = (c: ContactLite) => seesLead(viewerId, c.routed_to, pool);
   const myLeads = ((leadRows ?? []) as ContactLite[]).filter(mine);
   const myDue = ((dueRows ?? []) as ContactLite[]).filter(mine);
-  // Скорост (15.12.2026): картите на опашката (форма, бележки, Ели, уебинар, продукт, запис)
-  // се четат успоредно с опитите — за всички кандидати (същите id-та като за опитите), а
-  // не след тях само за показаните. Всичко е по id на картона, затова показаните получават
-  // точно същото; кой се показва решават правилата долу, както досега. Една обиколка по-малко.
   const kandidati = [...new Map([...myLeads, ...myDue, ...assigned].map((c) => [c.id, c] as const)).values()];
   const kandidatIds = kandidati.map((c) => c.id);
-  const kartiP = Promise.all([
-    loadForms(sb, kandidati),
-    loadNotes(sb, kandidatIds),
-    loadEli(sb, kandidatIds),
-    loadPrisastvie(sb, kandidatIds),
-    produktZaKontakti(sb, kandidati),
-    posledniZapisi(kandidatIds).catch(() => new Map<string, ZapisKratko>()),
-  ]);
+  // Картите, които почти сигурно са на екрана, се четат успоредно с опитите (една обиколка
+  // по-малко); останалите показани (relead, отказали, дадени) — след опитите, само ако ги има.
+  const rano: ContactLite[] =
+    kartiZa === "vsichki" ? kandidati : kartiZa === "novi" ? myLeads : kartiZa === "povtorno" ? myDue : [];
+  const kartiP = zarediKarti(sb, rano);
   // Ако опитите паднат, картите не бива да остават като необработена грешка.
   kartiP.catch(() => undefined);
   const [attempts, claims] = await Promise.all([
     loadAttempts(sb, kandidatIds),
     // Хората на Ивайло не са за екипа. При грешка в базата опашката излиза цяла,
     // както преди — по-добре един излишен картон, отколкото празен екран.
-    loadIvailoClaims([...myLeads, ...myDue, ...assigned], { now }, sb).catch((e) => {
+    loadIvailoClaims(kandidati, { now }, sb).catch((e) => {
       console.error("[ekip] хората на Ивайло:", e instanceof Error ? e.message : e);
       return new Map<string, IvailoClaim>();
     }),
@@ -502,9 +573,21 @@ export async function loadSetterQueue(now: Date = new Date(), viewerId: string |
   const retry = split.retry.filter((c) => !givenIds.has(c.id));
   const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
-  // Показаните (fresh, cancelled, noshow, given, retry, waiting) са подмножество на кандидатите горе.
-  const [forms, notes, eli, prisastvie, produkti, zapisi] = await kartiP;
-  const lead = (c: ContactLite) => toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi);
+
+  // Показаните в изгледа, които не са били в ранното четене — за тях картите идват сега.
+  const naEkrana: ContactLite[] =
+    kartiZa === "novi"
+      ? freshContacts
+      : kartiZa === "povtorno"
+        ? [...cancelledContacts, ...noshowContacts, ...retry, ...waiting]
+        : kartiZa === "ivailo"
+          ? givenContacts
+          : [];
+  const ranoIds = new Set(rano.map((c) => c.id));
+  const kasni = [...new Map(naEkrana.filter((c) => !ranoIds.has(c.id)).map((c) => [c.id, c] as const)).values()];
+  const [ranni, kasniKarti] = await Promise.all([kartiP, zarediKarti(sb, kasni)]);
+  const k = slei(ranni, kasniKarti);
+  const lead = (c: ContactLite) => toLead(c, attempts, k.forms, k.notes, undefined, k.eli, k.prisastvie, k.produkti, k.zapisi);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({
     id: String(b.id),

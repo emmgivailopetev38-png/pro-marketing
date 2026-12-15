@@ -316,3 +316,14 @@ describe("👤 50/50 — лийдът е на Ивайло (12.11.2026)", () => 
     expect(isSplitToIvailo(act("team_assigned", "2026-11-11T10:00:00Z", "🚫", { metadata: takenMark("евро") }))).toBe(false);
   });
 });
+
+describe("SIGNAL_OR_FILTER (една заявка вместо четири, 15.12.2026)", () => {
+  it("съдържа четирите условия в синтаксиса на PostgREST", async () => {
+    const { SIGNAL_OR_FILTER, CLAIM_ACTIVITY_TYPES } = await import("./ivailo-rules");
+    expect(SIGNAL_OR_FILTER).toContain(`activity_type.in.(${CLAIM_ACTIVITY_TYPES.join(",")})`);
+    expect(SIGNAL_OR_FILTER).toContain("created_by.eq.akademia");
+    expect(SIGNAL_OR_FILTER).toContain("and(activity_type.eq.note,title.ilike.%Академи%)");
+    expect(SIGNAL_OR_FILTER).toContain("activity_type.eq.meta_lead");
+    expect(SIGNAL_OR_FILTER.split(",and(").length).toBe(2);
+  });
+});

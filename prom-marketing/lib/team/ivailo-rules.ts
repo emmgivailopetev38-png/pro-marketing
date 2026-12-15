@@ -85,6 +85,17 @@ export function isAkademiaMessage(message: string | null | undefined): boolean {
 /** Активностите, по които се познава чий е човекът — заявката от Академията, разговорите, срещите, „дай на екипа“. */
 export const CLAIM_ACTIVITY_TYPES = ["call", "meeting", "website_form", "team_assigned"] as const;
 
+/**
+ * Знаците за loadSignalRows (ivailo.ts) в една заявка (15.12.2026; бяха 4 отделни):
+ * изброените видове · всичко от Академията · бележка „…Академи…“ · формите от рекламата.
+ */
+export const SIGNAL_OR_FILTER = [
+  `activity_type.in.(${CLAIM_ACTIVITY_TYPES.join(",")})`,
+  "created_by.eq.akademia",
+  "and(activity_type.eq.note,title.ilike.%Академи%)",
+  "activity_type.eq.meta_lead",
+].join(",");
+
 export interface SignalRow {
   contact_id: string;
   activity_type: string;

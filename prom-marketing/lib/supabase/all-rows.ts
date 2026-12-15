@@ -17,14 +17,26 @@ export const PARALLEL = 4;
 
 type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
 
-export async function allRows<T>(page: (from: number, to: number) => Page<T>, max = 100_000): Promise<{ rows: T[]; error: string | null }> {
+/**
+ * `eager` (15.12.2026): колко страници да се поискат още в първия ход. За заявки, които
+ * знаем, че почти винаги минават 1000 реда (опитите на опашката ~1 800), втората
+ * страница идва заедно с първата вместо след нея. Ненужната страница е празна и евтина.
+ */
+export async function allRows<T>(
+  page: (from: number, to: number) => Page<T>,
+  max = 100_000,
+  opts: { eager?: number } = {}
+): Promise<{ rows: T[]; error: string | null }> {
   const rows: T[] = [];
-  const first = await page(0, PAGE_SIZE - 1);
-  if (first.error) return { rows, error: first.error.message };
-  rows.push(...(first.data ?? []));
-  if (!first.data || first.data.length < PAGE_SIZE) return { rows, error: null };
+  const eager = Math.max(1, Math.min(opts.eager ?? 1, Math.ceil(max / PAGE_SIZE)));
+  const firstPages = await Promise.all(Array.from({ length: eager }, (_, i) => page(i * PAGE_SIZE, (i + 1) * PAGE_SIZE - 1)));
+  for (const p of firstPages) {
+    if (p.error) return { rows, error: p.error.message };
+    rows.push(...(p.data ?? []));
+    if (!p.data || p.data.length < PAGE_SIZE) return { rows, error: null };
+  }
 
-  for (let from = PAGE_SIZE; from < max; from += PAGE_SIZE * PARALLEL) {
+  for (let from = PAGE_SIZE * eager; from < max; from += PAGE_SIZE * PARALLEL) {
     const starts: number[] = [];
     for (let i = 0; i < PARALLEL && from + i * PAGE_SIZE < max; i++) starts.push(from + i * PAGE_SIZE);
     const pages = await Promise.all(starts.map((s) => page(s, s + PAGE_SIZE - 1)));

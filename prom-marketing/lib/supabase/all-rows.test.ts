@@ -61,4 +61,22 @@ describe("allRows — покрай тавана от 1000 реда", () => {
     const r = await allRows(() => Promise.resolve({ data: null, error: { message: "няма таблица" } }));
     expect(r).toEqual({ rows: [], error: "няма таблица" });
   });
+
+  it("eager: 2 — първите две страници в един ход, редовете същите", async () => {
+    const t = table(1800);
+    const { rows } = await allRows(t.page, 100_000, { eager: 2 });
+    expect(rows).toEqual(Array.from({ length: 1800 }, (_, i) => i));
+    expect(t.calls).toEqual([[0, 999], [1000, 1999]]);
+  });
+
+  it("eager: 2 при малко редове — втората страница е празна, резултатът е същият", async () => {
+    const t = table(300);
+    expect((await allRows(t.page, 100_000, { eager: 2 })).rows).toHaveLength(300);
+    expect(t.calls).toHaveLength(2);
+  });
+
+  it("eager: 2 при 3 532 реда — продължава с останалите", async () => {
+    const t = table(3532);
+    expect((await allRows(t.page, 100_000, { eager: 2 })).rows).toEqual(Array.from({ length: 3532 }, (_, i) => i));
+  });
 });

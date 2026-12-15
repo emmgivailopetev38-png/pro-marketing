@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getTeamActor } from "@/lib/team/session";
 import { getMemberById } from "@/lib/team/repository";
-import { loadSetterQueue, searchLeadById, searchLeads } from "@/lib/team/queue";
+import { loadSetterQueue, searchLeadById, searchLeads, type KartiZa } from "@/lib/team/queue";
 import { loadProspectQueue } from "@/lib/team/prospects";
 import { loadTeamStari } from "@/lib/team/stari";
 import { STARI_HINT, stariHeading, type StariPile } from "@/lib/team/stari-rules";
@@ -16,7 +17,7 @@ import { loadSreshtiZaFiltar, type SreshtaFiltarRed } from "@/lib/team/sreshti-f
 import { STATUS_PODRAZBIRANE, chipove, filtrirai, parseSreshtiFiltar, podrediSreshti, sreshtiHref } from "@/lib/team/sreshti-filtar-rules";
 import { SreshtiFiltri } from "@/components/ekip/SreshtiFiltri";
 import { SreshtiSpisak } from "@/components/ekip/SreshtiSpisak";
-import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs } from "@/lib/team/zvanene-vidove";
+import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs, type ZvaneneCounts, type ZvaneneView } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
 import { ClosersProvider } from "@/components/ekip/ClosersContext";
 import { listClosers } from "@/lib/team/closer";
@@ -103,15 +104,24 @@ export default async function EkipPage({
   const novLiid = pravoNa(actor, "nov_liid") === null;
   const izbiraChiy = novLiid && mozheDaIzbira(actor);
   const kandidatiP = izbiraChiy ? zarediKandidati().catch(() => [] as Kandidat[]) : Promise.resolve([] as Kandidat[]);
-  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, uebinarBroi, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
-    loadSetterQueue(new Date(), viewerId),
+  // Скорост (15.12.2026): числата по табовете, които не са на екрана — съобщенията за срещите
+  // и „🎓 Уебинар“ — тръгват веднага, но страницата не ги чака: табовете излизат първо без тях
+  // и числата идват след секунда в същия HTML (Suspense). Изгледът на екрана е същият.
+  const msgsDueP: Promise<number> | null =
+    view === "sreshti" ? null : loadMeetingMessages().then((r) => r.filter((m) => m.due).length).catch(() => 0);
+  const uebinarBroiP: Promise<number | null> | null = view === "uebinar" ? null : broiZaZvanene(viewerId);
+  msgsDueP?.catch(() => undefined);
+  uebinarBroiP?.catch(() => undefined);
+  // Пълните карти (бележки, форма, история) — само за списъците на отворения изглед.
+  const kartiZa: KartiZa = view === "novi" || view === "povtorno" || view === "ivailo" ? view : "nikoi";
+  const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
+    loadSetterQueue(new Date(), viewerId, kartiZa),
     k ? searchLeadById(k) : q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
     ekipNav(actor),
-    loadMeetingMessages().catch(() => []),
+    view === "sreshti" ? loadMeetingMessages().catch(() => []) : Promise.resolve([]),
     loadProspectQueue(viewerId).catch(() => ({ due: [], fresh: [], later: 0, freshTotal: 0 })),
     listClosers().catch(() => []),
     view === "uebinar" ? zarediUebinarOpashka(viewerId, callerName, now, iz).catch(() => null) : Promise.resolve(null),
-    view === "uebinar" ? Promise.resolve(null) : broiZaZvanene(viewerId),
     // „чакат N“ на табовете с изданията — само в „🎓 Уебинар“, само за другите издания (избраното е в опашката).
     view === "uebinar"
       ? Promise.all(IZDANIYA.map(async (i) => [i.label, i.slug === iz.slug ? undefined : await broiZaZvanene(viewerId, now, i)] as const))
@@ -159,7 +169,8 @@ export default async function EkipPage({
     booked: todayMeetings.length,
     studeni: cold.due.length + cold.freshTotal,
     stari: stari ? stari.piles.topli.total + stari.piles.pisano.total + stari.piles.stari.total : null,
-    uebinar: uebinarOpashka ? uebinarOpashka.zaZvanene : uebinarBroi,
+    // извън „🎓 Уебинар“ числото идва по-късно (TabsSBroiki) — дотогава табът е без число
+    uebinar: uebinarOpashka ? uebinarOpashka.zaZvanene : null,
   };
   const tabs = zvaneneTabs(counts, view, u);
   const urgent = urgentBanner(view, counts);
@@ -179,7 +190,13 @@ export default async function EkipPage({
         <EkPageHead title="📞 Звънене" sub="Кого да звъннеш сега — избери списък отдолу, натисни телефона и после какво стана.">
           {novLiid && <NovLiid az={actor.name} mozheIzbira={izbiraChiy} kandidati={kandidati} />}
         </EkPageHead>
-        <ZvaneneTabs tabs={tabs} active={view} />
+        {msgsDueP || uebinarBroiP ? (
+          <Suspense fallback={<ZvaneneTabs tabs={tabs} active={view} />}>
+            <TabsSBroiki counts={counts} view={view} u={u} msgsDueP={msgsDueP} uebinarBroiP={uebinarBroiP} />
+          </Suspense>
+        ) : (
+          <ZvaneneTabs tabs={tabs} active={view} />
+        )}
 
         {urgent && (
           <Link
@@ -494,6 +511,27 @@ export default async function EkipPage({
     </div>
     </ClosersProvider>
   );
+}
+
+/** Табовете с числата, които идват по-късно (съобщенията за срещите, „🎓 Уебинар“). */
+async function TabsSBroiki({
+  counts,
+  view,
+  u,
+  msgsDueP,
+  uebinarBroiP,
+}: {
+  counts: ZvaneneCounts;
+  view: ZvaneneView;
+  u: string | null;
+  msgsDueP: Promise<number> | null;
+  uebinarBroiP: Promise<number | null> | null;
+}) {
+  const [msgsDue, uebinar] = await Promise.all([
+    msgsDueP ? msgsDueP.catch(() => 0) : Promise.resolve(counts.msgsDue),
+    uebinarBroiP ? uebinarBroiP.catch(() => null) : Promise.resolve(counts.uebinar ?? null),
+  ]);
+  return <ZvaneneTabs tabs={zvaneneTabs({ ...counts, msgsDue, uebinar }, view, u)} active={view} />;
 }
 
 /** Обикновена GET форма — работи и без JavaScript, на всеки телефон. */
