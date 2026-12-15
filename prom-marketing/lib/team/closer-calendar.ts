@@ -12,6 +12,7 @@ import {
   nextInviteStep,
   phoneKey,
   readInviteState,
+  partiesToSync,
   realEmail,
   type CloserInviteState,
 } from "./closer-calendar-rules";
@@ -309,6 +310,27 @@ export async function sendCloserInvite(args: {
   }
 }
 
+/**
+ * Срещата вече няма клоузър (картонът се върна при Ивайло): ключът `closer_invite` се маха, за да
+ * не тръгне при следващото местене на часа нова покана към стария клоузър (nextInviteStep → move).
+ * През същата опашка като другите записи в raw_payload (po-red.ts). Никога не хвърля.
+ */
+export async function forgetCloserInvite(bookingId: string): Promise<void> {
+  try {
+    await poRed(redKey(bookingId), async () => {
+      const sb = createServiceClient();
+      const { data } = await sb.from("bookings").select("raw_payload").eq("id", bookingId).maybeSingle();
+      const raw = ((data?.raw_payload ?? {}) as Record<string, unknown>) ?? {};
+      if (!("closer_invite" in raw)) return;
+      const rest = { ...raw };
+      delete rest.closer_invite;
+      await sb.from("bookings").update({ raw_payload: rest }).eq("id", bookingId);
+    });
+  } catch (e) {
+    console.error("[closer-calendar] forget:", e instanceof Error ? e.message : e);
+  }
+}
+
 /** Маха срещата от календара на получателя. При проба — отменя пробната покана. */
 export async function cancelCloserInvite(args: {
   bookingId: string;
@@ -362,7 +384,11 @@ export async function cancelCloserInvite(args: {
  * След промяна в среща (нов час, отмяна): календарът на клоузъра я следва.
  * Вика се от updateBooking и closeUpcomingMeetings само за срещи с пратена покана.
  */
-export async function syncCloserInvite(bookingId: string, now: Date = new Date()): Promise<void> {
+export async function syncCloserInvite(
+  bookingId: string,
+  now: Date = new Date(),
+  opts: { bezPismoKamLead?: boolean } = {}
+): Promise<void> {
   try {
     const b = await loadBooking(bookingId);
     if (!b) return;
@@ -371,7 +397,7 @@ export async function syncCloserInvite(bookingId: string, now: Date = new Date()
     else if (step.kind === "move") await sendCloserInvite({ bookingId });
     // Поканите на клиента и на собственика следват срещата и без покана към клоузъра.
     const fresh = (await loadBooking(bookingId)) ?? b;
-    await syncParties(fresh, now);
+    await syncParties(fresh, now, opts);
   } catch (e) {
     console.error("[closer-calendar] sync:", e instanceof Error ? e.message : e);
   }
@@ -665,9 +691,10 @@ export async function sendOwnerInvite(
  * След промяна в среща: поканите на клиента и на собственика я следват — и когато
  * клоузърът няма наша покана (срещата е минала през Cal.com). Само за срещи, които
  * вече имат такава покана. Вика се от syncCloserInvite.
+ * `bezPismoKamLead` — изход, отбелязан от екипа за минала среща: към човека не тръгва нищо.
  */
-async function syncParties(b: BookingRow, now: Date): Promise<void> {
-  for (const kind of ["lead", "owner"] as const) {
+async function syncParties(b: BookingRow, now: Date, opts: { bezPismoKamLead?: boolean } = {}): Promise<void> {
+  for (const kind of partiesToSync(opts)) {
     const prev = readParty(b.raw_payload, kind);
     if (!prev) continue;
     const step = nextInviteStep({

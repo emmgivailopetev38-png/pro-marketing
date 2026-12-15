@@ -119,6 +119,22 @@ describe("пътеките — различен човек, различно п�
     expect(d2).toEqual({ step: WARM_SEQUENCE[2], track: "oferta" });
   });
 
+  it("🙋 пропусната от нас (още без обаждане) → никакво топло писмо, докато екипът не му звънне", () => {
+    const c = contact({ stage: "contacted" });
+    expect("step" in nextWarmStep(c, touches(), NOW)).toBe(true);
+    expect(nextWarmStep(c, touches({ missedByUsOpen: true }), NOW)).toEqual({ skip: "missed_by_us" });
+  });
+
+  it("минала среща без отбелязан изход → „след разговора“ чака изхода; другите пътеки не", () => {
+    const c = contact({ stage: "contacted" });
+    const d = nextWarmStep(c, touches(), NOW);
+    expect("step" in d && d.track).toBe("govorili");
+    expect(nextWarmStep(c, touches({ meetingUnmarkedOpen: true }), NOW)).toEqual({ skip: "meeting_unmarked" });
+    // С оферта пътеката е „оферта“ — флагът не я спира.
+    const o = nextWarmStep(contact({ stage: "offer_sent" }), touches({ meetingUnmarkedOpen: true }), NOW);
+    expect("step" in o && o.track).toBe("oferta");
+  });
+
   it(`човек с оферта не получава „ще ти сглобя демо" — той вече го е видял`, () => {
     const rotationOnly = new Set(OFERTA.map((s) => s.key));
     const c = contact({ stage: "offer_sent" });

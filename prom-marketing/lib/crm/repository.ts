@@ -4,7 +4,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { alignStage, alignStatus, dayKey, nextWorkingDayAt } from "@/lib/contacts/followup";
 import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
-import { sameInstant, stampMsgsForMove } from "./booking-status";
+import { ePovtorenZapis, sameInstant, stampMsgsForMove } from "./booking-status";
 import { slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
@@ -1659,7 +1659,7 @@ export async function upsertBooking(input: {
   closer?: { id: string; full_name: string } | null;
   /** Кой замразява клоузъра (raw_payload.closer.by) — човекът от екипа, „сайта“, „Ели“. */
   closer_by?: string;
-}): Promise<{ id: string | null; created: boolean; error: string | null }> {
+}): Promise<{ id: string | null; created: boolean; error: string | null; povtoren?: boolean }> {
   const sb = createServiceClient();
 
   const when = new Date(input.scheduled_at);
@@ -1671,7 +1671,7 @@ export async function upsertBooking(input: {
 
   const { data: existing } = await sb
     .from("bookings")
-    .select("id, raw_payload")
+    .select("id, raw_payload, status, attendee_phone")
     .eq("cal_booking_id", key)
     .maybeSingle();
 
@@ -1711,7 +1711,10 @@ export async function upsertBooking(input: {
     payload.raw_payload = slejRawPayload(prevRaw, payload.raw_payload as Record<string, unknown>);
     const { error } = await sb.from("bookings").update(payload).eq("id", existing.id);
     if (error) return { id: existing.id, created: false, error: error.message ?? "update failed" };
-    return { id: existing.id, created: false, error: null };
+    // „Повторен“ = същият жив час за същия човек (същият телефон). Съживен отменен ред или
+    // друг човек без имейл в същия час (общ ключ) НЕ е повторен: за него търговецът трябва да научи.
+    const prev = existing as { status?: string | null; attendee_phone?: string | null };
+    return { id: existing.id, created: false, error: null, povtoren: ePovtorenZapis(prev, input.attendee_phone) };
   }
 
   const { data, error } = await sb.from("bookings").insert(payload).select("id").single();
@@ -1795,6 +1798,8 @@ export async function updateBooking(args: {
   notes?: string;
   /** Записва се при създаване в Cal.com; после отваря пътя към отмяната. */
   cal_uid?: string;
+  /** Изход на минала среща, отбелязан от екипа: поканата на човека не се пипа — към него не тръгва писмо. */
+  bezPismoKamLead?: boolean;
 }): Promise<{ error: string | null; cal_uid: string | null }> {
   const sb = createServiceClient();
   const { data: row } = await sb
@@ -1850,7 +1855,7 @@ export async function updateBooking(args: {
   // нов час или отмяна стигат и до календара му. Само за такива срещи — другите ги води Cal.com.
   if ((args.status || args.scheduled_at) && (rawNow.closer_invite || rawNow.lead_invite || rawNow.owner_invite)) {
     const { syncCloserInvite } = await import("@/lib/team/closer-calendar");
-    await syncCloserInvite(args.id).catch(() => {});
+    await syncCloserInvite(args.id, new Date(), { bezPismoKamLead: args.bezPismoKamLead }).catch(() => {});
   }
   return { error: null, cal_uid: calUid };
 }

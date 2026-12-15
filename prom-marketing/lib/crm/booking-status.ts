@@ -114,3 +114,21 @@ export function upcomingOfPerson<T extends BookingLite>(rows: T[], who: Person, 
     )
     .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
 }
+
+/** Телефон за сравнение: само цифрите, последните 9 (0888… = +359888…). */
+function phoneKey(p: string | null | undefined): string {
+  return (p ?? "").replace(/\D/g, "").slice(-9);
+}
+
+/**
+ * Записът попада на вече съществуващ ред (същият ключ). „Повторен“ е само същият ЖИВ час за същия
+ * човек (същият телефон). Съживен отменен ред или друг човек без имейл в същия час (общ ключ)
+ * НЕ е повторен: за него търговецът трябва да научи (15.12.2026).
+ */
+export function ePovtorenZapis(
+  prev: { status?: string | null; attendee_phone?: string | null },
+  novTelefon: string | null | undefined,
+): boolean {
+  const a = phoneKey(prev.attendee_phone);
+  return isLiveBooking(prev.status) && a !== "" && a === phoneKey(novTelefon);
+}

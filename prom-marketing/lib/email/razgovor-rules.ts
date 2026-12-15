@@ -78,6 +78,17 @@ export interface TalkSignals {
   futureBooking: boolean;
   /** записвал ли си е час изобщо (проведен, неявил се, предстоящ) */
   anyMeeting: boolean;
+  /**
+   * „🙋 Пропусната от нас“ (missed_by_us) и още няма нов разговор или нова среща след нея:
+   * първо човек от екипа му се обажда с извинение — никакво автоматично писмо (студено или топло).
+   */
+  missedByUsOpen: boolean;
+  /**
+   * Последният „разговор“ е минала среща, на която никой още не е отбелязал изход (броим я за
+   * проведена по старото правило). Спира само писмата „след разговора“ (пътеката „говорили“) —
+   * може да е „не се яви“ или „пропусната от нас“. Таблата и звъненето не ползват този файл.
+   */
+  meetingUnmarkedOpen: boolean;
   /** последният отговор от човека (имейл, Viber, WhatsApp) */
   lastReplyAt: number | null;
   /** последната реакция: отговор, гледане на демо/отзиви, записан час, разговор — за залеза */
@@ -151,22 +162,28 @@ export function talkSignals(input: {
     noShowOpen: false,
     futureBooking: false,
     anyMeeting: false,
+    missedByUsOpen: false,
+    meetingUnmarkedOpen: false,
     lastReplyAt: null,
     lastReactionAt: null,
   };
-  const talk = (at: number | null) => {
+  // Разговорите, за които знаем със сигурност (всичко, освен минала среща без изход).
+  let lastSureTalkAt: number | null = null;
+  let lastUnmarkedAt: number | null = null;
+  const talk = (at: number | null, sure = true) => {
     if (at === null) return;
+    if (sure) lastSureTalkAt = maxOf(lastSureTalkAt, at);
     s.talked = true;
     s.firstTalkAt = minOf(s.firstTalkAt, at);
     s.lastTalkAt = maxOf(s.lastTalkAt, at);
     s.lastReactionAt = maxOf(s.lastReactionAt, at);
   };
-  const held = (at: number | null) => {
+  const held = (at: number | null, sure = true) => {
     if (at === null) return;
     s.heldMeeting = true;
     s.anyMeeting = true;
     s.lastHeldAt = maxOf(s.lastHeldAt, at);
-    talk(at);
+    talk(at, sure);
   };
   const noShow = (at: number | null) => {
     if (at === null) return;
@@ -175,6 +192,10 @@ export function talkSignals(input: {
   };
   const react = (at: number | null) => {
     s.lastReactionAt = maxOf(s.lastReactionAt, at);
+  };
+  let lastMissedByUsAt: number | null = null;
+  const missedByUs = (at: number | null) => {
+    lastMissedByUsAt = maxOf(lastMissedByUsAt, at);
   };
 
   // Срещите от bookings — по id и по час, за да се върже активността `meeting` със съдбата си.
@@ -190,9 +211,14 @@ export function talkSignals(input: {
   const applyBooking = (b: TalkBooking) => {
     const at = ms(b.scheduled_at);
     const st = bookingState(b, now);
+    if (str(b.outcome) === "missed_by_us") missedByUs(at);
     if (st !== "cancelled") react(ms(b.created_at ?? null) ?? at);
-    if (st === "held") held(at);
-    else if (st === "no_show") noShow(at);
+    if (st === "held") {
+      // Минала, без изход и без „completed“ — проведена само по подразбиране (bookingState).
+      const unmarked = str(b.status) !== "completed" && !HELD_OUTCOMES.has(str(b.outcome));
+      if (unmarked) lastUnmarkedAt = maxOf(lastUnmarkedAt, at);
+      held(at, !unmarked);
+    } else if (st === "no_show") noShow(at);
     else if (st === "upcoming") {
       s.futureBooking = true;
       s.anyMeeting = true;
@@ -236,7 +262,10 @@ export function talkSignals(input: {
         const b = bid ? byId.get(bid) : undefined;
         const when = (b ? ms(b.scheduled_at) : null) ?? at;
         if (o === "no_show") noShow(when);
-        else if (NE_PO_NEGOVA_VINA.has(o)) break;
+        else if (NE_PO_NEGOVA_VINA.has(o)) {
+          if (o === "missed_by_us") missedByUs(when);
+          break;
+        }
         else {
           held(when);
           if (o === "dq" || md.dq === true) s.saidNo = true;
@@ -263,6 +292,16 @@ export function talkSignals(input: {
 
   s.noShowOpen =
     s.lastNoShowAt !== null && !s.futureBooking && (s.lastHeldAt === null || s.lastHeldAt < s.lastNoShowAt);
+  const unmarkedAt: number | null = lastUnmarkedAt;
+  const sureAt: number | null = lastSureTalkAt;
+  s.meetingUnmarkedOpen = unmarkedAt !== null && (sureAt === null || sureAt < unmarkedAt);
+  // Пропуснатата от нас остава „отворена“, докато няма разговор, проведена/неявена или предстояща среща след нея.
+  const missedAt: number | null = lastMissedByUsAt;
+  s.missedByUsOpen =
+    missedAt !== null &&
+    !s.futureBooking &&
+    (s.lastTalkAt === null || s.lastTalkAt <= missedAt) &&
+    (s.lastNoShowAt === null || s.lastNoShowAt <= missedAt);
   return s;
 }
 

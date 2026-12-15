@@ -28,6 +28,10 @@ export interface NovaSreshtaZaCloser {
   telefon?: string | null;
   biznes?: string | null;
   meet?: string | null;
+  /** false = записът не е нов (същият час за същия човек втори път) → без второ „имаш нова среща“ */
+  nova?: boolean;
+  /** поканата за Google Календар наистина е тръгнала към клоузъра (наша .ics или през Cal.com) */
+  pokana: boolean;
   /** https://promarketing.pw */
   site: string;
 }
@@ -42,6 +46,7 @@ export interface IzvestieSaobshtenie {
 /** null — клоузърът сам си е записал срещата (знае я). */
 export function izvestieZaNovaSreshta(a: NovaSreshtaZaCloser): IzvestieSaobshtenie | null {
   const z = a.zapisa;
+  if (a.nova === false) return null;
   if (z.kind === "chovek" && z.id === a.closer.id) return null;
   const parvo = a.closer.full_name.trim().split(/\s+/)[0] || a.closer.full_name;
   const otKogo =
@@ -59,7 +64,9 @@ export function izvestieZaNovaSreshta(a: NovaSreshtaZaCloser): IzvestieSaobshten
     a.telefon?.trim() ? `Телефон: ${a.telefon.trim()}` : null,
     a.meet?.trim() ? `Meet: ${a.meet.trim()}` : null,
     `Срещата: ${a.site.replace(/\/$/, "")}/ekip/liid/sreshta/${a.bookingId}`,
-    "Срещата е в „📅 Календар“ в CRM-а. Поканата за Google Календар е на имейла ти.",
+    a.pokana
+      ? "Срещата е в „📅 Календар“ в CRM-а. Поканата за Google Календар е на имейла ти."
+      : "Срещата е в „📅 Календар“ в CRM-а. ⚠️ Поканата за Google Календар не тръгна — добави срещата в календара си на ръка.",
   ]
     .filter(Boolean)
     .join("\n");

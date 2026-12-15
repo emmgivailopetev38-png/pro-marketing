@@ -6,17 +6,25 @@ import { HANGING_STATUSES, hangingCutoff, hangingForPerson, hangingScope, type H
 import type { TeamActor } from "./session";
 import { readZamrazenCloser } from "./sreshta-closer-rules";
 
-/** Всички висящи срещи (минали, без изход) — малко редове, само полетата за съвпадение. */
+/**
+ * Всички висящи срещи (минали, без изход) — малко редове, само полетата за съвпадение.
+ * От raw_payload — само замразеният клоузър (`raw_payload->closer`): баджът е в менюто на всяка
+ * страница, целият raw_payload за до 500 реда беше излишен товар. Липсващ ключ → без `closer` в
+ * обекта (readZamrazenCloser дава undefined → по картона, както досега).
+ */
 async function hangingRows(now: Date): Promise<Array<HangingBooking & { raw_payload?: unknown }>> {
   const sb = createServiceClient();
   const { data } = await sb
     .from("bookings")
-    .select("id, scheduled_at, status, attendee_email, attendee_phone, raw_payload")
+    .select("id, scheduled_at, status, attendee_email, attendee_phone, closer:raw_payload->closer")
     .in("status", [...HANGING_STATUSES])
     .lt("scheduled_at", hangingCutoff(now).toISOString())
     .order("scheduled_at", { ascending: true })
     .limit(500);
-  return (data ?? []) as Array<HangingBooking & { raw_payload?: unknown }>;
+  return ((data ?? []) as Array<HangingBooking & { closer?: unknown }>).map(({ closer, ...b }) => ({
+    ...b,
+    raw_payload: closer == null ? {} : { closer },
+  }));
 }
 
 /** Активните клоузъри (role sales) — „срещата е на екипа“, ако картонът е на някой от тях. */

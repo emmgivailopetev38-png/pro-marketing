@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMarkOutcome, hangingForPerson, hangingScope, hangingWarning, isHanging, visibleHanging, type HangingBooking } from "./visyashti-rules";
+import { canMarkOutcome, salesNaDrugKarton, hangingForPerson, hangingScope, hangingWarning, isHanging, visibleHanging, type HangingBooking } from "./visyashti-rules";
 import { isMovable } from "./kalendar-rules";
 
 const NOW = new Date("2026-11-30T16:00:00Z");
@@ -91,5 +91,15 @@ describe("кой вижда и кой отбелязва", () => {
   it("🕐 Премести: всяка висяща, без таван от 48 ч", () => {
     expect(isMovable("accepted")).toBe(true);
     expect(isMovable("completed")).toBe(false);
+  });
+});
+
+describe("💰/📄 от водещия срещата, картонът е при друг", () => {
+  it("казва на кого да се обади (собственика на картона), без Ивайло по подразбиране, ако има име", () => {
+    const m = salesNaDrugKarton("Георги Мандаджиев");
+    expect(m).toContain("Картонът е при Георги Мандаджиев");
+    expect(m).toContain("Обади се на Георги Мандаджиев");
+    expect(m).toContain("Пропусната от нас");
+    expect(salesNaDrugKarton(null)).toContain("Картонът е при Ивайло");
   });
 });

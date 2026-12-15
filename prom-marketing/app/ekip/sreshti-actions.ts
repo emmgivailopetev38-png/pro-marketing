@@ -12,7 +12,7 @@ import { MEETING_MSG_KINDS, type MeetingMsgKind } from "@/lib/team/sreshta-saobs
 import type { EkipActionResult } from "@/lib/team/types";
 import { saveRecording } from "@/lib/team/zapisi";
 import { alignStage } from "@/lib/contacts/followup";
-import { canMarkOutcome } from "@/lib/team/visyashti-rules";
+import { canMarkOutcome, salesNaDrugKarton } from "@/lib/team/visyashti-rules";
 import { isMeetingOutcome, outcomePlan, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
 import { isServiceType } from "@/lib/team/service-types";
 import { salesAction } from "@/app/ekip/prodazhbi/actions";
@@ -94,7 +94,10 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   if (plan.salesKind) {
     if (!contact) return { ok: false, error: "Картон в CRM-а няма — сделката/офертата няма къде да се запише. Отбележи я от картата на човека." };
     if (actor.kind === "member" && ownerId !== actor.member.id) {
-      return { ok: false, error: "Сделката и офертата ги отбелязва водещият картона (комисионната е негова). Ти можеш: DQ · Не се яви · Отменена." };
+      // Водещият срещата с картон при сетъра: salesAction пише сделката и комисионната по картона —
+      // не я местим тихо, а казваме на кого да се обади.
+      const { data: om } = ownerId ? await sb.from("team_members").select("full_name").eq("id", ownerId).maybeSingle() : { data: null };
+      return { ok: false, error: salesNaDrugKarton((om as { full_name?: string | null } | null)?.full_name ?? null) };
     }
     const fd = new FormData();
     fd.set("contact_id", contact.id);
@@ -108,7 +111,8 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     salesMsg = sr.message ?? "";
   }
 
-  const r = await updateBooking({ id: bookingId, status: plan.bookingStatus });
+  // Срещата вече е минала (проверено горе) — изходът ѝ не праща нищо на човека, и „Срещата отпада“ не.
+  const r = await updateBooking({ id: bookingId, status: plan.bookingStatus, bezPismoKamLead: true });
   if (r.error) return { ok: false, error: `Не се записа: ${r.error}` };
   // Изходът и в самата среща — за числата (Затворени / Оферта / DQ / Отменени от клоузъра), и без картон.
   // Прясно четене: updateBooking може да е записал в raw_payload (поканите) — не се връща старото.

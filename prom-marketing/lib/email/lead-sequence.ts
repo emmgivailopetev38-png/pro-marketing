@@ -353,6 +353,11 @@ export async function runLeadSequence(supabase: Sb, opts: { deadline?: number } 
       skip("replied");
       continue;
     }
+    // 🙋 Пропусната от нас — първо обаждането с извинение, никакво автоматично писмо дотогава.
+    if (sig.missedByUsOpen) {
+      skip("missed_by_us");
+      continue;
+    }
     // Записал си е час (предстоящ, проведен или неявил се) — оттук водят напомнянията и топлият кръг.
     if (sig.anyMeeting) {
       skip("booked");

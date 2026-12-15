@@ -292,6 +292,8 @@ export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } 
       noShowOpen: sig.noShowOpen,
       lastNoShowAt: sig.lastNoShowAt,
       futureBooking: sig.futureBooking,
+      missedByUsOpen: sig.missedByUsOpen,
+      meetingUnmarkedOpen: sig.meetingUnmarkedOpen,
       lastReplyAt: sig.lastReplyAt,
       lastReactionAt: sig.lastReactionAt,
       consent,

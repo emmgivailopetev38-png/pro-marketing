@@ -64,6 +64,44 @@ describe("🙋 пропусната от нас", () => {
     expect(s.talked).toBe(false);
   });
 
+  it("имейлите: студената и топлата чакат обаждането — флагът стои, докато няма разговор или нова среща след нея", () => {
+    const now = NOW.getTime();
+    const missed = { id: "b1", status: "cancelled", outcome: "missed_by_us", scheduled_at: "2026-12-10T08:00:00Z" };
+    const out = { activity_type: "meeting_outcome", occurred_at: "2026-12-15T09:00:00Z", metadata: { outcome: "missed_by_us", booking_id: "b1" } };
+    // Записал се сам: преди срещата нищо не сме говорили → без флага щеше да е „не е говорил, няма среща“.
+    const s = talkSignals({ activities: [out], bookings: [missed], now });
+    expect(s.anyMeeting).toBe(false);
+    expect(s.missedByUsOpen).toBe(true);
+    // Само активността (без ред в bookings) — пак.
+    expect(talkSignals({ activities: [{ ...out, metadata: { outcome: "missed_by_us" } }], now }).missedByUsOpen).toBe(true);
+    // Обикновено отменена — не.
+    expect(talkSignals({ activities: [], bookings: [{ ...missed, outcome: "cancelled" }], now }).missedByUsOpen).toBe(false);
+    // Екипът му звънна и говори → писмата пак могат.
+    const call = { activity_type: "call", occurred_at: "2026-12-15T09:30:00Z", metadata: { outcome: "talked" } };
+    expect(talkSignals({ activities: [out, call], bookings: [missed], now }).missedByUsOpen).toBe(false);
+    // Нов час напред → водят напомнянията.
+    const nov = { id: "b2", status: "accepted", scheduled_at: "2026-12-17T08:00:00Z" };
+    expect(talkSignals({ activities: [out], bookings: [missed, nov], now }).missedByUsOpen).toBe(false);
+  });
+
+  it("минала среща без изход: още е „проведена“ (броенето не се мени), но флагът „без изход“ стои до отбелязването", () => {
+    const now = NOW.getTime();
+    const b = { id: "b1", status: "accepted", scheduled_at: "2026-12-10T08:00:00Z" };
+    const s = talkSignals({ activities: [], bookings: [b], now });
+    expect(s.heldMeeting).toBe(true);
+    expect(s.talked).toBe(true);
+    expect(s.meetingUnmarkedOpen).toBe(true);
+    // Сетърът е говорил с него при записа (преди срещата) — пак чакаме изхода.
+    const zapis = { activity_type: "call", occurred_at: "2026-12-05T09:00:00Z", metadata: { outcome: "talked" } };
+    expect(talkSignals({ activities: [zapis], bookings: [b], now }).meetingUnmarkedOpen).toBe(true);
+    // Отбелязана (completed или изход „оферта“) → затворено.
+    expect(talkSignals({ activities: [], bookings: [{ ...b, status: "completed" }], now }).meetingUnmarkedOpen).toBe(false);
+    expect(talkSignals({ activities: [], bookings: [{ ...b, outcome: "offered" }], now }).meetingUnmarkedOpen).toBe(false);
+    // Говорили сме след нея (обаждане) → затворено.
+    const sled = { activity_type: "call", occurred_at: "2026-12-11T09:00:00Z", metadata: { outcome: "talked" } };
+    expect(talkSignals({ activities: [sled], bookings: [b], now }).meetingUnmarkedOpen).toBe(false);
+  });
+
   it("минала среща → поканата на човека НЕ се отменя с писмо (нищо не тръгва към него)", () => {
     const state = { uid: "klient-b1@promarketing.pw", seq: 0, to: "lead@example.com", start: "2026-12-10T08:00:00.000Z", sent_at: "2026-12-05T09:25:00Z", cancelled_at: null, why: null };
     expect(nextInviteStep({ state, status: "cancelled", scheduledIso: "2026-12-10T08:00:00Z", now: NOW })).toEqual({ kind: "none" });

@@ -1,6 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
-import { cancelCloserInvite, sendCloserInvite } from "./closer-calendar";
+import { cancelCloserInvite, forgetCloserInvite, sendCloserInvite } from "./closer-calendar";
 import { pokanaPriSmyana } from "./closer-calendar-rules";
 import { izvestiKlouzara } from "./izvestie-closer";
 import { fmtSofia } from "./time";
@@ -26,10 +26,22 @@ export async function prehvarliSreshta(args: {
     if (!b) return;
     const email = (args.closer?.email ?? "").trim() || null;
     const plan = pokanaPriSmyana(b.raw_payload, email);
-    if (plan.cancelOld) await cancelCloserInvite({ bookingId: args.bookingId });
-    if (plan.sendNew && args.closer && email) {
-      await sendCloserInvite({ bookingId: args.bookingId, recipient: { name: args.closer.full_name, email } });
+    if (plan.cancelOld) {
+      const c = await cancelCloserInvite({ bookingId: args.bookingId });
+      if (!c.ok) console.error("[prehvarli-sreshta] отмяната към стария клоузър не тръгна:", c.error);
     }
+    // Върната при Ивайло: без ключа — иначе следващото местене на часа праща поканата пак на стария.
+    if (!args.closer) await forgetCloserInvite(args.bookingId);
+    // Поканата е у новия, ако вече я има жива (sendNew = false) или ако тръгне сега.
+    let pokana = !!args.closer && !!email && !plan.sendNew;
+    if (plan.sendNew && args.closer && email) {
+      const s = await sendCloserInvite({ bookingId: args.bookingId, recipient: { name: args.closer.full_name, email } });
+      pokana = s.ok;
+      if (!s.ok) console.error("[prehvarli-sreshta] поканата към новия клоузър не тръгна:", s.error);
+    }
+    // Старата е отменена, а новата не е у новия клоузър (няма имейл или писмото падна): без ключа,
+    // иначе следващото местене на часа праща поканата пак на стария.
+    if (plan.cancelOld && args.closer && !pokana) await forgetCloserInvite(args.bookingId);
     if (args.closer) {
       await izvestiKlouzara({
         bookingId: args.bookingId,
@@ -40,6 +52,7 @@ export async function prehvarliSreshta(args: {
         telefon: (b.attendee_phone as string | null) ?? null,
         biznes: (b.business as string | null) ?? null,
         meet: (b.meeting_url as string | null) ?? null,
+        pokana,
       });
     }
   } catch (e) {

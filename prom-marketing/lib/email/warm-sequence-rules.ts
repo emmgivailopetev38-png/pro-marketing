@@ -95,6 +95,10 @@ export interface Touches {
   lastNoShowAt?: number | null;
   /** Записан час напред — никакъв маркетинг. */
   futureBooking?: boolean;
+  /** „🙋 Пропусната от нас“ без нов разговор/среща след нея — първо обаждането на екипа. */
+  missedByUsOpen?: boolean;
+  /** Последният „разговор“ е минала среща без отбелязан изход — „след разговора“ чака изхода. */
+  meetingUnmarkedOpen?: boolean;
   /** Последният отговор от човека. */
   lastReplyAt?: number | null;
   /** Последната реакция (отговор, гледане, час, разговор) — за залеза. */
@@ -169,11 +173,15 @@ export function nextWarmStep(c: WarmContact, t: Touches, now: number, opts: Warm
 
   // ── Общите стоп правила ─────────────────────────────────────────────────
   if (t.futureBooking) return { skip: "booked" };
+  if (t.missedByUsOpen) return { skip: "missed_by_us" };
   if (within(t.lastReplyAt, now, REPLY_PAUSE_DAYS * DAY)) return { skip: "replied_pause" };
   if (within(t.lastEmail, now, MIN_HOURS_BETWEEN * HOUR)) return { skip: "today_has_email" };
 
   const decision = v2 ? nextV2(c, t, now, audience, { talked, calls, lostNeverTalked }) : nextV1(c, t, now, talked);
   if ("skip" in decision) return decision;
+  // „Радвам се, че се чухме“ не тръгва за среща, на която още никой не е отбелязал изход —
+  // може да не се е явил или да сме я пропуснали ние. Другите пътеки (оферта, презентация…) — както досега.
+  if (decision.track === "govorili" && t.meetingUnmarkedOpen) return { skip: "meeting_unmarked" };
   // Събота и неделя топлата мълчи (Europe/Sofia). C1 („не се яви“) е по заявката — тръгва винаги.
   if (isWeekendSofia(now) && !C1_KEYS.includes(decision.step.key)) return { skip: "weekend" };
   return decision;

@@ -10,6 +10,7 @@ const base: NovaSreshtaZaCloser = {
   ime: "Петър Петров",
   koga: "чт 10.12 10:00",
   telefon: "+359888000111",
+  pokana: true,
   site: "https://promarketing.pw/",
 };
 
@@ -52,5 +53,18 @@ describe("известието до клоузъра за нова среща (1
 
   it("клоузърът сам си я записа → нищо", () => {
     expect(izvestieZaNovaSreshta({ ...base, zapisa: { kind: "chovek", id: "m-teo", name: "Теодор Иванов" } })).toBeNull();
+  });
+
+  it("„поканата е на имейла ти“ — само ако поканата наистина е тръгнала", () => {
+    expect(izvestieZaNovaSreshta(base)!.body).toContain("Поканата за Google Календар е на имейла ти.");
+    const m = izvestieZaNovaSreshta({ ...base, pokana: false })!;
+    expect(m.body).not.toContain("е на имейла ти");
+    expect(m.body).toContain("Поканата за Google Календар не тръгна");
+  });
+
+  it("сетърът записа същия час за същия човек втори път (не е нов ред) → без второ „имаш нова среща“", () => {
+    const z = { ...base, zapisa: { kind: "chovek" as const, id: "m-sezer", name: "Сезер Дурмуш" } };
+    expect(izvestieZaNovaSreshta({ ...z, nova: true })).not.toBeNull();
+    expect(izvestieZaNovaSreshta({ ...z, nova: false })).toBeNull();
   });
 });

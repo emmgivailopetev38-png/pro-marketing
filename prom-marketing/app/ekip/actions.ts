@@ -465,6 +465,8 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         // Cal.com не е сложил срещата в календара (отказан час, без имейл, без покана) →
         // клоузърът я получава направо от нас, за всеки час (lib/team/closer-calendar.ts).
         let calendarLine = calUid ? "📅 Календар: през Cal.com (покана и до човека)" : "📅 Календар: срещата НЕ е в календар";
+        // Поканата наистина е при клоузъра: през Cal.com (гост в събитието) или наша .ics, която е тръгнала.
+        let closerInvited = !!calUid && !!closer?.email;
         if (!calUid && closer?.email && booking.id) {
           const inv = await sendCloserInvite({ bookingId: booking.id, why: calWhy, leadInvited: !!(wantInvite && email), recipient: { name: closer.full_name, email: closer.email } });
           // Човекът получава покана с Meet линка в календара си (24.11.2026) — без Cal.com досега не получаваше нищо.
@@ -472,6 +474,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           const leadInv = wantInvite ? await sendLeadInvite(booking.id) : { ok: false, error: "без покана" };
           if (leadInv.ok) inviteNote = " ✉️ Човекът получи покана с Meet линка на имейла си; готовото съобщение за Viber е в „Съобщения за срещите“.";
           const mine = actor.member?.id === closer.id;
+          closerInvited = inv.ok;
           if (inv.ok) {
             inviteNote += mine
               ? " 📅 Поканата за календара ти е на имейла ти — първия път натисни „Add to calendar“ в писмото, после срещите влизат сами."
@@ -499,6 +502,10 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
             telefon: c.phone,
             biznes: business,
             meet: meetingUrl,
+            pokana: closerInvited,
+            // Същият ЖИВ час за същия човек втори път не е „нова среща“. Съживен отменен ред
+            // или друг човек в същия час (общ ключ без имейл) е нова: търговецът трябва да научи.
+            nova: booking.created || !booking.povtoren,
           });
         }
 

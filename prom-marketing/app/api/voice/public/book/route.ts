@@ -245,6 +245,8 @@ export async function POST(request: Request) {
         telefon,
         biznes: d.deynost,
         meet: meetingUrl,
+        // Поканата до клоузъра тук е само през Cal.com (гост в събитието).
+        pokana: inCalendar && !!closer.email,
       });
     }
     if (meetingUrl && booking.id) {
