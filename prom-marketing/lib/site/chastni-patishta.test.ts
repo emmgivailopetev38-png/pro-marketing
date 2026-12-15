@@ -12,9 +12,16 @@ describe("частни пътища", () => {
     expect(eChastenPat(`${P}/${T}/dogovor`)).toBe(true);
     expect(eChastenPat(P)).toBe(true);
   });
+  it("страниците на партньора за клиенти също са без тракери (екипът не вижда трафика им)", () => {
+    expect(eChastenPat("/t/kamelia")).toBe(true);
+    expect(eChastenPat("/t/kamelia/demo/hotel")).toBe(true);
+    expect(eChastenPat("/t/kamelia/ab12cd")).toBe(true);
+  });
   it("публичните не са", () => {
     expect(eChastenPat("/")).toBe(false);
-    expect(eChastenPat("/t/kamelia")).toBe(false);
+    expect(eChastenPat("/team")).toBe(false);
+    expect(eChastenPat("/tseni")).toBe(false);
+    expect(eChastenPat("/demo/hotel")).toBe(false);
     expect(eChastenPat(`${P}i`)).toBe(false);
     expect(eChastenPat(null)).toBe(false);
   });

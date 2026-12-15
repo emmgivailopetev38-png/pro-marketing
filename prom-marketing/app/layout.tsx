@@ -143,7 +143,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SamoPublichni>
           <Analytics />
         </SamoPublichni>
-        <CookieConsent />
+        <SamoPublichni>
+          <CookieConsent />
+        </SamoPublichni>
       </body>
     </html>
   );

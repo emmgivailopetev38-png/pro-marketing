@@ -1,8 +1,9 @@
 import type { Firma } from "@/lib/protokol/firmi";
+import type { DemoKontakt } from "../../demo-kontakt";
 import st from "./protokol.module.css";
 
 /** „Как ще работи при вас“ — честно: какво има в демото и какво добавя истинската система. */
-export function KakShteRaboti({ firma }: { firma: Firma }) {
+export function KakShteRaboti({ firma, kontakt }: { firma: Firma; kontakt?: DemoKontakt }) {
   const lichno = firma.personalizirana;
   return (
     <section className={st.kak} aria-labelledby="kak-zaglavie">
@@ -45,9 +46,22 @@ export function KakShteRaboti({ firma }: { firma: Firma }) {
           Искате го за {lichno ? firma.kratko : "вашата фирма"}?
         </div>
         <p style={{ margin: "6px 0 0", opacity: 0.92, fontSize: 16 }}>Ще ви покажем как изглежда с вашите обекти и вашите образци.</p>
-        <a className={`${st.btn} ${st.btnShirok}`} href="https://promarketing.pw/booking">
-          Запишете разговор →
-        </a>
+        {kontakt ? (
+          <>
+            <a className={`${st.btn} ${st.btnShirok}`} href={`tel:${kontakt.tel}`}>
+              📞 Обадете се на {kontakt.ime} · {kontakt.telefon}
+            </a>
+            {kontakt.viber && (
+              <a className={`${st.btn} ${st.btnShirok}`} href={kontakt.viber} style={{ marginTop: 10 }}>
+                💬 Пишете във Viber
+              </a>
+            )}
+          </>
+        ) : (
+          <a className={`${st.btn} ${st.btnShirok}`} href="https://promarketing.pw/booking">
+            Запишете разговор →
+          </a>
+        )}
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { USLUGI } from "@/lib/site/targovci";
 import * as N from "./narachnik";
+import { VERTICAL_ORDER } from "@/app/demo/verticals";
+import { readFileSync } from "node:fs";
 import { DOGOVOR_VIDOVE, dogovorChlenove, eDogovorVid, vidZaUsluga, type DogovorVid } from "./tekstove";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -52,7 +54,7 @@ describe("наръчникът на партньора", () => {
     }
     for (const a of N.AVTOMATIZACII) for (const d of a.demo) expect(d in N.DEMOTA).toBe(true);
     for (const b of N.BRANSHOVE) if (b.demo) expect(b.demo in N.DEMOTA).toBe(true);
-    expect(N.demoUrl("hotel")).toBe("https://promarketing.pw/demo/hotel");
+    expect(N.demoUrl("hotel", "kamelia")).toBe("https://promarketing.pw/t/kamelia/demo/hotel");
   });
 
   it("каталогът и въпросите са пълни", () => {
@@ -67,8 +69,27 @@ describe("наръчникът на партньора", () => {
     for (const s of N.SKRIPTOVE.filter((x) => x.zaKopirane)) expect(s.redove.join(" "), s.id).not.toMatch(/\[/);
   });
 
-  it("демотата са само за показване: линкът не се праща (бутонът за записване там не е неин)", () => {
-    expect(N.DEMOTA_UVOD).toMatch(/Линка не го пращай/);
+  it("демотата към партньора са неговата версия (/t/<slug>/demo/<бранш>) и маршрутът ги поддържа всичките", () => {
+    const marshrut = readFileSync(path.join(ROOT, "app/t/[slug]/demo/[bransh]/page.tsx"), "utf8");
+    for (const id of Object.keys(N.DEMOTA) as N.DemoId[]) {
+      const b = N.demoBransh(id);
+      expect(N.demoUrl(id, "kamelia"), id).toMatch(/^https:\/\/promarketing\.pw\/t\/kamelia\/demo\/[a-z0-9]+$/);
+      expect((VERTICAL_ORDER as string[]).includes(b) || (b === "protokol" && /PROTOKOL = "protokol"/.test(marshrut)), b).toBe(true);
+      const s = N.demoSaobshtenie(id, "kamelia");
+      expect(s).toContain(N.demoUrl(id, "kamelia"));
+      expect(s).not.toMatch(/\[|да се чуем|—/);
+    }
+    expect(N.DEMOTA_UVOD).toMatch(/звънят на теб/);
+  });
+
+  it("версията на партньора няма пътя към екипа: /booking и /model са само без kontakt", () => {
+    const marshrut = readFileSync(path.join(ROOT, "app/t/[slug]/demo/[bransh]/page.tsx"), "utf8");
+    expect(marshrut).not.toMatch(/\/booking|\/model|DemoViewTracker|@\/lib\/team/);
+    const vd = readFileSync(path.join(ROOT, "app/demo/vertical-demo.tsx"), "utf8");
+    expect(vd).toMatch(/kontakt \? \(\n\s*<a className="vd-back" href=\{vitrinaNaKontakt/);
+    expect(vd).toMatch(/kontakt \? \(\n\s*<div className="vd-cta-row">\n\s*<a className="vd-cta" href=\{`tel:/);
+    const ksr = readFileSync(path.join(ROOT, "app/demo/protokol/_ui/KakShteRaboti.tsx"), "utf8");
+    expect(ksr).toMatch(/kontakt \? \(/);
   });
 
   it("цената в каталога и имената на услугите са с petevai.com и без дълго тире", () => {

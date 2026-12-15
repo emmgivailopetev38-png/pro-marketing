@@ -4,6 +4,7 @@ import { adresatiZaEkrana } from "@/lib/protokol/imeil-server";
 import { KakShteRaboti } from "./KakShteRaboti";
 import { ProtokolKlient } from "./ProtokolKlient";
 import { FirmenoLogo } from "./Znak";
+import type { DemoKontakt } from "../../demo-kontakt";
 import st from "./protokol.module.css";
 
 /**
@@ -11,7 +12,7 @@ import st from "./protokol.module.css";
  * На телефон приложението е на цял екран. На голям екран (срещи със споделен екран) е в
  * рамка на телефон вдясно, а вляво са знакът, накратко какво прави и „Как ще работи при вас“.
  */
-export function ProtokolStranitsa({ firma }: { firma: Firma }) {
+export function ProtokolStranitsa({ firma, kontakt }: { firma: Firma; kontakt?: DemoKontakt }) {
   // Само етикетите: адресите и белият списък остават на сървъра.
   const adresati = adresatiZaEkrana(firma.slug);
   return (
@@ -53,7 +54,7 @@ export function ProtokolStranitsa({ firma }: { firma: Firma }) {
         </div>
 
         <div className={st.kakObl}>
-          <KakShteRaboti firma={firma} />
+          <KakShteRaboti firma={firma} kontakt={kontakt} />
           <p className={st.podpisNaDemoto}>Демо от ProMarketing · 🌐 petevai.com · promarketing.pw</p>
         </div>
       </div>

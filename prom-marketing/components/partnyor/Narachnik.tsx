@@ -18,6 +18,7 @@ import {
   SKRIPTOVE,
   VAPROSI_NUZHDA,
   cenaZaKatalog,
+  demoSaobshtenie,
   demoUrl,
 } from "@/lib/partnyor/narachnik";
 import { KopiraiViber } from "./ui";
@@ -109,7 +110,7 @@ export function KakZapochvam() {
 }
 
 /** „🧩 Какво продаваме“ — каталогът и бързият избор по бранш. */
-export function KakvoProdavame() {
+export function KakvoProdavame({ slug }: { slug: string }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
@@ -139,7 +140,7 @@ export function KakvoProdavame() {
                 {a.demo.length > 0 && (
                   <div className="pt-row" style={{ marginTop: 8, flexWrap: "wrap" }}>
                     {a.demo.map((d) => (
-                      <a key={d} className="pt-b sm" href={demoUrl(d)} target="_blank" rel="noopener">
+                      <a key={d} className="pt-b sm" href={demoUrl(d, slug)} target="_blank" rel="noopener">
                         🎬 Демо: {DEMOTA[d].ime}
                       </a>
                     ))}
@@ -166,7 +167,7 @@ export function KakvoProdavame() {
                   {b.demo && (
                     <>
                       {" · "}
-                      <a href={demoUrl(b.demo)} target="_blank" rel="noopener" className="pt-tel">
+                      <a href={demoUrl(b.demo, slug)} target="_blank" rel="noopener" className="pt-tel">
                         демо
                       </a>
                     </>
@@ -179,13 +180,16 @@ export function KakvoProdavame() {
       </section>
 
       <section className="pt-card">
-        <h2>🎬 Всички демота за показване</h2>
+        <h2>🎬 Твоите демота</h2>
         <p className="pt-muted" style={{ marginTop: 0 }}>{DEMOTA_UVOD}</p>
         {(Object.keys(DEMOTA) as Array<keyof typeof DEMOTA>).map((d) => (
           <div key={d} className="pt-item" style={{ padding: 10 }}>
-            <a href={demoUrl(d)} target="_blank" rel="noopener" className="pt-tel" style={{ fontWeight: 700 }}>
+            <a href={demoUrl(d, slug)} target="_blank" rel="noopener" className="pt-tel" style={{ fontWeight: 700 }}>
               {DEMOTA[d].ime} ↗
             </a>
+            <div style={{ marginTop: 6 }}>
+              <KopiraiViber text={demoSaobshtenie(d, slug)} small />
+            </div>
           </div>
         ))}
       </section>

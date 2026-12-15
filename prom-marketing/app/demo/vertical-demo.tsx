@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRANDS, type BrandKey } from "@/components/brands";
 import { VERTICALS, VERTICAL_ORDER, type Vertical } from "./verticals";
+import { demoNaKontakt, vitrinaNaKontakt, type DemoKontakt } from "./demo-kontakt";
 
 /* ============================================================================
    VerticalDemo — конфигуруем демо-двигател за един бранш (темплейт на живо).
@@ -305,7 +306,7 @@ const SHOP_ITEMS = ["Суитшърт", "Маратонки", "Чанта", "П�
 const NAMES = ["Г. Иванов", "С. Петрова", "М. Костов", "Е. Димитрова", "Н. Стоянов", "Р. Колева", "Д. Маринов", "А. Николова"];
 const CRM_STAGES = ["Нов", "Контакт", "Оферта", "Сделка"];
 
-export function VerticalDemo({ vertical }: { vertical: Vertical }) {
+export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontakt?: DemoKontakt }) {
   const cfg = CONFIGS[vertical];
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
@@ -396,7 +397,11 @@ export function VerticalDemo({ vertical }: { vertical: Vertical }) {
       <div className="vd-glow" aria-hidden />
 
       <header className="vd-hud">
-        <a className="vd-back" href="/model">← Модел</a>
+        {kontakt ? (
+          <a className="vd-back" href={vitrinaNaKontakt(kontakt)}>← Видео отзиви</a>
+        ) : (
+          <a className="vd-back" href="/model">← Модел</a>
+        )}
         <div className="vd-brand"><span className="vd-dot" />ProMarketing OS</div>
         <div className="vd-clock"><LiveClock /></div>
       </header>
@@ -405,7 +410,7 @@ export function VerticalDemo({ vertical }: { vertical: Vertical }) {
         <span className="vd-switch-l">Вижте друг бранш:</span>
         <div className="vd-switch-row">
           {VERTICAL_ORDER.map((slug) => (
-            <a key={slug} href={`/demo/${slug}`}
+            <a key={slug} href={kontakt ? demoNaKontakt(kontakt, slug) : `/demo/${slug}`}
                className={`vd-pill${slug === vertical ? " vd-pill-on" : ""}`}
                aria-current={slug === vertical ? "page" : undefined}>
               {VERTICALS[slug].pill}
@@ -528,10 +533,18 @@ export function VerticalDemo({ vertical }: { vertical: Vertical }) {
           )}
         </section>
 
-        <div className="vd-cta-row">
-          <a className="vd-cta" href="/booking" target="_blank" rel="noreferrer">Запазете внедряване →</a>
-          <a className="vd-cta vd-cta-ghost" href="/model">← Обратно към модела</a>
-        </div>
+        {kontakt ? (
+          <div className="vd-cta-row">
+            <a className="vd-cta" href={`tel:${kontakt.tel}`}>📞 Обадете се на {kontakt.ime} · {kontakt.telefon}</a>
+            {kontakt.viber && <a className="vd-cta vd-cta-ghost" href={kontakt.viber}>💬 Пишете във Viber</a>}
+            <a className="vd-cta vd-cta-ghost" href={vitrinaNaKontakt(kontakt)}>▶ Видео отзиви от клиенти</a>
+          </div>
+        ) : (
+          <div className="vd-cta-row">
+            <a className="vd-cta" href="/booking" target="_blank" rel="noreferrer">Запазете внедряване →</a>
+            <a className="vd-cta vd-cta-ghost" href="/model">← Обратно към модела</a>
+          </div>
+        )}
       </main>
 
       <AnimatePresence>

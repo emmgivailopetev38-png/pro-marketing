@@ -129,7 +129,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
         </>
       )}
       {tab === "start" && <KakZapochvam />}
-      {tab === "katalog" && <KakvoProdavame />}
+      {tab === "katalog" && <KakvoProdavame slug={partner.slug} />}
       {tab === "sistemi" && <ZaSistemite />}
       {tab === "firmi" && <Firmi leads={leads} acts={activities} api={api} token={token} />}
       {tab === "videa" && <Videa slug={partner.slug} leads={leads} showcases={showcases} api={api} />}

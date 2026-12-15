@@ -1,9 +1,9 @@
-/* Частните страници (15.12.2026): адресът им носи таен ключ (порталът на
-   партньора /partnyor/<token>). На тях не тръгва нито един тракер (Meta
+/* Частните страници (15.12.2026): порталът на партньора /partnyor/<token> (таен ключ)
+   и страниците му за клиенти /t/<slug> (витрина и демота: изолация от екипа). На тях не тръгва нито един тракер (Meta
    Pixel, Google tag, PostHog, Vercel Analytics) — иначе ключът и всичко на
    екрана отиват в чужди табла, които вижда и екипът. */
 
-export const CHASTNI_PREFIKSI = ["/partnyor"] as const;
+export const CHASTNI_PREFIKSI = ["/partnyor", "/t"] as const;
 
 export function eChastenPat(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
