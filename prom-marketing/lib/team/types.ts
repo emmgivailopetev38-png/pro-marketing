@@ -55,6 +55,9 @@ export const TEAM_MODULES = [
   "materiali",
   // „Демота“ (15.12.2026, Ивайло): всички лични демота за лийдовете — кой, линк, пратено ли е, отваряно ли е.
   "demota",
+  // „Какво автоматизираме“ (15.12.2026, обещано на екипа на 09.12): всичко, което можем да
+  // автоматизираме за клиента — за кого, болката, какво прави, пример. За всички роли.
+  "avtomatizacii",
   "ceni",
   "oferti",
   "komisioni",
@@ -88,7 +91,7 @@ export function orgOf(m: { org?: string | null } | null | undefined): string {
  * оферти, бизнесът. Модулите му са само тези; отметка не може да добави друг.
  */
 export const KONSULTANT_ORG = "konsultant";
-export const KONSULTANT_MODULES: readonly TeamModule[] = ["ekipat", "tablo", "razgovori", "kalendar", "liidove", "trenirovka"];
+export const KONSULTANT_MODULES: readonly TeamModule[] = ["ekipat", "tablo", "razgovori", "kalendar", "liidove", "trenirovka", "avtomatizacii"];
 export function isKonsultant(m: { org?: string | null } | null | undefined): boolean {
   return orgOf(m) === KONSULTANT_ORG;
 }
@@ -112,6 +115,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   saobshtenia: "Съобщения",
   materiali: "Материали · обучение",
   demota: "Демота · личните демота на лийдовете: пратено, отваряно",
+  avtomatizacii: "Какво автоматизираме",
   ceni: "Цени",
   komisioni: "Комисионни",
   napredak: "Напредък · моите числа",
@@ -142,6 +146,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   proekti: "/ekip/proekti",
   zadachi: "/ekip/zadachi",
   demota: "/ekip/demota",
+  avtomatizacii: "/ekip/avtomatizacii",
   saobshtenia: "/ekip/saobshtenia",
   materiali: "/ekip/materiali",
   ceni: "/ekip/ceni",

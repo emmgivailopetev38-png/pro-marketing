@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["dashboard", "otchet", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "demota", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "otchet", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "demota", "avtomatizacii", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {
@@ -104,7 +104,7 @@ describe("roles: „Табло“ (10.12.2026)", () => {
 describe("roles: консултантът (org konsultant, 30.11.2026)", () => {
   const k = { role: "manager" as const, permissions: null, org: "konsultant" };
   it("вижда само екипа, таблото, разговорите, календара, лийдовете и тренировката", () => {
-    expect(visibleModules(k).sort()).toEqual(["ekipat", "kalendar", "liidove", "razgovori", "tablo", "trenirovka"].sort());
+    expect(visibleModules(k).sort()).toEqual(["avtomatizacii", "ekipat", "kalendar", "liidove", "razgovori", "tablo", "trenirovka"].sort());
   });
   it("никога пари, цени, оферти, бизнес — дори с отметка", () => {
     const withTicks = { ...k, permissions: { modules: { ceni: true, oferti: true, komisioni: true, biznes: true, materiali: true, zvanene: true } } };

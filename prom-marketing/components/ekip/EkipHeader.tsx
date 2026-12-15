@@ -37,6 +37,7 @@ import {
   Gift,
   Wrench,
   type LucideIcon,
+  Workflow,
 } from "lucide-react";
 import { TEMA_COOKIE, drugataTema, temaOt } from "@/lib/team/tema";
 import { ekBadge } from "./ui";
@@ -75,6 +76,7 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   demo: { label: "Демо", icon: Clapperboard },
   materiali: { label: "Материали", icon: BookOpen },
   demota: { label: "Демота", icon: Gift },
+  avtomatizacii: { label: "Какво автоматизираме", icon: Workflow },
   proekti: { label: "Проекти", icon: Wrench },
   komisioni: { label: "Комисионни", icon: Award },
   asistent: { label: "AI асистент", icon: Bot },
@@ -90,7 +92,7 @@ const GROUPS: Array<{ title: string | null; modules: string[] }> = [
   { title: null, modules: ["dashboard", "otchet"] },
   { title: "Работа", modules: ["zvanene", "kalendar", "liidove", "prodazhbi", "saobshtenia", "zadachi", "napomnyaniya"] },
   { title: "Числа", modules: ["napredak", "marketing", "tablo", "klasacia", "ekipat", "biznes"] },
-  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "demota", "proekti", "komisioni"] },
+  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "demota", "avtomatizacii", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
 ];
 
