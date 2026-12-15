@@ -88,7 +88,9 @@ function Papka({ m }: { m: Mashina }) {
   const nomera = new Map(izbrani.map((x, i) => [x.id, i + 1]));
   return (
     <div className={`${st.papka} ${m.hod >= PARVI_SLOT_HOD ? st.papkaSvita : ""}`}>
-      <p className={st.papkaIme}>{papka.ime}</p>
+      <p className={st.papkaIme}>
+        {papka.ime} <span className={st.papkaPrimer}>примерни снимки</span>
+      </p>
       <ul className={st.papkaSnimki} aria-label="Снимките в папката (примерни)">
         {papka.snimki.map((x, i) => {
           const izbrana = !x.otkaz;
