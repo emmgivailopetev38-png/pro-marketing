@@ -10,9 +10,11 @@
  * Правилата:
  *  • Колоните се търсят по ИМЕТО на заглавието (ред 1), никога по позиция — Рей мести и добавя колони.
  *  • Клетка с формула не се пипа; колона с ARRAYFORMULA (или друга разливаща се формула) — цялата.
- *  • Числата от бутоните (набирания, свързани, follow-up, записани; срещи, дошли, затворени, DQ)
- *    са истината → пишат се в таблицата винаги. Писаното там на ръка се пази отделно (`chisla`)
- *    само за сравнение — в „Дневник“ излиза „⚠️ в таблицата: 3“.
+ *  • Числата (набирания, свързани, follow-up, записани; срещи, дошли, затворени, DQ): каквото
+ *    човекът е написал в таблицата, това е (Ивайло, 15.12.2026: „каквото си пишат хората, това е“).
+ *    Числото от бутоните влиза само в ПРАЗНА клетка или в клетка, в която още стои написаното от
+ *    синхрона. Писаното на ръка се помни (`chisla`); ако стар синхрон го е презаписал, се връща.
+ *    В „Дневник“ излиза числото на човека, а под него „от бутоните: N“.
  *  • Дописаното (съобщения, cash, revenue, оценка, възражения, трудности, бележки) е двупосочно,
  *    по полета, с памет на последното виждане (`h`), на последното съвпадение (`c`) и на
  *    написаното от синхрона (`n`):
@@ -898,20 +900,28 @@ export function planZaLista(list: SheetList, crm: readonly CrmRed[], base: Reado
     const r = vTablicata.get(k);
 
     if (r) {
-      // ── Редът го има: поправя датата, пише числата, допълва дописаното.
+      // ── Редът го има: поправя датата, допълва числата (само празното и своето) и дописаното.
       const kd = mozhe("den");
       if (opcii.popraviDati && kd && !r.formula.den && (r.dataTekst || r.dataPopravena)) {
         rez.plan.kletki.push({ red: r.red, kol: kd, stoinost: { d: c.den }, staro: r.displej.den ?? "", pole: "den" });
       }
+      const b = base.get(k);
       for (const f of CHISLA_NA[vid]) {
         const kc = mozhe(f);
         if (!kc || r.formula[f]) continue;
-        const iska = c.chisla[f] ?? 0;
-        if (r.chisla[f] === iska) continue;
+        const sega = r.chisla[f] ?? null;
+        const prazna = !(r.displej[f] ?? "").trim();
+        // В клетката още стои точно написаното от синхрона → никой не я е пипал.
+        const nashe = !prazna && sega !== null && !!b && b.n[f] === hesh(sega);
+        // Писано на ръка → това е. Синхронът не го пипа.
+        if (!prazna && !nashe) continue;
+        // Човекът е писал число, а стар синхрон го е презаписал → връща се неговото.
+        const rachno = b?.chisla[f];
+        const iska = typeof rachno === "number" ? rachno : c.chisla[f] ?? 0;
+        if (!prazna && sega === iska) continue;
         rez.plan.kletki.push({ red: r.red, kol: kc, stoinost: iska, staro: r.displej[f] ?? "", pole: f });
         zapomni(rez.napisano, k, f, hesh(iska));
       }
-      const b = base.get(k);
       for (const f of CHOVEK_NA[vid]) {
         const kc = mozhe(f);
         if (!kc || r.formula[f]) continue;

@@ -326,7 +326,7 @@ export interface EodZapis {
 
 /**
  * Числата, писани НА РЪКА в таблицата на Рей (Calls Booked, Showed up…) — пазят се само за
- * сравнение с бутоните („⚠️ в таблицата: 3“); истината са числата от CRM-а.
+ * „Дневник“: каквото човекът е написал, това е (15.12.2026); под него стои „от бутоните: N“.
  */
 export type TablicaChisla = Partial<Record<"nabirania" | "vdignali" | "followUp" | "zapisani" | "sreshti" | "dojdoha" | "zatvoreni" | "dq", number>>;
 

@@ -491,14 +491,12 @@ describe("планът за писане", () => {
   const poDni11 = [{ den: DNES, avto: avtoDen([[SEZER, { nabirania: 25, vdignali: 8, followUp: 3, zapisani: 1 }]], [[GEORGE, { sreshti: 1, dojdoha: 1, dq: 1, kachestveni: 0 }], [TEO, { sreshti: 4, dojdoha: 2 }]]) }];
   const teoCrm = z({ chovekKey: TEO, den: DNES, vid: "closer", rating: 5, cash: 0, revenue: 0, objections: "Ще помисли", struggles: "Zoom" });
 
-  it("Closer EOD: числата от бутоните навсякъде, датите-текст → дати, текстове само в празни клетки, формулите никога", () => {
+  it("Closer EOD: писаните на ръка числа остават, бутоните само в празните клетки, датите-текст → дати, формулите никога", () => {
     const r = pusni({ vid: "closer", vhod: closerList(), zapisi: [teoCrm], base: new Map(), poDni: poDni11, dnes: DNES });
     const kl = r.plan.plan.kletki.map((k) => [k.red, k.pole, k.stoinost]);
     expect(kl).toEqual([
       [2, "den", { d: DNES }],
-      [2, "sreshti", 1], // 3 → 1 (бутоните)
-      [2, "dojdoha", 1],
-      [2, "dq", 1],
+      [2, "dq", 1], // празната DQ клетка → бутоните; писаните 3 срещи и 2 дошли НЕ се пипат
       [3, "den", { d: DNES }], // 11.12.27 → 11.12.2026
       [3, "dq", 0], // празната DQ клетка → 0
       [3, "objections", "Ще помисли"], // празна клетка, CRM-ът има стойност
@@ -510,7 +508,9 @@ describe("планът за писане", () => {
     expect(r.plan.plan.kletki.some((k) => k.red === 2 && k.pole === "objections")).toBe(false);
     expect(r.plan.plan.novi).toEqual([]);
     // какво точно трябва да има в клетката преди писането
-    expect(r.plan.plan.kletki[1]).toMatchObject({ kol: 3, staro: "3" });
+    expect(r.plan.plan.kletki[1]).toMatchObject({ pole: "dq", staro: "" });
+    // каквото човекът е написал, това е: „Calls Booked“ и „Showed up“ на Джордж не се презаписват
+    expect(r.plan.plan.kletki.some((k) => k.red === 2 && (k.pole === "sreshti" || k.pole === "dojdoha"))).toBe(false);
     // таблицата влезе в CRM-а: бележката на Теодор, оценката и текстът на Джордж
     expect(r.zapisi.find((x) => x.chovekKey === TEO)!.notes).toBe("Единият разговор е презаписан за друг ден");
     expect(r.zapisi.find((x) => x.chovekKey === GEORGE)).toMatchObject({ rating: 7, struggles: GEORGE_TEKST, cash: 0 });
@@ -552,7 +552,7 @@ describe("планът за писане", () => {
     const v: SheetListVhod = { ...v0, redove: [{ ...v0.redove[0], f: v0.redove[0].f.map((x, i) => (i === 2 ? "=1+2" : x)) }, ...v0.redove.slice(1)] };
     const r = pusni({ vid: "closer", vhod: v, zapisi: [], base: new Map(), poDni: poDni11, dnes: DNES });
     expect(r.plan.plan.kletki.some((k) => k.red === 2 && k.pole === "sreshti")).toBe(false);
-    expect(r.plan.plan.kletki.some((k) => k.red === 2 && k.pole === "dojdoha")).toBe(true);
+    expect(r.plan.plan.kletki.some((k) => k.red === 2 && k.pole === "dq")).toBe(true);
   });
 
   it("идемпотентно: второ пускане върху приложения план не пише нищо и не внася нищо", () => {
@@ -600,7 +600,41 @@ describe("планът за писане", () => {
     expect(p1.base.get(kluch("closer", DNES, GEORGE))!.n).toEqual({});
     // Рей дава правото по-късно: всичко се пише тогава
     const p2 = pusni({ vid: "closer", vhod: closerList(), zapisi: p1.zapisi, base: p1.base, poDni: poDni11, dnes: DNES, mozhePishe: true });
-    expect(p2.plan.plan.kletki.map((k) => k.pole)).toContain("sreshti");
+    expect(p2.plan.plan.kletki.map((k) => k.pole)).toContain("dq");
+  });
+
+  it("15.12.2026: презаписаното от стария синхрон число се връща на писаното от човека и после стои", () => {
+    // Джордж е писал 3 срещи и 2 дошли; старият синхрон ги е направил 1 и 1 и го помни в `n`.
+    const l0 = procetiList(closerList(), "closer", HORA, DNES);
+    const g0 = l0.redove.find((x) => x.chovekKey === GEORGE)!;
+    const kS = l0.kol.sreshti!;
+    const kD = l0.kol.dojdoha!;
+    const prezapisan: SheetListVhod = {
+      ...closerList(),
+      redove: closerList().redove.map((x) => (x.red === g0.red ? { ...x, v: x.v.map((c, i) => (i === kS || i === kD ? 1 : c)), d: x.d.map((c, i) => (i === kS || i === kD ? "1" : c)) } : x)),
+    };
+    const k = kluch("closer", DNES, GEORGE);
+    const base = new Map<string, SheetSastoyanie>([[k, { vid: "closer", den: DNES, chovekKey: GEORGE, red: g0.red, ime: "George Mandazhiev", sheetHash: "стар", h: {}, c: {}, n: { sreshti: hesh(1), dojdoha: hesh(1) }, chisla: { sreshti: 3, dojdoha: 2, zatvoreni: 0 } }]]);
+    const p1 = pusni({ vid: "closer", vhod: prezapisan, zapisi: [], base, poDni: poDni11, dnes: DNES });
+    const vrashta = p1.plan.plan.kletki.filter((x) => x.red === g0.red && (x.pole === "sreshti" || x.pole === "dojdoha")).map((x) => [x.pole, x.stoinost, x.staro]);
+    expect(vrashta).toEqual([
+      ["sreshti", 3, "1"],
+      ["dojdoha", 2, "1"],
+    ]);
+    // второто пускане: числата на човека стоят, бутоните (1 и 1) не ги пипат повече
+    const p2 = pusni({ vid: "closer", vhod: primeni(prezapisan, p1.plan.plan), zapisi: p1.zapisi, base: p1.base, poDni: poDni11, dnes: DNES });
+    expect(p2.plan.plan.kletki.filter((x) => x.red === g0.red && (x.pole === "sreshti" || x.pole === "dojdoha"))).toEqual([]);
+    expect(p2.base.get(k)!.chisla).toMatchObject({ sreshti: 3, dojdoha: 2 });
+  });
+
+  it("клетка, в която още стои написаното от синхрона и човекът нищо не е писал, следва бутоните", () => {
+    const l0 = procetiList(closerList(), "closer", HORA, DNES);
+    const g0 = l0.redove.find((x) => x.chovekKey === GEORGE)!;
+    const p1 = pusni({ vid: "closer", vhod: closerList(), zapisi: [], base: new Map(), poDni: poDni11, dnes: DNES });
+    const sled = primeni(closerList(), p1.plan.plan); // DQ = 1, написано от синхрона
+    const poDniNov = [{ den: DNES, avto: avtoDen([], [[GEORGE, { sreshti: 1, dojdoha: 1, dq: 0, kachestveni: 1 }]]) }];
+    const p2 = pusni({ vid: "closer", vhod: sled, zapisi: p1.zapisi, base: p1.base, poDni: poDniNov, dnes: DNES });
+    expect(p2.plan.plan.kletki.filter((x) => x.red === g0.red).map((x) => [x.pole, x.stoinost, x.staro])).toEqual([["dq", 0, "1"]]);
   });
 
   it("текст, който започва с =, + или -, се пише с апостроф (иначе Sheets го смята за формула)", () => {

@@ -34,16 +34,16 @@ function Ime({ den, ime, bezOtchet, otTablicata }: { den: string; ime: string; b
   );
 }
 
-/** Числото от бутоните; ако в таблицата на Рей е писано друго — „⚠️ в таблицата: 3“ под него. */
+/** Каквото човекът е написал в таблицата на Рей, това е; ако бутоните казват друго — „от бутоните: 1“ под него. */
 function Broi({ n, t, href }: { n: number; t: number | undefined; href?: string | null }) {
   return (
     <td className={`${TB.td} align-top`}>
       <ChisloLink href={href} hint={false}>
-        {num(n)}
+        {num(t ?? n)}
       </ChisloLink>
       {t !== undefined && (
-        <span className="block whitespace-nowrap text-[11px] text-amber-300" title="Писано на ръка в таблицата на Рей. Числото тук е от бутоните в CRM-а — оправи бутоните, ако таблицата е права.">
-          ⚠️ в таблицата: {num(t)}
+        <span className="block whitespace-nowrap text-[11px] text-white/40" title="Голямото число е писаното от човека в таблицата на Рей. Бутоните в CRM-а казват друго.">
+          от бутоните: {num(n)}
         </span>
       )}
     </td>
@@ -139,7 +139,7 @@ function CloserList({ redove }: { redove: DnevnikCloser[] }) {
               <Ime den={r.den} ime={r.chovek.name} bezOtchet={!r.zapis} otTablicata={!!r.zapis?.otTablicata} />
               <td className={`${TB.td} align-top`}>
                 <ChisloLink href={hDen("closer", "sreshti", r.den, r.chovek.key)} hint={false}>
-                  {num(r.avto.sreshti)}
+                  {num(t(r.tablica, "sreshti") ?? r.avto.sreshti)}
                 </ChisloLink>
                 {r.avto.bezIzhod > 0 && (
                   <span className="ml-1 text-[11px] text-amber-300" title="Срещи с минал час без отбелязан изход">
@@ -147,8 +147,8 @@ function CloserList({ redove }: { redove: DnevnikCloser[] }) {
                   </span>
                 )}
                 {t(r.tablica, "sreshti") !== undefined && (
-                  <span className="block whitespace-nowrap text-[11px] text-amber-300" title="Писано на ръка в таблицата на Рей. Числото тук е от бутоните в CRM-а.">
-                    ⚠️ в таблицата: {num(t(r.tablica, "sreshti"))}
+                  <span className="block whitespace-nowrap text-[11px] text-white/40" title="Голямото число е писаното от човека в таблицата на Рей. Бутоните в CRM-а казват друго.">
+                    от бутоните: {num(r.avto.sreshti)}
                   </span>
                 )}
               </td>
