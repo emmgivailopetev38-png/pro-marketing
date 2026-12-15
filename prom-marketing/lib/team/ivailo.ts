@@ -4,6 +4,7 @@ import { phoneVariants } from "@/lib/contacts/repository";
 import { realEmail, samePerson } from "./sreshti-zastapvane";
 import {
   AKADEMIA_SOURCE,
+  CLAIM_ACTIVITY_TYPES,
   SIGNAL_OR_FILTER,
   indexBookings,
   isAkademiaSignal,
@@ -53,9 +54,33 @@ async function loadSignalRows(sb: Sb, ids: string[]): Promise<SignalRow[]> {
     )
   );
   const out: SignalRow[] = [];
-  for (const res of parts) {
-    if (res.error) throw new Error(`ivailo: ${res.error}`);
-    out.push(...res.rows);
+  for (const [i, res] of parts.entries()) {
+    // Ако `or` заявката не мине — същото парче по стария начин (4 заявки), не празна опашка.
+    if (res.error) out.push(...(await loadSignalRowsPoStaromu(sb, chunks(ids, CHUNK)[i])));
+    else out.push(...res.rows);
+  }
+  return out;
+}
+
+/** Старият път (до 15.12.2026): четирите условия като отделни заявки. Само при грешка на новия. */
+async function loadSignalRowsPoStaromu(sb: Sb, ids: string[]): Promise<SignalRow[]> {
+  // по 60 картона: 60 × до 13 реда остават под тавана от 1000 реда на заявка
+  const res = (
+    await Promise.all(
+      chunks(ids, 60).map((part) =>
+        Promise.all([
+          sb.from("contact_activities").select(COLS).in("contact_id", part).in("activity_type", [...CLAIM_ACTIVITY_TYPES]).limit(1000),
+          sb.from("contact_activities").select(COLS).in("contact_id", part).eq("created_by", "akademia").limit(1000),
+          sb.from("contact_activities").select(COLS).in("contact_id", part).eq("activity_type", "note").ilike("title", "%Академи%").limit(1000),
+          sb.from("contact_activities").select(COLS).in("contact_id", part).eq("activity_type", "meta_lead").limit(1000),
+        ])
+      )
+    )
+  ).flat();
+  const out: SignalRow[] = [];
+  for (const r of res) {
+    if (r.error) throw new Error(`ivailo: ${r.error.message}`);
+    out.push(...((r.data ?? []) as SignalRow[]));
   }
   return out;
 }
