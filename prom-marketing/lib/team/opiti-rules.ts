@@ -69,19 +69,29 @@ export function isNovPovod(r: Pick<OpitRow, "activity_type" | "metadata">): bool
 
 /**
  * Редовете идват НИЗХОДЯЩО по време, смесени за много картони. Маркерът `izcherpan` важи,
- * докато след него няма ново обаждане на екипа или нов повод.
+ * докато след него няма ново обаждане на екипа или картонът не е даден наново на екипа.
+ * Сигнал от човека само нулира брояча.
  */
 export function opitiPoKontakt(rows: OpitRow[]): Map<string, OpitInfo> {
   const out = new Map<string, OpitInfo>();
   const stopped = new Set<string>();
   const touched = new Set<string>();
+  const nulirano = new Set<string>();
   for (const r of rows) {
     const id = r.contact_id;
     if (stopped.has(id)) continue;
     const cur = out.get(id) ?? { opit: 0, izcherpanAt: null };
     out.set(id, cur);
     if (isNovPovod(r)) {
-      stopped.add(id);
+      // Даден наново на екипа: всичко по-старо (и маркерът „изчерпан“) вече не важи.
+      if (r.activity_type === "team_assigned") {
+        stopped.add(id);
+        continue;
+      }
+      // Сигнал от човека (форма, отговор, уебинар): броячът тръгва от 0, но маркерът остава,
+      // докато екипът не поеме картата. Иначе изчерпаният изчезва и от „Изчерпани“, и от
+      // опашката, защото изчерпването е изчистило followup_status.
+      nulirano.add(id);
       continue;
     }
     if (r.activity_type === IZCHERPAN_TYPE) {
@@ -89,7 +99,7 @@ export function opitiPoKontakt(rows: OpitRow[]): Map<string, OpitInfo> {
       continue;
     }
     if (isTeamCall(r)) {
-      cur.opit += 1;
+      if (!nulirano.has(id)) cur.opit += 1;
       touched.add(id);
     }
   }
@@ -181,4 +191,4 @@ export function mozheDaVrashta(kto: { kind: "owner" } | { kind: "member"; member
 
 /** Заглавията на записите — едно място, за да се търсят и показват еднакво. */
 export const IZCHERPAN_TITLE = `🪫 ${MAX_OPITI} опита без отговор · излиза от опашката`;
-export const VRNAT_REASON = `↩ Върнат в опашката след ${MAX_OPITI} опита без отговор — броячът тръгва отначало.`;
+export const VRNAT_REASON = `↩ Върнат в опашката след ${MAX_OPITI} опита без отговор. Броячът тръгва отначало.`;

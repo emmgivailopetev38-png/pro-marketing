@@ -88,6 +88,9 @@ function tzOffsetMinutes(at: Date, tz: string): number {
  * не бива и да го оставя „просрочено" — това е шумът, от който имейлът умира.
  * Затова напомнянето се мести на следващата сутрин.
  */
+/** Официалните почивни дни, в които не насрочваме обаждане (Коледа 2026 и 01.01.2027; 26.12 е събота → 28.12). */
+const PRAZNICI: ReadonlySet<string> = new Set(["2026-12-24", "2026-12-25", "2026-12-28", "2027-01-01"]);
+
 export function nextWorkingDayAt(from: Date, hour = 10, tz: string = TZ): Date {
   // Денят в зоната, като части.
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" })
@@ -99,7 +102,7 @@ export function nextWorkingDayAt(from: Date, hour = 10, tz: string = TZ): Date {
 
   // Утре, и после през уикенда.
   let candidate = new Date(Date.UTC(y, m - 1, d + 1, 12));
-  while ([0, 6].includes(candidate.getUTCDay())) {
+  while ([0, 6].includes(candidate.getUTCDay()) || PRAZNICI.has(candidate.toISOString().slice(0, 10))) {
     candidate = new Date(candidate.getTime() + 86_400_000);
   }
   y = candidate.getUTCFullYear();

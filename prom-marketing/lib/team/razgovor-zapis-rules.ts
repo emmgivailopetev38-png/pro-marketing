@@ -25,7 +25,7 @@ export const MAX_BYTES: Record<ZapisVid, number> = { glasova: 15 * MB, razgovor:
 export const SLUSHANE_TTL_S = 15 * 60;
 
 /** Редът до „Качи запис“: кажи го в началото на разговора. */
-export const SAGLASIE_TEKST = "Кажи в началото: „Разговорът се записва, за да Ви обслужим по-добре.“";
+export const SAGLASIE_TEKST = "Качвай само разговор, за който човекът знае, че се записва. Кажи го в началото: „Разговорът се записва.“";
 
 /** Разширение → типът, с който файлът влиза в бъкета (телефоните често не казват типа). */
 const EXT_MIME: Record<string, string> = {

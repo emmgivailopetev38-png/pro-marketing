@@ -4,6 +4,7 @@ import "server-only";
  * Таблицата я няма (миграцията не е пусната) → ясна грешка, нищо не гърми.
  */
 import { createServiceClient } from "@/lib/supabase/service";
+import { SKRITI_IZTOCHNICI } from "./karton-rules";
 import {
   SLUSHANE_TTL_S,
   STT_EZIK,
@@ -61,8 +62,10 @@ export async function zapochniZapis(args: {
   if (err) return { ok: false, error: err };
   const mime = normalizeMime(args.mime, args.name) as string;
   const sb = createServiceClient();
-  const { data: c } = await sb.from("contacts").select("id").eq("id", args.contactId).maybeSingle();
+  const { data: c } = await sb.from("contacts").select("id, source").eq("id", args.contactId).maybeSingle();
   if (!c) return { ok: false, error: "Картонът не е намерен." };
+  // Личните контакти на Ивайло (hermes, manual) не са за екипа: член не закача запис към тях.
+  if (args.memberId && SKRITI_IZTOCHNICI.has(String((c as { source?: string | null }).source ?? "").trim())) return { ok: false, error: "Картонът не е намерен." };
   const id = crypto.randomUUID();
   const path = zapisPat(args.contactId, id, mime);
   if (!path) return { ok: false, error: "Невалиден картон." };
@@ -162,7 +165,8 @@ export async function zapisiZaKontakt(contactId: string, kto: Kto, limit = 20): 
   }
   return {
     ima: true,
-    redove: rows.map(({ storage_path, ...r }) => ({ ...r, url: urls.get(storage_path) ?? null })),
+    // Преписът стига до страницата само на който има право да слуша записа.
+    redove: rows.map(({ storage_path, ...r }) => ({ ...r, prepis: mozheDaChuva(kto, r.member_id) ? r.prepis : null, url: urls.get(storage_path) ?? null })),
   };
 }
 
@@ -183,7 +187,8 @@ export async function posledniZapisi(ids: string[]): Promise<Map<string, Omit<Za
     if (out.has(r.contact_id)) continue;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { storage_path, ...rest } = r;
-    out.set(r.contact_id, rest);
+    // Без преписа: идва с „▶ Чуй“ (linkZaSlushane) само за който има право.
+    out.set(r.contact_id, { ...rest, prepis: null });
   }
   return out;
 }
@@ -194,6 +199,10 @@ export async function linkZaSlushane(id: string, kto: Kto): Promise<{ ok: true; 
   const row = await redZa(sb, id);
   if (!row) return { ok: false, error: "Записът не е намерен." };
   if (!mozheDaChuva(kto, row.member_id)) return { ok: false, error: "Записа го чуват Ивайло, мениджърът и който го е качил." };
+  if (kto.kind !== "owner") {
+    const { data: c } = await sb.from("contacts").select("source").eq("id", row.contact_id).maybeSingle();
+    if (SKRITI_IZTOCHNICI.has(String((c as { source?: string | null } | null)?.source ?? "").trim())) return { ok: false, error: "Записът не е намерен." };
+  }
   const { data, error } = await sb.storage.from(ZAPIS_BUCKET).createSignedUrl(row.storage_path, SLUSHANE_TTL_S);
   if (error || !data) return { ok: false, error: "Файлът не се отвори." };
   return { ok: true, url: data.signedUrl, prepis: row.prepis };

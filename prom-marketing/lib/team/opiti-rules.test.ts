@@ -80,7 +80,19 @@ describe("изчерпване и връщане", () => {
     expect(izcherpvaSe(7, false)).toBe(false);
   });
 
-  it("маркерът важи, докато след него няма обаждане или нов повод", () => {
+  it("сигнал от човека след изчерпването нулира брояча, но картата остава в „Изчерпани“", () => {
+    for (const t of ["email_received", "uebinar_registration", "website_form"]) {
+      const v = opitiPoKontakt(desc([...sedem, marker, act(t, "2026-12-08T09:00:00")])).get("c1");
+      expect(v?.izcherpanAt, t).toBe(marker.occurred_at);
+      expect(v?.opit, t).toBe(0);
+    }
+    // нова заявка от рекламата идва с „дадено наново на екипа“ (relead) и вади картата от „Изчерпани“
+    const r = opitiPoKontakt(desc([...sedem, marker, act("meta_lead", "2026-12-08T09:00:00"), act("team_assigned", "2026-12-08T09:00:01", { kind: "relead" })])).get("c1");
+    expect(r?.izcherpanAt).toBeNull();
+    expect(r?.opit).toBe(0);
+  });
+
+  it("маркерът важи, докато след него няма обаждане или връщане на екипа", () => {
     expect(opitiPoKontakt(desc([...sedem, marker])).get("c1")?.izcherpanAt).toBe(marker.occurred_at);
     // Сам се обади и Сезер записа разговора
     expect(opitiPoKontakt(desc([...sedem, marker, call("2026-12-09T10:00:00", "talked")])).get("c1")?.izcherpanAt).toBeNull();

@@ -55,6 +55,9 @@ describe("календарният ден в София", () => {
     expect(d.toISOString()).toBe("2026-09-07T07:00:00.000Z");
     // сряда → четвъртък
     expect(nextWorkingDayAt(new Date("2026-09-02T06:00:00Z")).toISOString()).toBe("2026-09-03T07:00:00.000Z");
+    // Коледа 2026: след 23.12 следващият работен ден е 29.12 (24, 25 и 28.12 са почивни), 10:00 София = 08:00 UTC
+    expect(nextWorkingDayAt(new Date("2026-12-23T12:00:00Z")).toISOString()).toBe("2026-12-29T08:00:00.000Z");
+    expect(nextWorkingDayAt(new Date("2026-12-31T12:00:00Z")).toISOString()).toBe("2027-01-04T08:00:00.000Z");
     // през зимата отместването е +2
     expect(nextWorkingDayAt(new Date("2026-12-14T06:00:00Z")).toISOString()).toBe("2026-12-15T08:00:00.000Z");
   });

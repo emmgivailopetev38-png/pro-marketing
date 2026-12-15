@@ -273,12 +273,16 @@ async function loadPrisastvie(sb: Sb, ids: string[]): Promise<Map<string, Uebina
   const m = new Map<string, UebinarIstoriaRed[]>();
   if (ids.length === 0) return m;
   const aktivenKluch = kluchNa(activeZvaneneEdition());
-  const { data } = await sb
-    .from("uebinar_prisastvie")
-    .select("contact_id, uebinar, vlyazal_at, minuti, chul_ofertata, toplina_nivo, zapisal_chas_at")
-    .in("contact_id", ids)
-    .order("uebinar", { ascending: false });
-  for (const r of (data ?? []) as Array<{
+  const { rows: data } = await allRows<Record<string, unknown>>((from, to) =>
+    sb
+      .from("uebinar_prisastvie")
+      .select("contact_id, uebinar, vlyazal_at, minuti, chul_ofertata, toplina_nivo, zapisal_chas_at")
+      .in("contact_id", ids)
+      .order("uebinar", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
+  for (const r of (data ?? []) as unknown as Array<{
     contact_id: string;
     uebinar: string;
     vlyazal_at: string | null;

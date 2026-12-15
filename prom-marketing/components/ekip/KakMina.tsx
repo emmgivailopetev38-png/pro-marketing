@@ -38,10 +38,19 @@ function procheti(): Zvane | null {
   return pamet;
 }
 
+const KRAI = "pm-zvane-krai";
+
 function zabravi(): void {
   pamet = null;
   try {
     window.sessionStorage.removeItem(KLUCH);
+  } catch {
+    // нищо
+  }
+  // Същият лийд може да е на страницата два пъти (търсачка + списък): другият лист се затваря,
+  // за да не се запише второ обаждане.
+  try {
+    window.dispatchEvent(new Event(KRAI));
   } catch {
     // нищо
   }
@@ -95,11 +104,14 @@ export function KakMina({
       const z = procheti();
       if (z && z.id === contactId && Date.now() - z.at < ZVANE_TTL_MS && Date.now() - z.at > 1500) setOt(z.at);
     };
+    const krai = () => setOt(null);
     document.addEventListener("visibilitychange", proveri);
     window.addEventListener("focus", proveri);
+    window.addEventListener(KRAI, krai);
     return () => {
       document.removeEventListener("visibilitychange", proveri);
       window.removeEventListener("focus", proveri);
+      window.removeEventListener(KRAI, krai);
     };
   }, [contactId]);
 
