@@ -129,6 +129,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        // Обложките на „Отзиви от срещите“: страниците са noindex, картинките също.
+        source: "/otzivi-sreshti/:file*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         // Картинките и видеата се сменят рядко — нека кешът работи.
         source: "/:path(videa|images|ads|vsl)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

@@ -25,8 +25,8 @@ export function DemoViewTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // /demo* и /otzivi (видео отзивите от писмата, 11.12.2026) — същият личен ключ `k`.
-    if (!(pathname?.startsWith("/demo") || pathname === "/otzivi") || navigator.webdriver) return;
+    // /demo*, /otzivi (видео отзивите от писмата, 11.12.2026) и /otzivi/sreshti* (отзивите от срещите, 15.12.2026) — същият личен ключ `k`.
+    if (!(pathname?.startsWith("/demo") || pathname === "/otzivi" || pathname?.startsWith("/otzivi/sreshti")) || navigator.webdriver) return;
     const s = store();
     const fromUrl = new URLSearchParams(window.location.search).get("k")?.trim().toLowerCase() ?? "";
     if (/^[0-9a-f]{8}$/.test(fromUrl)) s?.setItem(KEY, fromUrl);

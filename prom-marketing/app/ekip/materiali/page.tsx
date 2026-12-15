@@ -16,6 +16,8 @@ import { ekipVideoUrl, obuchenieVideoUrl } from "@/lib/team/obuchenie-video";
 import { loadZatoplyane } from "@/lib/team/ekip-linkove";
 import { pravoNa } from "@/lib/team/prava";
 import { vizhdaZatoplyane } from "@/lib/team/zatoplyane-rules";
+import { nalichniKlipove } from "@/lib/site/otzivi-sreshti-media";
+import { OtziviSreshti } from "@/components/ekip/OtziviSreshti";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export default async function MaterialiPage() {
   // 🔥 Затоплящите материали — само екипът по продажбите (сетър, клоузър, мениджър, Ивайло).
   const zatoplyane = vizhdaZatoplyane(actor);
 
-  const [nav, videoUrl, videoOtzivi, zatoplyashti] = await Promise.all([
+  const [nav, videoUrl, videoOtzivi, zatoplyashti, otziviSreshti] = await Promise.all([
     ekipNav(actor),
     obuchenieVideoUrl(),
     // готовите видео отзиви: линк за гледане + линк за сваляне; файл, който го няма в бъкета, не се показва
@@ -46,6 +48,8 @@ export default async function MaterialiPage() {
       })),
     ).then((l) => l.filter((v) => v.failove.length > 0)),
     zatoplyane ? loadZatoplyane() : Promise.resolve([]),
+    // 🎬 отзивите от срещите: едно четене на папката в бъкета; клип без файл не се показва
+    nalichniKlipove(),
   ]);
   const role = actor.kind === "owner" ? "owner" : actor.member.role;
   const member = actor.kind === "owner" ? { role: "owner" as const, permissions: null } : actor.member;
@@ -254,6 +258,20 @@ export default async function MaterialiPage() {
             <p className="mt-1">Качват се тук, щом клиентът одобри версията. Дотогава не се пращат.</p>
           </div>
           )}
+        </section>
+
+        {/* 🎬 Отзиви от срещите (15.12.2026): 71 клипа без име и лице. Един клип, група или всички, с линк или с готово съобщение. */}
+        <section id="otzivi-sreshti" className="scroll-mt-20 space-y-3 rounded-2xl border border-rose-400/30 bg-rose-500/[0.05] p-4">
+          <div>
+            <h2 className={EK_H2}>🎬 Отзиви от срещите · без име и лице</h2>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+              Кратки клипове от записи на срещи. На екрана е само Ивайло, гласът на човека е променен, няма име, фирма и град. Пращаш един клип, група или всички наведнъж.
+            </p>
+            <p className="mt-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+              ⚠️ Пращат се лично на човек, с когото говорим. За реклама или публикуване в мрежите: само след „да“ от клиента, пита Ивайло.
+            </p>
+          </div>
+          <OtziviSreshti klipove={otziviSreshti} />
         </section>
 
         <section className={card}>

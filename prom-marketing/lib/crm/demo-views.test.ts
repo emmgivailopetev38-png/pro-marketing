@@ -67,6 +67,21 @@ describe("видео отзивите (/otzivi, 11.12.2026)", () => {
     expect(demoPageLabel("/otzivi")).toBe("видео отзивите");
   });
 
+  it("отзивите от срещите (15.12.2026): всички, група, един клип — ясна страница в записа", () => {
+    expect(isOtziviPath("/otzivi/sreshti")).toBe(true);
+    expect(isOtziviPath("/otzivi/sreshti/grupa/terapevt")).toBe(true);
+    expect(isOtziviPath("/otzivi/sreshti/krediten-konsultant-00-otziv")).toBe(true);
+    expect(isDemoPath("/otzivi/sreshti/a/b/c")).toBe(false);
+    expect(demoPageLabel("/otzivi/sreshti")).toBe("отзивите от срещите (всички)");
+    expect(demoPageLabel("/otzivi/sreshti/grupa/terapevt")).toBe("отзивите от срещите · група „Холистичен терапевт · клиент“");
+    expect(demoPageLabel("/otzivi/sreshti/krediten-konsultant-00-otziv")).toMatch(/^отзив от среща · Кредитен консултант · „.+“$/);
+    // Несъществуващ клип или група: не е страница с отзиви, в картона не влиза нищо.
+    expect(isOtziviPath("/otzivi/sreshti/proizvolen-tekst")).toBe(false);
+    expect(isDemoPath("/otzivi/sreshti/proizvolen-tekst")).toBe(false);
+    expect(isDemoPath("/otzivi/sreshti/grupa/nyama-takava")).toBe(false);
+    expect(isDemoPath("/otzivi/sreshti/media")).toBe(false);
+  });
+
   it("„👀 Гледа отзивите“ в картона + Telegram; отделен ред от демото за същия ден", async () => {
     const r = await recordDemoView("27b44907", "/otzivi", MORNING);
     expect(r.logged).toBe(true);
