@@ -7,6 +7,7 @@ import type {
   BanyaId,
   GotveneId,
   GostiId,
+  KlasId,
   KucheId,
   MarkaId,
   Otvor,
@@ -21,6 +22,7 @@ import type {
 
 export type Vhod = {
   variant: VariantId;
+  klas: KlasId; // Essential или Premium
   banya: BanyaId;
   gotvene: GotveneId;
   gosti: GostiId;
@@ -30,6 +32,7 @@ export type Vhod = {
 
 export const NACHALEN_VHOD: Vhod = {
   variant: "A",
+  klas: "essential",
   banya: "300x200",
   gotvene: "ponyakoga",
   gosti: "petak",
@@ -71,7 +74,7 @@ export type Stena = {
 // ───────── материалите на избрания вариант ─────────
 
 export type MatKlyuch =
-  | "pod" // ламинат или винил в сухите стаи
+  | "pod" // ламинат в сухите стаи
   | "podBanya" // гранитогрес в банята и мокрото помещение
   | "plochkiStena" // фаянс в банята до VISOCHINA_PLOCHKI
   | "boyaStena"
@@ -97,8 +100,8 @@ export type MatKlyuch =
 
 export type MaterialInfo = {
   produktId?: string; // ако идва от каталога
-  ime: string; // „Ламинат Exquisit AC4 · Дъб светъл“ или „Текстил на дивана“
-  marka?: string; // „Kronotex“
+  ime: string; // „Ламинат 8 мм AC4 · Дъб светъл“ или „Текстил на дивана“
+  marka?: string; // „Kaindl“
   vid: Vid; // как се рисува
 };
 
@@ -236,6 +239,7 @@ export type SmetkaRed = {
 
 export type Smetka = {
   variant: VariantId;
+  klas: KlasId;
   redove: SmetkaRed[];
   grupi: { id: SmetkaGrupa; ime: string; ot: number; do: number }[];
   broker: { id: BrokerRed; ime: string; ot: number; do: number }[];

@@ -1,6 +1,6 @@
 // Как се прави ред от сметката: опаковки, бройки, линейни метри, труд.
 
-import { marka, TRUD, type Produkt } from "./danni";
+import { imeMarka, TRUD, type Produkt } from "./danni";
 import { chislo } from "./format";
 import type { BrokerRed, SmetkaGrupa, SmetkaRed } from "./tipove";
 
@@ -32,7 +32,7 @@ function opakovka(p: Produkt): [string, string, string] {
 }
 
 // Мерната единица до числото: 1 лист · 3 листа · 46 точки · 3 компл.
-const MN: Record<string, [string, string]> = { лист: ["лист", "листа"], точка: ["точка", "точки"], комплект: ["компл.", "компл."] };
+const MN: Record<string, [string, string]> = { лист: ["лист", "листа"], ролка: ["ролка", "ролки"], точка: ["точка", "точки"], комплект: ["компл.", "компл."] };
 function edMn(n: number, e: string): string {
   const f = MN[e];
   return f ? (n === 1 ? f[0] : f[1]) : e;
@@ -41,7 +41,7 @@ function edMn(n: number, e: string): string {
 export type Osnova = { id: string; grupa: SmetkaGrupa; broker: BrokerRed; kade: string; linii: string[] };
 
 function sProdukt(o: Osnova, p: Produkt, ime?: string): Pick<SmetkaRed, "id" | "grupa" | "broker" | "ime" | "marka" | "kod" | "kade"> {
-  return { id: o.id, grupa: o.grupa, broker: o.broker, ime: ime ?? p.ime, marka: marka(p.marka).ime, kod: p.kod, kade: o.kade };
+  return { id: o.id, grupa: o.grupa, broker: o.broker, ime: ime ?? p.ime, marka: imeMarka(p), kod: p.kod, kade: o.kade };
 }
 
 // Продукт, който се купува на цели опаковки; nuzhno е в мерката на опаковката (кв. м, л, кг, м).

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { STAI_BUTONI, VARIANTI, variant as nameriVariant } from "./danni";
+import { DRUGI_STILOVE, STAI_BUTONI, VARIANTI, variant as nameriVariant } from "./danni";
 import { PLAY, type Demo } from "./obshti";
 import { PlanSvg } from "./PlanSvg";
 import Scena3DLazy from "./Scena3DLazy";
@@ -237,6 +237,11 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
             </button>
           ))}
         </div>
+        <p className={st.dreben} aria-live="polite">
+          {v.tablo ? `„${v.ime}“ е сглобен по таблото ти ${v.tablo}. ` : ""}
+          Още {DRUGI_STILOVE.length} стила от твоите табла влизат в системата:{" "}
+          {DRUGI_STILOVE.join(", ")}.
+        </p>
 
         {stsena ? (
           <>

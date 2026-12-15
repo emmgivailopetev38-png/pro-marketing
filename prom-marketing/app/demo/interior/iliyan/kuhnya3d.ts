@@ -365,6 +365,18 @@ export function dush(m: Mebel, ctx: MebelCtx): Chast[] {
   ch.push({ g: kutiya(0.022, 0.022, 0.33, xd, 2.06, zb + 0.05 + 0.165, 0.006), mat: "metalSmesitel" });
   ch.push({ g: cilindar(0.13, 0.012, xd, 2.04, zb + 0.35, 40), mat: "metalSmesitel" });
   ch.push({ g: cilindar(0.022, 0.24, xd + 0.2, 1.15, zb + 0.06, 16), mat: "metalSmesitel" });
+  // ниша за шампоаните с топла LED лента отгоре (както на неговите рендери)
+  const nW = Math.min(0.5, sh * 0.4);
+  const nx = -xd;
+  const nD = 0.07;
+  const ny = 1.22;
+  const nH = 0.3;
+  const nz = zb + nD / 2;
+  ch.push({ g: kutiya(nW, 0.02, nD, nx, ny - 0.02, nz, 0.002), mat: "plochkiStena" });
+  ch.push({ g: kutiya(nW, 0.02, nD, nx, ny + nH, nz, 0.002), mat: "plochkiStena" });
+  ch.push({ g: kutiya(0.02, nH + 0.04, nD, nx - nW / 2 - 0.01, ny - 0.02, nz, 0.002), mat: "plochkiStena" });
+  ch.push({ g: kutiya(0.02, nH + 0.04, nD, nx + nW / 2 + 0.01, ny - 0.02, nz, 0.002), mat: "plochkiStena" });
+  ch.push({ g: kutiya(nW - 0.02, 0.008, 0.012, nx, ny + nH - 0.008, zb + nD - 0.015, 0), mat: "krushka" });
   return ch;
 }
 

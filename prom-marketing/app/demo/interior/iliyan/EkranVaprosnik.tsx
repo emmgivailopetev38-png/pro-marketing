@@ -115,6 +115,9 @@ export function EkranVaprosnik({ d }: { d: Demo }) {
       </div>
 
       <div className={st.vaprosnikStrana}>
+        <p className={st.sledvashta}>
+          Тук влиза твоят подробен клиентски въпросник, въпрос по въпрос.
+        </p>
         <h4>Какво смени агентът в проекта</h4>
         <dl className={st.promeni} aria-live="polite">
           <div>

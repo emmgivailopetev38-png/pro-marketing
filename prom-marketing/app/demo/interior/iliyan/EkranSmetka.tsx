@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { VARIANTI, variant as nameriVariant } from "./danni";
+import { KLASOVE, VARIANTI, variant as nameriVariant } from "./danni";
+import { KlasIzbor } from "./KlasIzbor";
 import { chislo, otDo } from "./format";
-import { kolichestvo, otDoDumi, type Demo } from "./obshti";
+import { NE_VLIZAT, kolichestvo, otDoDumi, type Demo } from "./obshti";
 import { sglobiProekt } from "./proekt";
 import { sametni } from "./smetka";
 import type { Smetka, SmetkaGrupa, SmetkaRed } from "./tipove";
@@ -118,9 +119,11 @@ export function EkranSmetka({ d }: { d: Demo }) {
         </dl>
       </section>
 
+      <KlasIzbor d={d} />
       <div className={st.smetkaObshto} aria-live="polite">
         <p className={st.smetkaZ}>
-          Общо за вариант „{v.ime}“ <span className={st.primerno}>примерно</span>
+          Общо за „{v.ime}“ · {KLASOVE.find((k) => k.id === d.vhod.klas)?.ime}{" "}
+          <span className={st.primerno}>примерно</span>
         </p>
         <p className={st.smetkaSuma}>{otDoDumi(s.obshto.ot, s.obshto.do)}</p>
         <dl className={st.smetkaRazbivka}>
@@ -134,8 +137,7 @@ export function EkranSmetka({ d }: { d: Demo }) {
           </div>
         </dl>
         <p className={st.dreben}>
-          Сметката е ориентировъчна. Окончателната я подписваш ти. Не
-          влизат: дограма, отопление, уреди, осветителни тела и мека мебел.
+          Сметката е ориентировъчна. Окончателната я подписваш ти. {NE_VLIZAT}
         </p>
       </div>
 
@@ -230,8 +232,8 @@ export function EkranSmetka({ d }: { d: Demo }) {
       </div>
 
       <p className={st.dreben}>
-        Марките, продуктите и цените са примерни. В системата влизат твоите
-        марки и твоите цени.
+        Марките са твоите. Артикулите и цените са примерни, в системата влизат
+        твоите цени.
       </p>
     </div>
   );

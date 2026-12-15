@@ -235,7 +235,7 @@ li[data-ok="0"] .proverkaZnak {background:#9a6700}
 
 /* за брокера */
 .broker {display:grid; gap:18px}
-.a5 {width:100%; max-width:560px; padding:18px; background:#fff; border:1px solid var(--l2); box-shadow:0 16px 34px -24px rgba(36,39,43,.55)}
+.a5 {width:100%; max-width:560px; min-width:0; padding:18px; background:#fff; border:1px solid var(--l2); box-shadow:0 16px 34px -24px rgba(36,39,43,.55)}
 .a5Glava {display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--l1); font-size:14px; color:var(--sm)}
 .a5Logo {padding:4px 10px; border:1.5px dashed var(--l2); border-radius:6px; font-weight:800; color:var(--g2)}
 .a5 h4 {font-size:20px; margin-top:12px}
@@ -378,7 +378,6 @@ li[data-tekushto] .agentZnak {background:#fff; border:2px solid var(--a)}
   .sekcia {padding:56px 0}
   .mashtab {grid-template-columns:1.45fr 1fr; align-items:start}
   .vaprosnik {grid-template-columns:minmax(330px, 380px) 1fr; align-items:start}
-  .broker {grid-template-columns:minmax(0, 1.25fr) 1fr; align-items:start}
   .karti {grid-template-columns:repeat(3, 1fr)}
   .kraiMrezha {grid-template-columns:340px 1fr; gap:40px; align-items:center}
 }

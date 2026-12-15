@@ -1,6 +1,8 @@
-// Материалите на варианта: първият продукт от разрешена марка; бележка при смяна.
+// Материалите на варианта: класът избира артикула, отметките избират марката.
+// Essential: артикулът от варианта, после Premium. Premium: обратно.
+// Взима се първият с разрешена марка (или без марка); при смяна има бележка.
 
-import { KATEGORII, marka, produkt, variant, type Produkt, type Vid } from "./danni";
+import { imeMarka, produkt, variant, type Produkt, type Vid } from "./danni";
 import type { MatKlyuch, MaterialInfo, Vhod } from "./tipove";
 
 // Слотовете, които сметката и 3D-то ползват (продукт за всеки).
@@ -22,6 +24,10 @@ export type Izbor = {
   smesitelDush: Produkt;
   smesitelKuhnya: Produkt;
   ramkaWc: Produkt;
+  wc: Produkt;
+  kuhnyaMivka: Produkt;
+  panta: Produkt;
+  chekmedzhe: Produkt;
   podlozhka: Produkt;
   pervaz: Produkt;
   lepilo: Produkt;
@@ -29,80 +35,116 @@ export type Izbor = {
   hidro: Produkt;
 };
 
-const IMENA_SPISAK: Record<"podBanya" | "plochkiStena" | "korpus" | "dekor", string> = {
-  plochkiStena: "Плочки за стените",
-  podBanya: "Плочки за пода",
-  korpus: "Корпуси",
-  dekor: "Мебели по поръчка",
+export const IMENA_SLOT: Record<keyof Izbor, string> = {
+  pod: "Подът",
+  podBanya: "Плочките за пода",
+  plochkiStena: "Плочките за стените",
+  boyaStena: "Боята на стените",
+  boyaTavan: "Боята за тавана",
+  grund: "Грундът",
+  akcent: "Стената зад леглото",
+  frontDolen: "Долните фронтове",
+  frontGoren: "Горните фронтове",
+  korpus: "Корпусите",
+  dekor: "Мебелите по поръчка",
+  plot: "Плотът",
+  vrata: "Вратите",
+  smesitelMivka: "Смесителят на мивката",
+  smesitelDush: "Душът",
+  smesitelKuhnya: "Смесителят в кухнята",
+  ramkaWc: "Структурата за тоалетната",
+  wc: "Тоалетната",
+  kuhnyaMivka: "Кухненската мивка",
+  panta: "Пантите",
+  chekmedzhe: "Чекмеджетата",
+  podlozhka: "Подложката",
+  pervaz: "Первазът",
+  lepilo: "Лепилото",
+  fuga: "Фугата",
+  hidro: "Хидроизолацията",
 };
 
-export function izberi(vhod: Vhod): { izbor: Izbor; marki: string[] } {
+// Подредбата на кандидатите за един артикул според класа.
+export function kandidati(id: string, klas: Vhod["klas"]): Produkt[] {
+  const p = produkt(id);
+  const pr = p.premium ? produkt(p.premium) : null;
+  const red = klas === "premium" && pr ? [pr, p] : pr ? [p, pr] : [p];
+  return red;
+}
+
+// Артикул по клас и отметки, без бележка (за мивките и огледалата по размер).
+export function vzemi(id: string, vhod: Vhod): Produkt {
+  const mahnati = new Set(vhod.bezMarki);
+  const ks = kandidati(id, vhod.klas);
+  return ks.find((p) => !p.marka || !mahnati.has(p.marka)) ?? ks[0];
+}
+
+// Кой артикул от варианта отива във всеки слот (за Essential).
+export function slotove(vhod: Vhod): [keyof Izbor, string][] {
   const v = variant(vhod.variant);
+  return [
+    ["pod", vhod.kuche === "da" ? v.podVinil : v.podDarvo],
+    ["podBanya", v.plochkiPod],
+    ["plochkiStena", v.plochkiStena],
+    ["boyaStena", v.boyaStena],
+    ["boyaTavan", "leko-tavan"],
+    ["grund", "leko-grund"],
+    ["akcent", v.akcent],
+    ["frontDolen", v.frontDolen],
+    ["frontGoren", v.frontGoren],
+    ["korpus", v.korpus],
+    ["dekor", v.dekor],
+    ["plot", v.plot],
+    ["vrata", v.vrata],
+    ["smesitelMivka", v.smesitelMivka],
+    ["smesitelDush", v.smesitelDush],
+    ["smesitelKuhnya", v.smesitelKuhnya],
+    ["ramkaWc", v.ramkaWc],
+    ["wc", "bs-wc"],
+    ["kuhnyaMivka", "kuhnya-mivka"],
+    ["panta", "by-panta"],
+    ["chekmedzhe", "by-chekmedzhe"],
+    ["podlozhka", "podlozhka"],
+    ["pervaz", "pervaz"],
+    ["lepilo", "lepilo"],
+    ["fuga", "fuga"],
+    ["hidro", "hidro"],
+  ];
+}
+
+export function izberi(vhod: Vhod): { izbor: Izbor; marki: string[] } {
   const mahnati = new Set(vhod.bezMarki);
   const marki: string[] = [];
-  const ostanali = new Set<string>();
 
-  const otSpisak = (k: keyof typeof IMENA_SPISAK, ids: string[]): Produkt => {
-    const ps = ids.map(produkt);
-    const ok = ps.find((p) => !mahnati.has(p.marka));
-    const parvi = ps[0];
+  const slot = (k: keyof Izbor, id: string): Produkt => {
+    const ks = kandidati(id, vhod.klas);
+    const parvi = ks[0];
+    const ok = ks.find((p) => !p.marka || !mahnati.has(p.marka));
     if (ok && ok.id === parvi.id) return ok;
     if (ok) {
-      marki.push(`${IMENA_SPISAK[k]}: ${marka(parvi.marka).ime} е махната → ${marka(ok.marka).ime} „${ok.ime}“`);
+      marki.push(`${IMENA_SLOT[k]}: ${imeMarka(parvi)} е махната → ${imeMarka(ok)} „${ok.ime}“`);
       return ok;
     }
-    const imena = [...new Set(ps.map((p) => marka(p.marka).ime))].join(" и ");
-    marki.push(`${IMENA_SPISAK[k]}: ${imena} са махнати, друга марка няма → остава ${marka(parvi.marka).ime} „${parvi.ime}“`);
+    const n = `${IMENA_SLOT[k]}: ${imeMarka(parvi)} е махната, друга марка за това няма → остава „${parvi.ime}“`;
+    if (!marki.includes(n)) marki.push(n);
     return parvi;
   };
-  const edin = (id: string): Produkt => {
-    const p = produkt(id);
-    if (mahnati.has(p.marka)) ostanali.add(p.marka);
-    return p;
-  };
 
-  const izbor: Izbor = {
-    pod: edin(vhod.kuche === "da" ? v.podVinil : v.podDarvo),
-    podBanya: otSpisak("podBanya", v.plochkiPod),
-    plochkiStena: otSpisak("plochkiStena", v.plochkiStena),
-    boyaStena: edin(v.boyaStena),
-    boyaTavan: edin("vitex-tavan"),
-    grund: edin("vitex-grund"),
-    akcent: edin(v.akcent),
-    frontDolen: edin(v.frontDolen),
-    frontGoren: edin(v.frontGoren),
-    korpus: otSpisak("korpus", v.korpus),
-    dekor: otSpisak("dekor", v.dekorMebeli),
-    plot: edin(v.plot),
-    vrata: edin(v.vrata),
-    smesitelMivka: edin(v.smesitelMivka),
-    smesitelDush: edin(v.smesitelDush),
-    smesitelKuhnya: edin(v.smesitelKuhnya),
-    ramkaWc: edin(v.ramkaWc),
-    podlozhka: edin("ktx-podlozhka"),
-    pervaz: edin("ktx-pervaz"),
-    lepilo: edin("baumit-lepilo"),
-    fuga: edin("baumit-fuga"),
-    hidro: edin("baumit-hidro"),
-  };
-  for (const m of ostanali) {
-    const mk = marka(m as Produkt["marka"]);
-    marki.push(`${mk.ime} („${KATEGORII[mk.kategoria]}“): за този вариант няма заместител в каталога → остава ${mk.ime}`);
-  }
+  const izbor = Object.fromEntries(slotove(vhod).map(([k, id]) => [k, slot(k, id)])) as Izbor;
   return { izbor, marki };
 }
 
 const SIVO: Vid = { tip: "plosko", cvyat: "#cfcac2", grub: 0.6 };
 
 function otProdukt(p: Produkt): MaterialInfo {
-  return { produktId: p.id, ime: p.ime, marka: marka(p.marka).ime, vid: p.vid ?? SIVO };
+  return { produktId: p.id, ime: p.ime, marka: imeMarka(p), vid: p.vid ?? SIVO };
 }
 
 const plat = (ime: string, cvyat: string, grub = 0.9): MaterialInfo => ({ ime, vid: { tip: "plosko", cvyat, grub } });
 
 export function sglobiMateriali(vhod: Vhod, izbor: Izbor): Record<MatKlyuch, MaterialInfo> {
   const v = variant(vhod.variant);
-  const wc = produkt("vitra-wc");
+  const wc = izbor.wc;
   return {
     pod: otProdukt(izbor.pod),
     podBanya: otProdukt(izbor.podBanya),
@@ -118,7 +160,7 @@ export function sglobiMateriali(vhod: Vhod, izbor: Izbor): Record<MatKlyuch, Mat
     vrata: otProdukt(izbor.vrata),
     metalSmesitel: otProdukt(izbor.smesitelMivka),
     metalMebeli: { ime: "Метал на мебелите", vid: { tip: "plosko", cvyat: v.metalMebeli, grub: 0.42 } },
-    keramika: { produktId: wc.id, ime: "Бяла санитарна керамика", marka: marka(wc.marka).ime, vid: wc.vid ?? { tip: "keramika", cvyat: "#f7f7f4" } },
+    keramika: { produktId: wc.id, ime: "Бяла санитарна керамика", marka: imeMarka(wc), vid: wc.vid ?? { tip: "keramika", cvyat: "#f7f7f4" } },
     staklo: { ime: "Стъкло 8 мм", vid: { tip: "plosko", cvyat: "#dfe9ec", grub: 0.05 } },
     uredi: { ime: "Уреди: тъмно стъкло и инокс", vid: { tip: "plosko", cvyat: "#26282b", grub: 0.28 } },
     ogledalo: { ime: "Огледало", vid: { tip: "plosko", cvyat: "#d4dbde", grub: 0.03 } },

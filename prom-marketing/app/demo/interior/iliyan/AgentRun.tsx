@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BANI,
+  KLASOVE,
   MARKI,
   PRODUKTI,
   VAPROSI,
@@ -30,8 +31,9 @@ export function AgentRun({ d }: { d: Demo }) {
   const s = d.smetka;
   const v = nameriVariant(d.vhod.variant);
   const banya = BANI.find((b) => b.id === d.vhod.banya) ?? BANI[0];
-  const razresheni = MARKI.filter((m) => !d.vhod.bezMarki.includes(m.id));
-  const produkti = PRODUKTI.filter((x) => !d.vhod.bezMarki.includes(x.marka));
+  const razresheni = MARKI.filter((m) => m.vSmetkata && !d.vhod.bezMarki.includes(m.id));
+  const klas = KLASOVE.find((k) => k.id === d.vhod.klas)?.ime ?? "";
+  const produkti = PRODUKTI.filter((x) => !x.marka || !d.vhod.bezMarki.includes(x.marka));
   const otgovor = (k: "gotvene" | "gosti" | "kuche") =>
     VAPROSI[k].otgovori.find((o) => o.id === d.vhod[k])?.tekst ?? "";
 
@@ -64,7 +66,7 @@ export function AgentRun({ d }: { d: Demo }) {
       tyalo: (
         <p>
           Ползвам само {broiDuma(razresheni.length, "марка", "марки")} и{" "}
-          {broiDuma(produkti.length, "продукт", "продукта")} от каталога ти.
+          {broiDuma(produkti.length, "артикул", "артикула")} от каталога ти. Клас: {klas}.
         </p>
       ),
     },

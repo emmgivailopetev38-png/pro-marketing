@@ -3,7 +3,7 @@
 
 import { NORMI, TAVAN, VISOCHINA_PLOCHKI, produkt, type StaiaId } from "./danni";
 import { chislo, kvm, sm } from "./format";
-import { izberi } from "./proekt-materiali";
+import { izberi, vzemi } from "./proekt-materiali";
 import { banyaPlosti, kuhnyaPlosti, mebeliPlosti, staiSteni } from "./smetka-pomosht";
 import { kr, r2, redBroi, redOpakovka, redTrud, sbor, type Osnova } from "./smetka-redove";
 import type { BrokerRed, Proekt, Smetka, SmetkaGrupa, SmetkaRed } from "./tipove";
@@ -14,6 +14,9 @@ const FUGA_KG = 0.4;
 const HIDRO_KG = 1.5;
 const HIDRO_SLOEVE = 2;
 const DUSH_HIDRO_V = 2.0; // стените около душа се изолират до 2,00 м
+const TAPET_SH = 0.53; // ролка 0,53 × 10,05 м
+const TAPET_DALZH = 10.05;
+const TAPET_ZAPAS = 0.1;
 
 const KRATKO: Record<StaiaId, string> = {
   dnevna: "дневна",
@@ -118,8 +121,24 @@ export function sametni(p: Proekt): Smetka {
     ),
   );
   const akcentLamperia = izbor.akcent.vid?.tip === "lamperia";
+  const akcentTapet = izbor.akcent.cenaZa === "ролка";
   const naStena = `Стена зад леглото: ${chislo(akcentL)} м`;
-  if (akcentLamperia && izbor.akcent.vid?.tip === "lamperia") {
+  if (akcentTapet) {
+    const pasi = Math.ceil(akcentL / TAPET_SH - 1e-6);
+    const naRolka = Math.floor(TAPET_DALZH / (TAVAN + TAPET_ZAPAS));
+    const rolki = Math.ceil(pasi / naRolka - 1e-9);
+    redove.push(
+      redBroi(
+        O("akcent", "steni", "materiali", "Спалня, стената зад леглото", [
+          `${naStena} ÷ ${chislo(TAPET_SH)} м = ${pasi} пана`,
+          `Пано ${chislo(TAVAN)} м + ${chislo(TAPET_ZAPAS)} м за шарката → ${naRolka} пана на ролка от ${chislo(TAPET_DALZH)} м`,
+          `${pasi} ÷ ${naRolka} = ${rolki} ролки`,
+        ]),
+        izbor.akcent,
+        rolki,
+      ),
+    );
+  } else if (akcentLamperia && izbor.akcent.vid?.tip === "lamperia") {
     const dask = izbor.akcent.vid.sh;
     const del = akcentL / dask;
     const n = Math.ceil(del - 1e-6);
@@ -139,7 +158,8 @@ export function sametni(p: Proekt): Smetka {
       litri(tavani),
     ),
   );
-  const boyaVsichko = r2(boyaPl + (akcentLamperia ? 0 : akcentPl));
+  const akcentBezBoya = akcentLamperia || akcentTapet;
+  const boyaVsichko = r2(boyaPl + (akcentBezBoya ? 0 : akcentPl));
   const grundPl = r2(boyaVsichko + tavani);
   const grundL = r2(grundPl / NORMI.grundKvMNaLitar);
   redove.push(
@@ -178,14 +198,14 @@ export function sametni(p: Proekt): Smetka {
   const dush = p.mebeli.find((m) => m.vid === "dush");
   const mivkaSm = mivka ? Math.round(mivka.sh * 100) : 60;
   const dushSm = dush ? Math.round(dush.sh * 100) : 90;
-  const pr_ = (ids: string[]) => produkt(ids.find((id) => produktIma(id)) ?? ids[ids.length - 1]);
+  const pr_ = (ids: string[]) => vzemi(ids.find((id) => produktIma(id)) ?? ids[ids.length - 1], p.vhod);
   const sanitaria: [string, ReturnType<typeof produkt>, string][] = [
-    ["wc", produkt("vitra-wc"), "Тоалетна 36 × 54 см, на дясната стена"],
+    ["wc", izbor.wc, "Тоалетна 36 × 54 см, на дясната стена"],
     ["ramka", izbor.ramkaWc, "Една за тоалетната"],
-    ["mivka-banya", pr_([`vitra-mivka-${mivkaSm}`, "vitra-mivka-60"]), `Мивка ${mivkaSm} см, проверена до вратата`],
-    ["ogledalo", pr_([`vitra-ogledalo-${mivkaSm}`, "vitra-ogledalo-60"]), `Над мивката, ${sm(mivka ? mivka.sh : 0.6)}`],
-    ["korito", pr_([`vitra-korito-${dushSm}`, "vitra-korito-90"]), `Душ ${dush ? `${Math.round(dush.sh * 100)} × ${Math.round(dush.d * 100)}` : ""} см`],
-    ["staklo", produkt(dushSm >= 120 ? "vitra-staklo-90" : "vitra-staklo-70"), "Стъклен панел към душа"],
+    ["mivka-banya", pr_([`bs-mivka-${mivkaSm}`, "bs-mivka-60"]), `Мивка ${mivkaSm} см, проверена до вратата`],
+    ["ogledalo", pr_([`bs-ogledalo-${mivkaSm}`, "bs-ogledalo-60"]), `Над мивката, ${sm(mivka ? mivka.sh : 0.6)}`],
+    ["korito", pr_([`bs-korito-${dushSm}`, "bs-korito-90"]), `Душ ${dush ? `${Math.round(dush.sh * 100)} × ${Math.round(dush.d * 100)}` : ""} см`],
+    ["staklo", vzemi(dushSm >= 120 ? "bs-staklo-90" : "bs-staklo-70", p.vhod), "Стъклен параван към душа"],
     ["smesitel-mivka", izbor.smesitelMivka, "Смесител за мивката"],
     ["smesitel-dush", izbor.smesitelDush, "Душ система"],
   ];
@@ -206,15 +226,15 @@ export function sametni(p: Proekt): Smetka {
   }
   const plotStena = r2(kp.plot - kp.ostrov);
   redove.push(redBroi(O("plot", "kuhnya", "kuhnyaMebeli", "Кухня", [`По стената ${chislo(plotStena)} л. м${kp.ostrov ? ` + остров ${chislo(kp.ostrov)} л. м = ${chislo(kp.plot)} л. м` : ""}`]), izbor.plot, kp.plot));
-  redove.push(redBroi(O("mivka-kuhnya", "kuhnya", "kuhnyaMebeli", "Кухня", ["В модула с мивката · 1 бр."]), produkt("grohe-k700"), 1));
+  redove.push(redBroi(O("mivka-kuhnya", "kuhnya", "kuhnyaMebeli", "Кухня", ["В модула с мивката · 1 бр."]), izbor.kuhnyaMivka, 1));
   redove.push(redBroi(O("smesitel-kuhnya", "kuhnya", "kuhnyaMebeli", "Кухня", ["За кухненската мивка · 1 бр."]), izbor.smesitelKuhnya, 1));
-  redove.push(redBroi(O("panti-kuhnya", "kuhnya", "kuhnyaMebeli", "Кухня", [`${kp.vrati} врати × 2 панти = ${kp.vrati * 2} бр.`]), produkt("blum-panta"), kp.vrati * 2));
-  redove.push(redBroi(O("chekmedzheta", "kuhnya", "kuhnyaMebeli", "Кухня", [`Чекмеджета: ${kp.chekmedzheta} комплекта`]), produkt("blum-legrabox"), kp.chekmedzheta));
+  redove.push(redBroi(O("panti-kuhnya", "kuhnya", "kuhnyaMebeli", "Кухня", [`${kp.vrati} врати × 2 панти = ${kp.vrati * 2} бр.`]), izbor.panta, kp.vrati * 2));
+  redove.push(redBroi(O("chekmedzheta", "kuhnya", "kuhnyaMebeli", "Кухня", [`Чекмеджета: ${kp.chekmedzheta} комплекта`]), izbor.chekmedzhe, kp.chekmedzheta));
 
   // ───────── мебели по поръчка ─────────
   const mN = r2(mp.plosht * (1 + fira));
   redove.push(redOpakovka(O("dekor", "mebeli", "kuhnyaMebeli", "Спалня, детска, коридор, дневна", [`${mp.spisak.join(", ")} = ${kvm(mp.plosht)}`, `+ ${pct(fira)} фира = ${kvm(mN)}`]), izbor.dekor, mN));
-  if (mp.panti) redove.push(redBroi(O("panti-mebeli", "mebeli", "kuhnyaMebeli", "Гардероби и шкаф в коридора", [`Врати на гардеробите и шкафа: ${mp.panti} панти`]), produkt("blum-panta"), mp.panti));
+  if (mp.panti) redove.push(redBroi(O("panti-mebeli", "mebeli", "kuhnyaMebeli", "Гардероби и шкаф в коридора", [`Врати на гардеробите и шкафа: ${mp.panti} панти`]), izbor.panta, mp.panti));
 
   // ───────── интериорни врати ─────────
   const vrati = p.otvori.filter((o) => o.vid === "vrata");
@@ -222,7 +242,7 @@ export function sametni(p: Proekt): Smetka {
   redove.push(redBroi(O("vrati", "vrati", "materiali", spisak(vrati.map((o) => o.kam ?? o.mezhdu[0])), [`${vrati.length} врати: ${poShirina.join(" + ")}`]), izbor.vrata, vrati.length));
 
   // ───────── изпълнение ─────────
-  sametniTrud(p, redove, { podSuh, vinil, pervazNet, boyaVsichko, tavani, plochki, podMokar, steniPl: bp.plochkiSteni, kuhnya: kp, mebeli: mp, akcentPl: akcentLamperia ? akcentPl : 0, vrati: vrati.length, sanitaria: sanitaria.length });
+  sametniTrud(p, redove, { podSuh, vinil, pervazNet, boyaVsichko, tavani, plochki, podMokar, steniPl: bp.plochkiSteni, kuhnya: kp, mebeli: mp, akcentPl: akcentBezBoya ? akcentPl : 0, akcentTapet, vrati: vrati.length, sanitaria: sanitaria.length });
 
   // ───────── сборове ─────────
   const suma = (rs: SmetkaRed[]) => ({ ot: Math.round(rs.reduce((a, r) => a + r.ot, 0)), do: Math.round(rs.reduce((a, r) => a + r.do, 0)) });
@@ -230,6 +250,7 @@ export function sametni(p: Proekt): Smetka {
   const broker = BROKER.map((b) => ({ ...b, ...suma(redove.filter((r) => r.broker === b.id)) }));
   return {
     variant: p.vhod.variant,
+    klas: p.vhod.klas,
     redove,
     grupi,
     broker,
@@ -268,6 +289,7 @@ type ZaTrud = {
   kuhnya: ReturnType<typeof kuhnyaPlosti>;
   mebeli: ReturnType<typeof mebeliPlosti>;
   akcentPl: number;
+  akcentTapet: boolean;
   vrati: number;
   sanitaria: number;
 };
@@ -307,12 +329,12 @@ function sametniTrud(p: Proekt, redove: SmetkaRed[], t: ZaTrud): void {
   redove.push(redTrud(O("pod", "izpalnenie", "Сухите стаи", [`Под: ${kvm(t.podSuh)}`]), t.vinil ? "podVinil" : "pod", t.podSuh));
   redove.push(redTrud(O("pervaz", "izpalnenie", "Сухите стаи", [`Перваз: ${chislo(t.pervazNet)} м`]), "pervaz", t.pervazNet));
   redove.push(redTrud(O("plochki", "banya", "Баня и мокро помещение", [`Стени ${chislo(t.steniPl)} + под ${chislo(t.podMokar)} = ${kvm(t.plochki)}`]), "plochki", t.plochki, "Полагане на плочки"));
-  redove.push(redTrud(O("sanitaria", "banya", "Баня", [`Тоалетна, рамка, мивка, огледало, корито, стъкло, 2 смесителя = ${t.sanitaria} бр.`]), "sanitaria", t.sanitaria));
+  redove.push(redTrud(O("sanitaria", "banya", "Баня", [`Тоалетна, рамка, мивка, огледало, корито, параван, 2 смесителя = ${t.sanitaria} бр.`]), "sanitaria", t.sanitaria));
   redove.push(redTrud(O("vrati", "izpalnenie", "Всички врати", [`${t.vrati} врати`]), "vrati", t.vrati));
   const k = t.kuhnya;
   const kLm = Math.round((k.dalzhina + k.ostrov) * 100) / 100;
   redove.push(redTrud(O("kuhnya", "kuhnyaMebeli", "Кухня", [`По стената ${chislo(k.dalzhina)} л. м${k.ostrov ? ` + остров ${chislo(k.ostrov)} л. м = ${chislo(kLm)} л. м` : ""}`]), "kuhnya", kLm));
   redove.push(redTrud(O("mebeli", "kuhnyaMebeli", "Спалня, детска, коридор, дневна", [`${t.mebeli.spisak.join(", ")} = ${chislo(t.mebeli.lm)} л. м`]), "mebeli", t.mebeli.lm));
-  if (t.akcentPl > 0) redove.push(redTrud(O("lamperia", "izpalnenie", "Спалня", [`Стената зад леглото: ${kvm(t.akcentPl)}`]), "lamperia", t.akcentPl));
+  if (t.akcentPl > 0) redove.push(redTrud(O(t.akcentTapet ? "tapet" : "lamperia", "izpalnenie", "Спалня", [`Стената зад леглото: ${kvm(t.akcentPl)}`]), t.akcentTapet ? "tapet" : "lamperia", t.akcentPl));
   redove.push(redTrud(O("pochistvane", "izpalnenie", "Всички стаи", vsichki), "pochistvane", pl));
 }

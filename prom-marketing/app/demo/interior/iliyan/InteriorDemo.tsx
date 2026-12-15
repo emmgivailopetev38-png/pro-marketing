@@ -242,7 +242,7 @@ export function InteriorDemo() {
             </h2>
             <p className={`${st.sekciaPod} ${st.nePechat}`}>
               Минавай стъпките една след друга или натискай където искаш.
-              Апартаментът, марките и цените са примерни.
+              Марките са твоите. Апартаментът и цените са примерни.
             </p>
 
             <div id="sistema" className={st.sistema}>

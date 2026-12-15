@@ -1,6 +1,6 @@
 // Единственият източник на истина за демото: апартаментът в метри, отворите,
-// мебелите с реалните им размери, каталогът с марките, трите варианта и въпросникът.
-// Всичко е примерно. Планът, 3D-то, проверките и сметката четат оттук.
+// мебелите с реалните им размери, марките на Илиян и въпросникът.
+// Апартаментът и цените са примерни. Планът, 3D-то, проверките и сметката четат оттук.
 // Оста x е надясно, оста y е надолу (както на чертеж), таванът е на 2,60 м.
 
 export const TAVAN = 2.6;
@@ -251,57 +251,95 @@ export const MASI: Record<GostiId, { sh: number; d: number; mesta: number }> = {
   petak: { sh: 2.2, d: 1.0, mesta: 8 },
 };
 
-// ───────── каталогът (примерни марки, продукти и цени) ─────────
+// ───────── марките на Илиян (текстът му от 13.12, по категории) ─────────
+// Където в категорията има две марки, първата е за Essential, втората за Premium
+// (подреждането е примерно, той не е казал кое е кое). Където е една, същата марка
+// дава по-евтин и по-скъп артикул. Каталогът е в katalog.ts, вариантите в varianti.ts.
+
+export type KlasId = "essential" | "premium";
+
+export const KLASOVE: { id: KlasId; ime: string; opis: string }[] = [
+  { id: "essential", ime: "Essential", opis: "среден клас" },
+  { id: "premium", ime: "Premium", opis: "по-висок клас" },
+];
+// Третото ниво от таблото му: без число, само ред в таблицата.
+export const SIGNATURE = { ime: "Signature", tekst: "по индивидуален проект" };
 
 export type Kategoria =
-  | "ploskosti"
   | "pod"
-  | "boi"
   | "plochki"
-  | "sanitaria"
-  | "smesiteli"
-  | "obkov"
+  | "boi"
+  | "tapeti"
+  | "dograma"
+  | "dekoracii"
+  | "ploskosti"
+  | "mehanizmi"
+  | "meka"
+  | "banya"
   | "vrati"
-  | "lepila";
+  | "uredi";
 
 export const KATEGORII: Record<Kategoria, string> = {
-  ploskosti: "Плоскости и фронтове",
-  pod: "Ламинат и винил",
-  boi: "Бои",
+  pod: "Подове, ламинат",
   plochki: "Плочки",
-  sanitaria: "Санитария",
-  smesiteli: "Смесители и мивки",
-  obkov: "Обков",
+  boi: "Бои",
+  tapeti: "Тапети",
+  dograma: "Дограма",
+  dekoracii: "Дървени декорации",
+  ploskosti: "Плоскости за мебели",
+  mehanizmi: "Механизми",
+  meka: "Мека мебел и спални",
+  banya: "Обзавеждане за баня",
   vrati: "Интериорни врати",
-  lepila: "Лепила, фуги и хидроизолация",
+  uredi: "Електроуреди",
 };
 
 export type MarkaId =
-  | "egger"
+  | "kaindl"
+  | "keros"
+  | "leko"
+  | "tikkurila"
+  | "toni-bart"
+  | "rehau"
+  | "jaf"
   | "kronospan"
-  | "kronotex"
-  | "vitex"
-  | "kai"
-  | "cersanit"
-  | "vitra"
-  | "grohe"
+  | "egger"
+  | "balkan-yug"
   | "blum"
-  | "porta"
-  | "baumit";
+  | "karmen"
+  | "banya-stil"
+  | "nov-stil"
+  | "erkado"
+  | "veto";
 
-export const MARKI: { id: MarkaId; ime: string; kategoria: Kategoria }[] = [
-  { id: "egger", ime: "Egger", kategoria: "ploskosti" },
-  { id: "kronospan", ime: "Kronospan", kategoria: "ploskosti" },
-  { id: "kronotex", ime: "Kronotex", kategoria: "pod" },
-  { id: "vitex", ime: "Vitex", kategoria: "boi" },
-  { id: "kai", ime: "Kai", kategoria: "plochki" },
-  { id: "cersanit", ime: "Cersanit", kategoria: "plochki" },
-  { id: "vitra", ime: "Vitra", kategoria: "sanitaria" },
-  { id: "grohe", ime: "Grohe", kategoria: "smesiteli" },
-  { id: "blum", ime: "Blum", kategoria: "obkov" },
-  { id: "porta", ime: "Porta", kategoria: "vrati" },
-  { id: "baumit", ime: "Baumit", kategoria: "lepila" },
+// vSmetkata: false = марката е негова, но количествата ѝ още не се смятат в демото.
+export const MARKI: { id: MarkaId; ime: string; kategoria: Kategoria; vSmetkata: boolean }[] = [
+  { id: "kaindl", ime: "Kaindl", kategoria: "pod", vSmetkata: true },
+  { id: "keros", ime: "Keros", kategoria: "plochki", vSmetkata: true },
+  { id: "leko", ime: "Леко", kategoria: "boi", vSmetkata: true },
+  { id: "tikkurila", ime: "Tikkurila", kategoria: "boi", vSmetkata: true },
+  { id: "toni-bart", ime: "Toni Bart", kategoria: "tapeti", vSmetkata: true },
+  { id: "jaf", ime: "JAF Bulgaria", kategoria: "dekoracii", vSmetkata: true },
+  { id: "kronospan", ime: "Kronospan", kategoria: "ploskosti", vSmetkata: true },
+  { id: "egger", ime: "Egger", kategoria: "ploskosti", vSmetkata: true },
+  { id: "balkan-yug", ime: "Балкан Юг", kategoria: "mehanizmi", vSmetkata: true },
+  { id: "blum", ime: "Blum", kategoria: "mehanizmi", vSmetkata: true },
+  { id: "banya-stil", ime: "Баня Стил", kategoria: "banya", vSmetkata: true },
+  { id: "nov-stil", ime: "Нов Стил", kategoria: "vrati", vSmetkata: true },
+  { id: "erkado", ime: "Erkado", kategoria: "vrati", vSmetkata: true },
+  { id: "rehau", ime: "Rehau", kategoria: "dograma", vSmetkata: false },
+  { id: "karmen", ime: "Кармен", kategoria: "meka", vSmetkata: false },
+  { id: "veto", ime: "VETO", kategoria: "uredi", vSmetkata: false },
 ];
+
+// Кой клас дава марката: в категория с две марки първата е Essential, втората Premium.
+export function klasNaMarka(id: MarkaId): KlasId | "dvata" {
+  const m = MARKI.find((x) => x.id === id);
+  if (!m) return "dvata";
+  const v = MARKI.filter((x) => x.kategoria === m.kategoria);
+  if (v.length < 2) return "dvata";
+  return v[0].id === id ? "essential" : "premium";
+}
 
 // Как изглежда продуктът в 3D-то и на плана.
 export type Vid =
@@ -317,104 +355,25 @@ export type Vid =
 
 export type Produkt = {
   id: string;
-  marka: MarkaId;
+  marka?: MarkaId; // без марка: в системата я добавяш ти
   ime: string;
-  kod: string;
+  kod?: string; // само сигурните кодове
   edinica: string; // как се купува: „пакет“, „кутия“, „лист“, „бр.“, „л. м“, „кутия 5 л“
-  cenaZa: string; // за какво е цената: „кв. м“, „л“, „лист“, „бр.“, „л. м“, „комплект“
+  cenaZa: string; // за какво е цената: „кв. м“, „л“, „лист“, „бр.“, „л. м“, „ролка“
   ot: number;
   do: number;
   opakovka?: number; // кв. м в пакет/кутия, литри в кутия, кв. м в лист
   razmer?: { sh: number; v: number }; // плочки, в метри
   vid?: Vid;
+  premium?: string; // по-скъпият артикул за Premium
 };
 
-const LIST = 5.796; // лист 2,80 × 2,07 м
-
-export const PRODUKTI: Produkt[] = [
-  // плоскости
-  { id: "egger-w1000", marka: "egger", ime: "ПДЧ 18 мм · Премиум бяло", kod: "W1000 ST9", edinica: "лист", cenaZa: "лист", ot: 58.4, do: 71.9, opakovka: LIST, vid: { tip: "plosko", cvyat: "#f1efe9", grub: 0.55 } },
-  { id: "kron-0101", marka: "kronospan", ime: "ПДЧ 18 мм · Бяло", kod: "0101 PE", edinica: "лист", cenaZa: "лист", ot: 52.7, do: 65.88, opakovka: LIST, vid: { tip: "plosko", cvyat: "#efede6", grub: 0.6 } },
-  { id: "egger-u636", marka: "egger", ime: "МДФ фронт · Фиордово зелено", kod: "U636 ST9", edinica: "лист", cenaZa: "лист", ot: 84.2, do: 103.6, opakovka: LIST, vid: { tip: "plosko", cvyat: "#9fae9f", grub: 0.62 } },
-  { id: "egger-u961", marka: "egger", ime: "МДФ фронт · Графит черен", kod: "U961 ST2", edinica: "лист", cenaZa: "лист", ot: 168.6, do: 207.38, opakovka: LIST, vid: { tip: "plosko", cvyat: "#3a3d40", grub: 0.58 } },
-  { id: "egger-h3734", marka: "egger", ime: "Декор · Орех Дижон натурален", kod: "H3734 ST9", edinica: "лист", cenaZa: "лист", ot: 148.6, do: 185.75, opakovka: LIST, vid: { tip: "dekor", osnova: "#6e4a31", tamno: "#4a2f1f", grub: 0.55 } },
-  { id: "egger-h1145", marka: "egger", ime: "Декор · Дъб Бардолино натурален", kod: "H1145 ST10", edinica: "лист", cenaZa: "лист", ot: 111.8, do: 134.16, opakovka: LIST, vid: { tip: "dekor", osnova: "#b98d5d", tamno: "#8f6a43", grub: 0.6 } },
-  { id: "egger-h3303", marka: "egger", ime: "Декор · Дъб Хамилтън натурален", kod: "H3303 ST10", edinica: "лист", cenaZa: "лист", ot: 86.9, do: 107.3, opakovka: LIST, vid: { tip: "dekor", osnova: "#cfae84", tamno: "#a8855e", grub: 0.6 } },
-  { id: "kron-k001", marka: "kronospan", ime: "Декор · Дъб Крафт светъл", kod: "K001 FP", edinica: "лист", cenaZa: "лист", ot: 79.8, do: 98.6, opakovka: LIST, vid: { tip: "dekor", osnova: "#d3b48b", tamno: "#ab8b63", grub: 0.62 } },
-  // плотове 38 мм
-  { id: "egger-f204", marka: "egger", ime: "Плот 38 мм · Мрамор Карара бял", kod: "F204 ST75", edinica: "л. м", cenaZa: "л. м", ot: 43.6, do: 54.5, vid: { tip: "kamak", osnova: "#eceae6", zhilki: "#b9b8b5", grub: 0.35 } },
-  { id: "egger-f244", marka: "egger", ime: "Плот 38 мм · Мрамор Кандела антрацит", kod: "F244 ST76", edinica: "л. м", cenaZa: "л. м", ot: 88.7, do: 106.44, vid: { tip: "kamak", osnova: "#3b3c3e", zhilki: "#77777a", grub: 0.3 } },
-  { id: "egger-h3309", marka: "egger", ime: "Плот 38 мм · Дъб Гладстоун пясъчен", kod: "H3309 ST28", edinica: "л. м", cenaZa: "л. м", ot: 63.9, do: 79.88, vid: { tip: "dekor", osnova: "#c79f72", tamno: "#9b764f", grub: 0.5 } },
-  // ламинат и винил
-  { id: "ktx-lam-a", marka: "kronotex", ime: "Ламинат Exquisit AC4 · 8 мм · Дъб светъл", kod: "D 4785", edinica: "пакет", cenaZa: "кв. м", ot: 14.3, do: 17.3, opakovka: 2.22, vid: { tip: "parket", svetlo: "#e2c9a2", osnova: "#d1b285", tamno: "#b8966a", daskaSh: 0.193, daskaD: 1.38, grub: 0.62 } },
-  { id: "ktx-lam-b", marka: "kronotex", ime: "Ламинат Exquisit AC4 · 8 мм · Орех тъмен", kod: "D 3201", edinica: "пакет", cenaZa: "кв. м", ot: 31.6, do: 38.55, opakovka: 2.22, vid: { tip: "parket", svetlo: "#8a6447", osnova: "#6f4d35", tamno: "#553826", daskaSh: 0.193, daskaD: 1.38, grub: 0.58 } },
-  { id: "ktx-lam-c", marka: "kronotex", ime: "Ламинат Exquisit AC4 · 8 мм · Дъб натурален", kod: "D 2804", edinica: "пакет", cenaZa: "кв. м", ot: 21.2, do: 26.5, opakovka: 2.22, vid: { tip: "parket", svetlo: "#d4ab79", osnova: "#bd915f", tamno: "#9b7148", daskaSh: 0.193, daskaD: 1.38, grub: 0.6 } },
-  { id: "ktx-vin-a", marka: "kronotex", ime: "Винил SPC против драскотини · Дъб светъл", kod: "SPC 1104", edinica: "пакет", cenaZa: "кв. м", ot: 23.4, do: 29.1, opakovka: 2.16, vid: { tip: "parket", svetlo: "#dfc7a3", osnova: "#cdb08a", tamno: "#b3956f", daskaSh: 0.228, daskaD: 1.22, grub: 0.7 } },
-  { id: "ktx-vin-b", marka: "kronotex", ime: "Винил SPC против драскотини · Орех тъмен", kod: "SPC 1317", edinica: "пакет", cenaZa: "кв. м", ot: 39.4, do: 49.25, opakovka: 2.16, vid: { tip: "parket", svetlo: "#856148", osnova: "#6a4b35", tamno: "#503627", daskaSh: 0.228, daskaD: 1.22, grub: 0.66 } },
-  { id: "ktx-vin-c", marka: "kronotex", ime: "Винил SPC против драскотини · Дъб натурален", kod: "SPC 1209", edinica: "пакет", cenaZa: "кв. м", ot: 30.4, do: 36.78, opakovka: 2.16, vid: { tip: "parket", svetlo: "#d0a877", osnova: "#b98f60", tamno: "#977049", daskaSh: 0.228, daskaD: 1.22, grub: 0.68 } },
-  { id: "ktx-podlozhka", marka: "kronotex", ime: "Подложка 2 мм", kod: "Eco 2", edinica: "ролка 15 кв. м", cenaZa: "кв. м", ot: 2.35, do: 2.89, opakovka: 15 },
-  { id: "ktx-pervaz", marka: "kronotex", ime: "Перваз МДФ бял 58 мм · лайсна 2,40 м", kod: "KTEX 58", edinica: "лайсна 2,40 м", cenaZa: "л. м", ot: 3.85, do: 4.58, opakovka: 2.4 },
-  // бои
-  { id: "vitex-grund", marka: "vitex", ime: "Грунд дълбоко проникващ", kod: "VX G-10", edinica: "кутия 5 л", cenaZa: "л", ot: 2.42, do: 2.98, opakovka: 5 },
-  { id: "vitex-tavan", marka: "vitex", ime: "Латекс за таван · Супер бяло", kod: "VX 0001", edinica: "кутия 5 л", cenaZa: "л", ot: 3.74, do: 4.56, opakovka: 5, vid: { tip: "boya", cvyat: "#f6f5f1" } },
-  { id: "vitex-a-stena", marka: "vitex", ime: "Латекс мат · Топло бяло", kod: "VX 1013", edinica: "кутия 5 л", cenaZa: "л", ot: 4.62, do: 5.5, opakovka: 5, vid: { tip: "boya", cvyat: "#f1ede4" } },
-  { id: "vitex-a-akcent", marka: "vitex", ime: "Латекс мат · Бледо зелено", kod: "VX 5120", edinica: "кутия 2,5 л", cenaZa: "л", ot: 6.1, do: 7.32, opakovka: 2.5, vid: { tip: "boya", cvyat: "#b7c2ae" } },
-  { id: "vitex-b-stena", marka: "vitex", ime: "Латекс мат · Пясъчно сиво", kod: "VX 2240", edinica: "кутия 5 л", cenaZa: "л", ot: 6.94, do: 8.33, opakovka: 5, vid: { tip: "boya", cvyat: "#dcd7cf" } },
-  { id: "vitex-b-akcent", marka: "vitex", ime: "Латекс мат · Графит", kod: "VX 7016", edinica: "кутия 2,5 л", cenaZa: "л", ot: 6.35, do: 7.87, opakovka: 2.5, vid: { tip: "boya", cvyat: "#44494e" } },
-  { id: "vitex-c-stena", marka: "vitex", ime: "Латекс мат · Ленено", kod: "VX 3071", edinica: "кутия 5 л", cenaZa: "л", ot: 5.86, do: 7.27, opakovka: 5, vid: { tip: "boya", cvyat: "#ece2d2" } },
-  { id: "egger-lamperia", marka: "egger", ime: "Ламперия 30 см · Дъб Бардолино", kod: "H1145 · 0,30 × 2,60 м", edinica: "бр.", cenaZa: "бр.", ot: 24.8, do: 30.01, vid: { tip: "lamperia", osnova: "#b98d5d", tamno: "#8f6a43", sh: 0.3 } },
-  // плочки
-  { id: "cer-a-stena", marka: "cersanit", ime: "Фаянс 30 × 60 · Бял мат", kod: "W1211-001", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 16.8, do: 19.99, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#f2f0eb", cvyat2: "#e9e6df", fuga: "#d9d5cc", sh: 0.3, v: 0.6, grub: 0.42 } },
-  { id: "kai-a-stena", marka: "kai", ime: "Фаянс 30 × 60 · Бял сатен", kod: "KAI 3060-11", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 18.4, do: 23, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#efede7", cvyat2: "#e6e3dc", fuga: "#d6d2c9", sh: 0.3, v: 0.6, grub: 0.32 } },
-  { id: "kai-a-pod", marka: "kai", ime: "Гранитогрес 60 × 60 · Цименто светлосив", kod: "KAI 6060-24", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 21.3, do: 25.77, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#cfcbc3", cvyat2: "#c4bfb6", fuga: "#b5b0a7", sh: 0.6, v: 0.6, grub: 0.6 } },
-  { id: "cer-a-pod", marka: "cersanit", ime: "Гранитогрес 60 × 60 · Стоун светлосив", kod: "G6060-210", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 19.7, do: 24.03, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#d2cec7", cvyat2: "#c7c2ba", fuga: "#b8b3aa", sh: 0.6, v: 0.6, grub: 0.62 } },
-  { id: "kai-b-stena", marka: "kai", ime: "Фаянс 30 × 60 · Ардезия графит", kod: "KAI 3060-87", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 41.8, do: 50.16, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#4b4e52", cvyat2: "#43464a", fuga: "#5c5f62", sh: 0.3, v: 0.6, grub: 0.55 } },
-  { id: "cer-b-stena", marka: "cersanit", ime: "Фаянс 30 × 60 · Слейт графит", kod: "W1215-087", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 38.6, do: 47.09, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#505357", cvyat2: "#46494d", fuga: "#606366", sh: 0.3, v: 0.6, grub: 0.58 } },
-  { id: "cer-b-pod", marka: "cersanit", ime: "Гранитогрес 60 × 60 · Калаката мат", kod: "G6060-114", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 44.6, do: 53.52, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#e8e5df", cvyat2: "#dfdbd3", fuga: "#c9c4bb", sh: 0.6, v: 0.6, grub: 0.45, zhilki: "#b8b2a6" } },
-  { id: "kai-b-pod", marka: "kai", ime: "Гранитогрес 60 × 60 · Мармо бял", kod: "KAI 6060-31", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 46.3, do: 56.49, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#ebe8e2", cvyat2: "#e2ded6", fuga: "#ccc7be", sh: 0.6, v: 0.6, grub: 0.4, zhilki: "#bcb6aa" } },
-  { id: "kai-c-stena", marka: "kai", ime: "Фаянс 30 × 60 · Пясъчен мат", kod: "KAI 3060-52", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 29.4, do: 34.99, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#e4d6c2", cvyat2: "#dccdb7", fuga: "#cbbba4", sh: 0.3, v: 0.6, grub: 0.5 } },
-  { id: "cer-c-stena", marka: "cersanit", ime: "Фаянс 30 × 60 · Беж мат", kod: "W1211-052", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 27.3, do: 32.49, opakovka: 1.44, razmer: { sh: 0.3, v: 0.6 }, vid: { tip: "plochka", cvyat: "#e2d5c3", cvyat2: "#d9cbb8", fuga: "#c8b9a5", sh: 0.3, v: 0.6, grub: 0.52 } },
-  { id: "kai-c-pod", marka: "kai", ime: "Гранитогрес 60 × 60 · Теракота", kod: "KAI 6060-66", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 33.6, do: 39.98, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#b8714f", cvyat2: "#a96548", fuga: "#c9b6a4", sh: 0.6, v: 0.6, grub: 0.68 } },
-  { id: "cer-c-pod", marka: "cersanit", ime: "Гранитогрес 60 × 60 · Кото теракота", kod: "G6060-305", edinica: "кутия 1,44 кв. м", cenaZa: "кв. м", ot: 31.7, do: 39.63, opakovka: 1.44, razmer: { sh: 0.6, v: 0.6 }, vid: { tip: "plochka", cvyat: "#b47052", cvyat2: "#a4634a", fuga: "#c6b2a0", sh: 0.6, v: 0.6, grub: 0.7 } },
-  // лепило, фуга, хидроизолация за плочките
-  { id: "baumit-lepilo", marka: "baumit", ime: "Лепило за плочки Flex · 25 кг", kod: "FlexTop C2TE", edinica: "чувал 25 кг", cenaZa: "кг", ot: 0.61, do: 0.74, opakovka: 25 },
-  { id: "baumit-fuga", marka: "baumit", ime: "Фуга за плочки · 2 кг", kod: "Baumacol FlexUni", edinica: "торба 2 кг", cenaZa: "кг", ot: 3.86, do: 4.71, opakovka: 2 },
-  { id: "baumit-hidro", marka: "baumit", ime: "Хидроизолация еластична · 14 кг", kod: "Baumacol Proof", edinica: "кофа 14 кг", cenaZa: "кг", ot: 2.94, do: 3.58, opakovka: 14 },
-  // санитария
-  { id: "vitra-wc", marka: "vitra", ime: "Стенна тоалетна Rim-ex · 36 × 54 см", kod: "Integra 7041", edinica: "бр.", cenaZa: "бр.", ot: 168.4, do: 208.82, vid: { tip: "keramika", cvyat: "#f7f7f4" } },
-  { id: "vitra-ramka", marka: "vitra", ime: "Структура за вграждане с бутон, хром", kod: "V-Fix 740", edinica: "бр.", cenaZa: "бр.", ot: 186.4, do: 233 },
-  { id: "vitra-ramka-mesing", marka: "vitra", ime: "Структура за вграждане с бутон, месинг мат", kod: "V-Fix 748", edinica: "бр.", cenaZa: "бр.", ot: 231.7, do: 288.4 },
-  { id: "vitra-mivka-80", marka: "vitra", ime: "Мивка 80 × 46 см с шкаф", kod: "Integra 7180", edinica: "бр.", cenaZa: "бр.", ot: 289.6, do: 361.2 },
-  { id: "vitra-mivka-60", marka: "vitra", ime: "Мивка 60 × 46 см с шкаф", kod: "Integra 7160", edinica: "бр.", cenaZa: "бр.", ot: 214.7, do: 257.64 },
-  { id: "vitra-mivka-50", marka: "vitra", ime: "Мивка 50 × 40 см с шкаф", kod: "S20 5350", edinica: "бр.", cenaZa: "бр.", ot: 158.2, do: 188.26 },
-  { id: "vitra-ogledalo-60", marka: "vitra", ime: "Огледало с LED 60 × 80 см", kod: "M 6080", edinica: "бр.", cenaZa: "бр.", ot: 92.3, do: 113.53 },
-  { id: "vitra-ogledalo-50", marka: "vitra", ime: "Огледало с LED 50 × 70 см", kod: "M 5070", edinica: "бр.", cenaZa: "бр.", ot: 78.4, do: 93.3 },
-  { id: "vitra-korito-120", marka: "vitra", ime: "Ниско корито 120 × 90 см", kod: "Arkitekt 5712", edinica: "бр.", cenaZa: "бр.", ot: 172.6, do: 214.02 },
-  { id: "vitra-korito-90", marka: "vitra", ime: "Ниско корито 90 × 90 см", kod: "Arkitekt 5709", edinica: "бр.", cenaZa: "бр.", ot: 118.3, do: 140.78 },
-  { id: "vitra-staklo-90", marka: "vitra", ime: "Стъклен панел 8 мм · 90 см", kod: "Walk-in 90", edinica: "бр.", cenaZa: "бр.", ot: 236.5, do: 290.9 },
-  { id: "vitra-staklo-70", marka: "vitra", ime: "Стъклен панел 8 мм · 70 см", kod: "Walk-in 70", edinica: "бр.", cenaZa: "бр.", ot: 189.9, do: 236.4 },
-  // смесители и кухненска мивка
-  { id: "grohe-a-mivka", marka: "grohe", ime: "Смесител за мивка Eurosmart · хром", kod: "33265003", edinica: "бр.", cenaZa: "бр.", ot: 96.4, do: 115.68, vid: { tip: "metal", cvyat: "#d6d8da", grub: 0.12 } },
-  { id: "grohe-a-dush", marka: "grohe", ime: "Душ система Euphoria 260 · хром", kod: "27296003", edinica: "бр.", cenaZa: "бр.", ot: 318, do: 397.5 },
-  { id: "grohe-a-kuhnya", marka: "grohe", ime: "Кухненски смесител Minta · хром", kod: "32168000", edinica: "бр.", cenaZa: "бр.", ot: 142.8, do: 169.93 },
-  { id: "grohe-b-mivka", marka: "grohe", ime: "Смесител за мивка Essence · месинг мат", kod: "23589GN1", edinica: "бр.", cenaZa: "бр.", ot: 214, do: 256.8, vid: { tip: "metal", cvyat: "#c2a274", grub: 0.38 } },
-  { id: "grohe-b-dush", marka: "grohe", ime: "Душ система Rainshower · месинг мат", kod: "26723GN0", edinica: "бр.", cenaZa: "бр.", ot: 584.3, do: 729 },
-  { id: "grohe-b-kuhnya", marka: "grohe", ime: "Кухненски смесител Essence · месинг мат", kod: "30269GN0", edinica: "бр.", cenaZa: "бр.", ot: 286.4, do: 352.1 },
-  { id: "grohe-c-mivka", marka: "grohe", ime: "Смесител за мивка Essence · мед мат", kod: "23589DL1", edinica: "бр.", cenaZa: "бр.", ot: 209.3, do: 249.07, vid: { tip: "metal", cvyat: "#b98a6a", grub: 0.4 } },
-  { id: "grohe-c-dush", marka: "grohe", ime: "Душ система Rainshower · мед мат", kod: "26723DL0", edinica: "бр.", cenaZa: "бр.", ot: 571.9, do: 713.6 },
-  { id: "grohe-c-kuhnya", marka: "grohe", ime: "Кухненски смесител Essence · мед мат", kod: "30269DL0", edinica: "бр.", cenaZa: "бр.", ot: 279.6, do: 344.8 },
-  { id: "grohe-k700", marka: "grohe", ime: "Кухненска мивка K700 · гранит", kod: "31651AP0", edinica: "бр.", cenaZa: "бр.", ot: 189, do: 224.91 },
-  // обков
-  { id: "blum-panta", marka: "blum", ime: "Панта Clip top Blumotion", kod: "71B3590", edinica: "бр.", cenaZa: "бр.", ot: 6.85, do: 8.56 },
-  { id: "blum-legrabox", marka: "blum", ime: "Чекмедже Legrabox, комплект", kod: "LEGRABOX M", edinica: "комплект", cenaZa: "комплект", ot: 58.4, do: 70.66 },
-  // врати
-  { id: "porta-a", marka: "porta", ime: "Врата Fit с каса · CPL бяло", kod: "FIT A.0", edinica: "бр.", cenaZa: "бр.", ot: 189.2, do: 236.5, vid: { tip: "plosko", cvyat: "#f2f0ea", grub: 0.5 } },
-  { id: "porta-b", marka: "porta", ime: "Врата Fit с каса · CPL орех", kod: "FIT A.0 W", edinica: "бр.", cenaZa: "бр.", ot: 389, do: 466.8, vid: { tip: "dekor", osnova: "#6e4a31", tamno: "#4a2f1f", grub: 0.5 } },
-  { id: "porta-c", marka: "porta", ime: "Врата Fit с каса · CPL дъб", kod: "FIT A.0 O", edinica: "бр.", cenaZa: "бр.", ot: 267.5, do: 326.35, vid: { tip: "dekor", osnova: "#c49a6a", tamno: "#9c7650", grub: 0.5 } },
-];
+export { PRODUKTI } from "./katalog";
+export { VARIANTI, DRUGI_STILOVE, variant, type Variant, type VariantId } from "./varianti";
+import { PRODUKTI as P } from "./katalog";
 
 export function produkt(id: string): Produkt {
-  const p = PRODUKTI.find((x) => x.id === id);
+  const p = P.find((x) => x.id === id);
   if (!p) throw new Error(`Няма продукт ${id}`);
   return p;
 }
@@ -425,120 +384,8 @@ export function marka(id: MarkaId) {
   return m;
 }
 
-// ───────── трите варианта ─────────
-
-export type VariantId = "A" | "B" | "C";
-
-// Списъците са по предпочитание: агентът взима първия продукт от разрешена марка.
-export type Variant = {
-  id: VariantId;
-  ime: string;
-  stil: string;
-  podDarvo: string;
-  podVinil: string;
-  boyaStena: string;
-  akcent: string; // боя или ламперия за стената зад леглото
-  frontDolen: string;
-  frontGoren: string;
-  korpus: string[];
-  dekorMebeli: string[];
-  plot: string;
-  plochkiStena: string[];
-  plochkiPod: string[];
-  smesitelMivka: string;
-  smesitelDush: string;
-  smesitelKuhnya: string;
-  ramkaWc: string;
-  vrata: string;
-  tekstil: { divan: string; zavivka: string; vazglavnici: string; kilim: string; zavesi: string };
-  metalMebeli: string;
-  zaDizainera: string[];
-  mostra: string[]; // 4 цвята за малката мостра
-};
-
-export const VARIANTI: Variant[] = [
-  {
-    id: "A",
-    ime: "Светъл дъб",
-    stil: "скандинавски: топло бяло, светъл дъб, бледо зелено",
-    podDarvo: "ktx-lam-a",
-    podVinil: "ktx-vin-a",
-    boyaStena: "vitex-a-stena",
-    akcent: "vitex-a-akcent",
-    frontDolen: "egger-u636",
-    frontGoren: "egger-w1000",
-    korpus: ["egger-w1000", "kron-0101"],
-    dekorMebeli: ["egger-h3303", "kron-k001"],
-    plot: "egger-f204",
-    plochkiStena: ["cer-a-stena", "kai-a-stena"],
-    plochkiPod: ["kai-a-pod", "cer-a-pod"],
-    smesitelMivka: "grohe-a-mivka",
-    smesitelDush: "grohe-a-dush",
-    smesitelKuhnya: "grohe-a-kuhnya",
-    ramkaWc: "vitra-ramka",
-    vrata: "porta-a",
-    tekstil: { divan: "#cdc6ba", zavivka: "#f2efe9", vazglavnici: "#aebba5", kilim: "#e2dbcd", zavesi: "#f3efe6" },
-    metalMebeli: "#2b2b2a",
-    zaDizainera: ["Цветът на фугата в банята", "Дръжките на кухнята", "Осветлението над масата"],
-    mostra: ["#d1b285", "#f1ede4", "#9fae9f", "#eceae6"],
-  },
-  {
-    id: "B",
-    ime: "Графит и орех",
-    stil: "модерен: тъмен орех, графит, матов месинг",
-    podDarvo: "ktx-lam-b",
-    podVinil: "ktx-vin-b",
-    boyaStena: "vitex-b-stena",
-    akcent: "vitex-b-akcent",
-    frontDolen: "egger-u961",
-    frontGoren: "egger-h3734",
-    korpus: ["egger-w1000", "kron-0101"],
-    dekorMebeli: ["egger-h3734"],
-    plot: "egger-f244",
-    plochkiStena: ["kai-b-stena", "cer-b-stena"],
-    plochkiPod: ["cer-b-pod", "kai-b-pod"],
-    smesitelMivka: "grohe-b-mivka",
-    smesitelDush: "grohe-b-dush",
-    smesitelKuhnya: "grohe-b-kuhnya",
-    ramkaWc: "vitra-ramka-mesing",
-    vrata: "porta-b",
-    tekstil: { divan: "#4b4f53", zavivka: "#e7e3dc", vazglavnici: "#b08a5a", kilim: "#77726b", zavesi: "#d8d3cb" },
-    metalMebeli: "#b59a6b",
-    zaDizainera: ["Месингът: мат или сатен", "Фугата при графитените плочки", "Осветлението над острова и масата"],
-    mostra: ["#6f4d35", "#dcd7cf", "#3a3d40", "#c2a274"],
-  },
-  {
-    id: "C",
-    ime: "Естествено дърво",
-    stil: "топъл: дърво, лен, теракота, като в дървена къща",
-    podDarvo: "ktx-lam-c",
-    podVinil: "ktx-vin-c",
-    boyaStena: "vitex-c-stena",
-    akcent: "egger-lamperia",
-    frontDolen: "egger-h1145",
-    frontGoren: "egger-h1145",
-    korpus: ["egger-w1000", "kron-0101"],
-    dekorMebeli: ["egger-h1145", "kron-k001"],
-    plot: "egger-h3309",
-    plochkiStena: ["kai-c-stena", "cer-c-stena"],
-    plochkiPod: ["kai-c-pod", "cer-c-pod"],
-    smesitelMivka: "grohe-c-mivka",
-    smesitelDush: "grohe-c-dush",
-    smesitelKuhnya: "grohe-c-kuhnya",
-    ramkaWc: "vitra-ramka",
-    vrata: "porta-c",
-    tekstil: { divan: "#d8ccb6", zavivka: "#efe6d7", vazglavnici: "#c06f4e", kilim: "#c8a47c", zavesi: "#eadfcd" },
-    metalMebeli: "#3a2f27",
-    zaDizainera: ["Тонът на ламперията зад леглото", "Фугата при теракотата", "Завесите в спалнята"],
-    mostra: ["#bd915f", "#ece2d2", "#b8714f", "#c79f72"],
-  },
-];
-
-export function variant(id: VariantId): Variant {
-  const v = VARIANTI.find((x) => x.id === id);
-  if (!v) throw new Error(`Няма вариант ${id}`);
-  return v;
-}
+export const BEZ_MARKA = "марката я добавяш ти";
+export const imeMarka = (p: Produkt): string => (p.marka ? marka(p.marka).ime : BEZ_MARKA);
 
 // ───────── изпълнение (труд): примерни ставки от–до ─────────
 
@@ -549,7 +396,7 @@ export const TRUD = {
   vik: { ime: "Нова ВиК инсталация (баня, кухня, пералня)", ot: 96, do: 117.12, za: "точка" },
   shpaklovka: { ime: "Шпакловка, грунд и боя на стени и тавани", ot: 12.9, do: 15.61, za: "кв. м" },
   pod: { ime: "Полагане на ламинат с подложка", ot: 7.4, do: 9.18, za: "кв. м" },
-  podVinil: { ime: "Полагане на винил SPC", ot: 8.6, do: 10.75, za: "кв. м" },
+  podVinil: { ime: "Полагане на водоустойчив ламинат", ot: 8.6, do: 10.75, za: "кв. м" },
   pervaz: { ime: "Монтаж на перваз", ot: 3.1, do: 3.75, za: "л. м" },
   plochki: { ime: "Полагане на плочки", ot: 26.4, do: 31.68, za: "кв. м" },
   sanitaria: { ime: "Монтаж на санитария и смесители", ot: 52, do: 65, za: "бр." },
@@ -557,6 +404,7 @@ export const TRUD = {
   kuhnya: { ime: "Изработка и монтаж на кухнята", ot: 318, do: 397.5, za: "л. м" },
   mebeli: { ime: "Изработка и монтаж на гардероби и мебели", ot: 168, do: 199.92, za: "л. м" },
   lamperia: { ime: "Монтаж на ламперия", ot: 23.6, do: 28.32, za: "кв. м" },
+  tapet: { ime: "Лепене на тапет", ot: 9.8, do: 12.4, za: "кв. м" },
   pochistvane: { ime: "Почистване накрая", ot: 2.35, do: 2.89, za: "кв. м" },
 };
 

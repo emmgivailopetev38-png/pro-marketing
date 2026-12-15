@@ -22,8 +22,11 @@ export function Vodach({ d, stapka, vidyani, kamStapka, kamKraya }: Props) {
   const s = STAPKI[stapka];
   const sled = STAPKI[stapka + 1];
 
+  // Първо към „Organic Modern“ (по неговото табло), после поред.
   const sledvashtVariant =
-    VARIANTI[(VARIANTI.findIndex((x) => x.id === d.vhod.variant) + 1) % VARIANTI.length];
+    d.vhod.variant !== "C"
+      ? nameriVariant("C")
+      : VARIANTI[(VARIANTI.findIndex((x) => x.id === d.vhod.variant) + 1) % VARIANTI.length];
 
   let deistvie: { tekst: string; pri: () => void } | null = null;
   if (stapka === 0 && d.status === "chaka") {

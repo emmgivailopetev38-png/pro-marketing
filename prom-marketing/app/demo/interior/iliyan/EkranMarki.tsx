@@ -1,69 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   KATEGORII,
   MARKI,
   PRODUKTI,
+  klasNaMarka,
   variant as nameriVariant,
-  type Kategoria,
   type MarkaId,
-  type Variant,
 } from "./danni";
+import { KlasIzbor } from "./KlasIzbor";
 import { broiDuma, type Demo } from "./obshti";
+import { IMENA_SLOT, izberi, kandidati, slotove } from "./proekt-materiali";
 import type { Vhod } from "./tipove";
 import st from "./interior.module.css";
+import tb from "./tablo.module.css";
 
-/* „Марки“: каталогът с отметки. Махнатата марка влиза във vhod.bezMarki и
-   агентът сменя продуктите ѝ с друга разрешена марка. Марка, без която
-   вариантът остава без продукт, не може да се махне: казваме защо. */
+/* „Марки“: неговите марки по категории, с отметки. Класът (Essential / Premium)
+   избира коя марка влиза, когато в категорията са две. Махнатата марка влиза
+   във vhod.bezMarki и агентът взима другата. Марка, без която вариантът остава
+   без артикул, не може да се махне: казваме защо. */
 
-function slotove(v: Variant, kuche: Vhod["kuche"]) {
-  return [
-    { ime: "пода", ids: [kuche === "da" ? v.podVinil : v.podDarvo] },
-    { ime: "боята на стените", ids: [v.boyaStena] },
-    { ime: "стената зад леглото", ids: [v.akcent] },
-    { ime: "долните фронтове", ids: [v.frontDolen] },
-    { ime: "горните фронтове", ids: [v.frontGoren] },
-    { ime: "корпусите", ids: v.korpus },
-    { ime: "мебелите", ids: v.dekorMebeli },
-    { ime: "плота", ids: [v.plot] },
-    { ime: "плочките по стените", ids: v.plochkiStena },
-    { ime: "плочките на пода", ids: v.plochkiPod },
-    { ime: "смесителя на мивката", ids: [v.smesitelMivka] },
-    { ime: "душа", ids: [v.smesitelDush] },
-    { ime: "смесителя в кухнята", ids: [v.smesitelKuhnya] },
-    { ime: "тоалетната", ids: [v.ramkaWc] },
-    { ime: "вратите", ids: [v.vrata] },
-  ];
-}
-
-function imeKategoria(k: Kategoria): string {
-  return (KATEGORII as Partial<Record<string, string>>)[k] ?? k;
-}
+const KLAS_TEKST = { essential: "Essential", premium: "Premium", dvata: "Essential и Premium" } as const;
 
 function zashtoOstava(m: MarkaId, vhod: Vhod): string | null {
   const bez = new Set<MarkaId>([...vhod.bezMarki, m]);
   const v = nameriVariant(vhod.variant);
-  for (const s of slotove(v, vhod.kuche)) {
-    const ima = s.ids.some((id) => {
-      const p = PRODUKTI.find((x) => x.id === id);
-      return p ? !bez.has(p.marka) : false;
-    });
+  for (const [k, id] of slotove(vhod)) {
+    const ima = kandidati(id, vhod.klas).some((p) => !p.marka || !bez.has(p.marka));
     if (!ima) {
-      return `Тази марка трябва за ${s.ime} във вариант „${v.ime}“. Друга марка за това няма в списъка.`;
+      return `${IMENA_SLOT[k]} във вариант „${v.ime}“ е само от тази марка. Друга марка за това няма в списъка.`;
     }
-  }
-  const kat = MARKI.find((x) => x.id === m)?.kategoria;
-  if (kat && !MARKI.some((x) => x.kategoria === kat && !bez.has(x.id))) {
-    return `Това е последната марка за „${imeKategoria(kat).toLocaleLowerCase("bg")}“ в списъка.`;
   }
   return null;
 }
 
+// Един артикул веднъж, дори да е в два варианта.
+function produktiNa(m: MarkaId) {
+  const vidyani = new Set<string>();
+  return PRODUKTI.filter((p) => {
+    const k = `${p.ime}|${p.kod ?? ""}`;
+    if (p.marka !== m || vidyani.has(k)) return false;
+    vidyani.add(k);
+    return true;
+  });
+}
+
 export function EkranMarki({ d }: { d: Demo }) {
   const [prichina, setPrichina] = useState<{ m: MarkaId; tekst: string } | null>(null);
-  const kategorii = [...new Set(MARKI.map((m) => m.kategoria))];
+  const vSmetkata = MARKI.filter((m) => m.vSmetkata);
+  const kategorii = [...new Set(vSmetkata.map((m) => m.kategoria))];
+  const sega = useMemo(() => {
+    const { izbor } = izberi(d.vhod);
+    return new Set(Object.values(izbor).map((p) => p.marka).filter(Boolean));
+  }, [d.vhod]);
 
   const smeni = (m: MarkaId, vkluchena: boolean) => {
     if (!vkluchena) {
@@ -79,7 +69,10 @@ export function EkranMarki({ d }: { d: Demo }) {
 
   return (
     <div className={st.marki}>
-      <p className={st.markiGlaven}>Агентът ползва само продуктите от този списък.</p>
+      <p className={st.markiGlaven}>
+        Това са марките, които ни прати. Агентът ползва само тях.
+      </p>
+      <KlasIzbor d={d} />
 
       <div className={st.agentKutia} aria-live="polite">
         {d.proekt.belezhki.marki.length > 0 ? (
@@ -90,7 +83,7 @@ export function EkranMarki({ d }: { d: Demo }) {
           ))
         ) : (
           <p className={st.dreben}>
-            Махни отметката на една марка плочки и виж с какво я сменя агентът.
+            Махни отметката на Kronospan или Egger и виж с какво я сменя агентът.
           </p>
         )}
       </div>
@@ -98,43 +91,68 @@ export function EkranMarki({ d }: { d: Demo }) {
       <div className={st.markiGrupi}>
         {kategorii.map((k) => (
           <fieldset key={k} className={st.markaGrupa}>
-            <legend>{imeKategoria(k)}</legend>
-            {MARKI.filter((m) => m.kategoria === k).map((m) => {
-              const vkl = !d.vhod.bezMarki.includes(m.id);
-              const produkti = PRODUKTI.filter((p) => p.marka === m.id);
-              return (
-                <div key={m.id} className={st.marka}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={vkl}
-                      onChange={(e) => smeni(m.id, e.target.checked)}
-                    />
-                    <b>{m.ime}</b>
-                    <span>{broiDuma(produkti.length, "продукт", "продукта")}</span>
-                  </label>
-                  {produkti.length > 0 ? (
-                    <details>
-                      <summary>Виж продуктите</summary>
-                      <ul>
-                        {produkti.map((p) => (
-                          <li key={p.id}>
-                            {p.ime} <span>· {p.kod}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ) : null}
-                  {prichina?.m === m.id ? (
-                    <p className={st.prichina} role="status">
-                      {prichina.tekst}
+            <legend>{KATEGORII[k]}</legend>
+            {vSmetkata
+              .filter((m) => m.kategoria === k)
+              .map((m) => {
+                const vkl = !d.vhod.bezMarki.includes(m.id);
+                const produkti = produktiNa(m.id);
+                const vProekta = sega.has(m.id);
+                return (
+                  <div key={m.id} className={st.marka} data-sega={vProekta ? "1" : undefined}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={vkl}
+                        onChange={(e) => smeni(m.id, e.target.checked)}
+                      />
+                      <b>{m.ime}</b>
+                      <span>{broiDuma(produkti.length, "артикул", "артикула")}</span>
+                    </label>
+                    <p className={tb.markaKlas}>
+                      <span className={tb.klasZnak}>{KLAS_TEKST[klasNaMarka(m.id)]}</span>
+                      {vProekta ? <span className={tb.segaZnak}>✓ в проекта сега</span> : null}
                     </p>
-                  ) : null}
-                </div>
-              );
-            })}
+                    {produkti.length > 0 ? (
+                      <details>
+                        <summary>Виж артикулите</summary>
+                        <ul>
+                          {produkti.map((p) => (
+                            <li key={p.id}>
+                              {p.ime}
+                              {p.kod ? <span> · {p.kod}</span> : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                    {prichina?.m === m.id ? (
+                      <p className={st.prichina} role="status">
+                        {prichina.tekst}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })}
           </fieldset>
         ))}
+      </div>
+
+      <div className={tb.oshteMarki}>
+        <p>
+          <b>Твоите марки, които още не са в сметката</b>
+        </p>
+        <ul>
+          {MARKI.filter((m) => !m.vSmetkata).map((m) => (
+            <li key={m.id}>
+              <b>{m.ime}</b> · {KATEGORII[m.kategoria].toLocaleLowerCase("bg")}
+            </li>
+          ))}
+        </ul>
+        <p className={st.dreben}>
+          Количествата им още не се смятат в това демо. На таблото на варианта
+          ги виждаш с марката.
+        </p>
       </div>
 
       <div className={st.novaKolekcia}>
@@ -158,14 +176,15 @@ export function EkranMarki({ d }: { d: Demo }) {
         {d.katalog ? (
           <p className={st.dreben}>
             В демото редът е пример. В системата качваш PDF-а и агентът чете
-            продуктите от него.
+            артикулите от него.
           </p>
         ) : null}
       </div>
 
       <p className={st.dreben}>
-        Марките, продуктите и цените са примерни. В системата влизат твоите
-        марки и твоите цени.
+        Марките са твоите. Артикулите и цените в демото са примерни, кодове има
+        само където са сигурни. Лепилата, подложката, первазът и кухненската
+        мивка са без марка: марката я добавяш ти.
       </p>
     </div>
   );
