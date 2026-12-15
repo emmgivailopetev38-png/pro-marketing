@@ -26,8 +26,14 @@ export function broiNeshta(grupi: readonly Grupa[]): number {
   return grupi.reduce((s, g) => s + g.neshta.length, 0);
 }
 
-/** Линкът към демото е само http(s) — друго не се показва. */
+/**
+ * Линкът към демото е само наша страница: относителен път /demo/... или пълният адрес на
+ * promarketing.pw. Чужд сайт, „//“ и „javascript:“ не се показват.
+ */
 export function bezopasenLink(url: string | undefined): string | null {
-  if (!url) return null;
-  return /^https?:\/\/\S+$/i.test(url.trim()) ? url.trim() : null;
+  const u = (url ?? "").trim();
+  if (!u) return null;
+  if (/^\/demo(\/[a-z0-9-]+)+$/.test(u)) return u;
+  if (/^https:\/\/(www\.)?promarketing\.pw\/demo(\/[a-z0-9-]+)+$/.test(u)) return u;
+  return null;
 }

@@ -65,10 +65,11 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
       recording_url: string | null;
       duration_minutes: number | null;
       raw_payload: unknown;
+      cal_booking_id: string | null;
     }>((from, to) =>
       sb
         .from("bookings")
-        .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload")
+        .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload, cal_booking_id")
         .gte("scheduled_at", fromIso)
         .lte("scheduled_at", new Date(now.getTime() + daysAhead * DAY).toISOString())
         .not("status", "in", "(cancelled,rejected)")
@@ -80,7 +81,7 @@ export async function loadCalendar(now: Date = new Date(), daysBack = 7, daysAhe
     withHanging
       ? sb
           .from("bookings")
-          .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload")
+          .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload, cal_booking_id")
           .in("status", [...HANGING_STATUSES])
           .lt("scheduled_at", fromIso)
           .order("scheduled_at", { ascending: true })
@@ -122,8 +123,9 @@ type BookingRed = {
   recording_url: string | null;
   duration_minutes: number | null;
   raw_payload: unknown;
+  cal_booking_id: string | null;
 };
-const BOOKING_COLS = "id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload";
+const BOOKING_COLS = "id, attendee_name, attendee_phone, attendee_email, scheduled_at, status, business, meeting_url, recording_url, duration_minutes, raw_payload, cal_booking_id";
 
 /** Редовете от bookings → срещите за календара (кой води, кой записа, Meet, запис, бележки). Преместените (moved_to) отпадат. */
 async function toCalMeetings(
@@ -165,7 +167,7 @@ async function toCalMeetings(
         bookedBy: bookedByOf(b.raw_payload),
         bukerParam: bukerNaSreshta(
           b.raw_payload && typeof b.raw_payload === "object" ? (b.raw_payload as Record<string, unknown>) : null,
-          null,
+          b.cal_booking_id ?? null,
           members
         ).param,
         meetUrl: (b.meeting_url ?? "").trim() || (closer ? meetUrlFor(closer, defaultId) : null),

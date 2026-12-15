@@ -23,11 +23,11 @@ export function viberGrupaTekst(s: { name: string | null; whenIso: string; close
   const { den, data, chas } = denDataChas(s.whenIso);
   const s_kogo = (s.closer ?? "").trim() || "Ивайло";
   const pozdrav = ime ? `Здравейте, ${ime}!` : "Здравейте!";
-  const redove = [
-    `${pozdrav} Това е групата за срещата ни на ${den}, ${data} в ${chas} ч. с ${s_kogo} от ProMarketing. Тук ще Ви пратим линка и напомняне в деня.`,
-  ];
   const link = (s.meetingUrl ?? "").trim();
-  if (/^https?:\/\//i.test(link)) redove.push(`🔗 ${link}`);
+  const imaLink = /^https?:\/\//i.test(link);
+  const kraj = imaLink ? "Линкът за срещата е на долния ред, а в деня ще Ви напомним тук." : "Тук ще Ви пратим линка и напомняне в деня.";
+  const redove = [`${pozdrav} Това е групата за срещата ни на ${den}, ${data} в ${chas} ч. с ${s_kogo} от ProMarketing. ${kraj}`];
+  if (imaLink) redove.push(link);
   redove.push("🌐 promarketing.pw");
   return redove.join("\n");
 }

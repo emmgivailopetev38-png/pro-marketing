@@ -11,7 +11,7 @@ describe("„📋 Текст за Viber група“", () => {
     expect(
       viberGrupaTekst({ name: "Мария Иванова", whenIso: "2026-12-16T12:00:00Z", closer: "Георги Мандаджиев", meetingUrl: "https://meet.google.com/abc-defg-hij" })
     ).toBe(
-      "Здравейте, Мария! Това е групата за срещата ни на сряда, 16.12 в 14:00 ч. с Георги Мандаджиев от ProMarketing. Тук ще Ви пратим линка и напомняне в деня.\n🔗 https://meet.google.com/abc-defg-hij\n🌐 promarketing.pw"
+      "Здравейте, Мария! Това е групата за срещата ни на сряда, 16.12 в 14:00 ч. с Георги Мандаджиев от ProMarketing. Линкът за срещата е на долния ред, а в деня ще Ви напомним тук.\nhttps://meet.google.com/abc-defg-hij\n🌐 promarketing.pw"
     );
   });
 

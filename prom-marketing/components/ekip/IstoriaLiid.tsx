@@ -17,9 +17,13 @@ export function IstoriaLiid({ contactId, broi, sRazkaz }: { contactId: string; b
     if (redove || zarezhda) return;
     setGreshka(null);
     start(async () => {
-      const r = await zarediIstoriaNaLiid(contactId);
-      if (r.ok) setRedove(r.redove);
-      else setGreshka(r.error);
+      try {
+        const r = await zarediIstoriaNaLiid(contactId);
+        if (r.ok) setRedove(r.redove);
+        else setGreshka(r.error);
+      } catch {
+        setGreshka("Историята не се зареди. Опитай пак.");
+      }
     });
   };
 

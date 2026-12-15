@@ -33,6 +33,11 @@ describe("„Какво автоматизираме“ — търсачката
   });
   it("линкът към демото е само http(s)", () => {
     expect(bezopasenLink("https://promarketing.pw/demo/x")).toBe("https://promarketing.pw/demo/x");
+    expect(bezopasenLink("/demo/firma")).toBe("/demo/firma");
+    expect(bezopasenLink("/demo/zayavki/primer")).toBe("/demo/zayavki/primer");
+    expect(bezopasenLink("https://evil.com/demo/x")).toBeNull();
+    expect(bezopasenLink("//evil.com/demo/x")).toBeNull();
+    expect(bezopasenLink("/ekip/ceni")).toBeNull();
     expect(bezopasenLink("javascript:alert(1)")).toBeNull();
     expect(bezopasenLink(undefined)).toBeNull();
   });
