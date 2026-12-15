@@ -73,7 +73,7 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
       <PechatButon />
       <p className="warn">Примерен договор. Окончателният се потвърждава от Ивайло.</p>
       <h1>{DOGOVOR_VIDOVE[vid].zaglavie}</h1>
-      <p className="sub">Днес, {dnes} г., между:</p>
+      <p className="sub">Днес, {dnes.replace(/\s*г\.?$/, "")} г., между:</p>
 
       <div className="strani">
         <p>
