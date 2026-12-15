@@ -31,7 +31,13 @@ export async function ekipVideoUrl(path: string, download?: string): Promise<str
     const { data, error } = await sb.storage
       .from(EKIP_VIDEO_BUCKET)
       .createSignedUrl(path, TTL_SECONDS, download ? { download } : undefined);
-    return error || !data?.signedUrl ? null : data.signedUrl;
+    if (error || !data?.signedUrl) return null;
+    if (!download) return data.signedUrl;
+    // Клиентът на Supabase кодира името два пъти (%D0 → %25D0) и файлът се сваля с име от проценти.
+    // Подписът пази само пътя, затова името го слагаме сами, кодирано веднъж.
+    const u = new URL(data.signedUrl);
+    u.searchParams.set("download", download);
+    return u.toString();
   } catch {
     return null;
   }
