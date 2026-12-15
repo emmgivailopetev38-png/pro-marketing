@@ -122,13 +122,22 @@ function phoneKey(p: string | null | undefined): string {
 
 /**
  * Записът попада на вече съществуващ ред (същият ключ). „Повторен“ е само същият ЖИВ час за същия
- * човек (същият телефон). Съживен отменен ред или друг човек без имейл в същия час (общ ключ)
- * НЕ е повторен: за него търговецът трябва да научи (15.12.2026).
+ * човек (същият телефон) при същия клоузър. Съживен отменен ред, друг човек без имейл в същия час
+ * (общ ключ) или същият час при ДРУГ клоузър НЕ е повторен: за него търговецът трябва да научи
+ * (15.12.2026).
+ *
+ * `closer`: `predi` = замразеният в реда клоузър (null = води Ивайло, undefined = редът няма ключ),
+ * `sega` = клоузърът от новия запис (undefined = записът не го сменя).
  */
 export function ePovtorenZapis(
   prev: { status?: string | null; attendee_phone?: string | null },
   novTelefon: string | null | undefined,
+  closer?: { predi: string | null | undefined; sega: string | null | undefined },
 ): boolean {
   const a = phoneKey(prev.attendee_phone);
-  return isLiveBooking(prev.status) && a !== "" && a === phoneKey(novTelefon);
+  if (!isLiveBooking(prev.status) || a === "" || a !== phoneKey(novTelefon)) return false;
+  if (closer && closer.sega !== undefined && (closer.predi ?? null) !== (closer.sega ?? null)) return false;
+  // Редът няма замразен клоузър, а новият запис слага човек: за него това е нова среща.
+  if (closer && closer.predi === undefined && closer.sega) return false;
+  return true;
 }

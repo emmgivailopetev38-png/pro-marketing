@@ -5,7 +5,7 @@ import { alignStage, alignStatus, dayKey, nextWorkingDayAt } from "@/lib/contact
 import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
 import { ePovtorenZapis, sameInstant, stampMsgsForMove } from "./booking-status";
-import { slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
+import { readZamrazenCloser, slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
 import {
@@ -1714,7 +1714,11 @@ export async function upsertBooking(input: {
     // „Повторен“ = същият жив час за същия човек (същият телефон). Съживен отменен ред или
     // друг човек без имейл в същия час (общ ключ) НЕ е повторен: за него търговецът трябва да научи.
     const prev = existing as { status?: string | null; attendee_phone?: string | null };
-    return { id: existing.id, created: false, error: null, povtoren: ePovtorenZapis(prev, input.attendee_phone) };
+    const povtoren = ePovtorenZapis(prev, input.attendee_phone, {
+      predi: readZamrazenCloser(prevRaw)?.id,
+      sega: closer === undefined ? undefined : (closer?.id ?? null),
+    });
+    return { id: existing.id, created: false, error: null, povtoren };
   }
 
   const { data, error } = await sb.from("bookings").insert(payload).select("id").single();
