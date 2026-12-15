@@ -1,17 +1,19 @@
 "use client";
 
-import { BANI } from "./danni";
-import { chislo } from "./format";
+import { MIVKI } from "./danni";
+import { kvm } from "./format";
 import { Otmetka, type Demo } from "./obshti";
 import { PlanSvg } from "./PlanSvg";
 import st from "./interior.module.css";
 
-/* „Мащаб“: планът от същите числа, изборът на размер на банята и проверката,
+/* „Мащаб“: планът по чертежа, изборът на мивка в банята и проверката,
    която агентът прави, преди да покаже банята. Числата идват от proekt. */
 
 export function EkranMashtab({ d }: { d: Demo }) {
-  const banya = BANI.find((b) => b.id === d.vhod.banya) ?? BANI[0];
-  const banyaR = d.proekt.stai.find((s) => s.id === "banya")?.r;
+  const banya = d.proekt.stai.find((s) => s.id === "banya");
+  const banyaR = banya
+    ? banya.chasti.reduce((a, c) => ({ x0: Math.min(a.x0, c.x0), y0: Math.min(a.y0, c.y0), x1: Math.max(a.x1, c.x1), y1: Math.max(a.y1, c.y1) }))
+    : undefined;
   const izrez = banyaR
     ? {
         x0: banyaR.x0 - 0.55,
@@ -34,17 +36,17 @@ export function EkranMashtab({ d }: { d: Demo }) {
         <figure className={st.list}>
           <PlanSvg
             proekt={d.proekt}
-            zaglavie={`План на апартамента в мащаб, ${chislo(d.proekt.plosht)} кв. м, с размерите по стените`}
+            zaglavie={`План по твоя чертеж, в мащаб, ${kvm(d.proekt.plosht)} полезна площ и веранда, с размерите`}
             razmeri
             akcent="banya"
           />
-          <figcaption>Целият апартамент. Планът и 3D-то са от едни и същи числа.</figcaption>
+          <figcaption>Цялата къща по чертежа ти. Размерите са светли, между стените. Планът и 3D-то са от едни и същи числа.</figcaption>
         </figure>
         {izrez ? (
           <figure className={st.list}>
             <PlanSvg
               proekt={d.proekt}
-              zaglavie={`Банята отблизо, ${chislo(banya.sh)} на ${chislo(banya.d)} м, с размерите на вратата, тоалетната, мивката и душа`}
+              zaglavie={`Банята отблизо, ${kvm(banya?.plosht ?? 0)}, с размерите на вратата, тоалетната, мивката и душа`}
               izrez={izrez}
               razmeri
               grupaKoti="banya"
@@ -58,20 +60,18 @@ export function EkranMashtab({ d }: { d: Demo }) {
 
       <div className={st.mashtabStrana}>
         <fieldset className={st.izbor}>
-          <legend>Размер на банята</legend>
+          <legend>Мивка в банята</legend>
           <div className={st.baniButoni}>
-            {BANI.map((b) => (
+            {MIVKI.map((m) => (
               <button
-                key={b.id}
+                key={m.id}
                 type="button"
                 className={st.izborBtn}
-                aria-pressed={d.vhod.banya === b.id}
-                onClick={() => d.promeni({ banya: b.id })}
+                aria-pressed={d.vhod.mivka === m.id}
+                onClick={() => d.promeni({ mivka: m.id })}
               >
-                <b>
-                  {chislo(b.sh)} × {chislo(b.d)} м
-                </b>
-                {b.belezhka ? <span>{b.belezhka}</span> : null}
+                <b>{m.id} см</b>
+                <span>{m.id === "80" ? "пробвай я" : m.id === "60" ? "стандартна" : "по-малка"}</span>
               </button>
             ))}
           </div>
@@ -82,7 +82,7 @@ export function EkranMashtab({ d }: { d: Demo }) {
 
         <section className={st.proverka} aria-labelledby="proverka-z">
           <h4 id="proverka-z">
-            Проверка на мащаба · баня {chislo(banya.sh)} × {chislo(banya.d)} м
+            Проверка на мащаба · баня {kvm(banya?.plosht ?? 0)}
           </h4>
           <ul aria-live="polite">
             {d.proekt.proverki.map((p) => (

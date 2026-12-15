@@ -1,10 +1,10 @@
-// Банята и мокрото помещение: санитарията в мащаб, мивката до вратата,
-// пералнята (в банята или изнесена), проверките и поправките на агента.
+// Банята, WC и П.пом. по чертежа: санитарията в мащаб, мивката между крилото
+// на вратата и тоалетната, пералнята в П.пом., проверките и поправките на агента.
 
-import { OTSTOYANIA, OTVORI, RAZMERI, STRANG_V, VISOCHINA_PLOCHKI, type Banya } from "./danni";
-import { chislo, kvm, metri, sm } from "./format";
-import { lica, mb, pr, r3, zonaPred, type R } from "./proekt-osnova";
-import { nameriMesto, slobodnoPred, type Prechka, type Vrati } from "./proekt-prostor";
+import { MIVKI, OTSTOYANIA, OTVORI, RAZMERI, VISOCHINA_PLOCHKI, type MivkaId } from "./danni";
+import { chislo, metri, sm } from "./format";
+import { lica, mb, pr, r3, type R } from "./proekt-osnova";
+import { dagaKutia, dagaUdrya, nameriMesto, slobodnoPred, type Prechka, type Vrati } from "./proekt-prostor";
 import type { Etiket, Kota, Mebel, Popravka, ProektStaia, Proverka, Stena } from "./tipove";
 
 export type BanyaRezultat = {
@@ -14,202 +14,173 @@ export type BanyaRezultat = {
   koti: Kota[];
   etiketi: Etiket[];
   belezhka: string;
-  peralnyaVKilera: boolean;
   mivka: { sh: number; d: number };
 };
-
-// Пред мивката важи същата норма като пред тоалетната.
-const PRED_MIVKA = OTSTOYANIA.predToaletna;
 
 export const razst = (n: number) => (n < 1 ? sm(n) : metri(n));
 export const smx = (a: number, b: number) => `${chislo(Math.round(a * 100), 0)} × ${chislo(Math.round(b * 100), 0)} см`;
 export const mx = (a: number, b: number) => `${chislo(a)} × ${chislo(b)} м`;
 
-export function sglobiBanya(
-  b: Banya,
-  stai: ProektStaia[],
-  steni: Stena[],
-  vrati: Vrati,
-  plochka: { sh: number; v: number },
-): BanyaRezultat {
-  const B = (stai.find((s) => s.id === "banya") as ProektStaia).r;
-  const kiler = stai.find((s) => s.id === "kiler") as ProektStaia;
+const nameri = (stai: ProektStaia[], id: ProektStaia["id"]) => stai.find((s) => s.id === id) as ProektStaia;
+
+export function sglobiBanya(mivkaId: MivkaId, stai: ProektStaia[], steni: Stena[], vrati: Vrati, plochka: { sh: number; v: number }): BanyaRezultat {
+  const banya = nameri(stai, "banya");
+  const B = lica(banya.chasti[0], steni); // горната част: 2,28 × 1,20
+  const K = lica(banya.chasti[1], steni); // частта надолу: 0,93 широка
   const vrata = OTVORI.find((o) => o.kam === "banya" && o.vid === "vrata");
   if (!vrata) throw new Error("Банята няма врата");
   const dagaB = vrati.dagi.find((d) => d.id === vrata.id);
-  const kasa = r3(vrata.c + vrata.sh / 2); // долният край на отвора по стената с вратата
+  const krilo = dagaB ? dagaKutia(dagaB) : pr(B.x0, B.y0, B.x0, B.y0);
   const mebeli: Mebel[] = [];
   const proverki: Proverka[] = [];
   const popravki: Popravka[] = [];
 
-  // душ: ниско корито + стъклен панел
-  const dR = pr(B.x0 + b.dush.u, B.y0 + b.dush.v, B.x0 + b.dush.u + b.dush.sh, B.y0 + b.dush.v + b.dush.d);
-  const dushLice = dR.y0 <= B.y0 + 1e-6 ? "S" : "N";
-  mebeli.push(mb("dush", "dush", "banya", dR, dushLice, 2.0, "staklo", { mat2: "metalSmesitel" }));
+  // душ в долния край на тясната част, до двете външни стени
+  const D = RAZMERI.dush;
+  const dR = pr(K.x1 - D.sh, K.y1 - D.d, K.x1, K.y1);
+  mebeli.push(mb("dush", "dush", "banya", dR, "N", 2.0, "staklo", { mat2: "metalSmesitel" }));
 
-  // стенна тоалетна на дясната стена, гледа наляво; бойлерът е над нея
+  // стенна тоалетна на северната стена, на 38 см от източната; бойлерът над нея
   const T = RAZMERI.toaletna;
-  const ty = B.y0 + b.toaletna.centarV;
-  const tR = pr(B.x1 - T.d, ty - T.sh / 2, B.x1, ty + T.sh / 2);
-  mebeli.push(mb("toaletna", "toaletna", "banya", tR, "W", 0.42, "keramika", { mat2: "metalSmesitel" }));
+  const tx = r3(B.x1 - OTSTOYANIA.toaletnaOtStena);
+  const tR = pr(tx - T.sh / 2, B.y0, tx + T.sh / 2, B.y0 + T.d);
+  mebeli.push(mb("toaletna", "toaletna", "banya", tR, "S", 0.42, "keramika", { mat2: "metalSmesitel" }));
   const br = RAZMERI.boiler.r;
-  mebeli.push(mb("boiler", "boiler", "banya", pr(B.x1 - 2 * br, ty - br, B.x1, ty + br), "W", RAZMERI.boiler.v, "keramika", { z: 1.4 }));
+  mebeli.push(mb("boiler", "boiler", "banya", pr(tx - br, B.y0, tx + br, B.y0 + 2 * br), "S", RAZMERI.boiler.v, "keramika", { z: 1.4 }));
 
-  // мивката: сифонът е на щранга; първо 80 см, после по-малка
-  const strang = r3(B.y0 + STRANG_V);
-  const [m80, ...drugi] = RAZMERI.mivki;
-  const opit = (m: { sh: number }) => {
-    const c = Math.min(strang, B.y1 - m.sh / 2);
-    return { c, praz: r3(c - m.sh / 2 - kasa) };
-  };
-  const parvo = r3(strang - m80.sh / 2 - kasa);
-  let izbrana = drugi[drugi.length - 1];
-  let poz = opit(izbrana);
-  const otkazani: string[] = [];
-  for (const m of drugi) {
-    const o = opit(m);
-    if (o.praz >= OTSTOYANIA.mivkaDoVratata - 1e-6) {
-      izbrana = m;
-      poz = o;
-      break;
-    }
-    otkazani.push(`Мивка ${sm(m.sh)} оставяше ${sm(Math.max(0, o.praz))}.`);
-  }
-  if (parvo < OTSTOYANIA.mivkaDoVratata) {
+  // мивката: на северната стена, след крилото на вратата, преди тоалетната
+  const ot = r3(krilo.x1 + OTSTOYANIA.mivkaDoKriloto);
+  const doT = r3(tR.x0 - OTSTOYANIA.mivkaDoToaletna);
+  const mesto = r3(doT - ot);
+  const iskana = MIVKI.find((m) => m.id === mivkaId) ?? MIVKI[1];
+  const vlizat = MIVKI.filter((m) => m.sh <= mesto + 1e-6);
+  const izbrana = iskana.sh <= mesto + 1e-6 ? iskana : (vlizat[vlizat.length - 1] ?? MIVKI[0]);
+  if (izbrana.id !== iskana.id) {
     popravki.push({
-      tekst: [
-        `Първо сложих мивка ${sm(m80.sh)}.`,
-        `До касата на вратата оставаха ${sm(parvo)}.`,
-        ...otkazani,
-        `Смених я на ${sm(izbrana.sh)}.`,
-      ].join(" "),
-    });
-  } else {
-    izbrana = m80;
-    poz = { c: strang, praz: parvo };
-  }
-  const mR = pr(B.x0, poz.c - izbrana.sh / 2, B.x0 + izbrana.d, poz.c + izbrana.sh / 2);
-  mebeli.push(mb("mivka", "mivkaBanya", "banya", mR, "E", 0.5, "dekor", { z: 0.35, mat2: "keramika" }));
-  mebeli.push(mb("ogledalo", "ogledalo", "banya", pr(B.x0, mR.y0, B.x0 + 0.03, mR.y1), "E", izbrana.sh + 0.2, "ogledalo", { z: 1.05 }));
-
-  // пералнята: място до стена, без да пречи на тоалетната, мивката и вратата
-  const P = RAZMERI.peralnya;
-  const prechki: Prechka[] = [
-    { r: dR },
-    { r: tR },
-    { r: zonaPred(tR, "W", OTSTOYANIA.predToaletna) },
-    { r: mR },
-    { r: zonaPred(mR, "E", PRED_MIVKA) },
-  ];
-  if (dagaB) prechki.push({ daga: dagaB });
-  const mesto = nameriMesto(B, P.sh, P.d, prechki, ["S", "N", "W", "E"]);
-  const vleze = mesto !== null && mesto.slobodno >= OTSTOYANIA.predPeralnya - 1e-6;
-  let belezhka: string;
-  let peralnyaR: R | null = null;
-  const banyaTxt = `Баня ${mx(b.sh, b.d)}`;
-  if (vleze && mesto) {
-    peralnyaR = mesto.r;
-    mebeli.push(mb("peralnya", "peralnya", "banya", mesto.r, mesto.lice, P.v, "uredi"));
-    belezhka = `${banyaTxt}: мивка ${sm(izbrana.sh)}, пералнята е в банята, пред нея ${razst(mesto.slobodno)}`;
-    proverki.push({
-      id: "peralnya",
-      tekst: `Пералня ${smx(P.sh, P.d)} · пред нея ${razst(mesto.slobodno)}`,
-      podrobno: `нужни са ${sm(OTSTOYANIA.predPeralnya)}`,
-      ok: true,
-    });
-  } else {
-    const prichina = (glagol: string) =>
-      mesto
-        ? `пред нея ${glagol} ${sm(mesto.slobodno)} при нужни ${sm(OTSTOYANIA.predPeralnya)}`
-        : `няма стена с ${sm(P.sh)} свободно до тоалетната, мивката и вратата`;
-    belezhka = `${banyaTxt}, мивка ${sm(izbrana.sh)}. Пералнята не влиза: ${prichina("остават")} → преместена в мокрото помещение (${kvm(kiler.plosht)})`;
-    popravki.push({ tekst: `Пералнята не влизаше в банята: ${prichina("оставаха")}. Преместих я в мокрото помещение.` });
-    proverki.push({
-      id: "peralnya",
-      tekst: `Пералня ${smx(P.sh, P.d)} · в мокрото помещение`,
-      podrobno: `в банята ${prichina("остават")}`,
-      ok: true,
+      tekst: `Първо сложих мивка ${sm(iskana.sh)}. Между крилото на вратата и тоалетната остават ${sm(mesto)}. Смених я на ${sm(izbrana.sh)}.`,
     });
   }
-
-  // мокрото помещение: рафтове на дясната стена и пералнята, ако е изнесена
-  const kilerMebeli = sglobiKiler(kiler, steni, vrati, !vleze);
-  mebeli.push(...kilerMebeli.mebeli);
-  if (kilerMebeli.peralnya) {
-    belezhka += `, там пред нея ${razst(kilerMebeli.peralnya.slobodno)}`;
-  }
+  const mc = r3(ot + Math.min(mesto, iskana.sh) / 2);
+  const mR = pr(mc - izbrana.sh / 2, B.y0, mc + izbrana.sh / 2, B.y0 + izbrana.d);
+  mebeli.push(mb("mivka", "mivkaBanya", "banya", mR, "S", 0.5, "dekor", { z: 0.35, mat2: "keramika" }));
+  mebeli.push(mb("ogledalo", "ogledalo", "banya", pr(mR.x0, B.y0, mR.x1, B.y0 + 0.03), "S", izbrana.sh + 0.2, "ogledalo", { z: 1.05 }));
 
   // проверките на мащаба
-  const predT = slobodnoPred(tR, "W", B, [{ r: dR }, { r: mR }, ...(peralnyaR ? [{ r: peralnyaR }] : [])]);
-  const naRed = Math.ceil(b.sh / plochka.sh - 1e-6);
+  const predT = slobodnoPred(tR, "S", pr(B.x0, B.y0, B.x1, K.y1), [{ r: dR }]);
+  const doKriloto = r3(mR.x0 - krilo.x1);
+  const naRed = Math.ceil((B.x1 - B.x0) / plochka.sh - 1e-6);
   const redove = Math.ceil(VISOCHINA_PLOCHKI / plochka.v - 1e-6);
-  const panel = b.dush.sh >= 1.2 ? 0.9 : 0.7;
-  proverki.unshift(
-    { id: "vrata", tekst: `Врата ${smx(vrata.sh, vrata.v)}`, podrobno: "стандартна врата, в мащаб с банята", ok: true },
+  proverki.push(
+    { id: "vrata", tekst: `Врата ${smx(vrata.sh, vrata.v)}`, podrobno: "по чертежа, отваря се навътре", ok: true },
     {
       id: "toaletna",
       tekst: `Тоалетна ${smx(T.sh, T.d)} · пред нея ${razst(predT)} свободно`,
-      podrobno: `нужни са ${sm(OTSTOYANIA.predToaletna)}`,
+      podrobno: `нужни са ${sm(OTSTOYANIA.predToaletna)} · средата ѝ е на ${sm(OTSTOYANIA.toaletnaOtStena)} от стената`,
       ok: predT >= OTSTOYANIA.predToaletna - 1e-6,
     },
     {
       id: "mivka",
-      tekst: `Мивка ${smx(izbrana.sh, izbrana.d)} · до касата на вратата ${sm(poz.praz)}`,
-      podrobno: `нужни са ${sm(OTSTOYANIA.mivkaDoVratata)} · първо опитах ${sm(m80.sh)}`,
-      ok: poz.praz >= OTSTOYANIA.mivkaDoVratata - 1e-6,
+      tekst: `Мивка ${smx(izbrana.sh, izbrana.d)} · до крилото на вратата ${sm(doKriloto)}`,
+      podrobno: `мястото между вратата и тоалетната е ${sm(mesto)}`,
+      ok: doKriloto >= OTSTOYANIA.mivkaDoKriloto - 1e-6 && !(dagaB && dagaUdrya(mR, dagaB)),
     },
-    { id: "dush", tekst: `Душ ${smx(b.dush.sh, b.dush.d)}`, podrobno: `ниско корито и стъклен панел ${sm(panel)}`, ok: true },
+    { id: "dush", tekst: `Душ ${smx(D.sh, D.d)}`, podrobno: "в тясната част на банята, ниско корито и стъклен панел", ok: true },
     {
       id: "plochki-red",
-      tekst: `Стена ${metri(b.sh)} ÷ ${metri(plochka.sh)} = ${naRed} плочки на ред`,
+      tekst: `Стена ${metri(B.x1 - B.x0)} ÷ ${metri(plochka.sh)} = ${naRed} плочки на ред`,
       podrobno: `фаянс ${smx(plochka.sh, plochka.v)}, изправен`,
       ok: true,
     },
     {
       id: "plochki-redove",
       tekst: `${metri(VISOCHINA_PLOCHKI)} ÷ ${metri(plochka.v)} = ${redove} реда`,
-      podrobno: `плочките стигат до ${metri(VISOCHINA_PLOCHKI)}`,
+      podrobno: `плочките стигат до ${metri(VISOCHINA_PLOCHKI)}, примерно`,
       ok: true,
     },
   );
 
+  // WC и П.пом.
+  const wc = sglobiWc(nameri(stai, "wc"), steni, vrati);
+  mebeli.push(...wc.mebeli);
+  proverki.push(...wc.proverki);
+  const pp = sglobiPpom(nameri(stai, "ppom"), steni, vrati);
+  mebeli.push(...pp.mebeli);
+  proverki.push(...pp.proverki);
+
   // размерите и етикетите
   const z = 2.45;
   const koti: Kota[] = [
-    { id: "banya-sh", a: [B.x0, B.y0], b: [B.x1, B.y0], z, tekst: metri(b.sh), grupa: "banya" },
-    { id: "banya-d", a: [B.x1, B.y0], b: [B.x1, B.y1], z, tekst: metri(b.d), grupa: "banya" },
-    { id: "mivka-kasa", a: [B.x0, kasa], b: [B.x0, mR.y0], z: 0.95, tekst: sm(poz.praz), grupa: "banya" },
+    { id: "banya-sh", a: [B.x0, B.y0], b: [B.x1, B.y0], z, tekst: metri(B.x1 - B.x0), grupa: "banya" },
+    { id: "banya-d", a: [B.x0, B.y0], b: [B.x0, B.y1], z, tekst: metri(B.y1 - B.y0), grupa: "banya" },
+    { id: "banya-k", a: [K.x0, K.y1], b: [K.x1, K.y1], z, tekst: metri(K.x1 - K.x0), grupa: "banya" },
+    { id: "mivka-krilo", a: [krilo.x1, mR.y1 + 0.05], b: [mR.x0, mR.y1 + 0.05], z: 0.95, tekst: sm(doKriloto), grupa: "banya" },
   ];
   const c = (r: R): [number, number] => [r3((r.x0 + r.x1) / 2), r3((r.y0 + r.y1) / 2)];
   const etiketi: Etiket[] = [
-    { id: "e-vrata", tekst: `Врата ${smx(vrata.sh, vrata.v)}`, poz: [B.x0, vrata.c, 2.15], grupa: "banya" },
+    { id: "e-vrata", tekst: `Врата ${smx(vrata.sh, vrata.v)}`, poz: [r3(B.x0 + 0.42), vrata.c, 2.15], grupa: "banya" },
     { id: "e-toaletna", tekst: `Тоалетна ${smx(T.sh, T.d)}`, poz: [...c(tR), 0.6], grupa: "banya" },
     { id: "e-mivka", tekst: `Мивка ${smx(izbrana.sh, izbrana.d)}`, poz: [...c(mR), 0.98], grupa: "banya" },
-    { id: "e-dush", tekst: `Душ ${smx(b.dush.sh, b.dush.d)}`, poz: [...c(dR), 2.12], grupa: "banya" },
+    { id: "e-dush", tekst: `Душ ${smx(D.sh, D.d)}`, poz: [...c(dR), 2.12], grupa: "banya" },
   ];
-  if (peralnyaR) etiketi.push({ id: "e-peralnya", tekst: `Пералня ${smx(P.sh, P.d)}`, poz: [...c(peralnyaR), 0.98], grupa: "banya" });
+  if (pp.peralnya) etiketi.push({ id: "e-peralnya", tekst: `Пералня ${smx(RAZMERI.peralnya.sh, RAZMERI.peralnya.d)}`, poz: [...c(pp.peralnya), 0.98], grupa: "banya" });
 
-  return { mebeli, proverki, popravki, koti, etiketi, belezhka, peralnyaVKilera: !vleze, mivka: izbrana };
+  const belezhka =
+    izbrana.id === iskana.id
+      ? `Мивка ${sm(izbrana.sh)} влиза: до крилото на вратата ${sm(doKriloto)}, пералнята е в П.пом.`
+      : `Мивка ${sm(iskana.sh)} не влиза: мястото е ${sm(mesto)}. Сложих ${sm(izbrana.sh)}`;
+  return { mebeli, proverki, popravki, koti, etiketi, belezhka, mivka: izbrana };
 }
 
-function sglobiKiler(kiler: ProektStaia, steni: Stena[], vrati: Vrati, sPeralnya: boolean) {
+// WC: тоалетна на източната стена, малка мивка в югозападния ъгъл, извън крилото на вратата.
+function sglobiWc(wc: ProektStaia, steni: Stena[], vrati: Vrati) {
+  const L = lica(wc.r, steni);
   const mebeli: Mebel[] = [];
-  const glavna = lica(kiler.chasti[0], steni);
-  // рафтовете: на дясната стена, възможно най-далеч от вратата
-  const krilo = kiler.chasti[1] ? lica(kiler.chasti[1], steni) : null;
-  const zaRaft = krilo ?? glavna;
-  const dalzh = Math.min(1.2, r3(zaRaft.y1 - zaRaft.y0 - 0.2));
-  const raft = pr(zaRaft.x1 - 0.4, zaRaft.y0 + 0.1, zaRaft.x1, zaRaft.y0 + 0.1 + dalzh);
-  mebeli.push(mb("kiler-rafti", "polica", "kiler", raft, "W", 1.8, "korpus"));
-  let peralnya: { slobodno: number } | null = null;
-  if (sPeralnya) {
-    const P = RAZMERI.peralnya;
-    const prechki: Prechka[] = [{ r: raft }, ...vrati.dagi.filter((d) => d.staia === "kiler").map((d) => ({ daga: d }))];
-    const m = nameriMesto(glavna, P.sh, P.d, prechki, ["S"]);
-    if (m) {
-      mebeli.push(mb("peralnya", "peralnya", "kiler", m.r, m.lice, P.v, "uredi"));
-      peralnya = { slobodno: m.slobodno };
+  const T = RAZMERI.toaletna;
+  const ty = r3((L.y0 + L.y1) / 2);
+  const tR = pr(L.x1 - T.d, ty - T.sh / 2, L.x1, ty + T.sh / 2);
+  mebeli.push(mb("wc-toaletna", "toaletna", "wc", tR, "W", 0.42, "keramika", { mat2: "metalSmesitel" }));
+  const MW = RAZMERI.mivkaWc;
+  const mR = pr(L.x0 + 0.04, L.y1 - MW.d, L.x0 + 0.04 + MW.sh, L.y1);
+  mebeli.push(mb("wc-mivka", "mivkaBanya", "wc", mR, "N", 0.45, "dekor", { z: 0.4, mat2: "keramika" }));
+  const daga = vrati.dagi.find((d) => d.staia === "wc");
+  const predT = slobodnoPred(tR, "W", L, [{ r: mR }]);
+  const svobodno = !daga || (!dagaUdrya(tR, daga) && !dagaUdrya(mR, daga));
+  const proverki: Proverka[] = [
+    {
+      id: "wc",
+      tekst: `WC: тоалетна ${smx(T.sh, T.d)} и мивка ${smx(MW.sh, MW.d)} · пред тоалетната ${razst(predT)}`,
+      podrobno: svobodno ? "вратата 70 см се отваря, без да ги удря" : "вратата удря санитарията",
+      ok: svobodno && predT >= OTSTOYANIA.predToaletna - 1e-6,
+    },
+  ];
+  return { mebeli, proverki };
+}
+
+// П.пом.: пералнята и рафтове, извън крилото на вратата.
+function sglobiPpom(pp: ProektStaia, steni: Stena[], vrati: Vrati) {
+  const L = lica(pp.r, steni);
+  const mebeli: Mebel[] = [];
+  const P = RAZMERI.peralnya;
+  const dagi: Prechka[] = vrati.dagi.filter((d) => d.staia === "ppom").map((d) => ({ daga: d }));
+  // до южната стена, в ъгъла далеч от вратата; пред нея се мери при затворена врата
+  const pR = pr(L.x1 - P.sh, L.y1 - P.d, L.x1, L.y1);
+  const sreshta = dagi.some((d) => "daga" in d && dagaUdrya(pR, d.daga));
+  const m = sreshta ? nameriMesto(L, P.sh, P.d, dagi, ["S", "E"]) : { r: pR, lice: "N" as const, slobodno: slobodnoPred(pR, "N", L, []) };
+  let peralnya: R | null = null;
+  const proverki: Proverka[] = [];
+  if (m) {
+    peralnya = m.r;
+    mebeli.push(mb("peralnya", "peralnya", "ppom", m.r, m.lice, P.v, "uredi"));
+    const raft = pr(L.x0, L.y1 - 0.35, Math.min(m.r.x0 - 0.05, L.x0 + 0.5), L.y1);
+    if (raft.x1 - raft.x0 >= 0.3 && !dagi.some((d) => "daga" in d && dagaUdrya(raft, d.daga))) {
+      mebeli.push(mb("ppom-rafti", "polica", "ppom", raft, "N", 1.8, "korpus"));
     }
+    proverki.push({
+      id: "peralnya",
+      tekst: `Пералня ${smx(P.sh, P.d)} · в П.пом., пред нея ${razst(m.slobodno)}`,
+      podrobno: `нужни са ${sm(OTSTOYANIA.predPeralnya)}`,
+      ok: m.slobodno >= OTSTOYANIA.predPeralnya - 1e-6,
+    });
   }
-  return { mebeli, peralnya };
+  return { mebeli, proverki, peralnya };
 }

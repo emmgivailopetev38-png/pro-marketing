@@ -123,7 +123,7 @@
 .mostra i {display:block; width:14px; height:16px}
 .red3d {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .segment {display:inline-flex; padding:3px; border-radius:999px; background:var(--sv); border:1px solid var(--l2)}
-.segment button {min-height:40px; min-width:44px; padding:6px 16px; border:0; border-radius:999px; background:transparent; font-weight:700; font-size:16px; cursor:pointer}
+.segment button {min-height:44px; min-width:44px; padding:6px 16px; border:0; border-radius:999px; background:transparent; font-weight:700; font-size:16px; cursor:pointer}
 .segment button[aria-pressed="true"] {background:var(--g); color:#fff}
 .stai {display:flex; flex-wrap:wrap; gap:6px}
 .podskazka {font-size:15px; color:var(--sm)}

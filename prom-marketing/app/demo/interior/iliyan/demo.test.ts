@@ -1,8 +1,8 @@
-// Самопроверката на демото: всички комбинации вариант × клас × отговори × баня
+// Самопроверката на демото: всички комбинации вариант × клас × отговори × мивка
 // дават проект и сметка без грешка, с честни числа и само неговите марки.
 
 import { describe, expect, it } from "vitest";
-import { BANI, KLASOVE, MARKI, PRODUKTI, VAPROSI, VARIANTI, klasNaMarka, produkt } from "./danni";
+import { MIVKI, KLASOVE, MARKI, PRODUKTI, VAPROSI, VARIANTI, klasNaMarka, produkt } from "./danni";
 import { izberi } from "./proekt-materiali";
 import { sglobiProekt } from "./proekt";
 import { sametni } from "./smetka";
@@ -10,7 +10,7 @@ import { NACHALEN_VHOD, type Vhod } from "./tipove";
 
 // Думите са разделени, за да не ги намира и grep-ът за проверка в самия тест.
 const ZABRANENI = new RegExp(
-  ["kro" + "notex", "vi" + "tex", "cer" + "sanit", "vi" + "tra", "gro" + "he", "bau" + "mit", "\\bpor" + "ta\\b", "\\bk" + "ai\\b", "кате" + "рина", "соко" + "лово", "petev" + "\\.ai", "\\bТ" + "ео\\b"].join("|"),
+  ["kro" + "notex", "vi" + "tex", "cer" + "sanit", "vi" + "tra", "gro" + "he", "bau" + "mit", "\\bpor" + "ta\\b", "\\bk" + "ai\\b", "кате" + "рина", "соко" + "лово", "бал" + "чик", "габ" + "ровска", "wood" + "craft", "апарта" + "мент", "petev" + "\\.ai", "\\bТ" + "ео\\b"].join("|"),
   "i",
 );
 
@@ -18,11 +18,11 @@ function vsichki(): Vhod[] {
   const out: Vhod[] = [];
   for (const v of VARIANTI)
     for (const k of KLASOVE)
-      for (const b of BANI)
+      for (const b of MIVKI)
         for (const g of VAPROSI.gotvene.otgovori)
           for (const go of VAPROSI.gosti.otgovori)
             for (const ku of VAPROSI.kuche.otgovori)
-              out.push({ ...NACHALEN_VHOD, variant: v.id, klas: k.id, banya: b.id, gotvene: g.id, gosti: go.id, kuche: ku.id });
+              out.push({ ...NACHALEN_VHOD, variant: v.id, klas: k.id, mivka: b.id, gotvene: g.id, gosti: go.id, kuche: ku.id });
   return out;
 }
 
@@ -64,6 +64,8 @@ describe("демо Илиян: всички комбинации", () => {
       for (const r of s.redove) {
         expect(Number.isFinite(r.ot) && Number.isFinite(r.do)).toBe(true);
         expect(r.ot).toBeLessThanOrEqual(r.do);
+        expect(r.ot, r.id).toBeGreaterThanOrEqual(0);
+        expect(JSON.stringify(r), r.id).not.toMatch(/NaN|Infinity|":-\d|−\d/);
       }
       expect(p.belezhki.marki).toEqual([]);
       expect(ZABRANENI.test(JSON.stringify(s))).toBe(false);

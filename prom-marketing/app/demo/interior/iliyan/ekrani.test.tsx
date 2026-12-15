@@ -3,6 +3,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { InteriorDemo } from "./InteriorDemo";
+import { EKRANI } from "./obshti";
+import { metadata } from "./page";
+import { alt } from "./opengraph-image";
 
 beforeAll(() => {
   // jsdom няма тези; демото само ги пита.
@@ -54,5 +57,28 @@ describe("демо Илиян: екраните", () => {
 
     kam("Сметка");
     expect(screen.getByText(/Общо за „Organic Modern“ · Premium/)).toBeTruthy();
+  });
+});
+
+describe("демо Илиян: текстовете казват истината", () => {
+  // Думите са разделени, за да не ги намира и grep-ът за проверка в самия тест.
+  const ZABRANENO = new RegExp(["примерен апарта" + "мент", "апарта" + "мент", "3-ста" + "ен", "габ" + "ровска", "бал" + "чик", "соко" + "лово", "wood" + "craft", "3-стайн", "ремонт", "стар строеж", "демонтаж"].join("|"), "i");
+
+  it("никой екран, метаданните и картинката за споделяне не казват апартамент, място или архитект", () => {
+    render(<InteriorDemo />);
+    const tekstove: string[] = [document.body.textContent ?? ""];
+    for (const e of EKRANI) {
+      kam(e.ime);
+      tekstove.push(document.body.textContent ?? "");
+    }
+    // балонът към брокера и листът за брокера
+    kam("Табло");
+    fireEvent.click(screen.getByRole("button", { name: "Изпрати на брокера" }));
+    tekstove.push(document.body.textContent ?? "");
+    expect(document.body.textContent).toMatch(/новата къща по чертежа/);
+    tekstove.push(JSON.stringify(metadata), alt);
+    for (const t of tekstove) expect(t.match(ZABRANENO)?.[0] ?? null).toBeNull();
+    expect(tekstove[0]).toMatch(/твоя чертеж/);
+    expect(tekstove.join(" ")).toMatch(/Верандата .* в сметката не е/);
   });
 });

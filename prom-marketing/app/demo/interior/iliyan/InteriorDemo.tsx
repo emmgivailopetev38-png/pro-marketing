@@ -44,7 +44,7 @@ import { Nachalo } from "./Nachalo";
 import { Vodach } from "./Vodach";
 import st from "./interior.module.css";
 
-/* Демото за Илиян: агентът за интериор с примерен апартамент.
+/* Демото за Илиян: агентът за интериор с къщата от неговия чертеж.
    Едно състояние (vhod) → proekt → smetka. Всеки екран чете от тях, затова
    промяна на един екран се вижда навсякъде. */
 
@@ -238,11 +238,11 @@ export function InteriorDemo() {
         <section className={`${st.sekcia} ${st.demo}`} aria-labelledby="demo-z">
           <div className={st.obvivka}>
             <h2 id="demo-z" className={`${st.h2} ${st.nePechat}`}>
-              Един проект от размерите до бюджета
+              Един проект от чертежа до бюджета
             </h2>
             <p className={`${st.sekciaPod} ${st.nePechat}`}>
               Минавай стъпките една след друга или натискай където искаш.
-              Марките са твоите. Апартаментът и цените са примерни.
+              Планът е по твоя чертеж, марките са твоите. Цените са примерни.
             </p>
 
             <div id="sistema" className={st.sistema}>
@@ -252,7 +252,7 @@ export function InteriorDemo() {
                     ИА
                   </span>
                   <span>
-                    <b>Интериор агент</b> · Проект: 3-стаен, стар строеж
+                    <b>Интериор агент</b> · Проект: къща по твоя чертеж
                   </span>
                 </p>
                 <p className={st.znachki}>
@@ -337,7 +337,7 @@ export function InteriorDemo() {
       >
         {status === "chaka" ? (
           <button type="button" className={`${st.btn} ${st.btnGlaven}`} onClick={() => vlez()}>
-            {PLAY} Влез в апартамента
+            {PLAY} Влез в къщата
           </button>
         ) : (
           <button

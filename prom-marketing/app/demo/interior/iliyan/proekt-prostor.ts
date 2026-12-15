@@ -34,7 +34,7 @@ export function sglobiVrati(steni: Stena[]): Vrati {
   const dagi: Daga[] = [];
   const podhodi: { id: string; r: R }[] = [];
   for (const o of OTVORI) {
-    if (o.vid === "prozorec" || !o.kam) continue;
+    if (o.vid === "prozorec" || o.vid === "balkonska" || !o.kam) continue;
     const s = steni.find((w) => stenaNaOtvor(o, w));
     if (!s) continue;
     const kamPlus = s.lice.plus === o.kam;

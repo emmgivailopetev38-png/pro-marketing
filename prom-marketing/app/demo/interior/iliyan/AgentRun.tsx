@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  BANI,
+  STAI,
+  ZP_CHERTEZH,
   KLASOVE,
   MARKI,
   PRODUKTI,
@@ -11,7 +12,7 @@ import {
   VARIANTI,
   variant as nameriVariant,
 } from "./danni";
-import { chislo, kvm } from "./format";
+import { kvm } from "./format";
 import { Otmetka, PLAY, broiDuma, otDoDumi, type Demo } from "./obshti";
 import { PlanSvg } from "./PlanSvg";
 import st from "./interior.module.css";
@@ -30,7 +31,7 @@ export function AgentRun({ d }: { d: Demo }) {
   const p = d.proekt;
   const s = d.smetka;
   const v = nameriVariant(d.vhod.variant);
-  const banya = BANI.find((b) => b.id === d.vhod.banya) ?? BANI[0];
+  const banya = STAI.find((x) => x.id === "banya");
   const razresheni = MARKI.filter((m) => m.vSmetkata && !d.vhod.bezMarki.includes(m.id));
   const klas = KLASOVE.find((k) => k.id === d.vhod.klas)?.ime ?? "";
   const produkti = PRODUKTI.filter((x) => !x.marka || !d.vhod.bezMarki.includes(x.marka));
@@ -39,14 +40,14 @@ export function AgentRun({ d }: { d: Demo }) {
 
   const SABITIA: Sabitie[] = [
     {
-      ime: "Чете размерите",
+      ime: "Чете чертежа",
       tyalo: (
         <>
           <p>
-            Начертах плана: {p.stai.length} помещения, {kvm(p.plosht)} общо.
-            Банята е {chislo(banya.sh)} × {chislo(banya.d)} м.
+            Пренесох плана от чертежа ти: {p.stai.length} помещения с {kvm(p.plosht)} полезна площ. Застроената е {kvm(ZP_CHERTEZH)}.
+            Банята е {kvm(banya?.plosht ?? 0)}, WC отделно.
           </p>
-          <PlanSvg proekt={p} zaglavie="Планът, начертан от размерите" className={st.agentPlan} />
+          <PlanSvg proekt={p} zaglavie="Планът по твоя чертеж" className={st.agentPlan} />
         </>
       ),
     },

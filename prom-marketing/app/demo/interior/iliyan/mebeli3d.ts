@@ -3,6 +3,7 @@
 // за да не изглеждат като сурови кутии. Кухнята и банята са в kuhnya3d.ts.
 
 import * as THREE from "three";
+import { TAVAN } from "./danni";
 import type { Mebel } from "./tipove";
 import { cilindar, kutiya, slei, svetovniUv, tuba, vartene, zavarti, type Chast } from "./geometria";
 import {
@@ -299,6 +300,33 @@ function rastenie(m: Mebel): Chast[] {
   return ch;
 }
 
+// Ъглова камина (по чертежа): триъгълна в плана, с огнище по скосената страна.
+// Поставя се с лице „N“ в югозападния ъгъл: локалното +x е на запад, гърбът е на юг.
+function kamina(m: Mebel): Chast[] {
+  const { sh, d } = m;
+  const tri = (k: number, y0: number, h: number) => {
+    const s = new THREE.Shape();
+    s.moveTo(sh / 2, d / 2);
+    s.lineTo(sh / 2 - sh * k, d / 2);
+    s.lineTo(sh / 2, d / 2 - d * k);
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, y0, 0);
+    return g;
+  };
+  const ch: Chast[] = [];
+  ch.push({ g: tri(1, 0.06, m.v - 0.06), mat: "fasada" });
+  ch.push({ g: tri(1.04, 0, 0.06), mat: "granit" });
+  ch.push({ g: tri(0.6, m.v, TAVAN - m.v - 0.002), mat: "fasada" });
+  const n = 1 / Math.SQRT2;
+  const ogan = kutiya(Math.min(sh, d) * 0.5, 0.42, 0.02, 0, 0.22, 0, 0.004);
+  zavarti(ogan, "y", -Math.PI / 4);
+  ogan.translate(-n * 0.012, 0, n * 0.012);
+  ch.push({ g: ogan, mat: "cherno" });
+  return ch;
+}
+
 function kupichki(m: Mebel): Chast[] {
   const ch: Chast[] = [{ g: kutiya(m.sh, 0.005, m.d, 0, 0, 0, 0.002), mat: "gumena" }];
   for (const s of [-1, 1]) {
@@ -436,6 +464,8 @@ export function chastiNaMebel(m: Mebel, ctx: MebelCtx): Chast[] {
       return lampaPodova(m);
     case "rastenie":
       return rastenie(m);
+    case "kamina":
+      return kamina(m);
     case "kupichki":
       return kupichki(m);
     case "zakachalka":

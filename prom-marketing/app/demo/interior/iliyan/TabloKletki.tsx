@@ -47,7 +47,7 @@ export function kletki(v: Variant, iz: Izbor): { ime: string; poz: Poziciya[] }[
         ot("Душ система", iz.smesitelDush, false),
       ],
     },
-    { ime: "Настилки", poz: [ot("Сухите стаи", iz.pod), ot("Баня и мокро помещение", iz.podBanya)] },
+    { ime: "Настилки", poz: [ot("Сухите стаи", iz.pod), ot("Баня, WC и п. пом.", iz.podBanya)] },
     { ime: "Стени", poz: [ot("Боя", iz.boyaStena), ot("Стената зад леглото", iz.akcent), ot("Таван", iz.boyaTavan)] },
     { ime: "Дограма", poz: [{ ime: "Прозорци", marka: dogMarka, artikul: dogOpis.join(" · ") || "по избор", bezKolichestva: true }] },
   ];

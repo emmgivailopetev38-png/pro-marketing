@@ -30,7 +30,7 @@ export function Vodach({ d, stapka, vidyani, kamStapka, kamKraya }: Props) {
 
   let deistvie: { tekst: string; pri: () => void } | null = null;
   if (stapka === 0 && d.status === "chaka") {
-    deistvie = { tekst: `${PLAY} Влез в апартамента`, pri: d.zapochni3d };
+    deistvie = { tekst: `${PLAY} Влез в къщата`, pri: d.zapochni3d };
   } else if (stapka === 1) {
     deistvie = {
       tekst: `Смени на „${sledvashtVariant.ime}“`,

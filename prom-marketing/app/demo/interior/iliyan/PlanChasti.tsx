@@ -1,7 +1,6 @@
-import type { Kota, Mebel } from "./tipove";
-import st from "./interior.module.css";
+import type { Mebel } from "./tipove";
 
-/* Части на плана: мебелите (символи като на архитектурен чертеж) и котите. */
+/* Части на плана: мебелите (символи като на архитектурен чертеж). Котите и надписите са в plan-nadpisi. */
 
 export const M = 100; // 1 см в SVG
 export const GRAFIT = "#24272b";
@@ -131,6 +130,14 @@ export function MebelSvg({ m, fill }: { m: Mebel; fill: string }) {
         </g>
       );
     }
+    case "kamina":
+      // ъглова камина: правият ъгъл е в югозападния ъгъл на стаята (както на чертежа)
+      return (
+        <g>
+          <path d={`M${x} ${y}L${x} ${y + h}L${x + w} ${y + h}Z`} fill="#8e8a84" {...obsht} />
+          <path d={`M${x + w * 0.2} ${y + h * 0.2}L${x + w * 0.8} ${y + h * 0.8}`} stroke="#3a3936" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+        </g>
+      );
     case "kuhnyaDolen":
       if (m.podvid === "kotlon") {
         const r = Math.min(w, h) * 0.13;
@@ -160,47 +167,4 @@ export function MebelSvg({ m, fill }: { m: Mebel; fill: string }) {
     default:
       return pravo;
   }
-}
-
-export function KotaSvg({ k, fs, cvyat }: { k: Kota; fs: number; cvyat: string }) {
-  const ax = k.a[0] * M;
-  const ay = k.a[1] * M;
-  const bx = k.b[0] * M;
-  const by = k.b[1] * M;
-  const dx = bx - ax;
-  const dy = by - ay;
-  const d = Math.hypot(dx, dy) || 1;
-  const nx = -dy / d;
-  const ny = dx / d;
-  let ugal = (Math.atan2(dy, dx) * 180) / Math.PI;
-  if (ugal > 90) ugal -= 180;
-  if (ugal <= -90) ugal += 180;
-  const t = fs * 0.32;
-  const cherta = (px: number, py: number) =>
-    `M${px - t} ${py + t}L${px + t} ${py - t}`;
-  const tx = (ax + bx) / 2 + nx * -fs * 0.42;
-  const ty = (ay + by) / 2 + ny * -fs * 0.42;
-  return (
-    <g>
-      <path
-        d={`M${ax} ${ay}L${bx} ${by}${cherta(ax, ay)}${cherta(bx, by)}`}
-        stroke={cvyat}
-        strokeWidth={1.3}
-        vectorEffect="non-scaling-stroke"
-        fill="none"
-      />
-      <text
-        x={tx}
-        y={ty}
-        fontSize={fs * 0.82}
-        fill={cvyat}
-        textAnchor="middle"
-        dominantBaseline="central"
-        transform={`rotate(${ugal} ${tx} ${ty})`}
-        className={st.planKota}
-      >
-        {k.tekst}
-      </text>
-    </g>
-  );
 }

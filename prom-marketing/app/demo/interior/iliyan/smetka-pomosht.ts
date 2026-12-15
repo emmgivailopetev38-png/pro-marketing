@@ -33,7 +33,7 @@ export function staiSteni(p: Proekt): StaiaStena[] {
       ime: s.ime,
       obik: obikolka(s),
       otvori: r2(ot.reduce((a, o) => a + o.sh * o.v, 0)),
-      vrati: r2(ot.filter((o) => o.vid !== "prozorec").reduce((a, o) => a + o.sh, 0)),
+      vrati: r2(ot.filter((o) => o.sil < 0.01).reduce((a, o) => a + o.sh, 0)), // всичко, което стига до пода
       plosht: s.plosht,
     };
   });
@@ -144,34 +144,44 @@ export function mebeliPlosti(mebeli: Mebel[]): MebelPlosti {
   return { plosht: r2(plosht), lm: r2(lm), panti, spisak };
 }
 
-// ───────── банята ─────────
+// ───────── банята и WC: плочки по стените до VISOCHINA_PLOCHKI ─────────
+
+export const S_PLOCHKI_PO_STENITE: StaiaId[] = ["banya", "wc"];
 
 export function banyaPlosti(p: Proekt) {
-  const b = p.stai.find((s) => s.id === "banya") as ProektStaia;
-  const vrata = p.otvori.find((o) => o.kam === "banya" && o.vid === "vrata");
-  const obik = obikolka(b);
-  const vrataPl = vrata ? vrata.sh * vrata.v : 0;
+  const E = 1e-6;
+  let obik = 0;
+  let vrataPl = 0;
+  let otvoriNadPlochki = 0;
+  for (const id of S_PLOCHKI_PO_STENITE) {
+    const s = p.stai.find((x) => x.id === id) as ProektStaia;
+    obik += obikolka(s);
+    for (const o of p.otvori.filter((x) => x.mezhdu[0] === id || x.mezhdu[1] === id)) {
+      const dolu = Math.max(0, Math.min(o.sil + o.v, VISOCHINA_PLOCHKI) - o.sil);
+      vrataPl += o.sh * dolu;
+      otvoriNadPlochki += o.sh * Math.max(0, o.sil + o.v - Math.max(o.sil, VISOCHINA_PLOCHKI));
+    }
+  }
   const plochkiSteni = r2(obik * VISOCHINA_PLOCHKI - vrataPl);
-  const nadPlochki = r2(obik * (TAVAN - VISOCHINA_PLOCHKI));
-  // хидроизолация: подът на банята + стените около душа до 2,00 м
+  const nadPlochki = r2(obik * (TAVAN - VISOCHINA_PLOCHKI) - otvoriNadPlochki);
+  // хидроизолация: подът на банята и WC + стените около душа до 2,00 м
+  const b = p.stai.find((s) => s.id === "banya") as ProektStaia;
+  const wc = p.stai.find((s) => s.id === "wc") as ProektStaia;
   const dush = p.mebeli.find((m) => m.vid === "dush");
   let dushSteni = 0;
   if (dush) {
     const r = mebelR(dush);
-    const B = b.r;
-    const E = 1e-6;
-    if (Math.abs(r.y0 - B.y0) < E || Math.abs(r.y1 - B.y1) < E) dushSteni += r.x1 - r.x0;
-    if (Math.abs(r.x0 - B.x0) < E || Math.abs(r.x1 - B.x1) < E) dushSteni += r.y1 - r.y0;
+    const ch = b.chasti.find((c) => r.x0 >= c.x0 - E && r.x1 <= c.x1 + E && r.y0 >= c.y0 - E && r.y1 <= c.y1 + E) ?? b.r;
+    if (Math.abs(r.y0 - ch.y0) < E || Math.abs(r.y1 - ch.y1) < E) dushSteni += r.x1 - r.x0;
+    if (Math.abs(r.x0 - ch.x0) < E || Math.abs(r.x1 - ch.x1) < E) dushSteni += r.y1 - r.y0;
   }
   return {
-    obik,
+    obik: r2(obik),
     vrataPl: r2(vrataPl),
     plochkiSteni,
     nadPlochki,
-    hidroPod: b.plosht,
+    hidroPod: r2(b.plosht + wc.plosht),
     hidroDush: r2(dushSteni * 2.0),
     dushSteni: r2(dushSteni),
-    sh: r2(b.r.x1 - b.r.x0),
-    d: r2(b.r.y1 - b.r.y0),
   };
 }

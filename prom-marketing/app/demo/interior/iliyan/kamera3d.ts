@@ -1,10 +1,10 @@
-// Камерата: „отгоре“ (орбита около апартамента без покрив), „разходка“
+// Камерата: „отгоре“ (орбита около къщата без покрив), „разходка“
 // (на 1,65 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
 // стаите (~1,2 s), преливане през бяло, когато между двете точки има стена,
 // видео разходката по VIDEO_PAT (Catmull-Rom, ~22 s) и намалено движение.
 
 import * as THREE from "three";
-import { APARTAMENT, GLEDNI_TOCHKI, VIDEO_PAT, type StaiaBtn } from "./danni";
+import { KASHTA, GLEDNI_TOCHKI, VIDEO_PAT, type StaiaBtn } from "./danni";
 import type { Scena3DRezhim } from "./tipove";
 import type { Zona } from "./sgrada3d";
 
@@ -389,7 +389,7 @@ export class Kamera {
   }
 
   orbitaObshta(aspekt = this.aspekt): Orbita {
-    const a = APARTAMENT;
+    const a = KASHTA;
     const cel = new THREE.Vector3((a.x0 + a.x1) / 2, 0.4, (a.y0 + a.y1) / 2);
     const R = 0.5 * Math.hypot(a.x1 - a.x0, a.y1 - a.y0) + 0.3;
     const tv = Math.tan((FOV_OTGORE * Math.PI) / 360);

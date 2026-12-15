@@ -1,92 +1,36 @@
-// Единственият източник на истина за демото: апартаментът в метри, отворите,
-// мебелите с реалните им размери, марките на Илиян и въпросникът.
-// Апартаментът и цените са примерни. Планът, 3D-то, проверките и сметката четат оттук.
-// Оста x е надясно, оста y е надолу (както на чертеж), таванът е на 2,60 м.
+// Данните на демото: къщата по чертежа на Илиян (danni-kashta.ts), мебелите
+// с реалните им размери, марките му и въпросникът. Цените и количествата на
+// артикул са примерни. Планът, 3D-то, проверките и сметката четат оттук.
 
-export const TAVAN = 2.6;
-export const VISOCHINA_PLOCHKI = 2.4; // плочките в банята стигат до 2,40 м
-
-export type Pravoagalnik = { x0: number; y0: number; x1: number; y1: number };
-
-export type StaiaId =
-  | "dnevna"
-  | "spalnya"
-  | "detska"
-  | "koridor"
-  | "banya"
-  | "kiler";
-
-export type Staia = {
-  id: StaiaId;
-  ime: string;
-  pod: "darvo" | "plochki";
-  r: Pravoagalnik;
-};
-
-// Банята е в основния вид 3,00 × 2,00 м. При смяна на размера proekt.ts я смалява
-// в ъгъла x 6,40 / y 4,20, а мокрото помещение поема освободеното място.
-export const STAI: Staia[] = [
-  { id: "dnevna", ime: "Дневна с кухня", pod: "darvo", r: { x0: 0, y0: 0, x1: 5.4, y1: 4.2 } },
-  { id: "spalnya", ime: "Спалня", pod: "darvo", r: { x0: 5.4, y0: 0, x1: 9.4, y1: 4.2 } },
-  { id: "detska", ime: "Детска", pod: "darvo", r: { x0: 0, y0: 4.2, x1: 3.6, y1: 7.4 } },
-  { id: "koridor", ime: "Коридор", pod: "darvo", r: { x0: 3.6, y0: 4.2, x1: 6.4, y1: 7.4 } },
-  { id: "banya", ime: "Баня с тоалетна", pod: "plochki", r: { x0: 6.4, y0: 4.2, x1: 9.4, y1: 6.2 } },
-  { id: "kiler", ime: "Мокро помещение", pod: "plochki", r: { x0: 6.4, y0: 6.2, x1: 9.4, y1: 7.4 } },
-];
-
-export const APARTAMENT: Pravoagalnik = { x0: 0, y0: 0, x1: 9.4, y1: 7.4 };
-
-// Отворите. „h“ = хоризонтална стена (y = линия), центърът е по x.
-// „v“ = вертикална стена (x = линия), центърът е по y.
-// Вратата на дневната е преместена с 10 см наляво (от x 4,40 на 4,30),
-// за да не я застъпва кухнята по дясната стена.
-export type Otvor = {
-  id: string;
-  vid: "vrata" | "vhodna" | "prozorec";
-  stena: "h" | "v";
-  liniya: number;
-  c: number;
-  sh: number;
-  v: number;
-  sil: number; // височина на долния ръб (перваз на прозореца)
-  mezhdu: [StaiaId, StaiaId | null];
-  kam?: StaiaId; // накъде се отваря вратата
-  panta?: "nachalo" | "krai"; // пантата при по-малката или по-голямата координата
-};
-
-export const OTVORI: Otvor[] = [
-  { id: "vhodna", vid: "vhodna", stena: "h", liniya: 7.4, c: 5.0, sh: 0.9, v: 2.05, sil: 0, mezhdu: ["koridor", null], kam: "koridor", panta: "nachalo" },
-  { id: "v-dnevna", vid: "vrata", stena: "h", liniya: 4.2, c: 4.3, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["dnevna", "koridor"], kam: "dnevna", panta: "nachalo" },
-  { id: "v-spalnya", vid: "vrata", stena: "h", liniya: 4.2, c: 5.95, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["spalnya", "koridor"], kam: "spalnya", panta: "nachalo" },
-  { id: "v-detska", vid: "vrata", stena: "v", liniya: 3.6, c: 5.0, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["detska", "koridor"], kam: "detska", panta: "nachalo" },
-  { id: "v-banya", vid: "vrata", stena: "v", liniya: 6.4, c: 4.75, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["banya", "koridor"], kam: "banya", panta: "nachalo" },
-  { id: "v-kiler", vid: "vrata", stena: "v", liniya: 6.4, c: 6.8, sh: 0.7, v: 2.0, sil: 0, mezhdu: ["kiler", "koridor"], kam: "kiler", panta: "krai" },
-  { id: "p-dnevna-1", vid: "prozorec", stena: "h", liniya: 0, c: 1.4, sh: 1.6, v: 1.5, sil: 0.9, mezhdu: ["dnevna", null] },
-  { id: "p-dnevna-2", vid: "prozorec", stena: "h", liniya: 0, c: 4.0, sh: 1.6, v: 1.5, sil: 0.9, mezhdu: ["dnevna", null] },
-  { id: "p-spalnya", vid: "prozorec", stena: "h", liniya: 0, c: 7.4, sh: 1.4, v: 1.5, sil: 0.9, mezhdu: ["spalnya", null] },
-  { id: "p-detska", vid: "prozorec", stena: "v", liniya: 0, c: 5.8, sh: 1.2, v: 1.5, sil: 0.9, mezhdu: ["detska", null] },
-];
-
-// Дебелини на стените. Външните са изцяло извън апартамента, а стените около
-// банята са от другата страна, така че банята е точно колкото е на плана.
-export const STENA_VANSHNA = 0.25;
-export const STENA_VATRESHNA = 0.12;
-export const STENA_BANYA = 0.1;
+export {
+  TAVAN,
+  VISOCHINA_PLOCHKI,
+  STAI,
+  STENI,
+  OTVORI,
+  KONTUR,
+  KASHTA,
+  VERANDA,
+  NAVES,
+  ZP_CHERTEZH,
+  KOTI_KASHTA,
+  STENA_VANSHNA,
+  STENA_VATRESHNA,
+  type Pravoagalnik,
+  type StaiaId,
+  type Staia,
+  type StenaDef,
+  type Otvor,
+} from "./danni-kashta";
 
 // ───────── мебели и санитария (реални размери в метри) ─────────
 
 export const RAZMERI = {
   toaletna: { sh: 0.36, d: 0.54 },
-  mivki: [
-    { sh: 0.8, d: 0.46 },
-    { sh: 0.6, d: 0.46 },
-    { sh: 0.5, d: 0.4 },
-  ],
   peralnya: { sh: 0.6, d: 0.6, v: 0.85 },
   boiler: { r: 0.225, v: 0.78 },
   leglo: { sh: 1.6, d: 2.0 },
-  detskoLeglo: { sh: 0.9, d: 2.0 },
-  divan: { sh: 2.2, d: 0.95 },
+  divan: { d: 0.9 },
   stol: { sh: 0.45, d: 0.5 },
   garderobD: 0.6,
   kuhnyaD: 0.6,
@@ -96,39 +40,32 @@ export const RAZMERI = {
   korpusV: 0.72,
   gorniNadPlota: 0.55,
   hladilnik: { sh: 0.6, d: 0.65, v: 2.0 },
+  dush: { sh: 0.9, d: 0.9 },
+  mivkaWc: { sh: 0.4, d: 0.3 },
 };
 
 // Нужни отстояния (проверките на мащаба се смятат от тях).
 export const OTSTOYANIA = {
   predToaletna: 0.6,
-  predToaletnaUdobno: 0.7,
+  toaletnaOtStena: 0.38, // от средата на тоалетната до стената отстрани
+  mivkaDoToaletna: 0.15,
+  mivkaDoKriloto: 0.05,
   predPeralnya: 0.7,
-  mivkaDoVratata: 0.1,
-  kraiLegloto: 0.9,
-  kuhnyaOstrov: 1.2,
+  kraiLegloto: 0.6,
+  kuhnyaOstrov: 1.05,
+  pateka: 0.9,
 };
 
-// Щрангът (сифонът на мивката) е на 1,37 м от горния ъгъл по стената с вратата.
-export const STRANG_V = 1.37;
+// ───────── мивката в банята: изборът на екран „Мащаб“ ─────────
+// Банята е по чертежа. Агентът слага мивката на северната стена между
+// крилото на вратата и тоалетната и проверява дали влиза.
 
-// ───────── банята в три размера ─────────
+export type MivkaId = "50" | "60" | "80";
 
-export type BanyaId = "300x200" | "240x180" | "180x160";
-
-export type Banya = {
-  id: BanyaId;
-  sh: number;
-  d: number;
-  belezhka?: string;
-  // Душът и тоалетната в локални координати (u от x 6,40 надясно, v от y 4,20 надолу).
-  dush: { u: number; v: number; sh: number; d: number };
-  toaletna: { centarV: number }; // на дясната стена, гледа наляво
-};
-
-export const BANI: Banya[] = [
-  { id: "300x200", sh: 3.0, d: 2.0, belezhka: "от разговора ни", dush: { u: 1.8, v: 0, sh: 1.2, d: 0.9 }, toaletna: { centarV: 1.55 } },
-  { id: "240x180", sh: 2.4, d: 1.8, dush: { u: 1.5, v: 0, sh: 0.9, d: 0.9 }, toaletna: { centarV: 1.35 } },
-  { id: "180x160", sh: 1.8, d: 1.6, dush: { u: 0.9, v: 0.7, sh: 0.9, d: 0.9 }, toaletna: { centarV: 0.4 } },
+export const MIVKI: { id: MivkaId; sh: number; d: number }[] = [
+  { id: "50", sh: 0.5, d: 0.4 },
+  { id: "60", sh: 0.6, d: 0.46 },
+  { id: "80", sh: 0.8, d: 0.46 },
 ];
 
 // ───────── въпросникът ─────────
@@ -183,73 +120,94 @@ export type ModulVid =
 
 export type GornoVid = "shkaf" | "absorbator" | "mikrovalnova" | "nishto";
 
+// Кухнята е по чертежа: Г-образна, по източната стена на дневната (мивката
+// под прозореца, котлонът в южния край) и по северната стена (хладилникът),
+// с остров пред нея. Въпросът „Готвите ли вкъщи?“ сменя модулите и острова.
 export type Kuhnya = {
-  dalzhina: number;
   opisanie: string;
-  moduli: { vid: ModulVid; sh: number }[]; // отдолу нагоре по стената (от вратата към прозореца)
-  gorni: { vid: GornoVid; sh: number }[]; // над модулите без колоните
-  ostrov: { sh: number; d: number } | null;
+  iztok: { vid: ModulVid; sh: number }[]; // по източната стена, от юг (котлона) на север
+  sever: { vid: ModulVid; sh: number }[]; // по северната стена, от ъгъла на запад
+  gorni: { vid: GornoVid; sh: number }[]; // над южния край, от юг на север (прозорецът остава чист)
+  ostrov: { sh: number; d: number } | null; // sh е по дължината (север–юг)
 };
 
+// Кухнята е Г-образна, както на чертежа: източният ред 3,05 м (с ъгъла) и северният
+// 2,85 м от ъгъла на запад (с хладилника на мястото на „F“), общо 5,90 л. м.
+// Отговорът на „Готвите ли вкъщи?“ сменя модулите и острова, дължината остава по чертежа.
+const GORNI: Kuhnya["gorni"] = [
+  { vid: "absorbator", sh: 0.6 },
+  { vid: "shkaf", sh: 0.3 },
+];
 export const KUHNI: Record<GotveneId, Kuhnya> = {
   pochti_ne: {
-    dalzhina: 1.8,
-    opisanie: "кухненски бокс 1,80 м с котлон и микровълнова",
-    moduli: [
-      { vid: "hladilnikPodPlot", sh: 0.6 },
-      { vid: "mivka", sh: 0.6 },
+    opisanie: "Г-образна кухня по чертежа, без остров",
+    iztok: [
       { vid: "kotlon", sh: 0.6 },
-    ],
-    gorni: [
-      { vid: "mikrovalnova", sh: 0.6 },
       { vid: "shkaf", sh: 0.6 },
-      { vid: "absorbator", sh: 0.6 },
+      { vid: "mivka", sh: 0.8 },
+      { vid: "shkaf", sh: 0.6 },
+      { vid: "shkaf", sh: 0.45 },
     ],
+    sever: [
+      { vid: "shkaf", sh: 0.42 },
+      { vid: "hladilnik", sh: 0.6 },
+      { vid: "shkaf", sh: 0.6 },
+      { vid: "shkaf", sh: 0.6 },
+      { vid: "shkaf", sh: 0.63 },
+    ],
+    gorni: GORNI,
     ostrov: null,
   },
   ponyakoga: {
-    dalzhina: 3.0,
-    opisanie: "кухня 3,00 м",
-    moduli: [
-      { vid: "hladilnik", sh: 0.6 },
-      { vid: "chekmedzheta", sh: 0.4 },
+    opisanie: "Г-образна кухня с остров",
+    iztok: [
+      { vid: "kotlon", sh: 0.6 },
+      { vid: "furna", sh: 0.6 },
       { vid: "mivka", sh: 0.8 },
       { vid: "sadomiyalna", sh: 0.6 },
-      { vid: "furna", sh: 0.6 },
+      { vid: "shkaf", sh: 0.45 },
     ],
-    gorni: [
-      { vid: "shkaf", sh: 0.4 },
-      { vid: "shkaf", sh: 0.8 },
+    sever: [
+      { vid: "shkaf", sh: 0.42 },
+      { vid: "hladilnik", sh: 0.6 },
+      { vid: "chekmedzheta", sh: 0.6 },
       { vid: "shkaf", sh: 0.6 },
-      { vid: "absorbator", sh: 0.6 },
+      { vid: "shkaf", sh: 0.63 },
     ],
-    ostrov: null,
+    gorni: GORNI,
+    ostrov: { sh: 1.2, d: 0.8 },
   },
   vseki_den: {
-    dalzhina: 3.6,
-    opisanie: "кухня 3,60 м с остров",
-    moduli: [
-      { vid: "hladilnik", sh: 0.6 },
-      { vid: "kolonaFurna", sh: 0.6 },
+    opisanie: "Г-образна кухня с колона за фурна и голям остров",
+    iztok: [
+      { vid: "kotlon", sh: 0.6 },
+      { vid: "chekmedzheta", sh: 0.6 },
       { vid: "mivka", sh: 0.8 },
       { vid: "sadomiyalna", sh: 0.6 },
-      { vid: "chekmedzheta", sh: 0.4 },
-      { vid: "shkaf", sh: 0.6 },
+      { vid: "shkaf", sh: 0.45 },
     ],
-    gorni: [
-      { vid: "shkaf", sh: 0.8 },
-      { vid: "shkaf", sh: 0.6 },
-      { vid: "shkaf", sh: 0.4 },
-      { vid: "shkaf", sh: 0.6 },
+    sever: [
+      { vid: "shkaf", sh: 0.42 },
+      { vid: "hladilnik", sh: 0.6 },
+      { vid: "kolonaFurna", sh: 0.6 },
+      { vid: "chekmedzheta", sh: 0.6 },
+      { vid: "shkaf", sh: 0.63 },
     ],
-    ostrov: { sh: 1.8, d: 0.9 },
+    gorni: GORNI,
+    ostrov: { sh: 1.6, d: 0.9 },
   },
 };
 
+// Масата е по чертежа: за 6 души. „Рядко“ я смалява до 4 места.
 export const MASI: Record<GostiId, { sh: number; d: number; mesta: number }> = {
-  ryadko: { sh: 1.6, d: 0.9, mesta: 4 },
-  petak: { sh: 2.2, d: 1.0, mesta: 8 },
+  ryadko: { sh: 1.4, d: 0.85, mesta: 4 },
+  petak: { sh: 1.8, d: 0.9, mesta: 6 },
 };
+// Центърът на масата по чертежа.
+export const MASA_CENTAR: [number, number] = [3.39, 8.1];
+// Островът и камината по чертежа: средата на острова по y и страната на камината.
+export const OSTROV_Y = 8.7;
+export const KAMINA = 1.4;
 
 // ───────── марките на Илиян (текстът му от 13.12, по категории) ─────────
 // Където в категорията има две марки, първата е за Essential, втората за Premium
@@ -390,10 +348,8 @@ export const imeMarka = (p: Produkt): string => (p.marka ? marka(p.marka).ime : 
 // ───────── изпълнение (труд): примерни ставки от–до ─────────
 
 export const TRUD = {
-  demontazh: { ime: "Демонтаж и извозване на стари настилки и мазилки", ot: 14.2, do: 17.75, za: "кв. м" },
-  zamazka: { ime: "Изравнителна замазка на подовете", ot: 12.6, do: 14.99, za: "кв. м" },
-  elektro: { ime: "Нова ел. инсталация (контакти и осветление)", ot: 38.2, do: 47.37, za: "точка" },
-  vik: { ime: "Нова ВиК инсталация (баня, кухня, пералня)", ot: 96, do: 117.12, za: "точка" },
+  elektro: { ime: "Ел. инсталация (контакти и осветление)", ot: 38.2, do: 47.37, za: "точка" },
+  vik: { ime: "ВиК инсталация (баня, WC, кухня, пералня)", ot: 96, do: 117.12, za: "точка" },
   shpaklovka: { ime: "Шпакловка, грунд и боя на стени и тавани", ot: 12.9, do: 15.61, za: "кв. м" },
   pod: { ime: "Полагане на ламинат с подложка", ot: 7.4, do: 9.18, za: "кв. м" },
   podVinil: { ime: "Полагане на водоустойчив ламинат", ot: 8.6, do: 10.75, za: "кв. м" },
@@ -424,39 +380,36 @@ export const NORMI = {
 
 // ───────── камерата: гледни точки и видео разходката ─────────
 
-export type StaiaBtn = "dnevna" | "kuhnya" | "spalnya" | "detska" | "banya";
+export type StaiaBtn = "dnevna" | "kuhnya" | "spalnya1" | "spalnya2" | "banya";
 
 export const STAI_BUTONI: { id: StaiaBtn; ime: string }[] = [
   { id: "dnevna", ime: "Дневна" },
   { id: "kuhnya", ime: "Кухня" },
-  { id: "spalnya", ime: "Спалня" },
-  { id: "detska", ime: "Детска" },
+  { id: "spalnya1", ime: "Спалня 1" },
+  { id: "spalnya2", ime: "Спалня 2" },
   { id: "banya", ime: "Баня" },
 ];
 
 // Точки в плана (x, y) за разходката: къде стои човекът и накъде гледа.
 export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [number, number] }> = {
-  dnevna: { poz: [4.3, 3.05], gleda: [0.9, 1.3] },
-  kuhnya: { poz: [2.05, 2.7], gleda: [5.2, 2.0] },
-  spalnya: { poz: [6.05, 3.2], gleda: [8.9, 1.6] },
-  detska: { poz: [3.1, 5.1], gleda: [0.6, 6.6] },
-  banya: { poz: [6.72, 4.68], gleda: [8.6, 5.5] },
+  dnevna: { poz: [5.2, 7.2], gleda: [1.0, 8.6] },
+  kuhnya: { poz: [3.6, 7.05], gleda: [8.0, 8.3] },
+  spalnya1: { poz: [4.4, 2.7], gleda: [2.4, 0.8] },
+  spalnya2: { poz: [5.5, 2.7], gleda: [7.6, 0.8] },
+  banya: { poz: [6.42, 4.55], gleda: [8.1, 5.7] },
 };
 
-// Пътят на видео разходката: през вратите, без да минава през стени.
+// Пътят на видео разходката: дневната → коридора → спалня 2 → банята,
+// през вратите, без да минава през стени.
 export const VIDEO_PAT: { poz: [number, number]; gleda: [number, number] }[] = [
-  { poz: [5.0, 7.0], gleda: [5.0, 4.0] },
-  { poz: [4.6, 5.4], gleda: [4.3, 3.0] },
-  { poz: [4.35, 4.5], gleda: [3.8, 2.6] },
-  { poz: [4.3, 3.2], gleda: [1.0, 1.4] },
-  { poz: [3.55, 2.25], gleda: [5.3, 2.0] },
-  { poz: [4.2, 3.1], gleda: [5.2, 4.9] },
-  { poz: [4.35, 4.5], gleda: [5.9, 5.0] },
-  { poz: [5.95, 4.75], gleda: [6.2, 2.4] },
-  { poz: [6.2, 3.1], gleda: [9.0, 1.6] },
-  { poz: [5.95, 4.6], gleda: [7.2, 4.8] },
-  { poz: [6.75, 4.72], gleda: [8.6, 5.6] },
-  { poz: [5.6, 5.3], gleda: [3.0, 5.1] },
-  { poz: [3.75, 5.0], gleda: [1.0, 6.0] },
-  { poz: [2.5, 5.4], gleda: [0.3, 6.2] },
+  { poz: [6.2, 7.2], gleda: [1.0, 8.5] },
+  { poz: [4.6, 7.0], gleda: [8.0, 8.3] },
+  { poz: [3.9, 6.4], gleda: [3.9, 5.0] },
+  { poz: [3.9, 4.95], gleda: [5.4, 4.4] },
+  { poz: [5.0, 4.5], gleda: [5.48, 3.0] },
+  { poz: [5.48, 3.3], gleda: [7.4, 1.2] },
+  { poz: [6.2, 2.6], gleda: [7.6, 0.6] },
+  { poz: [5.48, 3.2], gleda: [5.6, 4.6] },
+  { poz: [5.5, 4.55], gleda: [6.8, 4.55] },
+  { poz: [6.45, 4.55], gleda: [8.1, 5.8] },
 ];

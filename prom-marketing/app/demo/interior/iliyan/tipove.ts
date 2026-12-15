@@ -4,7 +4,7 @@
 // (както на чертеж), z нагоре от пода. Таванът е TAVAN от danni.ts.
 
 import type {
-  BanyaId,
+  MivkaId,
   GotveneId,
   GostiId,
   KlasId,
@@ -23,7 +23,7 @@ import type {
 export type Vhod = {
   variant: VariantId;
   klas: KlasId; // Essential или Premium
-  banya: BanyaId;
+  mivka: MivkaId; // мивката в банята: 50, 60 или 80 см
   gotvene: GotveneId;
   gosti: GostiId;
   kuche: KucheId;
@@ -33,7 +33,7 @@ export type Vhod = {
 export const NACHALEN_VHOD: Vhod = {
   variant: "A",
   klas: "essential",
-  banya: "300x200",
+  mivka: "60",
   gotvene: "ponyakoga",
   gosti: "petak",
   kuche: "ne",
@@ -47,8 +47,8 @@ export type ProektStaia = {
   ime: string;
   pod: "darvo" | "plochki";
   r: Pravoagalnik; // основният правоъгълник (за етикета и камерата)
-  chasti: Pravoagalnik[]; // целият под на стаята (при смалена баня килерът е Г-образен)
-  plosht: number; // кв. м, смятана от chasti
+  chasti: Pravoagalnik[]; // целият под (дневната и банята са с форма на Г)
+  plosht: number; // кв. м, изписаната на чертежа (тестът я сверява с chasti)
 };
 
 // Отвор в стена, по дължината на стената (абсолютни координати по оста ѝ).
@@ -65,7 +65,7 @@ export type Stena = {
   id: string;
   os: "h" | "v"; // h: стената върви по x; v: върви по y
   r: Pravoagalnik; // отпечатъкът в плана, с дебелината
-  vid: "vanshna" | "vatreshna" | "banya";
+  vid: "vanshna" | "vatreshna";
   otvori: StenaOtvor[];
   // Коя стая гледа всяко лице: „minus“ е към по-малката координата (y за h, x за v).
   lice: { minus: StaiaId | null; plus: StaiaId | null };
@@ -135,7 +135,8 @@ export type MebelVid =
   | "kupichki" // купичките на кучето
   | "shkafKoridor"
   | "zakachalka"
-  | "polica";
+  | "polica"
+  | "kamina"; // ъглова, триъгълна в плана (по чертежа)
 
 // Накъде гледа лицето на мебела. N = към y 0 (прозорците на дневната),
 // S = към по-голямо y, E = към по-голямо x, W = към x 0.
@@ -167,7 +168,7 @@ export type Kota = {
   b: [number, number]; // край в плана
   z: number; // на каква височина да стои в 3D
   tekst: string; // „3,00 м“
-  grupa: "banya" | "stai";
+  grupa: "banya" | "stai" | "kashta";
 };
 
 export type Etiket = {
@@ -206,14 +207,14 @@ export type Proekt = {
   otvori: Otvor[];
   mebeli: Mebel[];
   materiali: Record<MatKlyuch, MaterialInfo>;
-  akcentStena: { stenaId: string; strana: "minus" | "plus" } | null;
+  akcentStena: { stenaId: string; strana: "minus" | "plus"; dalzh: number } | null; // dalzh: широчината в стаята
   koti: Kota[];
   etiketi: Etiket[];
   proverki: Proverka[];
   popravki: Popravka[];
   belezhki: Belezhki;
-  peralnyaVKilera: boolean; // пералнята е изнесена от банята
-  plosht: number; // сборът на стаите, кв. м
+  peralnyaVKilera: boolean; // пералнята е в П.пом.
+  plosht: number; // сборът на помещенията, кв. м (по чертежа)
 };
 
 // ───────── сметката ─────────
@@ -228,7 +229,7 @@ export type SmetkaRed = {
   ime: string;
   marka?: string;
   kod?: string;
-  kade: string; // „Дневна, спалня, детска, коридор“
+  kade: string; // „Дневна, спалня 1, коридор“
   kolichestvo: number; // в мерната единица на цената
   edinica: string; // „кв. м“, „л“, „бр.“, „л. м“, „лист“
   kupuvane?: string; // „33 пакета по 2,22 кв. м“
@@ -247,6 +248,7 @@ export type Smetka = {
   izpalnenie: { ot: number; do: number };
   obshto: { ot: number; do: number };
   plosht: number;
+  veranda: number; // кв. м по чертежа, извън сметката
   // Площите точно както ги изреди Илиян: стени, тавани, настилки, плочки, плоскости в кухнята (кв. м, нето).
   ploshti: { steni: number; tavani: number; podove: number; plochki: number; ploskostiKuhnya: number };
 };

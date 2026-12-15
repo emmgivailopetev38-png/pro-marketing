@@ -31,7 +31,7 @@ type Kadar =
 export function EkranBroker({ d }: { d: Demo }) {
   const v = nameriVariant(d.vhod.variant);
   const { vhod, api, status } = d;
-  const kluch = [vhod.variant, vhod.klas, vhod.banya, vhod.gotvene, vhod.gosti, vhod.kuche, vhod.bezMarki.join(",")].join("|");
+  const kluch = [vhod.variant, vhod.klas, vhod.mivka, vhod.gotvene, vhod.gosti, vhod.kuche, vhod.bezMarki.join(",")].join("|");
   const [ot3d, setOt3d] = useState<{ kluch: string; src: (string | null)[] } | null>(null);
 
   // Кадрите от сцената се взимат малко след като тя е сменила материалите.
@@ -95,7 +95,7 @@ export function EkranBroker({ d }: { d: Demo }) {
           {v.tablo ? ` · сглобен по таблото ти ${v.tablo}` : ""}
         </p>
         <p className={st.a5Variant}>
-          Примерен 3-стаен апартамент · стар строеж · за цялостен ремонт · {kvm(d.proekt.plosht)}
+          Къща по твоя чертеж · план кота ±0,00 · {kvm(d.proekt.plosht)} полезна площ
         </p>
 
         <div className={tb.tabloGore}>
@@ -197,7 +197,7 @@ export function EkranBroker({ d }: { d: Demo }) {
             <p className={st.viberGlava}>Viber · брокерът от агенцията</p>
             <div className={st.viberBalon}>
               <p>
-                {`Здравей! Ето таблото за 3-стайния за цялостен ремонт. С „${v.ime}“ (${klas.ime}) клиентът влиза да живее с бюджет ${otDoDumi(o.ot, o.do)}. В PDF-а са и другите 2 варианта.`}
+                {`Здравей! Ето таблото за новата къща по чертежа. С „${v.ime}“ (${klas.ime}) интериорът излиза с бюджет ${otDoDumi(o.ot, o.do)}. В PDF-а са и другите 2 варианта.`}
               </p>
               <p className={st.viberFail}>📎 tablo-variant-{vhod.variant}.pdf · 1 страница</p>
             </div>

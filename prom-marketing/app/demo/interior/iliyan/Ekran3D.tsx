@@ -135,13 +135,13 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
         className={st.platno}
         data-cyal={cyal !== "ne" ? cyal : undefined}
         role="region"
-        aria-label="3D разходка из примерния апартамент"
+        aria-label="3D разходка из къщата по твоя чертеж"
       >
         {d.status === "chaka" ? (
           <div className={st.pregled}>
             <PlanSvg
               proekt={d.proekt}
-              zaglavie="План на апартамента"
+              zaglavie="План по твоя чертеж"
               dekorativno
               className={st.pregledPlan}
             />
@@ -151,7 +151,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
                 className={`${st.btn} ${st.btnGlaven}`}
                 onClick={d.zapochni3d}
               >
-                {PLAY} Влез в апартамента
+                {PLAY} Влез в къщата
               </button>
               <p>3D разходка в браузъра · вариант „{v.ime}“</p>
             </div>
@@ -176,7 +176,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
         {zarezhda ? (
           <div className={st.skelet} role="status">
             <span className={st.skeletKarkas} aria-hidden="true" />
-            <p>Строя апартамента от размерите…</p>
+            <p>Строя къщата по чертежа…</p>
             {bavno ? (
               <p className={st.skeletPod}>
                 Още малко. При по-бавен интернет отнема до 30 секунди.
@@ -189,7 +189,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
           <div className={st.greshka}>
             <PlanSvg
               proekt={d.proekt}
-              zaglavie="План на апартамента в мащаб, с размерите на банята"
+              zaglavie="План по чертежа в мащаб, с размерите на банята"
               razmeri
               grupaKoti="banya"
               className={st.greshkaPlan}
@@ -320,7 +320,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
             <p className={st.podskazka}>
               {d.rezhim === "razhodka"
                 ? "Плъзни по картината, за да се огледаш. Ходиш със стрелките на екрана или на клавиатурата."
-                : "Плъзни, за да завъртиш апартамента. Бутоните със стаите те водят вътре."}
+                : "Плъзни, за да завъртиш къщата. Бутоните със стаите те водят вътре."}
             </p>
           </>
         ) : null}

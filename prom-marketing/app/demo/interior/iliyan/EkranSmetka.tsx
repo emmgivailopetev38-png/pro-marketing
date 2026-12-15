@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { KLASOVE, VARIANTI, variant as nameriVariant } from "./danni";
+import { KLASOVE, TAVAN, VARIANTI, variant as nameriVariant } from "./danni";
 import { KlasIzbor } from "./KlasIzbor";
 import { chislo, otDo } from "./format";
 import { NE_VLIZAT, kolichestvo, otDoDumi, type Demo } from "./obshti";
@@ -117,6 +117,10 @@ export function EkranSmetka({ d }: { d: Demo }) {
             </div>
           ))}
         </dl>
+        <p className={st.dreben}>
+          Площите са по твоя чертеж, таванът {chislo(TAVAN)} м е примерен. Верандата {chislo(s.veranda)} кв. м е
+          на плана, в сметката не е.
+        </p>
       </section>
 
       <KlasIzbor d={d} />

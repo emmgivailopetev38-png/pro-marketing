@@ -1,20 +1,7 @@
 // Общите чисти функции на агента: правоъгълници, стаите, стените, вратите.
 // Всичко е в метри, x надясно, y надолу (виж danni.ts).
 
-import {
-  APARTAMENT,
-  BANI,
-  OTVORI,
-  STAI,
-  STENA_BANYA,
-  STENA_VANSHNA,
-  STENA_VATRESHNA,
-  type Banya,
-  type BanyaId,
-  type Otvor,
-  type Pravoagalnik,
-  type StaiaId,
-} from "./danni";
+import { OTVORI, STAI, STENI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
 import type { MatKlyuch, Mebel, MebelVid, Posoka, ProektStaia, Stena, StenaOtvor } from "./tipove";
 
 export type R = Pravoagalnik;
@@ -38,16 +25,10 @@ export function vatre(a: R, b: R): boolean {
   return a.x0 >= b.x0 - E && a.x1 <= b.x1 + E && a.y0 >= b.y0 - E && a.y1 <= b.y1 + E;
 }
 
-export function banyaPo(id: BanyaId): Banya {
-  const b = BANI.find((x) => x.id === id);
-  if (!b) throw new Error(`Няма баня ${id}`);
-  return b;
-}
-
 export function staiaR(id: StaiaId): R {
   const s = STAI.find((x) => x.id === id);
   if (!s) throw new Error(`Няма стая ${id}`);
-  return s.r;
+  return s.chasti[0];
 }
 
 // ───────── мебел от правоъгълник ─────────
@@ -96,81 +77,19 @@ export function zonaPred(r: R, lice: Posoka, t: number): R {
   return pr(r.x1, r.y0, r.x1 + t, r.y1);
 }
 
-// ───────── стаите ─────────
+// ───────── стаите и стените (по чертежа) ─────────
 
-// Банята остава в ъгъла си и се смалява; мокрото помещение поема останалото.
-export function sglobiStai(b: Banya): ProektStaia[] {
-  const banyaR = staiaR("banya");
-  const kilerR = staiaR("kiler");
-  const zona = pr(banyaR.x0, banyaR.y0, Math.max(banyaR.x1, kilerR.x1), Math.max(banyaR.y1, kilerR.y1));
-  const bR = pr(zona.x0, zona.y0, zona.x0 + b.sh, zona.y0 + b.d);
-  const kilerChasti: R[] = [pr(zona.x0, bR.y1, zona.x1, zona.y1)];
-  if (bR.x1 < zona.x1 - E) kilerChasti.push(pr(bR.x1, zona.y0, zona.x1, bR.y1));
-  return STAI.map((s) => {
-    const chasti = s.id === "banya" ? [bR] : s.id === "kiler" ? kilerChasti : [s.r];
-    const plosht = r3(chasti.reduce((a, c) => a + ploshtR(c), 0));
-    return { id: s.id, ime: s.ime, pod: s.pod, r: chasti[0], chasti, plosht };
-  });
+export function sglobiStai(): ProektStaia[] {
+  return STAI.map((s) => ({ id: s.id, ime: s.ime, pod: s.pod, r: s.chasti[0], chasti: s.chasti, plosht: s.plosht }));
 }
-
-// ───────── стените ─────────
 
 type StenaBez = Omit<Stena, "otvori">;
 
-export function sglobiSteni(stai: ProektStaia[]): Stena[] {
-  const A = APARTAMENT;
-  const TO = STENA_VANSHNA;
-  const t = STENA_VATRESHNA / 2;
-  const TB = STENA_BANYA;
-  const dn = staiaR("dnevna");
-  const de = staiaR("detska");
-  const ko = staiaR("koridor");
-  const yM = dn.y1;
-  const xD = dn.x1;
-  const xL = de.x1;
-  const bR = (stai.find((s) => s.id === "banya") as ProektStaia).r;
-  const bx0 = ko.x1;
-  const bx1 = bR.x1;
-  const by1 = bR.y1;
-  const palna = bx1 >= A.x1 - E;
-  const S = (id: string, os: "h" | "v", r: R, vid: Stena["vid"], minus: StaiaId | null, plus: StaiaId | null): StenaBez => ({
-    id,
-    os,
-    r,
-    vid,
-    lice: { minus, plus },
+export function sglobiSteni(): Stena[] {
+  return STENI.map((s) => {
+    const b: StenaBez = { id: s.id, os: s.os, r: s.r, vid: s.vid, lice: { minus: s.minus, plus: s.plus } };
+    return { ...b, otvori: otvoriNa(b) };
   });
-  const l: StenaBez[] = [
-    // външните: изцяло извън контура, ъглите са на хоризонталните
-    S("vn-dnevna-g", "h", pr(A.x0 - TO, A.y0 - TO, xD, A.y0), "vanshna", null, "dnevna"),
-    S("vn-spalnya-g", "h", pr(xD, A.y0 - TO, A.x1 + TO, A.y0), "vanshna", null, "spalnya"),
-    S("vn-dnevna-l", "v", pr(A.x0 - TO, A.y0, A.x0, yM), "vanshna", null, "dnevna"),
-    S("vn-detska-l", "v", pr(A.x0 - TO, yM, A.x0, A.y1), "vanshna", null, "detska"),
-    S("vn-detska-d", "h", pr(A.x0 - TO, A.y1, xL, A.y1 + TO), "vanshna", "detska", null),
-    S("vn-koridor-d", "h", pr(xL, A.y1, bx0, A.y1 + TO), "vanshna", "koridor", null),
-    S("vn-kiler-d", "h", pr(bx0, A.y1, A.x1 + TO, A.y1 + TO), "vanshna", "kiler", null),
-    S("vn-spalnya-d", "v", pr(A.x1, A.y0, A.x1 + TO, yM), "vanshna", "spalnya", null),
-    // вътрешните: центрирани по линията
-    S("s-dnevna-detska", "h", pr(A.x0, yM - t, xL, yM + t), "vatreshna", "dnevna", "detska"),
-    S("s-dnevna-koridor", "h", pr(xL, yM - t, xD, yM + t), "vatreshna", "dnevna", "koridor"),
-    S("s-spalnya-koridor", "h", pr(xD, yM - t, bx0, yM + t), "vatreshna", "spalnya", "koridor"),
-    S("s-detska-koridor", "v", pr(xL - t, yM + t, xL + t, A.y1), "vatreshna", "detska", "koridor"),
-    S("s-dnevna-spalnya", "v", pr(xD - t, A.y0, xD + t, yM - t), "vatreshna", "dnevna", "spalnya"),
-    // около банята: от страната далеч от банята
-    S("s-spalnya-banya", "h", pr(bx0, yM - TB, bx1, yM), "banya", "spalnya", "banya"),
-    S("s-koridor-banya", "v", pr(bx0 - TB, yM + t, bx0, by1 + TB), "banya", "koridor", "banya"),
-    S("s-banya-kiler", "h", pr(bx0, by1, palna ? A.x1 : bx1 + TB, by1 + TB), "banya", "banya", "kiler"),
-    S("s-koridor-kiler", "v", pr(bx0 - t, by1 + TB, bx0 + t, A.y1), "vatreshna", "koridor", "kiler"),
-  ];
-  if (palna) {
-    l.push(S("vn-banya-d", "v", pr(A.x1, yM, A.x1 + TO, by1), "vanshna", "banya", null));
-    l.push(S("vn-kiler-dd", "v", pr(A.x1, by1, A.x1 + TO, A.y1), "vanshna", "kiler", null));
-  } else {
-    l.push(S("vn-kiler-dd", "v", pr(A.x1, yM, A.x1 + TO, A.y1), "vanshna", "kiler", null));
-    l.push(S("s-spalnya-kiler", "h", pr(bx1, yM - t, A.x1, yM + t), "vatreshna", "spalnya", "kiler"));
-    l.push(S("s-banya-kiler-v", "v", pr(bx1, yM + t, bx1 + TB, by1), "banya", "banya", "kiler"));
-  }
-  return l.map((s) => ({ ...s, otvori: otvoriNa(s) }));
 }
 
 // Отворът е в стената, ако свързва същите две стаи и се побира по дължината ѝ.
@@ -178,6 +97,9 @@ export function stenaNaOtvor(o: Otvor, s: StenaBez): boolean {
   const staiS = [s.lice.minus, s.lice.plus];
   if (s.os !== o.stena) return false;
   if (!staiS.includes(o.mezhdu[0]) || !staiS.includes(o.mezhdu[1])) return false;
+  // оста на отвора минава през дебелината на стената
+  const [c0, c1] = s.os === "h" ? [s.r.y0, s.r.y1] : [s.r.x0, s.r.x1];
+  if (o.liniya < c0 - E || o.liniya > c1 + E) return false;
   const ot = o.c - o.sh / 2;
   const do_ = o.c + o.sh / 2;
   return s.os === "h" ? ot >= s.r.x0 - E && do_ <= s.r.x1 + E : ot >= s.r.y0 - E && do_ <= s.r.y1 + E;

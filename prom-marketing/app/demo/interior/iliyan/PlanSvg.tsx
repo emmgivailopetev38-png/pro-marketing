@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from "react";
-import type { Pravoagalnik, StaiaId } from "./danni";
-import { kvm } from "./format";
+import { NAVES, VERANDA, type Pravoagalnik, type StaiaId } from "./danni";
+
 import { cvyatOtVid } from "./obshti";
-import { GRAFIT, KotaSvg, M, MebelSvg } from "./PlanChasti";
+import { GRAFIT, M, MebelSvg } from "./PlanChasti";
+import { razpolozhi, type NadpisVid } from "./plan-nadpisi";
 import type { Mebel, Proekt } from "./tipove";
 import st from "./interior.module.css";
 
@@ -11,6 +12,14 @@ import st from "./interior.module.css";
    с non-scaling-stroke, текстът е спрямо ширината на изгледа. */
 
 const HARTIA = "#fbfaf7";
+const KLAS: Record<NadpisVid, string> = {
+  staia: st.planStaia,
+  plosht: st.planPlosht,
+  kota: st.planKota,
+  kotaKashta: st.planKota,
+  etiket: st.planEtiket,
+  dvor: st.planPlosht,
+};
 const AKCENT = "#275e4c";
 // Тези не се виждат в плана: таванни, стенни или твърде малки.
 const SKRITI = new Set<Mebel["vid"]>([
@@ -23,7 +32,7 @@ const SKRITI = new Set<Mebel["vid"]>([
 type Props = {
   proekt: Proekt;
   zaglavie: string;
-  izrez?: Pravoagalnik; // в метри; без него е целият апартамент
+  izrez?: Pravoagalnik; // в метри; без него е цялата къща с верандата
   razmeri?: boolean;
   grupaKoti?: "banya" | "vsichki";
   etiketi?: boolean; // „Врата 80 × 200 см“ и т.н. в банята
@@ -32,22 +41,6 @@ type Props = {
   dekorativno?: boolean;
   className?: string;
 };
-
-function granici(p: Proekt): Pravoagalnik {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const s of p.steni) {
-    x0 = Math.min(x0, s.r.x0);
-    y0 = Math.min(y0, s.r.y0);
-    x1 = Math.max(x1, s.r.x1);
-    y1 = Math.max(y1, s.r.y1);
-  }
-  if (!Number.isFinite(x0)) return { x0: 0, y0: 0, x1: 9.4, y1: 7.4 };
-  return { x0, y0, x1, y1 };
-}
-
 
 export function PlanSvg({
   proekt,
@@ -62,17 +55,11 @@ export function PlanSvg({
   className,
 }: Props) {
   const uid = `pl${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const g = granici(proekt);
-  const zapas = razmeri && !izrez ? 0.55 : 0.12;
-  const r = izrez ?? {
-    x0: g.x0 - zapas,
-    y0: g.y0 - zapas,
-    x1: g.x1 + zapas,
-    y1: g.y1 + zapas,
-  };
-  const vbW = (r.x1 - r.x0) * M;
-  const vbH = (r.y1 - r.y0) * M;
-  const fs = Math.max(vbW, vbH * 1.2) * 0.033;
+  const raz = razpolozhi(proekt, { izrez, razmeri, grupaKoti, etiketi, nadpisi });
+  const { vb } = raz;
+  const r = { x0: vb.x0 / M, y0: vb.y0 / M, x1: vb.x1 / M, y1: vb.y1 / M };
+  const vbW = vb.x1 - vb.x0;
+  const vbH = vb.y1 - vb.y0;
 
   const podVid = proekt.materiali.pod?.vid;
   const banyaVid = proekt.materiali.podBanya?.vid;
@@ -107,9 +94,6 @@ export function PlanSvg({
   const mebeli = [...proekt.mebeli]
     .filter((m) => !SKRITI.has(m.vid))
     .sort((a, b) => Number(b.vid === "kilim") - Number(a.vid === "kilim"));
-  const koti = razmeri
-    ? proekt.koti.filter((k) => grupaKoti === "vsichki" || k.grupa === "banya")
-    : [];
 
   return (
     <svg
@@ -128,6 +112,8 @@ export function PlanSvg({
         </clipPath>
       </defs>
       <g clipPath={`url(#${uid}c)`}>
+        <rect x={VERANDA.r.x0 * M} y={VERANDA.r.y0 * M} width={(VERANDA.r.x1 - VERANDA.r.x0) * M} height={(VERANDA.r.y1 - VERANDA.r.y0) * M} fill="#efe5d2" stroke={GRAFIT} strokeOpacity={0.5} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <rect x={NAVES.r.x0 * M} y={NAVES.r.y0 * M} width={(NAVES.r.x1 - NAVES.r.x0) * M} height={(NAVES.r.y1 - NAVES.r.y0) * M} fill="none" stroke={GRAFIT} strokeOpacity={0.45} strokeDasharray="6 5" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         {proekt.stai.flatMap((s) =>
           s.chasti.map((c, i) => (
             <rect
@@ -163,7 +149,7 @@ export function PlanSvg({
             return (
               <g key={`${s.id}-${o.id}`}>
                 <rect x={x} y={y} width={w} height={h} fill={HARTIA} />
-                {o.vid === "prozorec" ? (
+                {o.vid === "prozorec" || o.vid === "balkonska" ? (
                   <path
                     d={
                       hor
@@ -181,7 +167,7 @@ export function PlanSvg({
         )}
 
         {proekt.otvori
-          .filter((o) => o.vid !== "prozorec" && o.kam)
+          .filter((o) => (o.vid === "vrata" || o.vid === "vhodna") && o.kam)
           .map((o) => {
             const stena = proekt.steni.find((s) => s.otvori.some((x) => x.id === o.id));
             const staia = proekt.stai.find((s) => s.id === o.kam);
@@ -216,40 +202,36 @@ export function PlanSvg({
         {akcent
           ? proekt.stai
               .filter((s) => s.id === akcent)
-              .map((s) => (
-                <rect key="akcent" x={s.r.x0 * M} y={s.r.y0 * M} width={(s.r.x1 - s.r.x0) * M} height={(s.r.y1 - s.r.y0) * M} fill="none" stroke={AKCENT} strokeWidth={3} vectorEffect="non-scaling-stroke" />
+              .flatMap((s) => s.chasti)
+              .map((c, i) => (
+                <rect key={`akcent${i}`} x={c.x0 * M} y={c.y0 * M} width={(c.x1 - c.x0) * M} height={(c.y1 - c.y0) * M} fill="none" stroke={AKCENT} strokeWidth={3} vectorEffect="non-scaling-stroke" />
               ))
           : null}
 
-        {nadpisi
-          ? proekt.stai.map((s) => {
-              const sh = (s.r.x1 - s.r.x0) * M;
-              const f = Math.min(fs, (sh * 0.86) / Math.max(4, s.ime.length * 0.6));
-              const cx = ((s.r.x0 + s.r.x1) / 2) * M;
-              const cy = ((s.r.y0 + s.r.y1) / 2) * M;
-              return (
-                <text key={`n-${s.id}`} x={cx} y={cy} textAnchor="middle" className={st.planStaia} fontSize={f}>
-                  <tspan x={cx} dy={-f * 0.15}>{s.ime}</tspan>
-                  <tspan x={cx} dy={f * 1.15} fontSize={f * 0.82} className={st.planPlosht}>
-                    {kvm(s.plosht)}
-                  </tspan>
-                </text>
-              );
-            })
-          : null}
-
-        {etiketi
-          ? proekt.etiketi
-              .filter((e) => e.grupa === "banya")
-              .map((e) => (
-                <text key={e.id} x={e.poz[0] * M} y={e.poz[1] * M} textAnchor="middle" dominantBaseline="central" fontSize={fs * 0.62} className={st.planEtiket}>
-                  {e.tekst}
-                </text>
-              ))
-          : null}
-
-        {koti.map((k) => (
-          <KotaSvg key={k.id} k={k} fs={fs} cvyat={k.grupa === "banya" ? AKCENT : GRAFIT} />
+        {raz.linii.map((l) => (
+          <path
+            key={`l-${l.id}`}
+            d={`M${l.a[0]} ${l.a[1]}L${l.b[0]} ${l.b[1]}M${l.a[0] - l.t} ${l.a[1] + l.t}L${l.a[0] + l.t} ${l.a[1] - l.t}M${l.b[0] - l.t} ${l.b[1] + l.t}L${l.b[0] + l.t} ${l.b[1] - l.t}`}
+            stroke={l.banya ? AKCENT : GRAFIT}
+            strokeWidth={1.3}
+            vectorEffect="non-scaling-stroke"
+            fill="none"
+          />
+        ))}
+        {raz.nadpisi.map((n) => (
+          <text
+            key={`t-${n.id}`}
+            x={n.x}
+            y={n.y}
+            fontSize={n.fs}
+            textAnchor="middle"
+            dominantBaseline="central"
+            transform={n.vertikalen ? `rotate(-90 ${n.x} ${n.y})` : undefined}
+            fill={n.vid === "kota" || n.vid === "kotaKashta" ? (raz.linii.find((l) => l.id === n.id)?.banya ? AKCENT : GRAFIT) : undefined}
+            className={KLAS[n.vid]}
+          >
+            {n.tekst}
+          </text>
         ))}
       </g>
     </svg>

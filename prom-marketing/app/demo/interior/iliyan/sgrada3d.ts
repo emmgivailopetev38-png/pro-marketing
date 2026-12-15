@@ -3,7 +3,7 @@
 // первази по пода, завеси, подове, тавани, меки сенки в ъглите и зоната,
 // в която разходката може да се движи. Само чисти функции.
 
-import { TAVAN, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
+import { TAVAN, VERANDA, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
 import type { Proekt, ProektStaia, Stena, StenaOtvor } from "./tipove";
 import { kutiyaS, prizma, sbor, type Sbori, type V3 } from "./geometria";
 import type { MatId } from "./materiali3d";
@@ -43,7 +43,10 @@ export function postroiSgrada(p: Proekt): Sgrada {
   const plaktni: Pravoagalnik[] = [];
   for (const w of p.steni) stena(steni, w, p, plaktni);
   podove(steni, tavan, p);
-  // земята около апартамента (за изгледа отгоре)
+  // верандата по чертежа: площадка малко под пода
+  const v = VERANDA.r;
+  kutiyaS(steni, [v.x0, -0.04, v.y0], [v.x1, -0.004, v.y1], "kapak");
+  // земята около къщата (за изгледа отгоре)
   const cx = (Math.min(...p.stai.map((s) => s.r.x0)) + Math.max(...p.stai.map((s) => s.r.x1))) / 2;
   const cz = (Math.min(...p.stai.map((s) => s.r.y0)) + Math.max(...p.stai.map((s) => s.r.y1))) / 2;
   const R = 30;
@@ -69,13 +72,14 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
   };
   const banya = p.stai.find((x) => x.id === "banya");
   const oBanya: V3 = banya ? [banya.r.x0, 0, banya.r.y0] : [0, 0, 0];
+  const sPlochki = (id: StaiaId) => id === "banya" || id === "wc";
   const akc = p.akcentStena && p.akcentStena.stenaId === w.id ? p.akcentStena.strana : null;
 
   const lice = (staia: StaiaId | null, akcent: boolean, s0: number, s1: number, y0: number, y1: number, c: number, n: V3) => {
     const pasi: [number, number, MatId, V3][] = [];
     if (!staia) pasi.push([y0, y1, "fasada", [0, 0, 0]]);
     else if (akcent) pasi.push([y0, y1, "akcent", P(a0, 0, 0)]);
-    else if (staia === "banya") {
+    else if (sPlochki(staia)) {
       if (y0 < VISOCHINA_PLOCHKI) pasi.push([y0, Math.min(y1, VISOCHINA_PLOCHKI), "plochkiStena", oBanya]);
       if (y1 > VISOCHINA_PLOCHKI) pasi.push([Math.max(y0, VISOCHINA_PLOCHKI), y1, "boyaStena", [0, 0, 0]]);
     } else pasi.push([y0, y1, "boyaStena", [0, 0, 0]]);
@@ -110,7 +114,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
   }
 
   // плътните части за разходката: всичко без вратите
-  const vrati = otv.filter((o) => o.vid !== "prozorec").map((o): Interval => [o.ot, o.do]);
+  const vrati = otv.filter((o) => o.vid === "vrata" || o.vid === "vhodna").map((o): Interval => [o.ot, o.do]);
   for (const [i0, i1] of bez([[a0, a1]], vrati)) {
     plaktni.push(hor ? { x0: i0, x1: i1, y0: c0, y1: c1 } : { x0: c0, x1: c1, y0: i0, y1: i1 });
   }
@@ -129,7 +133,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
 
   for (const o of otv) {
     const info = p.otvori.find((x) => x.id === o.id);
-    if (o.vid === "prozorec") prozorec(o, w, p, hor, c0, c1, kutiya, s, P, N);
+    if (o.vid === "prozorec" || o.vid === "balkonska") prozorec(o, w, p, hor, c0, c1, kutiya, s, P, N);
     else vrata(o, info, w, hor, c0, c1, kutiya, s);
   }
 }
@@ -300,7 +304,7 @@ function vrata(o: StenaOtvor, info: Otvor | undefined, w: Stena, hor: boolean, c
 // ───────── подове, тавани, меките ъгли ─────────
 
 function podove(s: Sbori, tavan: Sbori, p: Proekt) {
-  const vrati = p.otvori.filter((o) => o.vid !== "prozorec");
+  const vrati = p.otvori.filter((o) => o.sil < 0.01);
   for (const st of p.stai) {
     const mat: MatId = st.pod === "darvo" ? "pod" : "podBanya";
     const o: V3 = [st.r.x0, 0, st.r.y0];
