@@ -4,18 +4,19 @@ import { listActiveMembers } from "./repository";
 import { last9, realEmail } from "./sreshti-zastapvane";
 import { HANGING_STATUSES, hangingCutoff, hangingForPerson, hangingScope, type HangingBooking } from "./visyashti-rules";
 import type { TeamActor } from "./session";
+import { readZamrazenCloser } from "./sreshta-closer-rules";
 
 /** Всички висящи срещи (минали, без изход) — малко редове, само полетата за съвпадение. */
-async function hangingRows(now: Date): Promise<HangingBooking[]> {
+async function hangingRows(now: Date): Promise<Array<HangingBooking & { raw_payload?: unknown }>> {
   const sb = createServiceClient();
   const { data } = await sb
     .from("bookings")
-    .select("id, scheduled_at, status, attendee_email, attendee_phone")
+    .select("id, scheduled_at, status, attendee_email, attendee_phone, raw_payload")
     .in("status", [...HANGING_STATUSES])
     .lt("scheduled_at", hangingCutoff(now).toISOString())
     .order("scheduled_at", { ascending: true })
     .limit(500);
-  return (data ?? []) as HangingBooking[];
+  return (data ?? []) as Array<HangingBooking & { raw_payload?: unknown }>;
 }
 
 /** Активните клоузъри (role sales) — „срещата е на екипа“, ако картонът е на някой от тях. */
@@ -58,7 +59,9 @@ export async function hangingCount(actor: TeamActor, now: Date = new Date()): Pr
     return data ?? [];
   };
   const [rows, data] = await Promise.all([hangingRows(now), ownedContacts()]);
-  if (!rows.length || !data.length) return 0;
+  if (!rows.length) return 0;
+  // Кой води срещата — замразеният в нея клоузър печели (15.12.2026), както списъкът в „📅 Календар“.
+  const vodeshti = scope === "own" ? new Set([member.id]) : await activeCloserIds();
   const phones = new Set<string>();
   const emails = new Set<string>();
   for (const c of data ?? []) {
@@ -68,6 +71,8 @@ export async function hangingCount(actor: TeamActor, now: Date = new Date()): Pr
     if (e) emails.add(e);
   }
   return rows.filter((b) => {
+    const z = readZamrazenCloser(b.raw_payload);
+    if (z !== undefined) return !!z.id && vodeshti.has(z.id);
     const k = last9(b.attendee_phone);
     const e = realEmail(b.attendee_email);
     return (k && phones.has(k)) || (e && emails.has(e));

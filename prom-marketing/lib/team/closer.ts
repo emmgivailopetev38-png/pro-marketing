@@ -151,6 +151,8 @@ export async function closerNaBadeshtiSreshti(args: {
   by: string;
   mode: "samo_bez" | "vsichki";
   now?: Date;
+  /** Тук се добавят пипнатите срещи и кой ги водеше преди — за поканите и известието (15.12.2026). */
+  promeneni?: Array<{ id: string; predi: string | null }>;
 }): Promise<number> {
   try {
     const now = args.now ?? new Date();
@@ -178,7 +180,10 @@ export async function closerNaBadeshtiSreshti(args: {
         .eq("id", r.id)
         // Само докато е бъдеща: ако междувременно е минала, не се пренаписва.
         .gt("scheduled_at", now.toISOString());
-      if (!error) n++;
+      if (!error) {
+        n++;
+        args.promeneni?.push({ id: r.id, predi: z?.name ?? null });
+      }
     }
     return n;
   } catch (e) {

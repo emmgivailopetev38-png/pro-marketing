@@ -71,6 +71,15 @@ describe("кой вижда и кой отбелязва", () => {
     expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, "setter-x", closers)).toBe(false);
     expect(canMarkOutcome({ kind: "owner" }, null)).toBe(true);
   });
+  it("изход: водещият срещата (замразен в нея) я отбелязва и когато картонът е при друг (15.12.2026)", () => {
+    const closers = new Set(["t", "g"]);
+    // Картонът е при сетъра, срещата я води Теодор → Теодор може, Джордж не.
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "setter-x", closers, "t")).toBe(true);
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "g" }, "setter-x", closers, "t")).toBe(false);
+    expect(canMarkOutcome({ kind: "member", role: "manager", id: "r" }, "setter-x", closers, "t")).toBe(true);
+    // Без замразен клоузър — както досега, по картона.
+    expect(canMarkOutcome({ kind: "member", role: "sales", id: "t" }, "setter-x", closers, null)).toBe(false);
+  });
   it("висящите: личните на Ивайло вижда само той", () => {
     const closers = new Set(["t", "g"]);
     const rows = [{ id: "1", closerId: "t" }, { id: "2", closerId: null }, { id: "3", closerId: "g" }];

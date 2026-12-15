@@ -8,6 +8,7 @@ import { bookingNote, byFollowup, pipelineOf, salesBucket, salesScore, type Pipe
 import { BRIEF_PREFIX, pickBriefs, type Brief } from "./brief-rules";
 import { storiesByContact, type LeadStory, type StoryRow } from "./istoria-rules";
 import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import { sreshtataENa } from "./sreshta-closer-rules";
 import type { Produkt } from "@/lib/leads/produkt";
 
 /**
@@ -154,7 +155,8 @@ export async function loadSalesBoard(actor: TeamActor, now: Date = new Date()): 
     const url = b.meeting_url && /^https?:\/\//.test(b.meeting_url) ? b.meeting_url : null;
     const upcoming = new Date(b.scheduled_at).getTime() >= now.getTime() - 3_600_000 && isLiveBooking(b.status);
     if (c && upcoming && !nextMeeting.has(c.id)) nextMeeting.set(c.id, { at: b.scheduled_at, note, url });
-    if (c || !memberId) {
+    // Моите срещи = тези, които водя (замразеният клоузър в срещата), и когато картонът е при друг (15.12.2026).
+    if (!memberId || sreshtataENa(b.raw_payload, memberId, !!c)) {
       meetings.push({ id: b.id, name: b.attendee_name, at: b.scheduled_at, contact_id: c?.id ?? null, phone: b.attendee_phone ?? c?.phone ?? null, note, meeting_url: url, status: b.status, recording_url: b.recording_url ?? null });
     }
   }

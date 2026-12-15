@@ -345,3 +345,44 @@ export function nextDays(now: Date, n: number): string[] {
   }
   return out;
 }
+
+// ── Графикът по дни за сетъра (15.12.2026, Рей: „виждаш ли ясно от кога до кога даденият
+// клоузър си е блокирал календара“) ──
+
+export interface DenGrafik {
+  /** „2026-12-15“ */
+  day: string;
+  /** „Вт 15.12“ */
+  label: string;
+  /** „12–18“ / „10–13 · 17–21“; празно = не е на линия */
+  chasove: string;
+  /** денят е нагласен отделно (отпуска, зъболекар) — различен от обичайната седмица */
+  smenen: boolean;
+}
+
+/**
+ * Следващите `days` дни от графика: кога клоузърът е на линия, и кои дни е сменил или
+ * блокирал. Без график → [] (без ограничение).
+ */
+export function grafikPoDni(g: Grafik | null, now: Date, days = 7): DenGrafik[] {
+  if (!g) return [];
+  const out: DenGrafik[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < days + 1 && out.length < days; i++) {
+    const day = dayKey(new Date(now.getTime() + i * DAY_MS));
+    if (seen.has(day)) continue;
+    seen.add(day);
+    const hs = hoursFor(g, day);
+    const obichaini = g.week[isoWeekDay(day)] ?? [];
+    const smenen = isDayOverride(g, day) && !sameHours(hs, obichaini);
+    out.push({ day, label: slotLabel(`${day}T00:00`).slice(0, -6), chasove: hoursLabel(hs), smenen });
+  }
+  return out;
+}
+
+/** „Вт 15.12 12–18 · Ср 16.12 ⛔ блокиран · Чт 17.12 14–16 (сменен)“ — един ред за сетъра. */
+export function grafikRed(dni: readonly DenGrafik[]): string {
+  return dni
+    .map((d) => `${d.label} ${d.chasove ? `${d.chasove}${d.smenen ? " (сменен)" : ""}` : d.smenen ? "⛔ блокиран" : "не работи"}`)
+    .join(" · ");
+}

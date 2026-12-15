@@ -5,6 +5,7 @@ import { buildInviteIcs, googleCalendarTemplateUrl, type IcsMethod, type IcsPers
 import { escapeHtml } from "@/lib/email/escape";
 import { activeCloser, listClosers, meetUrlFor } from "./closer";
 import { fmtSofia } from "./time";
+import { poRed } from "./po-red";
 import {
   CLOSER_MEETING_MINUTES,
   inviteUid,
@@ -62,12 +63,18 @@ async function loadBooking(id: string): Promise<BookingRow | null> {
   return (data as BookingRow | null) ?? null;
 }
 
+/** Ключът за poRed: всички записи в raw_payload на една среща от този файл вървят един след друг. */
+const redKey = (bookingId: string) => `booking-raw:${bookingId}`;
+
 async function saveState(b: BookingRow, state: CloserInviteState): Promise<void> {
-  const sb = createServiceClient();
-  // Прясно четене: между зареждането и записа друг може да е добавил свое в raw_payload.
-  const { data } = await sb.from("bookings").select("raw_payload").eq("id", b.id).maybeSingle();
-  const raw = ((data?.raw_payload ?? b.raw_payload ?? {}) as Record<string, unknown>) ?? {};
-  await sb.from("bookings").update({ raw_payload: { ...raw, closer_invite: state } }).eq("id", b.id);
+  // Прясно четене + запис едно след друго с другите покани за същата среща (lib/team/po-red.ts):
+  // /booking праща трите покани успоредно и иначе последният запис трие ключовете на другите.
+  await poRed(redKey(b.id), async () => {
+    const sb = createServiceClient();
+    const { data } = await sb.from("bookings").select("raw_payload").eq("id", b.id).maybeSingle();
+    const raw = ((data?.raw_payload ?? b.raw_payload ?? {}) as Record<string, unknown>) ?? {};
+    await sb.from("bookings").update({ raw_payload: { ...raw, closer_invite: state } }).eq("id", b.id);
+  });
 }
 
 function noteOf(b: BookingRow): string {
@@ -462,10 +469,12 @@ function readParty(raw: Record<string, unknown> | null, kind: PartyKind): PartyI
 }
 
 async function saveParty(id: string, kind: PartyKind, state: PartyInviteState): Promise<void> {
-  const sb = createServiceClient();
-  const { data } = await sb.from("bookings").select("raw_payload").eq("id", id).maybeSingle();
-  const raw = ((data?.raw_payload ?? {}) as Record<string, unknown>) ?? {};
-  await sb.from("bookings").update({ raw_payload: { ...raw, [PARTY_KEY[kind]]: state } }).eq("id", id);
+  await poRed(redKey(id), async () => {
+    const sb = createServiceClient();
+    const { data } = await sb.from("bookings").select("raw_payload").eq("id", id).maybeSingle();
+    const raw = ((data?.raw_payload ?? {}) as Record<string, unknown>) ?? {};
+    await sb.from("bookings").update({ raw_payload: { ...raw, [PARTY_KEY[kind]]: state } }).eq("id", id);
+  });
 }
 
 /** Имейлът на собственика за календара — същият, на който идват известията. */

@@ -108,6 +108,8 @@ const OT_IZHOD: Record<MeetingOutcomeRead, Izhod> = {
   dq: "dq",
   no_show: "no_show",
   cancelled: "otmenena",
+  // Пропусната от нас: не е проведена и не е „не се яви“ — в числата стои при отменените.
+  missed_by_us: "otmenena",
   held: "provedena",
 };
 

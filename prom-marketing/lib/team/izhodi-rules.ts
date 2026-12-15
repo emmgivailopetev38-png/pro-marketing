@@ -7,9 +7,11 @@
  * Петте изхода на минала среща — речникът на клоузърите (Тео, 02.12.2026):
  * closed — сделка, парите са преведени · offered — дадена оферта, още не е затворена ·
  * dq — проведена, без оферта (неквалифициран) · no_show — не се появи ·
- * cancelled — клоузърът сам е отменил/прекратил разговора (не знае за какво е, груб, пратен на уебинара…).
+ * cancelled — клоузърът сам е отменил/прекратил разговора (не знае за какво е, груб, пратен на уебинара…) ·
+ * missed_by_us — не се проведе по НАША вина, никой от нас не влезе (15.12.2026: Петър Петров чт 10.12
+ * и Ivan Kolev пт 11.12 чакаха, а клоузърът не знаеше за срещата).
  */
-export const MEETING_OUTCOMES = ["closed", "offered", "dq", "no_show", "cancelled"] as const;
+export const MEETING_OUTCOMES = ["closed", "offered", "dq", "no_show", "cancelled", "missed_by_us"] as const;
 export type MeetingOutcomeKey = (typeof MEETING_OUTCOMES)[number];
 
 export function isMeetingOutcome(v: string): v is MeetingOutcomeKey {
@@ -28,7 +30,19 @@ export interface OutcomePlan {
   closeAsDq: boolean;
   /** неявил се: Ели / екипът му звънят за нов час (сегашният път на „не се яви“) */
   callAgain: boolean;
+  /**
+   * Пропусната от нас: картонът влиза за обаждане от екипа веднага (next_followup_at = сега),
+   * за да се извиним и да запишем нов час. Без Ели и без писмо, звъни човек. Само при missed_by_us.
+   */
+  callUsNow?: true;
 }
+
+/**
+ * Срещи, които не са се провели и НЕ са по вина на човека: отменена от клоузъра и пропусната
+ * от нас. Не са „проведена“ (никакво „Радвам се, че се чухме“), не са „не се яви“ (не развалят
+ * явяването на клоузъра и не пускат звънене за неявил се).
+ */
+export const NE_PO_NEGOVA_VINA: ReadonlySet<string> = new Set(["cancelled", "missed_by_us"]);
 
 /**
  * Какво прави всеки изход. Звънене има САМО при „не се яви“ с отметнато „да го потърси
@@ -48,6 +62,10 @@ export function outcomePlan(outcome: MeetingOutcomeKey, callAgain = false): Outc
       return { bookingStatus: "no_show", salesKind: null, closeAsDq: false, callAgain };
     case "cancelled":
       return { bookingStatus: "cancelled", salesKind: null, closeAsDq: false, callAgain: false };
+    case "missed_by_us":
+      // „cancelled“, не „no_show“: излиза от „без изход“, не е неявяване на човека, не влиза в
+      // явяването и в „отменени от клоузъра“. Минала среща → покана за отмяна до човека не тръгва.
+      return { bookingStatus: "cancelled", salesKind: null, closeAsDq: false, callAgain: false, callUsNow: true };
   }
 }
 

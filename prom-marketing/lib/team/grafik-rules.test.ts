@@ -3,6 +3,8 @@ import {
   applyPreset,
   canBookLate,
   fitsGrafik,
+  grafikPoDni,
+  grafikRed,
   fitsGrafikOrLate,
   isLateSlot,
   lateSlots,
@@ -176,5 +178,26 @@ describe("графикът · 🌙 късен час от сетъра (до 20:
     const busy = [{ at: "2026-11-26T16:00:00Z", minutes: 45 }]; // чт 18:00 е заето
     const late = lateSlots(georgi, busy, new Date("2026-11-26T06:00:00Z"), { days: 2 });
     expect(late).toEqual(["2026-11-26T19:00", "2026-11-27T18:00", "2026-11-27T19:00"]);
+  });
+});
+
+describe("графикът по дни за сетъра (15.12.2026, Рей)", () => {
+  // вт 15.12.2026, 07:00 UTC = 09:00 София
+  const now = new Date("2026-12-15T07:00:00Z");
+  const g = { week: { "1": [12, 13, 14, 15, 16, 17], "2": [12, 13, 14, 15, 16, 17], "3": [12, 13, 14, 15, 16, 17], "4": [12, 13, 14, 15, 16, 17], "5": [12, 13, 14, 15, 16, 17] }, days: { "2026-12-16": [], "2026-12-17": [14, 15] } };
+  it("всеки ден: кога е на линия; блокиран и сменен ден личат", () => {
+    const dni = grafikPoDni(g, now, 4);
+    expect(dni.map((d) => d.day)).toEqual(["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]);
+    expect(dni[0]).toMatchObject({ chasove: "12–18", smenen: false });
+    expect(dni[1]).toMatchObject({ chasove: "", smenen: true });
+    expect(dni[2]).toMatchObject({ chasove: "14–16", smenen: true });
+    const red = grafikRed(dni);
+    expect(red).toContain("15.12 12–18");
+    expect(red).toContain("16.12 ⛔ блокиран");
+    expect(red).toContain("17.12 14–16 (сменен)");
+  });
+  it("събота без график в седмицата → „не работи“; без график изобщо → нищо", () => {
+    expect(grafikRed(grafikPoDni(g, new Date("2026-12-19T07:00:00Z"), 1))).toContain("не работи");
+    expect(grafikPoDni(null, now)).toEqual([]);
   });
 });

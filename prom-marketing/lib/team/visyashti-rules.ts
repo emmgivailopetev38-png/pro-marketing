@@ -56,15 +56,21 @@ export function hangingScope(viewer: { kind: "owner" } | { kind: "member"; role:
  * Може ли човекът да отбележи изхода: Ивайло — всички; мениджърът — срещите на екипа
  * (картонът е на клоузър от екипа, `closerIds`; личните срещи на Ивайло — не, след
  * ревизията 30.11.2026); клоузърът — срещите на своите картони.
+ * `meetingCloserId` — клоузърът, замразен в самата среща (raw_payload.closer, 11.12.2026). Той
+ * води срещата и отбелязва изхода ѝ и когато картонът вече е при друг (15.12.2026: срещата стоеше
+ * в „без изход“ при Теодор, а бутонът му казваше „не е на твой картон“).
  */
 export function canMarkOutcome(
   viewer: { kind: "owner" } | { kind: "member"; role: string; id: string },
   contactOwnerId: string | null | undefined,
-  closerIds: ReadonlySet<string> = new Set()
+  closerIds: ReadonlySet<string> = new Set(),
+  meetingCloserId?: string | null
 ): boolean {
   if (viewer.kind === "owner") return true;
-  if (viewer.role === "manager") return !!contactOwnerId && closerIds.has(contactOwnerId);
-  return !!contactOwnerId && contactOwnerId === viewer.id;
+  if (viewer.role === "manager") {
+    return (!!contactOwnerId && closerIds.has(contactOwnerId)) || (!!meetingCloserId && closerIds.has(meetingCloserId));
+  }
+  return (!!contactOwnerId && contactOwnerId === viewer.id) || (!!meetingCloserId && meetingCloserId === viewer.id);
 }
 
 /**

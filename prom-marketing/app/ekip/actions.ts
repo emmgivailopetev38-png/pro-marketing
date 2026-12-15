@@ -14,6 +14,7 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import { createCalBooking, isCalWriteConfigured } from "@/lib/cal/create-booking";
 import { assignContactToCloser, closerForBookingBy, closerForMeeting, closerNaPredstoyashta, meetUrlFor } from "@/lib/team/closer";
 import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "@/lib/team/closer-calendar";
+import { izvestiKlouzara } from "@/lib/team/izvestie-closer";
 import { calRefusalReason } from "@/lib/team/closer-calendar-rules";
 import {
   FREE_STATUSES,
@@ -488,6 +489,17 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         if (closer && forCloser && booking.id) {
           const own = await sendOwnerInvite(booking.id, { closerName: closer.full_name, bookedBy: actor.name });
           ownerInvited = own.ok;
+          // Клоузърът научава и в CRM-а, в личната нишка със записалия (15.12.2026). Сам на себе си — нищо.
+          await izvestiKlouzara({
+            bookingId: booking.id,
+            closer: { id: closer.id, full_name: closer.full_name },
+            zapisa: { kind: "chovek", id: actor.member?.id ?? null, name: actor.name },
+            ime: name,
+            koga: fmtSofia(meetingIso),
+            telefon: c.phone,
+            biznes: business,
+            meet: meetingUrl,
+          });
         }
 
         // Нов час за човек, който вече има предстояща среща = преместване. Старата

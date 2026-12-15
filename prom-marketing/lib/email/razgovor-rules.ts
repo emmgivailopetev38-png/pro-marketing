@@ -21,6 +21,7 @@
  * Чист файл (без база, без "server-only") — тестват се и двата двигателя с едно правило.
  */
 import { callOutcome, type CallOutcome } from "@/lib/team/napredak-rules";
+import { NE_PO_NEGOVA_VINA } from "@/lib/team/izhodi-rules";
 
 /** Изходите от обаждане, след които човекът е вдигнал и е говорил с нас. */
 export const TALK_OUTCOMES: ReadonlySet<CallOutcome> = new Set<CallOutcome>(["talked", "not_interested", "dq"]);
@@ -112,7 +113,8 @@ function minOf(a: number | null, b: number | null): number | null {
 export function bookingState(b: TalkBooking, now: number): BookingState {
   const status = str(b.status);
   const outcome = str(b.outcome);
-  if (status === "cancelled" || status === "rejected" || outcome === "cancelled") return "cancelled";
+  // „Пропусната от нас“ (missed_by_us) е като отменена: не сме говорили, писмо „Радвам се, че се чухме“ не тръгва.
+  if (status === "cancelled" || status === "rejected" || NE_PO_NEGOVA_VINA.has(outcome)) return "cancelled";
   if (status === "no_show" || outcome === "no_show") return "no_show";
   if (status === "completed" || HELD_OUTCOMES.has(outcome)) return "held";
   const at = ms(b.scheduled_at);
@@ -234,7 +236,7 @@ export function talkSignals(input: {
         const b = bid ? byId.get(bid) : undefined;
         const when = (b ? ms(b.scheduled_at) : null) ?? at;
         if (o === "no_show") noShow(when);
-        else if (o === "cancelled") break;
+        else if (NE_PO_NEGOVA_VINA.has(o)) break;
         else {
           held(when);
           if (o === "dq" || md.dq === true) s.saidNo = true;

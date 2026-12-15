@@ -3,8 +3,8 @@ import { bookingOutcome, CANCEL_REASONS, isMeetingOutcome, MEETING_OUTCOMES, out
 import { callStats, closerStats, type NapredakActivity, type NapredakBooking, type PersonRef, type Window } from "./napredak-rules";
 
 describe("петте изхода на среща → статус, етап, звънене", () => {
-  it("петте ключа", () => {
-    expect([...MEETING_OUTCOMES]).toEqual(["closed", "offered", "dq", "no_show", "cancelled"]);
+  it("петте ключа + „пропусната от нас“ (15.12.2026)", () => {
+    expect([...MEETING_OUTCOMES]).toEqual(["closed", "offered", "dq", "no_show", "cancelled", "missed_by_us"]);
     expect(isMeetingOutcome("completed")).toBe(false);
     expect(CANCEL_REASONS).toContain("пренасочен към уебинара");
   });

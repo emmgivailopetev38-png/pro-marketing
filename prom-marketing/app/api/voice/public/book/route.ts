@@ -14,6 +14,8 @@ import { escapeHtml as esc } from "@/lib/text/escape";
 import { assignMeetingToCloser, closerForMeeting } from "@/lib/team/closer";
 import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import { ivailoEventSlug } from "@/lib/team/split-rules";
+import { izvestiKlouzara } from "@/lib/team/izvestie-closer";
+import { fmtSofia } from "@/lib/team/time";
 
 export const dynamic = "force-dynamic";
 
@@ -232,6 +234,19 @@ export async function POST(request: Request) {
       closer_by: "Ели",
     });
     if (booking.error) console.error("[voice/public/book] crm", booking.error);
+    // Клоузърът научава и в CRM-а (15.12.2026) — освен поканата през Cal.com.
+    if (closer && booking.id && booking.created) {
+      await izvestiKlouzara({
+        bookingId: booking.id,
+        closer: { id: closer.id, full_name: closer.full_name },
+        zapisa: { kind: "eli" },
+        ime: d.ime,
+        koga: fmtSofia(start),
+        telefon,
+        biznes: d.deynost,
+        meet: meetingUrl,
+      });
+    }
     if (meetingUrl && booking.id) {
       await updateBooking({ id: booking.id, meeting_url: meetingUrl }).catch(() => {});
     }

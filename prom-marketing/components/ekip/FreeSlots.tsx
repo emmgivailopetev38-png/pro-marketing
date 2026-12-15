@@ -67,6 +67,11 @@ export function FreeSlots() {
     <div ref={ref} className="mt-1.5 space-y-1">
       {shown.map((c) => (
         <div key={c.id} className="text-[11px] leading-snug text-emerald-200/80">
+          {c.scheduled && c.grafik && (
+            <div className="mb-0.5 text-sky-200/80">
+              <span className="font-semibold">🗓 {all.length > 1 ? `${c.name} е на линия:` : "На линия:"}</span> <span className="break-words">{c.grafik}</span>
+            </div>
+          )}
           <span className="font-semibold">🕒 {all.length > 1 ? `${c.name} е свободен:` : "Свободни часове:"}</span>{" "}
           {!c.scheduled ? (
             <span className="text-emerald-200/60">няма график — всеки свободен час от 10:00</span>

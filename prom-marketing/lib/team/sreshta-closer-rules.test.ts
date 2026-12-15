@@ -4,6 +4,7 @@ import {
   closerNaSreshta,
   readZamrazenCloser,
   slejRawPayload,
+  sreshtataENa,
   zamraziCloser,
   zapisaOt,
   type CloserChlen,
@@ -161,5 +162,20 @@ describe("slejRawPayload — повторен запис на същата ср�
       source: "booking",
       notes: "Записа се сам от /booking · води Теодор",
     });
+  });
+});
+
+describe("„моите срещи“ в Продажби следват водещия срещата (15.12.2026)", () => {
+  const z = (id: string | null) => ({ closer: id ? { id, name: "x", at: "", by: "сайта" } : null });
+  it("замразен при мен → моя, и картонът да е при сетъра", () => {
+    expect(sreshtataENa(z("m-teo"), "m-teo", false)).toBe(true);
+  });
+  it("замразен при друг или при Ивайло → не е моя, и картонът да е мой", () => {
+    expect(sreshtataENa(z("m-g"), "m-teo", true)).toBe(false);
+    expect(sreshtataENa(z(null), "m-teo", true)).toBe(false);
+  });
+  it("без замразен (стара среща) → по картона", () => {
+    expect(sreshtataENa({ notes: "x" }, "m-teo", true)).toBe(true);
+    expect(sreshtataENa({ notes: "x" }, "m-teo", false)).toBe(false);
   });
 });

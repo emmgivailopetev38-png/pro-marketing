@@ -112,3 +112,19 @@ export function realEmail(email: string | null | undefined): string | null {
   if (!e || /^(bez-imeil@promarketing\.pw|unknown@unknown)$|\+glas-/.test(e)) return null;
   return e;
 }
+
+/**
+ * Срещата минава при друг клоузър (Ивайло сменя водещия на картона, 15.12.2026): какво става
+ * с поканата в календарите. Досега замразеният клоузър в срещата се сменяше, а поканата
+ * оставаше при стария — новият не я виждаше в Google Календар, старият виждаше чужда среща.
+ *   cancelOld — живата покана е у някой друг → маха се от неговия календар;
+ *   sendNew   — новият има имейл и още няма жива покана за тази среща → получава я.
+ * Само клоузърите; поканата до човека не се пипа (той не разбира за смяната).
+ */
+export function pokanaPriSmyana(raw: unknown, novEmail: string | null | undefined): { cancelOld: boolean; sendNew: boolean } {
+  const st = readInviteState(raw);
+  const nov = (novEmail ?? "").trim().toLowerCase();
+  const zhiva = !!st && !st.cancelled_at;
+  const uNego = zhiva && !!nov && st!.to.trim().toLowerCase() === nov;
+  return { cancelOld: zhiva && !uNego, sendNew: !!nov && !uNego };
+}

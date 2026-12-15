@@ -17,6 +17,8 @@ import { ZatopliBtn } from "./Zatoplyane";
  * текстът отива в историята на картона и се пази при смяна на бутона.
  * 07.12.2026 (оперативката): „🔥 Затопли“ — в „🙈 Не се яви“ и след записан „не се яви“ / „оферта“
  * излизат затоплящите материали (видео, отзив, PDF) с готово съобщение с името на човека.
+ * 15.12.2026 (Теодор, Сезер): „🙋 Пропусната от нас“ — никой от нас не влезе. Не е неявяване на
+ * човека, не разваля процента, нищо не му се праща; картонът е за обаждане сега.
  */
 
 const FIELD =
@@ -29,6 +31,7 @@ const BUTTONS: Array<{ key: MeetingOutcomeKey; label: string; cls: string }> = [
   { key: "dq", label: "🚫 Проведена · без оферта (DQ)", cls: "border-white/20 text-[var(--color-text-secondary)]" },
   { key: "no_show", label: "🙈 Не се яви", cls: "border-rose-400/40 text-rose-200" },
   { key: "cancelled", label: "❌ Отменена от мен", cls: "border-orange-400/40 text-orange-200" },
+  { key: "missed_by_us", label: "🙋 Пропусната от нас", cls: "border-sky-400/40 text-sky-200" },
 ];
 
 export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingId: string; name: string; when: string; /** звъни ли Ели сама на неявилите се */ eli?: boolean }) {
@@ -137,6 +140,16 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
               />
               <Story value={note} onChange={setNote} placeholder="Как мина, какво се разбрахте… (по желание)" />
               <Submit cls="border-orange-400/50 bg-orange-500/15 text-orange-100">❌ Запиши: отменена от мен</Submit>
+            </>
+          )}
+
+          {open === "missed_by_us" && (
+            <>
+              <p className="text-[var(--color-text-secondary)]">
+                Срещата ({when}) не се проведе по наша вина: никой от нас не влезе. Не се брои като неявяване на {who} и не разваля процента ти. Нищо не се праща на човека. Картонът излиза за обаждане сега: звънни, извини се и запиши нов час.
+              </p>
+              <Story value={note} onChange={setNote} placeholder="Какво стана: не видях срещата, нямаше покана, бях на друга среща… (по желание)" />
+              <Submit cls="border-sky-400/50 bg-sky-500/15 text-sky-100">🙋 Запиши: пропусната от нас</Submit>
             </>
           )}
 

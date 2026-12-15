@@ -8,7 +8,7 @@ import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { loadOwnedKontakti, sreshtaInfo, type OwnedIndex } from "./sreshta-kontakt";
 import { feedToken, isLive, zaEkipa, type CalMeeting } from "./kalendar-rules";
 import { HANGING_STATUSES } from "./visyashti-rules";
-import { freeSlots, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
+import { freeSlots, grafikPoDni, grafikRed, lateSlots, readGrafik, type Grafik } from "./grafik-rules";
 import { readMeetingNotes } from "./sreshta-belezhki";
 import { zapisaOt } from "./sreshta-closer-rules";
 import { bukerNaSreshta } from "./sreshti-filtar-rules";
@@ -221,6 +221,8 @@ export interface CloserSlots {
   slots: string[];
   /** 🌙 късните часове след графика до 20:00 (делник) — за сетъра, когато лийдът може само вечер */
   late: string[];
+  /** „Вт 15.12 12–18 · Ср 16.12 ⛔ блокиран …“ — кога е на линия и кои дни е блокирал (15.12.2026, Рей) */
+  grafik: string;
 }
 
 /** Свободните часове на клоузърите по графиците им — за „Записах среща“ и за отказа при зает час. */
@@ -236,6 +238,7 @@ export async function freeSlotsByCloser(now: Date = new Date(), onlyId?: string 
         scheduled: !!c.grafik,
         slots: freeSlots(c.grafik, busy, now, { days: 7, limit }),
         late: lateSlots(c.grafik, busy, now, { days: 7, limit: 6 }),
+        grafik: grafikRed(grafikPoDni(c.grafik, now, 7)),
       };
     });
 }

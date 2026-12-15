@@ -39,4 +39,12 @@ describe("MeetingOutcome · „📝 Какво се случи на срещат
     fireEvent.click(screen.getByRole("button", { name: /без оферта \(DQ\)/ }));
     expect(story().value).toBe("търси само безплатно, пратих го към уебинара");
   });
+
+  it("🙋 „Пропусната от нас“ (15.12.2026): праща изхода missed_by_us, описанието не е задължително", () => {
+    const { container } = render(<MeetingOutcome bookingId="b1" name="Петър Петров" when="чт 10.12 10:00" />);
+    fireEvent.click(screen.getByRole("button", { name: /Пропусната от нас/ }));
+    expect(story().required).toBe(false);
+    expect((container.querySelector('input[name="outcome"]') as HTMLInputElement).value).toBe("missed_by_us");
+    expect(screen.getByText(/Нищо не се праща на човека/)).toBeTruthy();
+  });
 });

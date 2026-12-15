@@ -385,6 +385,8 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           )}
         </ul>
       )}
+      {/* На телефона кутията със скрол не личи (15.12.2026) — казваме, че по-старите са вътре. */}
+      {notes.length > 3 && <p className="mt-1 text-[10px] text-[var(--color-text-tertiary)]">↕ Всички {notes.length} са тук: превърти в кутията за по-старите.</p>}
 
       {(lead.form_answers.length > 0 || lead.company || lead.email) && (
         <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">

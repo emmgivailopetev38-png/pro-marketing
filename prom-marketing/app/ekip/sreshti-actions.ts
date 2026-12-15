@@ -20,6 +20,7 @@ import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { activeCloserIds } from "@/lib/team/visyashti";
 import { ZVAN_IZHODI, zvanZaSreshta, type ZvanIzhod } from "@/lib/team/sreshti-filtar-rules";
+import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
 
 /**
  * Изходът от минала среща, от водещия ѝ — петте изхода на клоузърите (Тео, 02.12.2026):
@@ -29,7 +30,11 @@ import { ZVAN_IZHODI, zvanZaSreshta, type ZvanIzhod } from "@/lib/team/sreshti-f
  *   🙈 Не се яви            → „no_show“; звъни се САМО ако е отметнато „да го потърси екипът/Ели пак“
  *                             (тогава — сегашният път: Ели или опашката „🙈 Не се яви“, lib/team/noshow.ts);
  *   ❌ Отменена от мен      → „cancelled“ + причината в историята; никакво звънене, нищо към човека.
- * Член на екипа отбелязва само срещи на свои картони (мениджърът — и на екипа); Ивайло — всички.
+ *   🙋 Пропусната от нас    → „cancelled“ (15.12.2026, никой от нас не влезе): не е неявяване на човека,
+ *                             не разваля явяването на клоузъра, нищо не се праща на човека; картонът
+ *                             влиза за обаждане от екипа веднага (извинение + нов час), без Ели.
+ * Член на екипа отбелязва срещите на свои картони и тези, които води (замразеният клоузър в срещата);
+ * мениджърът — и на екипа; Ивайло — всички.
  * „📝 Какво се случи на срещата“ (note, 04.12.2026, Тео) — при DQ задължително; за 💰/📄 отива през
  * Продажби (в тяхната активност), за останалите — в тялото на meeting_outcome; цялото, без рязане на 300.
  */
@@ -74,7 +79,8 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   if (actor.kind === "member") {
     // Мениджърът отбелязва и висящите срещи на екипа (30.11.2026); консултантът само гледа.
     if (isKonsultant(actor.member)) return { ok: false, error: "Консултантът само гледа — изхода го отбелязва водещият срещата." };
-    if (!canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId, await activeCloserIds())) {
+    const vodi = readZamrazenCloser(b.raw_payload)?.id ?? null;
+    if (!canMarkOutcome({ kind: "member", role: actor.member.role, id: actor.member.id }, ownerId, await activeCloserIds(), vodi)) {
       return {
         ok: false,
         error: actor.member.role === "manager" ? "Тази среща не е на екипа (води я Ивайло) — изхода ѝ го отбелязва той." : "Тази среща не е на твой картон.",
@@ -105,7 +111,9 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   const r = await updateBooking({ id: bookingId, status: plan.bookingStatus });
   if (r.error) return { ok: false, error: `Не се записа: ${r.error}` };
   // Изходът и в самата среща — за числата (Затворени / Оферта / DQ / Отменени от клоузъра), и без картон.
-  const raw = ((b.raw_payload as Record<string, unknown> | null) ?? {}) as Record<string, unknown>;
+  // Прясно четене: updateBooking може да е записал в raw_payload (поканите) — не се връща старото.
+  const { data: fresh } = await sb.from("bookings").select("raw_payload").eq("id", bookingId).maybeSingle();
+  const raw = ((fresh?.raw_payload ?? b.raw_payload ?? {}) as Record<string, unknown>) ?? {};
   await sb
     .from("bookings")
     .update({ raw_payload: { ...raw, outcome, outcome_by: actor.name, outcome_at: new Date().toISOString(), ...(reason ? { outcome_reason: reason } : {}), ...(note ? { outcome_note: note } : {}) } })
@@ -121,12 +129,17 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
         .update({ stage: alignStage(stage as Parameters<typeof alignStage>[0], "not_interested"), followup_status: "not_interested", next_followup_at: null })
         .eq("id", contact.id);
     }
+    if (plan.callUsNow) {
+      // Никой лийд не изпада: картонът е за обаждане сега — извинение и нов час, звъни човек от екипа.
+      await sb.from("contacts").update({ followup_status: "needs_call", next_followup_at: new Date().toISOString() }).eq("id", contact.id);
+    }
     const TITLE: Record<MeetingOutcomeKey, string> = {
       closed: `💰 Срещата се проведе · затворена, сделка · ${when}`,
       offered: `📄 Срещата се проведе · дадена оферта · ${when}`,
       dq: `🚫 Срещата се проведе · без оферта, неквалифициран (DQ) · ${when}`,
       no_show: `🙈 Не се яви на срещата · ${when}${plan.callAgain ? "" : " · без звънене"}`,
       cancelled: `❌ Срещата е отменена от ${actor.name} · ${when}`,
+      missed_by_us: `🙋 Срещата не се проведе по наша вина (никой от нас не влезе) · ${when}`,
     };
     // Преди бележката за неявилия се (kind: noshow) — иначе Ели би я сметнала за „говорили след пропуснатия час“.
     await sb.from("contact_activities").insert({
@@ -145,6 +158,7 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
         ...(outcome === "dq" ? { dq: true } : {}),
         ...(outcome === "cancelled" ? { reason } : {}),
         ...(outcome === "no_show" ? { call_again: plan.callAgain } : {}),
+        ...(outcome === "missed_by_us" ? { nasha_vina: true } : {}),
       },
     });
   }
@@ -153,7 +167,11 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   if (outcome === "closed") message = `Записано: затворена, сделка. ${salesMsg}`.trim();
   else if (outcome === "offered") message = `Записано: проведена, дадена оферта. ${salesMsg}`.trim();
   else if (outcome === "dq") message = "Записано: проведена, без оферта (DQ). Описанието е в историята на картона; той е затворен и влиза в DQ процента на срещите.";
-  else if (outcome === "cancelled") message = "Записано: отменена от теб. Никой не звъни и нищо не се праща на човека — причината е в историята на картона.";
+  else if (outcome === "missed_by_us") {
+    message = contact
+      ? "Записано: пропусната от нас. Не се брои като неявяване и нищо не се праща на човека. Картонът е за обаждане сега: звънни, извини се и запиши нов час."
+      : "Записано: пропусната от нас. Не се брои като неявяване и нищо не се праща на човека. ⚠️ Картон в CRM-а няма, звънни му по телефона от срещата.";
+  } else if (outcome === "cancelled") message = "Записано: отменена от теб. Никой не звъни и нищо не се праща на човека — причината е в историята на картона.";
   else if (!plan.callAgain) {
     message = "Записано: не се яви. Никой не му звъни автоматично — ако искаш нов час, звънни ти или го отбележи пак с „да го потърси екипът/Ели“.";
   } else {

@@ -12,6 +12,7 @@ import { freeSlots, readGrafik } from "./grafik-rules";
 import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive } from "./kalendar-rules";
 import { notifyOwnerBooking } from "./notify";
+import { izvestiKlouzara } from "./izvestie-closer";
 import { fmtSofia, isoToSofiaLocal, sofiaLocalToIso } from "./time";
 import type { TeamMember } from "./types";
 
@@ -191,7 +192,19 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   if (booking.error || !booking.id) return { ok: false, error: "Записът не мина. Опитай пак или звънни.", code: "server" };
 
   // Срещата отива в календара на клоузъра, на човека и на Ивайло (свободно време, за Fathom).
+  // Трите пишат в raw_payload на срещата — един след друг (lib/team/po-red.ts), без да се трият.
+  // Клоузърът научава и в CRM-а (15.12.2026: Петър Петров и Ivan Kolev чакаха, никой не влезе).
   await Promise.all([
+    izvestiKlouzara({
+      bookingId: booking.id,
+      closer: { id: closer.id, full_name: closer.full_name },
+      zapisa: { kind: "sait", otKade },
+      ime: name,
+      koga: when,
+      telefon: phone,
+      biznes: business,
+      meet: meetUrl,
+    }),
     sendCloserInvite({ bookingId: booking.id, why: `записа се сам от ${otKade}`, leadInvited: true, recipient: { name: closer.full_name, email: closer.email! } }).catch(() => null),
     sendLeadInvite(booking.id, { vsl: otRazgovor ? "pari-s-ai" : null }).catch(() => null),
     sendOwnerInvite(booking.id, { closerName: closer.full_name, bookedBy: "сайта (/booking)" }).catch(() => null),

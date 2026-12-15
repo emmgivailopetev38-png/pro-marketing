@@ -128,6 +128,16 @@ describe("бележките стоят на картата", () => {
     expect(screen.getByRole("button", { name: /Запиши бележката/ })).toHaveAttribute("value", "note");
   });
 
+  it("15.12.2026: всичките 12 бележки са в списъка със скрол, с подсказка за телефона", () => {
+    const notes = Array.from({ length: 12 }, (_, i) => ({ body: `бележка ${i + 1}`, at: `2026-12-${String(14 - i).padStart(2, "0")}T10:00:00.000Z`, by: "Теодор" }));
+    render(<LeadCard lead={{ ...lead, team_notes: notes }} mode="waiting" />);
+    const list = screen.getByRole("list", { name: "Бележки" });
+    expect(list.querySelectorAll("li")).toHaveLength(12);
+    expect(list.className).toContain("overflow-y-auto");
+    expect(screen.getByText(/бележка 12/)).toBeInTheDocument();
+    expect(screen.getByText(/Всички 12 са тук/)).toBeInTheDocument();
+  });
+
   it("без бележки няма празен списък", () => {
     render(<LeadCard lead={{ ...lead, team_notes: [] }} mode="fresh" />);
     expect(screen.queryByRole("list", { name: "Бележки" })).not.toBeInTheDocument();

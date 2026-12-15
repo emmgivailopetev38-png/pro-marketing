@@ -1,0 +1,77 @@
+/**
+ * Известието до клоузъра за нова среща — в „💬 Съобщения“ на CRM-а (15.12.2026).
+ *
+ * Петър Петров се записа сам от /razgovor за чт 10.12, 10:00 и Ivan Kolev за пт 11.12, 19:00.
+ * Поканата до клоузъра беше само .ics по имейл (и при /booking можеше да се изгуби, виж
+ * lib/team/po-red.ts). Клоузърът не знаеше и никой не влезе. Сега всяка среща, която пада
+ * на клоузър и не я е записал той сам, оставя съобщение в личната му нишка в CRM-а
+ * (значката „непрочетени“ в менюто): от сайта и от Ели в нишката „Ивайло · клоузър“,
+ * от сетъра в нишката „сетър · клоузър“.
+ *
+ * Чисти правила без база; пращането е в izvestie-closer.ts.
+ */
+import { directKey } from "./messages-rules";
+
+export interface NovaSreshtaZaCloser {
+  bookingId: string;
+  closer: { id: string; full_name: string };
+  /** кой я записа: човек от екипа (id = team_members.id, null = Ивайло) или вход без човек */
+  zapisa:
+    | { kind: "chovek"; id: string | null; name: string }
+    | { kind: "sait"; otKade: string }
+    | { kind: "eli" }
+    /** Ивайло смени водещия на картона → бъдещата среща минава при този клоузър */
+    | { kind: "predadena"; by: string; ot: string | null };
+  ime: string;
+  /** „чт 10.12 10:00“ — fmtSofia */
+  koga: string;
+  telefon?: string | null;
+  biznes?: string | null;
+  meet?: string | null;
+  /** https://promarketing.pw */
+  site: string;
+}
+
+export interface IzvestieSaobshtenie {
+  key: string;
+  authorKey: string;
+  authorName: string;
+  body: string;
+}
+
+/** null — клоузърът сам си е записал срещата (знае я). */
+export function izvestieZaNovaSreshta(a: NovaSreshtaZaCloser): IzvestieSaobshtenie | null {
+  const z = a.zapisa;
+  if (z.kind === "chovek" && z.id === a.closer.id) return null;
+  const parvo = a.closer.full_name.trim().split(/\s+/)[0] || a.closer.full_name;
+  const otKogo =
+    z.kind === "sait"
+      ? `Записа се сам от ${z.otKade}`
+      : z.kind === "eli"
+        ? "Записа я Ели (гласовият агент)"
+        : z.kind === "predadena"
+          ? `${z.by} ти прехвърли срещата${z.ot ? ` (беше при ${z.ot})` : ""}`
+          : `Записа я ${z.name}`;
+  const body = [
+    `📅 ${parvo}, имаш нова среща: ${a.ime.trim() || "без име"} · ${a.koga} (София)`,
+    `${otKogo}. Водиш я ти.`,
+    a.biznes?.trim() ? `Дейност: ${a.biznes.trim()}` : null,
+    a.telefon?.trim() ? `Телефон: ${a.telefon.trim()}` : null,
+    a.meet?.trim() ? `Meet: ${a.meet.trim()}` : null,
+    `Срещата: ${a.site.replace(/\/$/, "")}/ekip/liid/sreshta/${a.bookingId}`,
+    "Срещата е в „📅 Календар“ в CRM-а. Поканата за Google Календар е на имейла ти.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  if (z.kind === "predadena") return { key: directKey("owner", a.closer.id), authorKey: "owner", authorName: z.by, body };
+  if (z.kind === "chovek") {
+    const author = z.id ?? "owner";
+    return { key: directKey(author, a.closer.id), authorKey: author, authorName: z.name, body };
+  }
+  return {
+    key: directKey("owner", a.closer.id),
+    authorKey: z.kind === "sait" ? "site:booking" : "site:eli",
+    authorName: z.kind === "sait" ? `🌐 Сайтът (${z.otKade})` : "📞 Ели",
+    body,
+  };
+}

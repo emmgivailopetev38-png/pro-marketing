@@ -211,6 +211,8 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
               </div>
             ))}
             </div>
+            {/* На телефона кутията със скрол не личи (15.12.2026) — казваме, че по-старите са вътре. */}
+            {row.stories.length > 3 && <p className="text-[10px] text-[var(--color-text-tertiary)]">↕ Всички {row.stories.length} са тук: превърти в кутията за по-старите.</p>}
           </div>
         )}
         {row.brief && <BriefBox brief={row.brief} />}

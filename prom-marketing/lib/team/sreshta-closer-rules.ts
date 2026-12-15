@@ -94,6 +94,17 @@ export function closerNaSreshta(
   return { closerId: null, closer: null };
 }
 
+/**
+ * Стои ли срещата в „💼 Продажби · моите срещи“ на този член на екипа (15.12.2026). Замразеният
+ * в срещата клоузър печели: неговата е, и когато картонът е при друг (сетъра); на друг клоузър
+ * или на Ивайло — не е негова, дори картонът да е негов. Без замразен — по картона, както досега.
+ */
+export function sreshtataENa(raw: unknown, memberId: string, kartonatENegov: boolean): boolean {
+  const z = readZamrazenCloser(raw);
+  if (z === undefined) return kartonatENegov;
+  return z.id === memberId;
+}
+
 // ── Кой я е букнал ──────────────────────────────────────────────────────────
 
 /** Подписът на екипа в бележката: „… · Записа: Сезер Дурмуш“. „Записа се сам“ няма двоеточие. */
