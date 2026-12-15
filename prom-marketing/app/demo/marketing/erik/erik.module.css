@@ -8,7 +8,7 @@
 :where(.koren) p, :where(.koren) ul, :where(.koren) ol, :where(.koren) dl, :where(.koren) dd, :where(.koren) figure {margin:0; padding:0}
 :where(.koren) ul, :where(.koren) ol {list-style:none}
 :where(.koren) h1, :where(.koren) h2, :where(.koren) h3 {margin:0; font-family:var(--e-display), "Arial Narrow", sans-serif; font-weight:600; line-height:1.1; text-wrap:balance}
-.koren button, .koren input {font:inherit; color:inherit}
+:where(.koren) button, :where(.koren) input {font:inherit; color:inherit}
 .koren :focus-visible {outline:3px solid #1d6fd6; outline-offset:2px; border-radius:6px}
 
 .obvivka {width:100%; max-width:1140px; margin:0 auto; padding:0 16px}
