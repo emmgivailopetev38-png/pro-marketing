@@ -1,23 +1,48 @@
 "use client";
-import { preporakaText } from "@/lib/partnyor/tekstove";
+import { useState } from "react";
+import { DOGOVOR_VIDOVE, preporakaText, type DogovorVid } from "@/lib/partnyor/tekstove";
 import { vitrinaUrl } from "@/lib/partnyor/rules";
 import type { PartnerLead, PartnerPublic } from "@/lib/partnyor/types";
 import { KopiraiViber } from "./ui";
 
-/** „📄 Договор“ — примерният договор, попълнен с данните на фирмата. */
+/** „📄 Договор“ — бързите договори: избираш вида, после фирмата или празен. */
 export function Dogovor({ token, leads }: { token: string; leads: PartnerLead[] }) {
+  // „auto“: видът се избира по услугата от искането за проформа (иначе изработка).
+  const [vid, setVid] = useState<DogovorVid | "auto">("auto");
+  const d = vid === "auto" ? null : DOGOVOR_VIDOVE[vid];
   return (
     <section className="pt-card">
-      <h2>📄 Примерен договор</h2>
+      <h2>📄 Бързи договори</h2>
       <p className="pt-muted" style={{ marginTop: 0 }}>
-        Отвори договора за фирмата, натисни „Печат“ и избери „Запази като PDF“. Окончателният договор се потвърждава от Ивайло.
+        Избери вида, после фирмата. Договорът излиза с нейните данни. Натисни „Печат“ и избери „Запази като PDF“. Празните места (____) ги попълваш на ръка. Окончателния договор го потвърждава Ивайло.
+      </p>
+      <div className="pt-row">
+        <button type="button" className={`pt-b sm ${vid === "auto" ? "go" : ""}`} onClick={() => setVid("auto")}>
+          ✨ По услугата
+        </button>
+        {(Object.keys(DOGOVOR_VIDOVE) as DogovorVid[]).map((k) => (
+          <button key={k} type="button" className={`pt-b sm ${vid === k ? "go" : ""}`} onClick={() => setVid(k)}>
+            {DOGOVOR_VIDOVE[k].ime}
+          </button>
+        ))}
+      </div>
+      <p style={{ margin: "10px 0 0" }}>
+        {d ? (
+          <>
+            <b>{d.zaglavie}</b>
+            <br />
+            <span className="pt-muted">За: {d.za}</span>
+          </>
+        ) : (
+          <span className="pt-muted">Видът се избира сам по услугата, която си поискала в „💳 Проформа / линк“. Ако още няма такова искане, излиза договор за изработка.</span>
+        )}
       </p>
       {leads.map((l) => (
-        <a key={l.id} className="pt-b sm full" style={{ marginTop: 8, justifyContent: "flex-start" }} href={`/partnyor/${token}/dogovor?lead=${l.id}`} target="_blank" rel="noopener">
+        <a key={l.id} className="pt-b sm full" style={{ marginTop: 8, justifyContent: "flex-start" }} href={`/partnyor/${token}/dogovor?lead=${l.id}${vid === "auto" ? "" : `&vid=${vid}`}`} target="_blank" rel="noopener">
           📄 {l.company}
         </a>
       ))}
-      <a className="pt-b sm full" style={{ marginTop: 8 }} href={`/partnyor/${token}/dogovor`} target="_blank" rel="noopener">
+      <a className="pt-b sm full" style={{ marginTop: 8 }} href={`/partnyor/${token}/dogovor?vid=${vid === "auto" ? "izrabotka" : vid}`} target="_blank" rel="noopener">
         📄 Празен договор
       </a>
     </section>

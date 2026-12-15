@@ -1,0 +1,138 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { USLUGI } from "@/lib/site/targovci";
+import * as N from "./narachnik";
+import { DOGOVOR_VIDOVE, dogovorChlenove, eDogovorVid, vidZaUsluga, type DogovorVid } from "./tekstove";
+
+const ROOT = path.resolve(__dirname, "../..");
+
+/** Всички текстове на наръчника в един низ, за проверките на думите. */
+function vsichkiTekstove(): string {
+  const parts: string[] = [N.NARACHNIK_UVOD, N.KATALOG_UVOD, N.SISTEMI_UVOD, N.RITAM, N.PRAVILO_3, N.DEMOTA_UVOD];
+  for (const q of N.VAPROSI_NUZHDA) parts.push(q.pitai, q.znak, q.predlagash);
+  for (const a of N.AVTOMATIZACII) parts.push(N.cenaZaKatalog(a));
+  for (const u of USLUGI) parts.push(N.imeNaUsluga(u), N.zaPartnyor(u.kakvo), N.zaPartnyor(u.zaKogo));
+  for (const s of [...N.PARVA_SEDMICA, ...N.NAMIRANE, ...N.PROCES, ...N.NOMER_IME]) parts.push(s.zaglavie, s.tekst);
+  for (const s of N.SKRIPTOVE) parts.push(s.zaglavie, s.koga, ...s.redove);
+  for (const a of N.AVTOMATIZACII) parts.push(a.ime, a.kakvo, a.zaKogo, a.kazva, a.vapros);
+  for (const b of N.BRANSHOVE) parts.push(b.bransh, b.bolka, b.predlagash);
+  for (const q of N.SISTEMI_VAPROSI) parts.push(q.v, q.o);
+  return parts.join("\n");
+}
+
+describe("наръчникът на партньора", () => {
+  const t = vsichkiTekstove();
+
+  it("без имена от екипа: за партньора има само Ивайло", () => {
+    expect(t).not.toMatch(/Георги|Жоро|Джордж|Теодор|Тео(?![а-я])|Рей(?![а-я])|Сезер|Даниел|Дани(?![а-я])|Ресан/);
+  });
+
+  it("без дълго тире, без обещания и без „Petev.ai“ в текста", () => {
+    expect(t).not.toMatch(/—/);
+    expect(t).not.toMatch(/гарантира|№ ?1|100 ?%/i);
+    expect(t).not.toMatch(/Petev\.ai/);
+    expect(t).not.toMatch(/да се чуем/i);
+  });
+
+  it("цените са само от USLUGI (по id) и всяко id съществува", () => {
+    const ids = new Set(USLUGI.map((u) => u.id));
+    for (const a of N.AVTOMATIZACII) {
+      if (a.cena !== null) expect(ids.has(a.cena), `${a.id} → ${a.cena}`).toBe(true);
+    }
+    // В текстовете на каталога няма числа с евро: цената идва от USLUGI.
+    expect(N.AVTOMATIZACII.map((a) => a.kakvo).join(" ")).not.toMatch(/€|евро/);
+  });
+
+  it("демотата са само общите браншови страници, които ги има", () => {
+    for (const [id, d] of Object.entries(N.DEMOTA)) {
+      expect(d.pat, id).toMatch(/^\/demo\/[a-z0-9]+$/);
+      expect(existsSync(path.join(ROOT, "app", d.pat, "page.tsx")), d.pat).toBe(true);
+    }
+    for (const a of N.AVTOMATIZACII) for (const d of a.demo) expect(d in N.DEMOTA).toBe(true);
+    for (const b of N.BRANSHOVE) if (b.demo) expect(b.demo in N.DEMOTA).toBe(true);
+    expect(N.demoUrl("hotel")).toBe("https://promarketing.pw/demo/hotel");
+  });
+
+  it("каталогът и въпросите са пълни", () => {
+    expect(N.AVTOMATIZACII.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(N.AVTOMATIZACII.map((a) => a.id)).size).toBe(N.AVTOMATIZACII.length);
+    expect(N.BRANSHOVE.length).toBeGreaterThanOrEqual(12);
+    expect(N.SISTEMI_VAPROSI.length).toBeGreaterThanOrEqual(12);
+    expect(N.SKRIPTOVE.map((s) => s.id)).toEqual(["obazhdane", "na-zhivo", "viber-sled", "vrashtane"]);
+  });
+
+  it("готовите за копиране текстове нямат празни места [..]", () => {
+    for (const s of N.SKRIPTOVE.filter((x) => x.zaKopirane)) expect(s.redove.join(" "), s.id).not.toMatch(/\[/);
+  });
+
+  it("демотата са само за показване: линкът не се праща (бутонът за записване там не е неин)", () => {
+    expect(N.DEMOTA_UVOD).toMatch(/Линка не го пращай/);
+  });
+
+  it("цената в каталога и имената на услугите са с petevai.com и без дълго тире", () => {
+    expect(N.cenaZaKatalog({ id: "asistent", cena: "petevai" })).toMatch(/petevai\.com/);
+    expect(N.cenaZaKatalog({ id: "kameri", cena: null })).toBe("По оферта, след разговор с Ивайло.");
+    expect(N.cenaZaKatalog({ id: "eli", cena: "eli" })).toMatch(/^500\s€ \+ 300\s€ на месец, без ДДС\.$/);
+    expect(N.zaPartnyor("софтуерът Petev.ai — нещо")).toBe("софтуерът petevai.com, нещо");
+  });
+});
+
+describe("бързите договори", () => {
+  const v = { firma: "Тест ЕООД", eik: "123", mol: "Иван", adres: "Русе", email: "", telefon: "", usluga: "Сайт", suma: "1 500", vid: "" };
+
+  it("всяка услуга от USLUGI е в точно един вид договор", () => {
+    for (const u of USLUGI) {
+      const vidove = (Object.keys(DOGOVOR_VIDOVE) as DogovorVid[]).filter((k) => DOGOVOR_VIDOVE[k].uslugi.includes(u.id));
+      expect(vidove, u.id).toHaveLength(1);
+      expect(vidZaUsluga(u.id)).toBe(vidove[0]);
+    }
+    expect(vidZaUsluga("nyama-takava")).toBe("izrabotka");
+    expect(vidZaUsluga(null)).toBe("izrabotka");
+  });
+
+  it("членовете са номерирани и носят данните", () => {
+    for (const vid of Object.keys(DOGOVOR_VIDOVE) as DogovorVid[]) {
+      const ch = dogovorChlenove(v, vid);
+      expect(ch.length).toBeGreaterThanOrEqual(7);
+      ch.forEach((c, i) => expect(c.zaglavie.startsWith(`${i + 1}. `)).toBe(true));
+      const t = ch.map((c) => c.tekst).join(" ");
+      expect(t).toContain("Сайт");
+      expect(t).toContain("1 500");
+      expect(t).toMatch(/GDPR/);
+      expect(t).toMatch(/предварително/);
+    }
+  });
+
+  it("видът си има своите членове", () => {
+    const tekst = (vid: DogovorVid) => dogovorChlenove(v, vid).map((c) => c.zaglavie + " " + c.tekst).join(" ");
+    expect(tekst("abonament")).toMatch(/30 дни/);
+    expect(tekst("abonament")).toMatch(/Рекламният бюджет/);
+    expect(tekst("obuchenie")).toMatch(/конкретен резултат не се обещава/);
+    expect(tekst("izrabotka")).toMatch(/Приемане/);
+    expect(tekst("izrabotka")).toMatch(/поне 12 месеца/);
+    for (const vid of Object.keys(DOGOVOR_VIDOVE) as DogovorVid[]) {
+      expect(tekst(vid), vid).toMatch(/Отговорност/);
+      expect(tekst(vid), vid).toMatch(/Забава на плащане/);
+      expect(tekst(vid), vid).toMatch(/чл\. 28/);
+      expect(tekst(vid), vid).toMatch(/[Пп]рекратяване/);
+    }
+  });
+
+  it("празните полета остават за попълване", () => {
+    const prazno = { firma: "", eik: "", mol: "", adres: "", email: "", telefon: "", usluga: "", suma: "", vid: "" };
+    const t = dogovorChlenove(prazno).map((c) => c.tekst).join(" ");
+    expect(t).toMatch(/_{10,}/);
+    expect(t).toMatch(/Stripe/);
+  });
+
+  it("eDogovorVid пуска само известните видове", () => {
+    expect(eDogovorVid("abonament")).toBe(true);
+    expect(eDogovorVid("<script>")).toBe(false);
+    expect(eDogovorVid(undefined)).toBe(false);
+    expect(eDogovorVid("constructor")).toBe(false);
+    expect(eDogovorVid("__proto__")).toBe(false);
+    expect(eDogovorVid("toString")).toBe(false);
+  });
+});

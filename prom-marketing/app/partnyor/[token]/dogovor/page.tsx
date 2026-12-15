@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { loadPartnerData, partnerByToken } from "@/lib/partnyor/repository";
 import { PLASHTANE_VID, UUID_RE, isValidToken, type PlashtaneVid } from "@/lib/partnyor/rules";
-import { IZPALNITEL, dogovorChlenove, type DogovorVazlozhitel } from "@/lib/partnyor/tekstove";
+import { DOGOVOR_VIDOVE, IZPALNITEL, dogovorChlenove, eDogovorVid, vidZaUsluga, type DogovorVazlozhitel, type DogovorVid } from "@/lib/partnyor/tekstove";
 import { USLUGI, evro } from "@/lib/site/targovci";
+import { imeNaUsluga } from "@/lib/partnyor/narachnik";
 import { PechatButon } from "@/components/partnyor/PechatButon";
 
 export const dynamic = "force-dynamic";
@@ -30,13 +31,15 @@ body{background:#fff}
 
 const L = "____________________";
 
-export default async function DogovorPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ lead?: string | string[] }> }) {
+export default async function DogovorPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ lead?: string | string[]; vid?: string | string[] }> }) {
   const { token } = await params;
   if (!isValidToken(token)) notFound();
   const partner = await partnerByToken(token);
   if (!partner) notFound();
   const q = await searchParams;
   const leadId = Array.isArray(q.lead) ? q.lead[0] : q.lead;
+  const vidParam = Array.isArray(q.vid) ? q.vid[0] : q.vid;
+  let vid: DogovorVid = eDogovorVid(vidParam) ? vidParam : "izrabotka";
 
   let v: DogovorVazlozhitel = { firma: "", eik: "", mol: "", adres: "", email: "", telefon: "", usluga: "", suma: "", vid: "" };
   if (leadId && UUID_RE.test(leadId)) {
@@ -46,8 +49,9 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
     const plat = data.activities.find((a) => a.lead_id === lead.id && a.kind === "payment_request")?.meta as Record<string, unknown> | undefined;
     const str = (k: string) => (typeof plat?.[k] === "string" ? (plat[k] as string) : "");
     const usl = USLUGI.find((u) => u.id === str("usluga"));
+    if (!eDogovorVid(vidParam) && usl) vid = vidZaUsluga(usl.id);
     const suma = typeof plat?.suma === "number" ? plat.suma : lead.deal_value_eur;
-    const vid = str("vid") as PlashtaneVid;
+    const plVid = str("vid") as PlashtaneVid;
     v = {
       firma: str("firma") || lead.company,
       eik: str("eik"),
@@ -55,9 +59,9 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
       adres: str("adres"),
       email: str("email") || lead.email || "",
       telefon: lead.phone ?? "",
-      usluga: usl?.ime ?? "",
+      usluga: usl ? imeNaUsluga(usl) : "",
       suma: suma ? evro(suma).replace(" €", "") : "",
-      vid: vid in PLASHTANE_VID ? `с ${PLASHTANE_VID[vid].toLowerCase()}` : "",
+      vid: Object.hasOwn(PLASHTANE_VID, plVid) ? `с ${PLASHTANE_VID[plVid].toLowerCase()}` : "",
     };
   }
 
@@ -68,7 +72,7 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <PechatButon />
       <p className="warn">Примерен договор. Окончателният се потвърждава от Ивайло.</p>
-      <h1>ДОГОВОР ЗА УСЛУГА</h1>
+      <h1>{DOGOVOR_VIDOVE[vid].zaglavie}</h1>
       <p className="sub">Днес, {dnes} г., между:</p>
 
       <div className="strani">
@@ -82,7 +86,7 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
         <p>се сключи този договор:</p>
       </div>
 
-      {dogovorChlenove(v).map((c) => (
+      {dogovorChlenove(v, vid).map((c) => (
         <div key={c.zaglavie}>
           <h2>{c.zaglavie}</h2>
           <p>{c.tekst}</p>

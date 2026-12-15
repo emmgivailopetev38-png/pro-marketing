@@ -5,6 +5,7 @@ import type { PartnerPortalData } from "@/lib/partnyor/types";
 import { Ceni } from "./Ceni";
 import { Chat } from "./Chat";
 import { FirmaKarta } from "./FirmaKarta";
+import { KakZapochvam, KakvoProdavame, ZaSistemite } from "./Narachnik";
 import { Firmi } from "./Firmi";
 import { Dogovor, Preporachai } from "./Oshte";
 import { Otgovori } from "./Otgovori";
@@ -16,13 +17,16 @@ import { useApi } from "./ui";
  * Разделите са табове отгоре (лепнат ред, скрол с палец).
  */
 
-type Tab = "nachalo" | "firmi" | "videa" | "otgovori" | "ceni" | "dogovor" | "preporachai" | "ivailo";
+type Tab = "nachalo" | "start" | "firmi" | "katalog" | "videa" | "otgovori" | "sistemi" | "ceni" | "dogovor" | "preporachai" | "ivailo";
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "nachalo", label: "🏠 Начало" },
+  { id: "start", label: "📘 Как започвам" },
   { id: "firmi", label: "🏢 Моите фирми" },
+  { id: "katalog", label: "🧩 Какво продаваме" },
   { id: "videa", label: "🎬 Видео отзиви" },
   { id: "otgovori", label: "⚡ Бързи отговори" },
+  { id: "sistemi", label: "💻 За системите" },
   { id: "ceni", label: "💶 Цени и %" },
   { id: "dogovor", label: "📄 Договор" },
   { id: "preporachai", label: "🤝 Препоръчай ни" },
@@ -74,7 +78,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
       <header className="pt-head">
         <p className="pt-brand">Pro Marketing · партньор</p>
         <h1 className="pt-h1">Здравей, {ime} 👋</h1>
-        <p className="pt-lead">Тук са твоите фирми, видеата за показване, цените и връзката с Ивайло.</p>
+        <p className="pt-lead">Тук са твоите фирми, наръчникът, всичко, което продаваме, видеата, цените и връзката с Ивайло.</p>
       </header>
 
       <nav className="pt-tabs" aria-label="Раздели">
@@ -88,6 +92,9 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
 
       {tab === "nachalo" && (
         <>
+          <button type="button" className="pt-b go full" style={{ marginTop: 12 }} onClick={() => go("start")}>
+            📘 Започни оттук: как започвам, стъпка по стъпка
+          </button>
           <section className="pt-card">
             <h2>Твоите числа</h2>
             <Chisla b={b.dnes} title="Днес" />
@@ -121,6 +128,9 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
           )}
         </>
       )}
+      {tab === "start" && <KakZapochvam />}
+      {tab === "katalog" && <KakvoProdavame />}
+      {tab === "sistemi" && <ZaSistemite />}
       {tab === "firmi" && <Firmi leads={leads} acts={activities} api={api} token={token} />}
       {tab === "videa" && <Videa slug={partner.slug} leads={leads} showcases={showcases} api={api} />}
       {tab === "otgovori" && <Otgovori />}

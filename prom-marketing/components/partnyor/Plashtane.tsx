@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { USLUGI, evro } from "@/lib/site/targovci";
+import { imeNaUsluga } from "@/lib/partnyor/narachnik";
 import { PLASHTANE_VID, type PlashtaneVid } from "@/lib/partnyor/rules";
 import type { PartnerLead } from "@/lib/partnyor/types";
 import type { useApi } from "./ui";
@@ -55,7 +56,7 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
       <select className="pt-sel" value={f.usluga} onChange={set("usluga")}>
         {USLUGI.map((x) => (
           <option key={x.id} value={x.id}>
-            {x.ime}
+            {imeNaUsluga(x)}
           </option>
         ))}
       </select>

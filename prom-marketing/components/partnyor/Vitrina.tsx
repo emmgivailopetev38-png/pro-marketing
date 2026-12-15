@@ -2,6 +2,13 @@ import { OtzivKarta } from "@/components/site/OtzivKarta";
 import type { Karta } from "@/lib/site/otzivi-videa";
 import { pyrvoIme, telE164, viberChat } from "@/lib/partnyor/rules";
 import type { PartnerRow } from "@/lib/partnyor/types";
+import { KlipVideo } from "@/app/otzivi/sreshti/KlipVideo";
+
+/** Кратките отзиви от срещите (без име и лице), подредени по групи. */
+export interface VitrinaGrupa {
+  ime: string;
+  klipove: Array<{ id: string; src: string; korica: string; opis: string; kuka: string; etiket: string }>;
+}
 
 /**
  * Страничката на партньора за клиента (/t/<slug> и /t/<slug>/<code>), на „Вие“.
@@ -34,7 +41,7 @@ function Cta({ partner }: { partner: PartnerRow }) {
   );
 }
 
-export function Vitrina({ partner, title, sub, karti }: { partner: PartnerRow; title: string; sub: string; karti: Karta[] }) {
+export function Vitrina({ partner, title, sub, karti, sreshti = [] }: { partner: PartnerRow; title: string; sub: string; karti: Karta[]; sreshti?: VitrinaGrupa[] }) {
   return (
     <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
       <header className="v2-wrap flex items-center justify-between gap-4 pt-6">
@@ -64,6 +71,36 @@ export function Vitrina({ partner, title, sub, karti }: { partner: PartnerRow; t
             ))}
           </div>
         </section>
+        {sreshti.length > 0 && (
+          <section className="v2-section" style={{ paddingBlock: "clamp(24px, 5vw, 56px)" }}>
+            <div className="v2-wrap">
+              <p className="v2-eyebrow">Още кратки отзиви от срещите · без име и лице</p>
+              {sreshti.map((g) => (
+                <div key={g.ime} className="mt-8">
+                  <p className="text-[18px] font-bold" style={{ color: "var(--v2-ink)" }}>
+                    {g.ime} · {g.klipove.length}
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+                    {g.klipove.map((k) => (
+                      <article key={k.id} className="flex min-w-0 flex-col gap-2">
+                        <KlipVideo src={k.src} korica={k.korica} opis={k.opis} />
+                        <p className="text-[14px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>
+                          „{k.kuka}“
+                        </p>
+                        <p className="text-[12px] leading-snug" style={{ color: "var(--v2-faint)" }}>
+                          {k.etiket}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="mt-8">
+                <Cta partner={partner} />
+              </div>
+            </div>
+          </section>
+        )}
         <section className="v2-section" style={{ paddingBlock: "clamp(24px, 5vw, 56px)" }}>
           <div className="v2-wrap">
             <p className="v2-eyebrow">Какво правим</p>
