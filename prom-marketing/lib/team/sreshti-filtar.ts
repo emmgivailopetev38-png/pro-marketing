@@ -35,6 +35,8 @@ export interface SreshtaFiltarRed extends SreshtaZaFiltar {
   business: string | null;
   closerId: string | null;
   closer: string | null;
+  /** линкът за срещата (bookings.meeting_url), ако го има — за „📋 Текст за Viber група“ */
+  meetingUrl?: string | null;
   /** последното обаждане след записването (call), ако има */
   zvan: PosledenZvan | null;
   notes: MeetingNote[];
@@ -57,6 +59,7 @@ type BookingRow = {
   status: string | null;
   business: string | null;
   cal_booking_id: string | null;
+  meeting_url?: string | null;
   raw_payload: Record<string, unknown> | null;
 };
 
@@ -72,7 +75,7 @@ export async function loadSreshtiZaFiltar(
     allRows<BookingRow>((from, to) =>
       sb
         .from("bookings")
-        .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, created_at, status, business, cal_booking_id, raw_payload")
+        .select("id, attendee_name, attendee_phone, attendee_email, scheduled_at, created_at, status, business, cal_booking_id, meeting_url, raw_payload")
         .gte("scheduled_at", new Date(now.getTime() - SRESHTI_DNI_NAZAD * DAY).toISOString())
         .lte("scheduled_at", new Date(now.getTime() + SRESHTI_DNI_NAPRED * DAY).toISOString())
         .order("scheduled_at", { ascending: true })
@@ -160,6 +163,7 @@ export async function loadSreshtiZaFiltar(
       business: b.business,
       closerId: i?.closerId ?? null,
       closer: i?.closer ?? null,
+      meetingUrl: b.meeting_url ?? null,
       buker: bukerNaSreshta(raw, b.cal_booking_id, members),
       produkt: i?.produkt ?? null,
       izhod,

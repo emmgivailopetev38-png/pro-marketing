@@ -1,6 +1,8 @@
 import type { SreshtaFiltarRed } from "@/lib/team/sreshti-filtar";
 import { IZHOD_LABEL, IZHOD_TON, type Buker } from "@/lib/team/sreshti-filtar-rules";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
+import { CopyLink } from "./KalendarTools";
+import { viberGrupaTekst } from "@/lib/team/viber-grupa-rules";
 import { fmtSofia } from "@/lib/team/time";
 import { EK_EMPTY, EK_H2, ekBadge } from "./ui";
 import { ProduktChip } from "./ProduktChip";
@@ -82,6 +84,10 @@ export function SreshtiSpisak({
                 {r.business && <p className="text-xs text-[var(--color-text-tertiary)]">🧭 {r.business}</p>}
                 {/* Обаждането за потвърждение — преди часа; след него изходът го отбелязва водещият. */}
                 {r.predstoi && !vKartite?.has(r.id) && <MeetingCall bookingId={r.id} neVdigna={r.neVdigna} />}
+                {/* Групата с лийда (15.12.2026) — за предстоящите, които нямат карта горе. */}
+                {r.predstoi && !vKartite?.has(r.id) && (
+                  <CopyLink url={viberGrupaTekst({ name: r.ime, whenIso: r.whenIso, closer: r.closer, meetingUrl: r.meetingUrl ?? null })} label="📋 Текст за Viber група" />
+                )}
                 <MeetingNotes bookingId={r.id} notes={r.notes} viewer={viewer} />
               </li>
             );

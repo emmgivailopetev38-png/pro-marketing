@@ -8,6 +8,8 @@ import { CopyPhone } from "./CopyPhone";
 import { MeetingNotes } from "./MeetingNotes";
 import { ProduktChip } from "./ProduktChip";
 import { MeetingCall } from "./MeetingCall";
+import { CopyLink } from "./KalendarTools";
+import { viberGrupaTekst } from "@/lib/team/viber-grupa-rules";
 
 /**
  * „Съобщения за срещите“ на /ekip: за всяка предстояща среща — кое съобщение е
@@ -129,6 +131,8 @@ function Row({
           📞 {r.phone}
         </a>
         <CopyPhone phone={r.phone} />
+        {/* Групата с лийда (15.12.2026): първият текст готов, само копиране — нищо не се записва. */}
+        <CopyLink url={viberGrupaTekst({ name: r.name, whenIso: r.whenIso, closer: r.closer, meetingUrl: r.meetingUrl })} label="📋 Текст за Viber група" />
         {/* Отменена или преместена среща не бива да получава напомняне. Нов час се
             записва от картата му („Записах среща“) — старият час спира сам. */}
         <a
