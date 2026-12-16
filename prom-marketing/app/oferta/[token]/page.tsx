@@ -103,13 +103,13 @@ export default async function OfertaPage({ params }: Params) {
 
         <div className="cta">
           <a className="btn p" href={`/oferta/${token}/pdf`} target="_blank" rel="noreferrer">
-            Свали офертата като PDF
+            {vie ? "Свалете" : "Свали"} офертата като PDF
           </a>
           <a className="btn s" href={`tel:${seller.phone_raw}`}>
-            Обади се на {seller.first} · {seller.phone}
+            {vie ? "Обадете се" : "Обади се"} на {seller.first} · {seller.phone}
           </a>
           <a className="btn s" href={viber}>
-            Пиши във Viber
+            {vie ? "Пишете" : "Пиши"} във Viber
           </a>
         </div>
 
@@ -282,7 +282,7 @@ export default async function OfertaPage({ params }: Params) {
 
         <div className="cta">
           <a className="btn p" href={`tel:${seller.phone_raw}`}>
-            Казвам „да“ — обаждане на {seller.first}
+            Казвам „да“: обаждане на {seller.first}
           </a>
           <a className="btn s" href={viber}>
             Viber
@@ -306,7 +306,7 @@ export default async function OfertaPage({ params }: Params) {
             )}
           </div>
           <div className="right">
-            Въпрос или „да“ — отговор на имейла или едно обаждане.
+            Въпрос или „да“? Едно съобщение или обаждане стига.
             <br />
             <a href="https://promarketing.pw">promarketing.pw</a> · <a href="https://petevai.com">petevai.com</a>
           </div>

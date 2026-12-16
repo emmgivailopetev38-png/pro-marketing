@@ -369,7 +369,7 @@ export function OfferPdf({ v }: { v: OfferView }) {
               {seller.key !== "ivailo" ? <Text style={s.signLine}>Ивайло Петев · основател · +359 877 399 963</Text> : null}
             </View>
             <View style={s.signRight}>
-              <Text style={s.signHint}>Въпрос или „да“ — отговор на имейла или едно обаждане.</Text>
+              <Text style={s.signHint}>Въпрос или „да“? Едно съобщение или обаждане стига.</Text>
               <Text style={s.signHint}>
                 Офертата онлайн: <Link src={v.url} style={{ color: C.cyan }}>{v.url.replace(/^https?:\/\//, "")}</Link>
               </Text>
