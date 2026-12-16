@@ -157,7 +157,7 @@ export const IVAILO_EMAIL = SELLERS.ivailo.email;
 export const SITE = "https://promarketing.pw";
 export const VAT_MODE_LABEL: Record<VatMode, string> = {
   incl: "Всички цени са с включен ДДС.",
-  excl: "Цените са без ДДС — ДДС 20 % се начислява на фактурата.",
+  excl: "Цените са без ДДС. ДДС 20 % се начислява на фактурата.",
   none: "",
 };
 

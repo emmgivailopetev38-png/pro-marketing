@@ -5,7 +5,7 @@ import { PODREDBI, ZALI, type Ekstri, type PodredbaKey, type ZalaKey } from "../
 import st from "./zali.module.css";
 import { data, nomer } from "./smetki";
 
-/* Запитването за зала и готовият резултат: какво вижда гостът и какво получава отдел Маркетинг.
+/* Запитването за зала и готовият резултат: какво вижда гостът и какво получава отдел продажби.
    Нищо не се праща и нищо не се пази (само в паметта на страницата, докато е отворена). */
 
 const PRODALZHITELNOST = ["Половин ден, сутрин", "Половин ден, следобед", "Цял ден"];
@@ -104,11 +104,11 @@ export function ZalaForma({
             <p>
               Зала {ZALI[gotovo.zala].ime} за {gotovo.gosti} гости на {gotovo.data}, {gotovo.prod.toLowerCase()}.
             </p>
-            <p className={st.sledva}>Отдел Маркетинг ще Ви се обади за цената и потвърждението.</p>
+            <p className={st.sledva}>Отдел продажби ще Ви се обади за цената и потвърждението.</p>
           </article>
           <article className={st.kartaVie}>
             <h3>Какво получавате Вие</h3>
-            <p className={st.kartaVieNad}>📩 В CRM-а и в имейла на отдел Маркетинг</p>
+            <p className={st.kartaVieNad}>📩 В CRM-а и в имейла на отдел продажби</p>
             <div className={st.crm}>
               <p className={st.crmZagl}>
                 Ново запитване за зала · № {gotovo.nomer}

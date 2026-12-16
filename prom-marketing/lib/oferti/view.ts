@@ -183,7 +183,10 @@ export function viewModel(offer: OfferFull): OfferView {
     number: offerNumber(offer.number, offer.created_at),
     date: fmtDateBg(offer.created_at),
     validUntil,
-    vatLine: VAT_MODE_LABEL[offer.vat_mode ?? "incl"],
+    vatLine:
+      offer.vat_mode === "excl" && t.monthly_after === 0 && t.one_time_after > 0
+        ? `Цените са без ДДС. С ДДС 20 %: ${fmtEur(t.gross)}.`
+        : VAT_MODE_LABEL[offer.vat_mode ?? "incl"],
     url,
     pdfUrl: `${url}/pdf`,
     pdfFilename: pdfFilename(clientName, clientCompany),
