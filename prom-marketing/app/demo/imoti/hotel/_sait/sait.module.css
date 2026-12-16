@@ -1,0 +1,95 @@
+/* Хотелският сайт в рамката. Тоновете са от интериора: орехова ламперия, коняк като
+   кожените дивани в лобито, шампанско злато като короната, слонова кост. Заглавия: Cormorant. */
+
+[data-hotel] .obkolka {padding:28px 10px 36px; background:linear-gradient(var(--iv), #e9e1cf)}
+[data-hotel] .brauzar {max-width:1140px; margin:0 auto; border-radius:16px; background:#fff; overflow:clip; box-shadow:0 24px 60px rgba(40,26,14,.22), 0 0 0 1px rgba(40,26,14,.12)}
+
+[data-hotel] .adresLenta {display:flex; align-items:center; gap:10px; padding:8px 10px; background:#ebe6dc; border-bottom:1px solid #d8d0c0; font-size:13.5px}
+[data-hotel] .tochki {display:none; gap:6px}
+[data-hotel] .tochki i {width:11px; height:11px; border-radius:50%; background:#d1c7b5}
+[data-hotel] .adres {flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:6px 10px; background:#fff; border-radius:999px; color:#4a4038}
+[data-hotel] .demoZnachka {flex:none; padding:3px 9px; border-radius:999px; background:var(--mesF); color:var(--mesT); font-weight:700; font-size:12.5px; white-space:nowrap}
+
+[data-hotel] .sait {--orech:#3a2417; --orech2:#24160d; --konyak:#9c4f26; --zlato:#c49a45; --zlatoT:#f1dfae; --slon:#fbf6ec; --krem:#f3ead9;
+  --tinta:#2b2018; --siv:#65564a; --hotac:#23443a;
+  position:relative; background:var(--slon); color:var(--tinta); font-size:16.5px}
+[data-hotel] .sait h2, [data-hotel] .sait h3, [data-hotel] .sait h4 {font-family:var(--f-serif), Georgia, serif; font-weight:600; letter-spacing:.005em; line-height:1.08}
+
+/* шапка */
+[data-hotel] .shapka {position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--orech2); color:var(--zlatoT)}
+[data-hotel] .logo {display:inline-flex; align-items:center; gap:8px; color:var(--zlatoT); text-decoration:none; min-height:44px}
+[data-hotel] .logoKorona {width:26px; height:18px; color:var(--zlato); flex:none}
+[data-hotel] .logoIme {font-family:var(--f-serif), Georgia, serif; font-size:17px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; line-height:1.1}
+[data-hotel] .menu {order:3}
+[data-hotel] .menuBtn {min-height:44px; padding:0 12px; border-radius:10px; border:1px solid rgba(241,223,174,.4); background:transparent; color:var(--zlatoT); font-weight:600; cursor:pointer}
+[data-hotel] .menuSpisak {display:none}
+[data-hotel] .menuSpisakOtvoren {position:absolute; z-index:20; left:0; right:0; top:100%; display:grid; background:var(--orech2); border-top:1px solid rgba(241,223,174,.2); padding:6px 12px 12px}
+[data-hotel] .menuSpisakOtvoren a, [data-hotel] .menuSpisak a {display:flex; align-items:center; min-height:44px; padding:0 10px; color:var(--zlatoT); text-decoration:none; font-weight:500}
+[data-hotel] .rezervirai {display:none}
+
+/* голямата снимка */
+[data-hotel] .hero {position:relative; min-height:clamp(300px, 70vw, 560px); display:flex; align-items:flex-end; color:#fff8ea}
+[data-hotel] .heroSnimka {object-fit:cover}
+[data-hotel] .hero::after {content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(36,22,13,.30) 0%, rgba(36,22,13,.55) 40%, rgba(36,22,13,.9) 100%)}
+[data-hotel] .heroTekst {position:relative; z-index:1; padding:20px 16px 26px; display:grid; gap:10px; max-width:760px}
+[data-hotel] .heroZagl {font-size:clamp(32px, 8.6vw, 62px); color:#fff8ea; font-weight:600}
+[data-hotel] .heroPod {font-size:17px; color:#f1e6cf}
+
+/* лентата за резервация */
+[data-hotel] .rezervacia {position:relative; z-index:2; margin:-14px 10px 0; background:#fff; border-radius:14px; padding:14px; box-shadow:0 14px 32px rgba(40,26,14,.16);
+  border:1px solid #e4d8c2; display:grid; gap:12px}
+[data-hotel] .rezForma {display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; align-items:end}
+[data-hotel] .rezForma > button {grid-column:1 / -1}
+[data-hotel] .pole {display:grid; gap:4px; font-size:14px; font-weight:600; color:var(--siv); min-width:0}
+[data-hotel] .pole input, [data-hotel] .pole select, [data-hotel] .pole textarea {width:100%; min-height:46px; padding:8px 10px; border:1px solid #cdbfa6; border-radius:10px;
+  background:var(--slon); color:var(--tinta); font:inherit; font-size:16px; font-weight:500}
+[data-hotel] .rezRezultat {display:grid; gap:10px; border-top:1px solid #eadfcb; padding-top:12px}
+[data-hotel] .rezNad {font-weight:600}
+[data-hotel] .rezSpisak {display:grid; gap:8px}
+[data-hotel] .rezSpisak li {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--krem); border-radius:10px}
+
+/* общи за сайта */
+[data-hotel] .btnZlato {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:10px 18px; border-radius:10px; border:0;
+  background:var(--konyak); color:#fff8ee; font-weight:700; font-size:16.5px; cursor:pointer; text-align:center; text-decoration:none}
+[data-hotel] .btnZlato:hover {background:#874220}
+[data-hotel] .btnKontur {display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:10px;
+  border:1.5px solid var(--konyak); background:transparent; color:var(--konyak); font-weight:700; cursor:pointer}
+[data-hotel] .btnKontur:hover {background:#f6e6d8}
+[data-hotel] .primerno {display:inline-block; vertical-align:middle; padding:0 7px; border-radius:4px; background:var(--mesF); color:var(--mesT); border:1px solid var(--mes);
+  font-size:12px; font-weight:700; line-height:1.6}
+[data-hotel] .gotovo {color:#24603f; font-weight:700}
+[data-hotel] .malko {font-size:14px; color:var(--siv)}
+[data-hotel] .greshkaRed {color:#9b2c1c; font-weight:600}
+
+/* краят на сайта */
+[data-hotel] .saitKrak {background:var(--orech2); color:#e9dcc2; padding:28px 16px 84px; display:grid; gap:18px}
+[data-hotel] .krakMrezha {display:grid; gap:16px}
+[data-hotel] .krakMrezha p {margin-bottom:4px}
+[data-hotel] .krakLogo {display:flex; align-items:center; gap:8px; font-family:var(--f-serif), Georgia, serif; font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--zlatoT)}
+[data-hotel] .krakMalko {font-size:13px; color:#bba98c; border-top:1px solid rgba(241,223,174,.18); padding-top:12px}
+
+/* плаващият бутон: лепне долу, докато сайтът е на екрана */
+[data-hotel] .plavasht {position:sticky; bottom:max(12px, env(safe-area-inset-bottom)); z-index:15; display:flex; justify-content:flex-end; padding:0 12px; margin-top:-60px; pointer-events:none}
+[data-hotel] .plavashtBtn {pointer-events:auto; min-height:48px; padding:10px 16px; border-radius:999px; border:2px solid var(--zlato); background:var(--orech2); color:var(--zlatoT);
+  font-weight:700; font-size:15.5px; cursor:pointer; box-shadow:0 10px 24px rgba(0,0,0,.3)}
+[data-hotel] .sait:has([data-kolichka="pulna"]) .plavasht {bottom:max(84px, calc(72px + env(safe-area-inset-bottom)))}
+
+@media (min-width:720px) {
+  [data-hotel] .rezForma {grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto}
+  [data-hotel] .rezForma > button {grid-column:auto}
+  [data-hotel] .rezervacia {margin:-34px 24px 0; padding:16px}
+  [data-hotel] .krakMrezha {grid-template-columns:1fr auto; align-items:center}
+}
+
+@media (min-width:980px) {
+  [data-hotel] .obkolka {padding:40px 24px 52px}
+  [data-hotel] .tochki {display:inline-flex}
+  [data-hotel] .shapka {padding:12px 22px}
+  [data-hotel] .menu {order:0}
+  [data-hotel] .menuBtn {display:none}
+  [data-hotel] .menuSpisak {display:flex; gap:2px}
+  [data-hotel] .menuSpisakOtvoren {position:static; display:flex; background:none; border:0; padding:0}
+  [data-hotel] .rezervirai {display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; border:1.5px solid var(--zlato);
+    color:var(--zlatoT); text-decoration:none; font-weight:600}
+  [data-hotel] .heroTekst {padding:40px 40px 60px}
+}

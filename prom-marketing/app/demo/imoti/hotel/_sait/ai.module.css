@@ -1,0 +1,136 @@
+/* „Какво ще върши AI при Вас“: картите със задачите вляво, прозорецът „AI асистент (Claude)“
+   вдясно (на телефон отдолу). Прозорецът е като десктоп приложение: светъл, с лента и чат. */
+
+[data-hotel] .ai {--orech:#3a2417; --konyak:#9c4f26; --zlato:#c49a45; --slon:#fbf6ec;
+  padding:44px 0 40px; background:var(--hartia); border-top:1px solid var(--l); scroll-margin-top:52px}
+[data-hotel] .obvivka {width:100%; max-width:1160px; margin:0 auto; padding:0 16px}
+[data-hotel] .zagl {font-size:clamp(28px, 7vw, 44px); color:var(--gora)}
+[data-hotel] .uvod {margin:10px 0 20px; max-width:44em; color:var(--m2)}
+[data-hotel] .mrezha {display:grid; gap:16px}
+
+[data-hotel] .karti {display:grid; grid-template-columns:1fr 1fr; gap:8px}
+[data-hotel] .karta, [data-hotel] .kartaIzbrana {width:100%; height:100%; min-height:96px; display:grid; align-content:start; gap:2px; padding:10px 12px; border-radius:14px; text-align:left;
+  border:1.5px solid var(--l); background:#fff; color:var(--m); cursor:pointer}
+[data-hotel] .karta:hover {border-color:var(--l2)}
+[data-hotel] .kartaIzbrana {background:var(--gora); border-color:var(--gora); color:var(--iv)}
+[data-hotel] .kartaIkona {font-size:22px; line-height:1.2}
+[data-hotel] .kartaRolya {font-size:13px; font-weight:700; color:var(--mesTxt)}
+[data-hotel] .kartaIzbrana .kartaRolya {color:#e7c77f}
+[data-hotel] .kartaIme {font-weight:700; font-size:15.5px; line-height:1.3}
+
+[data-hotel] .prozorec {background:#f4f4f2; border-radius:14px; border:1px solid #d6d3cc; box-shadow:0 20px 44px rgba(18,57,44,.16); overflow:clip; min-width:0; scroll-margin-top:60px}
+[data-hotel] .prozorecLenta {display:flex; align-items:center; gap:10px; padding:8px 12px; background:#e7e5e0; border-bottom:1px solid #d6d3cc; font-size:14px}
+[data-hotel] .tochki {display:inline-flex; gap:6px}
+[data-hotel] .tochki i {width:11px; height:11px; border-radius:50%; background:#cfcac0}
+[data-hotel] .prozorecIme {flex:1; font-weight:700; color:#3b3a36; min-width:0}
+[data-hotel] .simulacia {padding:2px 8px; border-radius:999px; background:var(--mesF); color:var(--mesT); font-weight:700; font-size:12.5px; white-space:nowrap}
+[data-hotel] .chat {padding:14px; display:grid; gap:12px; min-height:300px; align-content:start}
+[data-hotel] .zayavka {justify-self:end; max-width:92%; background:var(--gora); color:var(--iv); border-radius:14px 14px 4px 14px; padding:10px 12px}
+[data-hotel] .koi {display:block; font-size:12.5px; font-weight:700; color:#e7c77f; margin-bottom:2px}
+[data-hotel] .kursor {display:inline-block; width:2px; height:1.05em; margin-left:2px; vertical-align:-2px; background:var(--iv); animation:migni 1s steps(1) infinite}
+@keyframes migni {50% {opacity:0}}
+[data-hotel] .stapki {display:grid; gap:4px; font-size:15px; color:#2f6b4c; font-weight:600}
+[data-hotel] .stapki li {animation:poyavi .3s ease-out}
+@keyframes poyavi {from {opacity:0; transform:translateY(4px)}}
+[data-hotel] .kontroli {display:flex; flex-wrap:wrap; gap:8px}
+[data-hotel] .rezultat {display:grid; gap:10px; justify-items:start; animation:poyavi .35s ease-out}
+[data-hotel] .rezultat > :first-child {width:100%}
+[data-hotel] .vreme {font-weight:700; color:var(--gora); font-size:15.5px}
+
+/* обучението */
+[data-hotel] .obuchenie {margin-top:26px; background:var(--iv); border-radius:16px; padding:18px 16px}
+[data-hotel] .obZagl {font-size:clamp(21px, 5vw, 26px); color:var(--gora); margin-bottom:12px}
+[data-hotel] .obSpisak {margin:0; display:grid; gap:10px}
+[data-hotel] .obSpisak div {display:grid; gap:2px}
+[data-hotel] .obSpisak dt {font-weight:700; color:var(--mesTxt)}
+[data-hotel] .obSpisak dd {margin:0}
+
+/* екраните с резултата */
+[data-hotel] .ekranSait {background:#fff; border-radius:12px; border:2px solid #2f8a5b; overflow:hidden; box-shadow:0 0 0 6px rgba(47,138,91,.14)}
+[data-hotel] .ekranAdres {display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding:7px 10px; background:#eceae4; font-size:13.5px}
+[data-hotel] .publikuvano {padding:1px 9px; border-radius:999px; background:#2f8a5b; color:#fff; font-weight:700}
+[data-hotel] .ekranSaitTyalo {background:var(--slon); padding:14px; color:#2b2018}
+[data-hotel] .ekranSaitLogo {display:flex; align-items:center; gap:8px; font-family:var(--f-serif), Georgia, serif; font-size:19px; font-weight:600; color:var(--orech)}
+[data-hotel] .koronaMalka {width:22px; height:15px; color:var(--zlato); flex:none}
+[data-hotel] .ekranGrupa {font-family:var(--f-serif), Georgia, serif; font-size:21px; color:var(--konyak); margin:10px 0 2px}
+[data-hotel] .ekranMenu li {display:flex; justify-content:space-between; gap:10px; padding:6px 4px; border-bottom:1px dotted #d9c9ab; font-size:15px}
+[data-hotel] .ekranMenu small {color:#65564a}
+[data-hotel] .ekranMenu s {color:#8a7a6c; margin-right:4px}
+[data-hotel] .novo {background:#fff1c9; border-radius:6px; font-weight:700; animation:svetni 1.6s ease-out}
+[data-hotel] .novo em {font-style:normal; font-size:12px; padding:0 6px; border-radius:4px; background:#2f8a5b; color:#fff; margin-left:4px}
+@keyframes svetni {from {background:#ffd970}}
+[data-hotel] .ekranBel {padding:8px 12px 10px; font-size:14px; color:#3d5247; background:#eef5f0}
+
+[data-hotel] .dvaEkrana {display:grid; gap:10px}
+[data-hotel] .pdf {background:#fff; border-radius:6px; padding:16px; box-shadow:0 6px 18px rgba(0,0,0,.12); display:grid; gap:6px; justify-items:start; border-top:6px solid var(--orech)}
+[data-hotel] .pdfLogo {display:flex; align-items:center; gap:6px; font-family:var(--f-serif), Georgia, serif; font-size:16px; letter-spacing:.14em; text-transform:uppercase; color:var(--orech)}
+[data-hotel] .pdfZagl {font-family:var(--f-serif), Georgia, serif; font-size:24px; font-weight:700; color:#2b2018}
+[data-hotel] .pdfPod {color:#65564a; font-size:14.5px}
+[data-hotel] .pdfTablica {width:100%; border-collapse:collapse; font-size:14.5px}
+[data-hotel] .pdfTablica td {padding:6px 4px; border-bottom:1px solid #eee3d0}
+[data-hotel] .pdfTablica td:last-child {text-align:right; font-weight:700; white-space:nowrap}
+[data-hotel] .pdfObshto td {border-bottom:0; font-weight:700; font-size:16px}
+[data-hotel] .imeil {background:#fff; border-radius:10px; border:1px solid #dcd8cf; padding:12px; display:grid; gap:4px; font-size:14.5px; overflow-wrap:anywhere}
+[data-hotel] .imeilStatus {font-size:13px; font-weight:700; color:#8a5a10}
+[data-hotel] .imeilTekst {margin-top:4px; color:#2d302d}
+[data-hotel] .prikachen {margin-top:4px; font-weight:600; color:#3d5247}
+[data-hotel] .spisakEkran {display:grid; gap:8px}
+[data-hotel] .imeilRed, [data-hotel] .otziv {background:#fff; border-radius:10px; border:1px solid #dcd8cf; padding:10px 12px; display:grid; gap:4px; font-size:14.5px}
+[data-hotel] .imeilGlava {font-size:14px}
+[data-hotel] .ezik {display:inline-block; padding:0 6px; border-radius:4px; background:var(--gora); color:var(--iv); font-size:12px; font-weight:700}
+[data-hotel] .malkoEkran {font-size:13.5px; color:var(--m2)}
+[data-hotel] .otzivTekst {color:#5a5146; font-style:italic}
+[data-hotel] .otgovor {background:#eef5f0; border-radius:8px; padding:8px 10px}
+
+[data-hotel] .post {background:#fff; border-radius:12px; border:1px solid #dcd8cf; overflow:hidden; max-width:460px}
+[data-hotel] .postGlava {padding:10px 12px; font-size:14px}
+[data-hotel] .postSnimka {position:relative; aspect-ratio:4/3}
+[data-hotel] .cover {object-fit:cover}
+[data-hotel] .postTekst {padding:10px 12px; font-size:15px}
+[data-hotel] .postStatus {padding:8px 12px 12px; font-size:14px; font-weight:700; color:#2f6b4c}
+
+[data-hotel] .prevod {display:grid; gap:8px}
+[data-hotel] .prevodKolona {background:#fff; border-radius:10px; border:1px solid #dcd8cf; padding:10px 12px}
+[data-hotel] .prevodKolona ul {display:grid; gap:2px; margin-top:6px}
+[data-hotel] .prevodKolona li {display:flex; justify-content:space-between; gap:10px; font-size:14.5px; padding:3px 0; border-bottom:1px dotted #ddd}
+
+[data-hotel] .otchet {background:#fff; border-radius:10px; border:1px solid #dcd8cf; padding:14px; display:grid; gap:12px}
+[data-hotel] .otchetZagl {font-weight:700; color:var(--gora)}
+[data-hotel] .plochki {margin:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px}
+[data-hotel] .plochki div {background:var(--iv); border-radius:10px; padding:8px; display:grid; gap:2px}
+[data-hotel] .plochki dt {font-size:12.5px; color:var(--m2); line-height:1.25}
+[data-hotel] .plochki dd {margin:0; font-family:var(--f-display), sans-serif; font-size:26px; font-weight:600; color:var(--gora)}
+[data-hotel] .grafika {margin:0}
+[data-hotel] .grafika figcaption {font-size:13.5px; color:var(--m2); margin-bottom:4px}
+[data-hotel] .grafika svg {width:100%; max-width:420px; height:auto; display:block}
+[data-hotel] .stalb {fill:#9fbfae}
+[data-hotel] .stalbPosleden {fill:var(--gora)}
+[data-hotel] .stalbChislo {font-size:13px; font-weight:700; fill:#1b221e}
+[data-hotel] .stalbIme {font-size:11.5px; fill:#4a5650}
+[data-hotel] .os {stroke:#b9b09c; stroke-width:1}
+[data-hotel] .otchetIzvod {font-size:14.5px; background:var(--iv); border-radius:8px; padding:8px 10px}
+
+[data-hotel] .papka {background:#fff; border-radius:10px; border:1px solid #dcd8cf; padding:12px; display:grid; gap:6px; justify-items:start; font-size:14.5px}
+[data-hotel] .papkaPat {font-weight:700; color:#3b3a36}
+[data-hotel] .papka ul {display:grid; gap:3px}
+[data-hotel] .oshte {color:var(--m2)}
+
+@media (min-width:600px) {
+  [data-hotel] .karti {grid-template-columns:repeat(4, 1fr)}
+  [data-hotel] .prevod {grid-template-columns:repeat(3, 1fr)}
+  [data-hotel] .prevod .malkoEkran {grid-column:1 / -1}
+}
+
+@media (min-width:900px) {
+  [data-hotel] .mrezha {grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:22px; align-items:start}
+  [data-hotel] .karti {grid-template-columns:1fr 1fr}
+  [data-hotel] .prozorec {position:sticky; top:64px}
+  [data-hotel] .dvaEkrana {grid-template-columns:1fr 1fr; align-items:start}
+  [data-hotel] .obSpisak {grid-template-columns:repeat(5, 1fr); gap:14px}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  [data-hotel] .kursor, [data-hotel] .stapki li, [data-hotel] .rezultat, [data-hotel] .novo {animation:none}
+}
+[data-hotel] .ekranMenu li > span:last-child, [data-hotel] .prevodKolona li > span:last-child {white-space:nowrap}
+[data-hotel] .pdfZagl {line-height:1.15}

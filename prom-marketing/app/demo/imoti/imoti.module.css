@@ -1,0 +1,122 @@
+/* Витрината „за собственик на сгради, апартаменти и хотел“: топло бяло, графит, тъмнозелен акцент,
+   месинг само в края. Шрифтът е Manrope (--d-body) и Exo 2 (--d-display) от app/demo/demo-shell.tsx. */
+
+.koren {
+  --g: #24272b;
+  --g2: #50555b;
+  --a: #1c4739;
+  --a2: #e3eee8;
+  --l: #e2ddd3;
+  --pp: #f6f5f2;
+  min-height: 100vh;
+  background: var(--pp);
+  color: var(--g);
+  font-family: var(--d-body), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.obvivka { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+.hero { padding: 40px 0 28px; }
+.nad {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--a2);
+  color: var(--a);
+  font-size: 14px;
+  font-weight: 700;
+}
+.h1 {
+  margin: 0;
+  max-width: 900px;
+  font-family: var(--d-display), var(--d-body), sans-serif;
+  font-size: clamp(30px, 6.4vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  overflow-wrap: break-word;
+}
+.pod { margin: 16px 0 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: var(--g2); }
+
+.karti { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 18px; }
+.karta {
+  display: grid;
+  background: #fff;
+  border: 1px solid var(--l);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(36, 39, 43, 0.04), 0 10px 30px -18px rgba(36, 39, 43, 0.25);
+}
+.kartaSnimka { display: flex; align-items: center; justify-content: center; background: #efece4; padding: 18px; }
+.ilu { width: 100%; max-width: 320px; height: auto; }
+.kartaTyalo { padding: 18px 18px 22px; min-width: 0; }
+.nomer { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--a); }
+.kartaIme {
+  margin: 6px 0 0;
+  font-family: var(--d-display), var(--d-body), sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.zaKogo { margin: 8px 0 0; font-size: 15px; color: var(--g2); }
+.zaKogo span { font-weight: 800; color: var(--g); }
+.kartaTekst { margin: 10px 0 0; font-size: 16.5px; line-height: 1.55; }
+.etiket {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fbf1dc;
+  color: #6b4a1a;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.butoni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+}
+.btnGlaven { background: var(--a); color: #fff; }
+.btnGlaven:hover { background: #14362b; }
+.btnVtori { background: #fff; color: var(--a); border: 2px solid var(--a); }
+.btnBjal { background: #f3d08a; color: #2e2005; }
+.btnKontur { border: 2px solid rgba(255, 255, 255, 0.7); color: #fff; }
+.btn:focus-visible { outline: 3px solid #d6a548; outline-offset: 2px; }
+
+.primerno {
+  margin: 22px 0 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--a);
+  background: #fff;
+  border-radius: 0 12px 12px 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--g2);
+}
+
+.krai { margin: 32px 0 40px; padding: 28px 20px; border-radius: 20px; background: var(--a); color: #f6f1e6; }
+.kraiZ { margin: 0; font-family: var(--d-display), var(--d-body), sans-serif; font-size: clamp(24px, 4.6vw, 34px); line-height: 1.15; font-weight: 800; }
+.kraiTekst { margin: 10px 0 0; font-size: 17px; line-height: 1.5; color: #d6e1db; }
+
+.dolu { padding: 18px 0 28px; border-top: 1px solid var(--l); font-size: 14px; color: var(--g2); }
+
+@media (min-width: 760px) {
+  .hero { padding: 64px 0 36px; }
+  .karti { grid-template-columns: 1fr 1fr; gap: 22px; }
+  .karta { grid-template-rows: auto 1fr; }
+  .kartaSnimka { padding: 26px; }
+  .kartaTyalo { padding: 22px 24px 26px; display: flex; flex-direction: column; }
+  .butoni { margin-top: auto; padding-top: 16px; }
+  .krai { padding: 40px; }
+}
