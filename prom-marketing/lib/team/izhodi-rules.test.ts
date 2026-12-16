@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bookingOutcome, CANCEL_REASONS, isMeetingOutcome, MEETING_OUTCOMES, outcomePlan, outcomesByBooking, readMeetingOutcome } from "./izhodi-rules";
+import { bookingOutcome, CANCEL_REASONS, isMeetingOutcome, MEETING_OUTCOMES, outcomePlan, outcomesByBooking, pregovoriTitle, PROVEDENA_IZHODI, readMeetingOutcome } from "./izhodi-rules";
 import { callStats, closerStats, type NapredakActivity, type NapredakBooking, type PersonRef, type Window } from "./napredak-rules";
 
 describe("петте изхода на среща → статус, етап, звънене", () => {
-  it("петте ключа + „пропусната от нас“ (15.12.2026)", () => {
-    expect([...MEETING_OUTCOMES]).toEqual(["closed", "offered", "dq", "no_show", "cancelled", "missed_by_us"]);
+  it("ключовете + „пропусната от нас“ (15.12.2026) + „в преговори“ (16.12.2026)", () => {
+    expect([...MEETING_OUTCOMES]).toEqual(["closed", "offered", "negotiating", "dq", "no_show", "cancelled", "missed_by_us"]);
+    expect(isMeetingOutcome("negotiating")).toBe(true);
     expect(isMeetingOutcome("completed")).toBe(false);
     expect(CANCEL_REASONS).toContain("пренасочен към уебинара");
   });
@@ -13,6 +14,18 @@ describe("петте изхода на среща → статус, етап, з
   });
   it("📄 оферта → completed + пътят „Пратих оферта“", () => {
     expect(outcomePlan("offered")).toEqual({ bookingStatus: "completed", salesKind: "offer", closeAsDq: false, callAgain: false });
+  });
+  it("🤝 в преговори → completed, без продажба, без DQ, без звънене; с втори разговор", () => {
+    expect(outcomePlan("negotiating", true)).toEqual({ bookingStatus: "completed", salesKind: null, closeAsDq: false, callAgain: false, secondCall: true });
+  });
+  it("🤝 в преговори е проведена (дошъл), но не е DQ и не е оферта", () => {
+    expect(PROVEDENA_IZHODI.has("negotiating")).toBe(true);
+    expect(PROVEDENA_IZHODI.has("no_show")).toBe(false);
+    expect(readMeetingOutcome("negotiating")).toBe("negotiating");
+  });
+  it("заглавието в историята: „🤝 В преговори · втори разговор дд.мм ЧЧ:ММ“ по София", () => {
+    // 18.12 14:30 София (зима, +2) = 12:30 UTC
+    expect(pregovoriTitle("2026-12-18T12:30:00Z")).toBe("🤝 В преговори · втори разговор 18.12 14:30");
   });
   it("🚫 DQ → completed + картонът се затваря", () => {
     expect(outcomePlan("dq")).toEqual({ bookingStatus: "completed", salesKind: null, closeAsDq: true, callAgain: false });
@@ -67,12 +80,13 @@ describe("числата на клоузъра по изход", () => {
     bk("6", "no_show", "no_show"),
     bk("7", "cancelled", "cancelled"),
     bk("8", "cancelled", null),
+    bk("9", "completed", "negotiating"),
   ];
   it("проведени = затворени + оферта + DQ (+ старите); отменените от клоузъра не са неявяване", () => {
     const s = closerStats(rows, TEO, W, NOW);
-    expect(s).toMatchObject({ held: 5, closed: 1, offered: 2, dq: 1, heldOther: 1, noShow: 1, cancelled: 2, cancelledByCloser: 1 });
-    // явяване = 5 / (5 + 1); двете отменени не влизат
-    expect(s.showRate).toBe(83);
+    expect(s).toMatchObject({ held: 6, closed: 1, offered: 2, negotiating: 1, dq: 1, heldOther: 1, noShow: 1, cancelled: 2, cancelledByCloser: 1 });
+    // явяване = 6 / (6 + 1); двете отменени не влизат
+    expect(s.showRate).toBe(86);
   });
   it("„отменена от мен“ не сваля явяването", () => {
     const a = closerStats([bk("1", "completed", "offered"), bk("2", "no_show")], TEO, W, NOW).showRate;
@@ -83,6 +97,12 @@ describe("числата на клоузъра по изход", () => {
     const act = (outcome: string): NapredakActivity => ({ contact_id: "c", activity_type: "meeting_outcome", occurred_at: "2026-12-01T11:00:00Z", created_by: "Теодор", metadata: { outcome } });
     const s = callStats(["closed", "offered", "dq", "completed", "no_show", "cancelled"].map(act));
     expect(s.meetingsHeld).toBe(4);
+    expect(s.meetingDq).toBe(1);
+  });
+  it("🤝 в преговори: проведена (meetingsHeld расте), DQ не расте", () => {
+    const act = (outcome: string): NapredakActivity => ({ contact_id: "c", activity_type: "meeting_outcome", occurred_at: "2026-12-01T11:00:00Z", created_by: "Теодор", metadata: { outcome } });
+    const s = callStats(["negotiating", "dq"].map(act));
+    expect(s.meetingsHeld).toBe(2);
     expect(s.meetingDq).toBe(1);
   });
 });

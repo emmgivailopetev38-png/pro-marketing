@@ -104,6 +104,13 @@ describe("izhodNaSreshta — как е минала", () => {
     expect(izhodNaSreshta({ status: "no_show", rawOutcome: "no_show", stage: "won" })).toBe("no_show");
   });
 
+  it("🤝 в преговори (16.12.2026) → „pregovori“; платил ли после → затворена", () => {
+    expect(izhodNaSreshta({ status: "completed", rawOutcome: "negotiating" })).toBe("pregovori");
+    expect(izhodNaSreshta({ status: "completed", aktIzhod: "negotiating", stage: "negotiating" })).toBe("pregovori");
+    expect(izhodNaSreshta({ status: "completed", rawOutcome: "negotiating", stage: "won" })).toBe("zatvorena");
+    expect(parseSreshtiFiltar({ st: "pregovori" }).st).toBe("pregovori");
+  });
+
   it("проведена и картонът е спечелен (платил) → затворена", () => {
     expect(izhodNaSreshta({ status: "completed", stage: "won" })).toBe("zatvorena");
     expect(izhodNaSreshta({ status: "completed", aktIzhod: "held", stage: "won" })).toBe("zatvorena");

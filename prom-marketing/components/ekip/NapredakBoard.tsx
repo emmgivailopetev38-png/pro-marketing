@@ -295,7 +295,8 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
           </div>
           {(me.cur.closer.scheduled > 0 || me.cur.closer.upcoming > 0) && (
             <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
-              <b>Срещите, които водиш</b> (по часа им): проведени {me.cur.closer.held} (💰 затворени {me.cur.closer.closed} · 📄 оферта {me.cur.closer.offered} · 🚫 без оферта/DQ{" "}
+              <b>Срещите, които водиш</b> (по часа им): проведени {me.cur.closer.held} (💰 затворени {me.cur.closer.closed} · 📄 оферта {me.cur.closer.offered}
+              {me.cur.closer.negotiating > 0 ? ` · 🤝 в преговори ${me.cur.closer.negotiating}` : ""} · 🚫 без оферта/DQ{" "}
               {me.cur.closer.dq}
               {me.cur.closer.heldOther > 0 ? ` · ${me.cur.closer.heldOther} без разбивка` : ""}) · 🙈 не се явиха {me.cur.closer.noShow}
               {me.cur.closer.cancelledByCloser > 0 ? ` · ❌ отменени от теб ${me.cur.closer.cancelledByCloser}` : ""}

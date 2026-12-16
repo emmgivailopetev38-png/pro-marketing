@@ -418,6 +418,7 @@ export function klasa(s: DashSreshtaVhod, nowMs: number): Klasa {
   switch (s.izhod) {
     case "zatvorena":
     case "oferta":
+    case "pregovori": // 🤝 в преговори: дошъл и квалифициран (не е DQ)
     case "dq":
     case "provedena":
       return "provedeni";
