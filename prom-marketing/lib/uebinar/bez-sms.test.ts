@@ -167,3 +167,20 @@ describe("записан от лендинга: както досега", () => 
     expect(zaNotifier([KONTAKT], () => false, otEkipa)).toEqual([KONTAKT]);
   });
 });
+
+describe("уебинарът е свършил: Notifier не се вика (16.12.2026)", () => {
+  it("след началото + 4 ч. kamNotifierSega връща „lipsva“ без мрежа и без ключ", async () => {
+    vi.setSystemTime(new Date(new Date(NA_ZHIVO.dateISO).getTime() + 5 * 3600_000));
+    const sb = createServiceClient();
+    expect(await kamNotifierSega(sb, KONTAKT)).toBe("lipsva");
+    expect(notifierPovikan()).toBe(false);
+    expect(h.db.automation_events).toHaveLength(0);
+  });
+
+  it("преди началото — подава както досега", async () => {
+    vi.setSystemTime(new Date(new Date(NA_ZHIVO.dateISO).getTime() - 3600_000));
+    const sb = createServiceClient();
+    expect(await kamNotifierSega(sb, KONTAKT)).toBe("prateno");
+    expect(notifierPovikan()).toBe(true);
+  });
+});
