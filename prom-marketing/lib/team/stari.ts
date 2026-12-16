@@ -3,6 +3,8 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { ZV_ACTIVITY_TYPES, classify, type ZvAct, type ZvContact, type ZvRow } from "@/lib/zvanene/rules";
 import { loadIvailoClaims } from "./ivailo";
+import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
+import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
 import { loadLeadCards } from "./queue";
 import { izcherpaniSega } from "./izcherpani";
 import { loadRotationPool } from "./routing";
@@ -66,7 +68,11 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
       sb.from("team_members").select("id"),
     ]);
     // „🪫 Изчерпани · 7 опита“ не се връщат през „Стари и топли“ — само с „↩ Върни в опашката“.
-    const izcherpani = await izcherpaniSega(sb).catch(() => new Map<string, string>());
+    const [izcherpani, bez] = await Promise.all([
+      izcherpaniSega(sb).catch(() => new Map<string, string>()),
+      // 16.12.2026: „търси само безплатно“ не се звъни за продажба (lib/leads/bezplatno.ts).
+      loadBezplatnoIds(sb).catch(() => new Set<string>()),
+    ]);
     const error = contacts.error ?? acts.error ?? members.error?.message ?? null;
     if (error) return { piles: EMPTY, error };
 
@@ -80,7 +86,10 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
     const rows: ZvRow[] = [];
     for (const c of contacts.rows) {
       if (inQueue.has(c.id) || izcherpani.has(c.id)) continue;
-      const r = classify(c, byContact.get(c.id) ?? [], now);
+      const moi = byContact.get(c.id) ?? [];
+      const imaSreshta = moi.some((a) => a.activity_type === "meeting");
+      if (neSeZvaniZaProdazhba({ bezplatno: bez.has(c.id), stage: c.stage, source: c.source, imaSreshta })) continue;
+      const r = classify(c, moi, now);
       if (r) rows.push(r);
     }
     rows.sort((a, b) => a.sort - b.sort);

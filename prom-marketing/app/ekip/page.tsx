@@ -19,6 +19,7 @@ import { SreshtiFiltri } from "@/components/ekip/SreshtiFiltri";
 import { SreshtiSpisak } from "@/components/ekip/SreshtiSpisak";
 import { parseZvaneneView, urgentBanner, zvaneneHref, zvaneneTabs, type ZvaneneCounts, type ZvaneneView } from "@/lib/team/zvanene-vidove";
 import { LeadCard } from "@/components/ekip/LeadCard";
+import { BezplatnoSekcia, type BezplatnoRed } from "@/components/ekip/BezplatnoSekcia";
 import { ClosersProvider } from "@/components/ekip/ClosersContext";
 import { listClosers } from "@/lib/team/closer";
 import { ProspectCard } from "@/components/ekip/ProspectCard";
@@ -58,6 +59,17 @@ export const dynamic = "force-dynamic";
  * Човек, който няма модула „Звънене“ (продавач, изпълнение, маркетинг), не
  * вижда чужд екран — /ekip го праща на неговия дом.
  */
+/** Ред за „🆓 Търсят безплатно“: какво е поискал и отговорът му от формата. */
+function bezplatnoRed(l: QueueLead): BezplatnoRed {
+  const otgovor = l.form_answers.find((a) => /безплат/i.test(a.answer))?.answer ?? null;
+  return {
+    id: l.id,
+    name: (l.full_name ?? "").trim() || l.company?.trim() || "Без име",
+    createdAt: l.relead_at ?? l.created_at,
+    detail: [l.offer_label, otgovor].filter(Boolean).join(" · ") || null,
+  };
+}
+
 export default async function EkipPage({
   searchParams,
 }: {
@@ -280,6 +292,7 @@ export default async function EkipPage({
                 noviFresh.map((l) => <LeadCard key={l.id} lead={l} mode="fresh" setterName={callerName} />)
               )}
             </section>
+            <BezplatnoSekcia redove={queue.bezplatno.map(bezplatnoRed)} />
           </>
           );
         })()}
@@ -336,6 +349,7 @@ export default async function EkipPage({
 
         {view === "povtorno" && (
           <>
+            <BezplatnoSekcia redove={queue.bezplatno.map(bezplatnoRed)} />
             {/* 15.12.2026: след 7 опита без отговор картата излиза оттук — не изпада, стои в „🪫 Изчерпани“. */}
             <Link
               href="/ekip/izcherpani"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPRYANA_PROGRAMA, SREShTA_IMA,
+import { SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
   SKIP_SOURCES,
   AUTO_LOG_TYPE,
   DEFAULT_OPTIONS,
@@ -417,5 +417,28 @@ describe("думите", () => {
     expect(spokenWhen("2026-10-14T08:00:00Z", NOW)).toBe("на 14 октомври");
     expect(zayavkaFrom(act("meta_lead", NOW.toISOString(), { metadata: { offer: "kurs" } }))).toBe("безплатния курс по AI");
     expect(zayavkaFrom(undefined)).toBe("AI автоматизация");
+  });
+});
+
+describe("търси само безплатно (16.12.2026)", () => {
+  const bez = { ...opts, bezplatnoIds: new Set(["c1"]) };
+
+  it("нов лийд, отбелязал „безплатно“ — Ели не звъни", () => {
+    expect(decide(contact(), [lead()], false, NOW, bez)).toEqual({ skip: TARSI_BEZPLATNO });
+    expect(decide(contact({ stage: "contacted" }), [lead()], false, NOW, bez)).toEqual({ skip: TARSI_BEZPLATNO });
+  });
+
+  it("другите лийдове — звъни както преди", () => {
+    expect("call" in decide(contact({ id: "c2" }), [lead()], false, NOW, bez)).toBe(true);
+    expect("call" in decide(contact(), [lead()], false, NOW, opts)).toBe(true);
+  });
+
+  it("етап след contacted — не се крие", () => {
+    expect("call" in decide(contact({ stage: "qualified" }), [lead()], false, NOW, bez)).toBe(true);
+  });
+
+  it("неявил се (имал е час) — Ели звъни за нов час", () => {
+    const noshow = act("note", "2026-10-27T12:00:00Z", { title: "🙈 Не се яви на срещата", metadata: { kind: "noshow", missed_at: "2026-10-27T09:00:00Z" } });
+    expect("call" in decide(contact(), [noshow], false, NOW, bez)).toBe(true);
   });
 });

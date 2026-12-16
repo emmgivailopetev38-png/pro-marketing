@@ -282,6 +282,8 @@ export interface QueueLead {
   produkt?: Produkt | null;
   /** Пак е оставил данни на рекламата — кога (тогава картата е в „🆕 Нови“, макар картонът да е стар). */
   relead_at?: string | null;
+  /** Във формата е отбелязал, че търси само безплатно (lib/leads/bezplatno.ts) — чипът „🆓 Търси безплатно“. */
+  tarsi_bezplatno?: boolean;
   /** Какво е правила Ели (гласовият агент) с лийда — редът и резюмето за картата (eli-rules.ts). */
   eli?: { line: string; summary: string | null } | null;
   /** Опашките след уебинара (lib/uebinar/prisastvie.ts): първото изречение според групата — вместо това на офертата. */

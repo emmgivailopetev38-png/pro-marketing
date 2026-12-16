@@ -2,6 +2,8 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
+import { razdeliZaZvanene, tarsiBezplatno } from "@/lib/leads/bezplatno";
+import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
 import { offerFor, offerLabel } from "@/lib/leads/lead-offers";
 import { magnetVariantFor } from "@/lib/leads/meta-lead-rules";
 import { produktZaKontakti } from "@/lib/leads/produkt-db";
@@ -121,6 +123,11 @@ export interface SetterQueue {
   /** Насрочени от екипа за по-нататък — само брой, за да се знае, че не са изгубени. */
   later: number;
   booked: BookedRow[];
+  /**
+   * 16.12.2026 (оперативка): отбелязали във формата „търся само безплатно“ — не се звънят
+   * за продажба. Излизат от „Нови“ и „За повторно“ и стоят тук само за преглед.
+   */
+  bezplatno: QueueLead[];
 }
 
 async function loadAttempts(sb: Sb, ids: string[]): Promise<Map<string, AttemptSummary>> {
@@ -344,6 +351,7 @@ function toLead(
     notes: c.notes,
     ad_name: form?.ad_name ?? null,
     form_answers: form ? decodeFormAnswers(form.field_data) : [],
+    tarsi_bezplatno: form ? tarsiBezplatno(form.field_data) : false,
     attempts: att?.count ?? 0,
     last_attempt: att?.last ?? null,
     no_answers: att?.noAnswer ?? 0,
@@ -491,6 +499,12 @@ export async function loadSetterQueue(
   const since = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
   const todayEnd = todayEndIso(now);
 
+  // 16.12.2026: кой търси само безплатно (по формата) — малко четене, успоредно с другото.
+  // При грешка опашката излиза както преди: по-добре излишен картон, отколкото празен екран.
+  const bezP = loadBezplatnoIds(sb).catch((e) => {
+    console.error("[ekip] търсят безплатно:", e instanceof Error ? e.message : e);
+    return new Set<string>();
+  });
   const [{ data: leadRows }, { data: dueRows }, { data: bookedRows }, assigned, pool, uebinarZapisani] = await Promise.all([
     sb
       .from("contacts")
@@ -566,20 +580,35 @@ export async function loadSetterQueue(
   // (relead) — най-новата заявка най-горе.
   const leadTime = (c: ContactLite) =>
     kindOf(c) === RELEAD_KIND ? (attempts.get(c.id)?.given?.at ?? c.created_at) : c.created_at;
-  const freshContacts = [...leads.filter((c) => !attempts.has(c.id) && !uebinarZapisani.has(c.id)), ...reLeadContacts].sort((a, b) =>
+  const freshAll = [...leads.filter((c) => !attempts.has(c.id) && !uebinarZapisani.has(c.id)), ...reLeadContacts].sort((a, b) =>
     leadTime(b).localeCompare(leadTime(a))
   );
   const split = splitTeamDue(due, attempts, todayEnd);
-  const retry = split.retry.filter((c) => !givenIds.has(c.id));
-  const waiting = split.waiting.filter((c) => !givenIds.has(c.id));
   const later = split.later;
+  // „Търси само безплатно“ (16.12.2026) не се звъни за продажба — освен ако има среща, е по-напред
+  // от contacted, е вписан на ръка или Ивайло/мениджърът изрично го е дал (lib/leads/bezplatno.ts).
+  // „Отказаха“ и „Не дойдоха“ имат среща, „От Ивайло“ са дадени изрично — те не се пипат.
+  const bez = await bezP;
+  const info = (c: ContactLite) => {
+    const kind = kindOf(c);
+    return { imaSreshta: attempts.get(c.id)?.sreshta === true, dadenRachno: !!kind && kind !== RELEAD_KIND };
+  };
+  const noviR = razdeliZaZvanene(freshAll, bez, info);
+  const retryR = razdeliZaZvanene(split.retry.filter((c) => !givenIds.has(c.id)), bez, info);
+  const waitingR = razdeliZaZvanene(split.waiting.filter((c) => !givenIds.has(c.id)), bez, info);
+  const freshContacts = noviR.zvanene;
+  const retry = retryR.zvanene;
+  const waiting = waitingR.zvanene;
+  const bezplatnoContacts = [
+    ...new Map([...noviR.bezplatno, ...retryR.bezplatno, ...waitingR.bezplatno].map((c) => [c.id, c] as const)).values(),
+  ];
 
   // Показаните в изгледа, които не са били в ранното четене — за тях картите идват сега.
   const naEkrana: ContactLite[] =
     kartiZa === "novi"
-      ? freshContacts
+      ? [...freshContacts, ...bezplatnoContacts]
       : kartiZa === "povtorno"
-        ? [...cancelledContacts, ...noshowContacts, ...retry, ...waiting]
+        ? [...cancelledContacts, ...noshowContacts, ...retry, ...waiting, ...bezplatnoContacts]
         : kartiZa === "ivailo"
           ? givenContacts
           : [];
@@ -609,6 +638,7 @@ export async function loadSetterQueue(
     waiting: waiting.map(lead),
     later,
     booked,
+    bezplatno: bezplatnoContacts.map(lead),
   };
 }
 

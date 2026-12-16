@@ -9,6 +9,8 @@ import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { BezplatnoChip } from "@/components/ekip/BezplatnoChip";
+import { BezplatnoSekcia } from "@/components/ekip/BezplatnoSekcia";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
 import { ZapishiSreshta } from "@/components/ekip/ZapishiSreshta";
 import { IstoriaLiid } from "@/components/ekip/IstoriaLiid";
@@ -180,6 +182,11 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
           ))}
         </nav>
 
+        <BezplatnoSekcia
+          redove={view.bezplatno.map((r) => ({ id: r.id, name: r.name, createdAt: r.createdAt, detail: r.source }))}
+          hrefFor={(id) => `/ekip/liid/${id}`}
+        />
+
         {shown.length === 0 ? (
           <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-[var(--color-text-secondary)]">Няма хора по този филтър.</p>
         ) : (
@@ -195,7 +202,8 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                         {r.name}
                       </Link>{" "}
                       <span className={`ml-1 text-xs font-semibold ${st.cls}`}>{st.short}</span>
-                      <ProduktChip produkt={r.produkt} small className="ml-2 align-middle" />
+                      <ProduktChip produkt={r.produkt} small className="ml-2 align-middle" />{" "}
+                      <BezplatnoChip show={r.bezplatno} small />
                     </p>
                     <p className="text-[11px] text-[var(--color-text-tertiary)]">дошъл {fmtSofia(r.createdAt)}</p>
                   </div>
