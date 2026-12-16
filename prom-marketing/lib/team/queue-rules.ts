@@ -89,6 +89,8 @@ export interface AttemptSummary {
   opit: number;
   /** изчерпан („7 опита без отговор“) и никой не е звънял след това; null = не е */
   izcherpanAt: string | null;
+  /** има записана или проведена среща (активност meeting) — 16.12.2026, правилото „търси безплатно“ */
+  sreshta?: boolean;
 }
 
 /** Изходите, след които човекът може да върне обаждане и картата остава под ръка. */
@@ -188,6 +190,7 @@ export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummar
     if (a.metadata?.napomnyane === true) continue;
     const team = a.metadata?.team === true;
     cur.count += 1;
+    if (a.activity_type === "meeting") cur.sreshta = true;
     if (isNoAnswer(a)) cur.noAnswer += 1;
     cur.team = cur.team || team;
     if (team) touchedAfter.add(a.contact_id);

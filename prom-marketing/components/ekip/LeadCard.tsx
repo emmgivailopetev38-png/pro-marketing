@@ -8,6 +8,7 @@ import { guessBusinessOption } from "@/lib/leads/form-labels";
 import { openerFor } from "@/lib/leads/lead-offers";
 import { izvorOpisanie } from "@/lib/leads/produkt";
 import { ProduktChip } from "./ProduktChip";
+import { BezplatnoChip } from "./BezplatnoChip";
 import { BUSINESS_OPTIONS, type EkipActionResult, type LeadCardMode, type QueueLead } from "@/lib/team/types";
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DAYS } from "@/lib/team/retry-rules";
@@ -209,9 +210,10 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-xl font-bold leading-tight text-[var(--color-text-primary)] sm:text-2xl">{name}</h3>
-          {(lead.produkt || lead.offer_label) && (
+          {(lead.produkt || lead.offer_label || lead.tarsi_bezplatno) && (
             <p className="mt-1 flex flex-wrap gap-1.5">
               <ProduktChip produkt={lead.produkt} />
+              <BezplatnoChip show={lead.tarsi_bezplatno} />
               {lead.offer_label && (
                 <span className="inline-flex items-center rounded-full border border-[var(--color-accent-cyan)]/45 bg-[var(--color-accent-cyan)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-accent-cyan)]">
                   {lead.offer_label}

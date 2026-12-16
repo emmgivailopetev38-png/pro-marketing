@@ -2,6 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { chunks } from "@/lib/array";
+import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { checkAgentCredits } from "./credits";
 import { outboundApiKey, placeOutboundCall } from "./outbound";
@@ -297,7 +298,15 @@ export async function findCandidates(now: Date, opts: AcOptions): Promise<{ call
       .eq("metadata->>split", "true");
     for (const m of marks ?? []) ivailoIds.add(String(m.contact_id));
   }
-  opts = { ...opts, ivailoIds };
+  // 16.12.2026: „търси само безплатно“ — Ели не звъни. Падне ли четенето, Ели звъни както
+  // преди (без филтъра): едно излишно обаждане е по-малко зло от спряна Ели за всички нови лийдове.
+  let bezplatnoIds = new Set<string>();
+  try {
+    bezplatnoIds = await loadBezplatnoIds(sb);
+  } catch (e) {
+    console.error("[auto-call] безплатните не се прочетоха, звъня без филтъра:", e instanceof Error ? e.message : e);
+  }
+  opts = { ...opts, ivailoIds, bezplatnoIds };
 
   const calls: AcCall[] = [];
   const skipped: { id: string; name: string | null; why: string }[] = [];

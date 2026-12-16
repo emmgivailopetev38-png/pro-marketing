@@ -1,3 +1,5 @@
+import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
+
 /**
  * Ели звъни сама (28.10.2026). Ивайло: „Като звънне някой — да вдига агентът.
  * Следене на срещи, follow-up-и — да им звъни: който не се е явил на среща;
@@ -93,6 +95,11 @@ export interface AcOptions {
    * „консултация с Ивайло“ ({{domakin}}), не „с Георги“.
    */
   ivailoIds?: Set<string>;
+  /**
+   * 16.12.2026 (оперативка): картоните, отбелязали във формата „търся само безплатно“
+   * (lib/leads/bezplatno-db.ts). Ели не им звъни за записване на час.
+   */
+  bezplatnoIds?: ReadonlySet<string>;
 }
 
 export const DEFAULT_OPTIONS: Omit<AcOptions, "eliAgentId" | "skipPhones"> = {
@@ -511,6 +518,8 @@ export const SPRYANI_FORMI: ReadonlySet<string> = new Set<string>([]);
 export const SPRYANA_PROGRAMA = "евро програмата (АЗ) е спряна — Ели не звъни";
 /** 13.11.2026 — човек с записана (или отменена от нас) среща: Ели не му звъни като на нов лийд. */
 export const SREShTA_IMA = "има или е имал записана среща — не звъним";
+/** 16.12.2026 — отбелязал във формата, че търси само безплатно: не е за продажба. */
+export const TARSI_BEZPLATNO = "търси само безплатно (формата) — не звъним";
 
 /**
  * Преценката за един човек. `acts` са всичките му активности (без значение
@@ -553,6 +562,10 @@ export function decide(
   } else if (lead && nowMs - ms(lead.occurred_at) <= opts.newMaxAgeDays * 86_400_000) {
     reason = "nov";
     trigger = lead;
+    // Неявилите се (имали са час) остават: там Ели звъни само за нов час. Ръчните вече са отсети по източник.
+    if (opts.bezplatnoIds?.has(c.id) && neSeZvaniZaProdazhba({ bezplatno: true, stage: c.stage, source: c.source })) {
+      return { skip: TARSI_BEZPLATNO };
+    }
     const formId = meta(lead).form_id != null ? String(meta(lead).form_id) : null;
     if (formId && opts.skipForms?.has(formId)) return { skip: `форма ${formId} — звъни човек, не Ели` };
     if (nowMs - ms(lead.occurred_at) < opts.newDelayMin * 60_000) return { skip: "лийдът е от преди минути — след малко" };

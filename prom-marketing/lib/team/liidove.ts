@@ -10,6 +10,8 @@ import { ELI_TYPES } from "./eli-rules";
 import { SKRITI_IZTOCHNICI } from "./karton-rules";
 import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "@/lib/leads/produkt";
+import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
+import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
 import {
   LEAD_STATUSES,
   leadStatus,
@@ -69,6 +71,10 @@ export interface LeadRow {
   /** „при Ивайло — не му звъни“ */
   ivailo: string | null;
   dealValue: number | null;
+  /** във формата е отбелязал „търся само безплатно“ (lib/leads/bezplatno.ts) — чипът 🆓 */
+  bezplatno: boolean;
+  /** търси безплатно и няма изключение (среща, етап след contacted, ръчен) — не се звъни за продажба */
+  neSeZvani: boolean;
 }
 
 export interface LeadsView {
@@ -97,6 +103,8 @@ export interface LeadsView {
   poProdukt: Record<Produkt, number>;
   total: number;
   people: Array<{ id: string; name: string }>;
+  /** „🆓 Търсят безплатно · не се звънят“ — в същия обхват (хора и търсене), само за преглед */
+  bezplatno: LeadRow[];
 }
 
 const EXCLUDED_SOURCES = "(hermes,manual)";
@@ -177,7 +185,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       console.error("[liidove] ivailo claims", e instanceof Error ? e.message : e);
       return new Map<string, { label: string }>();
     });
-  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt, claims] = await Promise.all([
+  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt, claims, bezIds] = await Promise.all([
     contactsP,
     // Само нужните ключове от metadata (LEAD_TOUCH_COLS), не целия запис — 15.12.2026.
     allRows<LeadTouchDbRow>(
@@ -218,6 +226,11 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       return new Map<string, ProduktAktivnost[]>();
     }),
     claimsP,
+    // 16.12.2026: кой търси само безплатно (по формата).
+    loadBezplatnoIds(sb).catch((e) => {
+      console.error("[liidove] bezplatno", e instanceof Error ? e.message : e);
+      return new Set<string>();
+    }),
   ]);
 
   const regsPoKontakt = new Map<string, Array<{ uebinar: string | null; date_iso: string | null }>>();
@@ -284,6 +297,13 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       nextFollowup: c.next_followup_at,
       ivailo: claims.get(c.id)?.label ?? null,
       dealValue: c.deal_value_eur,
+      bezplatno: bezIds.has(c.id),
+      neSeZvani: neSeZvaniZaProdazhba({
+        bezplatno: bezIds.has(c.id),
+        stage: c.stage,
+        source: c.source,
+        imaSreshta: mine.length > 0 || m.held > 0,
+      }),
     };
   });
 
@@ -360,5 +380,6 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     poProdukt,
     total: all.length,
     people,
+    bezplatno: scoped.filter((r) => r.neSeZvani),
   };
 }
