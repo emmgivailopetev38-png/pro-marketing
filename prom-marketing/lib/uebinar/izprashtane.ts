@@ -139,11 +139,23 @@ export async function pratiImeil(sb: Sb, c: Zapisan, n: number): Promise<Izhod> 
   return "prateno";
 }
 
+/** Колко след началото уебинарът се смята за свършил (за Notifier). */
+export const NOTIFIER_SLED_NACHALOTO_MS = 4 * 3600_000;
+
+/** Свършил ли е уебинарът на изданието (началото + 4 ч.) — тогава Notifier отказва нови хора. */
+export function uebinarZavarshil(now: number = Date.now()): boolean {
+  return now > new Date(NA_ZHIVO.dateISO).getTime() + NOTIFIER_SLED_NACHALOTO_MS;
+}
+
 /** Човекът към Notifier СЕГА (там са SMS-ите; първият тръгва веднага). Неуспех → ключът се освобождава за крона. */
 export async function kamNotifierSega(sb: Sb, c: Zapisan): Promise<Izhod> {
   const nKey = process.env.NOTIFIER_API_KEY;
   const nWeb = UEBINAR_LINKOVE.notifierWebinar;
   if (!nKey || !nWeb || !c.phone) return "lipsva";
+  // Уебинарът е минал: Notifier връща 422 „This webinar has already ended“, ключът се
+  // освобождаваше и кронът пробваше всеки записан наново на всеки 5 мин. (29.11–16.12.2026,
+  // 288 грешки). След края нищо не се подава — новото издание сменя dateISO и тръгва само.
+  if (uebinarZavarshil()) return "lipsva";
   const key = notifierKluch(c.id);
   const { data: claim, error } = await sb
     .from("automation_events")
