@@ -501,3 +501,16 @@ describe("buildDashboard · ?kto=", () => {
     expect(kpiOf(d, "nabirania").value).toBe(9);
   });
 });
+
+describe("buildDashboard · 🤝 в преговори (16.12.2026)", () => {
+  it("брои се в проведените (show rate), не в DQ", () => {
+    const s = [...SRESHTI, sr({ id: "b11", createdAt: "2026-12-06T10:00:00Z", scheduledAt: "2026-12-09T08:00:00Z", buker: B.sezer, izhod: "pregovori" })];
+    const d = buildDashboard({ ...VHOD, sreshti: s }, { period: PERIOD, now: NOW, vizhdaPari: () => true });
+    const g0 = D.closeri.find((r) => r.chovek.key === "georgi")!;
+    const g = d.closeri.find((r) => r.chovek.key === "georgi")!;
+    expect(g.provedeni).toBe(g0.provedeni + 1);
+    expect(g.dq).toBe(g0.dq);
+    expect(g.oferti).toBe(g0.oferti);
+    expect(g.sdelki).toBe(g0.sdelki);
+  });
+});

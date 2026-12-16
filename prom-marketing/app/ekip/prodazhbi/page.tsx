@@ -134,7 +134,7 @@ export default async function ProdazhbiPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-rose-300">🧾 Минали срещи · какъв е резултатът? · {pastOpen.length}</h2>
             <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">
-              Веднага след срещата: 💰 затворена · 📄 оферта дадена · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от теб. При „не се яви“ никой не звъни сам —
+              Веднага след срещата: 💰 затворена · 📄 оферта дадена · 🤝 в преговори · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от теб. При „не се яви“ никой не звъни сам —
               само ако отметнеш „да го потърси {eli ? "Ели" : "екипът"} пак“.
             </p>
             <ul className="divide-y divide-white/5 rounded-2xl border border-rose-400/20">

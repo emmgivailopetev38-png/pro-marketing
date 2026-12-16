@@ -97,6 +97,7 @@ const SRESHTA_IZHOD: Record<Klasa, string> = {
 const IZHOD_TOCHNO: Record<string, string> = {
   zatvorena: "💰 Затворена",
   oferta: "📄 Оферта",
+  pregovori: "🤝 В преговори",
   dq: "🚫 DQ на срещата",
   provedena: "✅ Проведена",
 };

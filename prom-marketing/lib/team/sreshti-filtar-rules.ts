@@ -99,12 +99,14 @@ export function bukerNaSreshta(raw: Record<string, unknown> | null | undefined, 
 
 // ── Как е минала ────────────────────────────────────────────────────────────
 
-export const IZHODI = ["zatvorena", "oferta", "dq", "no_show", "otmenena", "provedena"] as const;
+export const IZHODI = ["zatvorena", "oferta", "pregovori", "dq", "no_show", "otmenena", "provedena"] as const;
 export type Izhod = (typeof IZHODI)[number];
 
 const OT_IZHOD: Record<MeetingOutcomeRead, Izhod> = {
   closed: "zatvorena",
   offered: "oferta",
+  // 🤝 В преговори (16.12.2026): проведена и квалифицирана, оферта още няма — не е DQ, не е оферта.
+  negotiating: "pregovori",
   dq: "dq",
   no_show: "no_show",
   cancelled: "otmenena",
@@ -129,7 +131,7 @@ export function izhodNaSreshta(v: {
   const o = readMeetingOutcome(v.rawOutcome) ?? v.aktIzhod ?? null;
   const won = str(v.stage) === "won";
   // Оферта на срещата, а после човекът е платил (картонът е won) → затворена.
-  if (o === "offered" && won) return "zatvorena";
+  if ((o === "offered" || o === "negotiating") && won) return "zatvorena";
   if (o && o !== "held") return OT_IZHOD[o];
   if (v.setterDq) return "dq";
   const s = str(v.status);
@@ -201,7 +203,7 @@ export interface SreshtaZaFiltar {
   neVdigna: boolean;
 }
 
-export const STATUS_FILTRI = ["vsichki", "predstoyashti", "ne_vdigna", "zatvoreni", "oferta", "dq", "no_show", "otmeneni", "provedeni", "bez_izhod"] as const;
+export const STATUS_FILTRI = ["vsichki", "predstoyashti", "ne_vdigna", "zatvoreni", "oferta", "pregovori", "dq", "no_show", "otmeneni", "provedeni", "bez_izhod"] as const;
 export type StatusFiltar = (typeof STATUS_FILTRI)[number];
 export const STATUS_PODRAZBIRANE: StatusFiltar = "predstoyashti";
 
@@ -255,6 +257,8 @@ export function vStatus(r: SreshtaZaFiltar, st: StatusFiltar): boolean {
       return r.izhod === "zatvorena";
     case "oferta":
       return r.izhod === "oferta";
+    case "pregovori":
+      return r.izhod === "pregovori";
     case "dq":
       return r.izhod === "dq";
     case "no_show":
@@ -309,6 +313,7 @@ export const STATUS_LABEL: Record<StatusFiltar, string> = {
   ne_vdigna: "📵 Не вдигна",
   zatvoreni: "✅ Затворени",
   oferta: "📄 Оферта",
+  pregovori: "🤝 В преговори",
   dq: "⛔ DQ",
   no_show: "🚫 No show",
   otmeneni: "❌ Отменени",
@@ -322,6 +327,7 @@ const STATUS_TON: Record<StatusFiltar, ChipTon> = {
   ne_vdigna: "amber",
   zatvoreni: "emerald",
   oferta: "amber",
+  pregovori: "amber",
   dq: "neutral",
   no_show: "rose",
   otmeneni: "rose",
@@ -333,6 +339,7 @@ const STATUS_TON: Record<StatusFiltar, ChipTon> = {
 export const IZHOD_LABEL: Record<Izhod, string> = {
   zatvorena: "✅ Затворена",
   oferta: "📄 Оферта",
+  pregovori: "🤝 В преговори",
   dq: "⛔ DQ",
   no_show: "🚫 No show",
   otmenena: "❌ Отменена",
@@ -341,6 +348,7 @@ export const IZHOD_LABEL: Record<Izhod, string> = {
 export const IZHOD_TON: Record<Izhod, ChipTon> = {
   zatvorena: "emerald",
   oferta: "amber",
+  pregovori: "amber",
   dq: "neutral",
   no_show: "rose",
   otmenena: "rose",

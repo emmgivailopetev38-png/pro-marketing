@@ -528,3 +528,19 @@ describe("„Кой е попълнил“ и лентата в „Табло“
     expect(eodLenta({ kind: "member", key: "x", role: "delivery" }, new Date("2026-12-10T17:00:00Z"), danni)).toBe(null);
   });
 });
+
+describe("🤝 в преговори (16.12.2026) в отчета EOD", () => {
+  it("дошъл и квалифициран: Showed up и Qualified растат, DQ не", () => {
+    const period = dashPeriod({ ot: "2026-12-07", do: "2026-12-13", now: NOW });
+    const predi = avtoZaPeriod(VHOD, "2026-12-07", "2026-12-13", NOW, vsichkoVizhda).closeri.find((x) => x.chovek.key === "teo")!.avto;
+    const s = { ...VHOD, sreshti: [...VHOD.sreshti, sr({ id: "b10", createdAt: "2026-12-06T12:00:00Z", scheduledAt: "2026-12-09T13:00:00Z", buker: BSAM, closerKey: "teo", izhod: "pregovori" })] };
+    const sled = avtoZaPeriod(s, "2026-12-07", "2026-12-13", NOW, vsichkoVizhda).closeri.find((x) => x.chovek.key === "teo")!.avto;
+    expect(sled.sreshti).toBe(predi.sreshti + 1);
+    expect(sled.dojdoha).toBe(predi.dojdoha + 1);
+    expect(sled.kachestveni).toBe(predi.kachestveni + 1);
+    expect(sled.dq).toBe(predi.dq);
+    expect(sled.zatvoreni).toBe(predi.zatvoreni);
+    const d = buildDashboard(s, { period, now: NOW, vizhdaPari: vsichkoVizhda }).closeri.find((x) => x.chovek.key === "teo")!;
+    expect(d.oferti).toBe(0); // не е оферта
+  });
+});

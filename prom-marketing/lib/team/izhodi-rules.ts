@@ -4,14 +4,17 @@
  */
 
 /**
- * Петте изхода на минала среща — речникът на клоузърите (Тео, 02.12.2026):
+ * Изходите на минала среща — речникът на клоузърите (Тео, 02.12.2026):
  * closed — сделка, парите са преведени · offered — дадена оферта, още не е затворена ·
+ * negotiating — в преговори (16.12.2026, оперативката с Рей): първият разговор мина, човекът е
+ *   квалифициран, оферта още няма, предстои втори разговор след демото. Проведена и квалифицирана:
+ *   НЕ е DQ, НЕ е оферта, НЕ е сделка ·
  * dq — проведена, без оферта (неквалифициран) · no_show — не се появи ·
  * cancelled — клоузърът сам е отменил/прекратил разговора (не знае за какво е, груб, пратен на уебинара…) ·
  * missed_by_us — не се проведе по НАША вина, никой от нас не влезе (15.12.2026: Петър Петров чт 10.12
  * и Ivan Kolev пт 11.12 чакаха, а клоузърът не знаеше за срещата).
  */
-export const MEETING_OUTCOMES = ["closed", "offered", "dq", "no_show", "cancelled", "missed_by_us"] as const;
+export const MEETING_OUTCOMES = ["closed", "offered", "negotiating", "dq", "no_show", "cancelled", "missed_by_us"] as const;
 export type MeetingOutcomeKey = (typeof MEETING_OUTCOMES)[number];
 
 export function isMeetingOutcome(v: string): v is MeetingOutcomeKey {
@@ -35,6 +38,11 @@ export interface OutcomePlan {
    * за да се извиним и да запишем нов час. Без Ели и без писмо, звъни човек. Само при missed_by_us.
    */
   callUsNow?: true;
+  /**
+   * В преговори: картонът отива в етап „Преговори“ с чуване в деня на втория разговор
+   * (next_followup_at = датата му). Без писмо, без Ели. Само при negotiating.
+   */
+  secondCall?: true;
 }
 
 /**
@@ -56,6 +64,8 @@ export function outcomePlan(outcome: MeetingOutcomeKey, callAgain = false): Outc
       return { bookingStatus: "completed", salesKind: "won", closeAsDq: false, callAgain: false };
     case "offered":
       return { bookingStatus: "completed", salesKind: "offer", closeAsDq: false, callAgain: false };
+    case "negotiating":
+      return { bookingStatus: "completed", salesKind: null, closeAsDq: false, callAgain: false, secondCall: true };
     case "dq":
       return { bookingStatus: "completed", salesKind: null, closeAsDq: true, callAgain: false };
     case "no_show":
@@ -104,4 +114,18 @@ export function outcomesByBooking(
 /** Изходът на една среща: първо записаният в самата среща, после по активностите. */
 export function bookingOutcome(rawOutcome: unknown, fromActs: MeetingOutcomeRead | undefined): MeetingOutcomeRead | null {
   return readMeetingOutcome(rawOutcome) ?? fromActs ?? null;
+}
+
+/**
+ * Изходите на ПРОВЕДЕНА среща (човекът дойде): затворена, оферта, в преговори, DQ и старото
+ * „held“ (проведена без разбивка). „В преговори“ е дошъл и квалифициран.
+ */
+export const PROVEDENA_IZHODI: ReadonlySet<MeetingOutcomeRead> = new Set<MeetingOutcomeRead>(["closed", "offered", "negotiating", "dq", "held"]);
+
+/** „🤝 В преговори · втори разговор дд.мм ЧЧ:ММ“ — заглавието в историята на картона (час по София). */
+export function pregovoriTitle(secondCallIso: string, tz = "Europe/Sofia"): string {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(secondCallIso))
+    .reduce<Record<string, string>>((acc, x) => ((acc[x.type] = x.value), acc), {});
+  return `🤝 В преговори · втори разговор ${p.day}.${p.month} ${p.hour}:${p.minute}`;
 }

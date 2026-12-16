@@ -17,6 +17,8 @@ import { ZatopliBtn } from "./Zatoplyane";
  * текстът отива в историята на картона и се пази при смяна на бутона.
  * 07.12.2026 (оперативката): „🔥 Затопли“ — в „🙈 Не се яви“ и след записан „не се яви“ / „оферта“
  * излизат затоплящите материали (видео, отзив, PDF) с готово съобщение с името на човека.
+ * 16.12.2026 (оперативката с Рей): „🤝 Проведена · в преговори“ — първият разговор мина, човекът е за
+ * нас, оферта още няма, предстои втори разговор (задължителен ден и час). Не влиза в DQ.
  * 15.12.2026 (Теодор, Сезер): „🙋 Пропусната от нас“ — никой от нас не влезе. Не е неявяване на
  * човека, не разваля процента, нищо не му се праща; картонът е за обаждане сега.
  */
@@ -28,6 +30,7 @@ const BTN = "inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-
 const BUTTONS: Array<{ key: MeetingOutcomeKey; label: string; cls: string }> = [
   { key: "closed", label: "💰 Затворена · сделка", cls: "border-emerald-400/60 text-emerald-200" },
   { key: "offered", label: "📄 Проведена · оферта дадена", cls: "border-amber-400/50 text-amber-200" },
+  { key: "negotiating", label: "🤝 Проведена · в преговори", cls: "border-orange-300/50 text-orange-100" },
   { key: "dq", label: "🚫 Проведена · без оферта (DQ)", cls: "border-white/20 text-[var(--color-text-secondary)]" },
   { key: "no_show", label: "🙈 Не се яви", cls: "border-rose-400/40 text-rose-200" },
   { key: "cancelled", label: "❌ Отменена от мен", cls: "border-orange-400/40 text-orange-200" },
@@ -94,6 +97,20 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
               <input name="deal_value" inputMode="decimal" placeholder="сума на офертата в € (по желание)" className={FIELD} />
               <Story value={note} onChange={setNote} placeholder="Какво съдържа офертата, възражения, кога се чувате…" />
               <Submit cls="border-amber-400/60 bg-amber-500/15 text-amber-100">📄 Запиши: оферта дадена</Submit>
+            </>
+          )}
+
+          {open === "negotiating" && (
+            <>
+              <p className="text-[var(--color-text-secondary)]">
+                Първият разговор мина, {who} е за нас, оферта още няма. Предстои втори разговор. Не влиза в DQ.
+              </p>
+              <label className="block space-y-1">
+                <span className="block font-semibold text-orange-100">📅 Втори разговор (задължително)</span>
+                <input type="datetime-local" name="second_call_at" required className={FIELD} />
+              </label>
+              <Story value={note} onChange={setNote} placeholder="Какво търси, какво ще му покажеш на демото, за какво се разбрахте… (по желание)" />
+              <Submit cls="border-orange-300/60 bg-orange-500/15 text-orange-100">🤝 Запиши: в преговори</Submit>
             </>
           )}
 

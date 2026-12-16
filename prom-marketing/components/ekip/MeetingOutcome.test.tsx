@@ -18,11 +18,13 @@ describe("MeetingOutcome · „📝 Какво се случи на срещат
     expect(story().maxLength).toBe(-1); // без ограничение на знаците в браузъра
   });
 
-  it("всеки от петте изхода има полето; само при DQ е задължително", () => {
+  it("всеки от седемте изхода има полето; само при DQ е задължително", () => {
     render(<MeetingOutcome bookingId="b1" name="Marina" when="чт 04.12 12:00" />);
     for (const [btn, req] of [
       [/Затворена · сделка/, false],
       [/оферта дадена/, false],
+      [/Проведена · в преговори/, false],
+      [/Пропусната от нас/, false],
       [/Не се яви/, false],
       [/Отменена от мен/, false],
       [/без оферта \(DQ\)/, true],
@@ -46,5 +48,18 @@ describe("MeetingOutcome · „📝 Какво се случи на срещат
     expect(story().required).toBe(false);
     expect((container.querySelector('input[name="outcome"]') as HTMLInputElement).value).toBe("missed_by_us");
     expect(screen.getByText(/Нищо не се праща на човека/)).toBeTruthy();
+  });
+
+  it("🤝 „В преговори“ (16.12.2026): задължителен втори разговор, описанието по желание, не е DQ", () => {
+    const { container } = render(<MeetingOutcome bookingId="b1" name="Тихомир" when="ср 16.12 14:00" />);
+    fireEvent.click(screen.getByRole("button", { name: /Проведена · в преговори/ }));
+    expect((container.querySelector('input[name="outcome"]') as HTMLInputElement).value).toBe("negotiating");
+    const second = container.querySelector('input[name="second_call_at"]') as HTMLInputElement;
+    expect(second.type).toBe("datetime-local");
+    expect(second.required).toBe(true);
+    expect(story().required).toBe(false);
+    expect(screen.getByText(/Тихомир е за нас/)).toBeTruthy();
+    expect(screen.getByText(/Не влиза в DQ/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Запиши: в преговори/ })).toBeTruthy();
   });
 });

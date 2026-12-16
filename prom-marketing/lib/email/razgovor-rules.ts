@@ -36,7 +36,7 @@ export const VIEW_TYPES: readonly string[] = ["demo_view", "otzivi_view"];
 export type BookingState = "held" | "no_show" | "cancelled" | "upcoming";
 
 /** Изходите от срещата, които значат „проведе се“ (izhodi-rules.ts + старият `completed`). */
-const HELD_OUTCOMES = new Set(["held", "completed", "closed", "offered", "dq", "interested_in_personalized_demo"]);
+const HELD_OUTCOMES = new Set(["held", "completed", "closed", "offered", "negotiating", "dq", "interested_in_personalized_demo"]);
 
 /** Колко далеч може да е срещата в активността от записа в bookings, за да е същата. */
 const SAME_MEETING_MS = 3 * 3_600_000;

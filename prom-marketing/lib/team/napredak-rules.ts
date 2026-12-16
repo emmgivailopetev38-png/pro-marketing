@@ -401,7 +401,8 @@ export function callStats(acts: NapredakActivity[]): CallStats {
       case "meeting_outcome": {
         // Водещият отбелязва минала среща: проведена (💰 затворена · 📄 оферта · 🚫 DQ; старото „✅ проведена“).
         const o = readMeetingOutcome(a.metadata?.outcome);
-        if (o === "closed" || o === "offered" || o === "held" || o === DQ_OUTCOME) s.meetingsHeld += 1;
+        // 🤝 „в преговори“ (16.12.2026) е проведена и квалифицирана: влиза в проведените, не в DQ.
+        if (o === "closed" || o === "offered" || o === "negotiating" || o === "held" || o === DQ_OUTCOME) s.meetingsHeld += 1;
         if (o === DQ_OUTCOME) s.meetingDq += 1;
         break;
       }
@@ -488,12 +489,14 @@ export function meetingStats(bookings: NapredakBooking[], now: Date): MeetingSta
 export interface CloserStats {
   /** срещи с час в периода, които води */
   scheduled: number;
-  /** проведени = затворени + оферта + без оферта (DQ) + старите „✅ проведена“ без разбивка */
+  /** проведени = затворени + оферта + в преговори + без оферта (DQ) + старите „✅ проведена“ без разбивка */
   held: number;
   /** 💰 затворени — сделка */
   closed: number;
   /** 📄 проведени, дадена оферта */
   offered: number;
+  /** 🤝 проведени, в преговори: квалифициран, оферта още няма, предстои втори разговор (не е DQ) */
+  negotiating: number;
   /** 🚫 проведени, без оферта (DQ) */
   dq: number;
   /** проведени без разбивка (стария бутон или отбелязани извън /ekip) */
@@ -516,7 +519,7 @@ export function isCloserOf(b: Pick<NapredakBooking, "closer">, person: PersonRef
 }
 
 export function closerStats(bookings: NapredakBooking[], person: PersonRef, w: Window, now: Date): CloserStats {
-  const s: CloserStats = { scheduled: 0, held: 0, closed: 0, offered: 0, dq: 0, heldOther: 0, noShow: 0, cancelled: 0, cancelledByCloser: 0, pastUnmarked: 0, upcoming: 0, showRate: null };
+  const s: CloserStats = { scheduled: 0, held: 0, closed: 0, offered: 0, negotiating: 0, dq: 0, heldOther: 0, noShow: 0, cancelled: 0, cancelledByCloser: 0, pastUnmarked: 0, upcoming: 0, showRate: null };
   const nowMs = now.getTime();
   for (const b of bookings) {
     if (b.moved || !isCloserOf(b, person)) continue;
@@ -532,6 +535,7 @@ export function closerStats(bookings: NapredakBooking[], person: PersonRef, w: W
       s.held += 1;
       if (b.outcome === "closed") s.closed += 1;
       else if (b.outcome === "offered") s.offered += 1;
+      else if (b.outcome === "negotiating") s.negotiating += 1;
       else if (b.outcome === "dq") s.dq += 1;
       else s.heldOther += 1;
     } else if (b.status === "no_show") s.noShow += 1;

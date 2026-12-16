@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DashChovek } from "./dashboard-types";
-import { NULA_CLOSER, NULA_SETTER, dnevnikRedove, razlikiSTablicata, type AvtoPeriod, type CloserAvto, type EodVid, type EodZapis, type SetterAvto } from "./otchet-rules";
+import { NULA_CLOSER, NULA_SETTER, closerAvto, dnevnikRedove, razlikiSTablicata, type AvtoPeriod, type CloserAvto, type EodVid, type EodZapis, type SetterAvto } from "./otchet-rules";
 import {
   SHEET_START,
   crmRedove,
@@ -664,5 +664,17 @@ describe("„⚠️ в таблицата“ в Дневника", () => {
 
   it("началото на таблицата е 11.12.2026", () => {
     expect(SHEET_START).toBe("2026-12-11");
+  });
+});
+
+describe("🤝 в преговори (16.12.2026) в таблицата на Рей", () => {
+  it("влиза в „Showed up“, не в „DQ's“", () => {
+    // Теодор: 2 срещи, и двете дошли — едната в преговори (klasa „provedeni“, без DQ), другата DQ.
+    const avto = closerAvto({ provedeni: 2, neDoshli: 0, bezIzhod: 0, dq: 1, sdelki: 0, stoinost: null });
+    const poDni = [{ den: "2026-12-14", avto: avtoDen([], [[TEO, avto]]) }];
+    const r = crmRedove({ poDni, zapisi: [], hora: HORA, dnes: "2026-12-16", imena: IMENA });
+    const red = redZaRey(r.closer[0], "Teodor Stoev");
+    expect(red).toMatchObject({ "Calls Booked": 2, "Showed up": 2, "DQ's": 1 });
+    expect(avto.kachestveni).toBe(1);
   });
 });
