@@ -6,7 +6,7 @@ import { PlanSvg } from "./PlanSvg";
 import type { Proekt } from "./tipove";
 import st from "./interior.module.css";
 
-/* Началото на страницата и „Как е при повечето“: двете неща, които спъват продажбата на апартамент. */
+/* Началото на страницата и „Къде се спъва продажбата“: двете неща, които спъват продажбата на апартамент. */
 
 const CHUHME: { glavno: string; oshte: string; vrazka?: boolean }[] = [
   {
@@ -14,7 +14,7 @@ const CHUHME: { glavno: string; oshte: string; vrazka?: boolean }[] = [
     oshte: "Агентът му ги показва в 3 варианта, със сметка за довършването.",
   },
   {
-    glavno: "С всеки купувач минавате около 50 въпроса за довършването.",
+    glavno: "Купувач, който взима апартамента до ключ, минава около 50 въпроса за довършването.",
     oshte: "Входът за купувача ги поема: той отговаря сам от телефона си.",
     vrazka: true,
   },
@@ -87,11 +87,11 @@ export function Nachalo({
         </div>
       </header>
 
-      {/* 2. Как е при повечето собственици */}
+      {/* 2. Къде се спъва продажбата */}
       <section className={`${st.sekcia} ${st.nePechat}`} aria-labelledby="chuhme-z">
         <div className={st.obvivka}>
           <h2 id="chuhme-z" className={st.h2}>
-            Как е при повечето собственици
+            Къде се спъва продажбата
           </h2>
           <ol className={st.chuhme}>
             {CHUHME.map((x) => (
