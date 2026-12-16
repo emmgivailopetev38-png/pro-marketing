@@ -1,4 +1,4 @@
-import { delPct, denLabel, type DnevnikCloser, type DnevnikDanni, type DnevnikSetter, type TablicaChisla } from "@/lib/team/otchet-rules";
+import { dnesSofia, delPct, denLabel, type DnevnikCloser, type DnevnikDanni, type DnevnikSetter, type EodZapis, type TablicaChisla } from "@/lib/team/otchet-rules";
 import { EK_CARD, EK_EMPTY } from "@/components/ekip/ui";
 import { TB, eur, num, pct } from "@/components/ekip/dashboard/format";
 import { SecHead } from "@/components/ekip/dashboard/Tip";
@@ -7,6 +7,7 @@ import { KopiraiTsv } from "./KlientskiChasti";
 import type { OtchetNav } from "./nav";
 import { ChisloLink } from "@/components/ekip/ChisloLink";
 import { otchetSpisak } from "./spisak";
+import { statusNaTablicata, tekstNaStatusa } from "@/lib/team/otchet-tablica-status";
 
 /** Денят и човекът на реда → списъкът зад числото (15.12.2026). */
 const hDen = (vid: "setter" | "closer", pole: string, den: string, key: string) => otchetSpisak({ ot: den, do: den }, vid, pole, key);
@@ -19,15 +20,16 @@ function Tekst({ v, vizhda }: { v: string | null | undefined; vizhda: boolean })
   return <td className={TEKST}>{vizhda ? v || PRAZNO : SKRITO}</td>;
 }
 
-function Ime({ den, ime, bezOtchet, otTablicata }: { den: string; ime: string; bezOtchet: boolean; otTablicata: boolean }) {
+function Ime({ den, ime, zapis }: { den: string; ime: string; zapis: EodZapis | null }) {
+  const st = statusNaTablicata({ den, dnes: dnesSofia(new Date()), updatedAt: zapis?.updatedAt ?? null, syncedAt: zapis?.otTablicata ?? null, imaZapis: !!zapis });
   return (
     <th scope="row" className={`${TB.tdFirst} align-top font-normal`}>
       <span className="block text-xs tabular-nums text-[var(--color-text-tertiary)]">{denLabel(den)}</span>
       <span className="block text-[var(--color-text-primary)]">{ime}</span>
-      {bezOtchet && <span className="block text-[11px] text-amber-300">без отчет</span>}
-      {otTablicata && (
-        <span className="block text-[11px] text-[var(--color-text-tertiary)]" title="Дописаното е дошло от таблицата на Рей (синхронът на 15 минути)">
-          📄 от таблицата
+      {!zapis && <span className="block text-[11px] text-amber-300">без отчет</span>}
+      {st && (
+        <span className="block text-[11px] text-[var(--color-text-tertiary)]" title="Синхронът с таблицата на Рей върви на всеки 5 минути">
+          {tekstNaStatusa(st)}
         </span>
       )}
     </th>
@@ -86,7 +88,7 @@ function SetterList({ redove }: { redove: DnevnikSetter[] }) {
         <tbody className="divide-y divide-white/5">
           {redove.map((r) => (
             <tr key={`${r.den}|${r.chovek.key}`} className="hover:bg-white/[0.04]">
-              <Ime den={r.den} ime={r.chovek.name} bezOtchet={!r.zapis} otTablicata={!!r.zapis?.otTablicata} />
+              <Ime den={r.den} ime={r.chovek.name} zapis={r.zapis} />
               <Broi n={r.avto.nabirania} t={t(r.tablica, "nabirania")} href={hDen("setter", "nabirania", r.den, r.chovek.key)} />
               <Broi n={r.avto.vdignali} t={t(r.tablica, "vdignali")} href={hDen("setter", "vdignali", r.den, r.chovek.key)} />
               <td className={`${TB.td} align-top`}>{r.zapis?.messagesSent != null ? num(r.zapis.messagesSent) : PRAZNO}</td>
@@ -136,7 +138,7 @@ function CloserList({ redove }: { redove: DnevnikCloser[] }) {
         <tbody className="divide-y divide-white/5">
           {redove.map((r) => (
             <tr key={`${r.den}|${r.chovek.key}`} className="hover:bg-white/[0.04]">
-              <Ime den={r.den} ime={r.chovek.name} bezOtchet={!r.zapis} otTablicata={!!r.zapis?.otTablicata} />
+              <Ime den={r.den} ime={r.chovek.name} zapis={r.zapis} />
               <td className={`${TB.td} align-top`}>
                 <ChisloLink href={hDen("closer", "sreshti", r.den, r.chovek.key)} hint={false}>
                   {num(t(r.tablica, "sreshti") ?? r.avto.sreshti)}

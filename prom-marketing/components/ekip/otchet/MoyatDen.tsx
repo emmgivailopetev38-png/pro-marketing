@@ -8,6 +8,7 @@ import { EodForma, type OtchetAction } from "./EodForma";
 import { IzborNaOtchet } from "./KlientskiChasti";
 import { chip, lnk, type OtchetNav } from "./nav";
 import { otchetSpisak } from "./spisak";
+import { statusNaTablicata, tekstNaStatusa } from "@/lib/team/otchet-tablica-status";
 
 /** „Моят ден“ — формата за края на деня: отгоре числата от CRM-а, отдолу дописването. */
 export function MoyatDen({
@@ -34,6 +35,7 @@ export function MoyatDen({
   const kluch = `${d.chovek.key}|${d.eodVid}|${d.den}`;
   // Всяко число води към редовете зад него — същият ден, същият човек.
   const q = { ot: d.den, do: d.den };
+  const st = statusNaTablicata({ den: d.den, dnes: d.dnes, updatedAt: d.zapis?.updatedAt ?? null, syncedAt: d.zapis?.otTablicata ?? null, imaZapis: !!d.zapis });
   const hs = (pole: string) => otchetSpisak(q, "setter", pole, d.chovek.key);
   const hc = (pole: string) => otchetSpisak(q, "closer", pole, d.chovek.key);
 
@@ -88,6 +90,11 @@ export function MoyatDen({
 
       <section className={EK_CARD} aria-labelledby="dopishi">
         <SecHead title={<span id="dopishi">Допиши за деня</span>} sub="Отнема минута. Каквото не знаеш, остави празно." />
+        {st && (
+          <p className="mb-3 text-xs text-[var(--color-text-tertiary)]" title="Синхронът с таблицата на Рей върви на всеки 5 минути">
+            {tekstNaStatusa(st)}
+          </p>
+        )}
         <EodForma
           key={kluch}
           action={action}

@@ -9,7 +9,7 @@ export const maxDuration = 60;
 /**
  * Синхронът „Отчет EOD“ ↔ таблицата на Рей („EOD Tracker“, Google Sheet) — 11.12.2026.
  * Вика го Google Apps Script-ът в акаунта на Ивайло (scripts/eod-sinhron/Code.gs) на всеки
- * 15 минути, с OpenID токена си (без таен ключ). За ръчни проби — Хермес токенът.
+ * 5 минути, с OpenID токена си (без таен ключ). За ръчни проби — Хермес токенът.
  */
 const EOD_SCRIPT: ScriptAuthCfg = {
   audKey: "eod-sheet-aud",

@@ -4,7 +4,7 @@
  *
  * Ивайло: „да е 100% синхронизирана таблицата със CRM-а, оптимизирана и автоматизирана“ —
  * екипът да не пише два пъти. Google Apps Script-ът (scripts/eod-sinhron/Code.gs) на всеки
- * 15 минути праща листовете на CRM-а (POST /api/ekip/otchet-sheet) и прилага плана, който
+ * 5 минути праща листовете на CRM-а (POST /api/ekip/otchet-sheet) и прилага плана, който
  * CRM-ът връща. Цялото решаване е тук — чисто, без база, тествано; скриптът само чете и пише.
  *
  * Правилата:
@@ -1018,7 +1018,7 @@ export function novoSastoyanie(a: {
   };
 }
 
-/** Има ли нещо за записване в паметта (за да не се пише същото на всеки 15 минути). */
+/** Има ли нещо за записване в паметта (за да не се пише същото на всеки 5 минути). */
 export function sastoyanieRazlichno(a: SheetSastoyanie, b: SheetSastoyanie | null | undefined): boolean {
   if (!b) return true;
   const ed = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
