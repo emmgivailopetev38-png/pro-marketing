@@ -20,7 +20,7 @@ export function Recepcia({ primer, pusni }: { primer: number; pusni: () => void 
             телефона на госта.
           </p>
           <button type="button" className={pk.vtoriLink} onClick={pusni}>
-            ▶ Вижте примерен разговор в 23:40
+            ▶ Виж примерен разговор в 23:40
           </button>
         </div>
         <div className={st.recepciaPanel}>
