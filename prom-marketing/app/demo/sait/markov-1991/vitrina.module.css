@@ -1,0 +1,172 @@
+/* Витрината, листовете отдолу и количката. */
+.sekciya { position: relative; padding: 0 0 64px; background: radial-gradient(ellipse at 50% 0%, #3a2117 0%, #140c15 62%); }
+.glava { padding: 48px 20px 20px; max-width: 1120px; margin: 0 auto; }
+
+/* 3D */
+.triMyasto { max-width: 1200px; margin: 0 auto 8px; }
+.triSnimka { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 0; }
+.triZarezhda { height: 380px; display: grid; place-items: center; color: var(--tih); font-size: 15px; }
+.tri { position: relative; }
+.platno { height: 380px; width: 100%; cursor: grab; }
+.triBtnove { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 12px 0; color: var(--tih); font-size: 14px; }
+.triBtnove button {
+  min-width: 48px; min-height: 44px; border-radius: 999px; border: 1px solid var(--rub);
+  background: #1f1220; color: var(--tekst); font-size: 16px; cursor: pointer;
+}
+
+/* Табелките */
+.kutiya { position: relative; max-width: 1120px; margin: 18px auto 0; padding: 0 12px; }
+.tabove {
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 4px 8px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.tabove::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 0 auto; scroll-snap-align: center; min-height: 46px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--rub); background: #1d111e; color: var(--tekst);
+  font: 500 17px/1 var(--m-etiket), sans-serif; letter-spacing: 0.02em; cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--tabela); color: #141014; border-color: var(--tabela); }
+.steklo {
+  position: relative; border-radius: 18px 18px 6px 6px; padding: 18px 12px 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 214, 150, 0.16), rgba(255, 214, 150, 0) 26%),
+    linear-gradient(180deg, #2a1a1d, #1b1015);
+  border: 1px solid rgba(255, 230, 190, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.35), inset 0 -10px 0 #b3242a, 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.steklo::before {
+  content: ""; position: absolute; left: 4%; right: 4%; top: 6px; height: 4px; border-radius: 4px;
+  background: #ffdca6; box-shadow: 0 0 24px 6px rgba(255, 200, 120, 0.45); pointer-events: none;
+}
+.reshetka { list-style: none; margin: 0; padding: 8px 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.produkt {
+  display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none;
+  color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.produktSnimka { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: #0f0a10; }
+.produktSnimka img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+.produkt:hover .produktSnimka img { transform: scale(1.04); }
+.bezSnimka { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; font: 500 18px/1.2 var(--m-etiket), sans-serif; color: var(--tih); background: repeating-linear-gradient(135deg, #2a1618 0 10px, #24131a 10px 20px); }
+.promoZnak, .karavanaZnak {
+  position: absolute; left: 6px; top: 6px; padding: 3px 8px; border-radius: 6px;
+  font: 500 12px/1.3 var(--m-etiket), sans-serif; background: var(--tabela); color: #141014;
+}
+.karavanaZnak { background: #f2e8d6; }
+.tabelka {
+  position: relative; margin: -14px 8px 0; padding: 8px 10px 9px; border-radius: 4px;
+  background: #fbf6ea; color: var(--mastilo); transform: rotate(-1.2deg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); border-top: 4px solid #3b4f9a;
+}
+li:nth-child(2n) .tabelka { transform: rotate(1deg); }
+.tabelkaIme { display: block; font: 500 16px/1.2 var(--m-etiket), sans-serif; }
+.tabelkaCena { display: block; margin-top: 2px; font: 600 24px/1.1 var(--m-etiket), sans-serif; color: var(--meso); }
+.tabelkaCena small { font-size: 14px; color: #5b4a46; font-weight: 500; }
+.pekarna { display: grid; gap: 18px; padding: 8px 4px; }
+.pekarna img { width: 100%; height: 260px; object-fit: cover; border-radius: 12px; }
+.pekarna ul { margin: 10px 0 14px; padding-left: 20px; }
+.pekarnaZagl { font: 500 20px/1.2 var(--m-etiket), sans-serif; color: var(--zlato); }
+.belezhka { margin-top: 10px; font-size: 15px; color: var(--tih); }
+
+/* Листът отдолу */
+.fon { position: fixed; inset: 0; z-index: 60; background: rgba(8, 4, 9, 0.66); display: flex; align-items: flex-end; justify-content: center; }
+.list {
+  position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain;
+  background: #1c111d; color: var(--tekst); border-radius: 20px 20px 0 0; border: 1px solid var(--rub);
+  padding-bottom: max(16px, env(safe-area-inset-bottom)); animation: gore 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.list:focus { outline: none; }
+@keyframes gore { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.zatvori {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: rgba(20, 12, 21, 0.85); color: #fff; font-size: 18px; cursor: pointer;
+}
+.listSnimka { width: 100%; height: 220px; object-fit: cover; display: block; }
+.listTyalo { padding: 18px 18px 8px; }
+.listIme { font-size: 30px; padding-right: 44px; }
+.listCena { margin-top: 6px; font: 600 22px/1.2 var(--m-etiket), sans-serif; color: var(--tabela); }
+.promoRed { color: var(--tih); font-size: 16px; font-weight: 400; }
+.listOpis { margin-top: 10px; }
+.listOtziv { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--zlato); background: #26172a; border-radius: 0 10px 10px 0; font-style: italic; }
+.listOtziv cite { display: block; margin-top: 6px; font-style: normal; font-size: 14px; color: var(--tih); }
+.kolRed { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.stapki { display: inline-flex; align-items: center; gap: 4px; background: #2a1a2c; border-radius: 12px; padding: 3px; }
+.stapki button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #3a273c; color: #fff; font-size: 22px; cursor: pointer; }
+.stapki button:disabled { opacity: 0.4; cursor: default; }
+.stapki output { min-width: 78px; text-align: center; font: 500 18px/1 var(--m-etiket), sans-serif; }
+.dobaveno { margin-top: 10px; color: #9be3b9; font-weight: 600; }
+.varvi { margin-top: 20px; }
+.varviZagl { font: 500 18px/1 var(--m-etiket), sans-serif; color: var(--zlato); margin-bottom: 8px; }
+.varviRed { display: grid; gap: 8px; }
+.varviBtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 10px; text-align: left;
+  border-radius: 10px; border: 1px solid var(--rub); background: #231625; color: inherit; font: inherit; cursor: pointer;
+}
+.varviBtn img { width: 64px; height: 43px; object-fit: cover; border-radius: 6px; }
+.varviBtn small, .redIme small, .upsell small, .nachin small, .bump small { display: block; font-size: 14px; color: var(--tih); }
+
+/* Количката */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lepkava { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); pointer-events: none; }
+.lepkavaBtn {
+  pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; max-width: 560px; margin: 0 auto; min-height: 58px; padding: 0 10px 0 18px; border: 0; border-radius: 16px;
+  background: var(--hartia); color: var(--mastilo); font: 600 16px/1.25 var(--m-tekst), sans-serif; text-align: left; cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.lepkavaBtn b { flex: 0 0 auto; padding: 12px 16px; border-radius: 11px; background: var(--meso); color: #fff; }
+.listKolichka { max-width: 620px; }
+.redove { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.redove li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "ime ime" "st cena"; gap: 6px 10px; align-items: center; padding: 10px 44px 10px 12px; border-radius: 12px; background: #251727; position: relative; }
+.redIme { grid-area: ime; font-weight: 600; }
+.redove .stapki { grid-area: st; justify-self: start; }
+.redCena { grid-area: cena; font: 600 18px/1 var(--m-etiket), sans-serif; }
+.mahni { position: absolute; top: 8px; right: 4px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--tih); cursor: pointer; font-size: 15px; }
+.prag { position: relative; margin-top: 18px; padding: 14px; border-radius: 14px; background: #2c1a22; border: 1px solid rgba(243, 194, 27, 0.35); }
+.pragLenta { height: 10px; border-radius: 6px; background: #4a3036; overflow: hidden; margin-bottom: 8px; }
+.pragLenta span { display: block; height: 100%; background: linear-gradient(90deg, var(--meso2), var(--tabela)); transition: width 0.4s ease; }
+.prag > p { font-weight: 600; }
+.upsell { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.upsell li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; }
+.upsell img { width: 64px; height: 43px; object-fit: cover; border-radius: 6px; }
+.upsell button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--tabela); background: transparent; color: var(--tabela); font-weight: 600; cursor: pointer; }
+.nachini { border: 0; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+.nachini legend { font: 500 20px/1.2 var(--m-etiket), sans-serif; color: var(--zlato); margin-bottom: 8px; }
+.nachin, .bump { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; padding: 12px; border-radius: 12px; background: #231625; border: 1px solid transparent; cursor: pointer; }
+.nachin:has(input:checked) { border-color: var(--tabela); }
+.nachin[data-zabranen] { opacity: 0.55; cursor: not-allowed; }
+.nachin input, .bump input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--meso); }
+.nachin em { font-style: normal; font: 500 16px/1.2 var(--m-etiket), sans-serif; }
+.bump { grid-template-columns: 24px 1fr; margin-top: 12px; border: 1.5px dashed var(--zlato); }
+.sumi { margin: 16px 0 0; display: grid; gap: 4px; }
+.sumi div { display: flex; justify-content: space-between; }
+.sumi dt { color: var(--tih); }
+.sumi dd { margin: 0; font: 500 18px/1.3 var(--m-etiket), sans-serif; }
+.obshto dt, .obshto dd { color: var(--tekst); font-size: 22px; }
+.poruchai { width: 100%; margin-top: 14px; }
+.poruchai:disabled { opacity: 0.5; cursor: not-allowed; }
+.viber { position: relative; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: #f4f1fb; color: #1d1530; }
+.viberApp { display: block; font-size: 13px; color: #6f5aa8; margin-bottom: 4px; }
+.viber p { margin-top: 4px; }
+.downsell {
+  position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 45; max-width: 520px; margin: 0 auto;
+  padding: 14px 16px; border-radius: 14px; background: #2b1a2d; border: 1px solid var(--zlato); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.downsell div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tihBtn { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--tih); text-decoration: underline; cursor: pointer; font: inherit; }
+
+@media (min-width: 720px) {
+  .glava { padding: 80px 40px 28px; }
+  .platno, .triZarezhda { height: 460px; }
+  .triSnimka { height: 440px; }
+  .kutiya { padding: 0 40px; }
+  .steklo { padding: 26px 22px 30px; }
+  .reshetka { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; }
+  .pekarna { grid-template-columns: 320px 1fr; align-items: start; }
+  .fon { align-items: center; }
+  .list { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list { animation: none; }
+  .produktSnimka img, .pragLenta span { transition: none; }
+}
