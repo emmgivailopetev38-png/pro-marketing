@@ -1,0 +1,63 @@
+/* Ресторант „Лаута“: менюто е наредено като печатно (име … цена), количката лепне долу. */
+
+[data-park] .restorant {padding:38px 14px 30px; max-width:1100px; margin:0 auto; scroll-margin-top:56px}
+[data-park] .glava {display:grid; gap:16px; align-items:center; margin-bottom:20px}
+[data-park] .glavaSnimka {position:relative; aspect-ratio:16/10; border-radius:14px; overflow:hidden}
+[data-park] .snimka {object-fit:cover}
+[data-park] .zagl {font-size:clamp(32px, 8vw, 50px); color:var(--orech)}
+[data-park] .uvod {margin-top:8px; color:var(--siv)}
+[data-park] .tab {display:inline-block; margin-top:14px; padding:8px 14px; border-radius:999px; background:var(--orech); color:var(--zlatoT); font-weight:600; font-size:15px}
+
+[data-park] .menu {display:grid; gap:18px}
+[data-park] .grupa {min-width:0}
+[data-park] .grupaIme {font-size:25px; color:var(--konyak); border-bottom:1px solid #e3d5bc; padding-bottom:4px; margin-bottom:4px}
+[data-park] .yastia {display:grid}
+[data-park] .yastie {display:grid; grid-template-columns:1fr auto; grid-template-areas:"ime cena" "ime btn"; gap:4px 12px; align-items:center; padding:10px 0; border-bottom:1px dotted #d9c9ab}
+[data-park] .yIme {grid-area:ime; font-weight:500}
+[data-park] .yIme small {display:block; color:var(--siv); font-size:13.5px; font-weight:400}
+[data-park] .yCena {grid-area:cena; justify-self:end; font-weight:700; font-variant-numeric:tabular-nums}
+[data-park] .dobavi, [data-park] .broiach {grid-area:btn; justify-self:end}
+[data-park] .dobavi {min-height:44px; padding:6px 12px; border-radius:10px; border:1.5px solid var(--konyak); background:transparent; color:var(--konyak); font-weight:700; cursor:pointer; white-space:nowrap}
+[data-park] .dobavi:hover {background:#f6e6d8}
+[data-park] .broiach {display:inline-flex; align-items:center; gap:4px; border-radius:10px; background:var(--konyak); color:#fff}
+[data-park] .broiach button {min-width:44px; min-height:44px; border:0; background:transparent; color:#fff; font-size:20px; font-weight:700; cursor:pointer}
+[data-park] .broiach output {min-width:22px; text-align:center; font-weight:700}
+[data-park] .malko {font-size:14px; color:var(--siv)}
+
+[data-park] .lentaKolichka {position:sticky; bottom:max(10px, env(safe-area-inset-bottom)); z-index:16; margin-top:16px; display:flex; flex-wrap:wrap; justify-content:space-between;
+  align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:var(--orech2); color:#fff6e4; box-shadow:0 12px 28px rgba(0,0,0,.28)}
+[data-park] .lentaKolichka b {color:var(--zlatoT)}
+.btnZlato {composes:btnZlato from "./sait.module.css"}
+.btnKontur {composes:btnKontur from "./sait.module.css"}
+
+[data-park] .kasa {margin-top:20px; background:#fff; border:1px solid #e3d5bc; border-radius:16px; padding:16px 14px; display:grid; gap:12px; scroll-margin-top:70px}
+[data-park] .kasaZagl {font-size:26px; color:var(--orech)}
+[data-park] .kasaRedove, [data-park] .bon ul {display:grid; gap:4px}
+[data-park] .kasaRedove li, [data-park] .bon li {display:flex; justify-content:space-between; gap:10px; font-variant-numeric:tabular-nums}
+[data-park] .kasaSuma {display:flex; justify-content:space-between; font-size:18px; border-top:1px solid #e3d5bc; padding-top:8px}
+[data-park] .nachini {border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:8px; min-width:0}
+[data-park] .nachini legend {font-size:14px; font-weight:600; color:var(--siv); margin-bottom:4px; padding:0}
+[data-park] .nachini label {display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 10px; border-radius:10px; background:var(--krem); cursor:pointer; font-weight:600}
+[data-park] .nachini input {width:20px; height:20px; accent-color:var(--konyak); flex:none}
+[data-park] .kasaPoleta {display:grid; grid-template-columns:1fr 1.6fr; gap:10px}
+[data-park] .kasaPoleta label {display:grid; gap:4px; font-size:14px; font-weight:600; color:var(--siv); min-width:0}
+[data-park] .kasaPoleta input, [data-park] .kasaPoleta select {width:100%; min-height:46px; padding:8px 10px; border:1px solid #cdbfa6; border-radius:10px; background:var(--slon); font:inherit; font-size:16px; color:var(--tinta)}
+[data-park] .kasaButoni {display:flex; flex-wrap:wrap; gap:10px}
+[data-park] .greshka {color:#9b2c1c; font-weight:700}
+
+[data-park] .gotovo {margin-top:20px; display:grid; gap:12px; justify-items:start; scroll-margin-top:70px}
+[data-park] .gotovoZagl {font-family:var(--f-serif), Georgia, serif; font-size:30px; font-weight:700; color:#24603f}
+[data-park] .bon {width:100%; max-width:380px; background:#fffef9; border:1px dashed #b9a98a; border-radius:6px; padding:14px; font-family:ui-monospace, "SF Mono", Menlo, monospace;
+  font-size:14.5px; display:grid; gap:8px; box-shadow:0 8px 18px rgba(40,26,14,.12)}
+[data-park] .bonGlava {display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px dashed #b9a98a; padding-bottom:6px}
+[data-park] .bonIme {color:var(--siv)}
+[data-park] .bonSuma {display:flex; justify-content:space-between; border-top:1px dashed #b9a98a; padding-top:6px; font-size:16px}
+
+@media (min-width:760px) {
+  [data-park] .glava {grid-template-columns:.9fr 1.1fr; gap:28px}
+  [data-park] .menu {grid-template-columns:1fr 1fr; column-gap:40px}
+  [data-park] .grupa:nth-child(3) {grid-row:span 2}
+  [data-park] .yastie {grid-template-columns:1fr auto auto; grid-template-areas:"ime cena btn"}
+  [data-park] .restorant {padding:56px 32px 44px}
+  [data-park] .kasa {max-width:560px}
+}
