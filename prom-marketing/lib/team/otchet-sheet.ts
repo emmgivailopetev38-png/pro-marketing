@@ -31,6 +31,7 @@ import {
   type SheetSastoyanie,
   type Vnos,
 } from "./otchet-sheet-rules";
+import { zaOtbelyazvane } from "./otchet-tablica-status";
 
 /**
  * Синхронът с таблицата на Рей — четенето и записът. Правилата са в otchet-sheet-rules.ts;
@@ -227,6 +228,25 @@ export async function sinhronSTablicata(vhod: SheetPostVhod, now: Date = new Dat
     closer: planZaLista(listove.closer, crm.closer, base, { popraviDati: vhod.popraviDati }),
   };
   pred.push(...planove.setter.preduprezhdenia, ...planove.closer.preduprezhdenia);
+
+  // ── 3б. Кои отчети вече са в таблицата: редът е там, планът няма да пише в него → „В таблицата ✓“.
+  const sPlanZaPisane = new Set<string>([...planove.setter.napisano.keys(), ...planove.closer.napisano.keys(), ...planove.setter.noviRedove.keys(), ...planove.closer.noviRedove.keys()]);
+  const prenesheni = zaOtbelyazvane({
+    mozhePishe: vhod.mozhePishe,
+    zapisi: [...zapisi].map(([k, z]) => ({ k, updatedAt: z.updatedAt, syncedAt: z.otTablicata ?? null })),
+    vTablicata: new Set(redNa.keys()),
+    sPlanZaPisane,
+    provaleni,
+  });
+  const idNaPrenesenite = prenesheni.map((k) => baza.ids.get(k)).filter((id): id is string => !!id);
+  for (let i = 0; i < idNaPrenesenite.length; i += NA_ZAYAVKA) {
+    const { error } = await sb.from("ekip_eod").update({ sheet_synced_at: now.toISOString() }).in("id", idNaPrenesenite.slice(i, i + NA_ZAYAVKA));
+    if (error) {
+      console.error("[otchet-sheet] отбелязването:", error.message);
+      pred.push("Часът на пренасяне не се записа — следващото пускане ще опита пак.");
+      break;
+    }
+  }
 
   // ── 4. Паметта.
   const kluchove = new Set<string>([...redNa.keys(), ...crm.setter.map((c) => kluch("setter", c.den, c.chovekKey)), ...crm.closer.map((c) => kluch("closer", c.den, c.chovekKey))]);

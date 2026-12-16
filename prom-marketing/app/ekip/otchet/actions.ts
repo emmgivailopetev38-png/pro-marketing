@@ -7,6 +7,7 @@ import { listMembers } from "@/lib/team/repository";
 import { seesMoneyOf } from "@/lib/team/manager-rules";
 import { gledashtOt, viewerOt, zapishiEod } from "@/lib/team/otchet";
 import { dnesSofia, mozheDaPishe, proveriEod } from "@/lib/team/otchet-rules";
+import { ZAPISANO_ZA_TABLICATA } from "@/lib/team/otchet-tablica-status";
 import type { EkipActionResult } from "@/lib/team/types";
 
 /**
@@ -54,5 +55,5 @@ export async function zapishiOtchetAction(_prev: EkipActionResult | null, formDa
   if (!r.ok) return { ok: false, error: r.error };
   revalidatePath("/ekip/otchet");
   revalidatePath("/ekip/dashboard");
-  return { ok: true, message: r.nov ? "✅ Записано. Благодаря!" : "✅ Записано. Поправката е вътре." };
+  return { ok: true, message: ZAPISANO_ZA_TABLICATA };
 }
