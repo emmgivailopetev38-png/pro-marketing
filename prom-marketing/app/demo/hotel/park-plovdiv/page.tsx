@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { ParkDemo } from "./ParkDemo";
 import { display, tekst } from "./shriftove";
+import { serif } from "./_sait/shrift";
+import { Stranica } from "./_sait/Stranica";
 
 /**
- * Лично демо за управителката на Парк Хотел Пловдив: AI рецепция на телефона на хотела.
- * Живият разговор е истински ElevenLabs агент (публичен, allowlist за promarketing.pw);
- * примерният разговор и отчетът в 8:00 са примерни. Не влиза в индекса.
+ * Лично демо за Ваня, управител на Парк Хотел Пловдив (срещата с Ивайло, 16.12.2026):
+ * новият сайт с 3D залите, менюто с поръчка и масажите; какво ще върши AI на компютрите на екипа;
+ * AI рецепцията (истински ElevenLabs агент); предложението с цените, казани от Ивайло.
+ * Старата страница с AI рецепцията е на /demo/hotel/park-plovdiv/recepcia. Не влиза в индекса.
  */
 
-const TITLE = "Демо за Ваня · AI рецепция · ProMarketing";
+const TITLE = "Демо за Ваня · Новият сайт + AI рецепция · ProMarketing";
 const DESCRIPTION =
-  "Говорете с AI рецепцията с едно натискане. Отговаря денем и нощем, на езика на госта, и дава запитването на рецепцията готово.";
-const OG_TITLE = "AI рецепция за хотел · демо";
-const OG_DESCRIPTION = "Говорете с AI рецепцията с едно натискане. Отговаря денем и нощем, на езика на госта.";
+  "Новият сайт на Парк Хотел Пловдив: 3D залите със заявка, менюто на „Лаута“ с поръчка, масажите. И какво ще върши AI на компютрите на екипа.";
+const OG_TITLE = "Новият сайт на Парк Хотел Пловдив · демо";
+const OG_DESCRIPTION = "Влезте в зала Пълдин от телефона и вижте какво ще върши AI на компютрите на екипа.";
 const URL_PATH = "/demo/hotel/park-plovdiv";
 
 export const metadata: Metadata = {
@@ -47,8 +49,8 @@ export const viewport: Viewport = {
 
 export default function ParkPlovdivPage() {
   return (
-    <div className={`${display.variable} ${tekst.variable}`}>
-      <ParkDemo />
+    <div data-park="" className={`${display.variable} ${tekst.variable} ${serif.variable}`}>
+      <Stranica />
     </div>
   );
 }
