@@ -85,7 +85,7 @@ export function AiKompyutar() {
         </h2>
         <p className={st.uvod}>
           Claude, свързан с имейла, календара, документите и сайта на хотела. Служителят пише задачата с думи, AI я свършва, а
-          човек проверява готовото. Изберете задача.
+          човек проверява готовото. Избери задача.
         </p>
 
         <div className={st.mrezha}>
@@ -142,7 +142,7 @@ export function AiKompyutar() {
                 <div className={st.rezultat}>
                   <AiRezultat id={z.id} />
                   <p className={st.vreme}>
-                    Ръчно: ~{z.rachno} мин · С AI: ~{z.sAi} мин + Вашата проверка <span className={pk.primerno}>примерно</span>
+                    Ръчно: ~{z.rachno} мин · С AI: ~{z.sAi} мин + проверка от екипа <span className={pk.primerno}>примерно</span>
                   </p>
                   <button type="button" className={`${pk.btn} ${pk.btnMalak}`} onClick={() => izberi(z.id)}>
                     ⟲ Пусни отначало

@@ -55,22 +55,22 @@ export function Nachalo({ vlez, kamAi }: { vlez: () => void; kamAi: () => void }
           <div className={st.nachaloTekst}>
             <h1 className={st.h1}>Гостите запазват зала и поръчват обяд от сайта. Екипът праща офертите и отговорите с AI.</h1>
             <p className={st.podzaglavie}>
-              Ето как изглежда при хотел като Вашия: новият сайт с 3D залите, какво върши AI на
+              Ето как изглежда при хотел като твоя: новият сайт с 3D залите, какво върши AI на
               компютрите на екипа и AI рецепцията. Хотелът и цените са примерни.
             </p>
             <div className={st.nachaloButoni}>
               <button type="button" className={`${pk.btn} ${pk.btnMesing}`} onClick={vlez}>
-                ▶ Влезте в зала Европа
+                ▶ Влез в зала Европа
               </button>
               <button type="button" className={`${pk.btn} ${pk.btnSvetal}`} onClick={kamAi}>
-                ▶ Вижте какво ще върши AI
+                ▶ Виж какво ще върши AI
               </button>
             </div>
           </div>
           <KartaZayavka />
         </div>
         <p className={st.sledvashta}>
-          <b>Следващата стъпка:</b> разговор с Ивайло, да го видим с Вашия хотел.
+          <b>Следващата стъпка:</b> разговор с Ивайло, да го видим с твоя хотел.
         </p>
       </div>
     </header>
@@ -108,20 +108,20 @@ export function Krai({ vlez }: { vlez: () => void }) {
         <KartaZayavka malka />
         <div>
           <h2 id="krai-z" className={st.kraiZagl}>
-            Искате го за Вашия хотел?
+            Искаш ли го за твоя хотел?
           </h2>
           <div className={st.kraiButoni}>
             <a className={`${pk.btn} ${pk.btnMesing}`} href={KONTAKT.viber}>
-              💬 Пишете на Ивайло във Viber
+              💬 Пиши на Ивайло във Viber
             </a>
             <a className={`${pk.btn} ${pk.btnSvetal}`} href={KONTAKT.tel}>
-              📞 Обадете се: {KONTAKT.telefon}
+              📞 Обади се: {KONTAKT.telefon}
             </a>
             <a className={`${pk.btn} ${pk.btnSvetal}`} href="https://promarketing.pw/sreshta">
-              📅 Запишете час за разговор
+              📅 Запиши час за разговор
             </a>
             <button type="button" className={`${pk.btn} ${pk.btnSvetal}`} onClick={vlez}>
-              ⟲ Влезте пак в залата
+              ⟲ Влез пак в залата
             </button>
           </div>
           <p className={st.kraiPodpis}>

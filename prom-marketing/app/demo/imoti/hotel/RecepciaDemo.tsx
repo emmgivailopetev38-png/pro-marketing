@@ -37,7 +37,7 @@ export function RecepciaDemo() {
             </p>
             <h1 className={st.h1}>Всеки, който звъни на хотела, получава отговор. Денем и нощем.</h1>
             <p className={st.podzaglavie}>
-              Вижте как AI рецепцията вдига в 23:40, докато рецепцията е заета. Хотелът и разговорът са примерни.
+              Виж как AI рецепцията вдига в 23:40, докато рецепцията е заета. Хотелът и разговорът са примерни.
             </p>
           </div>
           <div id="razgovor" className={st.heroPanel}>
@@ -46,7 +46,7 @@ export function RecepciaDemo() {
             </button>
           </div>
           <p className={st.sledvashta}>
-            <b>Следващата стъпка:</b> разговор с Ивайло, да го видим с Вашия хотел.
+            <b>Следващата стъпка:</b> разговор с Ивайло, да го видим с твоя хотел.
           </p>
         </div>
       </header>
@@ -63,7 +63,7 @@ export function RecepciaDemo() {
 
       <Uchi p={pravila} smeni={smeni} />
 
-      <Sekcia id="otchet" nad="Краят на нощта" zaglavie="В 8:00 на телефона Ви идва отчетът" svetla>
+      <Sekcia id="otchet" nad="Краят на нощта" zaglavie="В 8:00 на телефона ти идва отчетът" svetla>
         <Otchet p={pravila} />
       </Sekcia>
 

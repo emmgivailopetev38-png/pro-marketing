@@ -9,7 +9,7 @@ import { evro } from "./smetki";
 export function Imeil({ do_, tema, tekst, prikachen }: { do_: string; tema: string; tekst: string; prikachen?: string }) {
   return (
     <div className={st.imeil}>
-      <p className={st.imeilStatus}>✉️ Чернова · чака Вашето одобрение</p>
+      <p className={st.imeilStatus}>✉️ Чернова · чака одобрение</p>
       <p>
         <b>До:</b> {do_}
       </p>

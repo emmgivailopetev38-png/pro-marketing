@@ -52,7 +52,7 @@ export function Promyana() {
 
 export function Uchi({ p, smeni }: { p: Pravila; smeni: (id: PraviloId) => void }) {
   return (
-    <Sekcia id="uchi" nad="Как се учи" zaglavie="Знае хотела от Вашите документи и слуша Вашите правила">
+    <Sekcia id="uchi" nad="Как се учи" zaglavie="Знае хотела от твоите документи и слуша твоите правила">
       <div className={st.uchiMrezha}>
         <ol className={st.uchi}>
           {UCHI.map((x, i) => (
@@ -93,18 +93,18 @@ export function Krai({ probvai }: { probvai: () => void }) {
     <section className={st.krai} aria-labelledby="krai-z">
       <div className={st.obvivka}>
         <h2 id="krai-z" className={st.h2Svetal}>
-          Същият асистент може да вдига телефона на Вашия хотел
+          Същият асистент може да вдига телефона на твоя хотел
         </h2>
-        <p className={st.kraiTekst}>Следващата стъпка: разговор с Ивайло как да го вържем с Вашия телефон.</p>
+        <p className={st.kraiTekst}>Следващата стъпка: разговор с Ивайло как да го вържем с твоя телефон.</p>
         <div className={st.kraiButoni}>
           <button type="button" className={`${st.btn} ${st.btnMesing} ${st.btnGolyam}`} onClick={probvai}>
-            ▶ Вижте примера пак
+            ▶ Виж примера пак
           </button>
           <a className={`${st.btn} ${st.btnSvetal}`} href={KONTAKT.tel}>
-            📞 Обадете се на Ивайло · {KONTAKT.telefon}
+            📞 Обади се на Ивайло · {KONTAKT.telefon}
           </a>
           <a className={`${st.btn} ${st.btnSvetal}`} href={KONTAKT.viber}>
-            💬 Пишете на Ивайло във Viber
+            💬 Пиши на Ивайло във Viber
           </a>
         </div>
         <p className={st.kraiPodpis}>{KONTAKT.ime}, ProMarketing</p>

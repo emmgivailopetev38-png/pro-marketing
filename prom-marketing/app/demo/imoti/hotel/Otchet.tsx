@@ -5,13 +5,13 @@ import st from "./hotel.module.css";
 import { HVANATA_GRESHKA, OBAZHDANIYA, PRAVILA, efekt, marshrut, otchet, type Pravila, type PraviloId } from "./danni";
 import { maloDvizhenie } from "./obshti";
 
-/* „Вие решавате кога предава на човек“: 3 превключвателя. Всеки сменя ред в отчета в 8:00,
+/* „Ти решаваш кога предава на човек“: 3 превключвателя. Всеки сменя ред в отчета в 8:00,
    защото отчетът се смята от OBAZHDANIYA + правилата (danni.ts). */
 
 export function Pravilata({ p, smeni }: { p: Pravila; smeni: (id: PraviloId) => void }) {
   return (
     <div className={st.pravila}>
-      <h3 className={st.h3}>Вие решавате кога предава на човек</h3>
+      <h3 className={st.h3}>Ти решаваш кога предава на човек</h3>
       <ul className={st.pravilaSpisak}>
         {PRAVILA.map((x) => (
           <li key={x.id}>
@@ -97,12 +97,12 @@ export function Otchet({ p }: { p: Pravila }) {
           )}
         </div>
         <p className={st.primernoRed}>
-          <span className={st.primerno}>примерно</span> Числата са примерни. Сменете правилата в „Как се учи“ и отчетът се сменя.
+          <span className={st.primerno}>примерно</span> Числата са примерни. Смени правилата в „Как се учи“ и отчетът се сменя.
         </p>
       </div>
 
       <details className={st.noshta}>
-        <summary>Вижте всичките {OBAZHDANIYA.length} обаждания от нощта</summary>
+        <summary>Виж всичките {OBAZHDANIYA.length} обаждания от нощта</summary>
         <ul>
           {OBAZHDANIYA.map((o) => (
             <li key={o.chas}>

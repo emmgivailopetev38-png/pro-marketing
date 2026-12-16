@@ -13,7 +13,7 @@ const TITLE = "Демо · новият сайт на хотела + AI реце
 const DESCRIPTION =
   "Примерен хотел: 3D залите със заявка, менюто с поръчка, масажите. И какво върши AI на компютрите на екипа.";
 const OG_TITLE = "Новият сайт на хотела · демо";
-const OG_DESCRIPTION = "Влезте в залата от телефона и вижте какво върши AI на компютрите на екипа.";
+const OG_DESCRIPTION = "Влез в залата от телефона и виж какво върши AI на компютрите на екипа.";
 const URL_PATH = "/demo/imoti/hotel";
 
 export const metadata: Metadata = {
