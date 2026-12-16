@@ -1,0 +1,136 @@
+/* Анализът: хартия за месо, мастило, лилаво и злато от логото. */
+.dok {
+  --hartia: #efe2c6; --hartia2: #f7eedb; --mastilo: #231417; --tih: #5b4a46; --lilavo: #3b1f45; --lilavo2: #2a1631;
+  --zlato: #d9b06a; --meso: #a51f26; --zeleno: #1d6b43;
+  background: var(--hartia); color: var(--mastilo); font-family: var(--m-tekst), system-ui, sans-serif; font-size: 17px; line-height: 1.6;
+}
+.dok h1, .dok h2, .dok h3, .dok h4 { font-family: var(--m-zaglavie), Georgia, serif; font-weight: 400; line-height: 1.12; margin: 0; }
+.dok p, .dok ul, .dok ol, .dok dl { margin: 0; }
+.dok a:focus-visible, .dok button:focus-visible, .dok [tabindex]:focus-visible { outline: 3px solid var(--meso); outline-offset: 3px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vatre { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.sek { padding: 64px 0; }
+.tamna { background: var(--lilavo2); color: #f2e8d6; }
+.tamna .vavod, .tamna .malkoSvetlo { color: #d4c4ad; }
+.h2 { font-size: clamp(32px, 7vw, 52px); max-width: 20ch; }
+.h3 { margin-top: 48px !important; font-size: clamp(26px, 5vw, 34px); }
+.vavod { margin-top: 12px !important; max-width: 40em; color: var(--tih); font-size: 18px; }
+.malko { margin-top: 14px !important; font-size: 15px; color: var(--tih); max-width: 44em; }
+.malkoSvetlo { margin-top: 10px !important; font-size: 14px; color: var(--tih); }
+.link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+.tamna .link { color: var(--zlato); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 26px; padding: 0 24px;
+  border-radius: 999px; background: var(--meso); color: #fff; font: 600 18px/1 var(--m-etiket), sans-serif; text-decoration: none;
+}
+.btn:hover { background: #8a171d; }
+
+/* Горе */
+.gore { padding: 0 0 56px; background: radial-gradient(ellipse at 70% 0%, #4c2858 0%, var(--lilavo2) 60%); color: #f7eedb; }
+.gore .vavod, .gore .malko { color: #dccbb2; }
+.lentaGore { padding: 12px 0; font-size: 15px; color: #cdbba0; border-bottom: 1px solid rgba(217, 176, 106, 0.3); }
+.lentaGore b { color: #fff; }
+.logo { display: block; width: 150px; height: auto; margin: 34px 0 18px; }
+.h1 { font-size: clamp(42px, 11vw, 84px); }
+.chisla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 30px !important; }
+.chisla div { padding: 16px 12px; border-radius: 16px; background: rgba(255, 245, 225, 0.08); border: 1px solid rgba(217, 176, 106, 0.35); display: flex; flex-direction: column-reverse; }
+.chisla dd { margin: 0; font: 600 clamp(40px, 11vw, 72px)/1 var(--m-etiket), sans-serif; color: var(--zlato); }
+.chisla dt { margin-top: 6px; font-size: 15px; line-height: 1.3; color: #e8dac4; }
+.chisla .chisloNula dd { color: #ff8a80; }
+
+/* Какво вече е добре */
+.dobre { list-style: none; padding: 0; margin-top: 28px !important; display: grid; gap: 14px; }
+.dobre li { padding: 18px 20px; border-radius: 16px; background: var(--hartia2); border-left: 5px solid var(--zeleno); }
+.dobre h3 { font-size: 24px; }
+.dobre p { margin-top: 6px; color: var(--tih); }
+
+/* Възможностите */
+.vazSpisak { list-style: none; padding: 0; margin-top: 30px !important; display: grid; gap: 18px; counter-reset: v; }
+.vaz { padding: 22px 20px; border-radius: 18px; background: rgba(255, 245, 225, 0.06); border: 1px solid rgba(217, 176, 106, 0.25); counter-increment: v; }
+.vaz h3 { font-size: 26px; }
+.vaz h3::before { content: counter(v); display: inline-flex; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; align-items: center; justify-content: center; background: var(--zlato); color: var(--lilavo2); font: 600 18px/1 var(--m-etiket), sans-serif; vertical-align: 4px; }
+.segaNovo { display: grid; gap: 10px; margin-top: 14px; }
+.segaNovo p { padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); }
+.etSega, .etNovo { display: block; margin-bottom: 4px; font: 500 15px/1.2 var(--m-etiket), sans-serif; letter-spacing: 0.02em; }
+.etSega { color: #ffb4a8; }
+.etNovo { color: #9be3b9; }
+.vazImg { display: block; margin-top: 14px; width: auto; max-width: 100%; max-height: 340px; height: auto; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); }
+
+/* Снимките от Google */
+.skrinshoti { list-style: none; padding: 0; margin-top: 26px !important; display: grid; gap: 14px; }
+.skrinshoti img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 8px 24px rgba(35, 20, 23, 0.15); display: block; }
+
+/* Таблицата */
+.tablicaRamka { position: relative; margin-top: 26px; overflow-x: auto; border-radius: 14px; border: 1px solid rgba(217, 176, 106, 0.3); -webkit-overflow-scrolling: touch; }
+.tablica { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+.tablica th, .tablica td { padding: 10px 12px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.tablica thead th { font: 500 14px/1.2 var(--m-etiket), sans-serif; color: var(--zlato); vertical-align: bottom; background: #21112a; }
+.tablica tbody th { text-align: left; position: sticky; left: 0; background: var(--lilavo2); min-width: 150px; font-weight: 600; }
+.tablica thead th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; }
+.tablica tbody th a { color: #fff; }
+.tablica tbody th small { display: block; font-weight: 400; font-size: 13px; color: #cdbba0; }
+.redMarkov th, .redMarkov td { background: #4a2a56 !important; }
+.da { color: #9be3b9; font-weight: 700; font-size: 19px; }
+.chast { color: var(--zlato); font-weight: 700; font-size: 19px; }
+.ne { color: #9c8a8f; font-size: 19px; }
+.sek2 { white-space: nowrap; font-family: var(--m-etiket), sans-serif; }
+
+/* Най-силните */
+.silni { list-style: none; padding: 0; margin-top: 20px !important; display: grid; gap: 14px; }
+.silni li { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start; padding: 14px; border-radius: 14px; background: rgba(255, 245, 225, 0.06); }
+.silni img { width: 96px; height: 160px; object-fit: cover; object-position: top; border-radius: 10px; }
+.silni h4 { font-size: 22px; }
+.silni p { margin-top: 4px; color: #e2d4bd; font-size: 16px; }
+
+/* Цени */
+.ceni { display: grid; gap: 12px; margin-top: 18px; }
+.cenaKarta { padding: 14px 16px; border-radius: 14px; background: var(--hartia); color: var(--mastilo); }
+.cenaProdukt { font-weight: 700; margin-bottom: 6px !important; }
+.cenaRed { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px dashed #c8b58f; }
+.cenaRed small { display: block; color: var(--tih); font-size: 14px; }
+.cenaRed b { font: 600 20px/1.2 var(--m-etiket), sans-serif; color: var(--meso); white-space: nowrap; }
+
+.nomer1 { margin-top: 18px !important; padding-left: 22px; display: grid; gap: 10px; }
+.nomer1 li::marker { color: var(--zlato); }
+
+/* Световните */
+.svetovni { list-style: none; padding: 0; margin-top: 26px !important; display: grid; gap: 12px; }
+.svetovni li { padding: 16px 18px; border-radius: 14px; background: var(--hartia2); }
+.svIme { font: 600 20px/1.2 var(--m-etiket), sans-serif; margin-bottom: 4px !important; }
+.svIme a { color: var(--lilavo); }
+.svIme small { font: 400 14px var(--m-tekst), sans-serif; color: var(--tih); }
+
+/* AI */
+.aiSpisak { list-style: none; padding: 0; margin-top: 26px !important; display: grid; gap: 12px; }
+.aiSpisak li { padding: 16px 18px; border-radius: 14px; background: rgba(127, 224, 196, 0.08); border: 1px solid rgba(127, 224, 196, 0.35); }
+.aiSpisak h3 { font-size: 22px; }
+.aiSpisak p { margin-top: 4px; color: #e2d4bd; }
+
+/* Новият сайт */
+.novo { list-style: none; padding: 0; margin-top: 26px !important; display: grid; gap: 12px; }
+.novo a { display: block; padding: 18px 20px; border-radius: 14px; background: var(--hartia2); color: inherit; text-decoration: none; border: 1px solid #d8c59e; }
+.novo a:hover { border-color: var(--meso); }
+.novo h3 { font-size: 23px; }
+.novo p { margin-top: 4px; color: var(--tih); }
+
+.poKasno { margin-top: 22px !important; padding-left: 22px; display: grid; gap: 12px; font-size: 18px; }
+
+/* Долу */
+.dolu { padding: 40px 20px 56px; text-align: center; background: #fffaf0; border-top: 1px solid #e0cfa8; }
+.logoSvetlo { width: 96px; height: 96px; margin: 0 auto 12px; display: block; }
+.dolu b { color: var(--lilavo); }
+.dolu .malko { margin: 10px auto 0 !important; }
+
+@media (min-width: 760px) {
+  .sek { padding: 90px 0; }
+  .dobre { grid-template-columns: 1fr 1fr; }
+  .segaNovo { grid-template-columns: 1fr 1fr; }
+  .skrinshoti { grid-template-columns: 1fr 1fr; }
+  .silni { grid-template-columns: 1fr 1fr; }
+  .ceni { grid-template-columns: repeat(3, 1fr); }
+  .svetovni, .aiSpisak, .novo { grid-template-columns: 1fr 1fr; }
+  .logo { width: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+.dobre > *, .segaNovo > *, .skrinshoti > *, .silni > *, .ceni > *, .svetovni > *, .aiSpisak > *, .novo > * { min-width: 0; }
+.nn { color: #f0c987; font-weight: 700; font-size: 19px; }
