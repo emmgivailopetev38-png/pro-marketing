@@ -84,7 +84,7 @@ export function EkranDnevnici({ d }: { d: Den }) {
         </p>
 
         <button type="button" className={e.btnZapishi} onClick={() => setPregled(!pregled)} aria-expanded={pregled}>
-          {pregled ? "Скрий дневника" : "Дневникът за месеца е готов за проверка"}
+          {pregled ? "Скрий дневника" : "Покажи дневника за месеца"}
         </button>
         {pregled ? (
           <div className={e.pregled}>
