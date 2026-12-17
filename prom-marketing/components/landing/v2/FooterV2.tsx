@@ -123,6 +123,7 @@ export function FooterV2() {
                 { href: "/ai-marketing", label: "AI маркетинг" },
                 { href: "/ai-avtomatizacia-plovdiv", label: "AI автоматизация Пловдив" },
                 { href: "/rakovodstva", label: "Ръководства" },
+                { href: "/ivailo-petev", label: "Ивайло Петев" },
                 { href: "/kurs", label: "Курс за AI продажби" },
                 { href: "/en", label: "English" },
               ].map((l) => (
