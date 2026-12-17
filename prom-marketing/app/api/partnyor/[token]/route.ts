@@ -8,7 +8,7 @@ import { pratiPartnerDemoImeil, zapaziPartnerSaobshtenie } from "@/lib/partnyor/
 import { validirajZadanie } from "@/lib/demo/zayavki-rules";
 import { showcaseUrl } from "@/lib/partnyor/rules";
 import { showcaseText } from "@/lib/partnyor/tekstove";
-import { USLUGI } from "@/lib/site/targovci";
+import { MIN_CENA, USLUGI, evro } from "@/lib/site/targovci";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +119,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     }
     case "payment": {
       if (!USLUGI.some((u) => u.id === d.usluga)) return bad("Избери услуга");
+      if (d.suma < MIN_CENA) return bad(`Цената е от ${evro(MIN_CENA)} без ДДС нагоре`);
       if (d.vid === "proforma" && !isEik(d.eik)) return bad("За проформа трябва ЕИК (9 или 13 цифри)");
       const data = {
         firma: chist(d.firma, LIMITI.kratko),

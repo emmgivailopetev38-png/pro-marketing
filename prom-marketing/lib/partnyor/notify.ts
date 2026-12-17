@@ -33,7 +33,7 @@ export function tgPlashtane(p: PartnerRow, l: PartnerLead, d: PlashtaneIskane) {
     `Адрес: ${escapeHtml(d.adres || "—")}`,
     `Имейл: ${escapeHtml(d.email || "—")} · Тел.: ${escapeHtml(l.phone || "—")}`,
     `Услуга: ${escapeHtml(u?.ime ?? d.usluga)}`,
-    `Сума: <b>${escapeHtml(evro(d.suma))}</b> без ДДС`,
+    `Цена: <b>${escapeHtml(evro(d.suma))}</b> без ДДС · първата проформа 50 % = ${escapeHtml(evro(Math.round(d.suma * 50) / 100))}`,
   ];
   if (d.note) redove.push(`💬 ${escapeHtml(d.note.slice(0, 600))}`);
   return sendTelegram(redove.join("\n"), btn(p));

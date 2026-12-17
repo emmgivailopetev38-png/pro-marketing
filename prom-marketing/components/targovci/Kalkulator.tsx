@@ -17,7 +17,7 @@ export function Kalkulator() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <div className="v2-card flex flex-col gap-2 p-4 sm:p-6">
-        <p className="v2-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--v2-faint)]">Сделки на месец · пример — сложи своите</p>
+        <p className="v2-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--v2-faint)]">Сделки на месец · пример, сложи своите</p>
         {USLUGI.map((u) => {
           const n = izbor[u.id] ?? 0;
           const zaEdna = [u.cena ? `${u.ot ? "от " : ""}${evro(komisiona(u.cena))}` : null, u.mesechno ? `${evro(komisiona(u.mesechno))}/мес` : null]

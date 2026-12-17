@@ -68,10 +68,10 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
         </p>
       )}
       <p className="pt-muted" style={{ margin: "4px 0 0" }}>
-        Първата проформа обикновено е 50 % от цената, другите 50 % след свършената работа.
+        Пишеш цялата цена. Ивайло прави първата проформа за 50 %, другите 50 % са след свършената работа.
       </p>
-      <label className="pt-lbl">Сума в евро, без ДДС *</label>
-      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder="напр. 750 (50 % от 1 500)" />
+      <label className="pt-lbl">Цената на сделката в евро, без ДДС *</label>
+      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder="напр. 1 500" />
       <label className="pt-lbl">Бележка за Ивайло</label>
       <textarea className="pt-ta" maxLength={2000} value={f.note} onChange={set("note")} />
       <button className="pt-b go full" style={{ marginTop: 10 }} disabled={!!api.busy}>
