@@ -16,7 +16,8 @@ export async function loadBezplatnoIds(sb: Sb): Promise<Set<string>> {
     sb
       .from("meta_leads")
       .select("meta_lead_id, field_data")
-      .contains("field_data", [{ values: [BEZPLATNO_OTGOVOR] }])
+      // jsonb: подава се JSON низ — масив postgrest-js кодира като „{…}“ (Postgres масив) → „invalid input syntax for type json“.
+      .contains("field_data", JSON.stringify([{ values: [BEZPLATNO_OTGOVOR] }]))
       .order("id", { ascending: true })
       .range(from, to)
   );
