@@ -4,7 +4,7 @@ import "server-only";
  * Таблицата я няма (миграцията не е пусната) → ясна грешка, нищо не гърми.
  */
 import { createServiceClient } from "@/lib/supabase/service";
-import { SKRITI_IZTOCHNICI } from "./karton-rules";
+import { kartonZaEkipa } from "./za-ekipa";
 import {
   SLUSHANE_TTL_S,
   STT_EZIK,
@@ -65,7 +65,7 @@ export async function zapochniZapis(args: {
   const { data: c } = await sb.from("contacts").select("id, source").eq("id", args.contactId).maybeSingle();
   if (!c) return { ok: false, error: "Картонът не е намерен." };
   // Личните контакти на Ивайло (hermes, manual) не са за екипа: член не закача запис към тях.
-  if (args.memberId && SKRITI_IZTOCHNICI.has(String((c as { source?: string | null }).source ?? "").trim())) return { ok: false, error: "Картонът не е намерен." };
+  if (args.memberId && !(await kartonZaEkipa(args.contactId, (c as { source?: string | null }).source, sb))) return { ok: false, error: "Картонът не е намерен." };
   const id = crypto.randomUUID();
   const path = zapisPat(args.contactId, id, mime);
   if (!path) return { ok: false, error: "Невалиден картон." };
@@ -201,7 +201,7 @@ export async function linkZaSlushane(id: string, kto: Kto): Promise<{ ok: true; 
   if (!mozheDaChuva(kto, row.member_id)) return { ok: false, error: "Записа го чуват Ивайло, мениджърът и който го е качил." };
   if (kto.kind !== "owner") {
     const { data: c } = await sb.from("contacts").select("source").eq("id", row.contact_id).maybeSingle();
-    if (SKRITI_IZTOCHNICI.has(String((c as { source?: string | null } | null)?.source ?? "").trim())) return { ok: false, error: "Записът не е намерен." };
+    if (!c || !(await kartonZaEkipa(row.contact_id, (c as { source?: string | null }).source, sb))) return { ok: false, error: "Записът не е намерен." };
   }
   const { data, error } = await sb.storage.from(ZAPIS_BUCKET).createSignedUrl(row.storage_path, SLUSHANE_TTL_S);
   if (error || !data) return { ok: false, error: "Файлът не се отвори." };

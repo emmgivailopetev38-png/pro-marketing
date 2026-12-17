@@ -7,6 +7,7 @@ import { PRODUKT_INFO, type Produkt } from "@/lib/leads/produkt";
 import { newLeadNotifyMembers } from "./repository";
 import { leadOwnerOf, loadRotationPool } from "./routing";
 import { leadOwner, recipientsFor } from "./routing-rules";
+import { eZaEkipa, kartonZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { fmtSofia } from "./time";
 import { ivailoClaimFor } from "./ivailo";
 
@@ -75,6 +76,15 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
   // Човек на Ивайло (Академията, говорил с него, среща в календара му) не е
   // „нов човек за звънене“, дори да е попълнил формата пак (правило от 06.10.2026).
   if (await ivailoClaimFor(lead.contactId, { now: new Date() })) return;
+  // Личен контакт на Ивайло (BNI, събитие…), попълнил формата: остава при Ивайло, писмо до екипа няма (17.12.2026).
+  try {
+    const sb = createServiceClient();
+    const { data: k } = await sb.from("contacts").select("source").eq("id", lead.contactId).maybeSingle();
+    // Без кеша: заявката току-що е записана и може да е тя, която дава картона на екипа.
+    if (k && !(await kartonZaEkipa(lead.contactId, (k as { source: string | null }).source, sb, true))) return;
+  } catch {
+    return;
+  }
   let to: string[];
   try {
     to = await teamRecipients(lead.contactId);
@@ -411,7 +421,9 @@ export async function runLeadReminders(opts: { now?: Date; force?: boolean } = {
     .gte("created_at", since)
     .order("created_at", { ascending: false })
     .limit(200);
-  const fresh = (rows ?? []) as ReminderCandidate[];
+  // Писмото „нов лийд“ до екипа — без личните контакти на Ивайло (17.12.2026, za-ekipa.ts).
+  const reklamni = await izklyucheniyaNaEkipa(sb);
+  const fresh = ((rows ?? []) as ReminderCandidate[]).filter((c) => eZaEkipa(c, reklamni));
   if (fresh.length === 0) return { ok: true, skipped: "nothing_due", reminded: 0, recipients: to.length };
 
   const ids = fresh.map((c) => c.id);

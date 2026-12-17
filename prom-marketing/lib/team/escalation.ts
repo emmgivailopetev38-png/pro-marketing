@@ -7,6 +7,7 @@ import { IZCHERPAN_TYPE, SIGNAL_TYPES } from "./opiti-rules";
 import { escalationSummary, escalationVerdict } from "./escalation-rules";
 import { sameOrNextWorkingDayAt } from "./retry-rules";
 import { notifyOwnerEscalation } from "./notify";
+import { eZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 
 // + новите поводи и „изчерпан“ — за брояча на 7-те опита (opiti-rules.ts)
 const NE_SA_OPITI: ReadonlySet<string> = new Set<string>(["team_assigned", IZCHERPAN_TYPE, ...SIGNAL_TYPES]);
@@ -32,7 +33,9 @@ export async function runEscalations(now: Date = new Date()): Promise<Escalation
     .in("stage", ["lead", "contacted"])
     .not("phone", "is", null)
     .limit(400);
-  const rows = (contacts ?? []) as Array<{
+  // Личните контакти на Ивайло не стоят при екипа — не се „връщат“ на Ивайло (17.12.2026).
+  const reklamni = await izklyucheniyaNaEkipa(sb);
+  const rows = ((contacts ?? []) as Array<{
     id: string;
     full_name: string | null;
     phone: string | null;
@@ -42,7 +45,7 @@ export async function runEscalations(now: Date = new Date()): Promise<Escalation
     source: string;
     source_ref: string | null;
     next_followup_at: string | null;
-  }>;
+  }>).filter((c) => eZaEkipa(c, reklamni));
   const out: EscalationRun = { checked: rows.length, escalated: [] };
   if (rows.length === 0) return out;
 

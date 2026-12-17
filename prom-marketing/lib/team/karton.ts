@@ -11,6 +11,7 @@ import { closerNaSreshta } from "./sreshta-closer-rules";
 import { readMeetingNotes } from "./sreshta-belezhki";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { sourceLabel } from "./liidove-rules";
+import { izklyucheniyaNaEkipa } from "./za-ekipa";
 import { aktVidimZa, kartonVidimZa, lichnoDemoAkt, PARI_TIPOVE, sreshtaVidimaZa, type KartonAkt, type KartonSreshta, type KartonViewer } from "./karton-rules";
 
 /**
@@ -117,7 +118,8 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     next_followup_at: string | null;
     deal_value_eur: number | null;
   };
-  if (!kartonVidimZa(k.source, viewer)) return null;
+  // Личен контакт на Ивайло — не за екипа; рекламните, внесени от Хермес, са (17.12.2026, za-ekipa.ts).
+  if (!kartonVidimZa(k.source, viewer) && !(await izklyucheniyaNaEkipa(sb)).has(k.id)) return null;
   // Личните демота на Ивайло (`lichno` в регистъра): екипът не ги вижда — нито в „Демота“, нито в историята.
   const lichni = lichniPatishta();
   const member = viewer.kind === "member";

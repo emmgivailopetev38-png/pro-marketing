@@ -8,6 +8,7 @@ import { nachaloNaBiznesa } from "./nachalo";
 import { spisakRedove, type Spisak } from "./spisak-rules";
 import { parseSpisakFiltri, type SpisakFiltri } from "./spisak-metriki";
 import { LICHEN_KONTAKT, SVOI_METRIKI, skritZaChlen, spisakFiltriZa, type SpisakDostap } from "./spisak-prava";
+import { izklyucheniyaNaEkipa } from "./za-ekipa";
 
 /**
  * „Откъде идва числото“ (/ekip/spisak) — четенето. Същото четене като „Табло“
@@ -56,7 +57,10 @@ export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: 
     const kontakti = new Map<string, { full_name: string | null; source: string | null }>();
     const chunks: string[][] = [];
     for (let i = 0; i < lipsvat.length; i += NA_ZAYAVKA) chunks.push(lipsvat.slice(i, i + NA_ZAYAVKA));
-    const res = await Promise.all(chunks.map((ids) => sb.from("contacts").select("id, full_name, source").in("id", ids)));
+    const [res, reklamni] = await Promise.all([
+      Promise.all(chunks.map((ids) => sb.from("contacts").select("id, full_name, source").in("id", ids))),
+      chlen ? izklyucheniyaNaEkipa(sb) : Promise.resolve(new Set<string>()),
+    ]);
     for (const r of res) {
       if (r.error) console.error("[spisak] имената:", r.error.message);
       for (const c of (r.data ?? []) as Array<{ id: string; full_name: string | null; source: string | null }>) kontakti.set(c.id, c);
@@ -71,7 +75,7 @@ export async function loadSpisak(a: { viewer: Viewer; dostap: SpisakDostap; sp: 
           if (!res.some((x) => x.error)) r.kontaktId = null;
           continue;
         }
-        if (skritZaChlen(a.viewer.kind, k.source)) {
+        if (skritZaChlen(a.viewer.kind, k.source) && !reklamni.has(r.kontaktId)) {
           r.kontaktId = null;
           r.ime = LICHEN_KONTAKT;
           continue;

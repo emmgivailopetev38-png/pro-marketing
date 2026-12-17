@@ -8,6 +8,7 @@ import { loadLeadCards } from "@/lib/team/queue";
 import { loadRotationPool } from "@/lib/team/routing";
 import { seesLead } from "@/lib/team/routing-rules";
 import { loadIvailoClaims } from "@/lib/team/ivailo";
+import { eZaEkipa, izklyucheniyaNaEkipa } from "@/lib/team/za-ekipa";
 import type { QueueLead } from "@/lib/team/types";
 import {
   CELI,
@@ -421,8 +422,9 @@ export async function zarediUebinarOpashka(
   const kontakti = await poParcheta<{ id: string; email: string | null; phone: string | null; source: string; created_at: string; routed_to: string | null }>(ids, (part) =>
     sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
   );
-  const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
-  const moi = kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id);
+  const [claims, reklamni] = await Promise.all([loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map()), izklyucheniyaNaEkipa(sb)]);
+  // Личните контакти на Ивайло не са в уебинарната опашка на екипа (17.12.2026) — броят и картите съвпадат.
+  const moi = kontakti.filter((c) => eZaEkipa(c, reklamni) && seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id);
   const sastoyanie = sastoyanieNa(st, now, iz);
   const prazno: UebinarOpashka = {
     sastoyanie,
@@ -491,8 +493,8 @@ export async function broiZaZvanene(viewerId: string | null, now: Date = new Dat
         sb.from("contacts").select("id, email, phone, source, created_at, routed_to").in("id", part)
       ).then(async (kontakti) => {
         // Същото като в опашката: хората на Ивайло не са за екипа — иначе числото на таба не съвпада с картите.
-        const claims = await loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map());
-        return new Set(kontakti.filter((c) => seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id));
+        const [claims, reklamni] = await Promise.all([loadIvailoClaims(kontakti, { now }, sb).catch(() => new Map()), izklyucheniyaNaEkipa(sb)]);
+        return new Set(kontakti.filter((c) => eZaEkipa(c, reklamni) && seesLead(viewerId, c.routed_to, pool) && !claims.has(c.id)).map((c) => c.id));
       }),
       poParcheta<{ contact_id: string; segment: SegmentKey }>(ids, (part) =>
         sb.from("uebinar_prisastvie").select("contact_id, segment").eq("uebinar", kluch).in("contact_id", part)

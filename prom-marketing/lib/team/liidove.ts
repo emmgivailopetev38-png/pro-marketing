@@ -7,7 +7,7 @@ import { listMembers } from "./repository";
 import { phoneKey9 } from "./manager-rules";
 import { loadIvailoClaims } from "./ivailo";
 import { ELI_TYPES } from "./eli-rules";
-import { SKRITI_IZTOCHNICI } from "./karton-rules";
+import { kartonZaEkipa, orZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "@/lib/leads/produkt";
 import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
@@ -107,7 +107,6 @@ export interface LeadsView {
   bezplatno: LeadRow[];
 }
 
-const EXCLUDED_SOURCES = "(hermes,manual)";
 const TOUCH_TYPES = ["call", "meeting", "meeting_outcome", ...ELI_TYPES];
 
 /**
@@ -119,7 +118,7 @@ const TOUCH_TYPES = ["call", "meeting", "meeting_outcome", ...ELI_TYPES];
 export async function istoriaNaLiid(contactId: string): Promise<LeadTouch[] | null> {
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("id, source").eq("id", contactId).maybeSingle();
-  if (!c || SKRITI_IZTOCHNICI.has(String((c as { source: string | null }).source ?? "").trim())) return null;
+  if (!c || !(await kartonZaEkipa(contactId, (c as { source: string | null }).source, sb))) return null;
   const { data, error } = await sb
     .from("contact_activities")
     .select(LEAD_TOUCH_COLS)
@@ -161,11 +160,13 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
   // по което се звъни; „за канене“ — само докато има обявено предстоящо издание.
   const aktivno = activeZvaneneEdition(now);
   const predstoyashto = predstoyashtoIzdanie(now);
+  const reklamni = await izklyucheniyaNaEkipa(sb);
   const contactsP = allRows<C>((from, to) =>
     sb
       .from("contacts")
       .select("id, full_name, phone, email, company, business, stage, source, source_ref, created_at, owner_id, routed_to, next_followup_at, followup_status, deal_value_eur")
-      .not("source", "in", EXCLUDED_SOURCES)
+      // Без личните контакти на Ивайло; рекламните, внесени от Хермес, са тук (17.12.2026, za-ekipa.ts).
+      .or(orZaEkipa(reklamni))
       .order("created_at", { ascending: false })
       .order("id", { ascending: true })
       .range(from, to)

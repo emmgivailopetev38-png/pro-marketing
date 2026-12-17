@@ -24,6 +24,7 @@ import {
   type NapredakTask,
   type PersonRef,
 } from "./napredak-rules";
+import { eZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 
 export type { NapredakAll, NapredakData, PersonNapredak, PersonRef, TeamAverage, TeamRow } from "./napredak-rules";
 
@@ -54,6 +55,7 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
   // ⚠️ PostgREST връща най-много 1 000 реда на заявка и реже ТИХО. До 24.11.2026
   // тук стоеше `.limit(20000)` → за 30 дни се четяха само най-старите 1 000
   // действия (до 10.10), а всичко ново изчезваше от метриките. Сега — по страници.
+  const reklamni = await izklyucheniyaNaEkipa(sb);
   const [{ data: teamRows }, acts, leadsRes, bookingsRes, ownedRes, members, cold] = await Promise.all([
     sb.from("team_members").select("id, full_name"),
     // Без горна граница нарочно: срещата, записана днес за утре, стои с
@@ -69,10 +71,10 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
         .order("id", { ascending: true })
         .range(from, to)
     ),
-    allRows<NapredakLead>((from, to) =>
+    allRows<NapredakLead & { source: string | null }>((from, to) =>
       sb
         .from("contacts")
-        .select("id, created_at")
+        .select("id, created_at, source")
         .gte("created_at", prevFrom)
         .lte("created_at", now.toISOString())
         .order("created_at", { ascending: true })
@@ -163,7 +165,8 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
   return {
     pool: {
       activities: [...(acts.rows as NapredakActivity[]), ...coldCalls].sort((a, b) => a.occurred_at.localeCompare(b.occurred_at)),
-      leads: leadsRes.rows,
+      // „нови лийда за периода“ — само лийдовете на екипа, без личните контакти на Ивайло (17.12.2026).
+      leads: leadsRes.rows.filter((c) => eZaEkipa(c, reklamni)).map(({ id, created_at }) => ({ id, created_at })),
       bookings,
       teamNames: team.map((t) => t.full_name),
     },

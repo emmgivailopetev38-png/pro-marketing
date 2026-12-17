@@ -5,6 +5,7 @@ import { requireTeamActor } from "@/lib/team/session";
 import { allowed } from "@/lib/team/nav";
 import { isKonsultant } from "@/lib/team/types";
 import { kartonVidimZa } from "@/lib/team/karton-rules";
+import { izklyucheniyaNaEkipa } from "@/lib/team/za-ekipa";
 import { DEMO_REGISTAR, demoUrl, lichniPatishta, normalizePath } from "@/lib/demo/registar";
 import { demoPratenoAkt, kanalOt } from "@/lib/demo/demo-status-rules";
 
@@ -32,7 +33,11 @@ export async function pratihDemotoAction(_prev: PratihDemotoStanje, fd: FormData
 
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("id, source").eq("id", contactId).maybeSingle();
-  if (!c || !kartonVidimZa((c as { source: string | null }).source, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: true })) {
+  if (
+    !c ||
+    (!kartonVidimZa((c as { source: string | null }).source, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: true }) &&
+      !(await izklyucheniyaNaEkipa(sb)).has(contactId))
+  ) {
     return { status: "greshka", greshka: "Няма такъв картон." };
   }
   const reg = DEMO_REGISTAR.find((z) => z.path === path && z.contactId === contactId);

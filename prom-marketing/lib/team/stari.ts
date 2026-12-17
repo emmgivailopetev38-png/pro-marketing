@@ -8,6 +8,7 @@ import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
 import { loadLeadCards } from "./queue";
 import { izcherpaniSega } from "./izcherpani";
 import { loadRotationPool } from "./routing";
+import { eZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { STARI_NA_EKRAN, teamStari, type StariContact, type StariPile } from "./stari-rules";
 import type { QueueLead } from "./types";
 
@@ -68,8 +69,10 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
       sb.from("team_members").select("id"),
     ]);
     // „🪫 Изчерпани · 7 опита“ не се връщат през „Стари и топли“ — само с „↩ Върни в опашката“.
-    const [izcherpani, bez] = await Promise.all([
+    const [izcherpani, reklamni, bez] = await Promise.all([
       izcherpaniSega(sb).catch(() => new Map<string, string>()),
+      // Личните контакти на Ивайло (BNI, събития…) не са в „Стари и топли“ на екипа (17.12.2026).
+      izklyucheniyaNaEkipa(sb),
       // 16.12.2026: „търси само безплатно“ не се звъни за продажба (lib/leads/bezplatno.ts).
       loadBezplatnoIds(sb).catch(() => new Set<string>()),
     ]);
@@ -85,7 +88,7 @@ export async function loadTeamStari(now: Date, viewerId: string | null, inQueue:
     const byId = new Map(contacts.rows.map((c) => [c.id, c]));
     const rows: ZvRow[] = [];
     for (const c of contacts.rows) {
-      if (inQueue.has(c.id) || izcherpani.has(c.id)) continue;
+      if (inQueue.has(c.id) || izcherpani.has(c.id) || !eZaEkipa(c, reklamni)) continue;
       const moi = byContact.get(c.id) ?? [];
       const imaSreshta = moi.some((a) => a.activity_type === "meeting");
       if (neSeZvaniZaProdazhba({ bezplatno: bez.has(c.id), stage: c.stage, source: c.source, imaSreshta })) continue;

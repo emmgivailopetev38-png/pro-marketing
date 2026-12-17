@@ -75,7 +75,12 @@ describe("личните контакти на Ивайло в списъка", 
   it("собственикът ги вижда, а обикновените лийдове ги виждат всички", () => {
     expect(skritZaChlen("owner", "hermes")).toBe(false);
     expect(skritZaChlen("member", "meta_lead")).toBe(false);
-    expect(skritZaChlen("member", null)).toBe(false);
+    expect(skritZaChlen("member", "booking_site")).toBe(false);
+  });
+  it("извън източниците на екипа (сайтът без запис, Ели, без източник) — също скрит за член", () => {
+    expect(skritZaChlen("member", "website_form")).toBe(true);
+    expect(skritZaChlen("member", "voice_web")).toBe(true);
+    expect(skritZaChlen("member", null)).toBe(true);
   });
   it("надписът не носи име", () => {
     expect(LICHEN_KONTAKT).toBe("Личен контакт на Ивайло");
