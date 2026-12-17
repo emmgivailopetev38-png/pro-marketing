@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { aiNovi, eAiNova } from "@/lib/partnyor/ai-firmi";
 import { broiachi, pyrvoIme, zaDnes, type Broiachi } from "@/lib/partnyor/rules";
 import type { PartnerPortalData } from "@/lib/partnyor/types";
 import { Ceni } from "./Ceni";
@@ -65,6 +66,8 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
   const { partner, leads, activities, showcases, messages, demo } = data;
   const b = useMemo(() => broiachi(activities), [activities]);
   const dnes = useMemo(() => zaDnes(leads), [leads]);
+  // В падащите списъци (видеа, договор): пипнатите фирми + само най-новата AI партида, не 400 реда.
+  const zaIzbor = useMemo(() => [...leads.filter((l) => !eAiNova(l)), ...(aiNovi(leads)[0]?.firmi ?? [])], [leads]);
   const neprocheteni = messages.filter((m) => m.from_owner && !m.read_at).length;
   const ime = pyrvoIme(partner.full_name);
 
@@ -132,10 +135,10 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
       {tab === "katalog" && <KakvoProdavame slug={partner.slug} />}
       {tab === "sistemi" && <ZaSistemite />}
       {tab === "firmi" && <Firmi leads={leads} acts={activities} demo={demo} api={api} token={token} slug={partner.slug} />}
-      {tab === "videa" && <Videa slug={partner.slug} leads={leads} showcases={showcases} api={api} />}
+      {tab === "videa" && <Videa slug={partner.slug} leads={zaIzbor} showcases={showcases} api={api} />}
       {tab === "otgovori" && <Otgovori />}
       {tab === "ceni" && <Ceni />}
-      {tab === "dogovor" && <Dogovor token={token} leads={leads} />}
+      {tab === "dogovor" && <Dogovor token={token} leads={zaIzbor} />}
       {tab === "preporachai" && <Preporachai partner={partner} />}
       {tab === "ivailo" && <Chat messages={messages} api={api} />}
 
