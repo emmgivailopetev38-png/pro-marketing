@@ -2,7 +2,8 @@
    Ивайло: „лендинг специално за търговци, които обикалят на живо и търгуват в
    Пловдив или по телефона… 10 % на нашите услуги… какво ще получи… общо, да го
    пращаме и на други“. Линкът се праща лично (Viber), затова страницата НЕ е в
-   търсачките и в картата на сайта. Данните: lib/site/targovci.ts. */
+   търсачките и в картата на сайта. Данните: lib/site/targovci.ts.
+   17.12.2026: продаваме стартовия пакет (от 1 500 € без ДДС) и „след това“. */
 
 import "../v2/v2-design.css";
 import type { Metadata } from "next";
@@ -15,8 +16,10 @@ import { Kalkulator } from "@/components/targovci/Kalkulator";
 import { CLIENT_CASES } from "@/lib/site/clients";
 import {
   ANALIZ,
+  MIN_CENA,
   POLUCHAVASH,
   STAPKI,
+  START,
   TARGOVCI_TEL,
   TARGOVCI_TEL_DISPLAY,
   TARGOVCI_VIBER,
@@ -31,16 +34,16 @@ const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((
 export const metadata: Metadata = {
   title: "Търговци · 10 % от всяка сделка",
   description:
-    "За търговци, които обикалят фирми на живо или по телефона: продаваш AI обучения, сайтове, автоматизации, гласов агент и маркетинг — получаваш 10 % от всяка сделка, без таван.",
+    "За търговци, които обикалят фирми на живо или по телефона: продаваш стартовия пакет за AI автоматизация на бизнеса и получаваш 10 % от всяка сделка, без таван.",
   alternates: { canonical: "/targovci" },
   robots: { index: false, follow: false },
   openGraph: {
-    title: "Продавай AI услуги — 10 % от всяка сделка",
+    title: "Продавай AI услуги: 10 % от всяка сделка",
     description: "Какво продаваш, колко печелиш и какво получаваш от нас. Без такса, без минимум.",
     locale: "bg_BG",
     type: "website",
     // Без своя картинка Viber взимаше първата снимка от страницата — отзив на клиент (12.11.2026).
-    images: [{ url: "/targovci/og.jpg", width: 1200, height: 630, alt: "Продавай AI услуги — 10 % от всяка сделка" }],
+    images: [{ url: "/targovci/og.jpg", width: 1200, height: 630, alt: "Продавай AI услуги: 10 % от всяка сделка" }],
   },
 };
 
@@ -87,19 +90,19 @@ export default function TargovciPage() {
               Ти намираш фирмата. <span className="v2-grad">Ние правим AI системата.</span> Ти взимаш 10 %.
             </h1>
             <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-              Обикаляш фирми на живо или звъниш по телефона? Продавай им това, което всяка фирма търси сега: AI обучения,
-              сайтове, автоматизации, гласов агент, който вдига телефона, и маркетинг с AI. Получаваш 10 % от всяка сделка —
-              без таван, без такса, без минимум.
+              Обикаляш фирми на живо или звъниш по телефона. Продаваш им стартовия пакет: за 2 месеца правим системата на
+              фирмата, слагаме AI на компютрите и обучаваме екипа. Цената е от {evro(MIN_CENA)} без ДДС. Ти получаваш 10 % от всяка
+              сделка, без таван и без такса за теб.
             </p>
             <div className="mt-8">
               <Prizivi />
             </div>
             <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[
-                ["10 %", "от всяка сделка · от 5-ата — 12 %"],
-                [evro(komisiona(7900)), "от един Команден център"],
-                [evro(komisiona(6900)), "от едно обучение по маркетинг"],
-                ["0 €", "за да започнеш — никакви такси"],
+                ["10 %", "от всяка сделка · от 5-ата 12 %"],
+                [evro(komisiona(MIN_CENA)), "от един стартов пакет"],
+                [evro(komisiona(START.niva?.at(-1)?.suma ?? MIN_CENA)), `от един пакет за ${evro(START.niva?.at(-1)?.suma ?? MIN_CENA)}`],
+                ["0 €", "за да започнеш, никакви такси"],
               ].map(([s, t]) => (
                 <div key={t} className="v2-card flex flex-col gap-1 p-5">
                   <span className="v2-grad text-[clamp(1.8rem,4.2vw,2.8rem)] font-extrabold leading-none tracking-tight">{s}</span>
@@ -118,12 +121,12 @@ export default function TargovciPage() {
           eyebrow="Какво продаваш"
           title={
             <>
-              Девет услуги. <span className="v2-grad">Всяка фирма има нужда поне от една.</span>
+              Един пакет, който всяка фирма разбира. <span className="v2-grad">И какво идва после.</span>
             </>
           }
-          sub="Цените са без ДДС — така ги казваме на фирмите. Нагоре ги определяш ти, надолу — до минимума. До всяка — колко получаваш ти."
+          sub="Цените са без ДДС, така ги казваме на фирмите. Нагоре ги вдигаш ти. Под 1 500 € не продаваме. До всяка цена е колко получаваш ти."
         >
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2">
             {USLUGI.map((u) => (
               <article key={u.id} className="v2-card flex min-w-0 flex-col gap-3 p-5">
                 <h3 className="text-lg font-bold text-[var(--v2-ink)]" style={{ fontFamily: "var(--v2-font-display)" }}>
@@ -131,25 +134,29 @@ export default function TargovciPage() {
                 </h3>
                 <p className="text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{u.kakvo}</p>
                 <p className="text-[13px] leading-snug text-[var(--v2-faint)]">За кого: {u.zaKogo}</p>
-                <div className="mt-auto border-t border-[var(--v2-line)] pt-3">
-                  <p className="v2-mono text-[11px] uppercase tracking-[0.16em] text-[var(--v2-faint)]">
-                    {u.primer ? "по оферта, напр. " : u.ot ? "цена от " : "цена "}
-                    {[u.cena ? evro(u.cena) : null, u.mesechno ? `${evro(u.mesechno)}/мес` : null].filter(Boolean).join(" + ")}
+                {u.srok || u.plashtane ? (
+                  <p className="text-[13.5px] leading-snug text-[var(--v2-muted)]">
+                    {[u.srok ? `Срок: ${u.srok}` : null, u.plashtane ? `Плащане: ${u.plashtane}` : null].filter(Boolean).join(" · ")}
                   </p>
-                  {u.sledGodina || (u.minimum && u.minimum < u.cena) ? (
-                    <p className="v2-mono mt-0.5 text-[11px] tracking-[0.04em] text-[var(--v2-faint)]">
-                      {u.sledGodina
-                        ? `1-ва год. поддръжка включена · после ${evro(u.sledGodina)}/мес`
-                        : `минимум ${evro(u.minimum ?? 0)}`}
+                ) : null}
+                <div className="mt-auto flex flex-col gap-2 border-t border-[var(--v2-line)] pt-3">
+                  {(u.niva ?? [{ suma: u.cena, koga: u.primer ? "по оферта" : "" }]).map((n) => (
+                    <div key={n.suma}>
+                      <p className="v2-mono text-[11px] uppercase tracking-[0.12em] text-[var(--v2-faint)]">
+                        {u.ot && !u.niva ? "от " : ""}
+                        {evro(n.suma)}
+                        {n.koga ? ` · ${n.koga}` : ""}
+                      </p>
+                      <p className="text-[16px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
+                        твоите {u.ot && !u.niva ? "от " : ""}{evro(komisiona(n.suma))}
+                      </p>
+                    </div>
+                  ))}
+                  {u.sledTova ? (
+                    <p className="text-[13px] leading-snug text-[var(--v2-faint)]">
+                      После: {u.sledTova} Твоите {evro(komisiona(u.mesechno))} на месец от поддръжката.
                     </p>
                   ) : null}
-                  <p className="mt-1 text-[17px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
-                    твоите{" "}
-                    {[u.cena ? evro(komisiona(u.cena)) : null, u.mesechno ? `${evro(komisiona(u.mesechno))}/мес` : null]
-                      .filter(Boolean)
-                      .join(" + ")}
-                    {u.sledGodina ? ` + ${evro(komisiona(u.sledGodina))}/мес от 2-ра год.` : ""}
-                  </p>
                 </div>
               </article>
             ))}
@@ -165,13 +172,13 @@ export default function TargovciPage() {
               Сметни си сам. <span className="v2-grad">Натисни + и −.</span>
             </>
           }
-          sub="Еднократните комисионни идват с всяка нова сделка. Месечните се трупат: всеки клиент на абонамент ти носи 10 % всеки месец, докато плаща."
+          sub="Еднократните комисионни идват с всяка нова сделка. Месечните се трупат: от всеки клиент взимаш 10 % от поддръжката, докато плаща."
         >
           <Kalkulator />
         </Sekcia>
 
         {/* Как работи */}
-        <Sekcia id="kak" eyebrow="Как работи" title="Пет стъпки — от вратата на фирмата до парите ти">
+        <Sekcia id="kak" eyebrow="Как работи" title="Пет стъпки: от вратата на фирмата до парите ти">
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {STAPKI.map((s, i) => (
               <li key={s.zaglavie} className="v2-card flex flex-col gap-2 p-5">
@@ -192,7 +199,7 @@ export default function TargovciPage() {
               Шест въпроса. <span className="v2-grad">И знаеш какво да му предложиш.</span>
             </>
           }
-          sub="Питаш собственика, слушаш отговора и записваш. Чуеш ли знака — вече знаеш коя услуга му трябва."
+          sub="Питаш собственика, слушаш отговора и записваш. Чуеш ли знака, вече знаеш какво да автоматизираме първо."
         >
           <div className="grid gap-4 md:grid-cols-2">
             {ANALIZ.map((a, i) => (
@@ -291,7 +298,7 @@ export default function TargovciPage() {
                 Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
               </h2>
               <p className="max-w-[56ch] text-[16px] leading-relaxed text-[var(--v2-muted)]">
-                Във Viber или по телефона. Пращаме ти материалите и демотата — и тръгваш към първата фирма.
+                Във Viber или по телефона. Пращаме ти материалите и демотата и тръгваш към първата фирма.
               </p>
               <Prizivi center />
               <p className="v2-mono mt-2 text-[11px] text-[var(--v2-faint)]">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>

@@ -17,16 +17,16 @@ export function Kalkulator() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <div className="v2-card flex flex-col gap-2 p-4 sm:p-6">
-        <p className="v2-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--v2-faint)]">Сделки на месец · пример — сложи своите</p>
+        <p className="v2-mono text-[10.5px] uppercase tracking-[0.2em] text-[var(--v2-faint)]">Сделки на месец · пример, сложи своите</p>
         {USLUGI.map((u) => {
           const n = izbor[u.id] ?? 0;
-          const zaEdna = [u.cena ? evro(komisiona(u.cena)) : null, u.mesechno ? `${evro(komisiona(u.mesechno))}/мес` : null]
+          const zaEdna = [u.cena ? `${u.ot ? "от " : ""}${evro(komisiona(u.cena))}` : null, u.mesechno ? `${evro(komisiona(u.mesechno))}/мес` : null]
             .filter(Boolean)
             .join(" + ");
           return (
             <div key={u.id} className="flex items-center justify-between gap-3 border-b border-[var(--v2-line)] py-2.5 last:border-b-0">
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold text-[var(--v2-ink)]">{u.ime}</p>
+                <p className="text-[15px] font-semibold leading-snug text-[var(--v2-ink)]">{u.ime}</p>
                 <p className="v2-mono text-[11px] text-[var(--v2-cyan-2)]">
                   твоите {zaEdna}
                   {u.primer ? " · по оферта" : ""}
@@ -64,7 +64,7 @@ export function Kalkulator() {
           <p className="v2-grad text-[clamp(2.2rem,6vw,3.2rem)] font-extrabold leading-none tabular-nums">{evro(r.ednokratno)}</p>
         </div>
         <div>
-          <p className="text-sm text-[var(--v2-muted)]">Месечни, които се трупат с всеки нов клиент</p>
+          <p className="text-sm text-[var(--v2-muted)]">От поддръжката, трупа се с всеки нов клиент</p>
           <p className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-none tabular-nums text-[var(--v2-ink)]">
             + {evro(r.mesechnoNaMesec)} <span className="text-base font-semibold text-[var(--v2-muted)]">всеки месец</span>
           </p>
@@ -76,7 +76,7 @@ export function Kalkulator() {
           </p>
         </div>
         <p className="v2-mono text-[10.5px] leading-relaxed text-[var(--v2-faint)]">
-          Сметка, не обещание: 10 % от цените без ДДС (от 5-ата сделка ставаш на 12 % — тук не е включено). Маркетингът е по оферта — числото е пример.
+          Това е сметка по най-ниската цена (1 500 € без ДДС), без обещание за сделки. 10 % от цената и от поддръжката 50 € на месец. От 5-ата сделка ставаш на 12 %, тук не е включено. По-високата цена носи повече.
         </p>
       </div>
     </div>
