@@ -144,7 +144,12 @@ function articleSchema(g: Guide) {
     inLanguage: "bg-BG",
     datePublished: g.published,
     dateModified: g.updated,
-    author: { "@id": `${SITE_URL}/#ivailo-petev` },
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#ivailo-petev`,
+      name: ORG.founder.name,
+      url: `${SITE_URL}/ivailo-petev`,
+    },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@id": `${url}#webpage` },
     articleSection: g.sections.map((s) => s.h2),
@@ -216,7 +221,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {/* Автор и дати — видими, защото Google ги търси точно тук. */}
               <p className="v2-mono mt-5 text-[12px] text-[var(--v2-faint)]">
-                {ORG.founder.name} · обновено{" "}
+                <Link href="/ivailo-petev" rel="author" className="hover:text-[var(--v2-cyan)]">
+                  {ORG.founder.name}
+                </Link>{" "}
+                · обновено{" "}
                 <time dateTime={g.updated}>
                   {new Date(g.updated).toLocaleDateString("bg-BG", {
                     day: "numeric",

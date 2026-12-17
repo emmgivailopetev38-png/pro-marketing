@@ -118,7 +118,10 @@ export function personSchema(): Json {
     name: ORG.founder.name,
     jobTitle: ORG.founder.jobTitle,
     worksFor: { "@id": ORG_ID },
-    url: SITE_URL,
+    // Профилната страница (17.12.2026) — подписът на всяко ръководство води тук.
+    url: `${SITE_URL}/ivailo-petev`,
+    mainEntityOfPage: { "@id": `${SITE_URL}/ivailo-petev#profile` },
+    image: `${SITE_URL}/images/ivailo/IMG_7318.jpeg`,
     telephone: ORG.phone,
     email: ORG.email,
     sameAs: [...ORG.founder.sameAs],

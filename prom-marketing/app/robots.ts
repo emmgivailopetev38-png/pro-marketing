@@ -44,6 +44,8 @@ const AI_CRAWLERS = [
   "ChatGPT-User",
   "ClaudeBot",
   "Claude-User",
+  // 17.12.2026: ботът, с който Claude търси в мрежата (отделен от ClaudeBot за обучение).
+  "Claude-SearchBot",
   "anthropic-ai",
   "PerplexityBot",
   "Perplexity-User",
@@ -64,7 +66,9 @@ export default function robots(): MetadataRoute.Robots {
       ...AI_CRAWLERS.map((userAgent) => ({
         userAgent,
         allow: "/",
-        disallow: ["/admin", "/api/", "/oferta/", "/prezentacia/", "/razgovorat/", "/pregled/"],
+        // Същите забрани като за всички (17.12.2026): преди тук липсваха /trading,
+        // /webinar, /materiali/ и др. — AI ботовете виждаха това, което Google не вижда.
+        disallow: DISALLOW,
       })),
       // Скрейпъри за чужди SEO инструменти — ядат ресурс, не носят клиенти.
       { userAgent: ["SemrushBot", "AhrefsBot", "MJ12bot", "DotBot", "PetalBot"], disallow: "/" },
