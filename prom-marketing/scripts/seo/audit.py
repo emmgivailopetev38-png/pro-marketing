@@ -55,6 +55,13 @@ for f in glob.glob(os.path.join(ROOT, "app/**/page.tsx"), recursive=True):
         rel = re.sub(r"\([^)]*\)/?", "", rel).strip("/")
         REDIRECTS.add("/" + rel if rel else "/")
 
+# Всички адреси с page.tsx (без [параметри]) — динамичните нямат готов .html.
+DYNAMIC_ROUTES = set()
+for _f in glob.glob(os.path.join(ROOT, "app/**/page.tsx"), recursive=True):
+    _rel = os.path.relpath(_f, os.path.join(ROOT, "app"))[:-len("page.tsx")].strip("/")
+    _rel = re.sub(r"\([^)]*\)/?", "", _rel).strip("/")
+    if "[" not in _rel: DYNAMIC_ROUTES.add("/" + _rel if _rel else "/")
+
 pages = {}
 for f in glob.glob(os.path.join(APP, "**/*.html"), recursive=True):
     rel = os.path.relpath(f, APP)[:-5]
@@ -129,11 +136,24 @@ sitemap_paths = {"/"}
 sitemap_paths |= set(re.findall(r'path:\s*"([^"]+)"', src_site))
 sitemap_paths |= {f"/rakovodstva/{sl}" for sl in re.findall(r'^    slug: "([^"]+)"', src_guides, re.M)}
 if "/rakovodstva" in src_smap: sitemap_paths.add("/rakovodstva")
+# Редовете на ръка в app/sitemap.ts (abs("/uspehi") и др.) — иначе одитът
+# ги отчиташе като „липсва в картата“, макар да са там (17.12.2026).
+sitemap_paths |= set(re.findall(r'abs\("(/[^"]+)"\)', src_smap))
+# Ако има билд — истината е готовият sitemap.xml, не изворът.
+_built = os.path.join(APP, "sitemap.xml.body")
+if os.path.exists(_built):
+    _xml = open(_built, encoding="utf-8", errors="replace").read()
+    _locs = re.findall(r"<loc>https?://[^/<]+(/[^<]*)?</loc>", _xml)
+    if _locs:
+        sitemap_paths = {(l.rstrip("/") or "/") for l in _locs}
 if not sitemap_paths: bad("КРИТИЧНО","sitemap","картата на сайта е празна")
 
 indexable = {r for r,t,d,c,n,h1,w,ty in rows if not n}
 for pth in sorted(sitemap_paths - indexable):
-    if pth not in pages: bad("високо","sitemap", f"{pth} е в картата, но не е генерирана страница")
+    if pth not in pages:
+        # Динамична страница (ƒ) — съществува, но няма готов .html за проверка.
+        if pth in DYNAMIC_ROUTES: continue
+        bad("високо","sitemap", f"{pth} е в картата, но не е генерирана страница")
     else: bad("КРИТИЧНО","sitemap", f"{pth} е в картата, но е noindex")
 for pth in sorted(indexable - sitemap_paths):
     bad("средно","sitemap", f"{pth} се индексира, но липсва в картата")
@@ -154,6 +174,18 @@ for r, h in pages.items():
         links[p] += 1
         targets[p].add(r)
 known = set(pages) | {"/velko"}
+# Динамичните страници (ƒ в билда — /booking, /demo/imoti/*) нямат готов .html,
+# но съществуват: page.tsx без [параметър] в пътя = истински адрес.
+# Без това одитът викаше „счупена връзка към /booking от 65 страници“ (17.12.2026).
+for _f in glob.glob(os.path.join(ROOT, "app/**/page.tsx"), recursive=True):
+    _rel = os.path.relpath(_f, os.path.join(ROOT, "app"))[:-len("page.tsx")].strip("/")
+    _rel = re.sub(r"\([^)]*\)/?", "", _rel).strip("/")
+    if "[" in _rel: continue
+    known.add("/" + _rel if _rel else "/")
+# proxy.ts пренаписва /podaraci/… към /na-zhivo/podaraci/… (подаръците на уебинара).
+for _p in list(known):
+    if _p.startswith("/na-zhivo/podaraci"):
+        known.add(_p[len("/na-zhivo"):])
 dynamic_ok = re.compile(r'^/(razgovorat|oferta|prezentacia|api|admin)(/|$)')
 for p, n in sorted(links.items()):
     if p in known or dynamic_ok.match(p): continue
