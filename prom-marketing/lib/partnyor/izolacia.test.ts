@@ -23,6 +23,7 @@ const ALLOWED = [
   "components/partnyor/",
   "supabase/migrations/20261215140000_partnyori.sql",
   "supabase/migrations/20261217150000_demo_zayavki.sql",
+  "supabase/migrations/20261217170000_partnyor_ai_firmi.sql",
 ];
 
 /**

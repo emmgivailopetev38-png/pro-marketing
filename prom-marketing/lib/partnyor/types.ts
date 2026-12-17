@@ -30,6 +30,40 @@ export interface PartnerLead {
   deal_value_eur: number | null;
   created_at: string;
   updated_at: string;
+  /** 'partner' — добавена от партньора; 'ai' — проучена от нощната AI задача (17.12.2026) */
+  source: string;
+  /** шанс за продажба 0–100 (само при AI фирмите) */
+  score: number | null;
+  /** денят, в който AI задачата я е вписала (YYYY-MM-DD) */
+  batch_date: string | null;
+  research: AiResearch | null;
+}
+
+/** Проучването на AI задачата за една фирма (jsonb `research`, всичко по желание). */
+export interface AiResearch {
+  owner?: string;
+  owner_role?: string;
+  owner_src?: string;
+  phone_type?: "собственик" | "мобилен" | "стационарен" | "рецепция";
+  phone_conf?: "A" | "B" | "C";
+  phones_extra?: string[];
+  /** откъде е номерът: фирмата сама го публикува (Google Maps, сайтът, FB…) */
+  phone_src?: string;
+  why?: string;
+  offer?: string[];
+  opener?: string;
+  ask?: string[];
+  signals?: string[];
+  no_website?: boolean;
+  rating?: number;
+  reviews?: number;
+  address?: string;
+  hours?: string;
+  eik?: string;
+  best_time?: string;
+  /** ключ от DEMOTA (b2b, shop, hotel …) */
+  demo?: string;
+  links?: { maps?: string; fb?: string; ig?: string; site?: string; registry?: string };
 }
 
 export interface PartnerActivity {
