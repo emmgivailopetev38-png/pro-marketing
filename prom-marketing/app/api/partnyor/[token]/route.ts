@@ -3,6 +3,9 @@ import { z } from "zod";
 import { addLead, createShowcase, logIshod, partnerByToken, postPartnerMessage, requestIvailo, requestPayment } from "@/lib/partnyor/repository";
 import { ISHODI, LIMITI, chist, isEik, isIshod, isValidToken } from "@/lib/partnyor/rules";
 import { tgIskane, tgPlashtane, tgSaobshtenie } from "@/lib/partnyor/notify";
+import { dobaviPartnerZayavka, sazdaiPartnerZayavka } from "@/lib/partnyor/demo-zayavki";
+import { pratiPartnerDemoImeil, zapaziPartnerSaobshtenie } from "@/lib/partnyor/demo-imeil";
+import { validirajZadanie } from "@/lib/demo/zayavki-rules";
 import { showcaseUrl } from "@/lib/partnyor/rules";
 import { showcaseText } from "@/lib/partnyor/tekstove";
 import { USLUGI } from "@/lib/site/targovci";
@@ -32,7 +35,11 @@ const schema = z.discriminatedUnion("action", [
     note: s(LIMITI.belezhka),
   }),
   z.object({ action: z.literal("ishod"), lead_id: uuid, ishod: z.string().max(20), note: s(LIMITI.belezhka), next: kogaShema }),
-  z.object({ action: z.literal("demo"), lead_id: uuid, note: s(LIMITI.belezhka) }),
+  // 17.12.2026: „🎁 Поръчай демо страница“ — заданието (zadanie) + по желание записът; note остава за старите клиенти.
+  z.object({ action: z.literal("demo"), lead_id: uuid, note: s(LIMITI.belezhka), zadanie: s(6000), zapis_url: s(1000) }),
+  z.object({ action: z.literal("demo_dobavi"), zayavka_id: uuid, tekst: z.string().min(1).max(2000) }),
+  z.object({ action: z.literal("demo_saobshtenie"), zayavka_id: uuid, tekst: z.string().max(2000) }),
+  z.object({ action: z.literal("demo_imeil"), zayavka_id: uuid, tema: z.string().max(200), tekst: z.string().max(2000) }),
   z.object({
     action: z.literal("payment"),
     lead_id: uuid,
@@ -85,10 +92,30 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       });
     }
     case "demo": {
-      const r = await requestIvailo(partner, d.lead_id, "demo_request", d.note);
+      const zadanie = d.zadanie || d.note;
+      const v = validirajZadanie(zadanie);
+      if (!v.ok) return bad(v.greshka);
+      // Поръчката първо: ако не мине (вече има отворена), не пишем нищо друго.
+      const z = await sazdaiPartnerZayavka(partner, d.lead_id, zadanie, d.zapis_url);
+      if (!z.ok) return bad(z.error);
+      // Досегашният запис „🎬 Поиска демо“ остава (Telegram вече тръгна от поръчката).
+      await requestIvailo(partner, d.lead_id, "demo_request", v.text.slice(0, LIMITI.belezhka));
+      return NextResponse.json({ ok: true, message: "Поръчано. Демото ще се появи тук под фирмата, щом е готово. Ще ти пиша в чата." });
+    }
+    case "demo_dobavi": {
+      const r = await dobaviPartnerZayavka(partner, d.zayavka_id, d.tekst);
       if (!r.ok) return bad(r.error);
-      await tgIskane(partner, r.data, "demo_request", chist(d.note)).catch(() => false);
-      return NextResponse.json({ ok: true, message: "Ивайло вече знае. Ще ти се обади да уговорите демото." });
+      return NextResponse.json({ ok: true, message: "Добавено към поръчката." });
+    }
+    case "demo_saobshtenie": {
+      const r = await zapaziPartnerSaobshtenie(partner, d.zayavka_id, d.tekst);
+      if (!r.ok) return bad(r.error);
+      return NextResponse.json({ ok: true, message: "Запазено." });
+    }
+    case "demo_imeil": {
+      const r = await pratiPartnerDemoImeil(partner, d.zayavka_id, d.tema, d.tekst);
+      if (!r.ok) return bad(r.error);
+      return NextResponse.json({ ok: true, message: `Пратено на ${r.data.to}. Отговорите идват при теб.` });
     }
     case "payment": {
       if (!USLUGI.some((u) => u.id === d.usluga)) return bad("Избери услуга");

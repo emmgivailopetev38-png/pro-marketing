@@ -53,6 +53,11 @@ function Sreshta({ s, now, canNote, noteViewer }: { s: KartonSreshta; now: Date;
         ) : (
           !predstoi && s.status === "completed" && <span className="text-[var(--color-text-tertiary)]">🎥 няма закачен запис</span>
         )}
+        {!predstoi && canNote && (
+          <a href={`?demo=1&b=${s.id}#demo`} className="font-semibold text-violet-300 underline">
+            🎁 Поръчай демо
+          </a>
+        )}
         {predstoi && s.meetUrl && (
           <a href={s.meetUrl} target="_blank" rel="noreferrer" className="text-emerald-300 underline">
             🎥 Meet линкът

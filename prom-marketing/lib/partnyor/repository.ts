@@ -11,12 +11,13 @@ import {
   isValidSlug,
   isValidToken,
   newCode,
+  SITE,
   statusSled,
   zapishiGledane,
   type Ishod,
   type LeadStatus,
 } from "./rules";
-import type { PartnerActivity, PartnerLead, PartnerMessage, PartnerPortalData, PartnerRow, PartnerShowcase } from "./types";
+import type { PartnerActivity, PartnerDemo, PartnerLead, PartnerMessage, PartnerPortalData, PartnerRow, PartnerShowcase } from "./types";
 
 /**
  * Партньорите — достъпът до базата (service role, само от сървъра).
@@ -29,6 +30,7 @@ const LEAD_COLS = "id, company, person, phone, email, city, industry, need, stat
 const ACT_COLS = "id, lead_id, kind, outcome, body, meta, created_at";
 const SHOW_COLS = "id, lead_id, code, title, video_ids, views, last_viewed_at, created_at";
 const MSG_COLS = "id, from_owner, body, created_at, read_at";
+const DEMO_COLS = "id, lead_id, vid, status, zadanie, belezhka, saobshtenie_klient, tema, vzeta_at, created_at, demo_path";
 
 type R<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -48,18 +50,26 @@ export async function partnerBySlug(slug: string): Promise<PartnerRow | null> {
 
 export async function loadPartnerData(partner: PartnerRow): Promise<PartnerPortalData> {
   const sb = createServiceClient();
-  const [leads, acts, shows, msgs] = await Promise.all([
+  const [leads, acts, shows, msgs, demo] = await Promise.all([
     sb.from("partner_leads").select(LEAD_COLS).eq("partner_id", partner.id).order("updated_at", { ascending: false }).limit(500),
     sb.from("partner_activities").select(ACT_COLS).eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(500),
     sb.from("partner_showcases").select(SHOW_COLS).eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(200),
     sb.from("partner_messages").select(MSG_COLS).eq("partner_id", partner.id).order("created_at", { ascending: true }).limit(300),
+    sb.from("partner_demo_zayavki").select(DEMO_COLS).eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(200),
   ]);
+  const showcases = (shows.data ?? []) as PartnerShowcase[];
+  // Кодът ?k= на фирмата — най-старата ѝ витрина (същата, по която се правят линковете).
+  const kodNa = (leadId: string) => showcases.filter((s) => s.lead_id === leadId).at(-1)?.code ?? null;
   return {
     partner: { full_name: partner.full_name, slug: partner.slug, vitrina_views: partner.vitrina_views, vitrina_last_viewed_at: partner.vitrina_last_viewed_at },
     leads: ((leads.data ?? []) as PartnerLead[]).map((l) => ({ ...l, deal_value_eur: l.deal_value_eur == null ? null : Number(l.deal_value_eur) })),
     activities: (acts.data ?? []) as PartnerActivity[],
-    showcases: (shows.data ?? []) as PartnerShowcase[],
+    showcases,
     messages: (msgs.data ?? []) as PartnerMessage[],
+    demo: ((demo.data ?? []) as Array<Omit<PartnerDemo, "url"> & { demo_path: string | null }>).map(({ demo_path, ...d }) => {
+      const kod = kodNa(d.lead_id);
+      return { ...d, url: d.status === "gotovo" && demo_path ? `${SITE}${demo_path}${kod ? `?k=${kod}` : ""}` : null };
+    }),
   };
 }
 

@@ -42,6 +42,11 @@ export interface SendArgs {
   tags?: Array<{ name: string; value: string }>;
   /** Idempotency-Key към Resend — повторен опит със същия ключ не праща второ писмо. */
   idempotencyKey?: string;
+  /**
+   * Друго име на подателя на СЪЩИЯ адрес (17.12.2026, демотата: „Георги · ProMarketing“):
+   * получава EMAIL_FROM и връща „Име <адрес>“ — домейнът остава като на офертите.
+   */
+  fromName?: (envFrom: string) => string;
 }
 
 // ── Релей за чужда система (ccgroup-crm на Иво няма свой Resend ключ) ───────
@@ -113,7 +118,8 @@ export async function sendRelayEmail(args: RelayArgs): Promise<RelayResult> {
 
 export async function sendEmail(args: SendArgs): Promise<{ id: string | null; error: string | null }> {
   // Use || (not ??) so an empty-string env var also falls back to a valid sender.
-  const from = process.env.EMAIL_FROM || "ProMarketing <onboarding@resend.dev>";
+  const envFrom = process.env.EMAIL_FROM || "ProMarketing <onboarding@resend.dev>";
+  const from = args.fromName ? args.fromName(envFrom) : envFrom;
   const replyTo =
     (Array.isArray(args.replyTo) ? (args.replyTo.length > 0 ? args.replyTo : undefined) : args.replyTo) ||
     process.env.EMAIL_REPLY_TO ||

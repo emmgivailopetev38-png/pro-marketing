@@ -131,6 +131,12 @@ function Meeting({
             картонът →
           </Link>
         )}
+        {/* 17.12.2026: след срещата — поръчка на лично демо от картона, със записа на тази среща. */}
+        {canOpen && past && canNote && (
+          <Link href={`/ekip/liid/sreshta/${m.id}?demo=1`} className="font-semibold text-violet-300 underline">
+            🎁 Поръчай демо
+          </Link>
+        )}
       </div>
       <MeetingNotes bookingId={m.id} notes={m.notes ?? []} viewer={noteViewer} canWrite={canNote} />
       {outcome && <MeetingOutcome bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
