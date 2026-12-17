@@ -27,7 +27,7 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
     <form onSubmit={submit} className="pt-card" style={{ background: "rgba(34,211,238,.05)" }}>
       <h2>💳 Как плаща клиентът</h2>
       <p className="pt-muted" style={{ marginTop: 0 }}>
-        Работим с плащане предварително: проформа фактура или линк за плащане с карта (Stripe). Ти само пращаш данните, Ивайло издава документа.
+        Плаща се на 2 части, с проформа фактура или линк за плащане с карта (Stripe). Ти само пращаш данните, Ивайло издава документа.
       </p>
       <div className="pt-grid2">
         {(Object.keys(PLASHTANE_VID) as PlashtaneVid[]).map((v) => (
@@ -62,14 +62,16 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
       </select>
       {u && (
         <p className="pt-muted" style={{ margin: "4px 0 0" }}>
-          По ценоразпис: {u.cena ? `${u.ot ? "от " : ""}${evro(u.cena)}` : ""}
-          {u.cena && u.mesechno ? " + " : ""}
-          {u.mesechno ? `${evro(u.mesechno)}/мес.` : ""} без ДДС
-          {u.minimum ? ` · минимум ${evro(u.minimum)}` : ""}
+          Цена: {u.ot ? "от " : ""}
+          {evro(u.cena)} без ДДС{u.primer ? ", по оферта" : ""}
+          {u.mesechno ? ` · после поддръжка ${evro(u.mesechno)}/мес.` : ""}
         </p>
       )}
+      <p className="pt-muted" style={{ margin: "4px 0 0" }}>
+        Първата проформа обикновено е 50 % от цената, другите 50 % след свършената работа.
+      </p>
       <label className="pt-lbl">Сума в евро, без ДДС *</label>
-      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder="напр. 1500" />
+      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder="напр. 750 (50 % от 1 500)" />
       <label className="pt-lbl">Бележка за Ивайло</label>
       <textarea className="pt-ta" maxLength={2000} value={f.note} onChange={set("note")} />
       <button className="pt-b go full" style={{ marginTop: 10 }} disabled={!!api.busy}>

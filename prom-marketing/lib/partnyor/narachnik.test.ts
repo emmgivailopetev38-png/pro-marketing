@@ -92,11 +92,22 @@ describe("наръчникът на партньора", () => {
     expect(ksr).toMatch(/kontakt \? \(/);
   });
 
-  it("цената в каталога и имената на услугите са с petevai.com и без дълго тире", () => {
-    expect(N.cenaZaKatalog({ id: "asistent", cena: "petevai" })).toMatch(/petevai\.com/);
-    expect(N.cenaZaKatalog({ id: "kameri", cena: null })).toBe("По оферта, след разговор с Ивайло.");
-    expect(N.cenaZaKatalog({ id: "eli", cena: "eli" })).toMatch(/^500\s€ \+ 300\s€ на месец, без ДДС\.$/);
+  it("цената в каталога: стартовият пакет или по оферта, все от 1 500 € без ДДС", () => {
+    expect(N.cenaZaKatalog({ id: "telefon", cena: "start" })).toBe("В стартовия пакет, от 1 500 € без ДДС.");
+    expect(N.cenaZaKatalog({ id: "sait", cena: "oshte" })).toBe("По оферта, от 1 500 € без ДДС.");
+    expect(N.cenaZaKatalog({ id: "x", cena: null })).toBe("По оферта, след разговор с Ивайло.");
     expect(N.zaPartnyor("софтуерът Petev.ai — нещо")).toBe("софтуерът petevai.com, нещо");
+    // Каталогът: автоматизациите са в стартовия пакет, сайтът и приложението са „след това“.
+    const po = Object.fromEntries(N.AVTOMATIZACII.map((a) => [a.id, a.cena]));
+    expect(po.sait).toBe("oshte");
+    expect(po.prilozhenie).toBe("oshte");
+    expect(po.marketing).toBe("start");
+    expect(N.AVTOMATIZACII.filter((a) => a.cena === "start").length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("⛔ няма стари цени и продукти, които вече не продаваме", () => {
+    expect(t).not.toMatch(/самообучение|Ели|абонамент за AI асистент|4 500|4 900|7 900|480|199/);
+    expect(t).not.toMatch(/(^|[^\d ])500 €/m);
   });
 });
 
