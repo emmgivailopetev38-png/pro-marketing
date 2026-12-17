@@ -60,6 +60,7 @@ export function normalizeResearch(x: unknown): AiResearch | null {
   put("owner_src", tekst(r.owner_src, KRATAK));
   put("phone_type", edno(r.phone_type, PHONE_TYPES));
   put("phone_conf", edno(r.phone_conf, PHONE_CONF));
+  put("phone_src", tekst(r.phone_src, 80));
   put("phones_extra", spisak(r.phones_extra, 3, 40));
   put("why", tekst(r.why, DALAG));
   put("offer", spisak(r.offer, 3));
@@ -124,10 +125,10 @@ export function etiketDen(batchDate: string | null, today: string): string {
 }
 
 /** Малкият текст до телефона: „мобилен · вероятно собственикът“. */
-export function telBelezhka(r: Pick<AiResearch, "phone_type" | "phone_conf"> | null): string | null {
+export function telBelezhka(r: Pick<AiResearch, "phone_type" | "phone_conf" | "phone_src"> | null): string | null {
   if (!r) return null;
   const sig = r.phone_conf === "A" ? "сигурно собственикът" : r.phone_conf === "B" ? "вероятно собственикът" : r.phone_conf === "C" ? "може и да не е собственикът" : null;
-  const vid = r.phone_type === "собственик" ? "личен на собственика" : r.phone_type ?? null;
-  const parts = [vid, r.phone_type === "собственик" && r.phone_conf === "A" ? null : sig].filter(Boolean);
+  const vid = r.phone_type === "собственик" ? "номерът на собственика" : r.phone_type ?? null;
+  const parts = [vid, r.phone_type === "собственик" && r.phone_conf === "A" ? null : sig, r.phone_src ? `от ${r.phone_src}` : null].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }

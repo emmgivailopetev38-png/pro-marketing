@@ -25,7 +25,7 @@ export function AiProuchvane({ r, slug }: { r: AiResearch; slug: string }) {
   ].filter(Boolean);
 
   return (
-    <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 12, background: "rgba(34,211,238,.06)", border: "1px solid rgba(34,211,238,.18)" }}>
+    <div style={{ marginTop: 8, padding: "10px 12px", borderRadius: 12, overflowWrap: "anywhere", background: "rgba(34,211,238,.06)", border: "1px solid rgba(34,211,238,.18)" }}>
       {r.owner && (
         <p style={{ ...red, marginTop: 0 }}>
           👤 Собственик: <b>{r.owner}</b>

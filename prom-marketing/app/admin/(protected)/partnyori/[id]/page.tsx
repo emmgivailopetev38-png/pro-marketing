@@ -1,3 +1,4 @@
+import { eAiNova } from "@/lib/partnyor/ai-firmi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -36,9 +37,12 @@ export default async function PartnyorAdminPage({ params }: { params: Promise<{ 
   if (!res) notFound();
   await markPartnerMessagesRead(id);
   const { data, token, partner } = res;
-  const { leads, activities, showcases, messages } = data;
+  const { leads: vsichki, activities, showcases, messages } = data;
+  // Новите AI фирми (по 50 на нощ) не се смесват с нейните; тук само броят им.
+  const leads = vsichki.filter((l) => !eAiNova(l));
+  const aiNoviBroi = vsichki.length - leads.length;
   const b = broiachi(activities);
-  const leadName = new Map(leads.map((l) => [l.id, l.company]));
+  const leadName = new Map(vsichki.map((l) => [l.id, l.company]));
 
   return (
     <div className="min-h-screen">
@@ -90,7 +94,7 @@ export default async function PartnyorAdminPage({ params }: { params: Promise<{ 
         </section>
 
         <section className="cc-panel p-5">
-          <h2 className="text-lg font-bold">🏢 Фирми · {leads.length}</h2>
+          <h2 className="text-lg font-bold">🏢 Фирми · {leads.length}{aiNoviBroi > 0 ? ` · 🆕 непипнати AI: ${aiNoviBroi}` : ""}</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <tbody>

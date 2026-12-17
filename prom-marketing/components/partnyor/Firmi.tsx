@@ -105,6 +105,7 @@ export function Firmi({
             </AiDenBlok>
           ))}
           {aiShown.length === 0 && <p className="pt-muted">Няма AI фирми за това търсене.</p>}
+          {aiBroi >= 400 && <p className="pt-muted">Показани са последните 400 нови. По-старите непипнати фирми са скрити.</p>}
         </section>
       )}
 

@@ -47,6 +47,8 @@ export interface AiResearch {
   phone_type?: "собственик" | "мобилен" | "стационарен" | "рецепция";
   phone_conf?: "A" | "B" | "C";
   phones_extra?: string[];
+  /** откъде е номерът: фирмата сама го публикува (Google Maps, сайтът, FB…) */
+  phone_src?: string;
   why?: string;
   offer?: string[];
   opener?: string;

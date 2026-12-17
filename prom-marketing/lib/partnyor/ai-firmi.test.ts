@@ -86,7 +86,8 @@ describe("etiketDen", () => {
 describe("telBelezhka", () => {
   it("вид + сигурност", () => {
     expect(telBelezhka({ phone_type: "мобилен", phone_conf: "B" })).toBe("мобилен · вероятно собственикът");
-    expect(telBelezhka({ phone_type: "собственик", phone_conf: "A" })).toBe("личен на собственика");
+    expect(telBelezhka({ phone_type: "собственик", phone_conf: "A" })).toBe("номерът на собственика");
+    expect(telBelezhka({ phone_type: "мобилен", phone_conf: "B", phone_src: "Google Maps" })).toBe("мобилен · вероятно собственикът · от Google Maps");
     expect(telBelezhka({})).toBeNull();
     expect(telBelezhka(null)).toBeNull();
   });

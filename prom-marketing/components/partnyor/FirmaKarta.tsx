@@ -70,7 +70,7 @@ export function FirmaKarta({
         <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end", flex: "0 0 auto" }}>
           <span className="pt-pill">{status}</span>
           {lead.score != null && (
-            <span className="pt-pill" style={{ borderColor: "rgba(251,146,60,.5)", color: "#fb923c" }} title="Шанс за продажба">
+            <span className="pt-pill" style={{ borderColor: "rgba(251,146,60,.5)", color: "#fb923c", fontSize: 14 }} title="Шанс за продажба">
               🔥 {lead.score}
             </span>
           )}
