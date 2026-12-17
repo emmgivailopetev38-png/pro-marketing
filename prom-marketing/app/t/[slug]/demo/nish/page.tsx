@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { DemoKontakt } from "@/app/demo/demo-kontakt";
-import { partnerBySlug, showcaseByCode, touchShowcase } from "@/lib/partnyor/repository";
-import { isValidCode, isValidSlug, pyrvoIme, telE164, telZaPokaz, viberChat, viberForward } from "@/lib/partnyor/rules";
-import { eBot } from "@/lib/site/chastni-patishta";
+import { partnerBySlug } from "@/lib/partnyor/repository";
+import { demoMayak } from "@/lib/partnyor/demo-mayak";
+import { isValidSlug, pyrvoIme, telE164, telZaPokaz, viberChat, viberForward } from "@/lib/partnyor/rules";
 import { NishDemo } from "./NishDemo";
 import { display, tekst } from "./shriftove";
 
@@ -49,12 +48,7 @@ export default async function NishDemoStranitsa({
   if (!partner || !tel) notFound();
 
   /* Маякът: само валиден код на нейна витрина и само човек. */
-  const { k } = await searchParams;
-  const kod = typeof k === "string" ? k : null;
-  if (kod && isValidCode(kod) && !eBot((await headers()).get("user-agent"))) {
-    const s = await showcaseByCode(partner, kod);
-    if (s) await touchShowcase(partner, s);
-  }
+  await demoMayak(partner, (await searchParams).k);
 
   const kontakt: DemoKontakt = {
     ime: pyrvoIme(partner.full_name),

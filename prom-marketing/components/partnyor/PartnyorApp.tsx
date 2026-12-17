@@ -62,7 +62,7 @@ function Chisla({ b, title }: { b: Broiachi; title: string }) {
 export function PartnyorApp({ token, data }: { token: string; data: PartnerPortalData }) {
   const api = useApi(token);
   const [tab, setTab] = useState<Tab>("nachalo");
-  const { partner, leads, activities, showcases, messages } = data;
+  const { partner, leads, activities, showcases, messages, demo } = data;
   const b = useMemo(() => broiachi(activities), [activities]);
   const dnes = useMemo(() => zaDnes(leads), [leads]);
   const neprocheteni = messages.filter((m) => m.from_owner && !m.read_at).length;
@@ -109,7 +109,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
               </p>
             ) : (
               dnes.map((l) => (
-                <FirmaKarta key={l.id} lead={l} acts={activities.filter((a) => a.lead_id === l.id)} api={api} token={token} hot />
+                <FirmaKarta key={l.id} lead={l} acts={activities.filter((a) => a.lead_id === l.id)} demo={demo.filter((d) => d.lead_id === l.id)} api={api} token={token} hot />
               ))
             )}
           </section>
@@ -131,7 +131,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
       {tab === "start" && <KakZapochvam />}
       {tab === "katalog" && <KakvoProdavame slug={partner.slug} />}
       {tab === "sistemi" && <ZaSistemite />}
-      {tab === "firmi" && <Firmi leads={leads} acts={activities} api={api} token={token} />}
+      {tab === "firmi" && <Firmi leads={leads} acts={activities} demo={demo} api={api} token={token} />}
       {tab === "videa" && <Videa slug={partner.slug} leads={leads} showcases={showcases} api={api} />}
       {tab === "otgovori" && <Otgovori />}
       {tab === "ceni" && <Ceni />}

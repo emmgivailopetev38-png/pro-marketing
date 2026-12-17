@@ -64,10 +64,27 @@ export interface PartnerMessage {
 /** Само това от партньора отива в браузъра (без notes, id, email, броячи на входа). */
 export type PartnerPublic = Pick<PartnerRow, "full_name" | "slug" | "vitrina_views" | "vitrina_last_viewed_at">;
 
+/** Поръчка за демо, както я вижда партньорът в портала (17.12.2026). */
+export interface PartnerDemo {
+  id: string;
+  lead_id: string;
+  vid: "novo" | "popravka";
+  status: "nova" | "v_rabota" | "gotovo" | "problem" | "otkazana";
+  zadanie: string;
+  belezhka: string | null;
+  saobshtenie_klient: string | null;
+  tema: string | null;
+  vzeta_at: string | null;
+  created_at: string;
+  /** личният линк за клиента (с ?k= на витрината), когато е готово */
+  url: string | null;
+}
+
 export interface PartnerPortalData {
   partner: PartnerPublic;
   leads: PartnerLead[];
   activities: PartnerActivity[];
   showcases: PartnerShowcase[];
   messages: PartnerMessage[];
+  demo: PartnerDemo[];
 }

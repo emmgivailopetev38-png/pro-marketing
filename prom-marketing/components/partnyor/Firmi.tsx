@@ -1,13 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import { LEAD_STATUSES, STATUS_LABEL, podredi, type LeadStatus } from "@/lib/partnyor/rules";
-import type { PartnerActivity, PartnerLead } from "@/lib/partnyor/types";
+import type { PartnerActivity, PartnerDemo, PartnerLead } from "@/lib/partnyor/types";
 import { FirmaKarta } from "./FirmaKarta";
 import { Status, type useApi } from "./ui";
 
 const PRAZNA = { company: "", person: "", phone: "", industry: "", need: "", note: "" };
 
-export function Firmi({ leads, acts, api, token }: { leads: PartnerLead[]; acts: PartnerActivity[]; api: ReturnType<typeof useApi>; token: string }) {
+export function Firmi({ leads, acts, demo, api, token }: { leads: PartnerLead[]; acts: PartnerActivity[]; demo: PartnerDemo[]; api: ReturnType<typeof useApi>; token: string }) {
   const [f, setF] = useState(PRAZNA);
   const [add, setAdd] = useState(leads.length === 0);
   const [filtar, setFiltar] = useState<LeadStatus | "all">("all");
@@ -78,7 +78,7 @@ export function Firmi({ leads, acts, api, token }: { leads: PartnerLead[]; acts:
             ))}
           </div>
           {shown.map((l) => (
-            <FirmaKarta key={l.id} lead={l} acts={byLead.get(l.id) ?? []} api={api} token={token} />
+            <FirmaKarta key={l.id} lead={l} acts={byLead.get(l.id) ?? []} demo={demo.filter((d) => d.lead_id === l.id)} api={api} token={token} />
           ))}
           {shown.length === 0 && <p className="pt-muted">Няма фирми с този филтър.</p>}
         </section>

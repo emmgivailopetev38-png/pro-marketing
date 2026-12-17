@@ -22,10 +22,17 @@ const ALLOWED = [
   "app/admin/(protected)/partnyori/",
   "components/partnyor/",
   "supabase/migrations/20261215140000_partnyori.sql",
+  "supabase/migrations/20261217150000_demo_zayavki.sql",
 ];
 
+/**
+ * Мостът за задачата на Мака (17.12.2026): API-то за поръчките на демота вижда и двата
+ * извора — но само с Bearer токена на Ивайло (checkHermesAuth), не от екипа.
+ */
+const BRIDGE = ["app/api/crm/demo-zayavki/"];
+
 /** Употреба на таблиците (имената на 4-те са уникални; „partners“ само като име на таблица в низ/SQL). */
-const TABLES = /partner_(leads|activities|showcases|messages)|["'`]partners["'`]|public\.partners\b|\b(from|into|update|join|table)\s+partners\b/i;
+const TABLES = /partner_(leads|activities|showcases|messages|demo_zayavki)|["'`]partners["'`]|public\.partners\b|\b(from|into|update|join|table)\s+partners\b/i;
 const IMPORT_PARTNYOR = /["'`]@\/lib\/partnyor|["'`][./]+(lib\/)?partnyor\//;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -41,7 +48,8 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const rel = (f: string) => path.relative(ROOT, f).split(path.sep).join("/");
 const files = walk(ROOT).map((f) => ({ rel: rel(f), src: readFileSync(f, "utf8") }));
-const allowed = (r: string) => ALLOWED.some((a) => r === a || r.startsWith(a));
+const allowed = (r: string) => ALLOWED.some((a) => r === a || r.startsWith(a)) || BRIDGE.some((b) => r.startsWith(b));
+const bridge = (r: string) => BRIDGE.some((b) => r.startsWith(b));
 
 /** Чистата проверка — отделно, за да се тества и с подхвърлен файл. */
 export function narushenia(list: Array<{ rel: string; src: string }>): string[] {
@@ -67,9 +75,27 @@ describe("партньорите са изолирани от екипа", () =>
   });
 
   it("партньорският код не пише в CRM-а на екипа и не известява екипа", () => {
-    const bad = /["'`]@\/lib\/team|notifyPortalEvent|\/api\/leads\/submit|\.from\(\s*["'`](contacts|contact_activities|team_members|tasks|project_tasks)["'`]/;
-    const hits = files.filter((f) => allowed(f.rel) && !f.rel.endsWith(".test.ts") && bad.test(f.src)).map((f) => f.rel);
+    const bad = /["'`]@\/lib\/team|notifyPortalEvent|\/api\/leads\/submit|\.from\(\s*["'`](contacts|contact_activities|team_members|tasks|project_tasks|demo_zayavki|team_messages)["'`]|["'`]@\/lib\/demo\/(zayavki|zayavki-izvestia|zayavki-kontekst|demo-imeil|demota|sync)["'`]/;
+    const hits = files.filter((f) => allowed(f.rel) && !bridge(f.rel) && !f.rel.endsWith(".test.ts") && bad.test(f.src)).map((f) => f.rel);
     expect(hits).toEqual([]);
+  });
+
+  it("поръчките за демо: екипът не чете partner_demo_zayavki, партньорът не пише в demo_zayavki", () => {
+    expect(narushenia([{ rel: "lib/demo/zayavki.ts", src: 'sb.from("partner_demo_zayavki").select("*")' }])).toEqual(["lib/demo/zayavki.ts"]);
+    expect(narushenia([{ rel: "app/ekip/demota/page.tsx", src: 'from("partner_demo_zayavki")' }])).toEqual(["app/ekip/demota/page.tsx"]);
+    // Сканираният код наистина ги има (иначе проверките горе минават на празно).
+    expect(files.some((f) => f.rel === "lib/partnyor/demo-zayavki.ts" && /partner_demo_zayavki/.test(f.src))).toBe(true);
+    expect(files.some((f) => f.rel === "lib/demo/zayavki.ts" && /"demo_zayavki"/.test(f.src))).toBe(true);
+    // Партньорските модули ползват само чистите правила от lib/demo, не сървърните на екипа.
+    const partnerski = files.filter((f) => (f.rel.startsWith("lib/partnyor/") || f.rel.startsWith("components/partnyor/") || f.rel.startsWith("app/api/partnyor/")) && !f.rel.endsWith(".test.ts"));
+    const demoImporti = partnerski.flatMap((f) => [...f.src.matchAll(/["'`]@\/lib\/demo\/([a-z-]+)["'`]/g)].map((m) => m[1]));
+    expect(new Set(demoImporti)).toEqual(new Set(["zayavki-rules", "zayavki-db", "demo-imeil-rules"]));
+  });
+
+  it("мостът към задачата на Мака пуска само с Bearer токена на Ивайло", () => {
+    const most = files.filter((f) => bridge(f.rel) && f.rel.endsWith("route.ts"));
+    expect(most.length).toBeGreaterThanOrEqual(2);
+    for (const f of most) expect(f.src).toMatch(/if \(!checkHermesAuth\(request\)\)/);
   });
 
   it("/partnyor и /t не са в демо достъпа на /admin, в sitemap или llms.txt", () => {

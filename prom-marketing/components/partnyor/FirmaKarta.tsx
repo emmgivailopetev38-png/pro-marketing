@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { ISHODI, STATUS_LABEL, isLeadStatus, telE164, viberChat, type Ishod } from "@/lib/partnyor/rules";
-import type { PartnerActivity, PartnerLead } from "@/lib/partnyor/types";
+import type { PartnerActivity, PartnerDemo, PartnerLead } from "@/lib/partnyor/types";
+import { DemoFirma } from "./DemoFirma";
 import { Plashtane } from "./Plashtane";
 import { Status, fmtDen, fmtDenKratko, type useApi } from "./ui";
 
@@ -23,9 +24,11 @@ export function FirmaKarta({
   api,
   token,
   hot,
+  demo = [],
 }: {
   lead: PartnerLead;
   acts: PartnerActivity[];
+  demo?: PartnerDemo[];
   api: ReturnType<typeof useApi>;
   token: string;
   hot?: boolean;
@@ -34,6 +37,7 @@ export function FirmaKarta({
   const [note, setNote] = useState("");
   const [next, setNext] = useState("");
   const [pay, setPay] = useState(false);
+  const [demoForma, setDemoForma] = useState(false);
   const k = `lead:${lead.id}`;
   const tel = telE164(lead.phone);
   const vb = viberChat(lead.phone);
@@ -45,10 +49,6 @@ export function FirmaKarta({
       setNote("");
       setNext("");
     }
-  }
-  async function demo() {
-    const r = await api.send(k, { action: "demo", lead_id: lead.id, note });
-    if (r) setNote("");
   }
 
   return (
@@ -101,7 +101,7 @@ export function FirmaKarta({
             ))}
           </div>
           <div className="pt-grid2" style={{ marginTop: 8 }}>
-            <button type="button" className="pt-b" disabled={!!api.busy} onClick={demo}>
+            <button type="button" className="pt-b" onClick={() => setDemoForma(true)}>
               🎬 Искам демо
             </button>
             <button type="button" className="pt-b" onClick={() => setPay((x) => !x)}>
@@ -124,6 +124,7 @@ export function FirmaKarta({
           )}
         </div>
       )}
+      <DemoFirma lead={lead} demo={demo} api={api} open={demoForma} onClose={() => setDemoForma(false)} />
       <Status s={api.status} k={k} />
     </div>
   );
