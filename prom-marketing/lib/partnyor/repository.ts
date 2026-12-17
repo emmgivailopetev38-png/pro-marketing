@@ -17,6 +17,7 @@ import {
   type Ishod,
   type LeadStatus,
 } from "./rules";
+import { normalizeResearch } from "./ai-firmi";
 import type { PartnerActivity, PartnerDemo, PartnerLead, PartnerMessage, PartnerPortalData, PartnerRow, PartnerShowcase } from "./types";
 
 /**
@@ -26,7 +27,7 @@ import type { PartnerActivity, PartnerDemo, PartnerLead, PartnerMessage, Partner
  */
 
 const PARTNER_COLS = "id, slug, full_name, phone, email, city, enabled, notes, views, last_seen_at, vitrina_views, vitrina_last_viewed_at, created_at";
-const LEAD_COLS = "id, company, person, phone, email, city, industry, need, status, next_step_at, deal_value_eur, created_at, updated_at";
+const LEAD_COLS = "id, company, person, phone, email, city, industry, need, status, next_step_at, deal_value_eur, created_at, updated_at, source, score, batch_date, research";
 const ACT_COLS = "id, lead_id, kind, outcome, body, meta, created_at";
 const SHOW_COLS = "id, lead_id, code, title, video_ids, views, last_viewed_at, created_at";
 const MSG_COLS = "id, from_owner, body, created_at, read_at";
@@ -50,8 +51,19 @@ export async function partnerBySlug(slug: string): Promise<PartnerRow | null> {
 
 export async function loadPartnerData(partner: PartnerRow): Promise<PartnerPortalData> {
   const sb = createServiceClient();
-  const [leads, acts, shows, msgs, demo] = await Promise.all([
-    sb.from("partner_leads").select(LEAD_COLS).eq("partner_id", partner.id).order("updated_at", { ascending: false }).limit(500),
+  const [moi, aiNovi, acts, shows, msgs, demo] = await Promise.all([
+    // (а) всичко без новите AI фирми — те идват по 50 на ден и иначе биха изрязали нейните
+    sb.from("partner_leads").select(LEAD_COLS).eq("partner_id", partner.id).or("source.neq.ai,status.neq.new").order("updated_at", { ascending: false }).limit(500),
+    // (б) новите AI фирми: най-новият ден, после най-високият шанс
+    sb
+      .from("partner_leads")
+      .select(LEAD_COLS)
+      .eq("partner_id", partner.id)
+      .eq("source", "ai")
+      .eq("status", "new")
+      .order("batch_date", { ascending: false, nullsFirst: false })
+      .order("score", { ascending: false, nullsFirst: false })
+      .limit(400),
     sb.from("partner_activities").select(ACT_COLS).eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(500),
     sb.from("partner_showcases").select(SHOW_COLS).eq("partner_id", partner.id).order("created_at", { ascending: false }).limit(200),
     sb.from("partner_messages").select(MSG_COLS).eq("partner_id", partner.id).order("created_at", { ascending: true }).limit(300),
@@ -62,7 +74,13 @@ export async function loadPartnerData(partner: PartnerRow): Promise<PartnerPorta
   const kodNa = (leadId: string) => showcases.filter((s) => s.lead_id === leadId).at(-1)?.code ?? null;
   return {
     partner: { full_name: partner.full_name, slug: partner.slug, vitrina_views: partner.vitrina_views, vitrina_last_viewed_at: partner.vitrina_last_viewed_at },
-    leads: ((leads.data ?? []) as PartnerLead[]).map((l) => ({ ...l, deal_value_eur: l.deal_value_eur == null ? null : Number(l.deal_value_eur) })),
+    leads: ([...(moi.data ?? []), ...(aiNovi.data ?? [])] as PartnerLead[]).map((l) => ({
+      ...l,
+      deal_value_eur: l.deal_value_eur == null ? null : Number(l.deal_value_eur),
+      source: l.source ?? "partner",
+      score: l.score == null ? null : Number(l.score),
+      research: normalizeResearch(l.research),
+    })),
     activities: (acts.data ?? []) as PartnerActivity[],
     showcases,
     messages: (msgs.data ?? []) as PartnerMessage[],

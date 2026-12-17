@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { ISHODI, STATUS_LABEL, isLeadStatus, telE164, viberChat, type Ishod } from "@/lib/partnyor/rules";
 import type { PartnerActivity, PartnerDemo, PartnerLead } from "@/lib/partnyor/types";
+import { telBelezhka } from "@/lib/partnyor/ai-firmi";
+import { AiProuchvane } from "./AiProuchvane";
 import { DemoFirma } from "./DemoFirma";
 import { Plashtane } from "./Plashtane";
 import { Status, fmtDen, fmtDenKratko, type useApi } from "./ui";
@@ -25,6 +27,7 @@ export function FirmaKarta({
   token,
   hot,
   demo = [],
+  slug,
 }: {
   lead: PartnerLead;
   acts: PartnerActivity[];
@@ -32,7 +35,11 @@ export function FirmaKarta({
   api: ReturnType<typeof useApi>;
   token: string;
   hot?: boolean;
+  /** slug-ът на партньора — за „🎬 Демо за бранша“ (/t/<slug>/demo/<бранш>) */
+  slug: string;
 }) {
+  const r = lead.research;
+  const telInfo = telBelezhka(r);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [next, setNext] = useState("");
@@ -60,7 +67,14 @@ export function FirmaKarta({
             {[lead.person, lead.industry, lead.city].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <span className="pt-pill">{status}</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end", flex: "0 0 auto" }}>
+          <span className="pt-pill">{status}</span>
+          {lead.score != null && (
+            <span className="pt-pill" style={{ borderColor: "rgba(251,146,60,.5)", color: "#fb923c" }} title="Шанс за продажба">
+              🔥 {lead.score}
+            </span>
+          )}
+        </div>
       </div>
       {lead.phone && (
         <p style={{ margin: "8px 0 0" }}>
@@ -79,9 +93,11 @@ export function FirmaKarta({
               </a>
             </>
           )}
+          {telInfo && <span className="pt-muted"> · {telInfo}</span>}
         </p>
       )}
-      {lead.need && <p style={{ margin: "6px 0 0" }}>🎯 {lead.need}</p>}
+      {r && <AiProuchvane r={r} slug={slug} />}
+      {lead.need &&<p style={{ margin: "6px 0 0" }}>🎯 {lead.need}</p>}
       {lead.next_step_at && <p className="pt-muted" style={{ margin: "6px 0 0" }}>⏰ Следващ контакт: {fmtDenKratko(lead.next_step_at)}</p>}
 
       {!open ? (

@@ -109,7 +109,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
               </p>
             ) : (
               dnes.map((l) => (
-                <FirmaKarta key={l.id} lead={l} acts={activities.filter((a) => a.lead_id === l.id)} demo={demo.filter((d) => d.lead_id === l.id)} api={api} token={token} hot />
+                <FirmaKarta key={l.id} lead={l} acts={activities.filter((a) => a.lead_id === l.id)} demo={demo.filter((d) => d.lead_id === l.id)} api={api} token={token} slug={partner.slug} hot />
               ))
             )}
           </section>
@@ -131,7 +131,7 @@ export function PartnyorApp({ token, data }: { token: string; data: PartnerPorta
       {tab === "start" && <KakZapochvam />}
       {tab === "katalog" && <KakvoProdavame slug={partner.slug} />}
       {tab === "sistemi" && <ZaSistemite />}
-      {tab === "firmi" && <Firmi leads={leads} acts={activities} demo={demo} api={api} token={token} />}
+      {tab === "firmi" && <Firmi leads={leads} acts={activities} demo={demo} api={api} token={token} slug={partner.slug} />}
       {tab === "videa" && <Videa slug={partner.slug} leads={leads} showcases={showcases} api={api} />}
       {tab === "otgovori" && <Otgovori />}
       {tab === "ceni" && <Ceni />}
