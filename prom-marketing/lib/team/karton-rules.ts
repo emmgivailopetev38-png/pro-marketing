@@ -31,12 +31,36 @@ export interface KartonSreshta {
 
 export type KartonViewer = { kind: "owner" } | { kind: "member"; pari: boolean };
 
-/** Източниците, които са само на Ивайло — и в „Лийдове“ не излизат за екипа (lib/team/liidove.ts). */
-export const SKRITI_IZTOCHNICI: ReadonlySet<string> = new Set(["hermes", "manual"]);
+/**
+ * Източниците на Sales екипа (17.12.2026, Ивайло: „при тях — само тези от сайта, които се букват,
+ * и от Meta рекламите“ + „които те си добавят“). Всичко друго (BNI, събития, евро изпълнител,
+ * демо фирми, Ели, формата на сайта, Академията…) е само при Ивайло.
+ *  · meta_lead — лийд формите в Meta; konsultacia/programa — Meta реклама → нашата страница;
+ *  · booking_site/cal_booking — записал се сам за среща от сайта;
+ *  · ekip_ruchno/cold_call — вписан от екипа или от студеното му звънене;
+ *  · uebinar…/webinar — записванията от рекламите за уебинара.
+ * Картон с друг източник все пак е на екипа само по изключенията в za-ekipa-rules.ts.
+ */
+export const IZTOCHNICI_ZA_EKIPA: readonly string[] = [
+  "meta_lead",
+  "konsultacia",
+  "programa",
+  "booking_site",
+  "cal_booking",
+  "ekip_ruchno",
+  "cold_call",
+  "webinar",
+];
+const ZA_EKIPA_SET: ReadonlySet<string> = new Set(IZTOCHNICI_ZA_EKIPA);
 
-/** Вижда ли екипът картона изобщо — същото като „Лийдове“: без личните източници на Ивайло. */
+export function iztochnikZaEkipa(source: string | null | undefined): boolean {
+  const s = (source ?? "").trim();
+  return ZA_EKIPA_SET.has(s) || s.startsWith("uebinar");
+}
+
+/** Вижда ли екипът картона по източника (изключенията — в za-ekipa.ts). */
 export function kartonVidimZa(source: string | null | undefined, viewer: KartonViewer): boolean {
-  return viewer.kind === "owner" || !SKRITI_IZTOCHNICI.has((source ?? "").trim());
+  return viewer.kind === "owner" || iztochnikZaEkipa(source);
 }
 
 /** Записите с пари — суми, фактури, плащания, оферти с цена. Консултантът не ги вижда. */

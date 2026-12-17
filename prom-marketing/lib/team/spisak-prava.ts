@@ -9,7 +9,7 @@
  *  · само „Маркетинг“ или нищо от горните → „няма“ (в „Маркетинг“ числата не са линкове).
  * Непознат или неразрешен параметър → собственото или отказ, никога „всички“.
  */
-import { SKRITI_IZTOCHNICI } from "./karton-rules";
+import { iztochnikZaEkipa } from "./karton-rules";
 import { canSee } from "./roles";
 import type { SpisakFiltri, SpisakMetrika } from "./spisak-metriki";
 import type { TeamMember } from "./types";
@@ -54,9 +54,9 @@ export function bezLichniSreshti(actorKind: "owner" | "member", m: SpisakMetrika
 export const LICHEN_KONTAKT = "Личен контакт на Ивайло";
 
 /**
- * Личните контакти на Ивайло (източник hermes/manual) са скрити в „Лийдове“ и в картона.
+ * Личните контакти на Ивайло (източник извън тези на екипа, karton-rules.ts) са скрити в „Лийдове“ и в картона.
  * В списъка зад числото редът им остава (бройката = плочката), но членът не вижда кой е.
  */
 export function skritZaChlen(actorKind: "owner" | "member", source: string | null | undefined): boolean {
-  return actorKind !== "owner" && SKRITI_IZTOCHNICI.has((source ?? "").trim());
+  return actorKind !== "owner" && !iztochnikZaEkipa(source);
 }

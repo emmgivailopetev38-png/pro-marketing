@@ -28,6 +28,7 @@ import {
   uebinarDatiBezParvoObazhdane,
 } from "./queue-rules";
 import { seesGiven, seesLead } from "./routing-rules";
+import { eZaEkipa, orZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { IZCHERPAN_TYPE, SIGNAL_TYPES } from "./opiti-rules";
 import { posledniZapisi } from "./razgovor-zapis";
 import type { ZapisKratko } from "./razgovor-zapis-rules";
@@ -379,24 +380,28 @@ function toLead(
  * бяха две една след друга. Същото правило: последните 400 маркера → различните картони →
  * с телефон и без „won“. Ако вграждането не мине — старият път с две заявки.
  */
-async function loadAssigned(sb: Sb): Promise<ContactLite[]> {
+async function loadAssigned(sb: Sb, reklamni: ReadonlySet<string>): Promise<ContactLite[]> {
+  // Личните контакти на Ивайло (BNI, събития…) не са за екипа (17.12.2026). Даденият изрично
+  // от Ивайло е в изключенията (za-ekipa-rules.ts) и излиза в „От Ивайло“, както досега.
+  const zaEkipa = (c: ContactLite) => eZaEkipa(c, reklamni);
   const { data: joined, error } = await sb
     .from("contact_activities")
-    .select(`contact_id, c:contacts(${COLS})`)
+    .select(`contact_id, metadata, c:contacts(${COLS})`)
     .eq("activity_type", ASSIGN_TYPE)
     .order("occurred_at", { ascending: false })
     .limit(MAX_ASSIGNED);
   if (!error && joined) {
+    const rows = joined as unknown as Array<{ contact_id: string; metadata: Record<string, unknown> | null; c: ContactLite | ContactLite[] | null }>;
     const byId = new Map<string, ContactLite>();
-    for (const r of joined as unknown as Array<{ contact_id: string; c: ContactLite | ContactLite[] | null }>) {
+    for (const r of rows) {
       const c = Array.isArray(r.c) ? r.c[0] : r.c;
-      if (c && c.phone !== null && c.stage !== "won" && !byId.has(c.id)) byId.set(c.id, c);
+      if (c && c.phone !== null && c.stage !== "won" && zaEkipa(c) && !byId.has(c.id)) byId.set(c.id, c);
     }
     return [...byId.values()];
   }
   const { data: marks } = await sb
     .from("contact_activities")
-    .select("contact_id")
+    .select("contact_id, metadata")
     .eq("activity_type", ASSIGN_TYPE)
     .order("occurred_at", { ascending: false })
     .limit(MAX_ASSIGNED);
@@ -410,7 +415,7 @@ async function loadAssigned(sb: Sb): Promise<ContactLite[]> {
     .in("id", ids)
     .not("phone", "is", null)
     .neq("stage", "won");
-  return (data ?? []) as ContactLite[];
+  return ((data ?? []) as ContactLite[]).filter(zaEkipa);
 }
 
 /**
@@ -498,6 +503,8 @@ export async function loadSetterQueue(
   const sb = createServiceClient();
   const since = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
   const todayEnd = todayEndIso(now);
+  const reklamni = await izklyucheniyaNaEkipa(sb);
+  const zaEkipaFilter = orZaEkipa(reklamni);
 
   // 16.12.2026: кой търси само безплатно (по формата) — малко четене, успоредно с другото.
   // При грешка опашката излиза както преди: по-добре излишен картон, отколкото празен екран.
@@ -505,12 +512,14 @@ export async function loadSetterQueue(
     console.error("[ekip] търсят безплатно:", e instanceof Error ? e.message : e);
     return new Set<string>();
   });
-  const [{ data: leadRows }, { data: dueRows }, { data: bookedRows }, assigned, pool, uebinarZapisani] = await Promise.all([
+  const [{ data: leadRows, error: leadErr }, { data: dueRows, error: dueErr }, { data: bookedRows }, assigned, pool, uebinarZapisani] = await Promise.all([
     sb
       .from("contacts")
       .select(COLS)
       .eq("stage", "lead")
       .not("phone", "is", null)
+      // Личните контакти на Ивайло (BNI, събития…) не са за екипа — 17.12.2026, za-ekipa.ts.
+      .or(zaEkipaFilter)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(MAX_FRESH),
@@ -519,6 +528,7 @@ export async function loadSetterQueue(
       .select(COLS)
       .eq("followup_status", "needs_call")
       .not("phone", "is", null)
+      .or(zaEkipaFilter)
       .not("next_followup_at", "is", null)
       .in("stage", ["lead", "contacted"])
       .order("next_followup_at", { ascending: true })
@@ -533,11 +543,13 @@ export async function loadSetterQueue(
       .gte("scheduled_at", new Date(now.getTime() - 3_600_000).toISOString())
       .order("scheduled_at", { ascending: true })
       .limit(30),
-    loadAssigned(sb),
+    loadAssigned(sb, reklamni),
     viewerId ? loadRotationPool() : Promise.resolve([]),
     loadUebinarZapisani(sb),
   ]);
 
+  // Изключенията влизат в адреса (id.in…) — ако заявката падне (напр. твърде дълъг адрес), да се види в лога.
+  if (leadErr || dueErr) console.error("[ekip] опашката (нови/повторно):", leadErr?.message ?? dueErr?.message);
   const mine = (c: ContactLite) => seesLead(viewerId, c.routed_to, pool);
   const myLeads = ((leadRows ?? []) as ContactLite[]).filter(mine);
   const myDue = ((dueRows ?? []) as ContactLite[]).filter(mine);
@@ -648,27 +660,31 @@ export async function loadSetterQueue(
  * букви → по име, имейл или фирма. Всеки етап, всяко състояние — картата
  * излиза с всичките си бутони, за да се запише срещата от нея.
  */
-export async function searchLeads(raw: string): Promise<QueueLead[]> {
+export async function searchLeads(raw: string, samoZaEkipa = false): Promise<QueueLead[]> {
   const q = safeTextQuery(raw);
   if (q.length < 2) return [];
   const sb = createServiceClient();
-  const base = () =>
-    sb.from("contacts").select(COLS).not("phone", "is", null).order("created_at", { ascending: false }).limit(MAX_SEARCH);
-  const { data } = looksLikePhone(q)
-    ? await base().ilike("phone", `%${phoneDigits(q)}%`)
-    : await base().or(`full_name.ilike.%${q}%,email.ilike.%${q}%,company.ilike.%${q}%`);
-  return kartiZaTarsene(sb, (data ?? []) as ContactLite[]);
+  const base = () => sb.from("contacts").select(COLS).not("phone", "is", null).order("created_at", { ascending: false }).limit(MAX_SEARCH);
+  const [{ data }, reklamni] = await Promise.all([
+    looksLikePhone(q) ? base().ilike("phone", `%${phoneDigits(q)}%`) : base().or(`full_name.ilike.%${q}%,email.ilike.%${q}%,company.ilike.%${q}%`),
+    samoZaEkipa ? izklyucheniyaNaEkipa(sb) : Promise.resolve(new Set<string>()),
+  ]);
+  // Екипът не намира личните контакти на Ивайло (17.12.2026); Ивайло намира всички.
+  const found = ((data ?? []) as ContactLite[]).filter((c) => !samoZaEkipa || eZaEkipa(c, reklamni));
+  return kartiZaTarsene(sb, found);
 }
 
 /**
  * Един картон по id (?k=<uuid> в „Звънене“, 15.12.2026): линкът от картона не носи телефон или
  * имейл в адреса. Същата карта и същите права като търсачката — само точно съвпадение по id.
  */
-export async function searchLeadById(id: string): Promise<QueueLead[]> {
+export async function searchLeadById(id: string, samoZaEkipa = false): Promise<QueueLead[]> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return [];
   const sb = createServiceClient();
   const { data } = await sb.from("contacts").select(COLS).not("phone", "is", null).eq("id", id).limit(1);
-  return kartiZaTarsene(sb, (data ?? []) as ContactLite[]);
+  const reklamni = samoZaEkipa ? await izklyucheniyaNaEkipa(sb) : new Set<string>();
+  const found = ((data ?? []) as ContactLite[]).filter((c) => !samoZaEkipa || eZaEkipa(c, reklamni));
+  return kartiZaTarsene(sb, found);
 }
 
 async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found: ContactLite[]): Promise<QueueLead[]> {
@@ -696,8 +712,12 @@ async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found:
 export async function loadLeadCards(ids: string[]): Promise<QueueLead[]> {
   if (ids.length === 0) return [];
   const sb = createServiceClient();
-  const { data } = await sb.from("contacts").select(COLS).in("id", ids).not("phone", "is", null);
-  const found = (data ?? []) as ContactLite[];
+  const [{ data }, reklamni] = await Promise.all([
+    sb.from("contacts").select(COLS).in("id", ids).not("phone", "is", null),
+    izklyucheniyaNaEkipa(sb),
+  ]);
+  // Картите са за изгледите на екипа — личните контакти на Ивайло не излизат и тук (17.12.2026).
+  const found = ((data ?? []) as ContactLite[]).filter((c) => eZaEkipa(c, reklamni));
   if (found.length === 0) return [];
   const have = found.map((c) => c.id);
   const [attempts, forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([

@@ -12,6 +12,7 @@ import {
   tekstNaAkt,
   tipEtiket,
   vremevaLinia,
+  iztochnikZaEkipa,
   type KartonAkt,
   type KartonSreshta,
 } from "./karton-rules";
@@ -41,7 +42,8 @@ describe("картонът — кой какво вижда", () => {
     expect(kartonVidimZa("hermes", ekip)).toBe(false);
     expect(kartonVidimZa(" manual ", ekip)).toBe(false);
     expect(kartonVidimZa("meta_lead", ekip)).toBe(true);
-    expect(kartonVidimZa(null, ekip)).toBe(true);
+    expect(kartonVidimZa(null, ekip)).toBe(false);
+    expect(kartonVidimZa("website_form", ekip)).toBe(false);
   });
 
   it("записите с пари — не и за консултанта", () => {
@@ -73,6 +75,19 @@ describe("картонът — кой какво вижда", () => {
     expect(sreshtaVidimaZa({ closerId: null }, owner, ids)).toBe(true);
     expect(sreshtaVidimaZa({ closerId: "g" }, ekip, ids)).toBe(true);
     expect(sreshtaVidimaZa({ closerId: "x" }, ekip, ids)).toBe(false);
+  });
+});
+
+describe("лийдовете на екипа — Meta, записаните от сайта и вписаните от екипа (17.12.2026)", () => {
+  it("личните на Ивайло (hermes, manual) и всичко извън тези източници не са за екипа", () => {
+    for (const s of ["hermes", " manual ", "website_form", "voice_web", "voice_phone", "akademia", "sait-obuchenie-az", "site_chatbot", "trading_funnel", "", null, undefined]) {
+      expect(iztochnikZaEkipa(s)).toBe(false);
+    }
+  });
+  it("Meta формите, Meta → нашата страница, записаните за среща от сайта, вписаните от екипа и уебинарът са за екипа", () => {
+    for (const s of ["meta_lead", "konsultacia", "programa", "booking_site", "cal_booking", "ekip_ruchno", "cold_call", "webinar", " meta_lead ", "uebinar-dopalnitelen-dohod-dekemvri"]) {
+      expect(iztochnikZaEkipa(s)).toBe(true);
+    }
   });
 });
 

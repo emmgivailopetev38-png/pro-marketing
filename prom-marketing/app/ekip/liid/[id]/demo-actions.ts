@@ -5,6 +5,7 @@ import { requireTeamActor, type TeamActor } from "@/lib/team/session";
 import { allowed } from "@/lib/team/nav";
 import { isKonsultant } from "@/lib/team/types";
 import { kartonVidimZa } from "@/lib/team/karton-rules";
+import { izklyucheniyaNaEkipa } from "@/lib/team/za-ekipa";
 import { participantKey } from "@/lib/team/roles";
 import { ownerEmail } from "@/lib/team/notify";
 import { sofiaLocalToIso } from "@/lib/team/time";
@@ -32,7 +33,11 @@ async function pazach(contactId: string): Promise<{ actor: TeamActor } | { gresh
   if (!allowed(actor, "liidove") || (actor.kind === "member" && isKonsultant(actor.member))) return { greshka: "Нямаш права за това." };
   if (!UUID.test(contactId)) return { greshka: "Липсва човекът." };
   const { data: c } = await createServiceClient().from("contacts").select("source").eq("id", contactId).maybeSingle();
-  if (!c || !kartonVidimZa((c as { source: string | null }).source, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: true })) {
+  if (
+    !c ||
+    (!kartonVidimZa((c as { source: string | null }).source, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: true }) &&
+      !(await izklyucheniyaNaEkipa()).has(contactId))
+  ) {
     return { greshka: "Няма такъв картон." };
   }
   return { actor };

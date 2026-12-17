@@ -128,7 +128,8 @@ export default async function EkipPage({
   const kartiZa: KartiZa = view === "novi" || view === "povtorno" || view === "ivailo" ? view : "nikoi";
   const [queue, found, nav, msgs, cold, allClosers, uebinarOpashka, chakatPoIzdanie, sreshtiVsichki] = await Promise.all([
     loadSetterQueue(new Date(), viewerId, kartiZa),
-    k ? searchLeadById(k) : q ? searchLeads(q) : Promise.resolve([] as QueueLead[]),
+    // Членът на екипа (и прегледът ?as=) не намира личните контакти на Ивайло — 17.12.2026.
+    k ? searchLeadById(k, viewerId !== null) : q ? searchLeads(q, viewerId !== null) : Promise.resolve([] as QueueLead[]),
     ekipNav(actor),
     view === "sreshti" ? loadMeetingMessages().catch(() => []) : Promise.resolve([]),
     loadProspectQueue(viewerId).catch(() => ({ due: [], fresh: [], later: 0, freshTotal: 0 })),
