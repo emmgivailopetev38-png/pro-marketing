@@ -51,7 +51,7 @@ export function EkranObazhdania({ d }: { d: Den }) {
 
   return (
     <div className={e.obazh}>
-      <p className={e.nomera}>
+      <p id="den-start" className={e.nomera}>
         <span aria-hidden="true">☎</span> Твоите 7 номера водят до асистента. Вдига на всяко обаждане.
       </p>
 

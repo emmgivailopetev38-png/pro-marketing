@@ -51,7 +51,14 @@ export function MilenDemo() {
 
   const pusni = () => {
     d.pusni();
-    kamDemoto();
+    if (window.matchMedia("(max-width: 899px)").matches) {
+      /* На телефона: направо при обаждането и броячите, без лентата и менюто отгоре. */
+      window.setTimeout(() => {
+        const cel = document.getElementById("den-start");
+        if (cel) cel.scrollIntoView({ behavior: plavno, block: "start" });
+        else kamDemoto();
+      }, 60);
+    } else kamDemoto();
   };
 
   const napred = () => {

@@ -5,9 +5,9 @@
 .zarejda {padding:40px 0; text-align:center; color:var(--sivo)}
 
 /* Числото, което светва при смяна: единственото смело движение */
-.broi {display:inline-block; font-weight:800; border-radius:8px; padding:0 4px; animation:blesk .9s ease-out}
+.broi {display:inline-block; font-weight:800; border-radius:8px; padding:0 4px; margin-inline:2px; animation:blesk .9s ease-out}
 .broiTamen {color:inherit}
-@keyframes blesk {0% {transform:scale(1.35); background:var(--laim); color:var(--zel)} 100% {transform:scale(1); background:transparent}}
+@keyframes blesk {0% {transform:scale(1.1); background:var(--laim); color:var(--zel)} 100% {transform:scale(1); background:transparent}}
 
 .aiZnak {display:inline-block; font-size:13px; font-weight:700; color:var(--zel); background:#e4efcb; padding:1px 8px; border-radius:999px; margin-right:4px; white-space:nowrap}
 .tiZnak {display:inline-block; font-size:13px; font-weight:700; color:var(--orT); background:var(--orS); padding:1px 8px; border-radius:999px; margin-right:4px}
@@ -27,7 +27,7 @@
 
 /* Обажданията */
 .obazh {display:grid; gap:12px}
-.nomera {font-size:15px; font-weight:600; color:var(--zel)}
+.nomera {font-size:15px; font-weight:600; color:var(--zel); scroll-margin-top:10px}
 .kontroli {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .broyach {font-size:14px; color:var(--sivo); margin-left:auto}
 .obazhMrezha {display:grid; gap:12px}
@@ -180,7 +180,17 @@
   .mesecShiroka {grid-column:auto}
 }
 
+@media (max-width:899px) {
+  .razgovor {display:contents}
+  .prazno, .kartaObazh {order:1}
+  .utre {order:2}
+  .kraiDen {order:3}
+  .pateki {order:4}
+}
+
 @media (max-width:420px) {
+  .btnMal {padding:8px 12px; font-size:15px}
+  .kontroli {gap:6px}
   .broyach {margin-left:0; flex-basis:100%}
   .utreGolyamo {font-size:26px}
   .adresRed {flex-direction:column; align-items:stretch}
