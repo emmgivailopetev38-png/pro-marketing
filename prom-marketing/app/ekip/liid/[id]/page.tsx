@@ -19,6 +19,11 @@ import { KartonDemota } from "@/components/ekip/KartonDemota";
 import { EK_CARD, EK_H2, ekBadge } from "@/components/ekip/ui";
 import { ZapisiRazgovori } from "@/components/ekip/ZapisiRazgovori";
 import { zapisiZaKontakt } from "@/lib/team/razgovor-zapis";
+import { isoToSofiaLocal } from "@/lib/team/time";
+import { zayavkiZaKontakt } from "@/lib/demo/zayavki";
+import { demoUrl } from "@/lib/demo/registar";
+import { imeilOk } from "@/lib/demo/demo-imeil-rules";
+import { DemoZayavki, type ZayavkaKarton } from "@/components/ekip/DemoZayavki";
 
 export const dynamic = "force-dynamic";
 
@@ -32,18 +37,20 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString("bg-BG", { day: 
  * личните хора и срещи на Ивайло остават само негови. Адресът /ekip/liid/[id] е постоянен —
  * към него сочат календарът, „Лийдове“, „Демота“ и проследимостта на числата.
  */
-export default async function LiidKartonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ n?: string }> }) {
+export default async function LiidKartonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ n?: string; demo?: string; b?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "liidove")) redirect(homeFor(actor.member));
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const viewer: KartonViewer = actor.kind === "owner" ? { kind: "owner" } : { kind: "member", pari: seesAnyMoney({ kind: "member", member: actor.member }) };
   const limit = kolkoDaPokazhe(sp.n);
-  const [nav, k, zapisi] = await Promise.all([
+  const [nav, k, zapisi, zayavki] = await Promise.all([
     ekipNav(actor),
     loadKarton(id, viewer, limit),
     // 🎙 Записите от разговорите (15.12.2026); без таблицата — празно, нищо не гърми.
     zapisiZaKontakt(id, actor.kind === "owner" ? { kind: "owner" } : { kind: "member", member: actor.member }).catch(() => ({ redove: [], ima: false })),
+    // 🎁 Поръчките за демо (17.12.2026); без таблицата — празно.
+    zayavkiZaKontakt(id).catch(() => []),
   ]);
   if (!k) notFound();
 
@@ -54,6 +61,24 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
   const oshte = k.aktObshto > limit;
   const predstoyashta = [...k.sreshti].reverse().find((s) => new Date(s.at).getTime() > now.getTime() && (s.status === "accepted" || s.status === "pending"));
   const btn = "inline-flex min-h-10 items-center rounded-xl border px-3.5 py-2 text-sm font-semibold";
+  // 🎁 Поръчка на демо: ?demo=1&b=<срещата> отваря формата със записа на тази среща.
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
+  const otSreshta = sp.b ? k.sreshti.find((s) => s.id === sp.b) ?? null : null;
+  const zapisUrl = otSreshta?.recording ?? k.sreshti.find((s) => !!s.recording)?.recording ?? null;
+  const zayavkiKarton: ZayavkaKarton[] = zayavki.map((z) => ({
+    id: z.id,
+    vid: z.vid,
+    popravka_na: z.popravka_na,
+    status: z.status,
+    poruchal_ime: z.poruchal_ime,
+    created_at: z.created_at,
+    vzeta_at: z.vzeta_at,
+    zadanie: z.zadanie,
+    belezhka: z.belezhka,
+    saobshtenie_klient: z.saobshtenie_klient,
+    tema: z.tema,
+    url: z.status === "gotovo" && z.demo_path ? demoUrl({ path: z.demo_path, contactId: k.id }, site) : null,
+  }));
 
   return (
     <div className="mx-auto max-w-3xl pb-24">
@@ -148,13 +173,29 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
           </div>
         </section>
 
-        {k.demota.length > 0 && (
-          <section className={EK_CARD}>
-            <h2 className={EK_H2}>🎁 Демота · {k.demota.length}</h2>
-            <p className="mb-2 mt-1 text-xs text-[var(--color-text-tertiary)]">Личният линк брои всяко отваряне. Щом го пратиш, отбележи „📤 Пратих демото“, за да се знае кога и как.</p>
-            <KartonDemota contactId={k.id} demota={k.demota} mozhe={!samoChete} />
-          </section>
-        )}
+        <section id="demo" className={`${EK_CARD} scroll-mt-20`}>
+          <h2 className={EK_H2}>🎁 Демо{k.demota.length > 0 ? ` · ${k.demota.length}` : ""}</h2>
+          <p className="mb-2 mt-1 text-xs text-[var(--color-text-tertiary)]">
+            {samoChete
+              ? "Личните демота на човека и поръчките за нови."
+              : "След срещата поръчай демо тук. Claude го прави и ти пише, щом е готово. Личният линк брои всяко отваряне. Щом го пратиш, отбележи „📤 Пратих демото“."}
+          </p>
+          {k.demota.length > 0 && <KartonDemota contactId={k.id} demota={k.demota} mozhe={!samoChete} />}
+          <div className={k.demota.length > 0 ? "mt-3" : ""}>
+            <DemoZayavki
+              contactId={k.id}
+              zayavki={zayavkiKarton}
+              demota={k.demota.map((d) => ({ path: d.path, tema: d.tema }))}
+              mozhe={!samoChete}
+              bookingId={otSreshta?.id ?? null}
+              zapisUrl={zapisUrl}
+              vtori={predstoyashta ? isoToSofiaLocal(predstoyashta.at) : null}
+              otvorena={sp.demo === "1"}
+              imeil={imeilOk(k.email) ? k.email : null}
+              ime={k.company?.trim() || k.name}
+            />
+          </div>
+        </section>
 
         {zapisi.redove.length > 0 && (
           <section className={EK_CARD}>

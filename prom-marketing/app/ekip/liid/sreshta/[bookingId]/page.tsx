@@ -20,11 +20,11 @@ export const dynamic = "force-dynamic";
  * 9 цифри) или имейла и го отваря на мястото на срещата. Картон няма — показва каквото
  * има от самата среща. Личните срещи на Ивайло (без водещ от екипа) вижда само той.
  */
-export default async function SreshtaKamKartonPage({ params }: { params: Promise<{ bookingId: string }> }) {
+export default async function SreshtaKamKartonPage({ params, searchParams }: { params: Promise<{ bookingId: string }>; searchParams: Promise<{ demo?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "liidove")) redirect(homeFor(actor.member));
-  const { bookingId } = await params;
+  const [{ bookingId }, sp] = await Promise.all([params, searchParams]);
   const { contactId, ownerId, booking } = await kartonZaSreshta(bookingId);
   if (!booking) notFound();
 
@@ -34,6 +34,8 @@ export default async function SreshtaKamKartonPage({ params }: { params: Promise
   const cl = closerNaSreshta(booking.raw_payload, ownerId ? byId.get(ownerId) ?? null : null, byId);
   // Видимостта е ПРЕДИ пренасочването: личната среща на Ивайло не води члена и до картона.
   if (actor.kind !== "owner" && !(cl.closerId && byId.has(cl.closerId))) notFound();
+  // 🎁 „Поръчай демо“ от срещата → формата в картона, попълнена със записа на тази среща.
+  if (contactId && sp.demo === "1") redirect(`/ekip/liid/${contactId}?demo=1&b=${booking.id}#demo`);
   if (contactId) redirect(`/ekip/liid/${contactId}#b-${booking.id}`);
   const iz = izhodNaSreshta(booking.status, booking.at, new Date());
   const notes = readMeetingNotes(booking.raw_payload);
@@ -86,6 +88,7 @@ export default async function SreshtaKamKartonPage({ params }: { params: Promise
             </ul>
           )}
           <p className="mt-3 text-xs text-amber-300">⚠️ Не намерих картон с този телефон или имейл, затова тук е само срещата. Ако човекът е в CRM-а с друг номер, потърси го в „Лийдове“.</p>
+          <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">🎁 Демо се поръчва от картона на човека. Без картон не може.</p>
         </section>
       </main>
     </div>

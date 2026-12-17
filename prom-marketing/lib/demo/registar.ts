@@ -147,6 +147,41 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     targovec: "Георги",
     data: "2026-12-15",
   },
+  {
+    path: "/demo/hotel/park-plovdiv",
+    contactId: "a0d17cf2-a721-48ea-b5e4-91577e50a067",
+    ime: "Ваня Георгиева · Парк Хотел Пловдив",
+    tema: "AI рецепция с жив разговор + менюто и залите",
+    targovec: "Ивайло",
+    data: "2026-12-15",
+    lichno: true,
+  },
+  {
+    path: "/demo/sait/markov-1991",
+    contactId: null,
+    ime: "Жоро Марков · Марков 1991",
+    tema: "Анализ и концепция за нов сайт",
+    targovec: "Ивайло",
+    data: "2026-12-16",
+    lichno: true,
+  },
+  {
+    path: "/demo/imoti",
+    contactId: "a8d6ccd9-ae7b-4eaf-86d8-0fea02b30e5b",
+    ime: "Емо Симеонов · Престиж (анонимна витрина)",
+    tema: "Хотел, апартаменти, купувач и обяви без имена",
+    targovec: "Ивайло",
+    data: "2026-12-16",
+    lichno: true,
+  },
+  {
+    path: "/demo/patronazh/milen",
+    contactId: "56350eca-7ca9-41c2-8232-854f6ddfbf69",
+    ime: "Милен Рачев · домашен патронаж",
+    tema: "Едно обаждане сменя маршрута на шофьора и бройките за кухнята",
+    targovec: "Теодор",
+    data: "2026-12-17",
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */

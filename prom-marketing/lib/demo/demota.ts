@@ -33,10 +33,13 @@ export async function loadDemota(viewer: "owner" | "member"): Promise<DemoRed[]>
 
   const zapisi = new Map<string, DemoZapis>();
   for (const z of DEMO_REGISTAR) zapisi.set(z.path, z);
+  // Демо само от картона (напр. направено по поръчка): името е от картона, не темата.
+  const otAkt = new Set<string>();
   for (const a of akt) {
     const m = a.metadata ?? {};
     const path = typeof m.demo_path === "string" ? m.demo_path : null;
     if (!path || zapisi.has(path) || a.activity_type === "demo_view") continue;
+    otAkt.add(path);
     zapisi.set(path, {
       path,
       contactId: a.contact_id,
@@ -61,11 +64,13 @@ export async function loadDemota(viewer: "owner" | "member"): Promise<DemoRed[]>
     .map((z) => {
       const c = z.contactId ? poId.get(z.contactId) : undefined;
       const sakt = z.contactId ? akt.filter((a) => a.contact_id === z.contactId) : [];
+      const liid = c ? (c.full_name ?? "").trim() || c.company?.trim() || null : null;
       return {
         ...z,
+        ime: otAkt.has(z.path) && liid ? liid : z.ime,
         lichno: !!z.lichno,
         url: demoUrl(z, site),
-        liid: c ? (c.full_name ?? "").trim() || c.company?.trim() || null : null,
+        liid,
         status: demoStatus(z, sakt),
       };
     })
