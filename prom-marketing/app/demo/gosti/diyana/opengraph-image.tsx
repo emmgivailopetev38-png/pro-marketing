@@ -54,7 +54,7 @@ export default async function Image() {
           <div style={{ ...meh, background: "#0f5e73", color: "#fff" }}>🤖 Отговор след 8 секунди</div>
           <div style={{ ...meh, background: "#e9eef1" }}>Funktioniert, danke!</div>
           <div style={{ display: "flex", justifyContent: "center", marginTop: 16, padding: 12, borderRadius: 12, background: "#f2b84b", fontSize: 24 }}>
-            ✓ Решено без теб
+            Решено без теб
           </div>
         </div>
       </div>

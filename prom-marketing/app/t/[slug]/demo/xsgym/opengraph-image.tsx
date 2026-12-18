@@ -41,7 +41,7 @@ export default async function Image() {
               <span style={{ fontSize: 22 }}>{d.t}</span>
             </div>
           ))}
-          <div style={{ display: "flex", fontSize: 26, color: FON, background: OGAN, borderRadius: 999, padding: "8px 20px", marginTop: 8, alignSelf: "flex-start" }}>Готово за седмицата ✓</div>
+          <div style={{ display: "flex", fontSize: 26, color: FON, background: OGAN, borderRadius: 999, padding: "8px 20px", marginTop: 8, alignSelf: "flex-start" }}>Готово за седмицата</div>
         </div>
       </div>
     ),
