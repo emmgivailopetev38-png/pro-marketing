@@ -1,0 +1,203 @@
+/* Екраните в рамката. Цветовете идват от .koren (bs.module.css). Движение само при действие
+   и в уау-то: редът на офертата влиза, хванатото светва, статусите се отмятат. */
+
+.dreben {font-size:15px; color:var(--t3)}
+.zarejda {padding:40px 0; text-align:center; color:var(--t3)}
+.prazno {font-size:16px; color:var(--t2); padding:16px; border:1.5px dashed var(--c3); border-radius:14px; text-align:center}
+.malZ {font-family:var(--i-tekst), sans-serif; font-size:16px; font-weight:800; color:var(--t)}
+.malZ small {font-size:13px; font-weight:600; color:var(--t3); margin-left:6px}
+
+.svetne {animation:vliza .4s ease-out}
+@keyframes vliza {from {opacity:0; transform:translateY(6px)} to {opacity:1; transform:none}}
+.svetva {animation:svetva 1.8s ease-out 3}
+@keyframes svetva {0% {box-shadow:0 0 0 0 rgba(194,65,12,.55)} 100% {box-shadow:0 0 0 14px rgba(194,65,12,0)}}
+
+/* Бутони и избор */
+.btnMal {min-height:48px; padding:8px 16px; border-radius:12px; border:1.5px solid var(--t); background:#fff; color:var(--t); font-weight:800; font-size:16px; cursor:pointer}
+.btnGlavenMal {min-height:54px; padding:10px 20px; border-radius:12px; border:none; background:var(--og); color:#fff; font-weight:800; font-size:17px; cursor:pointer; width:100%}
+.btnMal:active, .btnGlavenMal:active {transform:scale(.97)}
+.chipove {display:flex; flex-wrap:wrap; gap:6px}
+.chipBtn {min-height:44px; padding:6px 14px; border-radius:999px; border:1.5px solid var(--c3); background:#fff; font-weight:700; font-size:15px; cursor:pointer; color:var(--t)}
+.chipAkt {background:var(--t); border-color:var(--t); color:#fff}
+.pole {display:grid; gap:6px; font-weight:800; font-size:16px; color:var(--t)}
+.pole small {font-weight:500; color:var(--t3)}
+.pole input {min-height:50px; padding:8px 14px; border:2px solid var(--c3); border-radius:12px; font-size:18px; background:#fff; width:100%; color:var(--t)}
+.pole input:disabled {background:var(--c0)}
+.kontroli {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.gotovoBlok {display:grid; gap:2px; padding:12px 14px; border-radius:14px; background:var(--og); color:#fff; text-align:center; animation:vliza .4s ease-out}
+.gotovoBlok b {font-family:var(--i-display), sans-serif; font-size:20px}
+.gotovoBlok span {font-size:15px; font-weight:700}
+.gotovoMal {font-weight:800; color:var(--ogT); font-size:15px}
+.novo {font-size:12px; font-weight:800; color:#fff; background:var(--og); padding:2px 9px; border-radius:999px}
+.aiEt {font-size:12px; font-weight:800; color:var(--ogT)}
+
+/* Рисунката на къщата: CSS форми, без снимки */
+.kashtaRis, .sgrada {position:relative; display:block; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; isolation:isolate}
+.nebe {position:absolute; inset:0; background:linear-gradient(180deg, #a9cbe3 0%, #e6eef2 75%)}
+.zemya {position:absolute; left:0; right:0; bottom:0; height:14%; background:#7c9a6a}
+.pokriv {position:absolute; left:20%; right:20%; top:18%; height:34%; background:repeating-linear-gradient(0deg, #b4441a 0 7px, #9a3412 7px 9px); clip-path:polygon(12% 0, 88% 0, 100% 100%, 0 100%)}
+.komin {position:absolute; top:10%; width:5%; height:22%; background:#7a5a48; border:2px solid #5b4134; z-index:1}
+.komin1 {left:33%}
+.komin2 {left:62%}
+.stena {position:absolute; left:23%; right:23%; top:52%; bottom:14%; background:#f1e7d6; border:2px solid #c9b99f; display:grid; grid-template-columns:repeat(4, 1fr); gap:10%; padding:5% 8%}
+.prozorec {background:#5d7f99; border-radius:2px}
+.primerna {position:absolute; top:6px; left:6px; z-index:2; font-size:11px; font-weight:800; color:#fff; background:rgba(29,36,48,.65); padding:1px 7px; border-radius:999px}
+.nebe2 {position:absolute; inset:0; background:linear-gradient(180deg, #f2c48d 0%, #f7e6d2 70%)}
+.blok {position:absolute; left:30%; right:30%; top:12%; bottom:14%; background:#e9e4da; border:2px solid #b8afa0; display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(5, 1fr); gap:9%; padding:7% 9%}
+.blokProzorec {background:#4f6e86; border-radius:1px}
+.blokSvetne {background:#f4c56a}
+.sgradaMal {aspect-ratio:4/3; width:72px; flex:none; border-radius:8px}
+
+/* Героят */
+.geroiRed {font-size:14px; color:var(--t3); font-weight:700}
+.geroiSuma {font-family:var(--i-display), sans-serif; font-size:28px; font-weight:800; color:var(--t)}
+.geroiSuma small {font-family:var(--i-tekst), sans-serif; font-size:13px; font-weight:600; color:var(--t3)}
+.geroiSgrada {display:flex; gap:10px; align-items:center; padding:6px; border-radius:12px; background:var(--c0); font-weight:800; font-size:14px}
+
+/* Браузърът със сайта */
+.brauzar {display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; padding:10px; border-radius:16px; background:#fff; border:1px solid var(--c3)}
+.brauzarAdres {font-size:13px; font-weight:700; color:var(--t3); background:var(--c0); border-radius:999px; padding:4px 12px}
+.saitGlava {display:grid; padding:10px 12px; border-radius:12px; background:var(--t); color:#fff}
+.saitGlava b {font-family:var(--i-display), sans-serif; font-size:21px; line-height:1.15}
+.saitGlava span {font-size:14px; color:#dfe3ea}
+.saitMrezha {display:grid; grid-template-columns:minmax(0, 1fr); gap:14px}
+.forma {display:grid; gap:10px; align-content:start}
+.uslugi {display:grid; gap:6px}
+.uslugaBtn {display:grid; gap:1px; text-align:left; min-height:52px; padding:8px 12px; border-radius:12px; border:1.5px solid var(--c3); background:#fff; cursor:pointer; color:var(--t)}
+.uslugaBtn b {font-size:16px}
+.uslugaBtn span {font-size:14px; color:var(--t3)}
+.uslugaBtn:disabled {cursor:default}
+.uslugaAkt {border-color:var(--og); box-shadow:0 0 0 2px var(--og); background:var(--ogS)}
+.orientir {display:grid; gap:2px; padding:10px 12px; border-radius:12px; background:var(--c0); border:1px solid var(--c2)}
+.orientir span {font-size:14px; color:var(--t2); font-weight:700}
+.orientir b {font-family:var(--i-display), sans-serif; font-size:24px; color:var(--ogT)}
+.orientir small {font-size:13px; color:var(--t3)}
+.klientRed {font-size:14px; color:var(--t3); font-weight:700}
+
+/* Уау-то: офертата */
+.oferti {display:grid; grid-template-columns:minmax(0, 1fr); gap:12px}
+.oferti > * {min-width:0}
+.etapRed {display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:15px; color:var(--t2); flex:1 1 220px}
+.etapRed b {color:var(--t)}
+.vartene {display:inline-block; width:16px; height:16px; border-radius:50%; border:2px solid var(--og); border-top-color:transparent; animation:vartene .9s linear infinite}
+@keyframes vartene {to {transform:rotate(360deg)}}
+.dokument {display:grid; gap:10px; padding:12px; border-radius:14px; background:#fff; border:1px solid var(--c3); box-shadow:0 18px 30px -24px rgba(29,36,48,.5)}
+.dokGlava {display:flex; justify-content:space-between; gap:8px; align-items:flex-start; padding-bottom:8px; border-bottom:2px solid var(--og)}
+.dokGlava b {display:block; font-family:var(--i-display), sans-serif; font-size:19px; line-height:1.2}
+.dokGlava small {display:block; font-size:13px; color:var(--t3); font-weight:600}
+.dokNomer {font-size:13px; font-weight:800; color:var(--t3); white-space:nowrap}
+.tablica {width:100%; border-collapse:collapse; font-size:15px}
+.tablica th {text-align:left; font-size:12px; color:var(--t3); font-weight:800; padding:4px 4px; border-bottom:1px solid var(--c2)}
+.tablica td {padding:6px 4px; border-bottom:1px solid var(--c2); vertical-align:top}
+.tablica th:nth-child(n+2), .tablica td:nth-child(n+2) {text-align:right; white-space:nowrap}
+.redKomin td {background:#fff4d6}
+.hvanato {font-size:15px; padding:8px 10px; border-radius:10px; background:#fff4d6; border:1px solid #e6c36f; color:var(--t)}
+.dokTekst {display:grid; gap:4px; font-size:15px; color:var(--t2); padding:8px 10px; border-radius:10px; background:var(--c0)}
+.dokObshto {font-size:17px; text-align:right}
+.dokObshto b {font-family:var(--i-display), sans-serif; font-size:24px; color:var(--t)}
+.dokObshto small {display:block; font-size:12px; color:var(--t3)}
+.nastroika {display:grid; gap:8px}
+.btnOdobri {display:flex; flex-direction:column; align-items:center; min-height:60px; padding:10px 20px; border-radius:14px; border:none; background:var(--og); color:#fff; font-weight:800; font-size:19px; cursor:pointer}
+.btnOdobri small {font-size:13px; font-weight:700}
+.statusi {display:grid; gap:6px}
+.statusi li {display:flex; gap:8px; align-items:center; font-weight:700; font-size:16px}
+.statusGotov {color:var(--t)}
+.statusGotov span {display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--og); color:#fff; font-size:14px; flex:none}
+.statusChaka {color:var(--t3)}
+.statusChaka span {display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--c3); flex:none}
+.statusi li.gotovoBlok {display:grid}
+
+/* Поръчките */
+.porachki {display:grid; gap:10px}
+.broyachi {display:grid; grid-template-columns:repeat(3, 1fr); gap:6px}
+.broyachi > div {padding:8px 10px; border-radius:12px; background:#fff; border:1px solid var(--c2); display:flex; flex-direction:column-reverse}
+.broyachi dt {font-size:13px; color:var(--t2); font-weight:700}
+.broyachi dd {font-family:var(--i-display), sans-serif; font-size:26px; font-weight:800; line-height:1.1}
+.smsBelezhka {font-size:15px; font-weight:700; padding:8px 12px; border-radius:10px; background:#e7f0e3; border:1px solid #a9c99b}
+.porSpisak {display:grid; gap:8px}
+.porKarta {display:grid; gap:8px; padding:12px; border-radius:14px; background:#fff; border:1px solid var(--c2)}
+.porNova {border-color:var(--og); box-shadow:0 0 0 2px var(--og)}
+.porGlava {display:flex; gap:8px; align-items:center; justify-content:space-between}
+.porKakvo {font-size:15px; color:var(--t3)}
+.porEtapi {display:grid; grid-template-columns:repeat(6, 1fr); gap:3px}
+.porEtapi li {height:8px; border-radius:4px; background:var(--c2); position:relative}
+.porEtapi li span {position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+.porMinal {background:#e7a682 !important}
+.porSega {background:var(--og) !important}
+.porSega span {position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip:auto !important; display:block; margin-top:12px; font-size:13px; font-weight:800; color:var(--ogT); white-space:nowrap}
+.porKarta:has(.porSega) .porEtapi {margin-bottom:18px}
+
+/* Новата сграда */
+.kompGlava {display:grid; grid-template-columns:minmax(0, 1fr); gap:10px}
+.kompTekst {display:grid; gap:2px}
+.kompTekst b {font-family:var(--i-display), sans-serif; font-size:21px; line-height:1.15}
+.kompTekst span {font-size:15px; color:var(--t2)}
+.izberi {display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-weight:800; font-size:15px}
+.nameren {font-size:15px; margin-left:auto}
+.etazhi {display:grid; gap:5px}
+.etazh {display:grid; grid-template-columns:44px repeat(4, minmax(0, 1fr)); gap:5px; align-items:stretch}
+.etazhIme {font-size:13px; font-weight:800; color:var(--t3); align-self:center}
+.ap {display:grid; place-items:center; gap:0; min-height:48px; padding:4px; border-radius:10px; border:2px solid transparent; cursor:pointer; font:inherit; line-height:1.1}
+.ap b {font-size:16px}
+.ap small {font-size:12px; font-weight:700}
+.ap_svoboden {background:#dcefd6; color:#1f5a14; border-color:#8fc27f}
+.ap_rezerviran {background:#fbecc6; color:#7a5300; border-color:#e2bf63}
+.ap_prodaden {background:#e5e3df; color:#6b6b6b; border-color:#cfccc6}
+.apSkrit {opacity:.25}
+.apAkt {box-shadow:0 0 0 3px var(--t); border-color:var(--t)}
+.legenda {display:flex; flex-wrap:wrap; gap:12px; font-size:14px; color:var(--t2)}
+.legenda span::before {content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+.lSvoboden::before {background:#8fc27f}
+.lRezerviran::before {background:#e2bf63}
+.lProdaden::before {background:#cfccc6}
+.detail {display:grid; gap:8px; padding:14px; border-radius:14px; background:var(--ogS); border:1.5px solid var(--og)}
+.detail > b {font-family:var(--i-display), sans-serif; font-size:20px}
+.kartaCena {font-weight:800; font-size:18px; color:var(--ogT)}
+.kartaCena small {font-weight:600; font-size:12px; color:var(--t3)}
+
+/* Отчетът на телефона */
+.otchetEkran {display:grid}
+.telefon {width:100%; max-width:380px; border:8px solid #1d2430; border-radius:32px; background:#f3f5f6; overflow:clip; justify-self:center}
+.telLenta {display:flex; gap:10px; align-items:center; padding:10px 12px; background:#fff; border-bottom:1px solid var(--c2)}
+.telLenta b {display:block; font-size:15px}
+.telLenta small {display:block; font-size:13px; color:var(--t3)}
+.telAvatar {display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:50%; background:var(--og); color:#fff; font-weight:800; font-size:13px}
+.chat {display:grid; gap:8px; padding:12px; min-height:380px; align-content:start}
+.balonZ {justify-self:start; font-weight:800; padding:8px 12px; border-radius:14px; background:#fff; animation:vliza .3s ease-out}
+.balonO {justify-self:start; padding:8px 12px; border-radius:14px; background:#fff; font-size:16px; animation:vliza .3s ease-out}
+.pishe {font-size:14px; color:var(--t3); font-style:italic}
+.gotovo {display:grid; gap:2px; padding:14px; background:var(--og); color:#fff; text-align:center; animation:vliza .4s ease-out}
+.gotovo b {font-family:var(--i-display), sans-serif; font-size:20px}
+.gotovo span {font-size:14px; font-weight:700}
+
+/* Малката картинка на отчета */
+.mini {display:grid; gap:10px; padding:16px; border-radius:20px; background:#fff; border:1px solid var(--c3); max-width:440px; width:100%; justify-self:center}
+.miniLenta {font-size:15px; color:var(--t3)}
+.miniLenta b {color:var(--t)}
+.miniChisla {display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.miniChisla > div {display:flex; flex-direction:column-reverse; padding:10px; border-radius:12px; background:var(--c0)}
+.miniChisla dt {font-size:13px; color:var(--t2); font-weight:700; line-height:1.25}
+.miniChisla dd {font-family:var(--i-display), sans-serif; font-size:28px; font-weight:800}
+.miniGotovo {font-weight:800; color:#fff; background:var(--og); padding:8px 12px; border-radius:10px; text-align:center}
+.miniPodpis {font-size:13px; color:var(--t3)}
+
+@media (min-width:900px) {
+  .saitMrezha {grid-template-columns:1fr 1fr; gap:20px}
+  .oferti {grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:14px 24px; align-items:start}
+  .oferti > .kontroli {grid-column:1 / -1}
+  .oferti > .dokument {grid-column:1; grid-row:2 / span 3}
+  .kompGlava {grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); align-items:center}
+  .porSpisak {grid-template-columns:1fr 1fr}
+  .ap {min-height:56px}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .svetne, .svetva, .balonZ, .balonO, .gotovo, .gotovoBlok {animation:none}
+  .vartene {animation:none}
+}
+
+/* На телефона визията на сградата е ниска, за да се вижда таблото с апартаментите. */
+@media (max-width:899px) {
+  .kompGlava .sgrada {aspect-ratio:5/2}
+  .kompGlava {grid-template-columns:minmax(0, 1fr)}
+}
