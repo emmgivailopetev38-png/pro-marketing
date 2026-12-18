@@ -29,6 +29,7 @@ type Red = {
   booked_by: unknown;
   notes: string | null;
   source: string | null;
+  moved_to: unknown;
 };
 
 export const PRAZEN_BUKVAL: BukvalIndex = { zaSreshta: () => null, zaChovek: () => null };
@@ -37,7 +38,7 @@ export async function loadBukval(sb: Sb, members: readonly ChlenZaBuker[]): Prom
   const { rows, error } = await allRows<Red>((from, to) =>
     sb
       .from("bookings")
-      .select("id, attendee_email, attendee_phone, scheduled_at, cal_booking_id, booked_by:raw_payload->booked_by, notes:raw_payload->>notes, source:raw_payload->>source")
+      .select("id, attendee_email, attendee_phone, scheduled_at, cal_booking_id, booked_by:raw_payload->booked_by, notes:raw_payload->>notes, source:raw_payload->>source, moved_to:raw_payload->moved_to")
       .order("scheduled_at", { ascending: true })
       .order("id", { ascending: true })
       .range(from, to)
@@ -52,6 +53,7 @@ export async function loadBukval(sb: Sb, members: readonly ChlenZaBuker[]): Prom
     email: r.attendee_email,
     phone: r.attendee_phone,
     buker: bukerNaSreshta({ booked_by: r.booked_by ?? undefined, notes: r.notes ?? undefined, source: r.source ?? undefined }, r.cal_booking_id, members),
+    moved: !!r.moved_to,
   }));
   const info = bukvalNaLiidove(sreshti);
   const poKluch = new Map<string, Buker | null>();

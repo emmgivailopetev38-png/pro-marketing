@@ -22,7 +22,7 @@ export function ZatvorenKarta({ z, bukval }: { z: ZatvorenPanel; bukval: string 
     <section className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-4">
       <h2 className="font-display text-lg font-bold text-emerald-100">✅ ЗАТВОРЕН</h2>
       <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-2">
-        {red("Кога", fmtSofia(z.at))}
+        {red("Кога", z.at ? fmtSofia(z.at) : null)}
         {red("Затвори го", z.by)}
         {red("Букна го", bukval)}
         {red("Услуга", z.usluga ? labelFor(z.usluga) : null)}

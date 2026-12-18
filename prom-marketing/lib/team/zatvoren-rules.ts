@@ -52,10 +52,12 @@ export function proveriPlashtane(v: {
   if (p === "" || p === "cyalo") return { ok: true, meta: { plashtane: "cyalo", depozit_eur: null, srok_meseci: null, vnoski: null } };
   if (p !== "razsrocheno") return { ok: false, error: "Избери начин на плащане." };
 
-  const dep = chislo(v.depozit);
+  const depSurov = chislo(v.depozit);
+  // Първо закръгляне, после сравнение: 1499,6 при сума 1500 не бива да мине като депозит 1500 (Fable, 18.12).
+  const dep = depSurov === null || Number.isNaN(depSurov) ? depSurov : Math.round(depSurov);
   if (dep === null || Number.isNaN(dep) || dep <= 0) return { ok: false, error: "Разсрочено: напиши колко депозит сме взели (€)." };
   const suma = v.suma ?? null;
-  if (suma !== null && suma > 0 && dep >= suma) return { ok: false, error: `Депозитът (${Math.round(dep)} €) трябва да е по-малък от сумата на сделката (${suma} €).` };
+  if (suma !== null && suma > 0 && dep >= suma) return { ok: false, error: `Депозитът (${dep} €) трябва да е по-малък от сумата на сделката (${suma} €).` };
 
   const srok = chislo(v.srok);
   if (srok === null || Number.isNaN(srok) || !Number.isInteger(srok) || srok < SROK_MIN || srok > SROK_MAX) {
@@ -79,13 +81,14 @@ export function plashtaneZaglavie(m: PlashtaneMeta): string {
 // ── Панелът „✅ ЗАТВОРЕН“ на картона ───────────────────────────────────────
 
 export interface WonAkt {
-  at: string;
+  /** null — картонът е won без „🏆 Спечелен“ (затворен от админа / стар запис): датата не се знае */
+  at: string | null;
   by: string | null;
   metadata: Record<string, unknown> | null;
 }
 
 export interface ZatvorenPanel {
-  at: string;
+  at: string | null;
   by: string | null;
   usluga: string | null;
   suma: number | null;
@@ -104,6 +107,21 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 export function eWonAkt(a: { type?: string; activity_type?: string; metadata?: Record<string, unknown> | null }): boolean {
   const t = a.type ?? a.activity_type;
   return t === "stage_change" && (a.metadata ?? {}).to === "won";
+}
+
+/**
+ * Заглавието на „🏆 Спечелен“ за гледащ без право за пари: само „🏆 Спечелен · <услуга>“
+ * (сумата и депозитът в заглавието не излизат — Fable, 18.12.2026).
+ */
+export function wonZaglavieBezPari(title: string | null): string | null {
+  if (!title) return title;
+  return title.split(" · ").slice(0, 2).join(" · ");
+}
+
+/** Metadata на „🏆 Спечелен“ без сумите (amount, депозит). */
+export function wonMetaBezPari(m: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!m) return m;
+  return Object.fromEntries(Object.entries(m).filter(([k]) => k !== "amount" && k !== "depozit_eur"));
 }
 
 /** Панелът от последната „🏆 Спечелен“. */

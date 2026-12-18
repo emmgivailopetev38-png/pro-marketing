@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chetiZatvoren, eWonAkt, plashtaneZaglavie, posledenWon, proveriPlashtane, zatvorenChip } from "./zatvoren-rules";
+import { chetiZatvoren, eWonAkt, plashtaneZaglavie, posledenWon, proveriPlashtane, wonMetaBezPari, wonZaglavieBezPari, zatvorenChip } from "./zatvoren-rules";
 
 describe("начинът на плащане при затваряне (18.12.2026, Сезер)", () => {
   it("цялата сума → ок; без избор → цялата сума", () => {
@@ -65,5 +65,18 @@ describe("панелът „✅ ЗАТВОРЕН“ от metadata", () => {
     expect(zatvorenChip("won", { plashtane: "razsrocheno" })).toEqual({ razsrocheno: true });
     expect(zatvorenChip("won", null)).toEqual({ razsrocheno: false });
     expect(zatvorenChip("lost", { plashtane: "razsrocheno" })).toBeNull();
+  });
+});
+
+describe("поправките след Fable (18.12.2026)", () => {
+  it("депозит 1499,6 при сума 1500 → закръгля се на 1500 и е грешка", () => {
+    expect(proveriPlashtane({ plashtane: "razsrocheno", depozit: "1499,6", srok: "6", suma: 1500 }).ok).toBe(false);
+  });
+  it("без активност „🏆 Спечелен“ панелът е без дата", () => {
+    expect(chetiZatvoren({ at: null, by: null, metadata: null }).at).toBeNull();
+  });
+  it("заглавието без пари пази само услугата", () => {
+    expect(wonZaglavieBezPari("🏆 Спечелен · Програма · 1500 € · разсрочено: депозит 500 € · 6 мес.")).toBe("🏆 Спечелен · Програма");
+    expect(wonMetaBezPari({ to: "won", amount: 1500, depozit_eur: 500, plashtane: "razsrocheno" })).toEqual({ to: "won", plashtane: "razsrocheno" });
   });
 });

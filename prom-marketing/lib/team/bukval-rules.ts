@@ -24,6 +24,8 @@ export interface SreshtaZaBukval {
   phone: string | null;
   /** кой е записал самата среща (bukerNaSreshta) */
   buker: Buker;
+  /** преместена (raw_payload.moved_to): броят е за „кой е първи“, но не и за поредния номер */
+  moved?: boolean;
 }
 
 /** Ключовете на човека: „e:<имейл>“ (само истински) и „p:<последните 9 цифри>“. */
@@ -32,7 +34,8 @@ export function kluchoveNaChovek(email: string | null | undefined, phone: string
   const e = realEmail(email);
   if (e) out.push(`e:${e}`);
   const p = last9(phone);
-  if (p) out.push(`p:${p}`);
+  // Пълнеж („000000000“, „111111111“) не свързва различни хора в един лийд (Fable, 18.12.2026).
+  if (p && !/^(\d)\1{8}$/.test(p)) out.push(`p:${p}`);
   return out;
 }
 
@@ -90,7 +93,9 @@ export function bukvalNaLiidove(rows: readonly SreshtaZaBukval[]): Map<string, B
   for (const r of rows) {
     const list = grupi.get(r.id) ?? [r];
     const parva = list[0];
-    out.set(r.id, { liid: parva.buker.vid === "chovek" ? parva.buker : null, poredna: list.indexOf(r) + 1 });
+    // Поредният номер — без преместените (списъците ги крият): след едно преместване следващата е 2-рата, не 3-тата.
+    const vidimi = list.filter((x) => !x.moved || x === r);
+    out.set(r.id, { liid: parva.buker.vid === "chovek" ? parva.buker : null, poredna: vidimi.indexOf(r) + 1 });
   }
   return out;
 }

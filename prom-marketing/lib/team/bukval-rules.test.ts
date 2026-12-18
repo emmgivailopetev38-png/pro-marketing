@@ -101,3 +101,24 @@ describe("„👤 Букнати от мен“ с наследените (18.12
     expect(ch.bk.find((c) => c.param === "moi")?.count).toBe(2);
   });
 });
+
+describe("поправките след Fable (18.12.2026)", () => {
+  const SEZ = { vid: "chovek", param: "sezer", ime: "Сезер", memberId: "m-sezer" } as const;
+  const DZH = { vid: "chovek", param: "dzhordzh", ime: "Джордж", memberId: "m-dzh" } as const;
+  it("преместената среща не брои в поредния номер, но първата остава за „кой е първи“", () => {
+    const rows: SreshtaZaBukval[] = [
+      { ...s("1", "2026-12-11T12:00:00Z", SEZ, "0888000111"), moved: true },
+      s("2", "2026-12-12T12:00:00Z", SEZ, "0888000111"),
+      s("3", "2026-12-15T08:00:00Z", DZH, "0888000111"),
+    ];
+    const m = bukvalNaLiidove(rows);
+    expect(m.get("2")?.poredna).toBe(1);
+    expect(m.get("3")?.poredna).toBe(2);
+    expect(m.get("3")?.liid?.param).toBe("sezer");
+  });
+  it("телефон-пълнеж не свързва различни хора", () => {
+    expect(kluchoveNaChovek(null, "0000000000")).toEqual([]);
+    const rows = [s("a", "2026-12-01T10:00:00Z", SEZ, "000000000"), s("b", "2026-12-02T10:00:00Z", DZH, "000000000")];
+    expect(bukvalNaLiidove(rows).get("b")?.liid?.param).toBe("dzhordzh");
+  });
+});

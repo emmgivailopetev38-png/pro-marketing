@@ -15,7 +15,7 @@ import { izklyucheniyaNaEkipa } from "./za-ekipa";
 import { loadBukval, PRAZEN_BUKVAL } from "./bukval";
 import { drugBukval } from "./bukval-rules";
 import { bukerNaSreshta } from "./sreshti-filtar-rules";
-import { chetiZatvoren, type ZatvorenPanel } from "./zatvoren-rules";
+import { chetiZatvoren, eWonAkt, wonMetaBezPari, wonZaglavieBezPari, type ZatvorenPanel } from "./zatvoren-rules";
 import { aktVidimZa, kartonVidimZa, lichnoDemoAkt, PARI_TIPOVE, sreshtaVidimaZa, type KartonAkt, type KartonSreshta, type KartonViewer } from "./karton-rules";
 
 /**
@@ -179,15 +179,20 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
   const owner = k.owner_id ? byId.get(k.owner_id) ?? null : null;
 
   type AktRed = { id: string; activity_type: string; title: string | null; body: string | null; occurred_at: string; created_by: string | null; metadata: Record<string, unknown> | null };
-  const vsichkiAkt: KartonAkt[] = ((akt.data ?? []) as AktRed[]).map((a) => ({
-    id: a.id,
-    type: a.activity_type,
-    title: a.title,
-    body: a.body,
-    at: a.occurred_at,
-    by: a.created_by,
-    metadata: a.metadata,
-  }));
+  const vidiPari = viewer.kind === "owner" || viewer.pari;
+  const vsichkiAkt: KartonAkt[] = ((akt.data ?? []) as AktRed[]).map((a) => {
+    // „🏆 Спечелен · услуга · 1500 € · разсрочено: депозит …“ — без право за пари само „🏆 Спечелен · услуга“.
+    const skrii = !vidiPari && eWonAkt({ activity_type: a.activity_type, metadata: a.metadata });
+    return {
+      id: a.id,
+      type: a.activity_type,
+      title: skrii ? wonZaglavieBezPari(a.title) : a.title,
+      body: a.body,
+      at: a.occurred_at,
+      by: a.created_by,
+      metadata: skrii ? wonMetaBezPari(a.metadata) : a.metadata,
+    };
+  });
   const pokazani = vsichkiAkt.filter((a) => aktVidimZa(a, viewer, lichni));
   const obshto = akt.count ?? vsichkiAkt.length;
   const demoRedove = (demoAkt.data ?? []) as DemoAktRed[];
@@ -245,7 +250,7 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
   const pari = viewer.kind === "owner" || viewer.pari;
   let zatvoren: ZatvorenPanel | null = null;
   if (k.stage === "won") {
-    const z = chetiZatvoren({ at: w?.occurred_at ?? k.created_at, by: w?.created_by ?? null, metadata: w?.metadata ?? null });
+    const z = chetiZatvoren({ at: w?.occurred_at ?? null, by: w?.created_by ?? null, metadata: w?.metadata ?? null });
     zatvoren = pari ? z : { ...z, suma: null, depozit: null, ostatak: null };
   }
 
