@@ -20,11 +20,26 @@ import {
   type Grafik,
 } from "@/lib/team/grafik-rules";
 import { isoToSofiaLocal } from "@/lib/team/time";
+import { ISHOD_CLS, ISHOD_DUMA, ISHOD_ZNAK, type Ishod } from "@/lib/team/ishod";
 
 export interface GrafikMeeting {
   at: string;
   minutes: number;
   name: string;
+  /** минала среща — какво се е случило (18.12.2026) */
+  ishod?: Ishod;
+}
+
+/**
+ * Седмицата на страницата (18.12.2026, Ивайло: „да мога да връщаме календарите и назад“):
+ * `dni` — избраната седмица (null = днес + 2 седмици, както досега), адресите за ← / Днес / →.
+ */
+export interface GrafikSedmica {
+  dni: string[] | null;
+  label: string;
+  nazad: string | null;
+  napred: string | null;
+  dnes: string | null;
 }
 
 type Tab = "kal" | "sedmica";
@@ -53,8 +68,10 @@ export function GrafikGrid({
   editable,
   self,
   role = "sales",
+  sedmica = null,
 }: {
   role?: "sales" | "setter";
+  sedmica?: GrafikSedmica | null;
   memberId: string;
   name: string;
   initial: Grafik | null;
@@ -76,17 +93,21 @@ export function GrafikGrid({
   const today = nowLocal.slice(0, 10);
   const nowHour = Number(nowLocal.slice(11, 13));
   const days = useMemo(() => nextDays(new Date(nowIso), 14), [nowIso]);
-  const shown = days.slice(page * 7, page * 7 + 7);
+  const izbrana = sedmica?.dni ?? null;
+  const shown = izbrana ?? days.slice(page * 7, page * 7 + 7);
 
-  // Срещите по клетки: „2026-11-26|18“ → името.
+  // Срещите по клетки: „2026-11-26|18“ → името и изходът. Последната записана печели, затова редът е:
+  // отменени → свършили → предстоящи (живата среща винаги се вижда), вътре по час.
   const meetingAt = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const m of meetings) {
+    const map = new Map<string, { name: string; ishod?: Ishod }>();
+    const rang = (m: GrafikMeeting) => (m.ishod === "otmenena" ? 0 : m.ishod ? 1 : 2);
+    const red = [...meetings].sort((a, b) => rang(a) - rang(b) || a.at.localeCompare(b.at));
+    for (const m of red) {
       const local = isoToSofiaLocal(m.at);
       const day = local.slice(0, 10);
       const m0 = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
       const m1 = m0 + Math.max(1, m.minutes);
-      for (let h = Math.floor(m0 / 60); h <= Math.floor((m1 - 1) / 60); h++) map.set(`${day}|${h}`, m.name.split(/\s+/)[0] || "среща");
+      for (let h = Math.floor(m0 / 60); h <= Math.floor((m1 - 1) / 60); h++) map.set(`${day}|${h}`, { name: m.name.split(/\s+/)[0] || "среща", ishod: m.ishod });
     }
     return map;
   }, [meetings]);
@@ -134,13 +155,15 @@ export function GrafikGrid({
   const tabCls = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
   const cols = { gridTemplateColumns: "2.9rem repeat(7, minmax(0, 1fr))" };
+  const navCls = "rounded-md border border-white/15 px-2 py-1 text-[11px]";
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav className="flex flex-wrap gap-1.5" aria-label="Изглед на графика">
           <button type="button" className={tabCls(tab === "kal")} onClick={() => setTab("kal")}>
-            📅 {self ? "Моят календар" : "Календарът"} · 2 седмици
+            📅 {self ? "Моят календар" : "Календарът"}
+            {izbrana ? "" : " · 2 седмици"}
           </button>
           <button type="button" className={tabCls(tab === "sedmica")} onClick={() => setTab("sedmica")}>
             🔁 Обичайната седмица
@@ -246,26 +269,47 @@ export function GrafikGrid({
         </div>
       ) : (
         <div className="mt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              disabled={page === 0}
-              onClick={() => setPage(0)}
-              className="rounded-md border border-white/15 px-2 py-1 text-[11px] disabled:opacity-30"
-            >
-              ← Тази седмица
-            </button>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            {izbrana ? (
+              sedmica?.nazad ? (
+                <a href={sedmica.nazad} className={navCls}>
+                  ← Седмица назад
+                </a>
+              ) : (
+                <span className={`${navCls} opacity-30`}>← началото</span>
+              )
+            ) : page === 1 ? (
+              <button type="button" onClick={() => setPage(0)} className={navCls}>
+                ← Тази седмица
+              </button>
+            ) : sedmica?.nazad ? (
+              <a href={sedmica.nazad} className={navCls} title="Какво се е случило назад">
+                ← Назад
+              </a>
+            ) : (
+              <span className={`${navCls} opacity-30`}>← Назад</span>
+            )}
             <span className="text-[11px] text-[var(--color-text-tertiary)]">
-              {dayHead(shown[0]).date} – {dayHead(shown[shown.length - 1]).date}
+              {izbrana && sedmica ? sedmica.label : `${dayHead(shown[0]).date} – ${dayHead(shown[shown.length - 1]).date}`}
+              {izbrana && sedmica?.dnes ? (
+                <a href={sedmica.dnes} className="ml-2 font-semibold text-[var(--color-accent-cyan)] underline">
+                  Днес
+                </a>
+              ) : null}
             </span>
-            <button
-              type="button"
-              disabled={page === 1}
-              onClick={() => setPage(1)}
-              className="rounded-md border border-white/15 px-2 py-1 text-[11px] disabled:opacity-30"
-            >
-              Следващата →
-            </button>
+            {izbrana ? (
+              sedmica?.napred ? (
+                <a href={sedmica.napred} className={navCls}>
+                  Седмица напред →
+                </a>
+              ) : (
+                <span className={`${navCls} opacity-30`}>напред →</span>
+              )
+            ) : (
+              <button type="button" disabled={page === 1} onClick={() => setPage(1)} className={`${navCls} disabled:opacity-30`}>
+                Следващата →
+              </button>
+            )}
           </div>
           <div className="grid gap-1" style={cols} role="grid" aria-label="Конкретните дни">
             <div />
@@ -280,7 +324,7 @@ export function GrafikGrid({
                     {own ? " •" : ""}
                   </div>
                   <div className="text-[10px] tabular-nums text-[var(--color-text-tertiary)]">{head.date}</div>
-                  {editable && g && (any || own) && (
+                  {editable && g && day >= today && (any || own) && (
                     <button
                       type="button"
                       onClick={() => change((cur) => (any ? withDayHours(cur, day, []) : resetDay(cur, day)))}
@@ -300,14 +344,27 @@ export function GrafikGrid({
                   const on = g ? hoursFor(g, day).includes(h) : false;
                   const meet = meetingAt.get(`${day}|${h}`);
                   const past = day < today || (day === today && h < nowHour);
+                  if (meet?.ishod) {
+                    return (
+                      <div
+                        key={day}
+                        title={`Среща: ${meet.name} · ${ISHOD_ZNAK[meet.ishod]} ${ISHOD_DUMA[meet.ishod]}`}
+                        className={`flex h-8 items-center justify-center overflow-hidden rounded-[5px] px-0.5 text-[10px] ${ISHOD_CLS[meet.ishod]}`}
+                      >
+                        <span className="truncate">
+                          {ISHOD_ZNAK[meet.ishod]} {meet.name}
+                        </span>
+                      </div>
+                    );
+                  }
                   if (meet) {
                     return (
                       <div
                         key={day}
-                        title={`Среща: ${meet}. Тя си остава — ако не можеш, кажи на сетъра да я премести.`}
+                        title={`Среща: ${meet.name}. Тя си остава — ако не можеш, кажи на сетъра да я премести.`}
                         className="flex h-8 items-center justify-center overflow-hidden rounded-[5px] border border-violet-400/60 bg-violet-500/50 px-0.5 text-[10px] font-semibold text-violet-50"
                       >
-                        <span className="truncate">📅 {meet}</span>
+                        <span className="truncate">📅 {meet.name}</span>
                       </div>
                     );
                   }
@@ -340,6 +397,7 @@ export function GrafikGrid({
               <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-violet-500/70 align-middle" />
               среща
             </span>
+            <span>минала: ✅ дойде · 🙈 не дойде · ❌ отменена · ⚠️ без изход</span>
             <span>• = денят е сменен отделно (↺ го връща като обичайната седмица)</span>
           </div>
         </div>
