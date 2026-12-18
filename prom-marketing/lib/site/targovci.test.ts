@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_CENA, PRIMER, START, USLUGI, evro, komisiona, procentZaSdelka, smetka } from "./targovci";
+import { MIN_CENA, PAKETI, PRIMER, START, USLUGI, evro, komisiona, procentZaSdelka, smetka } from "./targovci";
 
 describe("комисионната на търговеца", () => {
   it("10 % от цената, до цента", () => {
@@ -48,8 +48,9 @@ describe("комисионната на търговеца", () => {
     }
   });
 
-  it("само стартовият пакет и „след това“", () => {
-    expect(USLUGI.map((u) => u.id)).toEqual(["start", "oshte"]);
+  it("само стартовият пакет (2 варианта) и „след това“", () => {
+    expect(USLUGI.map((u) => u.id)).toEqual(["start", "marketing", "oshte"]);
+    expect(PAKETI.map((u) => u.id)).toEqual(["start", "marketing"]);
     expect(START.id).toBe("start");
     expect(START.niva?.map((n) => n.suma)).toEqual([1500, 2500, 3900]);
     expect(START.mesechno).toBe(50);
@@ -59,7 +60,7 @@ describe("комисионната на търговеца", () => {
   });
 
   it("текстовете са без дълго тире и без „Petev.ai“", () => {
-    const t = USLUGI.flatMap((u) => [u.ime, u.kakvo, u.zaKogo, u.sledTova ?? "", ...(u.niva ?? []).map((n) => n.koga)]).join(" ");
+    const t = USLUGI.flatMap((u) => [u.ime, u.kakvo, u.zaKogo, u.sledTova ?? "", u.obuchenie ?? "", ...(u.niva ?? []).map((n) => n.koga)]).join(" ");
     expect(t).not.toMatch(/—|Petev\.ai/);
   });
 });

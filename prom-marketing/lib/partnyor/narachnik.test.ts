@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { USLUGI } from "@/lib/site/targovci";
+import { PAKETI, USLUGI } from "@/lib/site/targovci";
 import * as N from "./narachnik";
 import { VERTICAL_ORDER } from "@/app/demo/verticals";
 import { readFileSync } from "node:fs";
@@ -21,6 +21,9 @@ function vsichkiTekstove(): string {
   for (const a of N.AVTOMATIZACII) parts.push(a.ime, a.kakvo, a.zaKogo, a.kazva, a.vapros);
   for (const b of N.BRANSHOVE) parts.push(b.bransh, b.bolka, b.predlagash);
   for (const q of N.SISTEMI_VAPROSI) parts.push(q.v, q.o);
+  for (const k of N.KOI_VARIANT) parts.push(k.koga, k.predlagash);
+  for (const u of PAKETI) parts.push(u.kakvo, u.zaKogo, u.obuchenie ?? "", u.sledTova ?? "", ...(u.niva ?? []).map((n) => n.koga));
+  parts.push(N.SAOBSHTENIE_VARIANT_2);
   return parts.join("\n");
 }
 
@@ -101,8 +104,22 @@ describe("наръчникът на партньора", () => {
     const po = Object.fromEntries(N.AVTOMATIZACII.map((a) => [a.id, a.cena]));
     expect(po.sait).toBe("oshte");
     expect(po.prilozhenie).toBe("oshte");
-    expect(po.marketing).toBe("start");
+    expect(po.marketing).toBe("marketing");
     expect(N.AVTOMATIZACII.filter((a) => a.cena === "start").length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("стартовият пакет има 2 варианта на една и съща цена (18.12.2026)", () => {
+    const start = USLUGI.find((u) => u.id === "start")!;
+    const mk = USLUGI.find((u) => u.id === "marketing")!;
+    expect(mk.niva?.map((n) => n.suma)).toEqual(start.niva?.map((n) => n.suma));
+    expect([mk.minimum, mk.mesechno, mk.srok, mk.plashtane, mk.sledTova]).toEqual([start.minimum, start.mesechno, start.srok, start.plashtane, start.sledTova]);
+    expect(mk.obuchenie).toMatch(/Уроци всяка седмица няма/);
+    // Готовото съобщение към клиента: на „Вие“, с подписа, без наши стари цени и без линк към екипа.
+    expect(N.SAOBSHTENIE_VARIANT_2).toMatch(/Вие/);
+    expect(N.SAOBSHTENIE_VARIANT_2).toMatch(/🌐 promarketing\.pw$/);
+    expect(N.SAOBSHTENIE_VARIANT_2).not.toMatch(/booking|petevai|€/);
+    expect(vidZaUsluga("marketing")).toBe("izrabotka");
+    expect(N.cenaZaKatalog({ id: "marketing", cena: "marketing" })).toBe("В стартовия пакет „Маркетинг с AI“, от 1 500 € без ДДС.");
   });
 
   it("⛔ няма стари цени и продукти, които вече не продаваме", () => {
