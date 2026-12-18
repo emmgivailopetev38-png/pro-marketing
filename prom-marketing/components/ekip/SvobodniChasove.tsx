@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ISHOD_DUMA, ISHOD_ZNAK, type Ishod, type SvobodniMrezha } from "@/lib/team/kalendar-rules";
+import type { SvobodniMrezha } from "@/lib/team/kalendar-rules";
+import { ISHOD_CLS, ISHOD_DUMA, ISHOD_ZNAK, type Ishod } from "@/lib/team/ishod";
 
 const PRODUKT_ZNAK: Record<string, string> = { ai_avtomatizacii: "🏢", programa: "🎓" };
 
@@ -8,14 +9,6 @@ const dayLabel = (key: string) =>
 
 /** Малкото име — клетката е тясна; цялото име е в подсказката. */
 const kratko = (name: string) => name.trim().split(/\s+/)[0] || name;
-
-/** Минала среща — цветът по изхода (18.12.2026). */
-const ISHOD_CLS: Record<Ishod, string> = {
-  doshal: "border border-sky-400/50 bg-sky-500/15 font-semibold text-sky-100",
-  nedoshal: "border border-rose-400/50 bg-rose-500/15 font-semibold text-rose-100",
-  otmenena: "border border-orange-400/30 bg-orange-500/[0.07] text-orange-200 line-through decoration-orange-300/60",
-  bez: "border border-amber-400/50 bg-amber-400/15 font-semibold text-amber-100",
-};
 
 /** Ред за деня: „4 срещи · ✅ 2 · 🙈 1 · ❌ 1“. */
 function minaliRed(b: Record<Ishod, number>): string | null {

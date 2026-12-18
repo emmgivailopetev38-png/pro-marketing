@@ -8,6 +8,7 @@ import { dayKey } from "@/lib/contacts/followup";
 import { hoursFor, hoursLabel, isLateSlot, type Grafik } from "./grafik-rules";
 import { sofiaLocalToIso } from "./time";
 import type { Produkt } from "@/lib/leads/produkt";
+import { ishodNa, ISHOD_ZNAK, type Ishod } from "./ishod";
 
 export interface CalMeeting {
   id: string;
@@ -125,18 +126,7 @@ export function isMovable(status: string): boolean {
 // ── Какво се е случило (18.12.2026, Ивайло: „да мога да връщаме календарите и назад и да
 // виждам назад какво се е случило“) — изходът на минала среща в календарните мрежи ──
 
-/** дошъл · не дошъл · отменена · без отбелязан изход */
-export type Ishod = "doshal" | "nedoshal" | "otmenena" | "bez";
-
-export function ishodNa(status: string): Ishod {
-  if (status === "completed") return "doshal";
-  if (status === "no_show") return "nedoshal";
-  if (status === "cancelled" || status === "rejected") return "otmenena";
-  return "bez";
-}
-
-export const ISHOD_ZNAK: Record<Ishod, string> = { doshal: "✅", nedoshal: "🙈", otmenena: "❌", bez: "⚠️" };
-export const ISHOD_DUMA: Record<Ishod, string> = { doshal: "дойде", nedoshal: "не дойде", otmenena: "отменена", bez: "без отбелязан изход" };
+export { ishodNa, ISHOD_ZNAK, ISHOD_DUMA, type Ishod } from "./ishod";
 
 /** Срещата е свършила (началото + продължителността са минали). */
 export function svarshila(m: Pick<CalMeeting, "at" | "minutes">, now: Date): boolean {

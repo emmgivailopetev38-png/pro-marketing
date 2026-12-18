@@ -6,7 +6,7 @@ import { homeFor } from "@/lib/team/roles";
 import { feedUrlFor, firstMeetingDay, kalendarObshti, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
 import { broiPoIzhod, kalendarHref, kalendarProzorec, periodOt, plusDni, ponedelnik } from "@/lib/team/kalendar-nazad-rules";
 import { sofiaLocalToIso } from "@/lib/team/time";
-import { buknatiOtMen, busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
+import { buknatiOtMen, busyByCloser, defaultScope, groupByDay, ishodNa, isLive, isMovable, svarshila, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
@@ -261,11 +261,21 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const orgOf = (o?: string | null) => (o ?? "").trim() || "promarketing";
   const canEditGrid =
     !!grafikOf && (ownGrid || actor.kind === "owner" || (me?.role === "manager" && orgOf(me.org) === orgOf(grafikOf.org)));
+  // Срещите в „📅 Календарът“ на човека: предстоящите живи + свършилите с изхода (18.12.2026).
+  // В избрана седмица — срещите на тази седмица; иначе днес + 2 седмици от data.meetings.
   const grafikMeetings = grafikOf && grafikOf.role === "sales"
-    ? data.meetings
-        .filter((m) => m.closerId === grafikOf.id && isLive(m.status) && new Date(m.at).getTime() > now.getTime() - 3_600_000)
-        .map((m) => ({ at: m.at, minutes: m.minutes, name: m.name }))
+    ? (prozorec.podrazbirane ? data.meetings : mrezhaSreshti)
+        .filter((m) => m.closerId === grafikOf.id && (svarshila(m, now) || isLive(m.status)))
+        .map((m) => ({ at: m.at, minutes: m.minutes, name: m.name, ishod: svarshila(m, now) ? ishodNa(m.status) : undefined }))
     : [];
+  const grafikHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g, bk: buknati ? "moi" : null }, per, "grafik");
+  const grafikSedmica = {
+    dni: prozorec.podrazbirane ? null : prozorec.dni,
+    label: prozorec.label,
+    nazad: prozorec.prev ? grafikHref(prozorec.prev) : null,
+    napred: prozorec.next ? grafikHref(prozorec.next) : null,
+    dnes: prozorec.podrazbirane ? null : grafikHref(null),
+  };
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-4";
   const chip = (on: boolean) =>
     `inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
@@ -360,7 +370,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
         )}
 
         {grafikOf && (
-          <section className="rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.05] p-4">
+          <section className="scroll-mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/[0.05] p-4" id="grafik">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🗓 {ownGrid ? "Моят график" : `Графикът на ${grafikOf.name}`}</h2>
@@ -395,6 +405,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                 editable={canEditGrid}
                 self={ownGrid}
                 role={grafikOf.role}
+                sedmica={grafikSedmica}
               />
             </div>
           </section>
