@@ -96,11 +96,12 @@ export function GrafikGrid({
   const izbrana = sedmica?.dni ?? null;
   const shown = izbrana ?? days.slice(page * 7, page * 7 + 7);
 
-  // Срещите по клетки: „2026-11-26|18“ → името и изходът. Отменената се слага първа, за да я
-  // покрие срещата, която се е състояла в същия час.
+  // Срещите по клетки: „2026-11-26|18“ → името и изходът. Последната записана печели, затова редът е:
+  // отменени → свършили → предстоящи (живата среща винаги се вижда), вътре по час.
   const meetingAt = useMemo(() => {
     const map = new Map<string, { name: string; ishod?: Ishod }>();
-    const red = [...meetings].sort((a, b) => Number(b.ishod === "otmenena") - Number(a.ishod === "otmenena"));
+    const rang = (m: GrafikMeeting) => (m.ishod === "otmenena" ? 0 : m.ishod ? 1 : 2);
+    const red = [...meetings].sort((a, b) => rang(a) - rang(b) || a.at.localeCompare(b.at));
     for (const m of red) {
       const local = isoToSofiaLocal(m.at);
       const day = local.slice(0, 10);
@@ -161,7 +162,8 @@ export function GrafikGrid({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav className="flex flex-wrap gap-1.5" aria-label="Изглед на графика">
           <button type="button" className={tabCls(tab === "kal")} onClick={() => setTab("kal")}>
-            📅 {self ? "Моят календар" : "Календарът"} · 2 седмици
+            📅 {self ? "Моят календар" : "Календарът"}
+            {izbrana ? "" : " · 2 седмици"}
           </button>
           <button type="button" className={tabCls(tab === "sedmica")} onClick={() => setTab("sedmica")}>
             🔁 Обичайната седмица
@@ -322,7 +324,7 @@ export function GrafikGrid({
                     {own ? " •" : ""}
                   </div>
                   <div className="text-[10px] tabular-nums text-[var(--color-text-tertiary)]">{head.date}</div>
-                  {editable && g && (any || own) && (
+                  {editable && g && day >= today && (any || own) && (
                     <button
                       type="button"
                       onClick={() => change((cur) => (any ? withDayHours(cur, day, []) : resetDay(cur, day)))}
