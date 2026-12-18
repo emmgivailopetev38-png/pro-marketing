@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { USLUGI } from "@/lib/site/targovci";
+import { PAKETI, USLUGI } from "@/lib/site/targovci";
 import * as N from "./narachnik";
 import { VERTICAL_ORDER } from "@/app/demo/verticals";
 import { readFileSync } from "node:fs";
@@ -22,6 +22,7 @@ function vsichkiTekstove(): string {
   for (const b of N.BRANSHOVE) parts.push(b.bransh, b.bolka, b.predlagash);
   for (const q of N.SISTEMI_VAPROSI) parts.push(q.v, q.o);
   for (const k of N.KOI_VARIANT) parts.push(k.koga, k.predlagash);
+  for (const u of PAKETI) parts.push(u.kakvo, u.zaKogo, u.obuchenie ?? "", u.sledTova ?? "", ...(u.niva ?? []).map((n) => n.koga));
   parts.push(N.SAOBSHTENIE_VARIANT_2);
   return parts.join("\n");
 }
