@@ -193,3 +193,42 @@ describe("buknatiOtMen — „👤 Букнати от мен“ (15.12.2026)", 
     expect(buknatiOtMen(rows, "ivailo")).toEqual([]);
   });
 });
+
+describe("🗓 назад — какво се е случило в мрежите (18.12.2026)", () => {
+  // петък 18.12.2026, 15:00 София (13:00Z)
+  const now = new Date("2026-12-18T13:00:00Z");
+  const cl = [{ id: "g", name: "Георги", grafik: { week: { "1": [12, 13, 14] }, days: {} } }];
+  const ms = [
+    { ...m("a", "2026-12-14T10:00:00Z", "g", null, "completed"), name: "Иван" }, // пон 12:00
+    { ...m("b", "2026-12-14T11:00:00Z", "g", null, "no_show"), name: "Мария" }, // пон 13:00
+    { ...m("c", "2026-12-14T12:00:00Z", "g", null, "cancelled"), name: "Отменен" }, // пон 14:00
+    { ...m("d", "2026-12-14T12:00:00Z", "g", null, "completed"), name: "Петър" }, // пон 14:00 — на мястото на отменения
+    { ...m("e", "2026-12-15T16:00:00Z", "g", null, "accepted"), name: "Висящ" }, // вт 18:00 — без изход
+    { ...m("f", "2026-12-18T14:00:00Z", "g", null, "accepted"), name: "Сега" }, // пт 16:00 — предстои
+  ];
+  const dni = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"];
+
+  it("минала среща стои в часа си с изхода; отменената отстъпва на проведената", async () => {
+    const grid = svobodniChasove(ms, cl, now, dni);
+    expect(grid.days.map((d) => d.day)).toEqual(dni);
+    const pon = grid.days[0].rows[0];
+    const at = (h: number) => pon.cells.find((k) => k.hour === h)!;
+    expect(at(12)).toMatchObject({ st: "minala", ishod: "doshal", name: "Иван", id: "a" });
+    expect(at(13)).toMatchObject({ st: "minala", ishod: "nedoshal" });
+    expect(at(14)).toMatchObject({ st: "minala", ishod: "doshal", name: "Петър" });
+    expect(grid.days[0].minali).toEqual({ doshal: 2, nedoshal: 1, otmenena: 1, bez: 0 });
+    const vt = grid.days[1].rows[0].cells.find((k) => k.hour === 18)!;
+    expect(vt).toMatchObject({ st: "minala", ishod: "bez" });
+    const pt = grid.days[4].rows[0].cells.find((k) => k.hour === 16)!;
+    expect(pt).toMatchObject({ st: "busy", id: "f" });
+    expect(grid.days[0].rows[0].free).toBe(0);
+  });
+
+  it("„Кой кога е зает“ — минал ден с изходите, без графика", () => {
+    const rows = busyByCloser(ms, [{ id: "g", name: "Георги" }], now, dni);
+    expect(rows[0].minal).toBe(true);
+    expect(rows[0].slots[0].times).toEqual(["12:00 ✅", "13:00 🙈", "14:00 ❌", "14:00 ✅"]);
+    expect(rows[4].minal).toBe(false);
+    expect(rows[4].slots[0].times).toEqual(["16:00"]);
+  });
+});
