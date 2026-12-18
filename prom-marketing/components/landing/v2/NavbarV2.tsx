@@ -179,11 +179,11 @@ export function NavbarV2() {
             : undefined
         }
       >
-        <a href="/" aria-label="ProMarketing начало" className="min-w-0 shrink">
+        <a href="/" aria-label="ProMarketing начало" className="min-w-0 shrink lg:shrink-0">
           <Logo markId="pm-nav" />
         </a>
         <ul
-          className="hidden items-center gap-6 whitespace-nowrap text-sm lg:flex"
+          className="hidden items-center gap-4 whitespace-nowrap text-sm lg:flex xl:gap-6"
           style={{ color: "var(--v2-muted)" }}
         >
           {NAV.map((item) => (
@@ -275,7 +275,7 @@ export function NavbarV2() {
           <a
             href="tel:+359877399963"
             aria-label="Обади се: 0877 399 963"
-            className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors lg:inline-flex"
+            className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors xl:inline-flex"
             style={{
               border: "1px solid var(--v2-line)",
               color: "var(--v2-muted)",
