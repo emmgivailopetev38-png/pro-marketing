@@ -4,7 +4,7 @@ import { getTeamActor } from "@/lib/team/session";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { feedUrlFor, firstMeetingDay, kalendarObshti, loadCalendar, loadMeetingsBetween } from "@/lib/team/kalendar";
-import { broiPoIzhod, kalendarHref, periodOt } from "@/lib/team/kalendar-nazad-rules";
+import { broiPoIzhod, kalendarHref, kalendarProzorec, periodOt, plusDni, ponedelnik } from "@/lib/team/kalendar-nazad-rules";
 import { sofiaLocalToIso } from "@/lib/team/time";
 import { buknatiOtMen, busyByCloser, defaultScope, groupByDay, isLive, isMovable, svobodniChasove, visibleMeetings, type CalMeeting, type CalScope, type CalViewer } from "@/lib/team/kalendar-rules";
 import { googleCalendarTemplateUrl } from "@/lib/cal/ics";
@@ -161,10 +161,21 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const obshti = kalendarObshti();
   const istoriaZa = (p: { ot: string; doIzkl: string }) =>
     loadMeetingsBetween(sofiaLocalToIso(`${p.ot}T00:00`) ?? now.toISOString(), sofiaLocalToIso(`${p.doIzkl}T00:00`) ?? now.toISOString(), obshti);
-  const bezParva = periodOt(sp, dnes, null);
+  // 🗓 Календарите назад и напред (18.12.2026): един ?sedmica води и мрежите горе, и историята долу.
+  // Напред — до 6 седмици (свободните часове по-нататък не трябват).
+  const doSedmica = ponedelnik(plusDni(dnes, 42));
+  const bezParva = periodOt(sp, dnes, null, doSedmica);
   const [nav, data, parva, istoriaBezParva] = await Promise.all([ekipNav(actor), loadCalendar(now, 7, 45, true, obshti), firstMeetingDay().catch(() => null), istoriaZa(bezParva)]);
-  const period = periodOt(sp, dnes, parva);
+  const period = periodOt(sp, dnes, parva, doSedmica);
   const istoria = period.ot === bezParva.ot && period.doIzkl === bezParva.doIzkl ? istoriaBezParva : await istoriaZa(period);
+  const prozorec = kalendarProzorec(sp, dnes, parva, doSedmica);
+  // Мрежите за избрана седмица четат същите срещи като историята (всички изходи); без ?sedmica — днес + 6 дни.
+  const mrezhaOtIstoria = !prozorec.podrazbirane && period.vid === "sedmica" && period.ot === prozorec.ot;
+  const mrezhaSreshti = prozorec.podrazbirane
+    ? data.meetings
+    : mrezhaOtIstoria
+      ? istoria.meetings
+      : (await istoriaZa({ ot: prozorec.ot, doIzkl: plusDni(prozorec.ot, 7) })).meetings;
   const viewer: CalViewer =
     actor.kind === "owner" ? { kind: "owner", id: null, name: actor.name, role: "owner" } : { kind: "member", id: actor.member.id, name: actor.member.full_name, role: actor.member.role };
   const closerIds = new Set(data.closers.map((c) => c.id));
@@ -186,7 +197,8 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   // Броячът до чипа: предстоящите + тези в избрания период назад, записани от гледащия.
   const broiBuknati =
     buknatiOtMen(visibleMeetings(data.meetings, viewer, "all", closerIds), moi).filter((m) => m.at >= now.toISOString() && isLive(m.status)).length +
-    buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi).length;
+    // предстоящите живи вече са в първия събираем — тук само миналите и неживите (историята ходи и напред)
+    buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi).filter((m) => !(m.at >= now.toISOString() && isLive(m.status))).length;
   const pastDays = groupByDay([...past].sort((a, b) => a.at.localeCompare(b.at))).reverse();
   const broi = broiPoIzhod(past, now);
   const navHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g, bk: buknati ? "moi" : null }, per);
@@ -203,18 +215,30 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
     ...data.closers.map((c) => ({ id: c.id, name: c.name, org: c.org, grafik: c.grafik, role: "sales" as const })),
     ...data.setters.map((x) => ({ id: x.id, name: x.name, org: x.org, grafik: x.grafik, role: "setter" as const })),
   ];
-  const busy = busyByCloser(
-    data.meetings.filter((m) => m.closerId && closerIds.has(m.closerId)),
-    people,
-    now
+  // Назад в мрежите излиза и който вече не е клоузър, ако е водил среща в тази седмица (без график).
+  // Само срещите в дните на мрежата — data.meetings носи и стари висящи (без таван назад).
+  const dniMrezha = new Set(prozorec.dni);
+  const vodeshti = new Set(
+    mrezhaSreshti.filter((m) => dniMrezha.has(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))).map((m) => m.closerId).filter((x): x is string => !!x)
   );
+  const bivshi = data.members
+    .filter((x) => vodeshti.has(x.id) && !closerIds.has(x.id))
+    .map((x) => ({ id: x.id, name: `${x.full_name}${x.active ? "" : " (бивш)"}`, org: x.org ?? "", grafik: null, role: "sales" as const }));
+  const mrezhaKlozari = [...data.closers, ...bivshi];
+  const mrezhaIds = new Set(mrezhaKlozari.map((c) => c.id));
+  const mrezhaNaKlozari = mrezhaSreshti.filter((m) => m.closerId && mrezhaIds.has(m.closerId));
+  const hora = [...people, ...bivshi.filter((b) => !people.some((p) => p.id === b.id))];
+  const busy = busyByCloser(mrezhaNaKlozari, hora, now, prozorec.dni);
   // 🟢 Свободните часове на клоузърите, час по час (08.12.2026, Сезер) — със срещите на всички клоузъри,
-  // независимо от избрания изглед горе.
-  const svobodni = svobodniChasove(
-    data.meetings.filter((m) => m.closerId && closerIds.has(m.closerId)),
-    data.closers,
-    now
+  // независимо от избрания изглед горе. Назад — какво се е случило в тези часове (18.12.2026).
+  const svobodni = svobodniChasove(mrezhaNaKlozari, mrezhaKlozari, now, prozorec.dni);
+  const sedmicaSluchi = svobodni.days.reduce(
+    (s, d) => ({ doshal: s.doshal + d.minali.doshal, nedoshal: s.nedoshal + d.minali.nedoshal, otmenena: s.otmenena + d.minali.otmenena, bez: s.bez + d.minali.bez }),
+    { doshal: 0, nedoshal: 0, otmenena: 0, bez: 0 }
   );
+  const sedmicaMinali = sedmicaSluchi.doshal + sedmicaSluchi.nedoshal + sedmicaSluchi.otmenena + sedmicaSluchi.bez;
+  const kalHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g, bk: buknati ? "moi" : null }, per, "kalendar");
+  const sedmicaQ = prozorec.podrazbirane ? "" : `&sedmica=${prozorec.ot}`;
   const todayKey = now.toLocaleDateString("sv-SE", { timeZone: TZ });
   const me = actor.kind === "member" ? actor.member : null;
   const isCloser = me?.role === "sales";
@@ -245,7 +269,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-4";
   const chip = (on: boolean) =>
     `inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold ${on ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]" : "border-white/10 text-[var(--color-text-secondary)]"}`;
-  const href = (v: CalScope, c: string | null) => `/ekip/kalendar?v=${v}${c ? `&c=${c}` : ""}`;
+  const href = (v: CalScope, c: string | null) => `/ekip/kalendar?v=${v}${c ? `&c=${c}` : ""}${sedmicaQ}`;
   const total = upcoming.reduce((s, d) => s + d.meetings.length, 0);
 
   return (
@@ -266,7 +290,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                 Моите
               </Link>
             )}
-            <Link href="/ekip/kalendar?v=all&bk=moi" className={chip(buknati)} aria-current={buknati ? "true" : undefined}>
+            <Link href={`/ekip/kalendar?v=all&bk=moi${sedmicaQ}`} className={chip(buknati)} aria-current={buknati ? "true" : undefined}>
               👤 Букнати от мен · {broiBuknati}
             </Link>
             <Link href={href("all", null)} className={chip(scope === "all" && !pick && !buknati)}>
@@ -283,13 +307,55 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
         {/* 📅 Час при Рей или Дани (RevStream): разбор, ролева игра, обсъждане. Консултантът само гледа, без линковете. */}
         {!isKonsultant(me) && <SesiiRevStream />}
 
-        {data.closers.length > 0 && (
-          <section className={card} id="svobodni">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🟢 Свободни часове · кой клоузър кога може · следващите 7 дни</h2>
-            <p className="mb-3 mt-1 text-xs text-[var(--color-text-tertiary)]">
-              Преди да запишеш час, виж тук кой е свободен и кой вече е в календара. Срещата се записва от картата на човека — „Записах среща“.
+        {/* 🗓 Календарите назад и напред (18.12.2026, Ивайло): една лента води мрежите долу и историята. */}
+        <nav id="kalendar" aria-label="Седмица в календара" className="flex scroll-mt-4 flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--color-accent-cyan)]/40 bg-[var(--color-accent-cyan)]/[0.06] px-3 py-2.5">
+          <div>
+            <p className="text-sm font-semibold">
+              🗓 {prozorec.podrazbirane ? "Следващите 7 дни, от днес" : `Седмицата ${prozorec.label}`}
+              {!prozorec.podrazbirane && prozorec.dni.includes(todayKey) ? " · тази седмица" : ""}
             </p>
-            <SvobodniChasove data={svobodni} today={todayKey} />
+            <p className="text-[11px] text-[var(--color-text-tertiary)]">
+              {sedmicaMinali > 0
+                ? `Какво се случи: ${sedmicaMinali} ${sedmicaMinali === 1 ? "среща" : "срещи"} · ✅ ${sedmicaSluchi.doshal} дойдоха · 🙈 ${sedmicaSluchi.nedoshal} не дойдоха · ❌ ${sedmicaSluchi.otmenena} отменени${sedmicaSluchi.bez ? ` · ⚠️ ${sedmicaSluchi.bez} без изход` : ""}`
+                : prozorec.minal
+                  ? "В тази седмица клоузърите нямаха срещи."
+                  : "Върни календара назад, за да видиш какво се е случило — всяка среща стои в часа си с изхода."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {prozorec.prev ? (
+              <Link href={kalHref(prozorec.prev)} className={chip(false)}>
+                ← седмица назад
+              </Link>
+            ) : (
+              <span className={`${chip(false)} opacity-40`}>← началото</span>
+            )}
+            {!prozorec.podrazbirane && (
+              <Link href={kalHref(null)} className={chip(true)}>
+                Днес
+              </Link>
+            )}
+            {prozorec.next ? (
+              <Link href={kalHref(prozorec.next)} className={chip(false)}>
+                седмица напред →
+              </Link>
+            ) : (
+              <span className={`${chip(false)} opacity-40`}>напред →</span>
+            )}
+          </div>
+        </nav>
+
+        {mrezhaKlozari.length > 0 && (
+          <section className={card} id="svobodni">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">
+              {prozorec.minal ? `🗓 Какво се случи · кой клоузър с кого · ${prozorec.label}` : `🟢 Свободни часове · кой клоузър кога може · ${prozorec.label}`}
+            </h2>
+            <p className="mb-3 mt-1 text-xs text-[var(--color-text-tertiary)]">
+              {prozorec.minal
+                ? "Всяка среща стои в часа си с изхода: ✅ дойде · 🙈 не дойде · ❌ отменена · ⚠️ без отбелязан изход. Цъкни името — отваря картона, там е всичко с човека."
+                : "Преди да запишеш час, виж тук кой е свободен и кой вече е в календара. Срещата се записва от картата на човека — „Записах среща“. Минала среща стои с изхода си."}
+            </p>
+            <SvobodniChasove data={svobodni} today={todayKey} kartonZa={canOpen ? (id) => `/ekip/liid/sreshta/${id}` : null} />
           </section>
         )}
 
@@ -335,7 +401,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
         )}
 
         <section className={card}>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🕒 Кой кога е на линия и кога е зает · следващите 7 дни</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🕒 Кой кога е на линия и кога е зает · {prozorec.label}</h2>
           <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
             Преди да запишеш час, виж кой клоузър е на линия и свободен. Двамата клоузъри могат да имат срещи по едно и също време; при „По ред“ системата дава срещата на
             свободния. Извън графика на клоузъра среща не се записва.
@@ -345,7 +411,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               <thead>
                 <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">
                   <th className="px-2 py-2">Ден</th>
-                  {people.map((x) => (
+                  {hora.map((x) => (
                     <th key={x.id} className="px-2 py-2">
                       {x.role === "sales" ? "💼" : "📞"} {x.name}
                     </th>
@@ -354,20 +420,30 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
               </thead>
               <tbody>
                 {busy.map((d) => (
-                  <tr key={d.day} className="border-b border-white/5 align-top">
-                    <td className="px-2 py-2 text-xs capitalize text-[var(--color-text-secondary)]">{shortDay(d.day)}</td>
+                  <tr key={d.day} className={`border-b border-white/5 align-top ${d.day === todayKey ? "bg-[var(--color-accent-cyan)]/[0.05]" : ""}`}>
+                    <td className="px-2 py-2 text-xs capitalize text-[var(--color-text-secondary)]">
+                      {shortDay(d.day)}
+                      {d.day === todayKey ? <span className="block text-[10px] normal-case text-[var(--color-accent-cyan)]">днес</span> : null}
+                    </td>
                     {d.slots.map((s) => (
                       <td key={s.closer} className="px-2 py-2 text-xs tabular-nums">
-                        {s.hours === null ? (
+                        {d.minal ? (
+                          // Мина: графикът не важи — само какво се е случило.
+                          <span className="text-[var(--color-text-secondary)]">
+                            {s.times.length ? `срещи: ${s.times.join(" · ")}` : s.role === "setter" ? "" : <span className="text-[var(--color-text-tertiary)]">нямаше срещи</span>}
+                          </span>
+                        ) : s.hours === null ? (
                           <span className="text-[var(--color-text-tertiary)]">без график</span>
                         ) : s.hours ? (
                           <span className="text-emerald-300">на линия {s.hours} ч.</span>
                         ) : (
                           <span className="text-rose-300/80">не е на линия</span>
                         )}
-                        <span className="block text-[var(--color-text-secondary)]">
-                          {s.times.length ? `срещи: ${s.times.join(" · ")}` : s.hours === "" || s.role === "setter" ? "" : "няма срещи"}
-                        </span>
+                        {!d.minal && (
+                          <span className="block text-[var(--color-text-secondary)]">
+                            {s.times.length ? `срещи: ${s.times.join(" · ")}` : s.hours === "" || s.role === "setter" ? "" : "няма срещи"}
+                          </span>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -422,7 +498,9 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
         <section className={card} id="istoria">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">🗂 История на срещите · {period.label}</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.15em]">
+                {period.ot > ponedelnik(dnes) ? "📋 Срещите в седмицата" : "🗂 История на срещите"} · {period.label}
+              </h2>
               <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
                 {broi.vsichki} срещи · ✅ {broi.doshli} дошли · 🙈 {broi.neDoshli} не дошли · ❌ {broi.otmeneni} отменени
                 {broi.bezIzhod > 0 ? <span className="text-amber-300"> · ⚠️ {broi.bezIzhod} без изход</span> : null}
@@ -442,7 +520,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                   {period.vid === "sedmica" ? "седмица" : "месец"} →
                 </Link>
               ) : (
-                <span className={`${chip(false)} opacity-40`}>днес</span>
+                <span className={`${chip(false)} opacity-40`}>{period.ot > ponedelnik(dnes) ? "напред →" : "днес"}</span>
               )}
               <Link href={navHref(period.smeni)} className={chip(false)}>
                 {period.vid === "sedmica" ? "📆 Целият месец" : "🗓 По седмици"}

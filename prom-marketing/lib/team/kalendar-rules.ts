@@ -122,47 +122,96 @@ export function isMovable(status: string): boolean {
   return status === "accepted" || status === "pending";
 }
 
+// ── Какво се е случило (18.12.2026, Ивайло: „да мога да връщаме календарите и назад и да
+// виждам назад какво се е случило“) — изходът на минала среща в календарните мрежи ──
+
+/** дошъл · не дошъл · отменена · без отбелязан изход */
+export type Ishod = "doshal" | "nedoshal" | "otmenena" | "bez";
+
+export function ishodNa(status: string): Ishod {
+  if (status === "completed") return "doshal";
+  if (status === "no_show") return "nedoshal";
+  if (status === "cancelled" || status === "rejected") return "otmenena";
+  return "bez";
+}
+
+export const ISHOD_ZNAK: Record<Ishod, string> = { doshal: "✅", nedoshal: "🙈", otmenena: "❌", bez: "⚠️" };
+export const ISHOD_DUMA: Record<Ishod, string> = { doshal: "дойде", nedoshal: "не дойде", otmenena: "отменена", bez: "без отбелязан изход" };
+
+/** Срещата е свършила (началото + продължителността са минали). */
+export function svarshila(m: Pick<CalMeeting, "at" | "minutes">, now: Date): boolean {
+  return new Date(m.at).getTime() + Math.max(1, m.minutes) * 60_000 <= now.getTime();
+}
+
+/** Дните на мрежата: число — от днес напред (както досега); списък — точно тези дни. */
+function dniOt(days: number | readonly string[], now: Date): string[] {
+  if (typeof days !== "number") return [...days];
+  const out: string[] = [];
+  for (let i = 0; out.length < days && i < days + 2; i++) {
+    const d = dayKey(new Date(now.getTime() + i * 86_400_000));
+    if (!out.includes(d)) out.push(d);
+  }
+  return out;
+}
+
+export interface BusyDen {
+  day: string;
+  /** целият ден е минал — графикът не се показва, само какво се е случило */
+  minal: boolean;
+  slots: Array<{ closer: string; times: string[]; hours: string | null; role: "sales" | "setter" }>;
+}
+
 /**
- * Заетите часове на всеки клоузър за следващите дни — за сетъра, преди да запише час.
+ * Заетите часове на всеки клоузър по дни — за сетъра, преди да запише час. Минала среща
+ * излиза с изхода си („10:00 ✅“), предстояща — само жива.
  * `hours`: кога е на линия по графика („18–21“); "" = не е на линия; null = няма график.
  */
 export function busyByCloser(
   meetings: CalMeeting[],
   closers: Array<{ id: string; name: string; grafik?: Grafik | null; role?: "sales" | "setter" }>,
   now: Date,
-  days = 7
-): Array<{ day: string; slots: Array<{ closer: string; times: string[]; hours: string | null; role: "sales" | "setter" }> }> {
-  const out: Array<{ day: string; slots: Array<{ closer: string; times: string[]; hours: string | null; role: "sales" | "setter" }> }> = [];
-  for (let i = 0; i < days; i++) {
-    const day = dayKey(new Date(now.getTime() + i * 86_400_000));
-    const slots = closers.map((c) => ({
+  days: number | readonly string[] = 7
+): BusyDen[] {
+  const dnes = dayKey(now);
+  return dniOt(days, now).map((day) => ({
+    day,
+    minal: day < dnes,
+    slots: closers.map((c) => ({
       closer: c.name,
       hours: c.grafik ? hoursLabel(hoursFor(c.grafik, day)) : null,
       role: c.role ?? "sales",
       times: meetings
-        .filter((m) => m.closerId === c.id && isLive(m.status) && dayKey(m.at) === day && new Date(m.at).getTime() > now.getTime() - 3_600_000)
+        .filter((m) => m.closerId === c.id && dayKey(m.at) === day && (svarshila(m, now) || isLive(m.status)))
         .sort((a, b) => a.at.localeCompare(b.at))
-        .map((m) => new Date(m.at).toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" })),
-    }));
-    out.push({ day, slots });
-  }
-  return out;
+        .map((m) => {
+          const t = new Date(m.at).toLocaleTimeString("bg-BG", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" });
+          return svarshila(m, now) ? `${t} ${ISHOD_ZNAK[ishodNa(m.status)]}` : t;
+        }),
+    })),
+  }));
 }
 
 // ── „🟢 Свободни часове“ — мрежата за сетъра (08.12.2026, Сезер: „в календара да мога да
 // виждам кои са свободни часове, кои хора са в календара — календарът нищо не ми показва“) ──
 
-/** free = може да се запише · late = 🌙 късен час (само сетърът) · busy = има среща · off = не е на линия · past = мина */
-export type ChasSt = "free" | "late" | "busy" | "off" | "past";
+/**
+ * free = може да се запише · late = 🌙 късен час (само сетърът) · busy = има среща ·
+ * off = не е на линия · past = мина · minala = мина и в нея имаше среща (с изхода ѝ, 18.12.2026)
+ */
+export type ChasSt = "free" | "late" | "busy" | "off" | "past" | "minala";
 
 export interface ChasKletka {
   hour: number;
   st: ChasSt;
   /** стойността за „Записах среща“ („2026-12-09T14:00“, София) */
   local: string;
-  /** при busy: кой е в този час и за кое е */
+  /** при busy / minala: кой е в този час и за кое е */
   name?: string;
   produkt?: Produkt | null;
+  /** при busy / minala: срещата — за „картонът →“ */
+  id?: string;
+  /** при minala: какво се е случило */
+  ishod?: Ishod;
 }
 
 export interface SvobodniRed {
@@ -177,7 +226,8 @@ export interface SvobodniRed {
 
 export interface SvobodniMrezha {
   hours: number[];
-  days: Array<{ day: string; rows: SvobodniRed[] }>;
+  /** `minali` — колко срещи са минали в деня и с какъв изход (всяка среща веднъж) */
+  days: Array<{ day: string; rows: SvobodniRed[]; minali: Record<Ishod, number> }>;
 }
 
 /**
@@ -186,31 +236,32 @@ export interface SvobodniMrezha {
  * а извън графика — само късният час в делник до 20:00.
  */
 export function svobodniChasove(
-  meetings: ReadonlyArray<Pick<CalMeeting, "at" | "minutes" | "name" | "status" | "closerId" | "produkt">>,
+  meetings: ReadonlyArray<Pick<CalMeeting, "at" | "minutes" | "name" | "status" | "closerId" | "produkt"> & { id?: string }>,
   closers: ReadonlyArray<{ id: string; name: string; grafik?: Grafik | null }>,
   now: Date,
-  days = 7,
+  days: number | readonly string[] = 7,
   leadMinutes = 30
 ): SvobodniMrezha {
-  const dayList: string[] = [];
-  for (let i = 0; dayList.length < days && i < days + 2; i++) {
-    const d = dayKey(new Date(now.getTime() + i * 86_400_000));
-    if (!dayList.includes(d)) dayList.push(d);
-  }
-  const live = meetings.filter((m) => m.closerId && isLive(m.status));
+  const dayList = dniOt(days, now);
+  const sClosar = meetings.filter((m) => m.closerId);
   const minStart = now.getTime() + leadMinutes * 60_000;
+  // В един минал час може да има отменена и после друга среща — показва се тази, която се е състояла.
+  const red = (m: { status: string }) => (ishodNa(m.status) === "otmenena" ? 1 : 0);
 
   const cell = (c: { id: string; grafik?: Grafik | null }, day: string, hour: number): ChasKletka => {
     const local = `${day}T${String(hour).padStart(2, "0")}:00`;
     const iso = sofiaLocalToIso(local);
     const s = iso ? new Date(iso).getTime() : NaN;
     const e = s + 3_600_000;
-    const hit = live.find((m) => {
+    const hits = sClosar.filter((m) => {
       if (m.closerId !== c.id) return false;
       const bs = new Date(m.at).getTime();
       return bs < e && s < bs + Math.max(1, m.minutes) * 60_000;
     });
-    if (hit) return { hour, st: "busy", local, name: hit.name, produkt: hit.produkt ?? null };
+    const hit = hits.find((m) => isLive(m.status) && !svarshila(m, now));
+    if (hit) return { hour, st: "busy", local, name: hit.name, produkt: hit.produkt ?? null, id: hit.id };
+    const mina = hits.filter((m) => svarshila(m, now)).sort((a, b) => red(a) - red(b))[0];
+    if (mina) return { hour, st: "minala", local, name: mina.name, produkt: mina.produkt ?? null, id: mina.id, ishod: ishodNa(mina.status) };
     if (!iso || s < minStart) return { hour, st: "past", local };
     const g = c.grafik ?? null;
     if (!g) return { hour, st: "off", local };
@@ -226,20 +277,26 @@ export function svobodniChasove(
     day,
     rows: closers.map((c) => ({ c, cells: Array.from({ length: 24 }, (_, h) => cell(c, day, h)) })),
   }));
-  for (const d of all) for (const r of d.rows) for (const k of r.cells) if (k.st === "free" || k.st === "busy" || k.st === "late") {
+  for (const d of all) for (const r of d.rows) for (const k of r.cells) if (k.st === "free" || k.st === "busy" || k.st === "late" || k.st === "minala") {
     lo = Math.min(lo, k.hour);
     hi = Math.max(hi, k.hour);
   }
   const hours = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const ids = new Set(closers.map((c) => c.id));
   return {
     hours,
-    days: all.map((d) => ({
-      day: d.day,
-      rows: d.rows.map(({ c, cells }) => {
-        const shown = cells.filter((k) => k.hour >= lo && k.hour <= hi);
-        return { id: c.id, name: c.name, scheduled: !!c.grafik, cells: shown, free: shown.filter((k) => k.st === "free").length };
-      }),
-    })),
+    days: all.map((d) => {
+      const minali: Record<Ishod, number> = { doshal: 0, nedoshal: 0, otmenena: 0, bez: 0 };
+      for (const m of sClosar) if (ids.has(m.closerId!) && dayKey(m.at) === d.day && svarshila(m, now)) minali[ishodNa(m.status)]++;
+      return {
+        day: d.day,
+        minali,
+        rows: d.rows.map(({ c, cells }) => {
+          const shown = cells.filter((k) => k.hour >= lo && k.hour <= hi);
+          return { id: c.id, name: c.name, scheduled: !!c.grafik, cells: shown, free: shown.filter((k) => k.st === "free").length };
+        }),
+      };
+    }),
   };
 }
 
