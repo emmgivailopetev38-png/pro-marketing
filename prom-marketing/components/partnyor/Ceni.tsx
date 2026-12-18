@@ -1,5 +1,6 @@
-import { DNI_ZAKRILA, KOMISIONA, KOMISIONA_POVISHENA, MIN_CENA, PRAG_POVISHENA, START, USLUGI, VAPROSI, evro, komisiona } from "@/lib/site/targovci";
-import { VAPROSI_NUZHDA, imeNaUsluga, zaPartnyor } from "@/lib/partnyor/narachnik";
+import { DNI_ZAKRILA, KOMISIONA, KOMISIONA_POVISHENA, MIN_CENA, PAKETI, PRAG_POVISHENA, START, USLUGI, VAPROSI, evro, komisiona, type Usluga } from "@/lib/site/targovci";
+import { KOI_VARIANT, SAOBSHTENIE_VARIANT_2, VAPROSI_NUZHDA, imeNaUsluga, zaPartnyor } from "@/lib/partnyor/narachnik";
+import { KopiraiViber } from "./ui";
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const ZELENO = { color: "#34d399" } as const;
@@ -22,10 +23,53 @@ function Red({ ime, children }: { ime: string; children: React.ReactNode }) {
   );
 }
 
-/** „💶 Цени и твоите %“: първо стартовият пакет, после „след това“, после условията. */
+/** Картата на един вариант на стартовия пакет: какво е, колко трае, нивата и твоите %. */
+function Paket({ u, nomer }: { u: Usluga; nomer: number }) {
+  const podrazhka = u.mesechno;
+  return (
+    <div className={`pt-item${nomer === 1 ? " hot" : ""}`}>
+      <span className="pt-muted" style={{ fontSize: 13 }}>
+        Вариант {nomer}
+      </span>
+      <br />
+      <b style={{ fontSize: 18 }}>⭐ {imeNaUsluga(u)}</b>
+      <p style={{ margin: "6px 0" }}>{zaPartnyor(u.kakvo)}</p>
+      <p className="pt-muted" style={{ margin: 0 }}>
+        👉 За кого: {zaPartnyor(u.zaKogo)}
+      </p>
+
+      <table className="pt-table" style={{ marginTop: 10 }}>
+        <tbody>
+          <Red ime="⏱ Колко трае">{u.srok}</Red>
+          {u.obuchenie && <Red ime="🎓 Обучението">{u.obuchenie}</Red>}
+          <Red ime="💶 Цената, еднократно">
+            {u.niva?.map((n) => (
+              <div key={n.suma} style={{ marginBottom: 8 }}>
+                <b>{evro(n.suma)}</b> <span className="pt-muted">{n.koga}</span>
+                <br />
+                <span style={ZELENO}>
+                  ти: {evro(komisiona(n.suma))} · от {PRAG_POVISHENA}-ата сделка {evro(komisiona(n.suma, KOMISIONA_POVISHENA))}
+                </span>
+              </div>
+            ))}
+          </Red>
+          <Red ime="💳 Плащане">{u.plashtane}. Процента си взимаш от двете части.</Red>
+          <Red ime="🔁 После, на месец">
+            <div>AI планът: 20–100 €, плаща се направо на ChatGPT или Claude. От него комисионна няма.</div>
+            <div style={{ marginTop: 4 }}>
+              Поддръжката на системата: {evro(podrazhka)}. <span style={ZELENO}>ти: {evro(komisiona(podrazhka))} на месец</span>, докато клиентът плаща.
+            </div>
+          </Red>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** „💶 Цени и твоите %“: двата варианта на стартовия пакет, кой кога, после „след това“ и условията. */
 export function Ceni() {
   const vaprosi = VAPROSI.filter((q) => !/Пловдив/.test(q.o)).map((q) => (q.v === MOI_KLIENT.v ? MOI_KLIENT : { v: zaPartnyor(q.v), o: zaPartnyor(q.o) }));
-  const oshte = USLUGI.filter((u) => u.id !== START.id);
+  const oshte = USLUGI.filter((u) => !u.niva);
   const podrazhka = START.mesechno;
   return (
     <>
@@ -34,46 +78,42 @@ export function Ceni() {
         <p style={{ marginTop: 0 }}>
           Всички цени са без ДДС. Под {evro(MIN_CENA)} не продаваме. Нагоре вдигаш свободно и твоите проценти растат с цената.
         </p>
+        <p>
+          Стартовият пакет има <b>2 варианта</b>. Цената и плащането са едни и същи. Разликата е кой върши работата: в първия учим собственика и екипа, във втория маркетинга го правим ние, а собственикът само снима и одобрява.
+        </p>
 
-        <div className="pt-item hot">
-          <b style={{ fontSize: 18 }}>⭐ {imeNaUsluga(START)}</b>
-          <p style={{ margin: "6px 0" }}>{zaPartnyor(START.kakvo)}</p>
-          <p className="pt-muted" style={{ margin: 0 }}>
-            👉 За кого: {zaPartnyor(START.zaKogo)}
-          </p>
+        {PAKETI.map((u, i) => (
+          <Paket key={u.id} u={u} nomer={i + 1} />
+        ))}
 
-          <table className="pt-table" style={{ marginTop: 10 }}>
-            <tbody>
-              <Red ime="⏱ Колко трае">{START.srok}, с 1 или 2 срещи на седмица с Ивайло и IT екипа.</Red>
-              <Red ime="💶 Цената, еднократно">
-                {START.niva?.map((n) => (
-                  <div key={n.suma} style={{ marginBottom: 8 }}>
-                    <b>{evro(n.suma)}</b> <span className="pt-muted">{n.koga}</span>
-                    <br />
-                    <span style={ZELENO}>
-                      ти: {evro(komisiona(n.suma))} · от {PRAG_POVISHENA}-ата сделка {evro(komisiona(n.suma, KOMISIONA_POVISHENA))}
-                    </span>
-                  </div>
-                ))}
-              </Red>
-              <Red ime="💳 Плащане">{START.plashtane}. Процента си взимаш от двете части.</Red>
-              <Red ime="🔁 После, на месец">
-                <div>AI планът: 20–100 €, плаща се направо на ChatGPT или Claude. От него комисионна няма.</div>
-                <div style={{ marginTop: 4 }}>
-                  Поддръжката на системата: {evro(podrazhka)}. <span style={ZELENO}>ти: {evro(komisiona(podrazhka))} на месец</span>, докато клиентът плаща.
-                </div>
-              </Red>
-            </tbody>
-          </table>
-
+        <div className="pt-item">
+          <b>🤔 Кой вариант да предложиш</b>
+          {KOI_VARIANT.map((k) => (
+            <div key={k.koga} className="pt-q">
+              <div className="pt-muted">{k.koga}</div>
+              <div>👉 {k.predlagash}</div>
+            </div>
+          ))}
+          <div className="pt-q">
+            <b>Ако те питат „Трябва ли да се уча всяка седмица?“</b>
+            <div>Не е нужно. Ако нямате време, маркетинга го правим ние и системата върви сама. Вие само снимате и одобрявате. Обучението е кратко, колкото да можете да я управлявате.</div>
+          </div>
           <div className="pt-q">
             <b>Ако те питат „Еднократно ли е?“</b>
-            <div>Да. Цената от {evro(MIN_CENA)} е за изработката и обучението и се плаща на 2 части.</div>
+            <div>Да. Цената от {evro(MIN_CENA)} е за изработката и обучението и се плаща на 2 части. И при двата варианта е същата.</div>
           </div>
           <div className="pt-q">
             <b>Ако те питат „После на месец има ли нещо?“</b>
             <div>Да, две неща: AI планът 20–100 € към платформата и поддръжката {evro(podrazhka)} към нас.</div>
           </div>
+          <div className="pt-q">
+            <b>📲 Готово съобщение за клиента, за втория вариант</b>
+            <div style={{ whiteSpace: "pre-line" }}>{SAOBSHTENIE_VARIANT_2}</div>
+            <KopiraiViber text={SAOBSHTENIE_VARIANT_2} small />
+          </div>
+          <p className="pt-muted" style={{ margin: "8px 0 0" }}>
+            Като каже кой вариант иска: „💳 Поискай проформа“ под фирмата и избираш същата услуга.
+          </p>
         </div>
 
         {oshte.map((u) => (

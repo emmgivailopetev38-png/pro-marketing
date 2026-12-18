@@ -55,7 +55,7 @@ export const DOGOVOR_VIDOVE: Record<DogovorVid, { ime: string; zaglavie: string;
     ime: "🛠 Изработка + поддръжка",
     zaglavie: "ДОГОВОР ЗА ИЗРАБОТКА И ПОДДРЪЖКА",
     za: "Стартовият пакет и всичко след него: нова система, сайт, приложение.",
-    uslugi: ["start", "oshte"],
+    uslugi: ["start", "marketing", "oshte"],
   },
   abonament: {
     ime: "🔁 Месечен абонамент",
