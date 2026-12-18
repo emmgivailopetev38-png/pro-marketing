@@ -12,6 +12,10 @@ import { readMeetingNotes } from "./sreshta-belezhki";
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { sourceLabel } from "./liidove-rules";
 import { izklyucheniyaNaEkipa } from "./za-ekipa";
+import { loadBukval, PRAZEN_BUKVAL } from "./bukval";
+import { drugBukval } from "./bukval-rules";
+import { bukerNaSreshta } from "./sreshti-filtar-rules";
+import { chetiZatvoren, eWonAkt, wonMetaBezPari, wonZaglavieBezPari, type ZatvorenPanel } from "./zatvoren-rules";
 import { aktVidimZa, kartonVidimZa, lichnoDemoAkt, PARI_TIPOVE, sreshtaVidimaZa, type KartonAkt, type KartonSreshta, type KartonViewer } from "./karton-rules";
 
 /**
@@ -42,6 +46,8 @@ export interface Karton {
   sourceRaw: string | null;
   createdAt: string;
   owner: string | null;
+  /** собственикът на картона (id) — кой може да го затвори от тук (същото като canTouchContact) */
+  ownerId: string | null;
   setter: string | null;
   nextFollowup: string | null;
   dealValue: number | null;
@@ -52,6 +58,10 @@ export interface Karton {
   aktVidimi: number;
   sreshti: KartonSreshta[];
   demota: KartonDemo[];
+  /** кой букна лийда — човекът от екипа, записал първата му среща (18.12.2026, Сезер); null — няма такъв */
+  bukval: string | null;
+  /** „✅ ЗАТВОРЕН“ — последната „🏆 Спечелен“, само когато картонът е на етап won; сумите — само с право за пари */
+  zatvoren: ZatvorenPanel | null;
 }
 
 type Sb = ReturnType<typeof createServiceClient>;
@@ -124,7 +134,7 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
   const lichni = lichniPatishta();
   const member = viewer.kind === "member";
 
-  const [members, akt, demoAkt, bookings, ad, produktAkt, pariBroi] = await Promise.all([
+  const [members, akt, demoAkt, bookings, ad, produktAkt, pariBroi, wonAkt] = await Promise.all([
     listMembers(),
     sb
       .from("contact_activities")
@@ -149,22 +159,40 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     member && !viewer.pari
       ? sb.from("contact_activities").select("id", { count: "exact", head: true }).eq("contact_id", id).in("activity_type", [...PARI_TIPOVE])
       : Promise.resolve({ count: 0 }),
+    // ✅ ЗАТВОРЕН: последната „🏆 Спечелен“ (salesAction „won“) — с начина на плащане.
+    k.stage === "won"
+      ? sb
+          .from("contact_activities")
+          .select("occurred_at, created_by, metadata")
+          .eq("contact_id", id)
+          .eq("activity_type", "stage_change")
+          .eq("metadata->>to", "won")
+          .order("occurred_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const bukvalIdx = await loadBukval(sb, members).catch(() => PRAZEN_BUKVAL);
 
   const byId = new Map(members.map((m) => [m.id, m]));
   const ekipIds = new Set(members.map((m) => m.id));
   const owner = k.owner_id ? byId.get(k.owner_id) ?? null : null;
 
   type AktRed = { id: string; activity_type: string; title: string | null; body: string | null; occurred_at: string; created_by: string | null; metadata: Record<string, unknown> | null };
-  const vsichkiAkt: KartonAkt[] = ((akt.data ?? []) as AktRed[]).map((a) => ({
-    id: a.id,
-    type: a.activity_type,
-    title: a.title,
-    body: a.body,
-    at: a.occurred_at,
-    by: a.created_by,
-    metadata: a.metadata,
-  }));
+  const vidiPari = viewer.kind === "owner" || viewer.pari;
+  const vsichkiAkt: KartonAkt[] = ((akt.data ?? []) as AktRed[]).map((a) => {
+    // „🏆 Спечелен · услуга · 1500 € · разсрочено: депозит …“ — без право за пари само „🏆 Спечелен · услуга“.
+    const skrii = !vidiPari && eWonAkt({ activity_type: a.activity_type, metadata: a.metadata });
+    return {
+      id: a.id,
+      type: a.activity_type,
+      title: skrii ? wonZaglavieBezPari(a.title) : a.title,
+      body: a.body,
+      at: a.occurred_at,
+      by: a.created_by,
+      metadata: skrii ? wonMetaBezPari(a.metadata) : a.metadata,
+    };
+  });
   const pokazani = vsichkiAkt.filter((a) => aktVidimZa(a, viewer, lichni));
   const obshto = akt.count ?? vsichkiAkt.length;
   const demoRedove = (demoAkt.data ?? []) as DemoAktRed[];
@@ -177,6 +205,9 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     .filter((b) => !(b.raw_payload && typeof b.raw_payload === "object" && (b.raw_payload as Record<string, unknown>).moved_to))
     .map((b) => {
       const cl = closerNaSreshta(b.raw_payload, owner, byId);
+      const raw = b.raw_payload && typeof b.raw_payload === "object" ? (b.raw_payload as Record<string, unknown>) : null;
+      const bi = bukvalIdx.zaSreshta(b.id);
+      const drug = drugBukval(bukerNaSreshta(raw, null, members), bi?.liid ?? null);
       return {
         id: b.id,
         at: b.scheduled_at,
@@ -185,6 +216,8 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
         closerId: cl.closerId,
         closer: cl.closer,
         bookedBy: bookedByOf(b.raw_payload),
+        bukval: drug?.ime ?? null,
+        poredna: bi?.poredna ?? null,
         recording: b.recording_url,
         meetUrl: b.meeting_url,
         notes: readMeetingNotes(b.raw_payload),
@@ -213,6 +246,14 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     status: demoStatus(z, demoRedove),
   }));
 
+  const w = (wonAkt.data ?? null) as { occurred_at: string; created_by: string | null; metadata: Record<string, unknown> | null } | null;
+  const pari = viewer.kind === "owner" || viewer.pari;
+  let zatvoren: ZatvorenPanel | null = null;
+  if (k.stage === "won") {
+    const z = chetiZatvoren({ at: w?.occurred_at ?? null, by: w?.created_by ?? null, metadata: w?.metadata ?? null });
+    zatvoren = pari ? z : { ...z, suma: null, depozit: null, ostatak: null };
+  }
+
   const adRow = (ad.data ?? null) as { campaign_name: string | null; ad_name: string | null; form_name: string | null } | null;
   return {
     id: k.id,
@@ -227,6 +268,7 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     sourceRaw: k.source,
     createdAt: k.created_at,
     owner: owner?.full_name ?? null,
+    ownerId: k.owner_id,
     setter: k.routed_to ? byId.get(k.routed_to)?.full_name ?? null : null,
     nextFollowup: k.next_followup_at,
     dealValue: viewer.kind === "owner" || viewer.pari ? k.deal_value_eur : null,
@@ -235,6 +277,8 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     aktVidimi,
     sreshti,
     demota,
+    bukval: bukvalIdx.zaChovek(k.email, k.phone)?.ime ?? null,
+    zatvoren,
   };
 }
 

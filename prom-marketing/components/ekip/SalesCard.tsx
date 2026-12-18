@@ -15,6 +15,7 @@ import { PayLinks } from "./PayLinks";
 import { PokazhiVsichko } from "./PokazhiVsichko";
 import { ZatopliPanel } from "./Zatoplyane";
 import { ProduktChip } from "./ProduktChip";
+import { PlashtaneFields } from "./PlashtaneFields";
 
 /**
  * Един картон в таблото на продавача. Отгоре кой е и докъде е, после
@@ -301,6 +302,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             ))}
           </select>
           <input name="deal_value" inputMode="decimal" placeholder="сума на сделката в € (с ДДС)" defaultValue={row.deal_value_eur ?? ""} className={FIELD} />
+          <PlashtaneFields />
           <input name="note" placeholder="какво точно купи, кога стартира" className={FIELD} />
           <Submit tone="win">🏆 Отбележи спечелен</Submit>
         </form>

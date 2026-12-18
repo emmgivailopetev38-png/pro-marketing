@@ -41,6 +41,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     summary: `👤 ${m.name}${m.business ? ` (${m.business})` : ""}${m.closer ? ` · води ${m.closer}` : ""}`,
     description: [
       m.closer ? `Води: ${m.closer}` : null,
+      // Букналият лийда, ако е друг (18.12.2026, Сезер) — „Букна: Сезер“ над „Записа: Джордж“.
+      m.bukval ? `Букна: ${m.bukval}` : null,
       m.bookedBy ? `Записа: ${m.bookedBy}` : null,
       m.phone ? `Телефон: ${m.phone}` : null,
       m.meetUrl ? `Meet: ${m.meetUrl}` : null,

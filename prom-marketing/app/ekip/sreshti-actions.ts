@@ -16,6 +16,7 @@ import { canMarkOutcome, salesNaDrugKarton } from "@/lib/team/visyashti-rules";
 import { isMeetingOutcome, outcomePlan, pregovoriTitle, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
 import { isServiceType } from "@/lib/team/service-types";
 import { salesAction } from "@/app/ekip/prodazhbi/actions";
+import { proveriPlashtane } from "@/lib/team/zatvoren-rules";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
 import { activeCloserIds } from "@/lib/team/visyashti";
@@ -72,6 +73,18 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
   if (outcome === "closed" && !isServiceType(String(formData.get("service_type") ?? ""))) {
     return { ok: false, error: "Избери вид услуга — по нея се смята комисионната." };
   }
+  // Начинът на плащане (18.12.2026, Сезер) — проверява се преди всичко, за да не остане срещата с половин запис.
+  if (outcome === "closed") {
+    const v = Number(String(formData.get("deal_value") ?? "").replace(",", "."));
+    const pl = proveriPlashtane({
+      plashtane: String(formData.get("plashtane") ?? ""),
+      depozit: String(formData.get("depozit_eur") ?? ""),
+      srok: String(formData.get("srok_meseci") ?? ""),
+      vnoski: String(formData.get("vnoski") ?? ""),
+      suma: Number.isFinite(v) && v > 0 ? Math.round(v) : null,
+    });
+    if (!pl.ok) return { ok: false, error: pl.error };
+  }
 
   const sb = createServiceClient();
   const { data: b } = await sb
@@ -114,8 +127,10 @@ export async function meetingOutcomeAction(_prev: EkipActionResult | null, formD
     fd.set("action", plan.salesKind);
     fd.set("deal_value", String(formData.get("deal_value") ?? ""));
     fd.set("note", note);
-    if (plan.salesKind === "won") fd.set("service_type", String(formData.get("service_type") ?? ""));
-    else fd.set("remind_preset", "3d");
+    if (plan.salesKind === "won") {
+      fd.set("service_type", String(formData.get("service_type") ?? ""));
+      for (const k of ["plashtane", "depozit_eur", "srok_meseci", "vnoski"]) fd.set(k, String(formData.get(k) ?? ""));
+    } else fd.set("remind_preset", "3d");
     const sr = await salesAction(null, fd);
     if (!sr.ok) return { ok: false, error: sr.error ?? "Не се записа." };
     salesMsg = sr.message ?? "";

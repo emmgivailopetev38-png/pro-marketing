@@ -24,6 +24,10 @@ export interface KartonSreshta {
   closerId: string | null;
   closer: string | null;
   bookedBy: string | null;
+  /** букналият лийда, когато е друг (не записалият тази среща) — „👤 Букна: Сезер“ (18.12.2026) */
+  bukval?: string | null;
+  /** коя поред е срещата на човека — „записа 2-рата среща: Джордж“ */
+  poredna?: number | null;
   recording: string | null;
   meetUrl: string | null;
   notes: MeetingNote[];

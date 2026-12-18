@@ -195,6 +195,12 @@ export function setterDqSreshti(rows: ReadonlyArray<{ activity_type: string; met
 
 export interface SreshtaZaFiltar {
   buker: Buker;
+  /**
+   * Букналият ЛИЙДА, когато е друг човек от екипа (записал първата среща на човека) —
+   * 18.12.2026, Сезер: „тези, които аз съм ги букнал, да са завинаги, че аз съм ги букнал“.
+   * Филтърът „кой е букнал“ го включва; числата (таблото, napredak) — не.
+   */
+  bukval?: Buker | null;
   produkt: Produkt | null;
   izhod: Izhod | null;
   /** жива и още не е започнала */
@@ -272,7 +278,8 @@ export function vStatus(r: SreshtaZaFiltar, st: StatusFiltar): boolean {
 
 function vBuker(r: SreshtaZaFiltar, bk: string | null, moi: string): boolean {
   if (!bk) return true;
-  return r.buker.param === (bk === "moi" ? moi : bk);
+  const t = bk === "moi" ? moi : bk;
+  return r.buker.param === t || (!!r.bukval && r.bukval.param === t);
 }
 
 function vProdukt(r: SreshtaZaFiltar, pr: ProduktFiltar | null): boolean {
@@ -385,10 +392,12 @@ export function chipove(
   const broiBk = (param: string | null) => zaBk.filter((r) => vBuker(r, param, opts.moi)).length;
   const hora = new Map<string, { b: Buker; total: number }>();
   for (const r of rows) {
-    if (r.buker.param === opts.moi) continue;
-    const h = hora.get(r.buker.param) ?? { b: r.buker, total: 0 };
-    h.total++;
-    hora.set(r.buker.param, h);
+    for (const b of r.bukval ? [r.buker, r.bukval] : [r.buker]) {
+      if (b.param === opts.moi) continue;
+      const h = hora.get(b.param) ?? { b, total: 0 };
+      h.total++;
+      hora.set(b.param, h);
+    }
   }
   // „🙋 Сам“ стои винаги — Сезер иска да вижда и записалите се сами.
   if (!hora.has(SAM.param)) hora.set(SAM.param, { b: SAM, total: 0 });

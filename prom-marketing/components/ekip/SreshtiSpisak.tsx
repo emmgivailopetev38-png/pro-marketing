@@ -1,5 +1,5 @@
 import type { SreshtaFiltarRed } from "@/lib/team/sreshti-filtar";
-import { IZHOD_LABEL, IZHOD_TON, type Buker } from "@/lib/team/sreshti-filtar-rules";
+import { bukerEtiket, IZHOD_LABEL, IZHOD_TON, type Buker } from "@/lib/team/sreshti-filtar-rules";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { CopyLink } from "./KalendarTools";
 import { viberGrupaTekst } from "@/lib/team/viber-grupa-rules";
@@ -8,6 +8,8 @@ import { EK_EMPTY, EK_H2, ekBadge } from "./ui";
 import { ProduktChip } from "./ProduktChip";
 import { MeetingCall } from "./MeetingCall";
 import { MeetingNotes } from "./MeetingNotes";
+import { ZatvorenChipView } from "./ZatvorenKarta";
+import { zapisaPorednaEtiket } from "@/lib/team/bukval-rules";
 
 /**
  * „📅 Срещите“ в Звънене — всяка среща по филтрите (09.12.2026, Сезер: „да видя кой,
@@ -64,6 +66,7 @@ export function SreshtiSpisak({
                   ) : (
                     <span className={ekBadge("amber")}>⏳ Без изход</span>
                   )}
+                  <ZatvorenChipView z={r.zatvoren} />
                   {zhiva && r.neVdigna && r.zvan && (
                     <span className={ekBadge("amber")} title={r.zvan.by ? `звъня ${r.zvan.by}` : undefined}>
                       📵 Не вдигна · {fmtSofia(r.zvan.at)}
@@ -71,7 +74,7 @@ export function SreshtiSpisak({
                   )}
                 </p>
                 <p className="text-xs text-[var(--color-text-tertiary)]">
-                  {kojZapisa(r.buker)} · 💼 води {r.closer ?? "Ивайло"}
+                  {r.bukval ? `👤 Букна: ${r.bukval.ime} · ✍️ ${zapisaPorednaEtiket(r.poredna, bukerEtiket(r.buker))}` : kojZapisa(r.buker)} · 💼 води {r.closer ?? "Ивайло"}
                   {r.phone && (
                     <>
                       {" · "}

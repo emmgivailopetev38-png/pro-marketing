@@ -23,6 +23,8 @@ import { noteViewerOf } from "@/lib/team/sreshti";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { ekBadge } from "@/components/ekip/ui";
 import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { ZatvorenChipView } from "@/components/ekip/ZatvorenKarta";
+import { bukvalRed } from "@/lib/team/bukval-rules";
 import { SvobodniChasove } from "@/components/ekip/SvobodniChasove";
 import { SesiiRevStream } from "@/components/ekip/SesiiRevStream";
 
@@ -78,9 +80,14 @@ function Meeting({
         </p>
         <p className="text-[11px] text-[var(--color-text-tertiary)]">
           води <b className="text-[var(--color-text-secondary)]">{m.closer ?? "Ивайло"}</b>
-          {m.bookedBy ? ` · записа ${m.bookedBy}` : ""}
+          {m.bukval ? ` · ${bukvalRed(m.bukval, m.poredna, m.bookedBy)}` : m.bookedBy ? ` · записа ${m.bookedBy}` : ""}
         </p>
       </div>
+      {m.zatvoren && (
+        <p className="mt-1 flex flex-wrap gap-1.5">
+          <ZatvorenChipView z={m.zatvoren} />
+        </p>
+      )}
       <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
         {m.phone ? (
           <>

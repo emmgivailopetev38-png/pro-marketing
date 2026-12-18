@@ -9,6 +9,7 @@ import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { ProduktChip } from "@/components/ekip/ProduktChip";
+import { ZatvorenChipView } from "@/components/ekip/ZatvorenKarta";
 import { BezplatnoChip } from "@/components/ekip/BezplatnoChip";
 import { BezplatnoSekcia } from "@/components/ekip/BezplatnoSekcia";
 import { PRODUKT_INFO } from "@/lib/leads/produkt";
@@ -204,6 +205,7 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
                       <span className={`ml-1 text-xs font-semibold ${st.cls}`}>{st.short}</span>
                       <ProduktChip produkt={r.produkt} small className="ml-2 align-middle" />{" "}
                       <BezplatnoChip show={r.bezplatno} small />
+                      <ZatvorenChipView z={r.zatvoren} />
                     </p>
                     <p className="text-[11px] text-[var(--color-text-tertiary)]">дошъл {fmtSofia(r.createdAt)}</p>
                   </div>
