@@ -197,7 +197,8 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
   // Броячът до чипа: предстоящите + тези в избрания период назад, записани от гледащия.
   const broiBuknati =
     buknatiOtMen(visibleMeetings(data.meetings, viewer, "all", closerIds), moi).filter((m) => m.at >= now.toISOString() && isLive(m.status)).length +
-    buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi).length;
+    // предстоящите живи вече са в първия събираем — тук само миналите и неживите (историята ходи и напред)
+    buknatiOtMen(visibleMeetings(istoria.meetings, viewer, "all", ekipIds), moi).filter((m) => !(m.at >= now.toISOString() && isLive(m.status))).length;
   const pastDays = groupByDay([...past].sort((a, b) => a.at.localeCompare(b.at))).reverse();
   const broi = broiPoIzhod(past, now);
   const navHref = (per: string | null) => kalendarHref({ v: sp.v, c: sp.c, g: sp.g, bk: buknati ? "moi" : null }, per);
@@ -215,7 +216,11 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
     ...data.setters.map((x) => ({ id: x.id, name: x.name, org: x.org, grafik: x.grafik, role: "setter" as const })),
   ];
   // Назад в мрежите излиза и който вече не е клоузър, ако е водил среща в тази седмица (без график).
-  const vodeshti = new Set(mrezhaSreshti.map((m) => m.closerId).filter((x): x is string => !!x));
+  // Само срещите в дните на мрежата — data.meetings носи и стари висящи (без таван назад).
+  const dniMrezha = new Set(prozorec.dni);
+  const vodeshti = new Set(
+    mrezhaSreshti.filter((m) => dniMrezha.has(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))).map((m) => m.closerId).filter((x): x is string => !!x)
+  );
   const bivshi = data.members
     .filter((x) => vodeshti.has(x.id) && !closerIds.has(x.id))
     .map((x) => ({ id: x.id, name: `${x.full_name}${x.active ? "" : " (бивш)"}`, org: x.org ?? "", grafik: null, role: "sales" as const }));
