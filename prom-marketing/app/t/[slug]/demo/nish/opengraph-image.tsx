@@ -46,7 +46,7 @@ export default async function Image() {
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", fontSize: 26, color: "#fff", background: ZELENO, borderRadius: 999, padding: "8px 20px", marginTop: 14, alignSelf: "flex-start" }}>Графикът е готов ✓</div>
+          <div style={{ display: "flex", fontSize: 26, color: "#fff", background: ZELENO, borderRadius: 999, padding: "8px 20px", marginTop: 14, alignSelf: "flex-start" }}>Графикът е готов</div>
         </div>
       </div>
     ),
