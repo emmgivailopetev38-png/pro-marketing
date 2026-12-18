@@ -24,6 +24,9 @@ import { zayavkiZaKontakt } from "@/lib/demo/zayavki";
 import { demoUrl } from "@/lib/demo/registar";
 import { imeilOk } from "@/lib/demo/demo-imeil-rules";
 import { DemoZayavki, type ZayavkaKarton } from "@/components/ekip/DemoZayavki";
+import { eSamoNapomnyane } from "@/lib/team/prava";
+import { ZatvoriKarton } from "@/components/ekip/ZatvoriKarton";
+import { ZatvorenKarta } from "@/components/ekip/ZatvorenKarta";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +62,10 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
   const now = new Date();
   const redove = vremevaLinia(k.akt, k.sreshti);
   const oshte = k.aktObshto > limit;
+  // ✅ Затворен (18.12.2026, Сезер): същите права като „🏆 Спечелен“ (salesAction / canTouchContact) —
+  // Ивайло или собственикът на картона; консултантът и „само напомняния“ — не.
+  const mozheZatvori = k.stage !== "won" && !samoChete && !eSamoNapomnyane(actor) && (actor.kind === "owner" || k.ownerId === actor.member.id);
+  const vodeshtZaZatvaryane = k.owner ?? [...k.sreshti].find((s) => !!s.closer)?.closer ?? null;
   const predstoyashta = [...k.sreshti].reverse().find((s) => new Date(s.at).getTime() > now.getTime() && (s.status === "accepted" || s.status === "pending"));
   const btn = "inline-flex min-h-10 items-center rounded-xl border px-3.5 py-2 text-sm font-semibold";
   // 🎁 Поръчка на демо: ?demo=1&b=<срещата> отваря формата със записа на тази среща.
@@ -131,6 +138,7 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
             <div>
               <dt className="text-[11px] uppercase tracking-wider text-[var(--color-text-tertiary)]">Чий е</dt>
               <dd>
+                {k.bukval ? `букна ${k.bukval} · ` : ""}
                 {k.owner ? `води ${k.owner}` : "при Ивайло / ничий"}
                 {k.setter ? ` · звъни ${k.setter}` : ""}
               </dd>
@@ -159,7 +167,14 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
             ) : null}
           </dl>
 
+          {k.stage !== "won" && !mozheZatvori && !samoChete && (
+            <p className="mt-3 text-xs text-[var(--color-text-tertiary)]">
+              Затваря го водещият срещата{vodeshtZaZatvaryane ? ` (${vodeshtZaZatvaryane})` : ""} — от „Как мина?“ или оттук.
+            </p>
+          )}
+
           <div className="mt-3 flex flex-wrap gap-2">
+            {mozheZatvori && <ZatvoriKarton contactId={k.id} dealValue={k.dealValue} />}
             {k.phone && (
               <a href={`tel:${k.phone}`} className={`${btn} border-emerald-400/60 bg-emerald-500/15 text-emerald-100`}>
                 📞 Обади се
@@ -172,6 +187,8 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
             )}
           </div>
         </section>
+
+        {k.zatvoren && <ZatvorenKarta z={k.zatvoren} bukval={k.bukval} />}
 
         <section id="demo" className={`${EK_CARD} scroll-mt-20`}>
           <h2 className={EK_H2}>🎁 Демо{k.demota.length > 0 ? ` · ${k.demota.length}` : ""}</h2>

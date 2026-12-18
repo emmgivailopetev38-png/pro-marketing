@@ -6,6 +6,7 @@ import { SERVICE_TYPES, SERVICE_TYPE_LABEL } from "@/lib/team/service-types";
 import { CANCEL_REASONS, type MeetingOutcomeKey } from "@/lib/team/izhodi-rules";
 import type { EkipActionResult } from "@/lib/team/types";
 import { ZatopliBtn } from "./Zatoplyane";
+import { PlashtaneFields } from "./PlashtaneFields";
 
 /**
  * Изходът от минала среща — петте изхода на клоузърите (Тео, 02.12.2026): 💰 затворена ·
@@ -86,6 +87,7 @@ export function MeetingOutcome({ bookingId, name, when, eli = true }: { bookingI
                 ))}
               </select>
               <input name="deal_value" inputMode="decimal" placeholder="сума на сделката в € (с ДДС)" className={FIELD} />
+              <PlashtaneFields />
               <Story value={note} onChange={setNote} placeholder="Какво точно купи, кога стартира, какво се разбрахте…" />
               <Submit cls="border-emerald-400/60 bg-emerald-500/15 text-emerald-100">💰 Запиши сделката</Submit>
             </>

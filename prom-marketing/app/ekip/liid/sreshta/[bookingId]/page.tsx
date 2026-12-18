@@ -10,6 +10,10 @@ import { closerNaSreshta } from "@/lib/team/sreshta-closer-rules";
 import { readMeetingNotes } from "@/lib/team/sreshta-belezhki";
 import { bookedByOf } from "@/lib/team/kalendar";
 import { fmtSofia } from "@/lib/team/time";
+import { createServiceClient } from "@/lib/supabase/service";
+import { loadBukval, PRAZEN_BUKVAL } from "@/lib/team/bukval";
+import { bukvalRed, drugBukval } from "@/lib/team/bukval-rules";
+import { bukerNaSreshta } from "@/lib/team/sreshti-filtar-rules";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { EK_CARD, ekBadge } from "@/components/ekip/ui";
 
@@ -40,6 +44,11 @@ export default async function SreshtaKamKartonPage({ params, searchParams }: { p
   const iz = izhodNaSreshta(booking.status, booking.at, new Date());
   const notes = readMeetingNotes(booking.raw_payload);
   const zapisa = bookedByOf(booking.raw_payload);
+  // 👤 Букна (18.12.2026, Сезер): букналият лийда, ако е друг от записалия тази среща.
+  const bukvalIdx = await loadBukval(createServiceClient(), members).catch(() => PRAZEN_BUKVAL);
+  const bi = bukvalIdx.zaSreshta(booking.id);
+  const raw = booking.raw_payload && typeof booking.raw_payload === "object" ? (booking.raw_payload as Record<string, unknown>) : null;
+  const drug = drugBukval(bukerNaSreshta(raw, null, members), bi?.liid ?? null);
 
   return (
     <div className="mx-auto max-w-3xl pb-24">
@@ -57,7 +66,7 @@ export default async function SreshtaKamKartonPage({ params, searchParams }: { p
           </p>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             води <b>{cl.closer ?? "Ивайло"}</b>
-            {zapisa ? ` · записа ${zapisa}` : ""}
+            {drug ? ` · ${bukvalRed(drug.ime, bi?.poredna, zapisa)}` : zapisa ? ` · записа ${zapisa}` : ""}
             {booking.business ? ` · ${booking.business}` : ""}
           </p>
           <p className="mt-1 text-sm">

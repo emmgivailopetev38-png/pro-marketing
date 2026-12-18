@@ -13,6 +13,7 @@ import { recordDnevnik } from "@/lib/contacts/dnevnik-repository";
 import type { DnevnikResult } from "@/app/admin/(protected)/clients/[id]/actions";
 import { CONTACT_STAGES, type ContactStage } from "@/lib/contacts/types";
 import { isServiceType, labelFor } from "@/lib/team/service-types";
+import { plashtaneZaglavie, proveriPlashtane } from "@/lib/team/zatvoren-rules";
 import type { EkipActionResult } from "@/lib/team/types";
 
 /**
@@ -142,6 +143,15 @@ export async function salesAction(_prev: EkipActionResult | null, formData: Form
       if (!isServiceType(serviceType)) return { ok: false, error: "Избери вид услуга — по нея се смята комисионната." };
       const v = Number(s(formData, "deal_value").replace(",", "."));
       const amount = Number.isFinite(v) && v > 0 ? Math.round(v) : contact.deal_value_eur;
+      // Начинът на плащане (18.12.2026, Сезер): цялата сума / разсрочено с депозит и срок.
+      const pl = proveriPlashtane({
+        plashtane: s(formData, "plashtane"),
+        depozit: s(formData, "depozit_eur"),
+        srok: s(formData, "srok_meseci"),
+        vnoski: s(formData, "vnoski"),
+        suma: amount,
+      });
+      if (!pl.ok) return { ok: false, error: pl.error };
       patch.stage = "won";
       patch.followup_status = null;
       patch.next_followup_at = null;
@@ -149,9 +159,9 @@ export async function salesAction(_prev: EkipActionResult | null, formData: Form
       if (amount != null) patch.deal_value_eur = amount;
       activity = {
         type: "stage_change",
-        title: `🏆 Спечелен · ${labelFor(serviceType)}${amount != null ? ` · ${amount} €` : ""}`,
+        title: `🏆 Спечелен · ${labelFor(serviceType)}${amount != null ? ` · ${amount} €` : ""}${plashtaneZaglavie(pl.meta)}`,
         body: note || null,
-        metadata: { ...meta, from: contact.stage, to: "won", service_type: serviceType, amount },
+        metadata: { ...meta, from: contact.stage, to: "won", service_type: serviceType, amount, ...pl.meta },
       };
       // Комисионната — на продавача, който е затворил (или на този, който Ивайло посочи).
       const creditTo = actor.member?.id ?? s(formData, "credit_member_id") ?? "";

@@ -17,6 +17,10 @@ import {
   type ZvanRed,
 } from "./sreshti-filtar-rules";
 import type { TeamMember } from "./types";
+import { loadBukval, PRAZEN_BUKVAL } from "./bukval";
+import { drugBukval } from "./bukval-rules";
+import { loadZatvoreni, PRAZNI_ZATVORENI } from "./zatvoreni";
+import type { ZatvorenChip } from "./zatvoren-rules";
 
 /**
  * Срещите за филтрите в „💜 Срещите“ (09.12.2026, Сезер): последните 30 дни и
@@ -40,6 +44,10 @@ export interface SreshtaFiltarRed extends SreshtaZaFiltar {
   /** последното обаждане след записването (call), ако има */
   zvan: PosledenZvan | null;
   notes: MeetingNote[];
+  /** коя поред е срещата на човека — „записа 2-рата среща: Джордж“ (18.12.2026) */
+  poredna?: number | null;
+  /** ✅ Затворен лийд (етап won) — чипът */
+  zatvoren?: ZatvorenChip | null;
 }
 
 export const SRESHTI_DNI_NAZAD = 30;
@@ -90,11 +98,16 @@ export async function loadSreshtiZaFiltar(
   const rows = bookings.rows.filter((b) => !(b.raw_payload ?? {}).moved_to);
   if (rows.length === 0) return [];
 
-  const info = await sreshtaInfo(
-    sb,
-    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
-    { index, members }
-  );
+  const [info, bukvalIdx, zatvoreni] = await Promise.all([
+    sreshtaInfo(
+      sb,
+      rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
+      { index, members }
+    ),
+    // 👤 Букна (лийдът) и ✅ Затворен — 18.12.2026, Сезер.
+    loadBukval(sb, members).catch(() => PRAZEN_BUKVAL),
+    loadZatvoreni(sb).catch(() => PRAZNI_ZATVORENI),
+  ]);
   const kontakt = new Map(rows.map((b) => [b.id, index.find(b.attendee_phone, b.attendee_email)]));
 
   // Обажданията и изходите — на хората от срещите (по картона) и на самите срещи (metadata.booking_id:
@@ -153,6 +166,8 @@ export async function loadSreshtiZaFiltar(
     const zvanove = [...new Map([...(k ? poKontakt.get(k.id) ?? [] : []), ...(poSreshta.get(b.id) ?? [])].map((a) => [a.id, a])).values()];
     const zvan = posledenZvanSled(zvanove, b.created_at, now);
     const zhiva = izhod === null && isLiveBooking(status);
+    const buker = bukerNaSreshta(raw, b.cal_booking_id, members);
+    const bi = bukvalIdx.zaSreshta(b.id);
     const red: SreshtaFiltarRed = {
       id: b.id,
       ime: (b.attendee_name ?? "").trim() || "Без име",
@@ -164,7 +179,10 @@ export async function loadSreshtiZaFiltar(
       closerId: i?.closerId ?? null,
       closer: i?.closer ?? null,
       meetingUrl: b.meeting_url ?? null,
-      buker: bukerNaSreshta(raw, b.cal_booking_id, members),
+      buker,
+      bukval: drugBukval(buker, bi?.liid ?? null),
+      poredna: bi?.poredna ?? null,
+      zatvoren: zatvoreni.poChovek(b.attendee_email, b.attendee_phone),
       produkt: i?.produkt ?? null,
       izhod,
       predstoi: zhiva && Date.parse(b.scheduled_at) > now.getTime(),

@@ -12,6 +12,8 @@ import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt, type ProduktAktivnost } from "@/lib/leads/produkt";
 import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
 import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
+import { loadZatvoreni, PRAZNI_ZATVORENI } from "./zatvoreni";
+import type { ZatvorenChip } from "./zatvoren-rules";
 import {
   LEAD_STATUSES,
   leadStatus,
@@ -75,6 +77,8 @@ export interface LeadRow {
   bezplatno: boolean;
   /** търси безплатно и няма изключение (среща, етап след contacted, ръчен) — не се звъни за продажба */
   neSeZvani: boolean;
+  /** ✅ Затворен (етап won) + 📆 разсрочено — чипът (18.12.2026, Сезер); без суми */
+  zatvoren?: ZatvorenChip | null;
 }
 
 export interface LeadsView {
@@ -186,7 +190,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       console.error("[liidove] ivailo claims", e instanceof Error ? e.message : e);
       return new Map<string, { label: string }>();
     });
-  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt, claims, bezIds] = await Promise.all([
+  const [contacts, acts, bookings, metaLeads, members, regs, chipove, produktAkt, claims, bezIds, zatvoreni] = await Promise.all([
     contactsP,
     // Само нужните ключове от metadata (LEAD_TOUCH_COLS), не целия запис — 15.12.2026.
     allRows<LeadTouchDbRow>(
@@ -232,6 +236,8 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       console.error("[liidove] bezplatno", e instanceof Error ? e.message : e);
       return new Set<string>();
     }),
+    // ✅ Затворен + 📆 разсрочено (18.12.2026, Сезер).
+    loadZatvoreni(sb).catch(() => PRAZNI_ZATVORENI),
   ]);
 
   const regsPoKontakt = new Map<string, Array<{ uebinar: string | null; date_iso: string | null }>>();
@@ -299,6 +305,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       ivailo: claims.get(c.id)?.label ?? null,
       dealValue: c.deal_value_eur,
       bezplatno: bezIds.has(c.id),
+      zatvoren: zatvoreni.poKarton(c.id),
       neSeZvani: neSeZvaniZaProdazhba({
         bezplatno: bezIds.has(c.id),
         stage: c.stage,

@@ -1,6 +1,7 @@
 import { izhodNaObazhdane, izhodNaSreshta, linkNaAkt, poDni, tekstNaAkt, tipEtiket, type KartonAkt, type KartonSreshta, type VremeRed } from "@/lib/team/karton-rules";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { MeetingNotes } from "./MeetingNotes";
+import { bukvalRed } from "@/lib/team/bukval-rules";
 import { ekBadge } from "./ui";
 
 const TZ = "Europe/Sofia";
@@ -43,7 +44,7 @@ function Sreshta({ s, now, canNote, noteViewer }: { s: KartonSreshta; now: Date;
       </p>
       <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
         води <b>{s.closer ?? "Ивайло"}</b>
-        {s.bookedBy ? ` · записа ${s.bookedBy}` : ""}
+        {s.bukval ? ` · ${bukvalRed(s.bukval, s.poredna, s.bookedBy)}` : s.bookedBy ? ` · записа ${s.bookedBy}` : ""}
       </p>
       <div className="mt-1 flex flex-wrap gap-3 text-xs">
         {s.recording ? (

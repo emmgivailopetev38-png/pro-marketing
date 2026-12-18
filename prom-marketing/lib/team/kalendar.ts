@@ -12,6 +12,9 @@ import { freeSlots, grafikPoDni, grafikRed, lateSlots, readGrafik, type Grafik }
 import { readMeetingNotes } from "./sreshta-belezhki";
 import { zapisaOt } from "./sreshta-closer-rules";
 import { bukerNaSreshta } from "./sreshti-filtar-rules";
+import { loadBukval, PRAZEN_BUKVAL } from "./bukval";
+import { drugBukval } from "./bukval-rules";
+import { loadZatvoreni, PRAZNI_ZATVORENI } from "./zatvoreni";
 import type { TeamMember } from "./types";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet; историята назад — loadMeetingsBetween. */
@@ -138,11 +141,16 @@ async function toCalMeetings(
   const byId = new Map(members.map((m) => [m.id, m]));
   // Кой води срещата и за кое е човекът (🏢 / 🎓) — едно правило с „💜 Срещите“ (sreshta-kontakt.ts):
   // замразеният в срещата клоузър, иначе собственикът на картона.
-  const info = await sreshtaInfo(
-    sb,
-    rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
-    { index: owned, members }
-  );
+  const [info, bukvalIdx, zatvoreni] = await Promise.all([
+    sreshtaInfo(
+      sb,
+      rows.map((b) => ({ id: b.id, phone: b.attendee_phone, email: b.attendee_email, raw_payload: b.raw_payload })),
+      { index: owned, members }
+    ),
+    // 👤 Букна (лийдът) и ✅ Затворен — 18.12.2026, Сезер. Не гърмят календара, ако не се прочетат.
+    loadBukval(sb, members).catch(() => PRAZEN_BUKVAL),
+    loadZatvoreni(sb).catch(() => PRAZNI_ZATVORENI),
+  ]);
 
   return rows
     .filter((b) => !(b.raw_payload && typeof b.raw_payload === "object" && (b.raw_payload as Record<string, unknown>).moved_to))
@@ -153,6 +161,13 @@ async function toCalMeetings(
       // ролята не се проверява пак тук; Meet линкът е неговият, ако го има в екипа.
       const closer = i?.closerId ? byId.get(i.closerId) ?? null : null;
       const isCloser = !!i?.closerId;
+      const buker = bukerNaSreshta(
+        b.raw_payload && typeof b.raw_payload === "object" ? (b.raw_payload as Record<string, unknown>) : null,
+        b.cal_booking_id ?? null,
+        members
+      );
+      const bi = bukvalIdx.zaSreshta(b.id);
+      const drug = drugBukval(buker, bi?.liid ?? null);
       return {
         id: b.id,
         at: b.scheduled_at,
@@ -165,11 +180,11 @@ async function toCalMeetings(
         closerId: isCloser ? i!.closerId : null,
         closer: isCloser ? closer?.full_name ?? i!.closer : null,
         bookedBy: bookedByOf(b.raw_payload),
-        bukerParam: bukerNaSreshta(
-          b.raw_payload && typeof b.raw_payload === "object" ? (b.raw_payload as Record<string, unknown>) : null,
-          b.cal_booking_id ?? null,
-          members
-        ).param,
+        bukerParam: buker.param,
+        bukvalParam: drug?.param ?? null,
+        bukval: drug?.ime ?? null,
+        poredna: bi?.poredna ?? null,
+        zatvoren: zatvoreni.poChovek(b.attendee_email, b.attendee_phone),
         meetUrl: (b.meeting_url ?? "").trim() || (closer ? meetUrlFor(closer, defaultId) : null),
         recording: b.recording_url,
         spodelen: zaEkipa(b.raw_payload),

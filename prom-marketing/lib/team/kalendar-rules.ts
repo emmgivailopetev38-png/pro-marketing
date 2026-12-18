@@ -9,6 +9,7 @@ import { hoursFor, hoursLabel, isLateSlot, type Grafik } from "./grafik-rules";
 import { sofiaLocalToIso } from "./time";
 import type { Produkt } from "@/lib/leads/produkt";
 import { ishodNa, ISHOD_ZNAK, type Ishod } from "./ishod";
+import { bukvalOtMen } from "./bukval-rules";
 
 export interface CalMeeting {
   id: string;
@@ -29,6 +30,16 @@ export interface CalMeeting {
    * или „ivailo“ / „sam“ / „eli“ / „ekip“. За „👤 Букнати от мен“ (15.12.2026).
    */
   bukerParam?: string | null;
+  /**
+   * Букналият ЛИЙДА, когато е друг човек от екипа (записал първата среща на човека) —
+   * „👤 Букна: Сезер“ (18.12.2026, Сезер). Само за показване и „👤 Букнати от мен“, не за числата.
+   */
+  bukvalParam?: string | null;
+  bukval?: string | null;
+  /** коя поред е срещата на човека — „записа 2-рата среща: Джордж“ */
+  poredna?: number | null;
+  /** ✅ Затворен лийд (етап won) — чипът; razsrocheno → „📆 разсрочено“ */
+  zatvoren?: import("./zatvoren-rules").ZatvorenChip | null;
   meetUrl: string | null;
   recording: string | null;
   /** Ивайло я е споделил с екипа за пример (bookings.raw_payload.za_ekipa, 07.12.2026) */
@@ -75,17 +86,18 @@ export function visibleMeetings(all: CalMeeting[], viewer: CalViewer, scope: Cal
   if (scope === "all" || viewer.kind === "owner") return team;
   const me = viewer.name.trim().toLowerCase();
   if (viewer.role === "sales") return team.filter((m) => m.closerId === viewer.id);
-  if (viewer.role === "setter") return team.filter((m) => (m.bookedBy ?? "").trim().toLowerCase() === me);
+  // Сетърът: и следващите срещи на лийдовете, които е букнал (18.12.2026, Сезер — „завинаги мои“).
+  if (viewer.role === "setter") return team.filter((m) => (m.bookedBy ?? "").trim().toLowerCase() === me || (m.bukval ?? "").trim().toLowerCase() === me);
   return team;
 }
 
 /**
  * „👤 Букнати от мен“ в Календара (15.12.2026, Сезер и Рей): само срещите, които гледащият
- * е записал. `moi` — Buker.param на гледащия (slug-ът му; за Ивайло „ivailo“). Белегът е
+ * е записал — и (18.12.2026, Сезер) следващите срещи на лийдовете, които той е букнал. `moi` — Buker.param на гледащия (slug-ът му; за Ивайло „ivailo“). Белегът е
  * raw_payload.booked_by (от 09.12.2026) или подписът „Записа: <име>“ в бележката (от 16.09.2026).
  */
-export function buknatiOtMen<T extends Pick<CalMeeting, "bukerParam">>(rows: readonly T[], moi: string): T[] {
-  return rows.filter((m) => !!m.bukerParam && m.bukerParam === moi);
+export function buknatiOtMen<T extends Pick<CalMeeting, "bukerParam" | "bukvalParam">>(rows: readonly T[], moi: string): T[] {
+  return rows.filter((m) => bukvalOtMen(m, moi));
 }
 
 /** Изгледът по подразбиране: клоузърът гледа своите, останалите — целия екип. */
