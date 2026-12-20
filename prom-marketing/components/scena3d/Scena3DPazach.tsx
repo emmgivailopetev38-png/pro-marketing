@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 
 let io: IntersectionObserver | null = null;
+const nabludavani = new Set<Element>();
 
 function skaniray() {
   if (typeof IntersectionObserver === "undefined") return;
@@ -21,13 +22,34 @@ function skaniray() {
   );
   document.querySelectorAll<HTMLElement>("[data-s3]:not([data-s3-nabl])").forEach((el) => {
     el.setAttribute("data-s3-nabl", "");
+    nabludavani.add(el);
     io!.observe(el);
   });
+}
+
+/* При клиентска навигация махнатите сцени излизат от наблюдателя;
+   без сцени на страницата той се изключва изцяло. */
+function pochisti() {
+  if (!io) return;
+  for (const el of nabludavani) {
+    if (!el.isConnected) {
+      io.unobserve(el);
+      nabludavani.delete(el);
+    }
+  }
+  if (nabludavani.size === 0) {
+    io.disconnect();
+    io = null;
+  }
 }
 
 export function Scena3DPazach() {
   useEffect(() => {
     skaniray();
+    return () => {
+      // След размонтирането елементът вече не е в DOM.
+      setTimeout(pochisti, 0);
+    };
   }, []);
   return null;
 }
