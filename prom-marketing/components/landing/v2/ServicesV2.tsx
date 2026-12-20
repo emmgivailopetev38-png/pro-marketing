@@ -83,12 +83,34 @@ const SERVICES: Service[] = [
   },
 ];
 
-/* Демо видеото на услугата с камерите. Докато е null, блокът не се показва
-   (без празно място и без заместител). Когато нашият клип е готов, сложи го в
-   public/videa/ и попълни, напр.:
-   { src: "/videa/kameri-demo.mp4", poster: "/videa/kameri-demo.jpg", format: "16x9",
-     opisanie: "Демо: AI сверява касата с камерата", len: "0:40" } */
-const KAMERI_DEMO: KameriVideo | null = null;
+/* Демо клиповете на услугата с камерите (20.12.2026): стоков кадър от магазин
+   (Pexels) + нашият AI анализ върху него, без звук. Празен масив → блокът изчезва
+   (без празно място). На телефон касата е вертикална, на компютър 16:9. */
+const KAMERI_DEMO: KameriVideo[] = [
+  {
+    src: "/videa/ai-kameri-opashka.mp4",
+    poster: "/videa/ai-kameri-opashka.jpg",
+    format: "16x9",
+    opisanie: "Демо: AI вижда опашка на касата и праща известие „Отвори втора каса“",
+    len: "0:12",
+  },
+  {
+    src: "/videa/ai-kameri-kasa.mp4",
+    poster: "/videa/ai-kameri-kasa.jpg",
+    format: "16x9",
+    opisanie: "Демо: AI следи касата",
+    len: "0:10",
+    vidimo: "kompyutar",
+  },
+  {
+    src: "/videa/ai-kameri-kasa-9x16.mp4",
+    poster: "/videa/ai-kameri-kasa-9x16.jpg",
+    format: "9x16",
+    opisanie: "Демо: AI следи касата",
+    len: "0:10",
+    vidimo: "telefon",
+  },
+];
 
 const KAMERI = [
   "Сверява касата с видеото: сторно, анулирани бележки, отстъпки и отворено чекмедже без продажба.",
@@ -98,7 +120,7 @@ const KAMERI = [
   "Вечерта получаваш кратък отчет за деня.",
 ];
 
-export function ServicesV2({ kameriVideo = KAMERI_DEMO }: { kameriVideo?: KameriVideo | null } = {}) {
+export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: KameriVideo[] } = {}) {
   return (
     <section id="services" className="v2-section">
       <div className="v2-wrap">
@@ -128,7 +150,7 @@ export function ServicesV2({ kameriVideo = KAMERI_DEMO }: { kameriVideo?: Kameri
               Настройваме системата съобразно правилата за видеонаблюдение и лични данни (GDPR).
             </p>
           </div>
-          <div className="grid gap-6">
+          <div>
             <ul>
               {KAMERI.map((t) => (
                 <li key={t}>
@@ -137,8 +159,12 @@ export function ServicesV2({ kameriVideo = KAMERI_DEMO }: { kameriVideo?: Kameri
                 </li>
               ))}
             </ul>
-            {kameriVideo && <KameriDemo v={kameriVideo} />}
           </div>
+          {kameriKlipove.length > 0 && (
+            <div style={{ gridColumn: "1 / -1" }}>
+              <KameriDemo klipove={kameriKlipove} />
+            </div>
+          )}
         </article>
 
         <div className="pm-usl-grid">

@@ -1,10 +1,11 @@
 "use client";
 
-/* Демо видеото на услугата „AI за камерите и касата“ (ServicesV2).
-   Показва се само когато има клип (KAMERI_DEMO в ServicesV2.tsx); без него
-   блокът не се рендва изобщо. Само НАШ клип — никакви чужди видеа от
-   YouTube/Instagram/TikTok. Плакат, preload="none", тръгва с натискане,
-   звукът го пуска човекът от контролите. */
+/* Демо клиповете на услугата „AI за камерите и касата“ (ServicesV2).
+   Показват се само когато има клипове (KAMERI_DEMO в ServicesV2.tsx); без тях
+   блокът не се рендва изобщо. Само НАШИ клипове (стоков кадър от Pexels + нашият
+   AI анализ върху него) — никакви вградени чужди видеа от YouTube/Instagram/TikTok.
+   Клиповете са без звук: muted, playsInline, preload="none", тръгват с натискане
+   и се въртят в цикъл. Надписът „РЕАЛЕН КАДЪР“ и подписът са вътре в самите клипове. */
 
 import { useRef, useState } from "react";
 import { Play } from "lucide-react";
@@ -15,15 +16,18 @@ export type KameriVideo = {
   poster: string;
   /** "9x16" (вертикално) или "16x9" (хоризонтално) */
   format: "9x16" | "16x9";
-  /** какво се вижда, за екранните четци и надписа под клипа */
+  /** какво се вижда — за екранните четци и бутона */
   opisanie: string;
   len?: string;
+  /** "telefon" — само под 640 px, "kompyutar" — само от 640 px нагоре; празно — навсякъде */
+  vidimo?: "telefon" | "kompyutar";
 };
 
-export function KameriDemo({ v }: { v: KameriVideo }) {
+function Klip({ v }: { v: KameriVideo }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const vertical = v.format === "9x16";
+  const vidimo = v.vidimo === "telefon" ? "sm:hidden" : v.vidimo === "kompyutar" ? "hidden sm:block" : "";
 
   const play = () => {
     const el = ref.current;
@@ -34,7 +38,7 @@ export function KameriDemo({ v }: { v: KameriVideo }) {
   };
 
   return (
-    <figure className={`m-0 ${vertical ? "mx-auto w-full max-w-[300px]" : "w-full"}`}>
+    <figure className={`m-0 ${vertical ? "mx-auto w-full max-w-[300px]" : "w-full"} ${vidimo}`}>
       <div
         className="relative overflow-hidden rounded-xl border border-white/15 bg-black"
         style={{ aspectRatio: vertical ? "9 / 16" : "16 / 9" }}
@@ -44,15 +48,16 @@ export function KameriDemo({ v }: { v: KameriVideo }) {
           className="block h-full w-full object-cover"
           poster={v.poster}
           preload="none"
+          muted
+          loop
           playsInline
           controls={playing}
-          onEnded={() => setPlaying(false)}
           aria-label={v.opisanie}
         >
           <source src={v.src} type="video/mp4" />
         </video>
         {!playing && (
-          <button type="button" onClick={play} className="pm-otz-play" aria-label={`Пусни демото: ${v.opisanie}`}>
+          <button type="button" onClick={play} className="pm-otz-play is-center" aria-label={`Пусни демото: ${v.opisanie}`}>
             <span className="pm-otz-btn">
               <span aria-hidden>
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
@@ -62,7 +67,22 @@ export function KameriDemo({ v }: { v: KameriVideo }) {
           </button>
         )}
       </div>
-      <figcaption className="mt-2 text-[14px] text-[#b5d3bd]">{v.opisanie}</figcaption>
     </figure>
+  );
+}
+
+export function KameriDemo({ klipove }: { klipove: KameriVideo[] }) {
+  if (klipove.length === 0) return null;
+  return (
+    <div className="pm-nova-demo">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {klipove.map((v) => (
+          <Klip key={v.src} v={v} />
+        ))}
+      </div>
+      <p className="mt-3 text-[14px] text-[#b5d3bd]">
+        Реален кадър от магазин (стоково видео, Pexels). AI анализът е наш.
+      </p>
+    </div>
   );
 }

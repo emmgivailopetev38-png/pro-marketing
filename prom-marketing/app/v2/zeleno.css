@@ -592,3 +592,5 @@ body:has(.pm-zeleno) { background: #ffffff; }
 .pm-zeleno:has([role="dialog"][aria-label="Мобилна навигация"]) .fixed:not(header):not([role="dialog"]) {
   display: none !important;
 }
+/* Демото на камерите: бутонът в средата, за да не закрива известието в долния ъгъл на клипа */
+.pm-zeleno .pm-otz-play.is-center { align-items: center; justify-content: center; }
