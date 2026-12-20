@@ -44,9 +44,9 @@ export function Krai() {
     <section className={`${st.obvivka} ${st.kraiOb}`} aria-labelledby="krai-h">
       <div className={st.krai}>
         <h2 id="krai-h" className={st.disp}>След 2 месеца AI работи за GRIT, а ти знаеш как.</h2>
-        <p>Следваща стъпка: 45 минути с Ивайло. Минаваме програмата и ти питаш каквото искаш.</p>
+        <p>Следваща стъпка: 60 минути с Ивайло. Минаваме програмата и ти питаш каквото искаш.</p>
         <div className={st.btnove}>
-          <a className={`${st.btn} ${st.btnW}`} href={SRESHTA}>📅 Запиши 45 минути с Ивайло</a>
+          <a className={`${st.btn} ${st.btnW}`} href={SRESHTA}>📅 Запиши 60 минути с Ивайло</a>
           <a className={st.btn} href="tel:+359877399963">📞 Обади се на Ивайло</a>
           <a className={st.btn} href="viber://chat?number=%2B359877399963">💬 Пиши на Ивайло във Viber</a>
         </div>

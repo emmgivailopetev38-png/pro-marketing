@@ -16,8 +16,8 @@ describe("телефонни срещи", () => {
     expect(isPhoneBooking(b({ status: "no_show" }))).toBe(false);
   });
 
-  it("решава се 2 ч след края; без продължителност — 45 мин; старите не се пипат", () => {
-    expect(bookingEnd(b({ duration_minutes: null })).toISOString()).toBe("2026-10-21T08:45:00.000Z");
+  it("решава се 2 ч след края; без продължителност — 60 мин; старите не се пипат", () => {
+    expect(bookingEnd(b({ duration_minutes: null })).toISOString()).toBe("2026-10-21T09:00:00.000Z");
     expect(isSettleDue(b(), now)).toBe(true); // край 08:45 + 2 ч = 10:45 < 13:00
     expect(isSettleDue(b({ scheduled_at: "2026-10-21T10:30:00Z" }), now)).toBe(false); // край 11:15 + 2 ч = 13:15
     expect(isSettleDue(b({ scheduled_at: "2026-09-01T08:00:00Z" }), now)).toBe(false);

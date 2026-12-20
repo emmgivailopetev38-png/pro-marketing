@@ -90,7 +90,7 @@ export function Kraj({ g, otnachalo }: { g: Grit; otnachalo: () => void }) {
       <OtchetTyalo g={g} n={STAPKI_OTCHET} />
       <div className={ss.butoni}>
         <a className={ss.btnGolyam} href="https://promarketing.pw/sreshta">
-          📅 Запиши 45 минути с Ивайло
+          📅 Запиши 60 минути с Ивайло
         </a>
         <a className={ss.btnVtori} href="tel:+359877399963">
           📞 Обади се на Ивайло

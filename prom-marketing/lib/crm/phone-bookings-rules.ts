@@ -10,7 +10,7 @@
  */
 import { isLiveBooking } from "./booking-status";
 
-export const DEFAULT_DURATION_MIN = 45;
+export const DEFAULT_DURATION_MIN = 60;
 export const SETTLE_AFTER_MS = 2 * 3_600_000;
 export const TRACE_BEFORE_MS = 1 * 3_600_000;
 /** По-стари срещи не се пипат — те са за ръчно решение в /admin/bookings. */

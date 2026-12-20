@@ -32,7 +32,7 @@ export function EvoltoClosing() {
         </h2>
 
         <p className="mx-auto mt-12 max-w-2xl text-lg leading-relaxed text-[var(--color-text-secondary)] md:text-xl">
-          45 минути demo разговор. Показваме точно как ще работят двата модула за вашия бизнес. Излизате с конкретен план и срок.
+          60 минути demo разговор. Показваме точно как ще работят двата модула за вашия бизнес. Излизате с конкретен план и срок.
         </p>
 
         <div className="mt-16 flex flex-col items-center gap-6">
