@@ -235,9 +235,12 @@ export interface NeuralCoreGLProps extends Omit<CoreObjectProps, "animate" | "on
   animate: boolean;
   /** След първия кадър. */
   onReady?: () => void;
+  /** Canvas-ът се маха (прозорецът се сви, reduced motion) — родителят връща SVG решетката. */
+  onGone?: () => void;
 }
 
-export function NeuralCoreGL({ animate, onReady, ...core }: NeuralCoreGLProps) {
+export function NeuralCoreGL({ animate, onReady, onGone, ...core }: NeuralCoreGLProps) {
+  useEffect(() => () => onGone?.(), [onGone]);
   return (
     <Canvas
       camera={{ position: [0, 0, 3.2], fov: 55 }}

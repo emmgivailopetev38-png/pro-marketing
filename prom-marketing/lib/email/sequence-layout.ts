@@ -247,7 +247,7 @@ function signaturePrograma(ctx?: BuildCtx): string {
   return `<div style="margin:26px 0 0;padding-top:18px;border-top:1px solid #e3e8e5">
 <p style="margin:0 0 10px"><strong style="color:#1d2320">Ивайло Петев</strong> · AI за продажби и маркетинг</p>
 <p style="margin:0 0 6px;color:#31413a">Имаш въпрос? <strong>Просто отговори на този имейл</strong>, чета всичко лично.</p>
-<p style="margin:0 0 6px;color:#31413a">Или <a href="${bookingLink(ctx)}" style="color:#0b6b4a;font-weight:600">си избери час за разговор</a> (безплатен е, 60 минути).</p>
+<p style="margin:0 0 6px;color:#31413a">Или <a href="${bookingLink(ctx)}" style="color:#0b6b4a;font-weight:600">си избери час за разговор</a> (безплатен е).</p>
 <p style="margin:10px 0 0;color:#4a5651;font-size:14px">
 <a href="${PETEVAI_URL}" style="color:#0b6b4a">petevai.com</a> ·
 <a href="${SITE}" style="color:#0b6b4a">promarketing.pw</a> ·
@@ -262,7 +262,7 @@ function signatureProgramaText(ctx?: BuildCtx): string {
 Ивайло Петев · AI за продажби и маркетинг
 
 Имаш въпрос? Просто отговори на този имейл, чета всичко лично.
-Или си избери час за разговор (безплатен е, 60 минути): ${bookingLink(ctx)}
+Или си избери час за разговор (безплатен е): ${bookingLink(ctx)}
 
 🌐 petevai.com · promarketing.pw
 YouTube: ${YT}

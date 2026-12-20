@@ -127,9 +127,7 @@ export function NeuralCore({
   // canvas-ът се маха — тогава решетката трябва да се върне.
   const gl = wantGL && glReady;
   // При връщане на десктоп новият canvas пак чака първия си кадър.
-  useEffect(() => {
-    if (!wantGL) setGlReady(false);
-  }, [wantGL]);
+  const onGone = useCallback(() => setGlReady(false), []);
 
   return (
     <div
@@ -177,6 +175,7 @@ export function NeuralCore({
             pulseColor={pulseColor ?? colorA}
             animate={inView}
             onReady={onReady}
+            onGone={onGone}
           />
         </div>
       )}
