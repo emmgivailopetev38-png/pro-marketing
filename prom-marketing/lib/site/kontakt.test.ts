@@ -1,0 +1,83 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { SAIT_TEL, SAIT_TEL_DISPLAY, SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "./kontakt";
+
+const ROOT = path.resolve(__dirname, "../..");
+
+/** Общият сайт за посетители: тук телефонът е на сетъра (Сезер), не личният на Ивайло. */
+const SAIT = [
+  "components/landing/Navbar.tsx",
+  "components/landing/Footer.tsx",
+  "components/landing/StickyMobileCTA.tsx",
+  "components/landing/v2/NavbarV2.tsx",
+  "components/landing/v2/FooterV2.tsx",
+  "components/landing/v2/ExpertV2.tsx",
+  "components/landing/v2/QuickLeadFormV2.tsx",
+  "components/landing/v2/RoiCalculatorV2.tsx",
+  "components/landing/v2/ConversionFloats.tsx",
+  "app/booking/page.tsx",
+  "app/otzivi/page.tsx",
+  "components/audit/AuditLanding.tsx",
+  "components/pitch/ClosingCTA.tsx",
+  "app/api/chatbot/message/route.ts",
+];
+
+/** ⛔ Партньорските страници: телефонът на сайта (Сезер) никога не стига дотам. */
+const PARTNYORSKI = ["app/t", "app/partnyor", "lib/partnyor", "components/partnyor"];
+
+const IVAILO = /877\s?399\s?963/;
+const SEZER = /888\s?803\s?176/;
+
+function walk(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (/\.(ts|tsx|js|mjs)$/.test(name)) out.push(full);
+  }
+  return out;
+}
+
+describe("телефонът на сайта", () => {
+  it("константите са един и същ номер в различните изгледи", () => {
+    expect(SAIT_TEL).toBe("+359888803176");
+    expect(SAIT_TEL_DISPLAY).toBe("0888 803 176");
+    expect(SAIT_TEL_INTL).toBe("+359 888 803 176");
+    expect(SAIT_TEL_HREF).toBe("tel:+359888803176");
+    expect(SAIT_VIBER).toBe("viber://chat?number=%2B359888803176");
+    expect(SAIT_TEL_DISPLAY.replace(/\s/g, "").slice(1)).toBe(SAIT_TEL.slice(4));
+    expect(SAIT_TEL_INTL.replace(/\s/g, "")).toBe(SAIT_TEL);
+  });
+
+  it("общият сайт не показва личния номер на Ивайло и ползва константите", () => {
+    for (const f of SAIT) {
+      const src = readFileSync(path.join(ROOT, f), "utf8");
+      expect(src, f).not.toMatch(IVAILO);
+      expect(src, f).toMatch(/@\/lib\/site\/kontakt/);
+    }
+  });
+
+  it("плаващият бутон е Viber, не WhatsApp", () => {
+    const src = readFileSync(path.join(ROOT, "components/landing/v2/ConversionFloats.tsx"), "utf8");
+    expect(src).toMatch(/SAIT_VIBER/);
+    expect(src).not.toMatch(/wa\.me/);
+  });
+
+  it("⛔ партньорските страници нямат телефона на сайта", () => {
+    const files = PARTNYORSKI.flatMap((d) => walk(path.join(ROOT, d)));
+    expect(files.length).toBeGreaterThan(5);
+    for (const f of files) {
+      const src = readFileSync(f, "utf8");
+      expect(src, f).not.toMatch(SEZER);
+      expect(src, f).not.toMatch(/@\/lib\/site\/kontakt/);
+    }
+  });
+
+  it("JSON-LD схемата остава с номера от Google Business профила", () => {
+    const seo = readFileSync(path.join(ROOT, "lib/seo/site.ts"), "utf8");
+    expect(seo).toMatch(IVAILO);
+    expect(seo).not.toMatch(SEZER);
+  });
+});

@@ -4,6 +4,7 @@ import { chatRequestSchema, chatReplySchema } from "@/lib/chatbot/types";
 import { callChatProvider, type ProviderMessage } from "@/lib/chatbot/providers";
 import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ const SYSTEM_PROMPT = `Ти си AI асистентът на ProMarketing — �
 
 КОНТАКТ:
 - Имейл: emmgivailopetev38@gmail.com
-- Телефон: +359 877 399 963
+- Телефон за обаждане и Viber: ${SAIT_TEL_INTL}
 - Локация: Пловдив, България
 - Работно време: пон-пет 9:00 – 19:00
 

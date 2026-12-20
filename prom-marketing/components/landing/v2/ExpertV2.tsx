@@ -17,6 +17,7 @@ import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 const CREDENTIALS = [
   { label: "Години в AI и маркетинг", value: "7+" },
@@ -189,11 +190,11 @@ export function ExpertV2() {
                   emmgivailopetev38@gmail.com
                 </a>
                 <a
-                  href="tel:+359877399963"
+                  href={SAIT_TEL_HREF}
                   className="inline-flex items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Phone className="h-4 w-4" />
-                  +359 877 399 963
+                  Екипът: {SAIT_TEL_INTL}
                 </a>
                 <span className="inline-flex items-center gap-2 text-[var(--v2-faint)]">
                   <MapPin className="h-4 w-4" />

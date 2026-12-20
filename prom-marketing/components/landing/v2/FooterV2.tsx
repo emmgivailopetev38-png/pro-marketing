@@ -3,6 +3,7 @@ import { Logo } from "@/components/landing/Logo";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 /* =====================================================================
    FooterV2 — the original Footer, redrawn in the "2050" "Luminescent
@@ -85,9 +86,9 @@ export function FooterV2() {
               <li>
                 <a
                   className="v2-mono text-[var(--v2-cyan)] transition-colors hover:text-[var(--v2-ink)]"
-                  href="tel:+359877399963"
+                  href={SAIT_TEL_HREF}
                 >
-                  +359 877 399 963
+                  {SAIT_TEL_INTL}
                 </a>
               </li>
               <li>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { RazgovorPicker } from "@/components/booking/RazgovorPicker";
 import { publicCloserSlots } from "@/lib/team/public-booking";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 /**
  * /booking (04.12.2026, Ивайло): „на сайта да пише, че консултацията е с мен,
@@ -109,8 +110,8 @@ export default async function BookingPage() {
               emmgivailopetev38@gmail.com
             </a>{" "}
             или се обади на{" "}
-            <a href="tel:+359877399963" className="text-cyan-300 hover:underline">
-              +359 877 399 963
+            <a href={SAIT_TEL_HREF} className="text-cyan-300 hover:underline">
+              {SAIT_TEL_INTL}
             </a>
             .
           </p>
