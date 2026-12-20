@@ -15,6 +15,7 @@
    ===================================================================== */
 import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { ZhivoChislo } from "@/components/landing/v2/zhivo/ZhivoChislo";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
@@ -124,7 +125,13 @@ export function ExpertV2() {
                 </span>
                 , основател на ProMarketing ЕООД. Изграждам AI системи и автоматизации за български бизнеси, които искат да правят повече с по-малко хора.
               </p>
-              <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
+              {/* 20.12.2026 — пътят (маркетинг → реклами → имейли → CRM → AI агенти) е 3D кула
+                  слой по слой; на екрана остава същината, целият абзац е за екранните четци. */}
+              <Scena3D vid="ekspert" razmer="karta" className="pm-ekspert-scena" />
+              <p aria-hidden className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
+                Започнах в маркетинга. Днес правя AI агенти, които поемат цели процеси.
+              </p>
+              <p className="sr-only">
                 Започнах в маркетинга и минах през платените реклами, имейл кампаниите и CRM системите. Оттогава правя AI агенти за бизнеси: системи, които поемат цели процеси и рутината.
               </p>
               <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">

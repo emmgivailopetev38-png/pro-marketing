@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
@@ -69,6 +70,9 @@ export function QuickLeadFormV2() {
             <p className="v2-sub mt-5 max-w-md">
               {nb("Не искаш да резервираш среща в календара? Просто остави име, имейл и телефон и ще ти се обадим в рамките на работния ден за безплатна консултация.")}
             </p>
+
+            {/* 20.12.2026 — 3D: оставяш контакт → данните летят → телефонът ти звъни */}
+            <Scena3D vid="obratno" razmer="malka" ton="noshtno" className="pm-kontakt-3d" />
 
 
             <div className="mt-8 space-y-3 text-sm">

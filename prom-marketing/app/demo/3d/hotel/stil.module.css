@@ -1,0 +1,19 @@
+/* Рамката около залите: светла лента с връщане, кратко въведение и призив накрая. */
+.lenta {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:10px 16px; background:#f0f7f1; color:#0f4d2a; font-family:var(--f-tekst), system-ui, sans-serif; font-size:14.5px}
+.lenta a {color:#0f4d2a; font-weight:700; text-decoration:none; min-height:44px; display:inline-flex; align-items:center}
+.lenta a:hover {text-decoration:underline}
+.znachka {padding:4px 10px; border-radius:999px; background:#fff; border:1px solid #cfe3d4; font-weight:600}
+.uvod {max-width:1100px; margin:0 auto; padding:34px 16px 26px; font-family:var(--f-tekst), system-ui, sans-serif}
+.uvod h1 {font-family:var(--f-serif), Georgia, serif; font-size:clamp(30px, 6vw, 52px); line-height:1.06; font-weight:600; color:var(--orech); max-width:18em; margin:0}
+.uvod p {margin:14px 0 0; max-width:40em; color:var(--siv); font-size:17px; line-height:1.55}
+.krai {background:#123d24; color:#eaf5ec; font-family:var(--f-tekst), system-ui, sans-serif}
+.kraiVatre {max-width:1100px; margin:0 auto; padding:40px 16px 56px; display:grid; gap:14px}
+.krai h2 {font-family:var(--f-serif), Georgia, serif; font-size:clamp(26px, 5vw, 40px); line-height:1.1; margin:0; color:#fff}
+.krai p {margin:0; max-width:40em; line-height:1.55; color:#cfe6d6}
+.butoni {display:flex; flex-wrap:wrap; gap:10px; margin-top:6px}
+.btnGlaven {display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; background:#e3122a; color:#fff; font-weight:700; text-decoration:none}
+.btnGlaven:hover {background:#c40f24}
+.btnVtori {display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:999px; border:1.5px solid #8fc4a0; color:#eaf5ec; font-weight:600; text-decoration:none}
+.btnVtori:hover {background:rgba(255,255,255,.08)}
+.dreben {font-size:14px; color:#a9cdb4 !important}
+.btnGlaven:focus-visible, .btnVtori:focus-visible, .lenta a:focus-visible {outline:3px solid #8fc4a0; outline-offset:2px}

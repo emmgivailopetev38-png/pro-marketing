@@ -98,6 +98,8 @@ export default function Page() {
       />
 
       <PillarPage
+        scena="glas"
+        sceniSekcii={["protses"]}
         breadcrumb="Гласов AI агент"
         eyebrow="ГЛАСОВ AI АГЕНТ"
         h1={

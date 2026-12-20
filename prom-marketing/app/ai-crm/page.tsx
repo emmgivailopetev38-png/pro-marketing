@@ -97,6 +97,8 @@ export default function Page() {
       />
 
       <PillarPage
+        scena="crm"
+        sceniSekcii={["integracii", "softuer", "ekspert"]}
         breadcrumb="AI CRM система"
         eyebrow="CRM СИСТЕМА С AI"
         h1={

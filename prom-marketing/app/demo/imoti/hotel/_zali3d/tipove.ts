@@ -38,9 +38,9 @@ export const ZALI: Record<ZalaKey, ZalaInfo> = {
   evropa: {
     key: "evropa",
     ime: "Европа",
-    plosht: 140,
-    razmer: { d: 14, sh: 10 },
-    kapacitet: { kino: 80, p: 30, klas: 35 },
+    plosht: 168,
+    razmer: { d: 14, sh: 12 },
+    kapacitet: { kino: 96, p: 40, klas: 45 },
     opisanie: "Голямата зала на хотела. За семинар, презентация или коктейл.",
     snimki: {
       kino: "/demo/imoti-hotel/evropa-kino.jpg",
@@ -51,9 +51,9 @@ export const ZALI: Record<ZalaKey, ZalaInfo> = {
   balkan: {
     key: "balkan",
     ime: "Балкан",
-    plosht: 52,
-    razmer: { d: 8, sh: 6.5 },
-    kapacitet: { kino: 40, p: 30, klas: 20 },
+    plosht: 60,
+    razmer: { d: 10, sh: 6 },
+    kapacitet: { kino: 48, p: 30, klas: 24 },
     opisanie: "Светла зала с дневна светлина. За среща или обучение на екипа.",
     snimki: {
       kino: "/demo/imoti-hotel/balkan-kino.jpg",

@@ -15,6 +15,7 @@
    No currency strings present → nothing to convert.
    ===================================================================== */
 import { useEffect } from "react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import {
   Accordion,
   AccordionContent,
@@ -71,9 +72,13 @@ export function FAQV2() {
 
             {/* 20.12.2026 — „агентът пише": три точки в балонче, после отметка.
                 Въпросите тук са същите, на които AI агентът отговаря денонощно. */}
-            <div aria-hidden className="pm-zh-pishe">
-              <span className="pm-zh-pishe-balon pm-zh-pishe-1"><i /><i /><i /></span>
-              <span className="pm-zh-pishe-balon pm-zh-pishe-2"><b /></span>
+            <div className="pm-faq-3d">
+              {/* 20.12.2026 — 3D: картата с въпроса се вдига и отдолу излиза отговорът */}
+              <Scena3D vid="vapros" razmer="malka" />
+              <div aria-hidden className="pm-zh-pishe">
+                <span className="pm-zh-pishe-balon pm-zh-pishe-1"><i /><i /><i /></span>
+                <span className="pm-zh-pishe-balon pm-zh-pishe-2"><b /></span>
+              </div>
             </div>
           </div>
 
