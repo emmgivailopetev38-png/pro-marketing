@@ -171,7 +171,8 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
           {SERVICES.map((s) => {
             const Icon = s.icon;
             return (
-              <article key={s.title} className="pm-usl">
+              <article key={s.title} className="pm-usl" data-zh-tilt="7">
+                <span aria-hidden className="pm-zh-blyasak" />
                 <span aria-hidden className="pm-usl-ikona">
                   <Icon className="h-6 w-6" />
                 </span>

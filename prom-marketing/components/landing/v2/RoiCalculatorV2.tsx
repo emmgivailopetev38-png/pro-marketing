@@ -34,6 +34,7 @@ import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 import { nb } from "@/lib/site/tipografia";
+import { Kubcheta } from "./zhivo/Kubcheta";
 
 /* Колко от рутината реалистично поема AI слоят (60%). Консервативно —
    нарочно под „100% магия", за да е достоверно числото в офертата. */
@@ -305,6 +306,9 @@ export function RoiCalculatorV2() {
                 <TrendingUp className="h-3.5 w-3.5" />~{fmtInt.format(Math.round(yearAnimated))}€ на година
               </p>
             </div>
+
+            {/* 20.12.2026 — живата 3D картина: 1 кубче = 1 работен ден рутина */}
+            <Kubcheta vsichkoDni={(hours * WEEKS_PER_MONTH) / 8} spesteniDni={workdays} />
 
             <hr className="v2-divider my-6" />
 

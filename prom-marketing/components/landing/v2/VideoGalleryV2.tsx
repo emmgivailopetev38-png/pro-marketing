@@ -79,8 +79,19 @@ export function VideoGalleryV2() {
         <div className="grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-14">
           {/* ── Плеърът ─────────────────────────── */}
           <div className="v2-reveal mx-auto w-full max-w-[260px]" style={{ ["--d" as string]: "0.05s" }}>
+            {/* 20.12.2026 — 3D сцена: телефонът е наклонен в перспектива, зад него
+                стоят другите два клипа като слоеве в дълбочина. Пуснеш ли — изправя се. */}
+            <div className="pm-zh-scena" data-zh-tilt="9" data-pusnato={started ? "1" : undefined}>
+            {CLIPS.filter((_, i) => i !== active).map((c, i) => (
+              <span
+                key={c.slug}
+                aria-hidden
+                className={`pm-zh-sloy pm-zh-sloy-${i + 1}`}
+                style={{ backgroundImage: `url(/videa/${c.slug}.jpg)` }}
+              />
+            ))}
             <div
-              className="relative overflow-hidden rounded-[26px] border"
+              className="pm-zh-telefon relative overflow-hidden rounded-[26px] border"
               style={{
                 aspectRatio: "9 / 16",
                 borderColor: "var(--v2-line)",
@@ -120,6 +131,7 @@ export function VideoGalleryV2() {
                   </span>
                 </button>
               )}
+            </div>
             </div>
 
             <p className="v2-mono mt-3 text-center text-[11px]" style={{ color: "var(--v2-faint)" }}>

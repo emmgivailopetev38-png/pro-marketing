@@ -17,7 +17,8 @@ function OtzivCard({ o }: { o: Otziv }) {
      на съобщението стои отдолу като доказателство. Така и тесните снимки
      (имейл на един ред) не оставят празни дупки. */
   return (
-    <figure className="pm-otzs m-0">
+    <figure className="pm-otzs m-0" data-zh-tilt="3">
+      <span aria-hidden className="pm-zh-blyasak" />
       <blockquote className="pm-otzs-q" lang="bg">
         „{nb(o.text)}“
       </blockquote>

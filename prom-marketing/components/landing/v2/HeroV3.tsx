@@ -21,6 +21,7 @@ import { track } from "@/lib/analytics/track";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
+import { HeroYadro } from "./zhivo/HeroYadro";
 import { CRM } from "@/lib/site/rezultati";
 import { SAIT_KONTAKT } from "@/lib/site/kontakt";
 import { nb } from "@/lib/site/tipografia";
@@ -46,7 +47,8 @@ function VideoOtziv({ k }: { k: Karta }) {
   };
 
   return (
-    <figure className="pm-otz m-0">
+    <figure className="pm-otz m-0" data-zh-tilt="4">
+      <span aria-hidden className="pm-zh-blyasak" />
       <div className="pm-otz-media">
         <video
           ref={ref}
@@ -85,8 +87,12 @@ export function HeroV3() {
     <section id="top" className="relative overflow-hidden">
       {/* На телефон редът е: обещание и бутон → видео отзивите → гласовият агент и
           верните редове. Така отзивите излизат още при първото плъзгане. */}
-      <div className="v2-wrap flex flex-col pb-12 pt-28 sm:pt-32 lg:pb-16">
-        <div className="order-1 max-w-[1100px]">
+      <div className="v2-wrap pm-hero-wrap flex flex-col pb-12 pt-28 sm:pt-32 lg:pb-16">
+        {/* 20.12.2026 — ядрото се върна: вдясно от заглавието на десктоп, бледо зад
+            него на телефон (components/landing/v2/zhivo/HeroYadro.tsx). */}
+        <div className="pm-hero-grid order-1">
+        <HeroYadro />
+        <div className="pm-hero-tekst max-w-[1100px]">
           <span className="pm-pill">AI автоматизация · Пловдив · цяла България</span>
 
           <h1 className="pm-hero-h1 mt-5" lang="bg">
@@ -124,6 +130,7 @@ export function HeroV3() {
               <span className="pm-tab-num">{SAIT_KONTAKT.display}</span>
             </a>
           </div>
+        </div>
         </div>
 
         {/* Гласовият агент и верните редове. Един-единствен бутон (иначе ?glas=1
