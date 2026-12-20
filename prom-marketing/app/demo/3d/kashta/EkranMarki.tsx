@@ -16,12 +16,12 @@ import type { Vhod } from "./tipove";
 import st from "./interior.module.css";
 import tb from "./tablo.module.css";
 
-/* „Марки“: марките в системата по категории, с отметки. Класът (Essential / Premium)
+/* „Марки“: марките в системата по категории, с отметки. Класът (Стандарт / Премиум)
    избира коя марка влиза, когато в категорията са две. Махнатата марка влиза
    във vhod.bezMarki и агентът взима другата. Марка, без която вариантът остава
    без артикул, не може да се махне: казваме защо. */
 
-const KLAS_TEKST = { essential: "Essential", premium: "Premium", dvata: "Essential и Premium" } as const;
+const KLAS_TEKST = { essential: "Стандарт", premium: "Премиум", dvata: "Стандарт и Премиум" } as const;
 
 function zashtoOstava(m: MarkaId, vhod: Vhod): string | null {
   const bez = new Set<MarkaId>([...vhod.bezMarki, m]);

@@ -22,6 +22,7 @@ export {
   type StenaDef,
   type Otvor,
 } from "./danni-kashta";
+import { X, Y } from "./danni-kashta";
 
 // ───────── мебели и санитария (реални размери в метри) ─────────
 
@@ -131,8 +132,8 @@ export type Kuhnya = {
   ostrov: { sh: number; d: number } | null; // sh е по дължината (север–юг)
 };
 
-// Кухнята е Г-образна, както на чертежа: източният ред 3,05 м (с ъгъла) и северният
-// 2,85 м от ъгъла на запад (с хладилника на мястото на „F“), общо 5,90 л. м.
+// Кухнята е Г-образна: източният ред 3,45 м (с ъгъла) и северният
+// 2,85 м от ъгъла на запад (с хладилника), общо 6,30 л. м.
 // Отговорът на „Готвите ли вкъщи?“ сменя модулите и острова, дължината остава по чертежа.
 const GORNI: Kuhnya["gorni"] = [
   { vid: "absorbator", sh: 0.6 },
@@ -147,6 +148,7 @@ export const KUHNI: Record<GotveneId, Kuhnya> = {
       { vid: "mivka", sh: 0.8 },
       { vid: "shkaf", sh: 0.6 },
       { vid: "shkaf", sh: 0.45 },
+      { vid: "shkaf", sh: 0.4 },
     ],
     sever: [
       { vid: "shkaf", sh: 0.42 },
@@ -166,6 +168,7 @@ export const KUHNI: Record<GotveneId, Kuhnya> = {
       { vid: "mivka", sh: 0.8 },
       { vid: "sadomiyalna", sh: 0.6 },
       { vid: "shkaf", sh: 0.45 },
+      { vid: "shkaf", sh: 0.4 },
     ],
     sever: [
       { vid: "shkaf", sh: 0.42 },
@@ -185,6 +188,7 @@ export const KUHNI: Record<GotveneId, Kuhnya> = {
       { vid: "mivka", sh: 0.8 },
       { vid: "sadomiyalna", sh: 0.6 },
       { vid: "shkaf", sh: 0.45 },
+      { vid: "shkaf", sh: 0.4 },
     ],
     sever: [
       { vid: "shkaf", sh: 0.42 },
@@ -204,24 +208,24 @@ export const MASI: Record<GostiId, { sh: number; d: number; mesta: number }> = {
   petak: { sh: 1.8, d: 0.9, mesta: 6 },
 };
 // Центърът на масата по чертежа.
-export const MASA_CENTAR: [number, number] = [3.39, 8.1];
+export const MASA_CENTAR: [number, number] = [X(3.39), Y(8.1)];
 // Островът и камината по чертежа: средата на острова по y и страната на камината.
-export const OSTROV_Y = 8.7;
+export const OSTROV_Y = Y(8.7);
 export const KAMINA = 1.4;
 
 // ───────── марките в системата (примерни, по категории) ─────────
-// Където в категорията има две марки, първата е за Essential, втората за Premium
+// Където в категорията има две марки, първата е за Стандарт, втората за Премиум
 // (подреждането е примерно, той не е казал кое е кое). Където е една, същата марка
 // дава по-евтин и по-скъп артикул. Каталогът е в katalog.ts, вариантите в varianti.ts.
 
 export type KlasId = "essential" | "premium";
 
 export const KLASOVE: { id: KlasId; ime: string; opis: string }[] = [
-  { id: "essential", ime: "Essential", opis: "среден клас" },
-  { id: "premium", ime: "Premium", opis: "по-висок клас" },
+  { id: "essential", ime: "Стандарт", opis: "среден клас" },
+  { id: "premium", ime: "Премиум", opis: "по-висок клас" },
 ];
 // Третото ниво от таблото му: без число, само ред в таблицата.
-export const SIGNATURE = { ime: "Signature", tekst: "по индивидуален проект" };
+export const SIGNATURE = { ime: "Индивидуален", tekst: "по индивидуален проект" };
 
 export type Kategoria =
   | "pod"
@@ -273,24 +277,24 @@ export type MarkaId =
 // vSmetkata: false = марката е в системата, но количествата ѝ още не се смятат в демото.
 export const MARKI: { id: MarkaId; ime: string; kategoria: Kategoria; vSmetkata: boolean }[] = [
   { id: "kaindl", ime: "Kaindl", kategoria: "pod", vSmetkata: true },
-  { id: "keros", ime: "Keros", kategoria: "plochki", vSmetkata: true },
+  { id: "keros", ime: "Marazzi", kategoria: "plochki", vSmetkata: true },
   { id: "boi1", ime: "Caparol", kategoria: "boi", vSmetkata: true },
-  { id: "tikkurila", ime: "Tikkurila", kategoria: "boi", vSmetkata: true },
+  { id: "tikkurila", ime: "Dulux", kategoria: "boi", vSmetkata: true },
   { id: "tapeti", ime: "Erismann", kategoria: "tapeti", vSmetkata: true },
   { id: "dekor", ime: "Admonter", kategoria: "dekoracii", vSmetkata: true },
   { id: "kronospan", ime: "Kronospan", kategoria: "ploskosti", vSmetkata: true },
   { id: "egger", ime: "Egger", kategoria: "ploskosti", vSmetkata: true },
   { id: "obkov2", ime: "Hettich", kategoria: "mehanizmi", vSmetkata: true },
-  { id: "blum", ime: "Blum", kategoria: "mehanizmi", vSmetkata: true },
+  { id: "blum", ime: "Häfele", kategoria: "mehanizmi", vSmetkata: true },
   { id: "sanitaria", ime: "Ideal Standard", kategoria: "banya", vSmetkata: true },
   { id: "vrati1", ime: "Classen", kategoria: "vrati", vSmetkata: true },
-  { id: "erkado", ime: "Erkado", kategoria: "vrati", vSmetkata: true },
-  { id: "rehau", ime: "Rehau", kategoria: "dograma", vSmetkata: false },
+  { id: "erkado", ime: "Invado", kategoria: "vrati", vSmetkata: true },
+  { id: "rehau", ime: "Veka", kategoria: "dograma", vSmetkata: false },
   { id: "meka-mebel", ime: "по поръчка", kategoria: "meka", vSmetkata: false },
   { id: "uredi1", ime: "Bosch", kategoria: "uredi", vSmetkata: false },
 ];
 
-// Кой клас дава марката: в категория с две марки първата е Essential, втората Premium.
+// Кой клас дава марката: в категория с две марки първата е Стандарт, втората Премиум.
 export function klasNaMarka(id: MarkaId): KlasId | "dvata" {
   const m = MARKI.find((x) => x.id === id);
   if (!m) return "dvata";
@@ -323,7 +327,7 @@ export type Produkt = {
   opakovka?: number; // кв. м в пакет/кутия, литри в кутия, кв. м в лист
   razmer?: { sh: number; v: number }; // плочки, в метри
   vid?: Vid;
-  premium?: string; // по-скъпият артикул за Premium
+  premium?: string; // по-скъпият артикул за Премиум
 };
 
 export { PRODUKTI } from "./katalog";
@@ -392,24 +396,24 @@ export const STAI_BUTONI: { id: StaiaBtn; ime: string }[] = [
 
 // Точки в плана (x, y) за разходката: къде стои човекът и накъде гледа.
 export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [number, number] }> = {
-  dnevna: { poz: [5.2, 7.2], gleda: [1.0, 8.6] },
-  kuhnya: { poz: [3.6, 7.05], gleda: [8.0, 8.3] },
-  spalnya1: { poz: [4.4, 2.7], gleda: [2.4, 0.8] },
-  spalnya2: { poz: [5.5, 2.7], gleda: [7.6, 0.8] },
-  banya: { poz: [6.42, 4.55], gleda: [8.1, 5.7] },
+  dnevna: { poz: [X(5.2), Y(7.2)], gleda: [X(1.0), Y(8.6)] },
+  kuhnya: { poz: [X(3.6), Y(7.05)], gleda: [X(8.0), Y(8.3)] },
+  spalnya1: { poz: [X(4.4), Y(2.7)], gleda: [X(2.4), Y(0.8)] },
+  spalnya2: { poz: [X(5.5), Y(2.7)], gleda: [X(7.6), Y(0.8)] },
+  banya: { poz: [X(6.42), Y(4.55)], gleda: [X(8.1), Y(5.7)] },
 };
 
 // Пътят на видео разходката: дневната → коридора → спалня 2 → банята,
 // през вратите, без да минава през стени.
 export const VIDEO_PAT: { poz: [number, number]; gleda: [number, number] }[] = [
-  { poz: [6.2, 7.2], gleda: [1.0, 8.5] },
-  { poz: [4.6, 7.0], gleda: [8.0, 8.3] },
-  { poz: [3.9, 6.4], gleda: [3.9, 5.0] },
-  { poz: [3.9, 4.95], gleda: [5.4, 4.4] },
-  { poz: [5.0, 4.5], gleda: [5.48, 3.0] },
-  { poz: [5.48, 3.3], gleda: [7.4, 1.2] },
-  { poz: [6.2, 2.6], gleda: [7.6, 0.6] },
-  { poz: [5.48, 3.2], gleda: [5.6, 4.6] },
-  { poz: [5.5, 4.55], gleda: [6.8, 4.55] },
-  { poz: [6.45, 4.55], gleda: [8.1, 5.8] },
+  { poz: [X(6.2), Y(7.2)], gleda: [X(1.0), Y(8.5)] },
+  { poz: [X(4.6), Y(7.0)], gleda: [X(8.0), Y(8.3)] },
+  { poz: [X(3.9), Y(6.4)], gleda: [X(3.9), Y(5.0)] },
+  { poz: [X(3.9), Y(4.95)], gleda: [X(5.4), Y(4.4)] },
+  { poz: [X(5.0), Y(4.5)], gleda: [X(5.48), Y(3.0)] },
+  { poz: [X(5.48), Y(3.3)], gleda: [X(7.4), Y(1.2)] },
+  { poz: [X(6.2), Y(2.6)], gleda: [X(7.6), Y(0.6)] },
+  { poz: [X(5.48), Y(3.2)], gleda: [X(5.6), Y(4.6)] },
+  { poz: [X(5.5), Y(4.55)], gleda: [X(6.8), Y(4.55)] },
+  { poz: [X(6.45), Y(4.55)], gleda: [X(8.1), Y(5.8)] },
 ];

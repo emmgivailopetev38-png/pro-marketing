@@ -3,7 +3,7 @@ import type { Proekt } from "./tipove";
 import st from "./interior.module.css";
 
 /* Секциите под рамката: накратко, какво се променя, как се учи,
-   доказателството, после, въпросите и краят. Без цени на услугата, без срокове. */
+   после, въпросите и краят. Без цени на услугата, без срокове. */
 
 const PREPRATI_TEKST =
   "Виж как AI агентът прави 3 интериора в 3D със сметка по чертежа на къщата: https://promarketing.pw/demo/3d/kashta";
@@ -111,7 +111,7 @@ const VAPROSI: { v: string; o: string }[] = [
   },
   {
     v: "Ще работи ли и за къща от 200 кв. м?",
-    o: "Да. Примерната къща в демото е 75 кв. м застроена площ. При 200 кв. м стаите са повече, пътят е същият: от чертежа до сметката. Етажите и стълбите ги уточняваме заедно.",
+    o: "Да. Примерната къща в демото е 86 кв. м застроена площ. При 200 кв. м стаите са повече, пътят е същият: от чертежа до сметката. Етажите и стълбите ги уточняваме заедно.",
   },
   {
     v: "Какво остава за дизайнерите?",
@@ -184,28 +184,6 @@ export function Sekcii({
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className={`${st.sekcia} ${st.sekciaSiva}`} aria-labelledby="otziv-z">
-        <div className={st.obvivka}>
-          <h2 id="otziv-z" className={st.h2}>
-            Строител, с когото работим
-          </h2>
-          <figure className={st.otziv}>
-            <video
-              controls
-              preload="none"
-              playsInline
-              poster="/otzivi/video/stroitel.jpg"
-              src="/otzivi/video/stroitel.mp4"
-            />
-            <figcaption>
-              <b>Клиент · строи еднофамилни къщи</b>
-              <span>От 3–4 на 50–60 запитвания на месец</span>
-              <small>Лицето е замъглено по негово желание.</small>
-            </figcaption>
-          </figure>
         </div>
       </section>
 

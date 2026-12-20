@@ -11,12 +11,12 @@ const plosht = (r: Pravoagalnik) => (r.x1 - r.x0) * (r.y1 - r.y0);
 const presichat = (a: Pravoagalnik, b: Pravoagalnik) =>
   Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1e-6 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1e-6;
 
-// Площите, написани на чертежа (кв. м).
+// Площите на примерната къща (кв. м).
 const CHERTEZH: Record<string, number> = {
-  dnevna: 29.9,
-  koridor: 6.02,
-  spalnya1: 10.18,
-  spalnya2: 11.76,
+  dnevna: 36.37,
+  koridor: 6.69,
+  spalnya1: 12.57,
+  spalnya2: 12.76,
   banya: 4.1,
   ppom: 1.58,
   wc: 1.38,
@@ -42,11 +42,11 @@ describe("демо къща: по чертежа", () => {
     }
   });
 
-  it("верандата 24,79 и застроената площ 75,39 са ±3 %", () => {
-    expect(Math.abs(plosht(VERANDA.r) / 24.79 - 1)).toBeLessThanOrEqual(0.03);
-    expect(VERANDA.plosht).toBe(24.79);
+  it("верандата 26,74 и застроената площ 85,87 са ±3 %", () => {
+    expect(Math.abs(plosht(VERANDA.r) / 26.74 - 1)).toBeLessThanOrEqual(0.03);
+    expect(VERANDA.plosht).toBe(26.74);
     expect(Math.abs(konturPlosht(KONTUR) / ZP_CHERTEZH - 1)).toBeLessThanOrEqual(0.03);
-    expect(ZP_CHERTEZH).toBe(75.39);
+    expect(ZP_CHERTEZH).toBe(85.87);
   });
 
   it("помещенията не се застъпват помежду си, със стените и с верандата", () => {

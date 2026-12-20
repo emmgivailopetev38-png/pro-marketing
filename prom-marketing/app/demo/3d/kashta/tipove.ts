@@ -22,7 +22,7 @@ import type {
 
 export type Vhod = {
   variant: VariantId;
-  klas: KlasId; // Essential или Premium
+  klas: KlasId; // Стандарт или Премиум
   mivka: MivkaId; // мивката в банята: 50, 60 или 80 см
   gotvene: GotveneId;
   gosti: GostiId;

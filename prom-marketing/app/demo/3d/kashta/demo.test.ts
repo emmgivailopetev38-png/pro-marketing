@@ -27,7 +27,7 @@ function vsichki(): Vhod[] {
 }
 
 describe("демо къща: каталог", () => {
-  it("всяка връзка към Premium и всеки продукт на вариант съществува", () => {
+  it("всяка връзка към Премиум и всеки продукт на вариант съществува", () => {
     for (const p of PRODUKTI) if (p.premium) expect(() => produkt(p.premium as string)).not.toThrow();
     for (const v of VARIANTI) for (const vh of [NACHALEN_VHOD]) expect(() => izberi({ ...vh, variant: v.id })).not.toThrow();
   });
@@ -72,7 +72,7 @@ describe("демо къща: всички комбинации", () => {
     }
   });
 
-  it("Premium излиза по-скъпо от Essential за всеки вариант", () => {
+  it("Премиум излиза по-скъпо от Стандарт за всеки вариант", () => {
     for (const vh of kombinacii.filter((x) => x.klas === "essential")) {
       const e = sametni(sglobiProekt(vh)).obshto;
       const pr = sametni(sglobiProekt({ ...vh, klas: "premium" })).obshto;

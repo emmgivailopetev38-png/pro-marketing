@@ -11,12 +11,37 @@ export const VISOCHINA_PLOCHKI = 2.4; // плочките в банята и WC 
 
 export type Pravoagalnik = { x0: number; y0: number; x1: number; y1: number };
 
-// от сантиметри (както е на чертежа) в метри
+// Примерната къща е изведена от изходен план с друго разпределение на размерите:
+// спалните са по-дълбоки и по-широки, дневната и западното крило са по-големи,
+// банята, WC и П.пом. са със същия размер. Изкривяването е само вътре в стаите
+// (стените запазват дебелината си): X и Y по-долу са монотонни, на парчета линейни.
+const RAZTEG_X: [number, number, number][] = [
+  [0.4, 1.5, 0.3], // западното крило на дневната
+  [2.3, 4.3, 0.4], // спалня 1, коридорът, дневната
+];
+const RAZTEG_Y: [number, number, number][] = [
+  [0.6, 3.2, 0.3], // спалните
+  [7.2, 9.4, 0.4], // дневната
+];
+const razteg = (t: [number, number, number][]) => (v: number) => {
+  let d = 0;
+  for (const [a, b, dop] of t) {
+    if (v >= b) d += dop;
+    else if (v > a) d += (dop * (v - a)) / (b - a);
+  }
+  return Math.round((v + d) * 1000) / 1000;
+};
+export const X = razteg(RAZTEG_X);
+export const Y = razteg(RAZTEG_Y);
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const pl = (r: Pravoagalnik) => (r.x1 - r.x0) * (r.y1 - r.y0);
+
+// от сантиметри (изходният план) в метри, после изкривено
 const cm = (x0: number, y0: number, x1: number, y1: number): Pravoagalnik => ({
-  x0: x0 / 100,
-  y0: y0 / 100,
-  x1: x1 / 100,
-  y1: y1 / 100,
+  x0: X(x0 / 100),
+  y0: Y(y0 / 100),
+  x1: X(x1 / 100),
+  y1: Y(y1 / 100),
 });
 
 export type StaiaId = "dnevna" | "koridor" | "spalnya1" | "spalnya2" | "banya" | "wc" | "ppom";
@@ -32,13 +57,13 @@ export type Staia = {
 
 // Помещенията, вътрешните размери (от лице до лице на стената).
 // Дневната и банята са с форма на Г, затова са от по две части.
-export const STAI: Staia[] = [
+const STAI_IZHOD: Staia[] = [
   {
     id: "dnevna",
     ime: "Дневна",
     kratko: "дневна",
     pod: "darvo",
-    // долу по цялата ширина 8,21 × 3,05; горе вляво още 4,24 × 1,14
+    // долу по цялата ширина, горе вляво още едно крило
     chasti: [cm(17, 665, 838, 970), cm(17, 551, 441, 665)],
     plosht: 29.9,
   },
@@ -58,20 +83,31 @@ export const STAI: Staia[] = [
   { id: "ppom", ime: "П.пом.", kratko: "п. пом.", pod: "plochki", chasti: [cm(610, 518, 730, 650)], plosht: 1.58 },
 ];
 
-// Застроената площ по чертежа и контурът с форма на Г (външните лица).
-export const ZP_CHERTEZH = 75.39;
-export const KONTUR: [number, number][] = [
-  [0, 5.34],
-  [1.81, 5.34],
-  [1.81, 0],
-  [8.55, 0],
-  [8.55, 9.87],
-  [0, 9.87],
-];
-export const KASHTA: Pravoagalnik = { x0: 0, y0: 0, x1: 8.55, y1: 9.87 };
+// Площта на всяко помещение е сметната от геометрията му.
+export const STAI: Staia[] = STAI_IZHOD.map((s) => ({ ...s, plosht: r2(s.chasti.reduce((a, c) => a + pl(c), 0)) }));
+
+// Застроената площ и контурът с форма на Г (външните лица).
+export const KONTUR: [number, number][] = (
+  [
+    [0, 5.34],
+    [1.81, 5.34],
+    [1.81, 0],
+    [8.55, 0],
+    [8.55, 9.87],
+    [0, 9.87],
+  ] as [number, number][]
+).map(([x, y]) => [X(x), Y(y)]);
+export const ZP_CHERTEZH = r2(
+  Math.abs(KONTUR.reduce((a, [x0, y0], i) => {
+    const [x1, y1] = KONTUR[(i + 1) % KONTUR.length];
+    return a + x0 * y1 - x1 * y0;
+  }, 0)) / 2,
+);
+export const KASHTA: Pravoagalnik = { x0: 0, y0: 0, x1: X(8.55), y1: Y(9.87) };
 
 // Верандата: на чертежа, със своята площ. Не е в сметката за интериора.
-export const VERANDA = { ime: "Веранда", r: cm(-15, 987, 870, 1267), plosht: 24.79 };
+const VERANDA_R = cm(-15, 987, 870, 1267);
+export const VERANDA = { ime: "Веранда", r: VERANDA_R, plosht: r2(pl(VERANDA_R)) };
 // Навесът за кола вляво от горния блок: само очертан, без площ.
 export const NAVES = { ime: "Навес", r: cm(-69, -20, 166, 534) };
 
@@ -146,7 +182,7 @@ export type Otvor = {
   panta?: "nachalo" | "krai"; // пантата при по-малката или по-голямата координата
 };
 
-export const OTVORI: Otvor[] = [
+const OTVORI_IZHOD: Otvor[] = [
   { id: "vhodna", vid: "vhodna", stena: "v", liniya: 1.895, c: 4.64, sh: 1.0, v: 2.2, sil: 0, mezhdu: ["koridor", null], kam: "koridor", panta: "nachalo" },
   { id: "v-spalnya1", vid: "vrata", stena: "h", liniya: 3.755, c: 4.42, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["spalnya1", "koridor"], kam: "spalnya1", panta: "krai" },
   { id: "v-spalnya2", vid: "vrata", stena: "h", liniya: 3.755, c: 5.48, sh: 0.8, v: 2.0, sil: 0, mezhdu: ["spalnya2", "koridor"], kam: "spalnya2", panta: "nachalo" },
@@ -166,9 +202,19 @@ export const OTVORI: Otvor[] = [
   { id: "p-banya", vid: "prozorec", stena: "v", liniya: 8.465, c: 4.92, sh: 0.6, v: 0.6, sil: 1.5, mezhdu: ["banya", null] },
 ];
 
-// Котите отвън (основните размери на чертежа), в метри.
+// Отворите в изкривения план. Прозорецът над мивката остава на същото място
+// спрямо южната стена (кухнята се реди от юг), затова той се мести с нея.
+export const OTVORI: Otvor[] = OTVORI_IZHOD.map((o) => {
+  const liniya = o.stena === "h" ? Y(o.liniya) : X(o.liniya);
+  let c = o.stena === "h" ? X(o.c) : Y(o.c);
+  if (o.id === "p-kuhnya") c = Math.round((Y(9.7) - (9.7 - o.c)) * 1000) / 1000;
+  return { ...o, liniya, c };
+});
+
+const m = (v: number) => `${v.toFixed(2).replace(".", ",")} м`;
+// Котите отвън (основните размери), в метри.
 export const KOTI_KASHTA: { id: string; a: [number, number]; b: [number, number]; tekst: string }[] = [
-  { id: "k-gore", a: [1.81, -0.35], b: [8.55, -0.35], tekst: "6,74 м" },
-  { id: "k-dyasno", a: [9.0, 0], b: [9.0, 9.87], tekst: "9,87 м" },
-  { id: "k-dolu", a: [0, 13.05], b: [8.55, 13.05], tekst: "8,55 м" },
+  { id: "k-gore", a: [X(1.81), -0.35], b: [KASHTA.x1, -0.35], tekst: m(KASHTA.x1 - X(1.81)) },
+  { id: "k-dyasno", a: [KASHTA.x1 + 0.45, 0], b: [KASHTA.x1 + 0.45, KASHTA.y1], tekst: m(KASHTA.y1) },
+  { id: "k-dolu", a: [0, VERANDA_R.y1 + 0.38], b: [KASHTA.x1, VERANDA_R.y1 + 0.38], tekst: m(KASHTA.x1) },
 ];
