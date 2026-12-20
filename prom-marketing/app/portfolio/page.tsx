@@ -548,7 +548,7 @@ export default function PortfolioPage() {
             </div>
             <p className="mt-6 text-[14px]" style={{ color: "var(--v2-muted)" }}>
               Искаш такова за твоята фирма?{" "}
-              <Link href={BOOKING} className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
+              <Link href={BOOKING} className="inline-flex min-h-[44px] items-center text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
                 Запази безплатен разговор
               </Link>
               . Показваме го с твоите продукти.

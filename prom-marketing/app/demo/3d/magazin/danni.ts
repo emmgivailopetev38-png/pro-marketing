@@ -50,7 +50,7 @@ export type Obekt = { id: string; ime: string; kakvo: string; opis: string; chas
 
 export const OBEKTI: Obekt[] = [
   { id: "o1", ime: "Обект 1", kakvo: "Магазинът", opis: "Витрината, кутиите и поръчките за вземане.", chasove: [8, 19], x: -2.2, z: 0.6 },
-  { id: "o2", ime: "Обект 2", kakvo: "Щанд на пазара", opis: "Прясно месо и скара в събота и неделя.", chasove: [7, 14], x: 1.6, z: -1.8 },
+  { id: "o2", ime: "Обект 2", kakvo: "Щанд на пазара", opis: "Прясно месо и скара до обяд.", chasove: [7, 14], x: 1.6, z: -1.8 },
   { id: "o3", ime: "Обект 3", kakvo: "Цехът и доставките", opis: "Оттук тръгват поръчките до вратата.", chasove: [6, 16], x: 2.4, z: 2.2 },
 ];
 
