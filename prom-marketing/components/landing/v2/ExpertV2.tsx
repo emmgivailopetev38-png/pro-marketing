@@ -140,7 +140,7 @@ export function ExpertV2() {
                     >
                       {c.value}
                     </p>
-                    <p className="v2-mono mt-1 text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)]">
+                    <p className="v2-mono mt-1 break-words text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)] [hyphens:auto]" lang="bg">
                       {c.label}
                     </p>
                   </div>
@@ -181,7 +181,7 @@ export function ExpertV2() {
               <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
                 <a href="/booking" className="v2-btn v2-btn-primary">
                   <Calendar className="h-4 w-4" />
-                  Запази 45-мин разговор
+                  Запази безплатен разговор
                 </a>
                 <a
                   href="mailto:emmgivailopetev38@gmail.com"
