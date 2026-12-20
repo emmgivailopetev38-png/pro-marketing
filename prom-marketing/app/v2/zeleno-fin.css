@@ -365,3 +365,11 @@
   font-size: 17px;
   line-height: 1.2;
 }
+
+/* 20.12.2026: докато долната лента (с телефон + Viber + „Безплатен разговор“) е на
+   екрана, плаващият Viber бутон се крие — да не закрива текста. */
+html[data-pm-sticky="1"] .pm-viber-fab {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}

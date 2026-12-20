@@ -1,10 +1,10 @@
 "use client";
 
-import { Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
-import { SAIT_TEL_HREF } from "@/lib/site/kontakt";
+import { SAIT_TEL_HREF, SAIT_VIBER } from "@/lib/site/kontakt";
 
 // Mobile-only bottom-fixed CTA that appears after the user scrolls past the
 // hero. Keeps booking 1 tap away on phones without taking up screen on desktop.
@@ -26,8 +26,13 @@ export function StickyMobileCTA() {
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--pm-sticky-cta-h", visible ? `${barRef.current?.offsetHeight ?? 0}px` : "0px");
+    // 20.12.2026: докато лентата е на екрана, плаващият Viber бутон се крие
+    // (Viber е в самата лента) — иначе три плаващи бутона закриват текста.
+    if (visible) root.dataset.pmSticky = "1";
+    else delete root.dataset.pmSticky;
     return () => {
       root.style.removeProperty("--pm-sticky-cta-h");
+      delete root.dataset.pmSticky;
     };
   }, [visible]);
 
@@ -48,6 +53,15 @@ export function StickyMobileCTA() {
             aria-label="Обади се"
           >
             <Phone className="h-5 w-5" aria-hidden />
+          </a>
+          <a
+            href={SAIT_VIBER}
+            onClick={() => track("viber_fab_click", { location: "mobile_sticky" })}
+            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[10px] text-white"
+            style={{ background: "linear-gradient(150deg, #7360F2, #5b48d9)" }}
+            aria-label="Пиши ни във Viber"
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden />
           </a>
           <button
             type="button"

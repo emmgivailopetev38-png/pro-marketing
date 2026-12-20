@@ -8,7 +8,8 @@
 --------------------------------------------------------------------------- */
 
 import Image from "next/image";
-import { OTZIVI, redSChisla, type Otziv } from "@/lib/site/otzivi";
+import { OTZIVI, type Otziv } from "@/lib/site/otzivi";
+import { CRM, REZ_KAM } from "@/lib/site/rezultati";
 import { nb } from "@/lib/site/tipografia";
 
 function OtzivCard({ o }: { o: Otziv }) {
@@ -46,7 +47,7 @@ export function DovolniKlientiV3() {
         <div className="v2-head">
           <p className="v2-eyebrow">Доволни клиенти</p>
           <h2 className="v2-title-plain">Какво казват клиентите</h2>
-          <p className="v2-mono text-[12.5px] text-[var(--v2-muted)] sm:text-sm">{redSChisla()}</p>
+          <p className="v2-mono text-[12.5px] text-[var(--v2-muted)] sm:text-sm">{`${CRM.klienti} клиента · ${CRM.sreshti} проведени срещи · проверено на ${REZ_KAM}`}</p>
         </div>
 
         <div className="pm-otzs-grid">
