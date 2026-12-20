@@ -158,10 +158,11 @@
 /* ---- 3D наклонът на картите (ZhivoEfekti пише --zh-*) ------------------ */
 .pm-zeleno [data-zh-tilt] {
   position: relative;
-  transform: perspective(1000px) rotateX(var(--zh-rx, 0deg)) rotateY(var(--zh-ry, 0deg));
+  /* в покой без transform: текстът се рисува остър, без собствен слой */
   transition: transform 0.55s var(--pm-ease), box-shadow 0.45s var(--pm-ease), border-color 0.3s var(--pm-ease);
 }
 .pm-zeleno [data-zh-tilt][data-zh-nad] {
+  transform: perspective(1000px) rotateX(var(--zh-rx, 0deg)) rotateY(var(--zh-ry, 0deg));
   transition: transform 0.12s linear, box-shadow 0.45s var(--pm-ease), border-color 0.3s var(--pm-ease);
   box-shadow: 0 28px 50px -32px rgba(15, 77, 42, 0.45), 0 4px 10px -6px rgba(15, 77, 42, 0.18);
   z-index: 3;
