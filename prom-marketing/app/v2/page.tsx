@@ -23,6 +23,7 @@ import { HeroV3 } from "@/components/landing/v2/HeroV3";
 import { ClientsV2 } from "@/components/landing/v2/ClientsV2";
 import { DovolniKlientiV3 } from "@/components/landing/v2/DovolniKlientiV3";
 import { UspehiV3 } from "@/components/landing/v2/UspehiV3";
+import { Demota3DV2 } from "@/components/landing/v2/demota3d/Demota3DV2";
 import { ConversionFloats } from "@/components/landing/v2/ConversionFloats";
 import { BookingConfetti } from "@/components/effects/BookingConfetti";
 import { Toaster } from "@/components/ui/sonner";
@@ -59,6 +60,7 @@ export default function HomePageV2() {
         <ClientsV2 />
         {/* 03.11.2026 — „Резултати, които се виждат": числа от CRM + 3 видеа → /uspehi (lib/site/uspehi.ts). */}
         <UspehiV3 />
+        <Demota3DV2 />
         <ServicesV2 />
         <VideoGalleryV2 />
         <ExpertV2 />
