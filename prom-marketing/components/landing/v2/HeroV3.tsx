@@ -21,9 +21,10 @@ import { track } from "@/lib/analytics/track";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
+import { CRM } from "@/lib/site/rezultati";
 
 const PROOF = [
-  "16 работещи системи при български бизнеси",
+  `${CRM.klienti} клиента досега`,
   "На български, денонощно",
 ];
 

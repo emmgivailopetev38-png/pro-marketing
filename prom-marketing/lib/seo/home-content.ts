@@ -53,25 +53,27 @@ export const HOME_SERVICES = [
 
 /** Видеата от галерията — без VideoObject Google вижда само <video> таг. */
 export const HOME_VIDEOS = [
-  {
-    name: "AI видео реклама за парфюмерия — Alinée Fragrances",
-    description: "Рекламно видео, генерирано с AI за онлайн магазин за парфюми.",
-    contentPath: "/videa/alinee-ai-videa.mp4",
-    thumbnailPath: "/videa/alinee-ai-videa.jpg",
-    uploadDate: "2026-08-19",
-  },
-  {
-    name: "Каско и лизинг — видео реклама за Сигма Консулт",
-    description: "Рекламно видео за застрахователен брокер, произведено с AI.",
-    contentPath: "/videa/sigma-kasko-lizing.mp4",
-    thumbnailPath: "/videa/sigma-kasko-lizing.jpg",
-    uploadDate: "2026-08-27",
-  },
+  // 20.12.2026: само видеата, които наистина се виждат на началната (схемата
+  // трябва да съвпада с видимото). Рекламите на Alinée и Сигма вече ги няма там.
   {
     name: "Ивайло Петев за AI автоматизацията в бизнеса",
     description: "Кратко представяне на това какво поема AI автоматизацията в един малък бизнес.",
     contentPath: "/videa/ivo-lobi-30sek.mp4",
     thumbnailPath: "/videa/ivo-lobi-30sek.jpg",
     uploadDate: "2026-08-18",
+  },
+  {
+    name: "AI следи опашката на касата в магазин",
+    description: "Реален кадър от магазин (стоково видео, Pexels) с AI анализ: брои хората на опашката и праща известие да се отвори втора каса.",
+    contentPath: "/videa/ai-kameri-opashka.mp4",
+    thumbnailPath: "/videa/ai-kameri-opashka.jpg",
+    uploadDate: "2026-12-20",
+  },
+  {
+    name: "AI анализ на камерата над касите",
+    description: "Реален кадър от магазин (стоково видео, Pexels) с AI анализ: разпознава хората и ръцете в зоната на касите.",
+    contentPath: "/videa/ai-kameri-kasa.mp4",
+    thumbnailPath: "/videa/ai-kameri-kasa.jpg",
+    uploadDate: "2026-12-20",
   },
 ] as const;

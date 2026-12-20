@@ -17,12 +17,15 @@ import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { AVTO_OBSHTO, CRM, REKLAMI, REZ_KAM, mln } from "@/lib/site/rezultati";
 
+/* 20.12.2026: числата идват от lib/site/rezultati.ts (проверени, с източник на
+   /portfolio). Старите „7+ / 30+ / 20+ / 5 държави“ нямаха източник и са махнати. */
 const CREDENTIALS = [
-  { label: "Години в AI и маркетинг", value: "7+" },
-  { label: "Проекти на терен", value: "30+" },
-  { label: "Доволни клиенти", value: "20+" },
-  { label: "Държави с клиенти", value: "5" },
+  { label: "Клиенти досега", value: String(CRM.klienti) },
+  { label: "Проведени срещи", value: String(CRM.sreshti) },
+  { label: "Работещи автоматизации", value: String(AVTO_OBSHTO) },
+  { label: "Гледания на рекламите", value: mln(REKLAMI.gledania3s) },
 ];
 
 const EXPERTISE = [
@@ -143,6 +146,12 @@ export function ExpertV2() {
                   </div>
                 ))}
               </div>
+              <p className="mt-3 text-xs text-[var(--v2-faint)]">
+                Проверено на {REZ_KAM}.{" "}
+                <a href="/portfolio" className="underline underline-offset-2">
+                  Виж откъде са числата
+                </a>
+              </p>
             </SectionReveal>
 
             {/* Expertise list */}
