@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/seo/schema";
 import { GUIDES } from "@/lib/seo/guides";
 import { ORG, PETEVAI, SITE_URL, SOCIAL_PROFILES, abs } from "@/lib/seo/site";
+import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
 
 /* =====================================================================
    /ivailo-petev — профилът на автора (17.12.2026).
@@ -88,7 +89,7 @@ export default function Page() {
       />
 
       <div data-v2 className="v2-scope">
-        <NavbarV2 />
+        <NavbarV2 tel={IVAILO_KONTAKT} />
 
         <main data-v2 id="top">
           <section className="v2-section relative overflow-hidden pt-32">
@@ -249,7 +250,7 @@ export default function Page() {
           </section>
         </main>
 
-        <FooterV2 />
+        <FooterV2 tel={IVAILO_KONTAKT} />
       </div>
     </>
   );

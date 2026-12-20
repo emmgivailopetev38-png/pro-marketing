@@ -21,3 +21,19 @@ export const SAIT_TEL_INTL = "+359 888 803 176";
 export const SAIT_TEL_HREF = `tel:${SAIT_TEL}`;
 /** Чат във Viber със същия номер */
 export const SAIT_VIBER = "viber://chat?number=%2B359888803176";
+
+/** Телефонът в общата навигация и футъра (NavbarV2/FooterV2). */
+export interface TelKontakt {
+  href: string;
+  display: string;
+  intl: string;
+}
+
+/** Сезер — по подразбиране на целия сайт. */
+export const SAIT_KONTAKT: TelKontakt = { href: SAIT_TEL_HREF, display: SAIT_TEL_DISPLAY, intl: SAIT_TEL_INTL };
+
+/**
+ * Ивайло — за страниците, които НЕ са продажбеният път на екипа: /targovci (кандидатите търговци
+ * не бива да стигат до Sales екипа), /en (чужденци) и /ivailo-petev (личната му страница).
+ */
+export const IVAILO_KONTAKT: TelKontakt = { href: "tel:+359877399963", display: "0877 399 963", intl: "+359 877 399 963" };

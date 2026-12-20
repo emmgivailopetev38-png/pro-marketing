@@ -23,6 +23,7 @@ import { Kalkulator } from "@/components/targovci/Kalkulator";
 import { CRM, KAZUSI, REKLAMI, REZ_KAM, bgChislo, type Iztochnik } from "@/lib/site/rezultati";
 import { KLIENTI_BRANSHOVE, broiPoVid, type KlientBransh } from "@/lib/site/targovci-klienti";
 import { KAT_KLIENT, KAT_TI, VAPROSI_KLIENT, VAPROSI_TI } from "@/lib/site/targovci-vaprosi";
+import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
 import {
   ANALIZ,
   MIN_CENA,
@@ -113,7 +114,7 @@ export default function TargovciPage() {
   const broi = broiPoVid();
   return (
     <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
-      <NavbarV2 />
+      <NavbarV2 tel={IVAILO_KONTAKT} />
       <main data-v2 style={{ paddingTop: 90 }}>
         {/* Героят */}
         <section className="v2-section" style={{ paddingBlock: "clamp(40px, 7vw, 88px)" }}>
@@ -451,7 +452,7 @@ export default function TargovciPage() {
           </div>
         </section>
       </main>
-      <FooterV2 />
+      <FooterV2 tel={IVAILO_KONTAKT} />
     </div>
   );
 }

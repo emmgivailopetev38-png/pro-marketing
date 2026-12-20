@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { SAIT_TEL, SAIT_TEL_DISPLAY, SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "./kontakt";
+import { IVAILO_KONTAKT, SAIT_KONTAKT, SAIT_TEL, SAIT_TEL_DISPLAY, SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "./kontakt";
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -76,6 +76,17 @@ describe("телефонът на сайта", () => {
       expect(src, f).not.toMatch(SEZER);
       expect(src, f).not.toMatch(/@\/lib\/site\/kontakt/);
     }
+  });
+
+  it("⛔ /targovci, /en и /ivailo-petev подават номера на Ивайло на общата навигация и футъра", () => {
+    for (const f of ["app/targovci/page.tsx", "app/en/page.tsx", "app/ivailo-petev/page.tsx"]) {
+      const src = readFileSync(path.join(ROOT, f), "utf8");
+      expect(src, f).toMatch(/<NavbarV2 tel=\{IVAILO_KONTAKT\} \/>/);
+      expect(src, f).toMatch(/<FooterV2 tel=\{IVAILO_KONTAKT\} \/>/);
+      expect(src, f).not.toMatch(SEZER);
+    }
+    expect(IVAILO_KONTAKT.href).toBe("tel:+359877399963");
+    expect(SAIT_KONTAKT.href).toBe(SAIT_TEL_HREF);
   });
 
   it("JSON-LD схемата остава с номера от Google Business профила", () => {

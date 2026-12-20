@@ -6,6 +6,7 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, ORG, SITE_URL, abs } from "@/lib/seo/site";
+import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
 
 /* =====================================================================
    Английската страница.
@@ -107,7 +108,7 @@ export default function Page() {
       />
 
       <div data-v2 className="v2-scope">
-        <NavbarV2 />
+        <NavbarV2 tel={IVAILO_KONTAKT} />
 
         <main data-v2 id="top" lang="en">
           <section className="v2-section relative overflow-hidden pt-32">
@@ -239,7 +240,7 @@ export default function Page() {
           </section>
         </main>
 
-        <FooterV2 />
+        <FooterV2 tel={IVAILO_KONTAKT} />
       </div>
     </>
   );
