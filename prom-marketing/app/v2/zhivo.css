@@ -632,6 +632,18 @@
   .pm-zeleno .pm-zh-skener-luch::before { transform: translateY(-50%); }
   .pm-zeleno [data-zh-tilt] { transform: none; }
   .pm-zeleno .pm-zh-telefon { transform: rotateY(-13deg) rotateX(4deg); }
+  .pm-zeleno [data-zh-tilt],
+  .pm-zeleno .pm-zh-telefon,
+  .pm-zeleno .pm-zh-sloy,
+  .pm-zeleno .pm-usl-ikona,
+  .pm-zeleno #faq .v2-card,
+  .pm-zeleno #sledvai li > a > [class*="h-14"] svg {
+    transition: none !important;
+  }
+  .pm-zeleno #sledvai li > a:hover > [class*="h-14"] svg,
+  .pm-zeleno #sledvai li > a:focus-visible > [class*="h-14"] svg,
+  .pm-zeleno .pm-usl[data-zh-nad] .pm-usl-ikona,
+  .pm-zeleno #faq .v2-card:hover { transform: none !important; }
 }
 
 /* кубчетата на тесен екран — по-малки, да влизат в картата */

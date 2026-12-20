@@ -123,13 +123,20 @@ export function NeuralCore({
 
   const wantGL = !samoLeko && !lite && !reduced;
   const onReady = useCallback(() => setGlReady(true), []);
+  // Свие ли се прозорецът под десктоп (или reduced motion) след като WebGL е рисувал,
+  // canvas-ът се маха — тогава решетката трябва да се върне.
+  const gl = wantGL && glReady;
+  // При връщане на десктоп новият canvas пак чака първия си кадър.
+  useEffect(() => {
+    if (!wantGL) setGlReady(false);
+  }, [wantGL]);
 
   return (
     <div
       ref={wrapRef}
       className={`absolute inset-0 ${className ?? ""}`}
       aria-hidden
-      data-yadro={glReady ? "gl" : "svg"}
+      data-yadro={gl ? "gl" : "svg"}
       style={{ contain: "layout paint" }}
     >
       {/* Леката решетка: винаги в HTML-а. Щом WebGL нарисува кадър — избледнява
@@ -137,8 +144,8 @@ export function NeuralCore({
       <div
         className="absolute inset-0"
         style={{
-          opacity: glReady ? 0 : 1,
-          visibility: glReady ? "hidden" : "visible",
+          opacity: gl ? 0 : 1,
+          visibility: gl ? "hidden" : "visible",
           transition: "opacity 700ms ease, visibility 0s linear 700ms",
         }}
       >
@@ -150,14 +157,14 @@ export function NeuralCore({
           lineColor={lineColor}
           pulseColor={pulseColor}
           lineBoost={svetlo ? 2.2 : 1}
-          animate={!reduced && !glReady && inView}
+          animate={!reduced && !gl && inView}
         />
       </div>
 
       {wantGL && everInView && (
         <div
           className="absolute inset-0"
-          style={{ opacity: glReady ? 1 : 0, transition: "opacity 700ms ease" }}
+          style={{ opacity: gl ? 1 : 0, transition: "opacity 700ms ease" }}
         >
           <NeuralCoreGL
             nodeCount={nodeCount}
