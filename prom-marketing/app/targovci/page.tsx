@@ -29,7 +29,6 @@ import {
   POLUCHAVASH,
   STAPKI,
   START,
-  TARGOVCI_TEL,
   TARGOVCI_TEL_DISPLAY,
   TARGOVCI_VIBER,
   USLUGI,
@@ -78,8 +77,8 @@ function Prizivi({ center = false }: { center?: boolean }) {
       <a href={TARGOVCI_VIBER} className="v2-btn v2-btn-primary">
         Пиши ни „ДА“ във Viber
       </a>
-      <a href={`tel:${TARGOVCI_TEL}`} className="v2-btn">
-        Обади се · {TARGOVCI_TEL_DISPLAY}
+      <a href={TARGOVCI_VIBER} className="v2-btn">
+        Viber · {TARGOVCI_TEL_DISPLAY}
       </a>
     </div>
   );
@@ -337,7 +336,7 @@ export default function TargovciPage() {
           eyebrow="Доволни клиенти · истински резултати"
           title={
             <>
-              Не продаваш обещания. <span className="v2-grad">Продаваш неща, които вече работят.</span>
+              Фирми, с които вече работим. <span className="v2-grad">И какво стана при тях.</span>
             </>
           }
           sub={`Всяко число е проверено, с източник до него: наши данни или думите на клиента. Към ${REZ_KAM}.`}
@@ -444,7 +443,7 @@ export default function TargovciPage() {
                 Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
               </h2>
               <p className="max-w-[56ch] text-[16px] leading-relaxed text-[var(--v2-muted)]">
-                Във Viber или по телефона. Пращаме ти материалите и демотата и тръгваш към първата фирма.
+                Пиши ни във Viber на {TARGOVCI_TEL_DISPLAY}. Пращаме ти материалите и демотата и тръгваш към първата фирма.
               </p>
               <Prizivi center />
               <p className="v2-mono mt-2 text-[11px] text-[var(--v2-faint)]">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>

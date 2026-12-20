@@ -116,11 +116,11 @@ export function Baza({
       />
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={chip(kat === "all")} onClick={() => setKat("all")}>
+        <button type="button" aria-pressed={kat === "all"} className={chip(kat === "all")} onClick={() => setKat("all")}>
           Всички
         </button>
         {Object.entries(kategorii).map(([k, ime]) => (
-          <button key={k} type="button" className={chip(kat === k)} onClick={() => setKat(k)}>
+          <button key={k} type="button" aria-pressed={kat === k} className={chip(kat === k)} onClick={() => setKat(k)}>
             {ime}
           </button>
         ))}
