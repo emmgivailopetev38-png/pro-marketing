@@ -51,7 +51,8 @@ export interface TabloPartnyorRed {
   posledenVhod: string | null;
 }
 
-/** Начало на прозореца „последните 7 дни“ — същото като останалите плочки на таблото (now − 7 × 24 ч). */
+/** Начало на прозореца „последните 7 дни“ = now − 7 × 24 ч (като `sevenAgo` на /admin). Таблицата на екипа идва от
+ * loadDashboard("7d"), която реже по календарни дни (София) — двете могат да се разминат с няколко часа. */
 export function sedemDniNazad(now: Date): number {
   return now.getTime() - 7 * 24 * 60 * 60 * 1000;
 }

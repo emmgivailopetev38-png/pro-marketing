@@ -22,6 +22,9 @@ const SAIT = [
   "components/audit/AuditLanding.tsx",
   "components/pitch/ClosingCTA.tsx",
   "app/api/chatbot/message/route.ts",
+  "components/seo/ConversionSeoBlock.tsx",
+  "components/seo/PillarPage.tsx",
+  "app/ai-avtomatizacia-plovdiv/page.tsx",
 ];
 
 /** ⛔ Партньорските страници: телефонът на сайта (Сезер) никога не стига дотам. */

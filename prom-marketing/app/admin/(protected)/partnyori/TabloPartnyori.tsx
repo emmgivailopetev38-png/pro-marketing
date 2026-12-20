@@ -83,7 +83,8 @@ function Kletka({ s, o, k, pod }: { s: TabloPartnyorChisla; o: TabloPartnyorChis
 
 async function zaredi(): Promise<TabloPartnyorRed[]> {
   const sb = createServiceClient();
-  const { data: ps } = await sb.from("partners").select("id, full_name, city, enabled, vitrina_views, last_seen_at").eq("enabled", true).order("created_at", { ascending: true });
+  const { data: ps, error: psErr } = await sb.from("partners").select("id, full_name, city, enabled, vitrina_views, last_seen_at").eq("enabled", true).order("created_at", { ascending: true });
+  if (psErr) throw new Error(`partners: ${psErr.message}`);
   const partnyori = (ps ?? []) as Parameters<typeof tabloPartnyori>[0]["partnyori"];
   if (partnyori.length === 0) return [];
   const ids = partnyori.map((p) => p.id);
@@ -99,6 +100,9 @@ async function zaredi(): Promise<TabloPartnyorRed[]> {
     ),
     sb.from("partner_messages").select("partner_id").in("partner_id", ids).eq("from_owner", false).is("read_at", null),
   ]);
+  // Падне ли заявка, секцията се скрива: нули, показани като истински числа, лъжат.
+  const greshka = firmi.error ?? akt.error ?? demo.error ?? msgs.error;
+  if (greshka) throw new Error(`partner tablo: ${String((greshka as { message?: string }).message ?? greshka)}`);
   return tabloPartnyori({
     partnyori,
     firmi: firmi.rows,

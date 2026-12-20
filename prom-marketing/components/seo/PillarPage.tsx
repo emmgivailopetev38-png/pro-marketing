@@ -2,6 +2,7 @@ import Link from "next/link";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { ORG } from "@/lib/seo/site";
+import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 
 /* =====================================================================
    PillarPage — общият скелет на страниците, писани за търсене.
@@ -100,8 +101,8 @@ export function PillarPage({
               <Link href="/booking" className="v2-btn v2-btn-primary">
                 Запази безплатна консултация
               </Link>
-              <a href={`tel:${ORG.phone}`} className="v2-btn">
-                Обади се · {ORG.phoneDisplay}
+              <a href={SAIT_TEL_HREF} className="v2-btn">
+                Обади се · {SAIT_TEL_DISPLAY}
               </a>
             </div>
           </div>
