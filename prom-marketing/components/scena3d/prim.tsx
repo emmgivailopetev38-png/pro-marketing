@@ -51,3 +51,22 @@ export function F({ x, y, z = 0, w, d, i, c, st }: Poz & { w: number; d: number 
 export function B({ x, y, z = 0, r, i, c, st }: Poz & { r: number }) {
   return <i className={`s3-bb${c ? ` ${c}` : ""}`} style={stil({ "--x": x, "--y": y, "--z": z, "--r": r, "--i": i, ...st })} />;
 }
+
+/** S — „спрайт": плоска карта (телефон, прозорец, етикет), изправена към
+ *  зрителя и стъпила с долния си среден край в точка (x, y, z) от масата.
+ *  Не е наклонена спрямо екрана → текстът в нея остава четим. */
+export function S({ x, y, z = 0, w, h, i, c, st, children }: Poz & { w: number; h: number }) {
+  return (
+    <i
+      className={`s3-s${c ? ` ${c}` : ""}`}
+      style={stil({ "--x": x, "--y": y, "--z": z, "--sw": w, "--sh": h, "--i": i, ...st })}
+    >
+      {children}
+    </i>
+  );
+}
+
+/** Сянка на пода под предмет (мека елипса). */
+export function Ten({ x, y, w, d }: { x: number; y: number; w: number; d: number }) {
+  return <F x={x - w / 2} y={y - d / 2} w={w} d={d} c="s3-ten" />;
+}

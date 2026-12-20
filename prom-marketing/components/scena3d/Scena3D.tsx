@@ -12,6 +12,7 @@
    без събития. Височината е фиксирана → CLS 0. Стиловете: scena3d-*.css.
    ===================================================================== */
 import "./scena3d-osnova.css";
+import "./scena3d-ui.css";
 import "./scena3d-sceni-a.css";
 import "./scena3d-sceni-b.css";
 import "./scena3d-stranici.css";
