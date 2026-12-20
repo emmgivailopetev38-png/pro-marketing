@@ -211,7 +211,7 @@ export function ConversionFloats() {
                   className="mt-3 text-[1.55rem] font-bold leading-[1.12] text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)", letterSpacing: "-0.02em" }}
                 >
-                  Тръгваш? Остави телефон —{" "}
+                  Тръгваш? Остави телефон и{" "}
                   <span className="v2-grad">запазваме ти среща.</span>
                 </h3>
                 <p id="pm-exit-desc" className="mt-2.5 text-sm leading-relaxed text-[var(--v2-muted)]">

@@ -106,7 +106,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               </li>
               <li className="text-[var(--v2-muted)]">Пловдив, България</li>
               <li className="pt-2 text-xs text-[var(--v2-faint)]">
-                Работно време: пон-пет 9:00 — 19:00
+                Работно време: пон-пет от 9:00 до 19:00
               </li>
             </ul>
           </div>

@@ -255,8 +255,8 @@ export function RoiCalculatorV2() {
               <p className="text-[13px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
                 Сметката приема, че AI слоят поема{" "}
                 <span style={{ color: "var(--v2-ink)", fontWeight: 600 }}>~60%</span>{" "}
-                от рутината — консервативно, за да е реалистично. На практика
-                често е повече.
+                от рутината. Това е примерна стойност, на разговора я сверяваме
+                с твоите процеси.
               </p>
             </div>
           </div>
@@ -367,7 +367,7 @@ export function RoiCalculatorV2() {
                   Искаш <span className="v2-grad">точните</span> числа за твоя бизнес?
                 </h3>
                 <p className="v2-sub mt-3" style={{ fontSize: "0.95rem" }}>
-                  Остави телефон — звъним ти с персонален разчет и показваме
+                  Остави телефон. Звъним ти с личен разчет и показваме
                   на живо как AI поема рутината. Без ангажимент.
                 </p>
                 <ul className="mt-4 space-y-1.5">
