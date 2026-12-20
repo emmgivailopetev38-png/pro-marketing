@@ -100,6 +100,8 @@ export default function Page() {
       />
 
       <PillarPage
+        scena="chat"
+        sceniSekcii={["filtar", "softuer"]}
         breadcrumb="AI чатбот"
         eyebrow="AI ЧАТБОТ"
         h1={

@@ -3,6 +3,7 @@ import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { ORG } from "@/lib/seo/site";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
+import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 
 /* =====================================================================
    PillarPage — общият скелет на страниците, писани за търсене.
@@ -43,6 +44,12 @@ export type PillarPageProps = {
   related: { href: string; title: string; text: string }[];
   ctaTitle: string;
   ctaText: string;
+  /** 20.12.2026 — 3D сцената в героя (components/scena3d). */
+  scena?: Vid3D;
+  /** „lenta" = широка ивица под бутоните (за дълги процеси); иначе вдясно. */
+  scenaRazmer?: "golyama" | "lenta";
+  /** 3D сцена за всяка секция по ред; undefined = без сцена. */
+  sceniSekcii?: (Vid3D | undefined)[];
 };
 
 export function PillarPage({
@@ -56,7 +63,11 @@ export function PillarPage({
   related,
   ctaTitle,
   ctaText,
+  scena,
+  scenaRazmer = "golyama",
+  sceniSekcii,
 }: PillarPageProps) {
+  const vdyasno = scena && scenaRazmer === "golyama";
   return (
     <div data-v2 className="v2-scope">
       <NavbarV2 />
@@ -65,7 +76,8 @@ export function PillarPage({
         {/* ── Заглавие ─────────────────────────────────────────────── */}
         <section className="v2-section relative overflow-hidden pt-32">
           <div aria-hidden className="v2-grid pointer-events-none absolute inset-0 -z-[1]" />
-          <div className="v2-wrap">
+          <div className={`v2-wrap${vdyasno ? " pm3d-geroy" : ""}`}>
+            <div className="min-w-0">
             <nav aria-label="Трохи" className="v2-mono mb-6 text-[12px]">
               <Link href="/" className="text-[var(--v2-muted)] hover:text-[var(--v2-cyan)]">
                 Начало
@@ -105,13 +117,21 @@ export function PillarPage({
                 Обади се · {SAIT_TEL_DISPLAY}
               </a>
             </div>
+            {scena && !vdyasno ? <Scena3D vid={scena} razmer="lenta" ton="tamno" className="pm3d-lenta" /> : null}
+            </div>
+            {vdyasno ? <Scena3D vid={scena} razmer="golyama" ton="tamno" className="pm3d-geroy-scena" /> : null}
           </div>
         </section>
 
         <div className="v2-divider" />
 
         {/* ── Съдържание ───────────────────────────────────────────── */}
-        {sections.map((s) => (
+        {sections.map((s, si) => {
+          const vid = sceniSekcii?.[si];
+          // С 3D сцена дългото обяснение се свива: първият абзац остава, останалите са под „Прочети още“.
+          const pokazani = vid && (s.paragraphs?.length ?? 0) >= 3 ? s.paragraphs!.slice(0, 1) : s.paragraphs;
+          const skriti = vid && pokazani !== s.paragraphs ? s.paragraphs!.slice(1) : [];
+          return (
           <section key={s.h2} className="v2-section relative">
             <div className="v2-wrap max-w-4xl">
               <h2 className="v2-title-plain text-[clamp(24px,3.6vw,38px)] leading-[1.15]">
@@ -122,11 +142,24 @@ export function PillarPage({
                 <p className="mt-5 text-[17px] leading-[1.7] text-[var(--v2-ink)]">{s.lead}</p>
               ) : null}
 
-              {s.paragraphs?.map((p) => (
+              {vid ? <Scena3D vid={vid} razmer={vid === "protses" ? "lenta" : "karta"} ton="tamno" className="pm3d-sekcia" /> : null}
+
+              {pokazani?.map((p) => (
                 <p key={p.slice(0, 40)} className="mt-5 text-[16px] leading-[1.8] text-[var(--v2-muted)]">
                   {p}
                 </p>
               ))}
+
+              {skriti.length ? (
+                <details className="pm3d-oshte mt-4">
+                  <summary className="cursor-pointer text-[15px] font-semibold text-[var(--v2-cyan)]">Прочети още</summary>
+                  {skriti.map((p) => (
+                    <p key={p.slice(0, 40)} className="mt-4 text-[16px] leading-[1.8] text-[var(--v2-muted)]">
+                      {p}
+                    </p>
+                  ))}
+                </details>
+              ) : null}
 
               {s.bullets?.length ? (
                 <ul className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -165,7 +198,8 @@ export function PillarPage({
               ) : null}
             </div>
           </section>
-        ))}
+          );
+        })}
 
         <div className="v2-divider" />
 

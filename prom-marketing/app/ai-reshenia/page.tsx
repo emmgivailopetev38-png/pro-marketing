@@ -20,6 +20,7 @@ import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { AgentChatViz, DashboardViz, LevelsViz } from "@/components/store/StoreViz";
 import { OrderDialog } from "@/components/store/OrderDialog";
+import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 import { OFFERS } from "@/lib/webinar/config";
 
 import { PageSchema } from "@/components/seo/PageSchema";
@@ -128,13 +129,17 @@ const COLOR_MAP: Record<string, { border: string; text: string; bg: string }> = 
   emerald: { border: "border-emerald-400/40", text: "text-emerald-300", bg: "rgba(52,211,153,0.09)" },
 };
 
-function CategoryHead({ n, title, sub }: { n: string; title: string; sub: string }) {
+function CategoryHead({ n, title, sub, scena }: { n: string; title: string; sub: string; scena?: Vid3D }) {
   return (
     <SectionReveal>
-      <div className="mb-7">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">{n}</p>
-        <h2 className="mt-2 text-2xl font-bold md:text-3xl">{title}</h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">{sub}</p>
+      <div className={scena ? "mb-7 pm3d-kat" : "mb-7"}>
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">{n}</p>
+          <h2 className="mt-2 text-2xl font-bold md:text-3xl">{title}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400">{sub}</p>
+        </div>
+        {/* 20.12.2026 — 3D сцена на категорията (components/scena3d) */}
+        {scena ? <Scena3D vid={scena} razmer="karta" ton="tamno" /> : null}
       </div>
     </SectionReveal>
   );
@@ -171,6 +176,8 @@ export default function MagazinPage() {
             Учиш се сам, работиш с ментор — или ние строим вместо теб. Директна покупка със
             Stripe за обученията; системите тръгват от безплатен 60-минутен разговор.
           </p>
+          {/* 20.12.2026 — 3D: трите нива (учиш се, с ментор, ние строим) като стъпала */}
+          <Scena3D vid="niva" razmer="golyama" ton="tamno" className="mx-auto mt-6 max-w-xl" />
         </div>
       </section>
 
@@ -178,6 +185,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-10">
         <CategoryHead
           n="① Обучения · директна покупка"
+          scena="softuer"
           title="Научи се да строиш агенти и системи"
           sub="Започваш веднага след плащане. 14-дневна гаранция „връщане на парите” за курсовете."
         />
@@ -216,6 +224,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="② AI Агенти · внедряваме или те учим"
+          scena="chat"
           title="Работници, които не спят"
           sub="Чат, глас и трейдинг — агентът поема повтарящата се работа. Обхвата уточняваме заедно, според обема."
         />
@@ -257,6 +266,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="③ Системи · CRM достъпи на нива"
+          scena="crm"
           title="Ние строим — ти управляваш"
           sub="Всяко ниво надгражда предишното. Започваш откъдето ти трябва; детайлите са на /plan."
         />
@@ -265,7 +275,7 @@ export default function MagazinPage() {
             <LevelsViz />
           </div>
         </SectionReveal>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {LEVELS.map((l, i) => {
             const cm = COLOR_MAP[l.color];
             return (
@@ -313,6 +323,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="④ Пакети по бизнес · виж живото демо"
+          scena="integracii"
           title="Готови машини за твоя бранш"
           sub="Кликни демото — виждаш системата, която ще получиш, още преди да сме говорили."
         />
@@ -346,6 +357,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="⑤ Абонаменти"
+          scena="marketing"
           title="Системата жива — всеки месец"
           sub="След изграждането: поддръжка, нови автоматизации и управление на рекламите."
         />
