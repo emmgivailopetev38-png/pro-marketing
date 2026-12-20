@@ -3,7 +3,7 @@ import { Logo } from "@/components/landing/Logo";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
-import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 
 /* =====================================================================
    FooterV2 — the original Footer, redrawn in the "2050" "Luminescent
@@ -17,7 +17,7 @@ import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
    convert. Stays a server component (only new Date(), no hooks/state).
    ===================================================================== */
 
-export function FooterV2() {
+export function FooterV2({ tel = SAIT_KONTAKT }: { tel?: TelKontakt } = {}) {
   const year = new Date().getFullYear();
   return (
     <footer className="v2-scope relative overflow-hidden border-t border-[var(--v2-line)] bg-[var(--v2-void)]/60 pb-12 pt-24">
@@ -86,9 +86,9 @@ export function FooterV2() {
               <li>
                 <a
                   className="v2-mono text-[var(--v2-cyan)] transition-colors hover:text-[var(--v2-ink)]"
-                  href={SAIT_TEL_HREF}
+                  href={tel.href}
                 >
-                  {SAIT_TEL_INTL}
+                  {tel.intl}
                 </a>
               </li>
               <li>
