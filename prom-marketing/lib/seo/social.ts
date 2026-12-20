@@ -18,10 +18,11 @@ import { ORG, abs } from "./site";
      • `title`, `description`, `robots`, `alternates` не се пипат.
    --------------------------------------------------------------------- */
 
-export const OG_IMAGE_PATH = "/opengraph-image";
+// ?v= сменя адреса, за да не показват Viber/Facebook старата картинка от кеша си.
+export const OG_IMAGE_PATH = "/opengraph-image?v=petevai";
 
 export const OG_IMAGES = [
-  { url: abs(OG_IMAGE_PATH), width: 1200, height: 630, alt: `${ORG.name} — AI автоматизации за бизнеса` },
+  { url: abs(OG_IMAGE_PATH), width: 1200, height: 630, alt: "Ивайло Петев · PETEV AI · AI автоматизации за бизнеса" },
 ];
 
 type Titleish = Metadata["title"];
