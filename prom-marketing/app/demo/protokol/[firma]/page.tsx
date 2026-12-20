@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { FIRMI } from "@/lib/protokol/firmi";
 import { znakDataUrl, znakNaFirma } from "@/lib/protokol/logo";
 import { ProtokolStranitsa } from "../_ui/ProtokolStranitsa";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * Персонализираното демо за една фирма (/demo/protokol/tisoft). Фирмите са в
@@ -21,13 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!f) return {};
   const title = `${f.kratko} · Протоколи`;
   const description = `Протоколи за абонаментно обслужване на пожароизвестителни системи за ${f.ime}: попълване на телефона, подпис с пръст, PDF на обекта.`;
-  return {
+  return withSocial({
     title: { absolute: title },
     description,
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
     icons: { icon: [{ url: znakDataUrl(znakNaFirma(f)), type: "image/svg+xml" }] },
     openGraph: { type: "website", locale: "bg_BG", title, description, siteName: f.kratko },
-  };
+  });
 }
 
 export async function generateViewport({ params }: Props): Promise<Viewport> {

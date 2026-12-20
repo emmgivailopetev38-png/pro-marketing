@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { GUIDES, getGuide, relatedFor, type Guide, type GuideBlock } from "@/lib/seo/guides";
 import { ORG, SITE_URL, abs } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Едно ръководство.
@@ -40,7 +41,7 @@ export async function generateMetadata({
   const g = getGuide(slug);
   if (!g) return {};
   const path = `/rakovodstva/${g.slug}`;
-  return {
+  return withSocial({
     title: { absolute: g.metaTitle },
     description: g.description,
     keywords: g.keywords,
@@ -55,7 +56,7 @@ export async function generateMetadata({
       modifiedTime: g.updated,
       authors: [ORG.founder.name],
     },
-  };
+  });
 }
 
 function Block({ b }: { b: GuideBlock }) {

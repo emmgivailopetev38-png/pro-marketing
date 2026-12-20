@@ -4,6 +4,7 @@ import { PillarPage } from "@/components/seo/PillarPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, abs } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Стълб №5 — „гласов AI агент" / „AI глас на български" / „AI рецепционист".
@@ -23,7 +24,7 @@ const DESCRIPTION =
   "Гласов AI агент на естествен български: приема заявки, записва часове и звъни за " +
   "проследяване. Без пропуснато обаждане и без чакане на линия.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {

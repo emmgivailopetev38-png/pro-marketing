@@ -13,6 +13,7 @@
  */
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { dayKey } from "@/lib/contacts/followup";
+import { isOfficialHoliday } from "./holidays";
 import { isoToSofiaLocal, sofiaLocalToIso } from "./time";
 
 export const FIRST_HOUR = 10;
@@ -175,6 +176,7 @@ export function freeSlots(
     const day = dayKey(new Date(now.getTime() + i * DAY_MS));
     if (seen.has(day)) continue;
     seen.add(day);
+    if (isOfficialHoliday(day) && !isDayOverride(g, day)) continue;
     for (const h of hoursFor(g, day)) {
       const local = `${day}T${String(h).padStart(2, "0")}:00`;
       const iso = sofiaLocalToIso(local);
@@ -214,6 +216,7 @@ export function lateSlots(
     const day = dayKey(new Date(now.getTime() + i * DAY_MS));
     if (seen.has(day)) continue;
     seen.add(day);
+    if (isOfficialHoliday(day) && !isDayOverride(g, day)) continue;
     const hours = hoursFor(g, day);
     if (!hours.length || !isWeekday(day)) continue;
     for (let h = Math.max(...hours) + 1; h < LATE_UNTIL; h++) {

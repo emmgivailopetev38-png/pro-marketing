@@ -1,6 +1,7 @@
 import { Golos_Text, Literata, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * „AI наръчник за собственика“ — безплатният наръчник, към който води лийд
@@ -36,7 +37,7 @@ const TITLE = "AI наръчник за собственика — безпла�
 const DESCRIPTION =
   "10 задачи, които AI може да поеме във фирмата ти — запитвания, обаждания, CRM, оферти, реклами, отчети, документи — и как да започнеш още днес, безплатно или евтино.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/narachnik` },
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   robots: { index: true, follow: true },
-};
+});
 
 export default function NarachnikLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -17,12 +17,13 @@ import Link from "next/link";
 import { Logo } from "@/components/landing/Logo";
 import { Countdown } from "@/components/obuchenie-az/Countdown";
 import { ObuchenieAzForm } from "@/components/obuchenie-az/ObuchenieAzForm";
+import { withSocial } from "@/lib/seo/social";
 
 const TITLE = "AI обучение за екипа ти — платено от държавата · ProMarketing";
 const DESCRIPTION =
   "Държавата плаща 100 % AI обучението на екипа ти: до 1 278,23 € на човек и до 15 338,76 € на фирма. Ние подготвяме заявлението, ти подписваш с КЕП. Срок: 16.11.2026, 16:00 ч.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/obuchenie-az" },
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image", title: "Държавата плаща 100 % AI обучението на екипа ти", description: DESCRIPTION },
-};
+});
 
 const STEPS = [
   "Оставяш телефон — звъним до минути и проверяваме допустимостта на фирмата (2 минути).",

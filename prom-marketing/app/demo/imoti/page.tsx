@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import st from "./imoti.module.css";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * Витрината с анонимните демота за собственик на сгради, апартаменти и хотел.
@@ -13,14 +14,14 @@ const URL_PATH = "/demo/imoti";
 const TEL = "+359877399963";
 const SRESHTA = "https://promarketing.pw/sreshta";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: URL_PATH },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   openGraph: { type: "website", locale: "bg_BG", url: URL_PATH, siteName: "ProMarketing", title: TITLE, description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+});
 
 export const viewport: Viewport = { themeColor: "#f6f5f2", colorScheme: "light" };
 

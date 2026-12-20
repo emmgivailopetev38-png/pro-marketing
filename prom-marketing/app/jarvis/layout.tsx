@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { PageSchema } from "@/components/seo/PageSchema";
-export const metadata: Metadata = {
+import { withSocial } from "@/lib/seo/social";
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/jarvis" },
   title: "Jarvis — AI асистентът от бъдещето",
   description:
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "bg_BG",
   },
-};
+});
 
 export default function JarvisLayout({ children }: { children: React.ReactNode }) {
     return (

@@ -201,3 +201,29 @@ describe("графикът по дни за сетъра (15.12.2026, Рей)", 
     expect(grafikPoDni(null, now)).toEqual([]);
   });
 });
+
+describe("графикът · официални празници (20.12.2026)", () => {
+  const wd = ["1", "2", "3", "4", "5"];
+  const g: Grafik = { week: Object.fromEntries(wd.map((d) => [d, [12, 13]])), days: {} };
+  const now = new Date("2026-12-23T06:00:00Z"); // ср 08:00 София
+  const days = (s: string[]) => new Set(s.map((x) => x.slice(0, 10)));
+
+  it("24, 25, 26 и 28.12.2026 и 01.01.2027 са без часове, 29.12 и 31.12 имат", () => {
+    const d = days(freeSlots(g, [], now, { days: 12, limit: 200 }));
+    for (const h of ["2026-12-24", "2026-12-25", "2026-12-28", "2027-01-01"]) expect(d.has(h)).toBe(false);
+    expect(d.has("2026-12-29")).toBe(true); // вторник
+    expect(d.has("2026-12-31")).toBe(true); // работен ден
+  });
+
+  it("късните часове също не падат в празник", () => {
+    const d = days(lateSlots({ week: { "4": [12], "5": [12], "1": [12] }, days: {} }, [], now, { days: 7, limit: 50 }));
+    expect(d.has("2026-12-24")).toBe(false);
+    expect(d.has("2026-12-25")).toBe(false);
+    expect(d.has("2026-12-28")).toBe(false);
+  });
+
+  it("явно отворен ден в графика остава по-силен от празника", () => {
+    const o: Grafik = { ...g, days: { "2026-12-25": [12] } };
+    expect(days(freeSlots(o, [], now, { days: 3, limit: 50 })).has("2026-12-25")).toBe(true);
+  });
+});

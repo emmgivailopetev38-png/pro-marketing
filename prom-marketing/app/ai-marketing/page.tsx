@@ -4,6 +4,7 @@ import { PillarPage } from "@/components/seo/PillarPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, abs } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Стълб №7 — „AI маркетинг“ / „маркетинг агенция“ / „AI видео реклама“.
@@ -28,7 +29,7 @@ const DESCRIPTION =
   "Meta и Google реклами, рекламни видеа с AI и фунии, свързани с автоматизация, която " +
   "поема запитванията. Не импресии — запитвания, проследени до сделка.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {

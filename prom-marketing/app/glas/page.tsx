@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GlasLanding } from "@/components/glas/GlasLanding";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
+import { withSocial } from "@/lib/seo/social";
 
 /* /glas — лендингът, към който води рекламата за гласовия агент.
    Стълбът за търсачката е /glasov-ai-agent; тук текстът е за онлайн
@@ -12,7 +13,7 @@ import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
    една заявка. Платеният трафик не се влияе от noindex; follow остава,
    за да тече авторитет по връзките навътре. */
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/glas" },
   robots: { index: false, follow: true },
   title: "AI гласов агент за онлайн магазин — говори с него сега",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     locale: "bg_BG",
     type: "website",
   },
-};
+});
 
 export default function GlasPage() {
   return (

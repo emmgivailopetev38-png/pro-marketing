@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/robot" },
   title: "Робот-работник, който говори български · скоро",
   description:
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "bg_BG",
   },
-};
+});
 
 export default function RobotLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -23,7 +23,8 @@ import { OrderDialog } from "@/components/store/OrderDialog";
 import { OFFERS } from "@/lib/webinar/config";
 
 import { PageSchema } from "@/components/seo/PageSchema";
-export const metadata: Metadata = {
+import { withSocial } from "@/lib/seo/social";
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/ai-reshenia" },
   // Страницата се казваше „Магазин" — неточно име за нещо, което продава
   // услуги и обучения, а не стоки. „AI решения" е и вярното описание, и
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   title: { absolute: "AI решения за бизнес — агенти, системи, обучения" },
   description:
     "AI чат и гласови агенти, CRM системи на нива, пакети сайт + CRM + реклами, обучения и абонаментна поддръжка. Подредени по нива.",
-};
+});
 
 /**
  * /ai-reshenia — каталогът на ProMarketing: услугите, системите и обученията,
