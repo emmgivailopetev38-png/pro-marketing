@@ -11,7 +11,7 @@ const koceto: BusyMeeting = { name: "Коцето", startIso: at("2026-09-30T15:
 const busy = [fani, yordan, koceto];
 
 describe("sreshti-zastapvane", () => {
-  it("13:45 се застъпва с 14:00, защото срещите са по 45 минути", () => {
+  it("13:45 се застъпва с 14:00, защото срещите са по 60 минути", () => {
     expect(findOverlap(at("2026-09-30T13:45:00+03:00"), busy)?.name).toBe("Фани");
   });
 
