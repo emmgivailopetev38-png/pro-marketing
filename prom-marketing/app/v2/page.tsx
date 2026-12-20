@@ -13,6 +13,9 @@ export const metadata: Metadata = {
 
 import dynamic from "next/dynamic";
 import "./v2-design.css";
+import "./zeleno.css";
+import "./zeleno-fin.css";
+import { commissionerPm, montserratPm } from "./shrift";
 
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { HeroV3 } from "@/components/landing/v2/HeroV3";
@@ -32,7 +35,6 @@ import { Toaster } from "@/components/ui/sonner";
    (WelcomeLeadPopup). Файловете са изтрити (01.11.2026 чистка); за връщане — от git историята. */
 const VideoGalleryV2 = dynamic(() => import("@/components/landing/v2/VideoGalleryV2").then((m) => ({ default: m.VideoGalleryV2 })));
 const ServicesV2 = dynamic(() => import("@/components/landing/v2/ServicesV2").then((m) => ({ default: m.ServicesV2 })));
-const CRMShowcaseV2 = dynamic(() => import("@/components/landing/v2/CRMShowcaseV2").then((m) => ({ default: m.CRMShowcaseV2 })));
 const ExpertV2 = dynamic(() => import("@/components/landing/v2/ExpertV2").then((m) => ({ default: m.ExpertV2 })));
 const RoiCalculatorV2 = dynamic(() => import("@/components/landing/v2/RoiCalculatorV2").then((m) => ({ default: m.RoiCalculatorV2 })));
 const FAQV2 = dynamic(() => import("@/components/landing/v2/FAQV2").then((m) => ({ default: m.FAQV2 })));
@@ -44,13 +46,11 @@ const ChatWidget = dynamic(() => import("@/components/chatbot/ChatWidget").then(
 
 export default function HomePageV2() {
   return (
-    <div data-v2 className="v2-scope">
-      <NavbarV2 />
+    <div data-v2 className={`v2-scope pm-zeleno ${montserratPm.variable} ${commissionerPm.variable}`}>
+      <NavbarV2 light />
       <main data-v2>
-        {/* 23.10.2026 — v3 „лице, доказателство, стълба“: Ивайло на видео в
-            първия екран, истинските клиенти веднага след него, половината
-            секции по-малко. Jarvis и роботът слязоха от началото — имат си
-            страници (/jarvis, /robot). HeroV2 остава във v2/ за връщане. */}
+        {/* 20.12.2026 — светлата зелена гама на ivailopetev.com (zeleno.css) и
+            видео отзивите на клиентите в първия екран (HeroV3). */}
         <HeroV3 />
         {/* 25.10.2026 — истински отзиви дословно, веднага след героя (lib/site/otzivi.ts). */}
         <DovolniKlientiV3 />
@@ -61,20 +61,21 @@ export default function HomePageV2() {
         <VideoGalleryV2 />
         <ExpertV2 />
         <RoiCalculatorV2 />
-        <CRMShowcaseV2 />
+        {/* 20.12.2026 — CRMShowcaseV2 (таблото с примерни числа) слезе от началната: примерните
+            суми не са истински, а гамата не му отива. Файлът остава; CRM-ът е в услугите и на /ai-crm. */}
         {/* 20.12.2026 — секцията „30 дни или не плащаш“ е свалена: нямаме такова условие. */}
         <FAQV2 />
         <QuickLeadFormV2 />
         {/* 13.10.2026 — „Последвай ме в мрежите": плочки към YouTube, Instagram, TikTok, Facebook. */}
         <SocialFollowV2 />
       </main>
-      <FooterV2 />
+      <FooterV2 light />
 
       <BookingConfetti />
       <StickyMobileCTA />
       <ChatWidget />
       <ConversionFloats />
-      <Toaster theme="dark" position="bottom-right" />
+      <Toaster theme="light" position="bottom-right" />
     </div>
   );
 }

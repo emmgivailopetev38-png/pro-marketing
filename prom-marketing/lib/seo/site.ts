@@ -113,7 +113,7 @@ function sameAsFor(who: "person" | "org"): string[] {
    Показва се като обикновена връзка във футъра и под плочките на началната.
    --------------------------------------------------------------------- */
 export const PETEVAI = {
-  label: "Petev.ai",
+  label: "petevai.com", // в текст винаги „petevai.com“ (правило от 20.12.2026)
   tagline: "AI платформа за фирми",
   href: "https://petevai.com",
 } as const;

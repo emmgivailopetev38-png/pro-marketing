@@ -154,7 +154,7 @@ export default function Page() {
                 <p>
                   Отделно правя{" "}
                   <a href={PETEVAI.href} className="text-[var(--v2-cyan)] underline-offset-4 hover:underline">
-                    Petev.ai
+                    petevai.com
                   </a>{" "}
                   (AI платформа за сайтове и CRM за фирми) и водя обучения и уебинари за AI в
                   продажбите и маркетинга.

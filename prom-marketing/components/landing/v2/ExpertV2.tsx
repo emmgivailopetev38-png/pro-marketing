@@ -15,15 +15,17 @@
    ===================================================================== */
 import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { AVTO_OBSHTO, CRM, REKLAMI, REZ_KAM, mln } from "@/lib/site/rezultati";
 
+/* 20.12.2026: числата идват от lib/site/rezultati.ts (проверени, с източник на
+   /portfolio). Старите „7+ / 30+ / 20+ / 5 държави“ нямаха източник и са махнати. */
 const CREDENTIALS = [
-  { label: "Години в AI и маркетинг", value: "7+" },
-  { label: "Проекти на терен", value: "30+" },
-  { label: "Доволни клиенти", value: "20+" },
-  { label: "Държави с клиенти", value: "5" },
+  { label: "Клиенти досега", value: String(CRM.klienti) },
+  { label: "Проведени срещи", value: String(CRM.sreshti) },
+  { label: "Работещи автоматизации", value: String(AVTO_OBSHTO) },
+  { label: "Гледания на рекламите", value: mln(REKLAMI.gledania3s) },
 ];
 
 const EXPERTISE = [
@@ -36,7 +38,7 @@ const EXPERTISE = [
 
 export function ExpertV2() {
   return (
-    <section className="v2-section overflow-hidden">
+    <section id="ekspert" className="v2-section overflow-hidden">
       {/* Signature depth glow backdrop (mirrors the original violet wash) */}
       <div
         aria-hidden
@@ -51,7 +53,7 @@ export function ExpertV2() {
       <div className="v2-wrap">
         <SectionReveal>
           <div className="v2-head">
-            <span className="v2-eyebrow">{"// зад фирмата"}</span>
+            <span className="v2-eyebrow">Зад фирмата</span>
             <h2
               className="v2-title"
               style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
@@ -66,13 +68,6 @@ export function ExpertV2() {
           {/* PHOTO */}
           <SectionReveal className="md:col-span-5">
             <div className="relative">
-              {/* NeuralCore — signature centerpiece, breathing behind the frame */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-10 -z-[1] opacity-70"
-              >
-                <NeuralCoreLazy nodeCount={170} radius={1.25} spin={0.8} />
-              </div>
 
               {/* Photo container — depth glass + rotating neon conic edge (violet) */}
               <div
@@ -99,7 +94,7 @@ export function ExpertV2() {
                 />
                 {/* Name tag */}
                 <div className="absolute bottom-5 left-5 right-5 z-[1]">
-                  <p className="v2-mono text-[10px] uppercase tracking-[0.3em] text-[var(--v2-cyan)]">
+                  <p className="pm-expert-rolya v2-mono text-[11px] uppercase tracking-[0.2em] text-[var(--v2-cyan)]">
                     Основател · AI Експерт
                   </p>
                   <p
@@ -123,20 +118,20 @@ export function ExpertV2() {
                   style={{ fontFamily: "var(--v2-font-display)" }}
                 >
                   Ивайло Петев
-                </span>{" "}
-                — основател на ProMarketing ЕООД. Изграждам AI системи и автоматизации за български бизнеси, които искат да правят повече с по-малко хора.
+                </span>
+                , основател на ProMarketing ЕООД. Изграждам AI системи и автоматизации за български бизнеси, които искат да правят повече с по-малко хора.
               </p>
               <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
-                Започнах в маркетинга, преминах през платени реклами, имейл кампании и CRM системи. Когато AI разби играта през 2023-2024, бях един от първите, които започнаха да правят реални AI агенти за бизнеси — не „чат-бот на сайта", а истински системи, които заместват хората в рутината.
+                Започнах в маркетинга и минах през платените реклами, имейл кампаниите и CRM системите. Оттогава правя AI агенти за бизнеси: системи, които поемат цели процеси и рутината.
               </p>
               <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
-                Работя лично с всеки клиент. Без излишни прослойки, без посредници — ти говориш директно с човека, който изгражда системата ти.
+                Работя лично с всеки клиент. Без посредници. Говориш директно с човека, който изгражда системата ти.
               </p>
             </SectionReveal>
 
             {/* Credentials stats */}
             <SectionReveal delay={250}>
-              <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-4">
+              <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {CREDENTIALS.map((c) => (
                   <div key={c.label} className="v2-card !p-4">
                     <p
@@ -145,18 +140,24 @@ export function ExpertV2() {
                     >
                       {c.value}
                     </p>
-                    <p className="v2-mono mt-1 text-[10px] uppercase tracking-wider text-[var(--v2-faint)]">
+                    <p className="v2-mono mt-1 break-words text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)] [hyphens:auto]" lang="bg">
                       {c.label}
                     </p>
                   </div>
                 ))}
               </div>
+              <p className="mt-3 text-xs text-[var(--v2-faint)]">
+                Проверено на {REZ_KAM}.{" "}
+                <a href="/portfolio" className="underline underline-offset-2">
+                  Виж откъде са числата
+                </a>
+              </p>
             </SectionReveal>
 
             {/* Expertise list */}
             <SectionReveal delay={350}>
               <div className="mt-10">
-                <p className="v2-eyebrow mb-4">{"// експертиза"}</p>
+                <p className="v2-eyebrow mb-4">Експертиза</p>
                 <ul className="space-y-2.5">
                   {EXPERTISE.map((e) => (
                     <li
@@ -180,18 +181,18 @@ export function ExpertV2() {
               <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
                 <a href="/booking" className="v2-btn v2-btn-primary">
                   <Calendar className="h-4 w-4" />
-                  Запази 45-мин разговор
+                  Запази безплатен разговор
                 </a>
                 <a
                   href="mailto:emmgivailopetev38@gmail.com"
-                  className="inline-flex items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Mail className="h-4 w-4" />
                   emmgivailopetev38@gmail.com
                 </a>
                 <a
                   href={SAIT_TEL_HREF}
-                  className="inline-flex items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Phone className="h-4 w-4" />
                   Екипът: {SAIT_TEL_INTL}

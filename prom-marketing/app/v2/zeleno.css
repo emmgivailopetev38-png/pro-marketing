@@ -1,0 +1,596 @@
+/* =====================================================================
+   Началната страница в гамата на ivailopetev.com (20.12.2026)
+   ---------------------------------------------------------------------
+   Токените са същите като на /na-zhivo (app/na-zhivo/na-zhivo.css, .nz):
+   бяло, светлозелено, тъмнозелено с фин шум; червеното е САМО по бутоните.
+   Правилата на Стефчо: една гама, без светене, стъкло, неон, аврора,
+   цветни ленти и тежки сенки; секциите се редуват бяло / светлозелено /
+   тъмнозелено; текстът е тъмен и едър (база 18 px).
+
+   Всичко е под .pm-zeleno (обвивката на началната страница). Секциите
+   ползват v2 класовете и токените; тук токените се пренасочват към
+   зелената гама, затова другите страници с v2 дизайна (/uspehi, /portfolio,
+   /targovci, Navbar и Footer там) остават както са.
+   ===================================================================== */
+
+.pm-zeleno,
+.pm-zeleno [data-v2],
+.pm-zeleno .v2-scope {
+  --pm-bg: #ffffff;
+  --pm-soft: #f0f7f1;
+  --pm-line: #cfe5d3;
+  --pm-g: #17693a;
+  --pm-g-d: #0f4d2a;
+  --pm-mark: #cdeccf;
+  --pm-dark: #123d24;
+  --pm-ink: #1c1917;
+  --pm-mut: #3f3b38;
+  --pm-faint: #57534e;
+  --pm-onDark: #f3f8f4;
+  --pm-onDark-mut: #cfe3d4;
+  --pm-red: #e3122a;
+  --pm-red-d: #b90d20;
+  --pm-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pm-font: var(--font-pm), var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* v2 токените → зелената гама */
+  --v2-void: var(--pm-bg);
+  --v2-bg-1: var(--pm-soft);
+  --v2-bg-2: var(--pm-bg);
+  --v2-ink: var(--pm-ink);
+  --v2-muted: var(--pm-mut);
+  --v2-faint: var(--pm-faint);
+  --v2-cyan: var(--pm-g);
+  --v2-cyan-2: var(--pm-g);
+  --v2-violet: var(--pm-g-d);
+  --v2-violet-2: var(--pm-g);
+  --v2-blue: var(--pm-g);
+  --v2-magenta: var(--pm-g);
+  --v2-mint: var(--pm-g);
+  --v2-glow-cyan: transparent;
+  --v2-glow-violet: transparent;
+  --v2-line: var(--pm-line);
+  --v2-line-bright: var(--pm-g);
+  --v2-glass: var(--pm-bg);
+  --v2-glass-2: var(--pm-soft);
+  --v2-inset: var(--pm-soft);
+  --v2-tint: var(--pm-soft);
+  --v2-ring: rgba(23, 105, 58, 0.2);
+  --v2-err: var(--pm-red-d);
+  --v2-err-line: rgba(185, 13, 32, 0.35);
+  --v2-err-bg: #fff4f4;
+  --v2-grad-holo: linear-gradient(var(--pm-ink), var(--pm-ink));
+  --v2-grad-accent: linear-gradient(var(--pm-g), var(--pm-g));
+  --v2-grad-surface: linear-gradient(var(--pm-bg), var(--pm-bg));
+  --v2-grad-line: linear-gradient(90deg, var(--pm-g), var(--pm-g));
+  --v2-r: 14px;
+  --v2-r-sm: 10px;
+  --v2-shadow-card: none;
+  --v2-shadow-glow: none;
+  --v2-font-display: var(--pm-font);
+  --v2-font-title: var(--pm-font);
+  --v2-font-mono: var(--pm-font);
+
+  /* глобалните токени, които ползват героят и навбарът */
+  --color-bg-void: var(--pm-bg);
+  --color-bg-glass: var(--pm-bg);
+  --color-accent-cyan: var(--pm-g);
+  --color-text-primary: var(--pm-ink);
+  --color-text-secondary: var(--pm-mut);
+  --color-text-tertiary: var(--pm-faint);
+  --color-border-default: var(--pm-line);
+  --color-bg-deep: var(--pm-bg);
+  color-scheme: light;
+}
+
+html:has(.pm-zeleno),
+body:has(.pm-zeleno) { background: #ffffff; }
+
+.pm-zeleno {
+  background: var(--pm-bg);
+  color: var(--pm-ink);
+  font-family: var(--pm-font);
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Тъмнозелените секции: светъл текст, светлозелен акцент ---------- */
+.pm-zeleno .pm-tamno,
+.pm-zeleno #uspehi,
+.pm-zeleno #kontakti,
+.pm-zeleno footer,
+.pm-zeleno footer.v2-scope {
+  --v2-ink: var(--pm-onDark);
+  --v2-muted: var(--pm-onDark-mut);
+  --v2-faint: #b5d3bd;
+  --v2-cyan: var(--pm-mark);
+  --v2-mint: var(--pm-mark);
+  --v2-line: rgba(255, 255, 255, 0.16);
+  --v2-line-bright: var(--pm-mark);
+  --v2-bg-1: rgba(255, 255, 255, 0.05);
+  --v2-bg-2: rgba(255, 255, 255, 0.06);
+  --v2-glass: rgba(255, 255, 255, 0.06);
+  --v2-glass-2: rgba(255, 255, 255, 0.04);
+  --v2-inset: rgba(255, 255, 255, 0.06);
+  --v2-tint: rgba(205, 236, 207, 0.14);
+  --v2-err: #ffd2d6;
+  --v2-err-bg: rgba(255, 255, 255, 0.08);
+  --v2-void: var(--pm-dark);
+  --v2-grad-holo: linear-gradient(var(--pm-onDark), var(--pm-onDark));
+  --v2-grad-accent: linear-gradient(var(--pm-mark), var(--pm-mark));
+  --color-text-primary: var(--pm-onDark);
+  --color-text-secondary: var(--pm-onDark-mut);
+  --color-text-tertiary: #b5d3bd;
+  --color-border-default: rgba(255, 255, 255, 0.16);
+  --color-accent-cyan: var(--pm-mark);
+  background: var(--pm-grain), var(--pm-dark) !important;
+  color: var(--pm-onDark);
+}
+.pm-zeleno .pm-tamno .v2-grad,
+.pm-zeleno #uspehi .v2-grad,
+.pm-zeleno #kontakti .v2-grad,
+.pm-zeleno footer .v2-grad {
+  background: none;
+  color: var(--pm-mark);
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---- Светлозелените секции ------------------------------------------ */
+.pm-zeleno .pm-meko,
+.pm-zeleno #top,
+.pm-zeleno #klienti,
+.pm-zeleno #video,
+.pm-zeleno #roi,
+.pm-zeleno #sledvai {
+  background: var(--pm-soft);
+  border-block: 1px solid var(--pm-line);
+}
+.pm-zeleno #otzivi,
+.pm-zeleno #services,
+.pm-zeleno #ekspert,
+.pm-zeleno #faq { background: var(--pm-bg); }
+
+/* ---- Атмосферата на тъмния стил: изключена --------------------------- */
+.pm-zeleno .v2-aurora,
+.pm-zeleno .v2-grid,
+.pm-zeleno .v2-scan,
+.pm-zeleno .blur-3xl,
+.pm-zeleno .blur-2xl { display: none !important; }
+.pm-zeleno *,
+.pm-zeleno *::before,
+.pm-zeleno *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+.pm-zeleno [class*="shadow-["],
+.pm-zeleno .shadow-lg,
+.pm-zeleno .shadow-xl,
+.pm-zeleno .shadow-2xl { box-shadow: none !important; }
+.pm-zeleno .text-holographic,
+.pm-zeleno .holographic-text {
+  background: none !important;
+  color: var(--pm-g) !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+}
+
+/* Знакът на марката в гамата: P в зелено, стълбчетата в три тона зелено. */
+.pm-zeleno svg[viewBox="223 199 620 620"] stop { stop-color: var(--pm-g); }
+.pm-zeleno svg[viewBox="223 199 620 620"] stop:last-child { stop-color: var(--pm-g-d); }
+.pm-zeleno svg[viewBox="223 199 620 620"] > g:last-child rect:nth-child(1) { fill: #5fa877; }
+.pm-zeleno svg[viewBox="223 199 620 620"] > g:last-child rect:nth-child(2) { fill: var(--pm-g); }
+.pm-zeleno svg[viewBox="223 199 620 620"] > g:last-child rect:nth-child(3) { fill: var(--pm-g-d); }
+
+/* ---- Секции и типография --------------------------------------------- */
+.pm-zeleno .v2-section {
+  padding-block: clamp(64px, 8vw, 112px);
+  font-family: var(--pm-font);
+}
+.pm-zeleno .v2-wrap { max-width: 1160px; }
+.pm-zeleno .v2-head { margin-bottom: clamp(28px, 4vw, 48px); }
+.pm-zeleno .v2-eyebrow {
+  font-family: var(--pm-font);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--v2-cyan);
+}
+.pm-zeleno .v2-eyebrow::before { display: none; }
+.pm-zeleno .v2-title,
+.pm-zeleno .v2-title-plain {
+  font-family: var(--pm-font);
+  font-weight: 800;
+  font-size: clamp(27px, 4.2vw, 42px);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  margin: 10px 0 14px;
+  background: none;
+  color: var(--v2-ink);
+  -webkit-text-fill-color: currentColor;
+  text-wrap: balance;
+}
+.pm-zeleno .v2-grad {
+  background: linear-gradient(transparent 56%, var(--pm-mark) 56%);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  padding: 0 2px;
+}
+.pm-zeleno .v2-sub {
+  font-family: var(--pm-font);
+  font-size: clamp(17px, 2vw, 19px);
+  color: var(--v2-muted);
+  max-width: 680px;
+  text-wrap: pretty;
+}
+.pm-zeleno .v2-mono { font-family: var(--pm-font); letter-spacing: 0.02em; }
+@media (max-width: 430px) {
+  .pm-zeleno .v2-title {
+    font-size: clamp(25px, 7vw, 30px) !important;
+    line-height: 1.18 !important;
+  }
+}
+
+/* ---- Карти и панели: плътни, с тънка рамка, без сенки ---------------- */
+.pm-zeleno .v2-card,
+.pm-zeleno .v2-glass {
+  background: var(--v2-bg-2) !important;
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-r);
+  box-shadow: none;
+}
+.pm-zeleno .v2-card:hover {
+  transform: none;
+  border-color: var(--v2-line-bright);
+  box-shadow: none;
+}
+.pm-zeleno .v2-card::before,
+.pm-zeleno .v2-glow::after { display: none !important; }
+.pm-zeleno #klienti .v2-card,
+.pm-zeleno #roi .v2-card,
+.pm-zeleno #roi .v2-glass,
+.pm-zeleno #video .v2-card { background: var(--pm-bg) !important; }
+
+/* ---- Бутоните: червено само тук -------------------------------------- */
+.pm-zeleno .v2-btn {
+  min-height: 48px;
+  border-radius: 10px;
+  font-family: var(--pm-font);
+  font-weight: 700;
+  background: var(--pm-bg);
+  color: var(--pm-g);
+  border: 1.5px solid var(--pm-line);
+  box-shadow: none;
+}
+.pm-zeleno .v2-btn:hover { border-color: var(--pm-g); color: var(--pm-g-d); }
+.pm-zeleno .v2-btn-primary,
+.pm-zeleno .v2-btn-primary:hover {
+  background: var(--pm-red);
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+}
+.pm-zeleno .v2-btn-primary:hover { background: var(--pm-red-d); }
+.pm-zeleno .v2-btn-primary::after { display: none; }
+.pm-zeleno .v2-btn:focus-visible,
+.pm-zeleno .pm-btn:focus-visible { outline: 3px solid var(--pm-g-d); outline-offset: 3px; }
+
+/* Главният бутон на страницата (героят, формата, секциите) */
+.pm-zeleno .pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 14px 30px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pm-red);
+  color: #fff;
+  font-family: var(--pm-font);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pm-zeleno .pm-btn:hover,
+.pm-zeleno .pm-btn:active { background: var(--pm-red-d); }
+.pm-zeleno .pm-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--pm-line);
+  border-radius: 10px;
+  background: var(--pm-bg);
+  color: var(--pm-g);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pm-zeleno .pm-btn-sec:hover { border-color: var(--pm-g); }
+
+/* ---- Малките части --------------------------------------------------- */
+.pm-zeleno .v2-status {
+  font-family: var(--pm-font);
+  font-weight: 700;
+  color: var(--v2-cyan);
+  border-color: var(--v2-line);
+}
+.pm-zeleno .v2-status::before { box-shadow: none; background: currentColor; animation: none; }
+.pm-zeleno .v2-tag { font-family: var(--pm-font); }
+.pm-zeleno .v2-divider { background: var(--v2-line); opacity: 1; }
+.pm-zeleno a:focus-visible,
+.pm-zeleno button:focus-visible { outline: 3px solid var(--pm-g-d); outline-offset: 2px; }
+
+/* ---- Полетата във формите: бели, едри, четими и на тъмен фон ---------- */
+.pm-zeleno input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.pm-zeleno select,
+.pm-zeleno textarea {
+  background: #ffffff !important;
+  color: var(--pm-ink) !important;
+  border: 1.5px solid var(--pm-line) !important;
+  border-radius: 10px !important;
+  font-size: 17px !important;
+  min-height: 48px;
+}
+.pm-zeleno input::placeholder,
+.pm-zeleno textarea::placeholder { color: #78716c !important; }
+.pm-zeleno input:focus,
+.pm-zeleno select:focus,
+.pm-zeleno textarea:focus {
+  border-color: var(--pm-g) !important;
+  outline: 2px solid var(--pm-mark);
+  outline-offset: 0;
+  box-shadow: none !important;
+}
+
+/* ---- Видео отзивите --------------------------------------------------- */
+.pm-zeleno .pm-otz-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 1023px) {
+  .pm-zeleno .pm-otz-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: clamp(20px, 5vw, 52px);
+    margin-inline: calc(-1 * clamp(20px, 5vw, 52px));
+    padding: 2px clamp(20px, 5vw, 52px) 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pm-line) transparent;
+  }
+  .pm-zeleno .pm-otz-row > * {
+    flex: 0 0 min(64vw, 260px);
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pm-zeleno .pm-otz-row > * { flex-basis: 260px; }
+}
+.pm-zeleno .pm-otz {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.pm-zeleno .pm-otz-media {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: var(--pm-dark);
+}
+.pm-zeleno .pm-otz-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pm-zeleno .pm-otz-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pm-zeleno .pm-otz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--pm-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.pm-zeleno .pm-otz-btn span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--pm-g);
+  color: #ffffff;
+}
+.pm-zeleno .pm-otz-play:hover .pm-otz-btn span:first-child { background: var(--pm-g-d); }
+.pm-zeleno .pm-otz-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pm-zeleno .pm-otz-quote { font-size: 16.5px; font-weight: 700; line-height: 1.4; color: var(--pm-ink); }
+.pm-zeleno .pm-otz-who { font-size: 14.5px; line-height: 1.4; color: var(--pm-mut); }
+.pm-zeleno .pm-otz-who strong { color: var(--pm-ink); }
+
+/* ---- Героят ----------------------------------------------------------- */
+.pm-zeleno .pm-hero-h1 {
+  margin: 0;
+  font-family: var(--pm-font);
+  font-weight: 800;
+  font-size: clamp(30px, 4.8vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--pm-ink);
+  text-wrap: balance;
+}
+.pm-zeleno .pm-hero-h1 mark {
+  background: linear-gradient(transparent 56%, var(--pm-mark) 56%);
+  color: inherit;
+  padding: 0 2px;
+}
+.pm-zeleno .pm-hero-sub {
+  margin-top: 18px;
+  max-width: 640px;
+  font-size: clamp(18px, 2.1vw, 20px);
+  line-height: 1.6;
+  color: var(--pm-mut);
+  text-wrap: pretty;
+}
+.pm-zeleno .pm-pill {
+  display: inline-block;
+  border-radius: 8px;
+  background: var(--pm-g);
+  color: #ffffff;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- Услугите --------------------------------------------------------- */
+.pm-zeleno .pm-usl-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.pm-zeleno .pm-usl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-line);
+  border-radius: 14px;
+}
+.pm-zeleno .pm-usl-ikona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--pm-soft);
+  color: var(--pm-g);
+}
+.pm-zeleno .pm-usl h3 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--pm-ink); }
+.pm-zeleno .pm-usl p { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--pm-mut); }
+.pm-zeleno .pm-nova {
+  display: grid;
+  gap: 28px;
+  margin-bottom: 20px;
+  padding: clamp(22px, 4vw, 40px);
+  border-radius: 16px;
+  background: var(--pm-grain), var(--pm-dark);
+  color: var(--pm-onDark);
+}
+@media (min-width: 900px) { .pm-zeleno .pm-nova { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.pm-zeleno .pm-nova h3 {
+  margin: 10px 0 0;
+  font-size: clamp(24px, 3.2vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+  text-wrap: balance;
+}
+.pm-zeleno .pm-nova p { color: var(--pm-onDark-mut); font-size: 17.5px; line-height: 1.6; }
+.pm-zeleno .pm-nova ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.pm-zeleno .pm-nova li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--pm-onDark);
+}
+.pm-zeleno .pm-nova li svg { margin-top: 3px; color: var(--pm-mark); }
+.pm-zeleno .pm-nova .pm-pill { background: var(--pm-mark); color: var(--pm-dark); }
+.pm-zeleno .pm-nova-note { font-size: 15px !important; color: #b5d3bd !important; }
+
+/* ---- Лепкавият бутон на телефона и плаващите елементи ---------------- */
+@media (max-width: 767px) {
+  .pm-zeleno { padding-bottom: 76px; }
+}
+
+/* ---- Прозорците (гласовият агент, „преди да тръгнеш“) и плаващите бутони */
+.pm-zeleno .pm-cta,
+.pm-zeleno .pm-cta:hover {
+  background: var(--pm-red) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+.pm-zeleno .pm-cta:hover { background: var(--pm-red-d) !important; }
+.pm-zeleno .pm-overlay,
+.pm-zeleno [class*="bg-[#04060d]"] { background: rgba(18, 61, 36, 0.72) !important; }
+.pm-zeleno a.fixed[href^="https://wa.me"] {
+  background: var(--pm-g) !important;
+  box-shadow: none !important;
+}
+
+/* ---- Навбарът: Montserrat е по-широк — по-плътно и без телефона под 1440 px */
+.pm-zeleno header nav > ul { font-size: 14px; column-gap: 18px; color: var(--pm-mut) !important; }
+@media (max-width: 1439px) { .pm-zeleno header .v2-phone-pill { display: none !important; } }
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .pm-zeleno header nav > ul { font-size: 13px; column-gap: 12px; }
+}
+.pm-zeleno header nav { border-color: var(--pm-line); }
+
+/* ---- Логото върху тъмнозеленото (футъра) ---------------------------- */
+.pm-zeleno footer .text-holographic { color: var(--pm-mark) !important; }
+.pm-zeleno footer svg[viewBox="223 199 620 620"] stop { stop-color: var(--pm-mark); }
+.pm-zeleno footer svg[viewBox="223 199 620 620"] > g:last-child rect { fill: var(--pm-mark); }
+
+/* ---- Поле с иконка в обвивка (калкулаторът, „преди да тръгнеш“): рамката е на обвивката */
+.pm-zeleno div[class*="focus-within"][class*="items-center"] {
+  background: #ffffff !important;
+  border: 1.5px solid var(--pm-line) !important;
+  border-radius: 10px !important;
+}
+.pm-zeleno div[class*="focus-within"][class*="items-center"]:focus-within { border-color: var(--pm-g) !important; }
+.pm-zeleno div[class*="focus-within"][class*="items-center"] > input {
+  border: 0 !important;
+  outline: none !important;
+  min-height: 46px;
+  background: transparent !important;
+}
+
+/* ---- Мрежите: иконите в гамата ---------------------------------------- */
+.pm-zeleno #sledvai { --v2-social: var(--pm-g); }
+.pm-zeleno #kontakti label { font-size: 13px !important; letter-spacing: 0.1em !important; }
+.pm-zeleno #kontakti .v2-sub { color: var(--pm-onDark-mut); }
+@media (max-width: 480px) {
+  .pm-zeleno .pm-pill { font-size: 11px; letter-spacing: 0.05em; padding: 6px 10px; }
+}
+
+/* Отвореното мобилно меню е най-отгоре: плаващите бутони (чат, WhatsApp,
+   лепкавата лента) се скриват, докато е отворено. */
+.pm-zeleno:has([role="dialog"][aria-label="Мобилна навигация"]) .fixed:not(header):not([role="dialog"]) {
+  display: none !important;
+}
+/* Демото на камерите: бутонът в средата, за да не закрива известието в долния ъгъл на клипа */
+.pm-zeleno .pm-otz-play.is-center { align-items: center; justify-content: center; }

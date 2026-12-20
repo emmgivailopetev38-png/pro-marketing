@@ -1,195 +1,186 @@
 "use client";
 /* ---------------------------------------------------------------------------
-   HeroV3 — „лице, доказателство, стълба“ (23.10.2026).
+   HeroV3 — първият екран на началната страница.
 
-   Защо е различен от HeroV2:
-   - Първото нещо на екрана е Ивайло на видео, не сфера и не формуляр. Хората
-     купуват от човек, когото са видели и чули. Клипът е 9:16, с плакат от
-     самото видео, тръгва чак при натискане (нищо не се тегли преди това).
-   - Едно обещание, един главен бутон. Вторият бутон е телефонът на гласовия
-     агент: човекът звъни и агентът му записва час при Ивайло, без да чака
-     никого. Третият е тих: „говори с агента от браузъра“.
-   - Под бутоните стоят само неща, които са верни и се виждат на сайта:
-     16 работещи системи, на български денонощно. (20.12.2026 — свалена
-     „30 дни гаранция или не плащаш“: нямаме такова условие.)
-   - Най-долу: лентата с браншовете на истинските клиенти (имената излизат
-     чак след съгласие — виж lib/site/clients.ts).
-
-   Ядрото (NeuralCore), частиците и AI одитът остават в HeroV2 за връщане.
+   20.12.2026 — редизайн в гамата на ivailopetev.com (app/v2/zeleno.css):
+   - Едно обещание, един главен бутон (червен, единственото червено).
+     Под него гласовият агент от браузъра и два верни реда.
+   - Веднага под обещанието: ВИДЕО ОТЗИВИТЕ на истинските клиенти
+     (lib/site/otzivi-videa.ts, същите като на /otzivi). Доказателството е
+     в първия екран. Лицата са открити; строителят е скрит по негово желание.
+     Плакат, preload="none", тръгват с натискане, звукът го пуска човекът.
+     На телефон и таблет се плъзгат с палец (хоризонтален скрол със спиране).
+   - Клипът на Ивайло „Прав, в лобито“ е в галерията по-долу (VideoGalleryV2).
+   (20.12.2026 — свалена „30 дни гаранция или не плащаш“: нямаме такова условие.)
 --------------------------------------------------------------------------- */
 
 import { useRef, useState } from "react";
-import { Check, Play } from "lucide-react";
-import { AuroraBackground } from "@/components/effects/AuroraBackground";
-import { MagneticButton } from "@/components/effects/MagneticButton";
-import { HolographicText } from "@/components/effects/HolographicText";
+import { Check, Phone, Play } from "lucide-react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
+import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
-
-/* Клипът в героя. Днес е „Прав, в лобито“ (0:32) от галерията; смени slug-а,
-   щом V1 (60–75 сек, по сценария) е монтиран и качен в public/videa. */
-const HERO_CLIP = {
-  slug: "ivo-lobi-30sek",
-  len: "0:32",
-  caption: "Клиент звъни. AI вдига, отговаря и записва часа.",
-};
+import { CRM } from "@/lib/site/rezultati";
+import { SAIT_KONTAKT } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 const PROOF = [
-  "16 работещи системи при български бизнеси",
+  `${CRM.klienti} клиента досега`,
   "На български, денонощно",
 ];
 
-export function HeroV3() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+/* Редът: двама собственици с открито лице, строителят, после Кати. */
+const OTZIVI_VIDEO: Karta[] = [IVO, NELI_FIRMI, STROITEL, KATI];
+
+function VideoOtziv({ k }: { k: Karta }) {
+  const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
   const play = () => {
-    const v = videoRef.current;
+    const v = ref.current;
     if (!v) return;
-    track("video_play", { location: "hero_v3", clip: HERO_CLIP.slug });
-    v.muted = false;
-    void v.play();
+    track("video_play", { location: "hero_otzivi", clip: k.id });
     setPlaying(true);
+    void v.play().catch(() => setPlaying(false));
   };
 
   return (
-    <section id="top" className="relative overflow-hidden">
-      <div className="hidden sm:block">
-        <AuroraBackground intensity="intense" />
+    <figure className="pm-otz m-0">
+      <div className="pm-otz-media">
+        <video
+          ref={ref}
+          poster={k.poster}
+          preload="none"
+          playsInline
+          controls={playing}
+          onEnded={() => setPlaying(false)}
+          aria-label={`Видео отзив: ${k.who}, ${k.role}`}
+        >
+          <source src={k.video} type="video/mp4" />
+        </video>
+        {!playing && (
+          <button type="button" className="pm-otz-play" onClick={play} aria-label={`Пусни отзива на ${k.who}`}>
+            <span className="pm-otz-btn">
+              <span aria-hidden>
+                <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+              </span>
+              <span>Пусни · {k.len}</span>
+            </span>
+          </button>
+        )}
       </div>
-      {/* На телефон Aurora е изключена — лека статична дълбочина без blur. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 sm:hidden"
-        style={{
-          background:
-            "radial-gradient(110vw 70vh at 50% 30%, rgba(124,58,237,0.22), transparent 60%), radial-gradient(90vw 60vh at 80% 90%, rgba(34,211,238,0.16), transparent 60%), var(--color-bg-void)",
-        }}
-      />
+      <figcaption className="pm-otz-body">
+        <p className="pm-otz-quote">„{nb(k.quote)}“</p>
+        <p className="pm-otz-who">
+          <strong>{k.who}</strong>, {k.role}
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
 
-      <div className="relative z-[2] mx-auto grid max-w-6xl items-center gap-10 px-6 pb-14 pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-32">
-        {/* Ляво — обещанието */}
-        <div>
-          <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--color-border-default)] bg-[var(--color-bg-glass)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--color-text-secondary)]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent-cyan)] shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
-            AI автоматизация · Пловдив · цяла България
-          </span>
+export function HeroV3() {
+  return (
+    <section id="top" className="relative overflow-hidden">
+      {/* На телефон редът е: обещание и бутон → видео отзивите → гласовият агент и
+          верните редове. Така отзивите излизат още при първото плъзгане. */}
+      <div className="v2-wrap flex flex-col pb-12 pt-28 sm:pt-32 lg:pb-16">
+        <div className="order-1 max-w-[1100px]">
+          <span className="pm-pill">AI автоматизация · Пловдив · цяла България</span>
 
-          <h1 className="font-display text-[clamp(30px,4.6vw,54px)] font-bold leading-[1.06] tracking-tight" lang="bg">
-            Телефонът ти вдига сам.
-            <br />
-            <span className="font-light text-[var(--color-text-secondary)]">Клиентите</span>{" "}
-            <HolographicText>се записват сами.</HolographicText>
+          <h1 className="pm-hero-h1 mt-5" lang="bg">
+            {/* Двете изречения на отделни редове от таблет нагоре. */}
+            <span className="sm:block">{nb("Телефонът ти вдига сам.")} </span>
+            {nb("Клиентите ")}
+            <mark>{nb("се записват сами.")}</mark>
           </h1>
 
-          <p className="mt-6 max-w-lg text-base text-[var(--color-text-secondary)] md:text-lg">
-            Гласов и чат агент на български поема обажданията, записва часове и праща оферти.
-            Денонощно. <span className="font-medium text-[var(--color-text-primary)]">Ти виждаш само резултата.</span>{" "}
-            Гледай как става на живо.
+          <p className="pm-hero-sub max-w-[680px]">
+            {nb("Гласов и чат агент на български поема обажданията, записва часове и праща оферти. Денонощно.")}{" "}
+            <strong className="font-semibold text-[var(--pm-ink)]">Ти виждаш само резултата.</strong>
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <MagneticButton>
-              <button
-                type="button"
-                onClick={() => {
-                  track("cta_clicked", { location: "hero_v3", target: "booking" });
-                  void openBookingPopup();
-                }}
-                className="group inline-flex items-center gap-3 rounded-full bg-[var(--color-accent-cyan)] px-7 py-4 text-base font-semibold text-[var(--color-bg-void)] shadow-[0_0_40px_rgba(34,211,238,0.35)] transition hover:shadow-[0_0_60px_rgba(34,211,238,0.5)]"
-              >
-                Безплатен разговор с Ивайло
-                <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
-              </button>
-            </MagneticButton>
+          {/* Главният път (среща) и тихият втори (обаждане). Еднаква височина. */}
+          <div className="pm-cta-row mt-8">
+            <button
+              type="button"
+              onClick={() => {
+                track("cta_clicked", { location: "hero_v3", target: "booking" });
+                void openBookingPopup();
+              }}
+              className="pm-btn"
+            >
+              Безплатен разговор с Ивайло
+              <span aria-hidden className="pm-strelka">→</span>
+            </button>
+            <a
+              href={SAIT_KONTAKT.href}
+              onClick={() => track("cta_clicked", { location: "hero_v3", target: "phone" })}
+              className="pm-btn-sec pm-btn-tel"
+              aria-label={`Обади се: ${SAIT_KONTAKT.display}`}
+            >
+              <Phone aria-hidden className="h-[18px] w-[18px]" />
+              <span className="pm-tab-num">{SAIT_KONTAKT.display}</span>
+            </a>
           </div>
+        </div>
 
-          <div className="mt-4 text-sm">
-            <VoiceReceptionButton variant="inline" />
-          </div>
-
-          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--color-text-secondary)]">
+        {/* Гласовият агент и верните редове. Един-единствен бутон (иначе ?glas=1
+            би отворил два прозореца) — на телефон слиза под видео отзивите. */}
+        <div className="order-3 mt-8 flex flex-col items-start gap-5 sm:order-2 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
+          <VoiceReceptionButton variant="inline" />
+          <ul className="m-0 flex flex-col gap-2 p-0 text-[16px] text-[var(--pm-mut)] sm:flex-row sm:flex-wrap sm:gap-x-6">
             {PROOF.map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 shrink-0 text-[var(--color-accent-cyan)]" aria-hidden />
+              <li key={t} className="inline-flex items-center gap-2">
+                <Check className="h-4 w-4 shrink-0 text-[var(--pm-g)]" aria-hidden />
                 {t}
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Дясно — Ивайло на видео */}
-        <div className="flex justify-center lg:justify-end">
-          <div className="relative w-full max-w-[380px]">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -inset-8 -z-[1] rounded-[40px] opacity-70 blur-3xl"
-              style={{ background: "radial-gradient(circle at 50% 60%, rgba(124,58,237,0.45), transparent 65%)" }}
-            />
-            <div className="relative overflow-hidden rounded-[28px] border border-[var(--color-border-default)] bg-[var(--v2-bg-2)] shadow-[0_40px_80px_-40px_rgba(124,58,237,0.6)]">
-              <video
-                ref={videoRef}
-                className="block aspect-[9/16] w-full object-cover"
-                poster={`/videa/${HERO_CLIP.slug}.jpg`}
-                preload="none"
-                playsInline
-                controls={playing}
-                onEnded={() => setPlaying(false)}
-              >
-                <source src={`/videa/${HERO_CLIP.slug}.mp4`} type="video/mp4" />
-              </video>
-
-              {!playing && (
-                <button
-                  type="button"
-                  onClick={play}
-                  aria-label="Пусни видеото"
-                  className="group absolute inset-0 flex flex-col justify-between p-4 text-left"
-                >
-                  <span className="flex items-start justify-between">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white backdrop-blur">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--v2-mint)]" />
-                      Ивайло Петев · на живо
-                    </span>
-                    <span className="rounded-full bg-black/55 px-2.5 py-1.5 font-mono text-[10px] text-white/80 backdrop-blur">
-                      {HERO_CLIP.len}
-                    </span>
-                  </span>
-
-                  <span className="absolute left-1/2 top-1/2 flex h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[var(--color-bg-void)] shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition group-hover:scale-105">
-                    <Play className="ml-1 h-7 w-7 fill-current" />
-                  </span>
-
-                  <span className="rounded-2xl bg-black/60 px-4 py-3 text-center text-sm font-medium text-white backdrop-blur">
-                    „{HERO_CLIP.caption}“
-                  </span>
-                </button>
-              )}
-            </div>
+        {/* Видео отзивите — веднага под обещанието */}
+        <div id="video-otzivi" className="order-2 mt-10 scroll-mt-24 sm:order-3 lg:mt-12">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+            <h2 className="pm-h3 m-0">
+              Клиентите ни, с техните думи
+            </h2>
+            <a
+              href="/otzivi"
+              className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-[var(--pm-g)] underline decoration-[var(--pm-line)] decoration-2 underline-offset-4 hover:decoration-[var(--pm-g)]"
+            >
+              Всички видео отзиви →
+            </a>
           </div>
+          <div className="pm-otz-row" role="list">
+            {OTZIVI_VIDEO.map((k) => (
+              <div key={k.id} role="listitem">
+                <VideoOtziv k={k} />
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[14px] text-[var(--pm-faint)]">
+            Реални кадри от клиентите ни.
+          </p>
         </div>
-      </div>
 
-      {/* Лентата с клиентите — имена след съгласие, дотогава браншовете. */}
-      <div className="relative z-[2] mx-auto max-w-6xl px-6 pb-16">
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[var(--color-border-default)] pt-6">
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-[var(--color-text-tertiary)]">
-            Работим с
-          </span>
+        {/* Браншовете на клиентите — имена след съгласие (lib/site/clients.ts) */}
+        <div className="order-4 mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--pm-line)] pt-6">
+          <span className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-[var(--pm-g)]">Работим с</span>
           {(SHOW_CLIENT_NAMES ? CLIENT_CASES.map((c) => c.name) : CLIENT_BRANCHES).map((t) => (
-            <span key={t} className="font-display text-sm font-semibold tracking-wide text-[var(--color-text-secondary)]">
+            <span key={t} className="text-[16px] font-semibold text-[var(--pm-mut)]">
               {t}
             </span>
           ))}
-          <a href="#klienti" className="text-sm text-[var(--color-accent-cyan)] underline decoration-[var(--color-accent-cyan)]/40 underline-offset-4">
+          <a
+            href="#klienti"
+            className="inline-flex min-h-[44px] items-center text-[16px] font-semibold text-[var(--pm-g)] underline decoration-[var(--pm-line)] decoration-2 underline-offset-4"
+          >
             виж какво е направено →
           </a>
         </div>
       </div>
-
-      <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-24" style={{ background: "linear-gradient(to bottom, transparent, var(--color-bg-void))" }} />
     </section>
   );
 }

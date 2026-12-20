@@ -35,7 +35,7 @@ export function SocialFollowV2() {
       <div className="v2-wrap">
         <SectionReveal>
           <div className="v2-head is-center" style={{ marginBottom: "clamp(28px, 4vw, 44px)" }}>
-            <span className="v2-eyebrow">{"// в мрежите"}</span>
+            <span className="v2-eyebrow">В мрежите</span>
             <h2
               id="sledvai-title"
               className="v2-title-plain"
@@ -71,9 +71,9 @@ export function SocialFollowV2() {
                     <span
                       className="grid h-14 w-14 place-items-center rounded-full"
                       style={{
-                        color: "var(--social-c)",
-                        background: "color-mix(in srgb, var(--social-c) 14%, transparent)",
-                        border: "1px solid color-mix(in srgb, var(--social-c) 38%, transparent)",
+                        color: "var(--v2-social, var(--social-c))",
+                        background: "color-mix(in srgb, var(--v2-social, var(--social-c)) 14%, transparent)",
+                        border: "1px solid color-mix(in srgb, var(--v2-social, var(--social-c)) 38%, transparent)",
                       }}
                     >
                       <Icon className="h-6 w-6" aria-hidden />
@@ -99,7 +99,7 @@ export function SocialFollowV2() {
             href={PETEVAI.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${PETEVAI.label} — ${PETEVAI.tagline}`}
+            aria-label={`petevai.com, ${PETEVAI.tagline}`}
             className="v2-card group mx-auto mt-3 flex max-w-4xl items-center justify-center gap-3 text-center sm:mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v2-cyan)]"
             style={{ padding: "clamp(14px, 2vw, 20px) 16px" }}
           >
@@ -118,7 +118,7 @@ export function SocialFollowV2() {
                 className="block text-base font-bold text-[var(--v2-ink)]"
                 style={{ fontFamily: "var(--v2-font-display)" }}
               >
-                {PETEVAI.label}
+                petevai.com
               </span>
               <span className="v2-mono mt-0.5 block text-[11px] text-[var(--v2-muted)]">
                 {PETEVAI.tagline}

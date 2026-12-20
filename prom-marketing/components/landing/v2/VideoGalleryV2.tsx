@@ -15,6 +15,7 @@
 import { useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
 import { track } from "@/lib/analytics/track";
+import { nb } from "@/lib/site/tipografia";
 
 type Clip = {
   slug: string;
@@ -34,7 +35,7 @@ const CLIPS: Clip[] = [
   },
   {
     slug: "ivo-kolata",
-    title: "Три поста на ден — казани на глас, докато шофирам.",
+    title: "Три поста на ден, казани на глас, докато шофирам.",
     scene: "От колата",
     len: "0:26",
   },
@@ -73,7 +74,7 @@ export function VideoGalleryV2() {
   };
 
   return (
-    <section className="v2-section" style={{ paddingBlock: "clamp(40px, 5vw, 72px)" }}>
+    <section id="video" className="v2-section" style={{ paddingBlock: "clamp(40px, 5vw, 72px)" }}>
       <div className="v2-wrap">
         <div className="grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-14">
           {/* ── Плеърът ─────────────────────────── */}
@@ -110,7 +111,7 @@ export function VideoGalleryV2() {
                   <span
                     className="flex h-16 w-16 items-center justify-center rounded-full backdrop-blur transition group-hover:scale-105"
                     style={{
-                      background: "rgba(4, 6, 13, 0.55)",
+                      background: "var(--v2-inset, rgba(4, 6, 13, 0.55))",
                       border: "1px solid var(--v2-line-bright)",
                       boxShadow: "0 0 30px -6px var(--v2-glow-cyan)",
                     }}
@@ -131,12 +132,10 @@ export function VideoGalleryV2() {
             <div className="flex flex-col gap-3">
               <span className="v2-eyebrow">Не на думи</span>
               <h2 className="v2-title" style={{ fontSize: "clamp(1.5rem, 3.4vw, 2.3rem)" }}>
-                Ето ме мен — и ето как работи
+                Ето ме мен и ето как работи
               </h2>
               <p className="max-w-[52ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-                Три клипа, три различни неща — продава, публикува, намира клиенти.
-                Заснети в движение, с реални екрани от системата. Без стокови кадри
-                и без обещания, които не се виждат.
+                {nb("Във всеки клип показвам как AI продава, публикува или намира клиенти. Заснети в движение, с реални екрани от системата. Без стокови кадри и без обещания, които не се виждат.")}
               </p>
             </div>
 

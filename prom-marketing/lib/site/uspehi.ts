@@ -12,21 +12,25 @@
      (масивът е празен → блокът не се рендва).
 --------------------------------------------------------------------------- */
 
+import { AVTO_OBSHTO, CRM, REKLAMI, REZ_KAM, bgChislo } from "@/lib/site/rezultati";
+
 export type Chislo = { stoinost: string; tekst: string; iztochnik: string };
 export type Snimka = { src: string; width: number; height: number; alt: string; etiket: string; kategoria: "teren" | "prezentacia" | "sabitia" };
 export type Video = { slug: string; title: string; scene: string; len: string; format: "4x5" | "9x16"; ai?: string };
 
-export const KAM_DATA = "3 ноември 2026";
+// 20.12.2026: числата идват само от lib/site/rezultati.ts (проверени на REZ_KAM),
+// за да са едни и същи навсякъде по началната (героят, отзивите, експертът).
+export const KAM_DATA = REZ_KAM;
 
 export const CHISLA: Chislo[] = [
-  { stoinost: "56", tekst: "проведени срещи от август", iztochnik: "CRM" },
-  { stoinost: "23", tekst: "клиента", iztochnik: "CRM" },
-  { stoinost: "7", tekst: "активни месечни услуги", iztochnik: "CRM" },
-  { stoinost: "4,86 €", tekst: "на запитване в собствената ни реклама", iztochnik: "Meta · 13 дни · 38 запитвания" },
+  { stoinost: String(CRM.sreshti), tekst: "проведени срещи от 21 август", iztochnik: "CRM · календарът" },
+  { stoinost: String(CRM.klienti), tekst: "клиента", iztochnik: "CRM" },
+  { stoinost: String(AVTO_OBSHTO), tekst: "автоматизации и AI агента работят всеки ден", iztochnik: "задачи · процеси · агенти" },
+  { stoinost: bgChislo(REKLAMI.zapitvania), tekst: "запитвания от рекламите, които пуснахме", iztochnik: "Meta" },
 ];
 
 export const VIDEA: Video[] = [
-  { slug: "komanden-centar", title: "Фирмата, която отговаря до минути — дори в 23:47.", scene: "Командният център", len: "1:05", format: "4x5", ai: "гласът зад кадър е AI (клонинг на Ивайло)" },
+  { slug: "komanden-centar", title: "Фирмата, която отговаря до минути, дори в 23:47.", scene: "Командният център", len: "1:05", format: "4x5", ai: "гласът зад кадър е AI (клонинг на Ивайло)" },
   { slug: "eli-zvani", title: "Ново запитване в 21:14. Ели звъни в 21:16 и записва час.", scene: "Ели, AI асистентката", len: "0:14", format: "4x5", ai: "Ели е AI асистентка" },
   { slug: "palen-otchet", title: "Пълен отчет за целия бизнес — с един глас.", scene: "Пълен отчет", len: "1:04", format: "9x16", ai: "гласът на асистента е AI · демо данни" },
   { slug: "ot-kolata", title: "Управлявам бизнеса си от колата.", scene: "От колата", len: "1:11", format: "9x16", ai: "гласът на асистента е AI" },

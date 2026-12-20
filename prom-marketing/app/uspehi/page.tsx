@@ -14,12 +14,13 @@ import { ClientsV2 } from "@/components/landing/v2/ClientsV2";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { Galeria } from "@/components/uspehi/Galeria";
 import { GALERIA, SABITIA, VIDEA, redChisla } from "@/lib/site/uspehi";
+import { CRM, REZ_KAM } from "@/lib/site/rezultati";
 
 const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((m) => ({ default: m.FooterV2 })));
 
 export const metadata: Metadata = {
-  title: "Успехи, видеа и зад кадър | ProMarketing",
-  description: "56 проведени срещи от август, 23 клиента, 7 активни месечни услуги. Видеа как AI отговаря на клиенти, звъни до минути и пуска отчет всяка сутрин — и кадри зад кадър с Ивайло Петев.",
+  title: "Успехи, видеа и зад кадър",
+  description: `${CRM.sreshti} проведени срещи от 21 август и ${CRM.klienti} клиента (CRM, ${REZ_KAM}). Видеа как AI отговаря на клиенти, звъни до минути и пуска отчет всяка сутрин, и кадри зад кадър с Ивайло Петев.`,
   alternates: { canonical: "/uspehi" },
   openGraph: { title: "Успехи, видеа и зад кадър · ProMarketing", description: "Резултати от нашия CRM, видеа от системата и кадри зад кадър.", images: ["/videa/komanden-centar.jpg"] },
 };

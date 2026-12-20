@@ -249,7 +249,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
         </span>
         <span className="relative text-left leading-tight">
           Говори с агента
-          <span className="block text-[11px] font-normal opacity-75">и си запиши час — сега</span>
+          <span className="block text-[11px] font-normal opacity-75">и си запиши час сега</span>
         </span>
       </button>
 
@@ -265,7 +265,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
             type="button"
             aria-label="Затвори"
             onClick={close}
-            className="absolute inset-0 cursor-default bg-[#04060d]/85 backdrop-blur-sm"
+            className="pm-overlay absolute inset-0 cursor-default bg-[#04060d]/85 backdrop-blur-sm"
           />
 
           <div className="v2-card v2-glow is-always relative w-full max-w-[480px]">
@@ -294,7 +294,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                 </p>
                 <a
                   href="/booking"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[var(--v2-r-pill)] bg-[var(--v2-cyan)] py-3.5 text-sm font-bold text-[#04060d]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 pm-cta rounded-[var(--v2-r-pill)] bg-[var(--v2-cyan)] py-3.5 text-sm font-bold text-[#04060d]"
                 >
                   Запази час с Ивайло <ArrowRight className="h-4 w-4" />
                 </a>
@@ -428,7 +428,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                   <button
                     type="submit"
                     disabled={!valid || step === "connecting"}
-                    className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-[var(--v2-r-pill)] bg-[var(--v2-cyan)] py-3.5 text-sm font-bold text-[#04060d] transition disabled:opacity-45"
+                    className="mt-1 inline-flex w-full items-center justify-center gap-2 pm-cta rounded-[var(--v2-r-pill)] bg-[var(--v2-cyan)] py-3.5 text-sm font-bold text-[#04060d] transition disabled:opacity-45"
                   >
                     {step === "connecting" ? (
                       <>
@@ -458,7 +458,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
             )}
           </div>
         </div>,
-        document.body
+        ((document.querySelector(".pm-zeleno") as HTMLElement | null) ?? document.body)
       )}
     </>
   );
