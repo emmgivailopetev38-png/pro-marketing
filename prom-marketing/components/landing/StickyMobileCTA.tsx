@@ -1,4 +1,6 @@
 "use client";
+
+import { Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
@@ -37,15 +39,15 @@ export function StickyMobileCTA() {
       }`}
       aria-hidden={!visible}
     >
-      <div className="border-t border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/95 px-4 py-3 backdrop-blur-md">
+      <div className="border-t border-[#cfe5d3] bg-white px-4 py-3">
         <div className="flex items-center gap-2">
           <a
             href={SAIT_TEL_HREF}
             onClick={() => track("cta_clicked", { location: "mobile_sticky", target: "phone" })}
-            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border border-[var(--color-accent-cyan)]/40 bg-[var(--color-accent-cyan)]/10 text-[var(--color-accent-cyan)]"
+            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-[#cfe5d3] bg-white text-[#17693a]"
             aria-label="Обади се"
           >
-            📞
+            <Phone className="h-5 w-5" aria-hidden />
           </a>
           <button
             type="button"
@@ -53,9 +55,9 @@ export function StickyMobileCTA() {
               track("cta_clicked", { location: "mobile_sticky", target: "booking" });
               void openBookingPopup();
             }}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--color-accent-cyan)] px-6 py-3 text-sm font-semibold text-[var(--color-bg-void)] shadow-[0_0_30px_rgba(6,182,212,0.4)]"
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#e3122a] px-4 py-3 text-[15px] font-extrabold text-white hover:bg-[#b90d20]"
           >
-            Запази безплатна консултация
+            Безплатен разговор
             <span aria-hidden>→</span>
           </button>
         </div>

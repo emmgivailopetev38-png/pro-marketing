@@ -15,7 +15,6 @@
    ===================================================================== */
 import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
@@ -36,7 +35,7 @@ const EXPERTISE = [
 
 export function ExpertV2() {
   return (
-    <section className="v2-section overflow-hidden">
+    <section id="ekspert" className="v2-section overflow-hidden">
       {/* Signature depth glow backdrop (mirrors the original violet wash) */}
       <div
         aria-hidden
@@ -51,7 +50,7 @@ export function ExpertV2() {
       <div className="v2-wrap">
         <SectionReveal>
           <div className="v2-head">
-            <span className="v2-eyebrow">{"// зад фирмата"}</span>
+            <span className="v2-eyebrow">Зад фирмата</span>
             <h2
               className="v2-title"
               style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
@@ -66,13 +65,6 @@ export function ExpertV2() {
           {/* PHOTO */}
           <SectionReveal className="md:col-span-5">
             <div className="relative">
-              {/* NeuralCore — signature centerpiece, breathing behind the frame */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-10 -z-[1] opacity-70"
-              >
-                <NeuralCoreLazy nodeCount={170} radius={1.25} spin={0.8} />
-              </div>
 
               {/* Photo container — depth glass + rotating neon conic edge (violet) */}
               <div
@@ -156,7 +148,7 @@ export function ExpertV2() {
             {/* Expertise list */}
             <SectionReveal delay={350}>
               <div className="mt-10">
-                <p className="v2-eyebrow mb-4">{"// експертиза"}</p>
+                <p className="v2-eyebrow mb-4">Експертиза</p>
                 <ul className="space-y-2.5">
                   {EXPERTISE.map((e) => (
                     <li

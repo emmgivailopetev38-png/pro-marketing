@@ -180,7 +180,7 @@ export function RoiCalculatorV2() {
       <div className="v2-wrap">
         {/* — header ————————————————————————————————————————————— */}
         <div className="v2-head is-center">
-          <span className="v2-eyebrow v2-reveal is-in">{"// roi калкулатор"}</span>
+          <span className="v2-eyebrow v2-reveal is-in">Калкулатор</span>
           <h2
             id="roi-title"
             className="v2-title v2-reveal is-in"
@@ -249,7 +249,7 @@ export function RoiCalculatorV2() {
 
             <div
               className="flex items-start gap-3 rounded-[var(--v2-r-sm)] px-4 py-3"
-              style={{ border: "1px solid var(--v2-line)", background: "rgba(4, 6, 13, 0.45)" }}
+              style={{ border: "1px solid var(--v2-line)", background: "var(--v2-inset, rgba(4, 6, 13, 0.45))" }}
             >
               <Bot className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--v2-violet-2)" }} />
               <p className="text-[13px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
@@ -339,7 +339,7 @@ export function RoiCalculatorV2() {
             <div className="flex flex-col items-center py-8 text-center">
               <div
                 className="mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-                style={{ background: "rgba(34, 211, 238, 0.1)" }}
+                style={{ background: "var(--v2-tint, rgba(34, 211, 238, 0.1))" }}
               >
                 <Check className="h-7 w-7" style={{ color: "var(--v2-cyan)" }} />
               </div>
@@ -392,7 +392,7 @@ export function RoiCalculatorV2() {
               <form onSubmit={submit} className="flex flex-col gap-3">
                 <div
                   className="flex items-center gap-3 rounded-[var(--v2-r-sm)] px-4 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
-                  style={{ border: "1px solid var(--v2-line)", background: "rgba(4, 6, 13, 0.5)" }}
+                  style={{ border: "1px solid var(--v2-line)", background: "var(--v2-inset, rgba(4, 6, 13, 0.5))" }}
                 >
                   <Phone className="h-4 w-4 shrink-0" style={{ color: "var(--v2-cyan)" }} />
                   <input
@@ -412,9 +412,9 @@ export function RoiCalculatorV2() {
                   <p
                     className="rounded-[var(--v2-r-sm)] px-3 py-2 text-xs"
                     style={{
-                      border: "1px solid rgba(239, 68, 68, 0.3)",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      color: "#fca5a5",
+                      border: "1px solid var(--v2-err-line, rgba(239, 68, 68, 0.3))",
+                      background: "var(--v2-err-bg, rgba(239, 68, 68, 0.1))",
+                      color: "var(--v2-err, #fca5a5)",
                     }}
                   >
                     Грешка — опитай пак или звънни на {SAIT_TEL_INTL}.
@@ -527,7 +527,7 @@ function SliderField({
         className="roi-range"
         style={{
           // запълването пред палеца оцветено в акцент, остатъкът — hairline
-          background: `linear-gradient(90deg, var(--v2-cyan) 0%, var(--v2-violet) ${pct}%, rgba(120,150,210,0.14) ${pct}%, rgba(120,150,210,0.14) 100%)`,
+          background: `linear-gradient(90deg, var(--v2-cyan) 0%, var(--v2-violet) ${pct}%, var(--v2-line) ${pct}%, var(--v2-line) 100%)`,
         }}
       />
 
@@ -551,12 +551,12 @@ function SliderField({
           border-radius: 50%;
           background: var(--v2-ink);
           border: 3px solid var(--v2-cyan);
-          box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18), 0 4px 12px rgba(0, 0, 0, 0.6);
+          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 4px 12px rgba(0, 0, 0, 0.6);
           transition: transform 0.15s var(--v2-ease), box-shadow 0.2s var(--v2-ease);
         }
         .roi-range::-webkit-slider-thumb:hover {
           transform: scale(1.12);
-          box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.22), 0 4px 16px rgba(0, 0, 0, 0.7);
+          box-shadow: 0 0 0 6px var(--v2-ring, rgba(34, 211, 238, 0.22)), 0 4px 16px rgba(0, 0, 0, 0.7);
         }
         .roi-range:active::-webkit-slider-thumb {
           transform: scale(1.04);
@@ -567,7 +567,7 @@ function SliderField({
           border-radius: 50%;
           background: var(--v2-ink);
           border: 3px solid var(--v2-cyan);
-          box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18), 0 4px 12px rgba(0, 0, 0, 0.6);
+          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 4px 12px rgba(0, 0, 0, 0.6);
           cursor: pointer;
         }
         .roi-range::-moz-range-track {
@@ -576,7 +576,7 @@ function SliderField({
           background: transparent;
         }
         .roi-range:focus-visible::-webkit-slider-thumb {
-          box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.3);
+          box-shadow: 0 0 0 6px var(--v2-ring, rgba(34, 211, 238, 0.3));
         }
         @media (prefers-reduced-motion: reduce) {
           .roi-range::-webkit-slider-thumb {
@@ -601,7 +601,7 @@ function Metric({
   return (
     <div
       className="rounded-[var(--v2-r-sm)] px-4 py-3"
-      style={{ border: "1px solid var(--v2-line)", background: "rgba(4, 6, 13, 0.4)" }}
+      style={{ border: "1px solid var(--v2-line)", background: "var(--v2-inset, rgba(4, 6, 13, 0.4))" }}
     >
       <span style={{ color: "var(--v2-cyan)" }}>{icon}</span>
       <p

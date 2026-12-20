@@ -186,7 +186,7 @@ export function ConversionFloats() {
               <div className="flex flex-col items-center py-6 text-center">
                 <span
                   className="mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-                  style={{ background: "rgba(34,211,238,0.12)" }}
+                  style={{ background: "var(--v2-tint, rgba(34,211,238,0.12))" }}
                 >
                   <Check className="h-7 w-7" style={{ color: "var(--v2-cyan)" }} />
                 </span>
@@ -260,7 +260,7 @@ export function ConversionFloats() {
                   </p>
 
                   {status === "error" && (
-                    <p className="mt-2.5 text-[12px] text-[#fca5a5]">
+                    <p className="mt-2.5 text-[12px] text-[var(--v2-err,#fca5a5)]">
                       Грешка — опитай пак или звънни на{" "}
                       <a href={SAIT_TEL_HREF} className="underline">
                         {SAIT_TEL_INTL}

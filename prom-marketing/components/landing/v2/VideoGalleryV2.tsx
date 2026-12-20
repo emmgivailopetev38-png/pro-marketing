@@ -73,7 +73,7 @@ export function VideoGalleryV2() {
   };
 
   return (
-    <section className="v2-section" style={{ paddingBlock: "clamp(40px, 5vw, 72px)" }}>
+    <section id="video" className="v2-section" style={{ paddingBlock: "clamp(40px, 5vw, 72px)" }}>
       <div className="v2-wrap">
         <div className="grid items-center gap-8 lg:grid-cols-[auto_1fr] lg:gap-14">
           {/* ── Плеърът ─────────────────────────── */}
@@ -110,7 +110,7 @@ export function VideoGalleryV2() {
                   <span
                     className="flex h-16 w-16 items-center justify-center rounded-full backdrop-blur transition group-hover:scale-105"
                     style={{
-                      background: "rgba(4, 6, 13, 0.55)",
+                      background: "var(--v2-inset, rgba(4, 6, 13, 0.55))",
                       border: "1px solid var(--v2-line-bright)",
                       boxShadow: "0 0 30px -6px var(--v2-glow-cyan)",
                     }}

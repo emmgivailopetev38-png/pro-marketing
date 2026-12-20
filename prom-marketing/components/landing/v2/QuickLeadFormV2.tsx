@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -70,10 +69,6 @@ export function QuickLeadFormV2() {
               консултация.
             </p>
 
-            {/* Signature core — sits under the pitch, atmospheric */}
-            <div className="relative mt-10 hidden h-[260px] w-full max-w-md overflow-hidden rounded-[var(--v2-r)] md:block">
-              <NeuralCoreLazy radius={1.15} nodeCount={200} spin={0.8} />
-            </div>
 
             <div className="mt-8 space-y-3 text-sm">
               <p className="flex items-center gap-2 text-[color:var(--v2-muted)]">
@@ -108,7 +103,7 @@ export function QuickLeadFormV2() {
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div
                   className="mb-4 flex h-16 w-16 items-center justify-center rounded-full"
-                  style={{ background: "rgba(34, 211, 238, 0.1)" }}
+                  style={{ background: "var(--v2-tint, rgba(34, 211, 238, 0.1))" }}
                 >
                   <Check className="h-8 w-8" style={{ color: "var(--v2-cyan)" }} />
                 </div>
@@ -213,9 +208,9 @@ export function QuickLeadFormV2() {
                   <p
                     className="mt-4 rounded-md px-3 py-2 text-xs"
                     style={{
-                      border: "1px solid rgba(239, 68, 68, 0.3)",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      color: "#fca5a5",
+                      border: "1px solid var(--v2-err-line, rgba(239, 68, 68, 0.3))",
+                      background: "var(--v2-err-bg, rgba(239, 68, 68, 0.1))",
+                      color: "var(--v2-err, #fca5a5)",
                     }}
                   >
                     {error}
@@ -267,7 +262,7 @@ function FieldRow({
       className="mb-4 rounded-[var(--v2-r-sm)] px-4 py-3 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
       style={{
         border: "1px solid var(--v2-line)",
-        background: "rgba(4, 6, 13, 0.4)",
+        background: "var(--v2-inset, rgba(4, 6, 13, 0.4))",
       }}
     >
       <label
