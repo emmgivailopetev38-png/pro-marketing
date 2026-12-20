@@ -35,7 +35,6 @@ const ServicesV2 = dynamic(() => import("@/components/landing/v2/ServicesV2").th
 const CRMShowcaseV2 = dynamic(() => import("@/components/landing/v2/CRMShowcaseV2").then((m) => ({ default: m.CRMShowcaseV2 })));
 const ExpertV2 = dynamic(() => import("@/components/landing/v2/ExpertV2").then((m) => ({ default: m.ExpertV2 })));
 const RoiCalculatorV2 = dynamic(() => import("@/components/landing/v2/RoiCalculatorV2").then((m) => ({ default: m.RoiCalculatorV2 })));
-const GuaranteeV2 = dynamic(() => import("@/components/landing/v2/GuaranteeV2").then((m) => ({ default: m.GuaranteeV2 })));
 const FAQV2 = dynamic(() => import("@/components/landing/v2/FAQV2").then((m) => ({ default: m.FAQV2 })));
 const QuickLeadFormV2 = dynamic(() => import("@/components/landing/v2/QuickLeadFormV2").then((m) => ({ default: m.QuickLeadFormV2 })));
 const SocialFollowV2 = dynamic(() => import("@/components/landing/v2/SocialFollowV2").then((m) => ({ default: m.SocialFollowV2 })));
@@ -63,7 +62,7 @@ export default function HomePageV2() {
         <ExpertV2 />
         <RoiCalculatorV2 />
         <CRMShowcaseV2 />
-        <GuaranteeV2 />
+        {/* 20.12.2026 — секцията „30 дни или не плащаш“ е свалена: нямаме такова условие. */}
         <FAQV2 />
         <QuickLeadFormV2 />
         {/* 13.10.2026 — „Последвай ме в мрежите": плочки към YouTube, Instagram, TikTok, Facebook. */}
