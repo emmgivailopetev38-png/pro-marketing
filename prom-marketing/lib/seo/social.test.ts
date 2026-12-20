@@ -11,7 +11,7 @@ describe("withSocial — споделянето на едно място", () =>
       openGraph: { type: "article", title: "AI агенти", description: "Описание на страницата" },
     });
     const img = (m.openGraph?.images as { url: string; width: number; height: number }[])[0];
-    expect(img.url).toBe("https://promarketing.pw/opengraph-image");
+    expect(img.url).toBe("https://promarketing.pw/opengraph-image?v=petevai");
     expect([img.width, img.height]).toEqual([1200, 630]);
     expect((m.openGraph as { type?: string }).type).toBe("article");
     expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "AI агенти", description: "Описание на страницата" });

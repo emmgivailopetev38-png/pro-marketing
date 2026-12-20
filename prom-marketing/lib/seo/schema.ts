@@ -53,7 +53,8 @@ export function organizationSchema(): Json {
     logo: {
       "@type": "ImageObject",
       "@id": `${SITE_URL}/#logo`,
-      url: abs("/opengraph-image"),
+      // 20.12.2026: /opengraph-image вече е портретът „PETEV AI“ — логото е знакът.
+      url: abs("/images/brand/pm-logo-1024.png"),
       caption: ORG.name,
     },
     image: { "@id": `${SITE_URL}/#logo` },
