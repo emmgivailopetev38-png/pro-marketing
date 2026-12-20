@@ -4,6 +4,7 @@ import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } fro
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -79,10 +80,10 @@ export function QuickLeadFormV2() {
                 <Phone className="h-4 w-4" style={{ color: "var(--v2-cyan)" }} />
                 Или директно на{" "}
                 <a
-                  href="tel:+359877399963"
+                  href={SAIT_TEL_HREF}
                   className="text-[color:var(--v2-ink)] transition-colors hover:text-[color:var(--v2-cyan)]"
                 >
-                  +359 877 399 963
+                  {SAIT_TEL_INTL}
                 </a>
               </p>
               <p className="flex items-center gap-2 text-[color:var(--v2-muted)]">

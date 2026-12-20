@@ -60,6 +60,8 @@ export function GoogleTag() {
         ga4Event("phone_click");
       } else if (href.includes("wa.me/")) {
         ga4Event("whatsapp_click");
+      } else if (href.startsWith("viber:")) {
+        ga4Event("viber_click");
       }
     };
     // Capture phase: runs even if a component stops propagation or navigates.

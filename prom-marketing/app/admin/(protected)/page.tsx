@@ -34,6 +34,8 @@ import type { SparklinePoint } from "@/components/admin/charts/Sparkline";
 import { loadPari } from "@/lib/crm/pari-data";
 import { loadDashboard } from "@/lib/team/dashboard";
 import type { DashDenRed, DashKpi } from "@/lib/team/dashboard-types";
+import { tabloPoChovek, type TabloChovekRed } from "@/lib/team/tablo-po-chovek";
+import { TabloPartnyori } from "./partnyori/TabloPartnyori";
 import { num, pct } from "@/components/ekip/dashboard/format";
 
 export const dynamic = "force-dynamic";
@@ -485,6 +487,7 @@ export default async function AdminDashboard() {
   const ekipKpi = ekip
     ? EKIP_KLUCHOVE.map((key) => ekip.kpi.find((k) => k.key === key)).filter((k): k is DashKpi => !!k)
     : [];
+  const poChovek = ekip ? tabloPoChovek(ekip) : [];
 
   return (
     <div className="min-h-screen">
@@ -543,6 +546,7 @@ export default async function AdminDashboard() {
               ))}
             </div>
           )}
+          {poChovek.length > 0 && <EkipPoChovek redove={poChovek} />}
           <Link
             href="/ekip/dashboard"
             className="cc-btn cc-btn-primary mt-4 flex w-full items-center justify-center gap-2 py-3.5 text-[15px]"
@@ -550,6 +554,9 @@ export default async function AdminDashboard() {
             Отвори таблото на екипа <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
           </Link>
         </section>
+
+        {/* ─── Партньорите · други канали (само сървърът; празно → нищо) ─ */}
+        <TabloPartnyori />
 
         {/* ─── Моят бизнес — главните числа с мини-тенденции ──────────── */}
         <section aria-label="Моят бизнес">
@@ -921,6 +928,48 @@ function ekipSeriya(key: DashKpi["key"], dni: DashDenRed[]): (number | null)[] {
     case "sdelki":
       return r.map((d) => d.sdelki);
   }
+}
+
+/** „По човек“ под плочките на екипа — същите EOD числа като /ekip/dashboard, без пари. */
+function EkipPoChovek({ redove }: { redove: TabloChovekRed[] }) {
+  const kol: Array<{ k: keyof Omit<TabloChovekRed, "key" | "ime">; label: string; title: string }> = [
+    { k: "nabirania", label: "Набирания", title: "Всички обаждания" },
+    { k: "vdignali", label: "Вдигнали", title: "Човекът е вдигнал" },
+    { k: "razgovori", label: "Разговори", title: "Истински разговор" },
+    { k: "zapisani", label: "Записани", title: "Срещи, записани от него" },
+    { k: "doshli", label: "Дошли", title: "Проведени срещи, които той е водил" },
+    { k: "sdelki", label: "Сделки", title: "Затворени сделки" },
+  ];
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="w-full min-w-[560px] text-sm">
+        <thead>
+          <tr className="text-left text-[11px] uppercase tracking-wide text-[var(--color-text-tertiary)]">
+            <th className="py-2 pr-3 font-medium">По човек</th>
+            {kol.map((c) => (
+              <th key={c.k} className="px-2 py-2 text-right font-medium" title={c.title}>{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {redove.map((r) => (
+            <tr key={r.key} className="border-t border-[var(--color-border-default)]">
+              <td className="py-2 pr-3">
+                <Link href={`/ekip/dashboard?kto=${encodeURIComponent(r.key)}`} className="font-medium text-[var(--color-text-primary)] hover:text-[var(--color-accent-cyan)]">
+                  {r.ime}
+                </Link>
+              </td>
+              {kol.map((c) => (
+                <td key={c.k} className="px-2 py-2 text-right font-mono tabular-nums" style={r[c.k] === 0 ? { color: "var(--color-text-tertiary)" } : undefined}>
+                  {num(r[c.k])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 // ── Дребните части на страницата ─────────────────────────────────────────

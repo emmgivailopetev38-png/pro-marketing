@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
+import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 /* Колко от рутината реалистично поема AI слоят (60%). Консервативно —
    нарочно под „100% магия", за да е достоверно числото в офертата. */
@@ -416,7 +417,7 @@ export function RoiCalculatorV2() {
                       color: "#fca5a5",
                     }}
                   >
-                    Грешка — опитай пак или звънни на +359 877 399 963.
+                    Грешка — опитай пак или звънни на {SAIT_TEL_INTL}.
                   </p>
                 )}
 

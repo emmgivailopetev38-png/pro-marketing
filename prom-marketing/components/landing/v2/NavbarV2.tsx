@@ -33,6 +33,7 @@ import { NeuralCoreLazy } from "./NeuralCoreLazy";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
+import { SAIT_TEL_HREF, SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
 // „Услуги“ вече сочи към истинска страница, не към котва в началната:
 // котвата не е адрес, Google не я брои за отделна страница и авторитетът
@@ -273,8 +274,8 @@ export function NavbarV2() {
         </ul>
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href="tel:+359877399963"
-            aria-label="Обади се: 0877 399 963"
+            href={SAIT_TEL_HREF}
+            aria-label={`Обади се: ${SAIT_TEL_DISPLAY}`}
             className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors xl:inline-flex"
             style={{
               border: "1px solid var(--v2-line)",
@@ -283,7 +284,7 @@ export function NavbarV2() {
           >
             <Phone className="h-3.5 w-3.5" />
             <span style={{ fontFamily: "var(--v2-font-mono)", letterSpacing: "0.04em" }}>
-              0877 399 963
+              {SAIT_TEL_DISPLAY}
             </span>
           </a>
           <button
@@ -423,7 +424,7 @@ export function NavbarV2() {
               <span aria-hidden className="v2-arrow">→</span>
             </button>
             <a
-              href="tel:+359877399963"
+              href={SAIT_TEL_HREF}
               onClick={() => setOpen(false)}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-medium transition-colors hover:bg-white/5"
               style={{
@@ -433,7 +434,7 @@ export function NavbarV2() {
             >
               <Phone className="h-4 w-4" />
               <span style={{ fontFamily: "var(--v2-font-mono)", letterSpacing: "0.04em" }}>
-                0877 399 963
+                {SAIT_TEL_DISPLAY}
               </span>
             </a>
           </div>

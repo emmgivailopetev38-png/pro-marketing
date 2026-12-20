@@ -25,6 +25,7 @@ import Link from "next/link";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
 import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 const TITLE = "Видео отзиви · истински хора, истински резултати";
 const DESCRIPTION =
@@ -101,8 +102,8 @@ export default async function OtziviPage({
         <Link href="/" className="text-[15px] font-bold tracking-tight" style={{ color: "var(--v2-ink)" }}>
           ProMarketing <span style={{ color: "var(--v2-faint)", fontWeight: 500 }}>· Ивайло Петев</span>
         </Link>
-        <a href="tel:+359877399963" className="v2-mono text-[13px]" style={{ color: "var(--v2-muted)" }}>
-          +359 877 399 963
+        <a href={SAIT_TEL_HREF} className="v2-mono text-[13px]" style={{ color: "var(--v2-muted)" }}>
+          {SAIT_TEL_INTL}
         </a>
       </header>
 

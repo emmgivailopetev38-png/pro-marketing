@@ -9,6 +9,7 @@ import {
   webPageSchema,
 } from "@/lib/seo/schema";
 import { KW, ORG, abs } from "@/lib/seo/site";
+import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
 /* =====================================================================
    Стълб №6 — локалната страница. Пловдив.
@@ -145,7 +146,7 @@ export default function Page() {
           { href: "/automation-audit", title: "Безплатен AI одит", text: "Кои процеси си струва да тръгнат първи при теб." },
         ]}
         ctaTitle="Да се видим в Пловдив"
-        ctaText={`Обади се на ${ORG.phoneDisplay} или запази час онлайн. Първата среща е безплатна и завършва с конкретен списък — не с презентация.`}
+        ctaText={`Обади се на ${SAIT_TEL_DISPLAY} или запази час онлайн. Първата среща е безплатна и завършва с конкретен списък — не с презентация.`}
       />
     </>
   );
