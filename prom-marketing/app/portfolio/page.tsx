@@ -27,6 +27,7 @@ import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
+import { DEMOTA_3D } from "@/lib/site/demota3d";
 import { SISTEMI, VIDEA } from "@/lib/site/portfolio";
 import {
   AVTO_OBSHTO,
@@ -96,6 +97,7 @@ const NAVIGACIA = [
   ["#kazusi", "Казуси"],
   ["#avtomatizacii", "Автоматизации"],
   ["#sistemi", "Системи"],
+  ["#3d", "3D демота"],
   ["#dumi", "Отзиви"],
   ["#rabota", "Видеата"],
 ] as const;
@@ -497,6 +499,59 @@ export default function PortfolioPage() {
                 Успехи
               </Link>
               .
+            </p>
+          </div>
+        </section>
+
+        {/* ── 6б. 3D демотата (анонимни, lib/site/demota3d.ts) ───────────── */}
+        <section id="3d" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+          <div className="v2-wrap">
+            <Glava
+              eyebrow="3D демота · пробвай сам"
+              title={<>Влез вътре и разгледай. <span className="v2-grad">Демотата ни в 3D.</span></>}
+              sub="Правим ги за конкретни фирми. Тук са анонимни копия с примерни данни, без имената на клиентите. Работят от телефона."
+            />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {DEMOTA_3D.map((d) => (
+                <Link
+                  key={d.slug}
+                  href={d.href}
+                  className="pf-3d v2-card group flex flex-col overflow-hidden !p-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1"
+                >
+                  <div className="relative aspect-[8/5] w-full overflow-hidden" style={{ background: "var(--v2-bg-2)" }}>
+                    <Image
+                      src={d.korica}
+                      alt={`${d.ime}: кадър от демото`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="v2-mono absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                      3D · примерни данни
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
+                    <span className="v2-mono text-[11.5px] uppercase tracking-wider" style={{ color: "var(--v2-faint)" }}>
+                      За {d.zaKogo}
+                    </span>
+                    <span className="text-[18px] font-bold" style={{ color: "var(--v2-ink)" }}>{d.ime}</span>
+                    <span className="text-[14.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{d.kakvo}</span>
+                    {d.ai && (
+                      <span className="text-[12.5px]" style={{ color: "var(--v2-faint)" }}>🤖 {d.ai}</span>
+                    )}
+                    <span className="mt-auto inline-flex min-h-[44px] items-center gap-1.5 pt-2 text-[15px] font-semibold" style={{ color: "var(--v2-cyan)" }}>
+                      Влез в демото <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <p className="mt-6 text-[14px]" style={{ color: "var(--v2-muted)" }}>
+              Искаш такова за твоята фирма?{" "}
+              <Link href={BOOKING} className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
+                Запази безплатен разговор
+              </Link>
+              . Показваме го с твоите продукти.
             </p>
           </div>
         </section>
