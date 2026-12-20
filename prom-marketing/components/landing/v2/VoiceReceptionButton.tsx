@@ -249,7 +249,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
         </span>
         <span className="relative text-left leading-tight">
           Говори с агента
-          <span className="block text-[11px] font-normal opacity-75">и си запиши час — сега</span>
+          <span className="block text-[11px] font-normal opacity-75">и си запиши час сега</span>
         </span>
       </button>
 

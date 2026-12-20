@@ -232,7 +232,7 @@ export function ChatWidget() {
             {showBooking ? (
               <div className="flex-1 overflow-hidden bg-white">
                 <iframe
-                  src={`https://cal.com/${process.env.NEXT_PUBLIC_CAL_USERNAME ?? "ivailo-petev-h8t28v"}/${process.env.NEXT_PUBLIC_CAL_EVENT_SLUG ?? "consultation"}?embed=true&theme=dark&hideEventTypeDetails=false&layout=month_view`}
+                  src={`https://cal.com/${process.env.NEXT_PUBLIC_CAL_USERNAME ?? "ivailo-petev-h8t28v"}/${process.env.NEXT_PUBLIC_CAL_EVENT_SLUG ?? "consultation"}?embed=true&theme=light&hideEventTypeDetails=false&layout=month_view`}
                   title="Запази час за консултация"
                   className="h-full w-full border-0"
                   loading="lazy"
