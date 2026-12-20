@@ -5,8 +5,8 @@
  * Без база и без мрежа — тестват се (zapisi-rules.test.ts).
  */
 
-/** Срещата по подразбиране е 45 минути (sreshti-45-minuti). */
-export const DEFAULT_MEETING_MIN = 45;
+/** Срещата по подразбиране е 60 минути (sreshti-45-minuti, от 20.12.2026). */
+export const DEFAULT_MEETING_MIN = 60;
 /** Първото напомняне — 10 минути след края на срещата. */
 export const FIRST_REMINDER_AFTER_MIN = 10;
 /** После — на всеки 3 часа, докато линкът не влезе. */

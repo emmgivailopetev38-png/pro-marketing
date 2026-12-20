@@ -186,7 +186,7 @@ export function BniStranica({ c }: { c: Chovek }) {
               Да го видите с Вашите данни?
             </h2>
             <p className={st.kraiTekst}>
-              Записвате 45 минути с мен и Ви показвам всичко на живо. Ивайло Петев, ProMarketing.
+              Записвате 60 минути с мен и Ви показвам всичко на живо. Ивайло Петев, ProMarketing.
             </p>
             <div className={st.butoni}>
               <a href={SRESHTA} className={`${st.btn} ${st.btnZlaten}`} target="_blank" rel="noopener noreferrer">

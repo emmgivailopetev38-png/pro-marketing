@@ -23,14 +23,14 @@ describe("записите от срещите", () => {
     expect(cleanRecordingUrl("https://localhost/x")).toBeNull();
     expect(cleanRecordingUrl("не е линк")).toBeNull();
   });
-  it("краят на срещата: 45 мин по подразбиране", () => {
-    expect(meetingEnd({ scheduled_at: "2026-11-10T10:00:00Z" }).toISOString()).toBe("2026-11-10T10:45:00.000Z");
+  it("краят на срещата: 60 мин по подразбиране", () => {
+    expect(meetingEnd({ scheduled_at: "2026-11-10T10:00:00Z" }).toISOString()).toBe("2026-11-10T11:00:00.000Z");
     expect(meetingEnd({ scheduled_at: "2026-11-10T10:00:00Z", duration_minutes: 30 }).toISOString()).toBe("2026-11-10T10:30:00.000Z");
   });
   it("кои срещи чакат запис", () => {
-    const base = { id: "b1", scheduled_at: "2026-11-10T12:00:00Z", status: "accepted" };
+    const base = { id: "b1", scheduled_at: "2026-11-10T11:45:00Z", status: "accepted" };
     expect(needsRecording(base, NOW)).toBe(true); // свършила 12:45, +10 мин ≤ 13:00
-    expect(needsRecording({ ...base, scheduled_at: "2026-11-10T12:10:00Z" }, NOW)).toBe(false); // свършва 12:55 → още не
+    expect(needsRecording({ ...base, scheduled_at: "2026-11-10T12:10:00Z" }, NOW)).toBe(false); // свършва 13:10 → още не
     expect(needsRecording({ ...base, recording_url: "https://fathom.video/x" }, NOW)).toBe(false);
     expect(needsRecording({ ...base, status: "no_show" }, NOW)).toBe(false);
     expect(needsRecording({ ...base, status: "cancelled" }, NOW)).toBe(false);

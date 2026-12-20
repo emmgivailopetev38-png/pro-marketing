@@ -7,7 +7,7 @@ import { BookingEmbed } from "@/components/booking/BookingEmbed";
  * /booking е за НОВИТЕ лийдове и от 02.11.2026 записва при Георги
  * (клоузъра, събитие konsultacia-georgi). Хората, с които Ивайло вече
  * говори, получават ТОЗИ линк: той пише в календара на Ивайло
- * (събитието consultation, 45 мин). Страницата не се индексира —
+ * (събитието consultation, 60 мин). Страницата не се индексира —
  * линкът се дава лично във фолоуъп.
  */
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false },
   title: "Среща с Ивайло",
   description:
-    "Запази 45-минутен разговор с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.",
+    "Запази 60-минутен разговор с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.",
 };
 
 export default function SreshtaPage() {
@@ -39,7 +39,7 @@ export default function SreshtaPage() {
             Избери <span className="text-cyan-300">час</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#a5b0c8] md:text-lg">
-            45 минути с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.
+            60 минути с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.
           </p>
         </div>
 

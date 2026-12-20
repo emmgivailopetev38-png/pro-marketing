@@ -22,7 +22,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
         <button type="button" className={ss.btnGolyam} onClick={pusni}>
           ▶ Пусни AI рецепциониста
         </button>
-        <p className={ss.sledvashta}>Следващата стъпка: 45 минути с Ивайло, за да решим какво пускаме първо.</p>
+        <p className={ss.sledvashta}>Следващата стъпка: 60 минути с Ивайло, за да решим какво пускаме първо.</p>
       </div>
       <aside className={ss.bilet} aria-label="Готовият резултат: сутрешният отчет">
         <p className={ss.biletGlava}>
