@@ -666,3 +666,29 @@
   .pm-zeleno .pm-chip-1 { left: -4%; top: 6%; }
   .pm-zeleno .pm-chip-3 { left: 2%; bottom: 4%; }
 }
+
+/* ---- 20.12.2026 · Услугите като 3D сцени (components/scena3d) ---------- */
+/* Картата е най-вече сцена (~65 %): сцената стига до ръбовете на картата,
+   отдолу заглавие и един кратък ред. Пълният текст е sr-only. */
+.pm-zeleno .pm-usl-3d { overflow: hidden; padding-top: 0 !important; }
+.pm-zeleno .pm-usl-3d .pm-usl-scena {
+  margin: 0 -24px 4px;
+  border-bottom: 1px solid var(--pm-line);
+  background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, var(--pm-soft) 70%);
+  --s3-pod: #ffffff;
+}
+.pm-zeleno .pm-usl-red { display: flex; align-items: center; gap: 12px; }
+.pm-zeleno .pm-usl-3d .pm-usl-ikona { width: 38px; height: 38px; flex: none; }
+.pm-zeleno .pm-usl-3d p { font-size: 16px; }
+.pm-zeleno .pm-usl-protses {
+  margin: calc(clamp(32px, 2.5vw + 22px, 56px) * -0.5) auto clamp(28px, 4vw, 48px);
+  max-width: 980px;
+}
+.pm-zeleno .pm-ekspert-scena { margin-top: 20px; border-radius: 14px; background: radial-gradient(110% 90% at 50% 25%, #ffffff 0%, var(--pm-soft) 75%); }
+.pm-zeleno .pm-faq-3d { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pm-zeleno .pm-faq-3d .s3 { width: 230px; flex: none; }
+@media (max-width: 767px) {
+  .pm-zeleno .pm-faq-3d { justify-content: center; }
+}
+.pm-zeleno .pm-kontakt-3d { margin-top: 18px; max-width: 360px; }
+.pm-zeleno .pm-kontakt-3d.s3 { --s3-v: 170px; --sk: 0.78; }

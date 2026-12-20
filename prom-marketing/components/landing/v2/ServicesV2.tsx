@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { KameriDemo, type KameriVideo } from "./KameriDemo";
 import { nb } from "@/lib/site/tipografia";
+import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 
 /* =====================================================================
    ServicesV2 — услугите на началната страница.
@@ -29,58 +30,81 @@ import { nb } from "@/lib/site/tipografia";
    правилата за видеонаблюдение и лични данни).
    ===================================================================== */
 
-type Service = { icon: LucideIcon; title: string; body: string };
+/* 20.12.2026 — „по-малко за четене, повече за гледане": всяка карта е най-вече
+   3D сцена (vid), която показва какво прави услугата; под нея заглавие и един
+   кратък ред (kratko). Пълният текст (body) остава за екранните четци. */
+type Service = { icon: LucideIcon; title: string; body: string; kratko: string; vid: Vid3D };
 
 const SERVICES: Service[] = [
   {
     icon: Bot,
     title: "AI чат агенти",
     body: "Поддръжка, продажби и квалификация на запитванията по Messenger, Viber, Instagram и сайта, денонощно.",
+    kratko: "Отговаря в Messenger, Viber, Instagram и сайта. Денонощно.",
+    vid: "chat",
   },
   {
     icon: Mic,
     title: "Гласови AI агенти",
     body: "Входящи и изходящи обаждания на естествен български: потвърждения, заявки, проследяване.",
+    kratko: "Вдига и звъни сам, на естествен български.",
+    vid: "glas",
   },
   {
     icon: LayoutDashboard,
     title: "AI CRM",
     body: "Личен CRM с AI агент. Преглежда запитванията, праща оферти и следи договорите. Таблото е на твоя домейн.",
+    kratko: "Запитвания, оферти и договори на едно табло.",
+    vid: "crm",
   },
   {
     icon: Code2,
     title: "AI софтуер по поръчка",
     body: "AI инструменти за конкретен процес в бизнеса ти, от сметки и оферти до планиране и анализи.",
+    kratko: "AI инструмент точно за твоя процес.",
+    vid: "softuer",
   },
   {
     icon: Mail,
     title: "Имейл и SMS автоматизация",
     body: "Писма и съобщения, които тръгват сами и навреме, според това какво е направил клиентът.",
+    kratko: "Писмата и съобщенията тръгват сами, навреме.",
+    vid: "poshta",
   },
   {
     icon: Database,
     title: "CRM интеграции",
     body: "Свързваме Salesforce, HubSpot, Pipedrive и Bitrix със системите ти и записите се попълват сами.",
+    kratko: "Системите ти са свързани и записите се попълват сами.",
+    vid: "integracii",
   },
   {
     icon: Filter,
     title: "Квалификация на запитванията",
     body: "AI оценява и подрежда контактите, за да звъниш първо на най-горещите.",
+    kratko: "Звъниш първо на най-горещите.",
+    vid: "filtar",
   },
   {
     icon: Sparkles,
     title: "Генериране на съдържание",
     body: "Постове, статии и описания на продукти, написани с твоя глас.",
+    kratko: "Постове и статии с твоя глас.",
+    vid: "sadarjanie",
   },
   {
     icon: Megaphone,
     title: "Маркетинг",
     body: "Meta и Google реклами, фунии за продажби и месечен отчет за това колко клиенти дойдоха.",
+    kratko: "Реклами, фунии и отчет колко клиенти дойдоха.",
+    vid: "marketing",
   },
   {
     icon: Globe,
     title: "Изработка на уебсайт",
     body: "Бърз сайт с вградени форми и CRM, в който всяко запитване отива при теб.",
+    kratko: "Всяко запитване от сайта отива при теб.",
+    vid: "sait",
   },
 ];
 
@@ -136,6 +160,9 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
           </p>
         </div>
 
+        {/* 20.12.2026 — целият път в 3D: запитване → AI агент → CRM → записана среща */}
+        <Scena3D vid="protses" razmer="lenta" className="pm-usl-protses" />
+
         {/* Новата услуга: AI за камерите и касата */}
         <article id="kameri" className="pm-nova scroll-mt-24" aria-labelledby="kameri-title">
           <div>
@@ -171,13 +198,17 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
           {SERVICES.map((s) => {
             const Icon = s.icon;
             return (
-              <article key={s.title} className="pm-usl" data-zh-tilt="4">
+              <article key={s.title} className="pm-usl pm-usl-3d" data-zh-tilt="4">
                 <span aria-hidden className="pm-zh-blyasak" />
-                <span aria-hidden className="pm-usl-ikona">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3>{nb(s.title)}</h3>
-                <p>{nb(s.body)}</p>
+                <Scena3D vid={s.vid} razmer="karta" className="pm-usl-scena" />
+                <div className="pm-usl-red">
+                  <span aria-hidden className="pm-usl-ikona">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3>{nb(s.title)}</h3>
+                </div>
+                <p aria-hidden>{nb(s.kratko)}</p>
+                <p className="sr-only">{s.body}</p>
               </article>
             );
           })}
