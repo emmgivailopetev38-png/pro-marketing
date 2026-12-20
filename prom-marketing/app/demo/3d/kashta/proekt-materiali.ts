@@ -1,5 +1,5 @@
 // Материалите на варианта: класът избира артикула, отметките избират марката.
-// Essential: артикулът от варианта, после Premium. Premium: обратно.
+// Стандарт: артикулът от варианта, после Премиум. Премиум: обратно.
 // Взима се първият с разрешена марка (или без марка); при смяна има бележка.
 
 import { imeMarka, produkt, variant, type Produkt, type Vid } from "./danni";
@@ -79,7 +79,7 @@ export function vzemi(id: string, vhod: Vhod): Produkt {
   return ks.find((p) => !p.marka || !mahnati.has(p.marka)) ?? ks[0];
 }
 
-// Кой артикул от варианта отива във всеки слот (за Essential).
+// Кой артикул от варианта отива във всеки слот (за Стандарт).
 export function slotove(vhod: Vhod): [keyof Izbor, string][] {
   const v = variant(vhod.variant);
   return [

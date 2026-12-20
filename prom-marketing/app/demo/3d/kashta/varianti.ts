@@ -1,4 +1,4 @@
-// Трите варианта (примерни стилове). Продуктите са за Essential; Premium идва от
+// Трите варианта (примерни стилове). Продуктите са за Стандарт; Премиум идва от
 // „premium“ в каталога.
 
 export type VariantId = "A" | "B" | "C";
@@ -57,7 +57,7 @@ export const VARIANTI: Variant[] = [
     smesitelKuhnya: "kuhnya-a",
     ramkaWc: "bs-ramka",
     vrata: "ns-a",
-    dograma: "Rehau · бял профил",
+    dograma: "Veka · бял профил",
     uredi: "Bosch · вградени, инокс",
     tekstil: { divan: "#cdc6ba", zavivka: "#f2efe9", vazglavnici: "#aebba5", kilim: "#e2dbcd", zavesi: "#f3efe6" },
     metalMebeli: "#2b2b2a",
@@ -92,7 +92,7 @@ export const VARIANTI: Variant[] = [
     smesitelKuhnya: "kuhnya-b",
     ramkaWc: "bs-ramka-mesing",
     vrata: "ns-b",
-    dograma: "Rehau · профил антрацит",
+    dograma: "Veka · профил антрацит",
     uredi: "Bosch · вградени, черно стъкло",
     tekstil: { divan: "#4b4f53", zavivka: "#e7e3dc", vazglavnici: "#b08a5a", kilim: "#77726b", zavesi: "#d8d3cb" },
     metalMebeli: "#b59a6b",
@@ -127,7 +127,7 @@ export const VARIANTI: Variant[] = [
     smesitelKuhnya: "kuhnya-c",
     ramkaWc: "bs-ramka",
     vrata: "ns-c",
-    dograma: "REHAU Synego · 7-камерен профил, антрацит",
+    dograma: "Veka Softline · 7-камерен профил, антрацит",
     uredi: "Bosch Series 8, черно стъкло",
     tekstil: { divan: "#d8ccb6", zavivka: "#efe6d7", vazglavnici: "#8b8a5e", kilim: "#c8a47c", zavesi: "#eadfcd" },
     metalMebeli: "#3a2f27",

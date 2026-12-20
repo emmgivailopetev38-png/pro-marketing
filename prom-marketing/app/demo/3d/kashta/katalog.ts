@@ -1,7 +1,7 @@
 // Каталогът: продуктите на марките от danni.ts (MARKI). Цените са примерни.
-// Всеки ред е за класа Essential; „premium“ сочи по-скъпия артикул за Premium
+// Всеки ред е за класа Стандарт; „premium“ сочи по-скъпия артикул за Премиум
 // (друга марка, ако в категорията са две, или по-висока серия на същата марка).
-// Кодове има само там, където са сигурни (Egger, Kronospan, Blum). Без марка са редовете, за които няма назована марка:
+// Кодове има само там, където са сигурни (Egger, Kronospan, Häfele). Без марка са редовете, за които няма назована марка:
 // в системата марката я добавяш ти.
 
 import type { Produkt, Vid } from "./danni";
@@ -23,7 +23,7 @@ const S60 = { sh: 0.6, v: 0.6 };
 const S120 = { sh: 0.6, v: 1.2 };
 
 export const PRODUKTI: Produkt[] = [
-  // ── плоскости: Kronospan (Essential) → Egger (Premium)
+  // ── плоскости: Kronospan (Стандарт) → Egger (Премиум)
   ploskost("kron-0101", "kronospan", "ПДЧ 18 мм · Бяло", "0101 PE", 52.7, 65.88, { tip: "plosko", cvyat: "#efede6", grub: 0.6 }, "egger-w1000"),
   ploskost("egger-w1000", "egger", "ПДЧ 18 мм · Премиум бяло", "W1000 ST9", 58.4, 71.9, { tip: "plosko", cvyat: "#f1efe9", grub: 0.55 }),
   ploskost("kron-front-byalo", "kronospan", "Фронт 18 мм · Бяло мат", undefined, 61.2, 75.4, { tip: "plosko", cvyat: "#f0eee8", grub: 0.58 }, "egger-w1000"),
@@ -46,7 +46,7 @@ export const PRODUKTI: Produkt[] = [
   plotP("egger-f244", "egger", "Плот 38 мм · Мрамор Кандела антрацит", "F244 ST76", 88.7, 106.44, { tip: "kamak", osnova: "#3b3c3e", zhilki: "#77777a", grub: 0.3 }),
   plotP("kron-plot-travertin", "kronospan", "Плот 38 мм · Травертин бежов", undefined, 47.2, 58.6, { tip: "kamak", osnova: "#dcccb4", zhilki: "#c3b096", grub: 0.4 }, "plot-kamak-travertin"),
   plotP("plot-kamak-travertin", undefined, "Плот технически камък · травертин бежов мат", undefined, 214, 268, { tip: "kamak", osnova: "#d9c8ae", zhilki: "#bfa98c", grub: 0.42 }),
-  // ── под: Kaindl, по-висока серия за Premium; „водоустойчив“ е за дом с куче
+  // ── под: Kaindl, по-висока серия за Премиум; „водоустойчив“ е за дом с куче
   lam("kaindl-a", "Ламинат 8 мм AC4 · Дъб светъл", 15.8, 19.2, parket("#e2c9a2", "#d1b285", "#b8966a"), "kaindl-a-p"),
   lam("kaindl-a-p", "Ламинат 10 мм AC5 · Дъб светъл", 24.6, 29.9, parket("#e4cca6", "#d3b489", "#b9986c", 0.6, 0.243, 1.38)),
   lam("kaindl-a-v", "Ламинат водоустойчив 8 мм AC5 · Дъб светъл", 22.9, 27.8, parket("#dfc7a3", "#cdb08a", "#b3956f", 0.7, 0.228, 1.22), "kaindl-a-vp", true),
@@ -61,7 +61,7 @@ export const PRODUKTI: Produkt[] = [
   lam("kaindl-c-vp", "Ламинат водоустойчив 12 мм AC6 · Дъб натурален", 35.6, 43.2, parket("#d2aa79", "#bb9162", "#99724b", 0.66, 0.243, 1.38), undefined, true),
   { id: "podlozhka", ime: "Подложка 2 мм", edinica: "ролка 15 кв. м", cenaZa: "кв. м", ot: 2.35, do: 2.89, opakovka: 15 },
   { id: "pervaz", ime: "Перваз МДФ бял 58 мм · лайсна 2,40 м", edinica: "лайсна 2,40 м", cenaZa: "л. м", ot: 3.85, do: 4.58, opakovka: 2.4 },
-  // ── бои: Caparol (Essential) → Tikkurila (Premium)
+  // ── бои: Caparol (Стандарт) → Dulux (Премиум)
   boya("boya-grund", "boi1", "Грунд дълбокопроникващ", 2.18, 2.69, undefined, "tik-grund"),
   boya("tik-grund", "tikkurila", "Грунд дълбокопроникващ", 3.46, 4.24),
   boya("boya-tavan", "boi1", "Латекс за таван · Бяло", 3.12, 3.84, "#f6f5f1", "tik-tavan"),
@@ -79,7 +79,7 @@ export const PRODUKTI: Produkt[] = [
   { id: "tapet-pyasak", marka: "tapeti", ime: "Тапет ефект мазилка, пясъчен", edinica: "ролка 0,53 × 10,05 м", cenaZa: "ролка", ot: 46.8, do: 57.4, vid: { tip: "boya", cvyat: "#d9cbb4" } },
   { id: "dekor-lamperia", marka: "dekor", ime: "Ламперия масив · Тониран орех, 12 × 260 см", edinica: "бр.", cenaZa: "бр.", ot: 8.9, do: 10.9, vid: { tip: "lamperia", osnova: "#7a5a40", tamno: "#553c29", sh: 0.12 }, premium: "dekor-lamperia-dab" },
   { id: "dekor-lamperia-dab", marka: "dekor", ime: "Ламперия дъб масив · Тъмен орех, 12 × 260 см", edinica: "бр.", cenaZa: "бр.", ot: 18.6, do: 22.8, vid: { tip: "lamperia", osnova: "#6f4e36", tamno: "#4b3223", sh: 0.12 } },
-  // ── плочки: Keros, по-голям формат за Premium
+  // ── плочки: Marazzi, по-голям формат за Премиум
   fayans("keros-a-stena", "Фаянс 30 × 60 · Бял мат", 15.9, 19.4, S30, plochka("#f2f0eb", "#e9e6df", "#d9d5cc", 0.3, 0.6, 0.42), "keros-a-stena-p"),
   fayans("keros-a-stena-p", "Гранитогрес 60 × 120 · Бял мат", 34.2, 41.6, S120, plochka("#f1efea", "#e8e5de", "#d8d4cb", 0.6, 1.2, 0.4)),
   fayans("keros-a-pod", "Гранитогрес 60 × 60 · Светлосив", 19.8, 24.2, S60, plochka("#cfcbc3", "#c4bfb6", "#b5b0a7", 0.6, 0.6, 0.6), "keros-a-pod-p"),
@@ -96,7 +96,7 @@ export const PRODUKTI: Produkt[] = [
   { id: "lepilo", ime: "Лепило за плочки C2TE · 25 кг", edinica: "чувал 25 кг", cenaZa: "кг", ot: 0.61, do: 0.74, opakovka: 25 },
   { id: "fuga", ime: "Фуга за плочки · 2 кг", edinica: "торба 2 кг", cenaZa: "кг", ot: 3.86, do: 4.71, opakovka: 2 },
   { id: "hidro", ime: "Хидроизолация еластична · 14 кг", edinica: "кофа 14 кг", cenaZa: "кг", ot: 2.94, do: 3.58, opakovka: 14 },
-  // ── баня: Ideal Standard, по-висока серия за Premium
+  // ── баня: Ideal Standard, по-висока серия за Премиум
   bs("bs-wc", "Стенна тоалетна без ринг · 36 × 54 см", 142.6, 176.8, "bs-wc-p", { tip: "keramika", cvyat: "#f7f7f4" }),
   bs("bs-wc-p", "Конзолна тоалетна без ринг, скрито закрепване · 36 × 54 см", 248.4, 306.2, undefined, { tip: "keramika", cvyat: "#f8f8f5" }),
   bs("bs-ramka", "Структура за вграждане с бутон, хром", 164.8, 204.3, "bs-ramka-p"),
@@ -144,12 +144,12 @@ export const PRODUKTI: Produkt[] = [
   { id: "kuhnya-b-p", ime: "Кухненски смесител с изтеглящ душ · месинг мат", edinica: "бр.", cenaZa: "бр.", ot: 298.6, do: 369.4 },
   { id: "kuhnya-c", ime: "Кухненски смесител · топъл месинг четкан", edinica: "бр.", cenaZa: "бр.", ot: 164.8, do: 203.6, premium: "kuhnya-c-p" },
   { id: "kuhnya-c-p", ime: "Кухненски смесител с изтеглящ душ · топъл месинг четкан", edinica: "бр.", cenaZa: "бр.", ot: 292.4, do: 361.8 },
-  // ── механизми: Hettich (Essential) → Blum (Premium)
+  // ── механизми: Hettich (Стандарт) → Häfele (Премиум)
   { id: "by-panta", marka: "obkov2", ime: "Панта с плавно затваряне", edinica: "бр.", cenaZa: "бр.", ot: 2.4, do: 2.98, premium: "blum-panta" },
-  { id: "blum-panta", marka: "blum", ime: "Панта Clip top Blumotion", kod: "71B3590", edinica: "бр.", cenaZa: "бр.", ot: 6.85, do: 8.56 },
+  { id: "blum-panta", marka: "blum", ime: "Панта с плавно затваряне, по-висок клас", edinica: "бр.", cenaZa: "бр.", ot: 6.85, do: 8.56 },
   { id: "by-chekmedzhe", marka: "obkov2", ime: "Чекмедже с плавно затваряне, комплект", edinica: "комплект", cenaZa: "комплект", ot: 24.6, do: 30.4, premium: "blum-legrabox" },
-  { id: "blum-legrabox", marka: "blum", ime: "Чекмедже Legrabox Pure, комплект", edinica: "комплект", cenaZa: "комплект", ot: 58.4, do: 70.66 },
-  // ── интериорни врати: Classen (Essential) → Erkado (Premium)
+  { id: "blum-legrabox", marka: "blum", ime: "Чекмедже с метални страници, комплект", edinica: "комплект", cenaZa: "комплект", ot: 58.4, do: 70.66 },
+  // ── интериорни врати: Classen (Стандарт) → Invado (Премиум)
   vrata("ns-a", "vrati1", "Врата с каса · Бяло", 164.2, 203.4, { tip: "plosko", cvyat: "#f2f0ea", grub: 0.5 }, "erk-a"),
   vrata("erk-a", "erkado", "Врата с каса и скрити панти · Бяло мат", 286.4, 354.2, { tip: "plosko", cvyat: "#f3f1eb", grub: 0.48 }),
   vrata("ns-b", "vrati1", "Врата с каса · Орех", 212.6, 263.4, { tip: "dekor", osnova: "#6e4a31", tamno: "#4a2f1f", grub: 0.5 }, "erk-b"),

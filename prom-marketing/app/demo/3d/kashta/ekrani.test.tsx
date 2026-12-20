@@ -32,7 +32,7 @@ describe("демо къща: екраните", () => {
     expect(screen.getByText("Подреждането по клас и съответствието с нивата ти са примерни. В системата ги задаваш ти.")).toBeTruthy();
     const kronospan = screen.getByText("Kronospan").closest("div") as HTMLElement;
     expect(within(kronospan).getByText("✓ в проекта сега")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Premium/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Премиум/ }));
     const egger = screen.getByText("Egger").closest("div") as HTMLElement;
     expect(within(egger).getByText("✓ в проекта сега")).toBeTruthy();
 
@@ -40,13 +40,13 @@ describe("демо къща: екраните", () => {
     expect(screen.getByText("Цветова палитра")).toBeTruthy();
     expect(screen.getByText("по индивидуален проект")).toBeTruthy();
     const tablo = () => within(screen.getByRole("article"));
-    expect(tablo().getByText("Blum")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Essential/ }));
+    expect(tablo().getByText("Häfele")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Стандарт/ }));
     expect(tablo().getByText("Hettich")).toBeTruthy();
 
-    // „Топъл модерен“: артикулите в Premium
+    // „Топъл модерен“: артикулите в Премиум
     fireEvent.click(screen.getAllByRole("button", { name: /Топъл модерен/ })[0]);
-    fireEvent.click(screen.getByRole("button", { name: /Premium/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Премиум/ }));
     expect(screen.getAllByText(/Пясъчно бежово/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Травертин кремав/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/гладка с каса/).length).toBeGreaterThan(0);
@@ -54,7 +54,7 @@ describe("демо къща: екраните", () => {
     expect(tablo().getByText(/ефект мазилка, пясъчен/)).toBeTruthy();
 
     kam("Сметка");
-    expect(screen.getByText(/Общо за „Топъл модерен“ · Premium/)).toBeTruthy();
+    expect(screen.getByText(/Общо за „Топъл модерен“ · Премиум/)).toBeTruthy();
   });
 });
 

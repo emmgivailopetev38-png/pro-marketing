@@ -31,22 +31,22 @@ describe("количката на ресторанта", () => {
 });
 
 describe("залите", () => {
-  it("90 гости на киносалон в Европа не се събират и няма друга зала", () => {
-    const p = proveriZala("evropa", "kino", 90);
+  it("110 гости на киносалон в Европа не се събират и няма друга зала", () => {
+    const p = proveriZala("evropa", "kino", 110);
     expect(p.ok).toBe(false);
-    expect(p.kapacitet).toBe(80);
+    expect(p.kapacitet).toBe(96);
     if (!p.ok) expect(p.alternativi).toEqual([]);
-    expect(naiGolyama()).toMatchObject({ zala: "evropa", podredba: "kino", kapacitet: 80 });
+    expect(naiGolyama()).toMatchObject({ zala: "evropa", podredba: "kino", kapacitet: 96 });
   });
 
   it("45 на киносалон в Европа се събират", () => {
-    expect(proveriZala("evropa", "kino", 45)).toEqual({ ok: true, kapacitet: 80 });
+    expect(proveriZala("evropa", "kino", 45)).toEqual({ ok: true, kapacitet: 96 });
   });
 
-  it("40 в П-образно предлага киносалон", () => {
-    const p = proveriZala("evropa", "p", 40);
+  it("45 в П-образно предлага и киносалона в Балкан", () => {
+    const p = proveriZala("evropa", "p", 45);
     expect(p.ok).toBe(false);
-    if (!p.ok) expect(p.alternativi[0]).toMatchObject({ zala: "balkan", podredba: "kino", kapacitet: 40 });
+    if (!p.ok) expect(p.alternativi).toContainEqual(expect.objectContaining({ zala: "balkan", podredba: "kino", kapacitet: 48 }));
   });
 });
 

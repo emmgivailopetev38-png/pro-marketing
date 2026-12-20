@@ -4,7 +4,7 @@ import { KLASOVE } from "./danni";
 import type { Demo } from "./obshti";
 import tb from "./tablo.module.css";
 
-/* Превключвателят Essential / Premium. Стои на „Марки“, до бюджета в „Сметка“
+/* Превключвателят Стандарт / Премиум. Стои на „Марки“, до бюджета в „Сметка“
    и на таблото за брокера. Сменя vhod.klas, затова се вижда навсякъде. */
 
 export function KlasIzbor({ d }: { d: Demo }) {

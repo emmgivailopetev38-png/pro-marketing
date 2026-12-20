@@ -70,12 +70,12 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
 
   const izberi = (slug: string) => {
     if (slug === izbran) return;
-    const stari = platna.current;
+    // всички платна в кутията, и на сцена, която още зарежда
+    const stari = Array.from(new Set([...platna.current, ...Array.from(scena.current?.querySelectorAll("canvas") ?? [])]));
     platna.current = [];
+    osvobodi(stari);
     setIzbran(slug);
     setSast(pusnato ? "zarezhda" : "chaka");
-    // старата сцена се демонтира в този рендер; след него контекстът ѝ се пуска изрично
-    setTimeout(() => osvobodi(stari), 0);
   };
 
   const pusni = () => {
