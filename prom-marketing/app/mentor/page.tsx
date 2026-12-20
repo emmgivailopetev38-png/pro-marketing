@@ -339,7 +339,7 @@ export default function MentorPage() {
                 Как започваме
               </p>
               <p className="mt-2 font-[family-name:var(--font-editorial)] text-2xl font-bold text-[var(--color-text-primary)]">
-                Безплатен 45-мин разговор
+                Безплатен 60-мин разговор
               </p>
               <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
                 Ако усетим, че си пасваме — уговаряме условията и датата на старта.
@@ -399,7 +399,7 @@ export default function MentorPage() {
             Следваща стъпка
           </p>
           <h2 className="mb-8 font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            Безплатен 45-мин разговор. <br />
+            Безплатен 60-мин разговор. <br />
             <span className="text-[var(--color-violet-bright)]">Виж дали си пасваме.</span>
           </h2>
           <p className="mb-12 mx-auto max-w-2xl text-base leading-relaxed text-[var(--color-text-secondary)]">

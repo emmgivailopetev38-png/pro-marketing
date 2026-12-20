@@ -236,7 +236,7 @@ export default function Page() {
             <div className="v2-wrap relative max-w-3xl text-center">
               <h2 className="v2-title-plain text-[clamp(24px,3.6vw,38px)]">Да поговорим за твоята фирма</h2>
               <p className="mt-5 text-[16px] leading-[1.75] text-[var(--v2-muted)]">
-                45 минути разговор стигат да видим кое при теб може да тръгне само и за колко време.
+                60 минути разговор стигат да видим кое при теб може да тръгне само и за колко време.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link href="/booking" className="v2-btn v2-btn-primary">

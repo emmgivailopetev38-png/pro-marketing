@@ -307,7 +307,7 @@ export default function NarachnikPage() {
               Изтегли PDF ↓
             </a>
             <a className="btn ghost noprint" href={BOOKING}>
-              Безплатен разговор · 45 мин
+              Безплатен разговор · 60 мин
             </a>
             <span>За собственици на малки и средни фирми · на прост български</span>
           </div>
@@ -335,7 +335,7 @@ export default function NarachnikPage() {
           </nav>
           <div className="cfoot printonly">
             <span>
-              <b>Безплатен разговор, 45 минути онлайн:</b> promarketing.pw/booking · {PHONE}
+              <b>Безплатен разговор, 60 минути онлайн:</b> promarketing.pw/booking · {PHONE}
             </span>
             <span>Pro Marketing · октомври 2026</span>
           </div>
@@ -415,7 +415,7 @@ export default function NarachnikPage() {
             <p>{rich(KAK_RABOTIM.pokana)}</p>
             <div className="contacts">
               <span>
-                <small>Онлайн, 45 минути</small>
+                <small>Онлайн, 60 минути</small>
                 <a href={BOOKING}>promarketing.pw/booking</a>
               </span>
               <span>
