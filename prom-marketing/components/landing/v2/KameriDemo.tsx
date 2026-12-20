@@ -56,6 +56,15 @@ function Klip({ v }: { v: KameriVideo }) {
         >
           <source src={v.src} type="video/mp4" />
         </video>
+        {/* 20.12.2026 — 3D сканираща рамка: ъгли, лъч и „засечен" обект. Само
+            докато клипът не е пуснат; не хваща кликове. */}
+        {!playing && (
+          <span aria-hidden className="pm-zh-skener">
+            <span className="pm-zh-skener-ram" />
+            <span className="pm-zh-skener-luch" />
+            <span className="pm-zh-skener-obekt" />
+          </span>
+        )}
         {!playing && (
           <button type="button" onClick={play} className="pm-otz-play is-center" aria-label={`Пусни демото: ${v.opisanie}`}>
             <span className="pm-otz-btn">

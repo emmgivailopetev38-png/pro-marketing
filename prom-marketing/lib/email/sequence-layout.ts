@@ -86,7 +86,7 @@ export function isPrograma(ctx?: BuildCtx): boolean {
   return ctx?.produkt === "programa";
 }
 
-/** Страницата за записване: 🏢 /booking (45 мин за фирмата), 🎓 /konsultacia (стратегическият разговор). */
+/** Страницата за записване: 🏢 /booking (60 мин за фирмата), 🎓 /konsultacia (стратегическият разговор). */
 export const BOOKING_URL = `${SITE}/booking`;
 export const KONSULTACIA_URL = `${SITE}/konsultacia`;
 /** Страницата с видео отзивите (`app/otzivi`) — котвите са id-тата в `dokazatelstva.ts`. */
@@ -188,7 +188,7 @@ export function signature(ctx?: BuildCtx): string {
 <a href="${SITE}" style="color:#0b6b4a">promarketing.pw</a> ·
 <a href="${PETEVAI_URL}" style="color:#0b6b4a">petevai.com</a> ·
 <a href="${demoLink(ctx)}" style="color:#0b6b4a">живото демо</a> ·
-<a href="${SITE}/booking" style="color:#0b6b4a">запази 45 минути</a> ·
+<a href="${SITE}/booking" style="color:#0b6b4a">запази 60 минути</a> ·
 <a href="${SITE}/automation-audit" style="color:#0b6b4a">безплатен AI одит</a> ·
 <a href="${YT}" style="color:#0b6b4a">YouTube</a> ·
 <a href="${VIBER_URL}" style="color:#0b6b4a">Viber канал</a>
@@ -209,7 +209,7 @@ export function signatureText(ctx?: BuildCtx): string {
 Сайт: ${SITE}
 Petev.ai — сайт + CRM в едно: ${PETEVAI_URL}
 Живо демо: ${demoLink(ctx)}
-Запази 45 минути: ${SITE}/booking
+Запази 60 минути: ${SITE}/booking
 Безплатен AI одит: ${SITE}/automation-audit
 YouTube: ${YT}${footerText(ctx)}`;
 }
@@ -247,7 +247,7 @@ function signaturePrograma(ctx?: BuildCtx): string {
   return `<div style="margin:26px 0 0;padding-top:18px;border-top:1px solid #e3e8e5">
 <p style="margin:0 0 10px"><strong style="color:#1d2320">Ивайло Петев</strong> · AI за продажби и маркетинг</p>
 <p style="margin:0 0 6px;color:#31413a">Имаш въпрос? <strong>Просто отговори на този имейл</strong>, чета всичко лично.</p>
-<p style="margin:0 0 6px;color:#31413a">Или <a href="${bookingLink(ctx)}" style="color:#0b6b4a;font-weight:600">си избери час за разговор</a> (безплатен е, 45 минути).</p>
+<p style="margin:0 0 6px;color:#31413a">Или <a href="${bookingLink(ctx)}" style="color:#0b6b4a;font-weight:600">си избери час за разговор</a> (безплатен е).</p>
 <p style="margin:10px 0 0;color:#4a5651;font-size:14px">
 <a href="${PETEVAI_URL}" style="color:#0b6b4a">petevai.com</a> ·
 <a href="${SITE}" style="color:#0b6b4a">promarketing.pw</a> ·
@@ -262,7 +262,7 @@ function signatureProgramaText(ctx?: BuildCtx): string {
 Ивайло Петев · AI за продажби и маркетинг
 
 Имаш въпрос? Просто отговори на този имейл, чета всичко лично.
-Или си избери час за разговор (безплатен е, 45 минути): ${bookingLink(ctx)}
+Или си избери час за разговор (безплатен е): ${bookingLink(ctx)}
 
 🌐 petevai.com · promarketing.pw
 YouTube: ${YT}

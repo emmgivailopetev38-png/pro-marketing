@@ -12,6 +12,8 @@ import { nb } from "@/lib/site/tipografia";
 export function ClientsV2() {
   return (
     <section id="klienti" className="v2-section" style={{ paddingBlock: "clamp(56px, 8vw, 104px)" }}>
+      {/* 20.12.2026 — жива перспективна решетка „под" картите (app/v2/zhivo.css) */}
+      <div aria-hidden className="pm-zh-pod-mreja"><span /></div>
       <div className="v2-wrap">
         <div className="v2-head">
           <p className="v2-eyebrow">Истински клиенти</p>
@@ -42,7 +44,7 @@ export function ClientsV2() {
                 </div>
                 <span
                   aria-hidden
-                  className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                  className="pm-zh-puls mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ background: c.accent, boxShadow: `0 0 12px ${c.accent}` }}
                 />
               </header>

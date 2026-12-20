@@ -179,7 +179,7 @@ export default function PortfolioPage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                Избери час · 45 минути <span className="v2-arrow">→</span>
+                Избери час · 60 минути <span className="v2-arrow">→</span>
               </Link>
               <a href="#klientite" className="v2-btn is-lg">
                 ▶ Чуй клиентите
@@ -642,7 +642,7 @@ export default function PortfolioPage() {
               <p className="v2-eyebrow">Следващата стъпка</p>
               <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.8vw, 2.5rem)" }}>Искаш същите числа в твоята фирма?</h2>
               <p className="max-w-[58ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-                45 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
+                60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
               </p>
               <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
                 Избери час <span className="v2-arrow">→</span>

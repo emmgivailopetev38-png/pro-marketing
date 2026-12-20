@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 import "./v2-design.css";
 import "./zeleno.css";
 import "./zeleno-fin.css";
+import "./zhivo.css";
 import { commissionerPm, montserratPm } from "./shrift";
 
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -25,6 +26,7 @@ import { UspehiV3 } from "@/components/landing/v2/UspehiV3";
 import { ConversionFloats } from "@/components/landing/v2/ConversionFloats";
 import { BookingConfetti } from "@/components/effects/BookingConfetti";
 import { Toaster } from "@/components/ui/sonner";
+import { ZhivoEfekti } from "@/components/landing/v2/zhivo/ZhivoEfekti";
 
 /* 04.10.2026 — началната страница е стегната от 22 на 12 секции (Ивайло: „малко
    разхвърлен… да го постегнем" и „да вдигнем доверието"). Свалени са секциите с
@@ -71,6 +73,8 @@ export default function HomePageV2() {
       </main>
       <FooterV2 light />
 
+      {/* 20.12.2026 — 3D наклонът на картите (един слушател за цялата страница) */}
+      <ZhivoEfekti />
       <BookingConfetti />
       <StickyMobileCTA />
       <ChatWidget />

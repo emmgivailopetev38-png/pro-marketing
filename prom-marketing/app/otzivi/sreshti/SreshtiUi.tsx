@@ -94,7 +94,7 @@ export function Zapishi() {
     <section className="v2-section" style={{ paddingBlock: "clamp(24px, 4vw, 48px)" }}>
       <div className="v2-wrap flex flex-col items-start gap-3">
         <Link href={`/booking?v=${SRESHTI_V}`} className="v2-btn v2-btn-primary is-lg">
-          Избери си час · 45 минути <span className="v2-arrow">→</span>
+          Избери си час · 60 минути <span className="v2-arrow">→</span>
         </Link>
         <p className="max-w-[56ch] text-[14px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
           Безплатен разговор за процесите във фирмата ти и какво от тях може да поеме AI.

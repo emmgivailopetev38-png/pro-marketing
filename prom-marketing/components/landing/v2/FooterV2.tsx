@@ -51,6 +51,16 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               <NeuralCoreLazy radius={1.2} nodeCount={160} spin={0.6} />
             </div>
           )}
+          {/* 20.12.2026 — зелената начална: ядрото се връща и тук, само като лека
+              SVG решетка (без втори WebGL). */}
+          {light && (
+            <div
+              aria-hidden
+              className="pm-zh-futar-yadro pointer-events-none absolute -right-16 -top-20 h-72 w-72"
+            >
+              <NeuralCoreLazy samoLeko radius={1.2} nodeCount={160} colorA="#cdeccf" colorB="#2e9e5b" lineColor="#cdeccf" pulseColor="#cdeccf" />
+            </div>
+          )}
 
           <div className="relative z-[1]">
             <Logo markId="pm-footer" />

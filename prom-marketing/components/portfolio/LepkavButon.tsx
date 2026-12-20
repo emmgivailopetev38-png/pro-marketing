@@ -42,7 +42,7 @@ export function LepkavButon({ href, skriiNad }: { href: string; skriiNad: string
         className="v2-btn v2-btn-primary w-full justify-center"
         style={{ minHeight: 52 }}
       >
-        Избери час · 45 минути <span className="v2-arrow">→</span>
+        Избери час · 60 минути <span className="v2-arrow">→</span>
       </Link>
     </div>
   );

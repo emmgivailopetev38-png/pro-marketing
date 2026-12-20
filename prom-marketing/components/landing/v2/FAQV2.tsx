@@ -69,6 +69,12 @@ export function FAQV2() {
               </h2>
             </div>
 
+            {/* 20.12.2026 — „агентът пише": три точки в балонче, после отметка.
+                Въпросите тук са същите, на които AI агентът отговаря денонощно. */}
+            <div aria-hidden className="pm-zh-pishe">
+              <span className="pm-zh-pishe-balon pm-zh-pishe-1"><i /><i /><i /></span>
+              <span className="pm-zh-pishe-balon pm-zh-pishe-2"><b /></span>
+            </div>
           </div>
 
           <Accordion type="single" collapsible className="mt-10 space-y-3">

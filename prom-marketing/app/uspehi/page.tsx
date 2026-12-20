@@ -89,7 +89,7 @@ export default function UspehiPage() {
           <div className="v2-wrap">
             <div className="v2-card flex flex-col items-start gap-5 p-7 sm:p-10">
               <p className="v2-eyebrow">Следващата стъпка</p>
-              <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.6vw, 2.4rem)" }}>Безплатен AI одит · 45 минути</h2>
+              <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.6vw, 2.4rem)" }}>Безплатен AI одит · 60 минути</h2>
               <p className="max-w-[58ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
                 Показваме ти на живо какво ще поеме AI във твоята фирма — отговорите на клиенти, обажданията, рекламите и отчетите. За фирми с екип и поток от клиенти.
               </p>

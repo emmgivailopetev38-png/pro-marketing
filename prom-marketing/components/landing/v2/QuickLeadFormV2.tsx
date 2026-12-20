@@ -51,6 +51,8 @@ export function QuickLeadFormV2() {
 
   return (
     <section id="kontakti" className="v2-section scroll-mt-20">
+      {/* 20.12.2026 — бавна зелена аврора на тъмния фон (app/v2/zhivo.css) */}
+      <div aria-hidden className="pm-zh-avrora"><span /><span /></div>
       <div className="v2-wrap">
         <div className="relative grid gap-12 md:grid-cols-[1fr_1.2fr] md:gap-16">
           {/* Left side: pitch */}
@@ -95,9 +97,12 @@ export function QuickLeadFormV2() {
           {/* Right side: form */}
           <form
             onSubmit={onSubmit}
-            className="v2-glass v2-glow v2-reveal is-in relative p-6 md:p-8"
+            className="v2-glass v2-glow v2-reveal is-in pm-zh-forma relative p-6 md:p-8"
+            data-zh-tilt="2.5"
+            data-zh-tilt-fokus="spri"
             style={{ ["--d" as string]: "0.1s" }}
           >
+            <span aria-hidden className="pm-zh-ramka" />
             {status === "success" ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div

@@ -15,6 +15,7 @@
    ===================================================================== */
 import Image from "next/image";
 import { SectionReveal } from "@/components/effects/SectionReveal";
+import { ZhivoChislo } from "@/components/landing/v2/zhivo/ZhivoChislo";
 import { Calendar, Mail, Phone, MapPin } from "lucide-react";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 import { AVTO_OBSHTO, CRM, REKLAMI, REZ_KAM, mln } from "@/lib/site/rezultati";
@@ -71,7 +72,8 @@ export function ExpertV2() {
 
               {/* Photo container — depth glass + rotating neon conic edge (violet) */}
               <div
-                className="v2-glass v2-glow is-always relative overflow-hidden"
+                className="v2-glass v2-glow is-always pm-zh-foto relative overflow-hidden"
+                data-zh-tilt="5"
                 style={{ ["--v2-c" as never]: "var(--v2-violet)" }}
               >
                 <Image
@@ -93,7 +95,8 @@ export function ExpertV2() {
                   }}
                 />
                 {/* Name tag */}
-                <div className="absolute bottom-5 left-5 right-5 z-[1]">
+                <span aria-hidden className="pm-zh-blyasak" />
+                <div className="pm-zh-paralaks absolute bottom-5 left-5 right-5 z-[1]">
                   <p className="pm-expert-rolya v2-mono text-[11px] uppercase tracking-[0.2em] text-[var(--v2-cyan)]">
                     Основател · AI Експерт
                   </p>
@@ -133,12 +136,12 @@ export function ExpertV2() {
             <SectionReveal delay={250}>
               <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {CREDENTIALS.map((c) => (
-                  <div key={c.label} className="v2-card !p-4">
+                  <div key={c.label} className="v2-card pm-zh-chislo-karta !p-4">
                     <p
                       className="text-3xl font-bold text-[var(--v2-cyan)]"
                       style={{ fontFamily: "var(--v2-font-display)" }}
                     >
-                      {c.value}
+                      <ZhivoChislo v={c.value} />
                     </p>
                     <p className="v2-mono mt-1 break-words text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)] [hyphens:auto]" lang="bg">
                       {c.label}

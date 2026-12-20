@@ -64,7 +64,7 @@ function BookForm({ location }: { location: string }) {
     <form onSubmit={submit} className="space-y-3">
       <input className={input} placeholder="Твоето име" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
       <input className={input} placeholder="Имейл (там пристига книгата)" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-      <input className={input} placeholder="Телефон (за 45-мин разговор — задължително)" type="tel" required minLength={6} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+      <input className={input} placeholder="Телефон (за 60-мин разговор — задължително)" type="tel" required minLength={6} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
       <button
         type="submit"
         disabled={state === "sending"}
@@ -118,13 +118,13 @@ const FAQS = [
   },
   {
     q: "Защо първо разговор, а не направо плащане?",
-    a: "Защото работим лично и местата са малко. В 45 минути преценяваме честно дали можем да ти помогнем — ако не, ти го казваме и оставаш с книгата.",
+    a: "Защото работим лично и местата са малко. В 60 минути преценяваме честно дали можем да ти помогнем — ако не, ти го казваме и оставаш с книгата.",
   },
 ];
 
 const STEPS = [
   { icon: BookOpen, t: "1 · Книгата (днес)", b: "Пълната карта: архитектура, правила, бектест, демо, инструменти по нива." },
-  { icon: PhoneCall, t: "2 · 45-мин разговор (до 24ч)", b: "Къде си, какво търгуваш, какво искаш да автоматизираш. Честна преценка — става ли за теб." },
+  { icon: PhoneCall, t: "2 · 60-мин разговор (до 24ч)", b: "Къде си, какво търгуваш, какво искаш да автоматизираш. Честна преценка — става ли за теб." },
   { icon: Workflow, t: "3 · Изграждаме агента ти", b: "4 месеца 1-на-1: стратегия → правила → бектест → демо → изпълнение. Твоят агент, твоя собственост." },
 ];
 

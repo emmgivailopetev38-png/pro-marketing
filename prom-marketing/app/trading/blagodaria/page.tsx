@@ -54,7 +54,7 @@ export default function TradingThankYouPage() {
               <PhoneCall className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
               <span>
                 <strong className="text-white">Какво следва:</strong> до 24 часа ще ти позвъним/пишем за безплатния
-                45-минутен разговор. Ако бързаш — запази си час сега:{" "}
+                60-минутен разговор. Ако бързаш — запази си час сега:{" "}
                 <Link href="/booking" className="font-semibold text-emerald-300 underline underline-offset-4">
                   promarketing.pw/booking
                 </Link>

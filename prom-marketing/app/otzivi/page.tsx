@@ -76,7 +76,7 @@ export default async function OtziviPage({
     sub: "AI автоматизации, CRM, видеа и реклами. Числата в отзивите са по думите на клиентите. Където сме мерили ние, пише го отделно.",
     karti: [STROITEL, IVO, { ...NELI_FIRMI, id: programa ? "neli-firmi" : "neli" }],
     cta: {
-      label: "Избери си час · 45 минути",
+      label: "Избери си час · 60 минути",
       href: `/booking?v=${v}`,
       note: "Безплатен разговор за процесите във фирмата ти и какво от тях може да поеме AI.",
     },
