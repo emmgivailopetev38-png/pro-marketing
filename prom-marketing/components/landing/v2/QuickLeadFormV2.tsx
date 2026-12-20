@@ -60,7 +60,7 @@ export function QuickLeadFormV2() {
               style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
               lang="bg"
             >
-              Остави си контакта —<br />
+              Остави си контакта.<br />
               <span className="v2-grad">ние се обаждаме.</span>
             </h2>
             <p className="v2-sub mt-5 max-w-md">

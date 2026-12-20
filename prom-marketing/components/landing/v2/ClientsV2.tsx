@@ -15,7 +15,7 @@ export function ClientsV2() {
         <div className="v2-head">
           <p className="v2-eyebrow">Истински клиенти</p>
           <h2 className="v2-title-plain">
-            Не сценарии. <span className="v2-grad">Направено и работи.</span>
+            Направено и <span className="v2-grad">работи днес.</span>
           </h2>
           <p className="v2-sub">
             Пет български фирми, пет различни системи. Без обещания, които не се виждат: само

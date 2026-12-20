@@ -131,7 +131,7 @@ export function VideoGalleryV2() {
             <div className="flex flex-col gap-3">
               <span className="v2-eyebrow">Не на думи</span>
               <h2 className="v2-title" style={{ fontSize: "clamp(1.5rem, 3.4vw, 2.3rem)" }}>
-                Ето ме мен — и ето как работи
+                Ето ме мен и ето как работи
               </h2>
               <p className="max-w-[52ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
                 Три клипа, три различни неща — продава, публикува, намира клиенти.
