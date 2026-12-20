@@ -35,6 +35,26 @@ export type Demo3D = {
 
 export const DEMOTA_3D: Demo3D[] = [
   {
+    slug: "kashta",
+    ime: "Къщата в 3D",
+    zaKogo: "строители на къщи, интериорни дизайнери и агенции",
+    kakvo:
+      "Даваш чертежа. AI агентът прави 3 интериора в 3D, клиентът се разхожда вътре и вижда сметка за материалите и бюджет от–до.",
+    href: "/demo/3d/kashta",
+    korica: "/portfolio/3d/kashta.jpg",
+    dobaveno: "2026-12-20",
+  },
+  {
+    slug: "hotel",
+    ime: "Хотелът в 3D",
+    zaKogo: "хотели и зали за събития",
+    kakvo:
+      "Гостът избира зала, подредба и брой гости, влиза в залата от телефона и праща запитване с всичко избрано.",
+    href: "/demo/3d/hotel",
+    korica: "/portfolio/3d/hotel.jpg",
+    dobaveno: "2026-12-20",
+  },
+  {
     slug: "magazin",
     ime: "Магазинът в 3D",
     zaKogo: "месарници и магазини за храни",
@@ -52,17 +72,6 @@ export const DEMOTA_3D: Demo3D[] = [
       "Даваш размерите на апартамента. AI агентът го обзавежда в 3 варианта, купувачът се разхожда вътре и вижда сметка за довършването.",
     href: "/demo/imoti/apartament",
     korica: "/portfolio/3d/apartament.jpg",
-    dobaveno: "2026-12-16",
-  },
-  {
-    slug: "hotel-zali",
-    ime: "Хотелът с 3D зали",
-    zaKogo: "хотели и зали за събития",
-    kakvo:
-      "Гостът влиза в залата от телефона, избира подредбата и праща заявка. AI рецепцията приема запитването и в 23:40.",
-    href: "/demo/imoti/hotel#zali",
-    korica: "/portfolio/3d/hotel-zali.jpg",
-    ai: "AI глас · примерен разговор",
     dobaveno: "2026-12-16",
   },
 ];
