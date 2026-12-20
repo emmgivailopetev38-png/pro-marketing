@@ -13,8 +13,9 @@ import { ClosingCTA } from "@/components/pitch/ClosingCTA";
 import { SpotlightCursor } from "@/components/effects/SpotlightCursor";
 import { ScrollProgress } from "@/components/effects/ScrollProgress";
 import { BookingConfetti } from "@/components/effects/BookingConfetti";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: "AI решенията на бъдещето",
   description:
     "Изграждаме AI агенти, custom CRM системи и автоматизации, които работят 24/7 и превръщат рутината в растеж. Виж пълния спектър от това, което правим за теб.",
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   robots: { index: false, follow: false },
-};
+});
 
 export default function PitchPage() {
   return (

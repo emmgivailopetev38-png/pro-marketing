@@ -141,17 +141,7 @@ export default function UsloviyaKursovePage() {
         <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">
           emmgivailopetev38@gmail.com
         </a>{" "}
-        — отговаряме до 14 дни. Можете да подадете жалба и до КЗП (kzp.bg) или да използвате
-        европейската платформа за онлайн решаване на спорове:{" "}
-        <a
-          className="text-[var(--color-accent-cyan)]"
-          href="https://ec.europa.eu/consumers/odr"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          ec.europa.eu/consumers/odr
-        </a>
-        . Приложимо е българското право; компетентен е българският съд.
+        — отговаряме до 14 дни. Можете да подадете жалба и до КЗП (kzp.bg). Приложимо е българското право; компетентен е българският съд.
       </p>
 
       <h2 className="mt-10 font-display text-2xl font-bold">11. Промени</h2>

@@ -1,3 +1,4 @@
+import { withSocial } from "@/lib/seo/social";
 import type { Metadata } from "next";
 
 /* ============================================================================
@@ -112,7 +113,7 @@ const SEO_TITLE: Record<Vertical, string> = {
 export function verticalMetadata(slug: Vertical): Metadata {
   const v = VERTICALS[slug];
   const title = SEO_TITLE[slug];
-  return {
+  return withSocial({
     title,
     description: v.desc,
     alternates: { canonical: `/demo/${slug}` },
@@ -131,7 +132,7 @@ export function verticalMetadata(slug: Vertical): Metadata {
     // почти нулева конкуренция на български. Пусната е индексацията.
     // Връща се с един ред, ако демотата трябва да останат само за срещи.
     robots: { index: true, follow: true },
-  };
+  });
 }
 
 /* =====================================================================

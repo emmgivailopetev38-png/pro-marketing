@@ -15,17 +15,18 @@ import { Check } from "lucide-react";
 import "../v2/v2-design.css";
 import Link from "next/link";
 import { Logo } from "@/components/landing/Logo";
+import { withSocial } from "@/lib/seo/social";
 
 const TITLE = "Обучения с ваучер от Агенцията по заетостта · ProMarketing";
 const DESCRIPTION =
   "Безплатни обучения с ваучер по ключови компетентности: „Изкуствен интелект в работата“ (30 учебни часа) и „Цифрова компетентност“ по DigComp — онлайн на живо, с изпит и документ.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/obuchenia-s-vaucher" },
   openGraph: { title: "Обучения с ваучер — изкуствен интелект и цифрови умения", description: DESCRIPTION, url: "/obuchenia-s-vaucher", locale: "bg_BG", type: "website" },
-};
+});
 
 /** Сменя се, когато Агенцията ни впише в списъка на доставчиците. */
 const STATUS =

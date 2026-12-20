@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { AuditLanding } from "@/components/audit/AuditLanding";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/automation-audit" },
   title: "Безплатен AI одит на автоматизациите",
   description:
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     locale: "bg_BG",
     type: "website",
   },
-};
+});
 
 export default function AutomationAuditPage() {
   return (

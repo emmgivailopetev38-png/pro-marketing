@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, ORG, SITE_URL, abs } from "@/lib/seo/site";
 import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Английската страница.
@@ -34,7 +35,7 @@ const DESCRIPTION =
   "AI agents, Bulgarian-speaking chatbots, voice agents and custom CRM systems for " +
   "businesses in Bulgaria and the EU. Based in Plovdiv. Free first consultation.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {

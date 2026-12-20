@@ -160,19 +160,6 @@ export default function TermsPage() {
         които не могат да бъдат уредени по доброволен път, се решават от компетентния български
         съд по седалището на ProMarketing LTD, освен ако императивни норми не предвиждат друго.
       </p>
-      <p className="text-[var(--color-text-secondary)]">
-        Потребителите имат възможност да използват{" "}
-        <a
-          className="text-[var(--color-accent-cyan)]"
-          href="https://ec.europa.eu/consumers/odr"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          платформата за онлайн решаване на спорове (ODR) на Европейската комисия
-        </a>
-        .
-      </p>
-
       <h2 className="mt-10 font-display text-2xl font-bold">14. Контакт</h2>
       <p className="text-[var(--color-text-secondary)]">
         За въпроси относно настоящите Условия:

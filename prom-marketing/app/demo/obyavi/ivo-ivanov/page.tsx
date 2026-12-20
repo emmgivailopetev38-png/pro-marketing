@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ObyaviDemo } from "./ObyaviDemo";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * Лична страница „демо“ за Иво Иванов (имоти и автомобили):
@@ -13,7 +14,7 @@ const TITLE = "Демо за Иво · обявите във Facebook групи
 const DESCRIPTION =
   "Демо за Иво: Claude взима обявите от imot.bg и mobile.bg, качва ги във Facebook групите, подновява ги и отговаря на първите въпроси.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/demo/obyavi/ivo-ivanov" },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+});
 
 export const viewport: Viewport = {
   themeColor: "#f6f7f4",

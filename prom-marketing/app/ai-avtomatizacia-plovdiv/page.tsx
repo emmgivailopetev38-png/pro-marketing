@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo/schema";
 import { KW, ORG, abs } from "@/lib/seo/site";
 import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Стълб №6 — локалната страница. Пловдив.
@@ -35,7 +36,7 @@ const DESCRIPTION =
   "AI автоматизация за бизнес в Пловдив: AI агенти, чатботове на български, гласови " +
   "асистенти и CRM. Срещи на живо в Пловдив и региона. Безплатна първа консултация.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {

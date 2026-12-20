@@ -13,6 +13,7 @@
  */
 
 import { CAL_TIMEZONE } from "./create-booking";
+import { isOfficialHoliday } from "@/lib/team/holidays";
 
 const API = "https://api.cal.com/v2/slots";
 const API_VERSION = "2024-09-04";
@@ -127,6 +128,8 @@ export async function fetchSlots(opts?: {
 
     const slots: Slot[] = [];
     for (const [day, list] of Object.entries(data)) {
+      // Официалните празници (lib/team/holidays.ts) — Ели не предлага часове в тях.
+      if (isOfficialHoliday(day)) continue;
       for (const item of list ?? []) {
         if (!item?.start) continue;
         const when = new Date(item.start);

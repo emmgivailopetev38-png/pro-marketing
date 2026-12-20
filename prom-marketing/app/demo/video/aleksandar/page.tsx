@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { VideoDemo } from "./VideoDemo";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * Лична страница „демо“ за Александър Димитров (палети от Amazon,
@@ -13,7 +14,7 @@ const TITLE = "Демо за Александър · видеата за TikTok 
 const DESCRIPTION =
   "Демо за Александър: снимаш на телефона както досега, а Claude на компютъра ти реже паузите, слага субтитри, кука в първите 2 секунди, музика и корица.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/demo/video/aleksandar" },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+});
 
 export const viewport: Viewport = {
   themeColor: "#f7f6f2",

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ZayavkiDemo } from "./ZayavkiDemo";
+import { withSocial } from "@/lib/seo/social";
 
 /**
  * Лична страница „демо“ за Велизар (Натур Алимент: производство и разнос на месо):
@@ -12,7 +13,7 @@ const TITLE = "Демо за Велизар · AI агент за заявкит
 const DESCRIPTION =
   "Демо за Натур Алимент: AI агент звъни на клиентите, при които няма да мине търговец, взима заявката, подсеща за пропуснатото и предлага промоциите.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/demo/zayavki/natur-aliment" },
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+});
 
 export const viewport: Viewport = {
   themeColor: "#f7f6f2",
