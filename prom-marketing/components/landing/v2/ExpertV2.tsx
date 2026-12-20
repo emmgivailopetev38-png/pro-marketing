@@ -94,7 +94,7 @@ export function ExpertV2() {
                 />
                 {/* Name tag */}
                 <div className="absolute bottom-5 left-5 right-5 z-[1]">
-                  <p className="v2-mono text-[10px] uppercase tracking-[0.3em] text-[var(--v2-cyan)]">
+                  <p className="pm-expert-rolya v2-mono text-[11px] uppercase tracking-[0.2em] text-[var(--v2-cyan)]">
                     Основател · AI Експерт
                   </p>
                   <p
@@ -118,7 +118,7 @@ export function ExpertV2() {
                   style={{ fontFamily: "var(--v2-font-display)" }}
                 >
                   Ивайло Петев
-                </span>{" "}
+                </span>
                 , основател на ProMarketing ЕООД. Изграждам AI системи и автоматизации за български бизнеси, които искат да правят повече с по-малко хора.
               </p>
               <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
@@ -131,7 +131,7 @@ export function ExpertV2() {
 
             {/* Credentials stats */}
             <SectionReveal delay={250}>
-              <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-4">
+              <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {CREDENTIALS.map((c) => (
                   <div key={c.label} className="v2-card !p-4">
                     <p
@@ -140,7 +140,7 @@ export function ExpertV2() {
                     >
                       {c.value}
                     </p>
-                    <p className="v2-mono mt-1 text-[10px] uppercase tracking-wider text-[var(--v2-faint)]">
+                    <p className="v2-mono mt-1 text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)]">
                       {c.label}
                     </p>
                   </div>
@@ -185,14 +185,14 @@ export function ExpertV2() {
                 </a>
                 <a
                   href="mailto:emmgivailopetev38@gmail.com"
-                  className="inline-flex items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Mail className="h-4 w-4" />
                   emmgivailopetev38@gmail.com
                 </a>
                 <a
                   href={SAIT_TEL_HREF}
-                  className="inline-flex items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Phone className="h-4 w-4" />
                   Екипът: {SAIT_TEL_INTL}

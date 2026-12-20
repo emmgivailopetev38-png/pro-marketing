@@ -22,6 +22,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { HOME_FAQ } from "@/lib/seo/home-content";
+import { nb } from "@/lib/site/tipografia";
 
 /* Въпросите живеят в lib/seo/home-content.ts, защото същият текст се
    подава и като FAQPage структурирани данни на началната страница.
@@ -89,13 +90,13 @@ export function FAQV2() {
                       className="py-5 text-left text-lg font-semibold hover:no-underline"
                       style={{ fontFamily: "var(--v2-font-display)", color: "var(--v2-ink)" }}
                     >
-                      {item.q}
+                      {nb(item.q)}
                     </AccordionTrigger>
                     <AccordionContent
                       className="pb-5 text-[0.95rem] leading-relaxed"
                       style={{ color: "var(--v2-muted)" }}
                     >
-                      {item.a}
+                      {nb(item.a)}
                     </AccordionContent>
                   </AccordionItem>
                 </div>

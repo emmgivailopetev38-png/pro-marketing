@@ -4,6 +4,7 @@ import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } fro
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -64,9 +65,7 @@ export function QuickLeadFormV2() {
               <span className="v2-grad">Ние се обаждаме.</span>
             </h2>
             <p className="v2-sub mt-5 max-w-md">
-              Не искаш да резервираш среща в календара? Просто остави име, имейл и
-              телефон и ще ти се обадим в рамките на работния ден за безплатна
-              консултация.
+              {nb("Не искаш да резервираш среща в календара? Просто остави име, имейл и телефон и ще ти се обадим в рамките на работния ден за безплатна консултация.")}
             </p>
 
 
@@ -111,7 +110,7 @@ export function QuickLeadFormV2() {
                   Получихме данните ти!
                 </h3>
                 <p className="v2-sub mt-2 max-w-xs" style={{ fontSize: "0.875rem" }}>
-                  Обаждаме ти се в рамките на работния ден. Междувременно — спокойно разгледай{" "}
+                  Обаждаме ти се в рамките на работния ден. Междувременно разгледай спокойно{" "}
                   <a
                     href="/pitch"
                     className="underline transition-colors hover:text-[color:var(--v2-cyan)]"
@@ -259,7 +258,7 @@ function FieldRow({
 }) {
   return (
     <div
-      className="mb-4 rounded-[var(--v2-r-sm)] px-4 py-3 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
+      className="pm-field mb-4 rounded-[var(--v2-r-sm)] px-4 py-3 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
       style={{
         border: "1px solid var(--v2-line)",
         background: "var(--v2-inset, rgba(4, 6, 13, 0.4))",

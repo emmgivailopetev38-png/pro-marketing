@@ -15,13 +15,15 @@
 --------------------------------------------------------------------------- */
 
 import { useRef, useState } from "react";
-import { Check, Play } from "lucide-react";
+import { Check, Phone, Play } from "lucide-react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
 import { CRM } from "@/lib/site/rezultati";
+import { SAIT_KONTAKT } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 const PROOF = [
   `${CRM.klienti} клиента досега`,
@@ -69,7 +71,7 @@ function VideoOtziv({ k }: { k: Karta }) {
         )}
       </div>
       <figcaption className="pm-otz-body">
-        <p className="pm-otz-quote">„{k.quote}“</p>
+        <p className="pm-otz-quote">„{nb(k.quote)}“</p>
         <p className="pm-otz-who">
           <strong>{k.who}</strong>, {k.role}
         </p>
@@ -84,29 +86,44 @@ export function HeroV3() {
       {/* На телефон редът е: обещание и бутон → видео отзивите → гласовият агент и
           верните редове. Така отзивите излизат още при първото плъзгане. */}
       <div className="v2-wrap flex flex-col pb-12 pt-28 sm:pt-32 lg:pb-16">
-        <div className="order-1 max-w-[1000px]">
+        <div className="order-1 max-w-[1100px]">
           <span className="pm-pill">AI автоматизация · Пловдив · цяла България</span>
 
           <h1 className="pm-hero-h1 mt-5" lang="bg">
-            Телефонът ти вдига сам. Клиентите <mark>се записват сами.</mark>
+            {/* Двете изречения на отделни редове от таблет нагоре. */}
+            <span className="sm:block">{nb("Телефонът ти вдига сам.")} </span>
+            {nb("Клиентите ")}
+            <mark>{nb("се записват сами.")}</mark>
           </h1>
 
           <p className="pm-hero-sub max-w-[680px]">
-            Гласов и чат агент на български поема обажданията, записва часове и праща оферти. Денонощно.{" "}
+            {nb("Гласов и чат агент на български поема обажданията, записва часове и праща оферти. Денонощно.")}{" "}
             <strong className="font-semibold text-[var(--pm-ink)]">Ти виждаш само резултата.</strong>
           </p>
 
-          <button
-            type="button"
-            onClick={() => {
-              track("cta_clicked", { location: "hero_v3", target: "booking" });
-              void openBookingPopup();
-            }}
-            className="pm-btn mt-7 w-full sm:w-auto"
-          >
-            Безплатен разговор с Ивайло
-            <span aria-hidden>→</span>
-          </button>
+          {/* Главният път (среща) и тихият втори (обаждане). Еднаква височина. */}
+          <div className="pm-cta-row mt-8">
+            <button
+              type="button"
+              onClick={() => {
+                track("cta_clicked", { location: "hero_v3", target: "booking" });
+                void openBookingPopup();
+              }}
+              className="pm-btn"
+            >
+              Безплатен разговор с Ивайло
+              <span aria-hidden className="pm-strelka">→</span>
+            </button>
+            <a
+              href={SAIT_KONTAKT.href}
+              onClick={() => track("cta_clicked", { location: "hero_v3", target: "phone" })}
+              className="pm-btn-sec pm-btn-tel"
+              aria-label={`Обади се: ${SAIT_KONTAKT.display}`}
+            >
+              <Phone aria-hidden className="h-[18px] w-[18px]" />
+              <span className="pm-tab-num">{SAIT_KONTAKT.display}</span>
+            </a>
+          </div>
         </div>
 
         {/* Гласовият агент и верните редове. Един-единствен бутон (иначе ?glas=1
@@ -116,7 +133,7 @@ export function HeroV3() {
           <ul className="m-0 flex flex-col gap-2 p-0 text-[16px] text-[var(--pm-mut)] sm:flex-row sm:flex-wrap sm:gap-x-6">
             {PROOF.map((t) => (
               <li key={t} className="inline-flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-[var(--pm-g)]" aria-hidden strokeWidth={3} />
+                <Check className="h-4 w-4 shrink-0 text-[var(--pm-g)]" aria-hidden />
                 {t}
               </li>
             ))}
@@ -126,7 +143,7 @@ export function HeroV3() {
         {/* Видео отзивите — веднага под обещанието */}
         <div id="video-otzivi" className="order-2 mt-10 scroll-mt-24 sm:order-3 lg:mt-12">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-            <h2 className="m-0 text-[clamp(20px,2.4vw,24px)] font-extrabold leading-tight text-[var(--pm-ink)]">
+            <h2 className="pm-h3 m-0">
               Клиентите ни, с техните думи
             </h2>
             <a

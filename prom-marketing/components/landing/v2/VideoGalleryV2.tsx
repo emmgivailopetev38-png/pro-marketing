@@ -15,6 +15,7 @@
 import { useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
 import { track } from "@/lib/analytics/track";
+import { nb } from "@/lib/site/tipografia";
 
 type Clip = {
   slug: string;
@@ -134,9 +135,7 @@ export function VideoGalleryV2() {
                 Ето ме мен и ето как работи
               </h2>
               <p className="max-w-[52ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-                Във всеки клип показвам как AI продава, публикува или намира клиенти.
-                Заснети в движение, с реални екрани от системата. Без стокови кадри
-                и без обещания, които не се виждат.
+                {nb("Във всеки клип показвам как AI продава, публикува или намира клиенти. Заснети в движение, с реални екрани от системата. Без стокови кадри и без обещания, които не се виждат.")}
               </p>
             </div>
 

@@ -9,26 +9,29 @@
 
 import Image from "next/image";
 import { OTZIVI, redSChisla, type Otziv } from "@/lib/site/otzivi";
+import { nb } from "@/lib/site/tipografia";
 
 function OtzivCard({ o }: { o: Otziv }) {
+  /* 20.12.2026 — думите на клиента се четат като текст (дословно), а снимката
+     на съобщението стои отдолу като доказателство. Така и тесните снимки
+     (имейл на един ред) не оставят празни дупки. */
   return (
-    <figure
-      className="v2-card flex min-w-0 flex-col gap-4 p-4 sm:p-5"
-      style={{ ["--v2-c" as string]: "var(--v2-cyan)" }}
-    >
+    <figure className="pm-otzs m-0">
+      <blockquote className="pm-otzs-q" lang="bg">
+        „{nb(o.text)}“
+      </blockquote>
       <Image
         src={o.snimka.src}
-        alt={`Съобщение от клиент: „${o.text}“`}
+        alt={`Оригиналното съобщение от клиента (${o.kanal})`}
         width={o.snimka.width}
         height={o.snimka.height}
         loading="lazy"
-        sizes="(max-width: 640px) 420px, 640px"
-        className="h-auto w-full max-w-[420px] self-center rounded-xl border border-[var(--v2-line)] sm:max-w-full"
+        sizes="(max-width: 1023px) 92vw, 540px"
+        className="pm-otzs-img"
       />
-
-      <figcaption className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--v2-line)] pt-3">
-        <span className="text-sm font-semibold text-[var(--v2-ink)]">{o.etiket}</span>
-        <span className="v2-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--v2-faint)]">
+      <figcaption className="pm-otzs-who">
+        <span>{o.etiket}</span>
+        <span className="pm-otzs-kanal">
           {o.kanal} · {o.data}
         </span>
       </figcaption>
@@ -38,25 +41,22 @@ function OtzivCard({ o }: { o: Otziv }) {
 
 export function DovolniKlientiV3() {
   return (
-    <section id="otzivi" className="v2-section" style={{ paddingBlock: "clamp(48px, 7vw, 96px)" }}>
+    <section id="otzivi" className="v2-section">
       <div className="v2-wrap">
-        <div className="v2-head" style={{ marginBottom: "clamp(28px, 4vw, 44px)" }}>
+        <div className="v2-head">
           <p className="v2-eyebrow">Доволни клиенти</p>
           <h2 className="v2-title-plain">Какво казват клиентите</h2>
           <p className="v2-mono text-[12.5px] text-[var(--v2-muted)] sm:text-sm">{redSChisla()}</p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="pm-otzs-grid">
           {OTZIVI.map((o) => (
             <OtzivCard key={o.id} o={o} />
           ))}
         </div>
 
-        <p className="mt-6 text-sm">
-          <a
-            href="#klienti"
-            className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4"
-          >
+        <p className="mt-8">
+          <a href="#klienti" className="pm-link">
             Виж случаите →
           </a>
         </p>

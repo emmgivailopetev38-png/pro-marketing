@@ -33,6 +33,7 @@ import {
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 /* Колко от рутината реалистично поема AI слоят (60%). Консервативно —
    нарочно под „100% магия", за да е достоверно числото в офертата. */
@@ -190,9 +191,7 @@ export function RoiCalculatorV2() {
             Колко ти струва рутината?
           </h2>
           <p className="v2-sub v2-reveal is-in" style={{ ["--d" as string]: "0.12s" }}>
-            Премести плъзгачите и виж на живо колко часа и евро на месец
-            връща един AI слой в джоба ти. Числата се обновяват, докато
-            местиш.
+            {nb("Премести плъзгачите и виж на живо колко часа и евро на месец връща един AI слой в джоба ти. Числата се обновяват, докато местиш.")}
           </p>
         </div>
 
@@ -417,7 +416,7 @@ export function RoiCalculatorV2() {
                       color: "var(--v2-err, #fca5a5)",
                     }}
                   >
-                    Грешка — опитай пак или звънни на {SAIT_TEL_INTL}.
+                    Грешка. Опитай пак или звънни на {SAIT_TEL_INTL}.
                   </p>
                 )}
 

@@ -191,7 +191,11 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           <Logo markId="pm-nav" />
         </a>
         <ul
-          className="hidden items-center gap-4 whitespace-nowrap text-sm lg:flex xl:gap-6"
+          className={cn(
+            "hidden items-center gap-4 whitespace-nowrap text-sm xl:gap-6",
+            /* светлата (началната): Montserrat е по-широк — менюто се събира от 1280 px */
+            light ? "xl:flex" : "lg:flex"
+          )}
           style={{ color: "var(--v2-muted)" }}
         >
           {NAV.map((item) => (
@@ -314,7 +318,10 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             aria-label="Отвори меню"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/5 lg:hidden"
+            className={cn(
+              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors",
+              light ? "hover:bg-[var(--pm-soft)] xl:hidden" : "hover:bg-white/5 lg:hidden"
+            )}
             style={{ color: "var(--v2-ink)" }}
           >
             <Menu className="h-5 w-5" />
@@ -324,7 +331,10 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
       {open && (
         <div
-          className="v2-glass fixed inset-0 z-50 flex flex-col overflow-hidden px-6 pt-6 pb-10 lg:hidden"
+          className={cn(
+            "v2-glass fixed inset-0 z-50 flex flex-col overflow-hidden px-6 pt-6 pb-10",
+            light ? "xl:hidden" : "lg:hidden"
+          )}
           role="dialog"
           aria-modal="true"
           aria-label="Мобилна навигация"

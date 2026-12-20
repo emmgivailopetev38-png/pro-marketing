@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { KameriDemo, type KameriVideo } from "./KameriDemo";
+import { nb } from "@/lib/site/tipografia";
 
 /* =====================================================================
    ServicesV2 — услугите на началната страница.
@@ -127,7 +128,7 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
         <div className="v2-head">
           <span className="v2-eyebrow">Услуги</span>
           <h2 className="v2-title" lang="bg">
-            Какво поема AI във фирмата ти
+            {nb("Какво поема AI във фирмата ти")}
           </h2>
           <p className="v2-sub">
             От готови чат агенти до <strong className="font-semibold text-[var(--pm-ink)]">собствен AI CRM</strong> и
@@ -140,11 +141,10 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
           <div>
             <span className="pm-pill">Ново · за магазини</span>
             <h3 id="kameri-title">
-              AI, който гледа камерите и касата в магазина
+              {nb("AI, който гледа камерите и касата в магазина")}
             </h3>
             <p className="mt-4">
-              Записите от камерите се трупат и никой не ги гледа, а касата показва само какво е маркирано. Свързваме
-              изкуствен интелект към двете и той следи вместо теб.
+              {nb("Записите от камерите се трупат и никой не ги гледа, а касата показва само какво е маркирано. Свързваме изкуствен интелект към двете и той следи вместо теб.")}
             </p>
             <p className="pm-nova-note mt-4">
               Настройваме системата съобразно правилата за видеонаблюдение и лични данни (GDPR).
@@ -154,8 +154,8 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
             <ul>
               {KAMERI.map((t) => (
                 <li key={t}>
-                  <Check aria-hidden className="h-5 w-5" strokeWidth={3} />
-                  <span>{t}</span>
+                  <Check aria-hidden className="h-5 w-5" />
+                  <span>{nb(t)}</span>
                 </li>
               ))}
             </ul>
@@ -173,10 +173,10 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
             return (
               <article key={s.title} className="pm-usl">
                 <span aria-hidden className="pm-usl-ikona">
-                  <Icon className="h-6 w-6" strokeWidth={1.75} />
+                  <Icon className="h-6 w-6" />
                 </span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
+                <h3>{nb(s.title)}</h3>
+                <p>{nb(s.body)}</p>
               </article>
             );
           })}

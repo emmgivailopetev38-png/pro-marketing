@@ -7,6 +7,7 @@
 --------------------------------------------------------------------------- */
 
 import { CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
+import { nb } from "@/lib/site/tipografia";
 
 export function ClientsV2() {
   return (
@@ -15,11 +16,10 @@ export function ClientsV2() {
         <div className="v2-head">
           <p className="v2-eyebrow">Истински клиенти</p>
           <h2 className="v2-title-plain">
-            Направено и <span className="v2-grad">работи днес.</span>
+            {nb("Направено и ")}<span className="v2-grad">работи днес.</span>
           </h2>
           <p className="v2-sub">
-            Пет български фирми, пет различни системи. Без обещания, които не се виждат: само
-            какво е построено и какво върши днес.
+            {nb("Пет български фирми, пет различни системи. Без обещания, които не се виждат: само какво е построено и какво върши днес.")}
           </p>
         </div>
 
@@ -47,10 +47,10 @@ export function ClientsV2() {
                 />
               </header>
 
-              <p className="text-[15px] leading-relaxed text-[var(--v2-muted)]">{c.built}</p>
+              <p className="text-[15px] leading-relaxed text-[var(--v2-muted)]">{nb(c.built)}</p>
 
               <p className="mt-auto border-t border-[var(--v2-line,rgba(255,255,255,0.08))] pt-4 text-sm font-semibold text-[var(--v2-ink)]">
-                {c.result}
+                {nb(c.result)}
               </p>
             </article>
           ))}

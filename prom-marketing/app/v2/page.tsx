@@ -14,7 +14,8 @@ export const metadata: Metadata = {
 import dynamic from "next/dynamic";
 import "./v2-design.css";
 import "./zeleno.css";
-import { montserratPm } from "./shrift";
+import "./zeleno-fin.css";
+import { commissionerPm, montserratPm } from "./shrift";
 
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { HeroV3 } from "@/components/landing/v2/HeroV3";
@@ -45,7 +46,7 @@ const ChatWidget = dynamic(() => import("@/components/chatbot/ChatWidget").then(
 
 export default function HomePageV2() {
   return (
-    <div data-v2 className={`v2-scope pm-zeleno ${montserratPm.variable}`}>
+    <div data-v2 className={`v2-scope pm-zeleno ${montserratPm.variable} ${commissionerPm.variable}`}>
       <NavbarV2 light />
       <main data-v2>
         {/* 20.12.2026 — светлата зелена гама на ivailopetev.com (zeleno.css) и

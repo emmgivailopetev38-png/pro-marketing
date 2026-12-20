@@ -40,7 +40,7 @@ function Klip({ v }: { v: KameriVideo }) {
   return (
     <figure className={`m-0 ${vertical ? "mx-auto w-full max-w-[300px]" : "w-full"} ${vidimo}`}>
       <div
-        className="relative overflow-hidden rounded-xl border border-white/15 bg-black"
+        className="pm-kam-media relative overflow-hidden bg-black"
         style={{ aspectRatio: vertical ? "9 / 16" : "16 / 9" }}
       >
         <video
@@ -67,6 +67,10 @@ function Klip({ v }: { v: KameriVideo }) {
           </button>
         )}
       </div>
+      <figcaption className="pm-kam-cap">
+        <span className="pm-kam-tag">Демо</span>
+        <span>{v.opisanie.replace(/^Демо:\s*/, "")}</span>
+      </figcaption>
     </figure>
   );
 }
@@ -75,12 +79,12 @@ export function KameriDemo({ klipove }: { klipove: KameriVideo[] }) {
   if (klipove.length === 0) return null;
   return (
     <div className="pm-nova-demo">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         {klipove.map((v) => (
           <Klip key={v.src} v={v} />
         ))}
       </div>
-      <p className="mt-3 text-[14px] text-[#b5d3bd]">
+      <p className="pm-nova-note mt-4">
         Реален кадър от магазин (стоково видео, Pexels). AI анализът е наш.
       </p>
     </div>
