@@ -14,10 +14,14 @@
  * Лийдът се записва в CRM-а винаги — спира се само писмото към непознатия адрес.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { UEBINAR_HOSTS } from "@/lib/uebinar/domen";
 
+// promarketing.pw + домейнът на уебинара (ivailopetev.com, 23.11.2026) — формите
+// там викат същите маршрути от собствения си произход.
 const OWN_ORIGINS = new Set([
   "https://promarketing.pw",
   "https://www.promarketing.pw",
+  ...UEBINAR_HOSTS.map((h) => `https://${h}`),
   "http://localhost:3000",
   "http://127.0.0.1:3000",
 ]);

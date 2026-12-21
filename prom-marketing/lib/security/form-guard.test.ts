@@ -20,6 +20,9 @@ describe("form-guard", () => {
   it("пуска само нашия произход", () => {
     expect(isOwnOrigin(req({ origin: "https://promarketing.pw" }))).toBe(true);
     expect(isOwnOrigin(req({ referer: "https://www.promarketing.pw/ai-reshenia" }))).toBe(true);
+    expect(isOwnOrigin(req({ origin: "https://ivailopetev.com" }))).toBe(true);
+    expect(isOwnOrigin(req({ referer: "https://www.ivailopetev.com/na-zhivo" }))).toBe(true);
+    expect(isOwnOrigin(req({ origin: "https://ivaylopetev.com" }))).toBe(false);
     expect(isOwnOrigin(req({ origin: "https://evil.example" }))).toBe(false);
     expect(isOwnOrigin(req({}))).toBe(false);
   });
