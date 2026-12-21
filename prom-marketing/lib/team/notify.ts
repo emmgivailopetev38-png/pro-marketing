@@ -3,15 +3,17 @@ import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
+import { PRODUKT_INFO, type Produkt } from "@/lib/leads/produkt";
 import { newLeadNotifyMembers } from "./repository";
 import { leadOwnerOf, loadRotationPool } from "./routing";
 import { leadOwner, recipientsFor } from "./routing-rules";
+import { eZaEkipa, kartonZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { fmtSofia } from "./time";
 import { ivailoClaimFor } from "./ivailo";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
 
-function ownerEmail(): string {
+export function ownerEmail(): string {
   return (
     process.env.EMAIL_REPLY_TO?.trim() ||
     (process.env.ALLOWED_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim()).filter(Boolean)[0] ||
@@ -59,6 +61,10 @@ export interface NewLeadForTeam {
   extra?: Array<{ label: string; value: string | null | undefined }>;
   /** какво е поискал — „📘 Наръчник“, „🎓 Безплатен курс“… (lib/leads/lead-offers.ts); влиза и в темата */
   offerLabel?: string | null;
+  /** за кое е — 🏢 AI автоматизации / 🎓 Програма (lib/leads/produkt.ts); влиза първо в темата и в таблицата */
+  produkt?: Produkt | null;
+  /** Изречението под заглавието; по подразбиране — за човек, оставил телефона си току-що (реклама/форма). */
+  podzaglavie?: string | null;
 }
 
 /**
@@ -70,6 +76,15 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
   // Човек на Ивайло (Академията, говорил с него, среща в календара му) не е
   // „нов човек за звънене“, дори да е попълнил формата пак (правило от 06.10.2026).
   if (await ivailoClaimFor(lead.contactId, { now: new Date() })) return;
+  // Личен контакт на Ивайло (BNI, събитие…), попълнил формата: остава при Ивайло, писмо до екипа няма (17.12.2026).
+  try {
+    const sb = createServiceClient();
+    const { data: k } = await sb.from("contacts").select("source").eq("id", lead.contactId).maybeSingle();
+    // Без кеша: заявката току-що е записана и може да е тя, която дава картона на екипа.
+    if (k && !(await kartonZaEkipa(lead.contactId, (k as { source: string | null }).source, sb, true))) return;
+  } catch {
+    return;
+  }
   let to: string[];
   try {
     to = await teamRecipients(lead.contactId);
@@ -80,7 +95,9 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
 
   const name = lead.fullName?.trim() || lead.email || lead.phone || "без име";
   const answers = decodeFormAnswers(lead.fieldData);
+  const produkt = lead.produkt ? PRODUKT_INFO[lead.produkt] : null;
   const rows: Array<[string, string]> = [
+    ...(produkt ? [["За", `<strong>${escapeHtml(produkt.label)}</strong> · ${escapeHtml(produkt.hint)}`] as [string, string]] : []),
     ["Име", name],
     ["Телефон", lead.phone ? `<a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a>` : "—"],
     ["Имейл", lead.email ? escapeHtml(lead.email) : "—"],
@@ -93,7 +110,7 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
   const link = `${SITE}/ekip#lead-${lead.contactId}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p><strong>Нов човек за звънене — ${escapeHtml(name)}</strong></p>
-<p>Оставил е телефона си току-що. Най-топъл е сега — звънни до няколко минути.</p>
+<p>${escapeHtml(lead.podzaglavie?.trim() || "Оставил е телефона си току-що. Най-топъл е сега — звънни до няколко минути.")}</p>
 <table style="border-collapse:collapse;">
 ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertical-align:top;">${k}:</td><td>${v}</td></tr>`).join("\n")}
 </table>
@@ -102,6 +119,7 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertica
 </div>`;
   const text = [
     `Нов човек за звънене: ${name}`,
+    ...(produkt ? [`За: ${produkt.label}`] : []),
     `Телефон: ${lead.phone ?? "—"}`,
     `Имейл: ${lead.email ?? "—"}`,
     `Откъде: ${lead.sourceLabel}${lead.adName ? ` · ${lead.adName}` : ""}`,
@@ -111,9 +129,10 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertica
     `Опашката: ${link}`,
   ].join("\n");
 
+  const tema = [produkt?.label, lead.offerLabel].filter((s): s is string => !!s && !!s.trim());
   await sendEmail({
     to,
-    subject: lead.offerLabel ? `📞 Нов лийд · ${lead.offerLabel} · ${name}` : `📞 Нов лийд за звънене · ${name}`,
+    subject: tema.length ? `📞 Нов лийд · ${tema.join(" · ")} · ${name}` : `📞 Нов лийд за звънене · ${name}`,
     html,
     text,
   }).catch(() => {});
@@ -232,6 +251,8 @@ export interface BookingByTeam {
   business: string | null;
   note: string | null;
   scheduledAtIso: string;
+  /** срещата вече е пратена на собственика като покана за календара (със същите данни) — без второ писмо */
+  calendarInviteSent?: boolean;
 }
 
 /** Собственикът научава веднага, когато човек от екипа запише среща. */
@@ -249,7 +270,9 @@ export async function notifyOwnerBooking(b: BookingByTeam): Promise<void> {
 
   await Promise.all([
     sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false),
-    sendEmail({
+    b.calendarInviteSent
+      ? Promise.resolve({ id: null, error: null })
+      : sendEmail({
       to: ownerEmail(),
       subject: `📅 ${b.actorName} записа среща · ${b.contactName} · ${when}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
@@ -348,6 +371,7 @@ export async function notifyOwnerHandoff(h: HandoffByTeam): Promise<void> {
 // ── Напомняне за недокоснат лийд ────────────────────────────────────────────
 
 import { createServiceClient } from "@/lib/supabase/service";
+import { allRows } from "@/lib/supabase/all-rows";
 import {
   MAX_AGE_MINUTES,
   REMINDER_EVENT_STATUS,
@@ -397,15 +421,25 @@ export async function runLeadReminders(opts: { now?: Date; force?: boolean } = {
     .gte("created_at", since)
     .order("created_at", { ascending: false })
     .limit(200);
-  const fresh = (rows ?? []) as ReminderCandidate[];
+  // Писмото „нов лийд“ до екипа — без личните контакти на Ивайло (17.12.2026, za-ekipa.ts).
+  const reklamni = await izklyucheniyaNaEkipa(sb);
+  const fresh = ((rows ?? []) as ReminderCandidate[]).filter((c) => eZaEkipa(c, reklamni));
   if (fresh.length === 0) return { ok: true, skipped: "nothing_due", reminded: 0, recipients: to.length };
 
   const ids = fresh.map((c) => c.id);
-  const [{ data: touched }, { data: sent }] = await Promise.all([
-    sb.from("contact_activities").select("contact_id").in("contact_id", ids).in("activity_type", ATTEMPT_TYPES),
+  const [{ rows: touched }, { data: sent }] = await Promise.all([
+    allRows<{ contact_id: string }>((from, to) =>
+      sb
+        .from("contact_activities")
+        .select("contact_id")
+        .in("contact_id", ids)
+        .in("activity_type", ATTEMPT_TYPES)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
     sb.from("automation_events").select("idempotency_key").eq("event_type", "lead_reminder").gte("created_at", since),
   ]);
-  const touchedIds = new Set(((touched ?? []) as Array<{ contact_id: string }>).map((t) => t.contact_id));
+  const touchedIds = new Set(touched.map((t) => t.contact_id));
   const alreadySent = new Set(
     ((sent ?? []) as Array<{ idempotency_key: string | null }>).map((s) => s.idempotency_key ?? "").filter(Boolean)
   );
@@ -685,25 +719,32 @@ export interface NoShowBooking {
   scheduledAtIso: string;
   /** кой го е отбелязал — „Ивайло“, „проверката“, „Хермес“ */
   by: string;
-  /** човекът от екипа, който получи картона; null = никой */
+  /** човекът от екипа, който води срещата (клоузърът); null = Ивайло */
   memberName: string | null;
+  /** звъни ли Ели сама; false = звъни човек от екипа (без подаване — както досега, Ели) */
+  eli?: boolean;
+  /** при изключена Ели: в чия опашка за звънене е човекът */
+  callerName?: string | null;
 }
 
 /**
- * Пропусната среща: картонът е в списъка на Ивайло за днес — срещата е била в
- * календара му, затова не отива при екипа (правило от 06.10.2026). Никога не хвърля.
+ * Пропусната среща: Ели звъни за нов час до минути (lib/voice/auto-call-rules.ts),
+ * водещият на срещата го вижда в списъка си на другата сутрин. Никога не хвърля.
  */
 export async function notifyNoShowBooking(n: NoShowBooking): Promise<void> {
   const when = fmtSofia(n.scheduledAtIso);
   const card = n.contactId ? `${SITE}/admin/clients/${n.contactId}` : `${SITE}/admin/bookings`;
+  const who = n.memberName ?? "Ивайло";
   const lines = [
     `🙈 <b>Не се яви на срещата</b>`,
-    `${escapeHtml(n.name)} · ${escapeHtml(when)}`,
+    `${escapeHtml(n.name)} · ${escapeHtml(when)} · с ${escapeHtml(who)}`,
     n.phone ? `📞 ${escapeHtml(n.phone)}` : null,
     `Отбеляза: ${escapeHtml(n.by)}`,
-    n.contactId
-      ? `→ В списъка ти за звънене е за днес. При Димитър не отива — срещата е била в календара ти. Ако сте говорили по телефона, оправи срещата на „проведена“.`
-      : `⚠️ Няма картон в CRM-а — никой не е получил задача.`,
+    !n.contactId
+      ? `⚠️ Няма картон в CRM-а — няма на кого да се звъни.`
+      : n.eli === false
+        ? `→ В опашката за звънене${n.callerName ? ` на ${escapeHtml(n.callerName)}` : ""} („🙈 Не се яви“) — звъни се за нов час. Няма ли час — утре в 10:00 е и в списъка на ${escapeHtml(who)}. Ако сте говорили по телефона, оправи срещата на „проведена“.`
+        : `→ Ели му звъни за нов час до минути (до 4 опита за 7 дни). Няма ли час — утре в 10:00 е в списъка на ${escapeHtml(who)}. Ако сте говорили по телефона, оправи срещата на „проведена“.`,
   ].filter(Boolean) as string[];
 
   await sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false);

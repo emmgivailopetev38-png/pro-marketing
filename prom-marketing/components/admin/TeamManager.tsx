@@ -3,19 +3,23 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   createMemberAction,
+  issueLichenLinkAction,
   resetPasswordAction,
+  stopLichenLinkAction,
   toggleMemberAction,
   updateProfileAction,
+  type LichenLinkResult,
   type TeamAdminResult,
 } from "@/app/admin/(protected)/ekip/actions";
 import { canSee, defaultModules } from "@/lib/team/roles";
-import { TEAM_MODULES, TEAM_MODULE_LABEL, TEAM_ROLE_LABEL, TEAM_ROLES, type TeamMember, type TeamModule, type TeamRole } from "@/lib/team/types";
+import { TEAM_MODULES, TEAM_MODULE_LABEL, TEAM_ORGS, TEAM_ORG_LABEL, TEAM_ROLE_LABEL, TEAM_ROLES, type TeamMember, type TeamModule, type TeamRole } from "@/lib/team/types";
 
 function PasswordBox({ r }: { r: TeamAdminResult | null }) {
   if (!r) return null;
   if (!r.ok) {
     return <p className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{r.error}</p>;
   }
+  if (r.message) return <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">{r.name ? `${r.name}: ` : ""}{r.message}</p>;
   if (!r.password) return null;
   return (
     <div className="mt-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm">
@@ -79,7 +83,8 @@ function ModuleToggles({ role, permissions }: { role: TeamRole; permissions: Tea
       </label>
       <p className="mt-2 text-[11px] uppercase tracking-wider text-[var(--color-text-tertiary)]">Какво вижда в /ekip</p>
       <div className="mt-1 grid grid-cols-2 gap-1">
-        {TEAM_MODULES.map((m: TeamModule) => {
+        {/* „Екипът“ е ниво (мениджър), не отметка — затова не е в списъка. */}
+        {TEAM_MODULES.filter((m) => m !== "ekipat" && m !== "biznes").map((m: TeamModule) => {
           const initial = canSee({ role: r, permissions: r === role ? permissions : null }, m);
           return (
             <label key={`${r}-${m}`} className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
@@ -91,6 +96,60 @@ function ModuleToggles({ role, permissions }: { role: TeamRole; permissions: Tea
           );
         })}
       </div>
+    </div>
+  );
+}
+
+const fmtDen = (iso: string) => new Date(iso).toLocaleString("bg-BG", { timeZone: "Europe/Sofia", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/**
+ * Личният линк (01.12.2026) — само за ролята „Напомняния“: тя влиза с едно
+ * докосване, без имейл и парола. Линкът се показва ЕДИН път; новият спира стария.
+ */
+function LichenLink({ m }: { m: TeamMember }) {
+  const [state, action, pending] = useActionState<LichenLinkResult | null, FormData>(issueLichenLinkAction, null);
+  const [copied, setCopied] = useState(false);
+  const exp = m.login_token_expires_at;
+  const aktiven = !!exp && Date.parse(exp) > Date.now();
+  async function copy(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {}
+  }
+  return (
+    <div className="mt-2 rounded-lg border border-cyan-500/20 bg-cyan-500/[0.04] p-3 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[var(--color-text-secondary)]">
+          🔗 Личен линк: {aktiven ? <b className="text-emerald-300">важи до {fmtDen(exp!)}</b> : <span className="text-[var(--color-text-tertiary)]">няма активен</span>}
+        </span>
+        <form action={action}>
+          <input type="hidden" name="id" value={m.id} />
+          <button type="submit" disabled={pending} className="rounded-md border border-cyan-500/40 px-2.5 py-1 text-xs text-cyan-300 disabled:opacity-60">
+            {pending ? "…" : "🔗 Нов личен линк"}
+          </button>
+        </form>
+        {aktiven && (
+          <form action={stopLichenLinkAction}>
+            <input type="hidden" name="id" value={m.id} />
+            <button type="submit" className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-[var(--color-text-tertiary)]">
+              Спри линка
+            </button>
+          </form>
+        )}
+      </div>
+      {state && !state.ok && <p className="mt-2 text-red-300">{state.error}</p>}
+      {state?.ok && state.link && (
+        <div className="mt-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3">
+          <p className="font-semibold text-emerald-200">Линкът за {m.full_name} — показва се само сега (важи 21 дни):</p>
+          <p className="mt-1 break-all select-all font-mono text-[13px] text-[var(--color-text-primary)]">{state.link}</p>
+          <button type="button" onClick={() => copy(state.link!)} className="mt-2 rounded-md border border-emerald-500/50 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+            {copied ? "✓ Копирано" : "📋 Копирай"}
+          </button>
+          <p className="mt-1 text-[var(--color-text-tertiary)]">Новият линк спира стария. Отваря само „🔔 Напомняния“.</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -118,6 +177,7 @@ function MemberRow({ m, onReset }: { m: TeamMember; onReset: (fd: FormData) => v
               : " · още не е влизал"}
           </p>
           {m.notes && <p className="mt-1 whitespace-pre-line text-xs text-[var(--color-text-secondary)]">{m.notes}</p>}
+          {m.role === "napomnyane" && <LichenLink m={m} />}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={() => setOpen((v) => !v)} className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">
@@ -170,6 +230,25 @@ function MemberRow({ m, onReset }: { m: TeamMember; onReset: (fd: FormData) => v
             Телефон
             <input name="phone" defaultValue={m.phone ?? ""} className={field} />
           </label>
+          <label className="block text-xs text-[var(--color-text-tertiary)]">
+            Чий човек е (мениджърът вижда парите само на своите)
+            <select name="org" defaultValue={m.org ?? "promarketing"} className={field}>
+              {TEAM_ORGS.map((o) => (
+                <option key={o} value={o}>
+                  {TEAM_ORG_LABEL[o]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs text-[var(--color-text-tertiary)] sm:col-span-2">
+            Постоянен Meet линк (за клоузър — той е домакин на срещите си)
+            <input name="meet_url" defaultValue={m.meet_url ?? ""} placeholder="https://meet.google.com/…" className={field} />
+          </label>
+          <label className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] sm:col-span-2">
+            <input type="hidden" name="intake" value="0" />
+            <input type="checkbox" name="intake" value="1" defaultChecked={m.intake !== false} className="accent-cyan-400" />
+            Поема НОВИТЕ лийдове от рекламата и неразпределените стари (за сетъра; клоузър само със срещи — без отметка)
+          </label>
           <label className="block text-xs text-[var(--color-text-tertiary)] sm:col-span-2">
             Уговорката (комисиона, срок, кога започва)
             <textarea name="notes" rows={2} defaultValue={m.notes ?? ""} className={field} />
@@ -215,8 +294,8 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
             <input name="full_name" required placeholder="Име Фамилия" className={field} />
           </label>
           <label className="block text-xs text-[var(--color-text-tertiary)]">
-            Имейл (с него влиза)
-            <input name="email" type="email" required placeholder="ime@gmail.com" className={field} />
+            Имейл (с него влиза; за „Напомняния“ не е нужен — тя влиза с личен линк)
+            <input name="email" type="email" placeholder="ime@gmail.com" className={field} />
           </label>
           <label className="block text-xs text-[var(--color-text-tertiary)]">
             Телефон

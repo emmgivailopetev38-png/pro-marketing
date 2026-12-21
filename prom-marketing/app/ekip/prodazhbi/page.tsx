@@ -5,9 +5,20 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { STAGE_COLOR, STAGE_LABEL, type ContactStage } from "@/lib/contacts/types";
 import { fmtSofia } from "@/lib/team/time";
+import { isLiveBooking } from "@/lib/crm/booking-status";
+import { isMovable } from "@/lib/team/kalendar-rules";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
+import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
-import { NapredakStrip } from "@/components/ekip/NapredakStrip";
+import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
+import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingCancel } from "@/components/ekip/MeetingCancel";
+import { MeetingRecording } from "@/components/ekip/MeetingRecording";
+import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
+import { readSwitch } from "@/lib/voice/auto-call";
+import { UebinarFuniaLenta, preloadUebinarFunia } from "@/components/ekip/UebinarFuniaLenta";
+import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
+import { EK_H2, EkPageHead } from "@/components/ekip/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -21,23 +32,43 @@ export default async function ProdazhbiPage() {
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "prodazhbi")) redirect(homeFor(actor.member));
 
-  const [board, nav] = await Promise.all([loadSalesBoard(actor), ekipNav(actor)]);
+  preloadNapredakStrip(actor);
+  preloadUebinarFunia();
+  const [board, nav, sw] = await Promise.all([
+    loadSalesBoard(actor),
+    ekipNav(actor),
+    readSwitch().catch(() => ({ on: true })),
+  ]);
+  // Ели изключена → неявилите се излизат в опашката за звънене на екипа (lib/team/noshow.ts).
+  const eli = sw.on;
   const isOwner = actor.kind === "owner";
   const s = board.score;
+  // Минали срещи без резултат чакат изхода от водещия (06.11.2026; петте изхода — 02.12.2026).
+  const nowMs = Date.now();
+  const isPast = (at: string) => new Date(at).getTime() < nowMs - 15 * 60_000;
+  const upcoming = board.meetings.filter((m) => !isPast(m.at) && isLiveBooking(m.status));
+  const pastOpen = board.meetings.filter((m) => isPast(m.at) && isLiveBooking(m.status));
+  const pastDone = board.meetings.filter((m) => isPast(m.at) && !isLiveBooking(m.status));
+  // 🎥 минали срещи (без „не се яви“) без линк от записа — за анализа на разговорите (10.11.2026)
+  const noRecording = board.meetings.filter((m) => isPast(m.at) && m.status !== "no_show" && !m.recording_url && !m.recording_skip);
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="prodazhbi" unread={nav.unread} />
 
       <main className="space-y-6 px-4 py-4">
+        <EkPageHead title="💼 Продажби" sub="Твоите срещи и сделки: кого да звъннеш днес, какво е в тръбата и какъв е изходът от всяка среща." />
         <section className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
           <Stat label="днес" value={board.today.length} accent="amber" />
           <Stat label="просрочени" value={board.overdue.length} accent="rose" />
           <Stat label="предадени" value={board.handed.length} accent="violet" />
           <Stat label="в тръбата" value={board.pipeline.length} accent="cyan" />
-          <Stat label="срещи 14 дни" value={board.meetings.length} accent="emerald" />
+          <Stat label="срещи 14 дни" value={upcoming.length} accent="emerald" />
           <Stat label="спечелени 30д" value={board.won.length} accent="emerald" />
         </section>
+
+        {/* Уебинарът: колко дойдоха, чуха офертата и си записаха час — и докъде е звъненето (26.11.2026) */}
+        <UebinarFuniaLenta />
 
         <NapredakStrip actor={actor} />
 
@@ -46,7 +77,7 @@ export default async function ProdazhbiPage() {
           <div className="mt-2 space-y-1.5">
             {board.steps.map((st) => {
               const max = Math.max(1, ...board.steps.map((x) => x.count));
-              const color = STAGE_COLOR[st.stage as ContactStage] ?? "#7da8cc";
+              const color = STAGE_COLOR[st.stage as ContactStage] ?? "#879cba";
               return (
                 <div key={st.stage} className="flex items-center gap-2 text-xs">
                   <span className="w-28 shrink-0 text-[var(--color-text-secondary)]">{STAGE_LABEL[st.stage as ContactStage]}</span>
@@ -89,18 +120,115 @@ export default async function ProdazhbiPage() {
           ))}
         </Section>
 
-        {board.meetings.length > 0 && (
+        {noRecording.length > 0 && (
+          <section className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] px-4 py-3">
+            <p className="text-sm font-semibold text-amber-200">🎥 {noRecording.length === 1 ? "1 среща чака" : `${noRecording.length} срещи чакат`} линк от записа</p>
+            <p className="mt-0.5 text-xs text-[var(--color-text-tertiary)]">
+              След всяка среща: „🎥 Запис“ → линкът от Fathom / Meet / Drive (или го прати на асистента в Telegram). Записите ги анализираме — какво казва
+              човекът и къде се губи сделката.
+            </p>
+          </section>
+        )}
+
+        {pastOpen.length > 0 && (
           <section className="space-y-2">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-300">📅 Срещи · следващите 14 дни</h2>
-            <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
-              {board.meetings.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2 text-sm">
-                  <span className="font-medium">{m.name}</span>
-                  <span className="text-[var(--color-text-secondary)]">{fmtSofia(m.at)}</span>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-rose-300">🧾 Минали срещи · какъв е резултатът? · {pastOpen.length}</h2>
+            <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">
+              Веднага след срещата: 💰 затворена · 📄 оферта дадена · 🤝 в преговори · 🚫 без оферта (DQ) · 🙈 не се яви · ❌ отменена от теб. При „не се яви“ никой не звъни сам —
+              само ако отметнеш „да го потърси {eli ? "Ели" : "екипът"} пак“.
+            </p>
+            <ul className="divide-y divide-white/5 rounded-2xl border border-rose-400/20">
+              {pastOpen.map((m) => (
+                <li key={m.id} className="px-4 py-2 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium">
+                      {m.name}
+                      {m.phone && (
+                        <a href={`tel:${m.phone}`} className="ml-2 text-xs font-normal text-[var(--color-accent-cyan)]">
+                          📞 {m.phone}
+                        </a>
+                      )}
+                      {m.phone && <CopyPhone phone={m.phone} className="ml-1.5" />}
+                    </span>
+                    <span className="text-[var(--color-text-secondary)]">{fmtSofia(m.at)}</span>
+                  </div>
+                  <MeetingOutcome bookingId={m.id} name={m.name} when={fmtSofia(m.at)} eli={eli} />
+                  {isMovable(m.status) && (
+                    <div className="mt-1.5">
+                      <MeetingMove bookingId={m.id} past />
+                    </div>
+                  )}
+                  <MeetingRecording bookingId={m.id} url={m.recording_url} />
                 </li>
               ))}
             </ul>
           </section>
+        )}
+
+        {upcoming.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-300">📅 Срещи · следващите 14 дни</h2>
+            <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">📝 = какво е казал човекът, когато си е записал срещата (на Ели или във формата).</p>
+            <ul className="divide-y divide-white/5 rounded-2xl border border-white/10">
+              {upcoming.map((m) => (
+                <li key={m.id} className="px-4 py-2 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-medium">
+                      {m.name}
+                      {m.phone && (
+                        <a href={`tel:${m.phone}`} className="ml-2 text-xs font-normal text-[var(--color-accent-cyan)]">
+                          📞 {m.phone}
+                        </a>
+                      )}
+                      {m.phone && <CopyPhone phone={m.phone} className="ml-1.5" />}
+                    </span>
+                    <span className="text-[var(--color-text-secondary)]">
+                      {fmtSofia(m.at)}
+                      {m.meeting_url && (
+                        <>
+                          {" · "}
+                          <a href={m.meeting_url} target="_blank" rel="noreferrer" className="text-[var(--color-accent-cyan)] underline">
+                            ▶ Meet
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {m.note && (
+                    <div className="mt-0.5">
+                      <PokazhiVsichko prefix="📝 " text={m.note} lines={2} className="text-[11px] leading-snug text-[var(--color-text-tertiary)]" />
+                    </div>
+                  )}
+                  {isMovable(m.status) && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />
+                      {/* 04.12.2026 (Тео): отпадна ли преди часа — „❌ Отказа“ я отменя и освобождава часа. */}
+                      {new Date(m.at).getTime() > nowMs && <MeetingCancel bookingId={m.id} name={m.name} when={fmtSofia(m.at)} />}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pastDone.length > 0 && (
+          <details open={pastDone.some((m) => m.status !== "no_show" && !m.recording_url && !m.recording_skip)} className="rounded-2xl border border-white/10 p-3">
+            <summary className="cursor-pointer text-sm text-[var(--color-text-tertiary)]">🗂 Минали срещи с резултат · 7 дни · {pastDone.length}</summary>
+            <ul className="mt-2 divide-y divide-white/5 text-sm">
+              {pastDone.map((m) => (
+                <li key={m.id} className="py-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span>{m.name}</span>
+                    <span className="text-xs text-[var(--color-text-secondary)]">
+                      {fmtSofia(m.at)} · {m.status === "completed" ? "✅ проведена" : m.status === "no_show" ? (eli ? "🙈 не се яви · Ели звъни" : "🙈 не се яви · за нов час") : m.status}
+                    </span>
+                  </div>
+                  {m.status !== "no_show" && <MeetingRecording bookingId={m.id} url={m.recording_url} />}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
 
         <Section title={`💼 В тръбата · ${board.pipeline.length}`} tone="text-[var(--color-accent-cyan)]" hint={board.pipeline.length === 0 ? "Още нямаш картони на свое име. Ивайло ги дава от картона на клиента — „Отговорник“." : undefined}>
@@ -135,7 +263,7 @@ export default async function ProdazhbiPage() {
 function Section({ title, tone, hint, children }: { title: string; tone: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className={`text-sm font-semibold uppercase tracking-[0.15em] ${tone}`}>{title}</h2>
+      <h2 className={`${EK_H2} ${tone}`}>{title}</h2>
       {hint && <p className="-mt-1 text-xs text-[var(--color-text-tertiary)]">{hint}</p>}
       {children}
     </section>
@@ -153,7 +281,7 @@ const STAT_COLOR = {
 function Stat({ label, value, accent }: { label: string; value: number; accent: keyof typeof STAT_COLOR }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-1 py-3">
-      <p className="text-2xl font-bold" style={{ color: STAT_COLOR[accent] }}>
+      <p className="text-2xl font-bold tabular-nums" style={{ color: STAT_COLOR[accent] }}>
         {value}
       </p>
       <p className="text-[10px] uppercase leading-tight tracking-[0.12em] text-[var(--color-text-tertiary)]">{label}</p>

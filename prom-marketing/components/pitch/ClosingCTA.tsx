@@ -5,6 +5,7 @@ import { SectionReveal } from "@/components/effects/SectionReveal";
 import { HolographicText } from "@/components/effects/HolographicText";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { Phone, Mail } from "lucide-react";
+import { SAIT_TEL_HREF, SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
 export function ClosingCTA() {
   return (
@@ -20,7 +21,7 @@ export function ClosingCTA() {
             <HolographicText>стартираш</HolographicText>?
           </h2>
           <p className="mx-auto mt-8 max-w-2xl text-lg text-[var(--color-text-secondary)] md:text-xl">
-            45 минути разговор. Без презентации. Излизаш с конкретен план и числа за ROI.
+            60 минути разговор. Без презентации. Излизаш с конкретен план и числа за ROI.
           </p>
         </SectionReveal>
 
@@ -57,11 +58,11 @@ export function ClosingCTA() {
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm">
               <a
-                href="tel:+359877399963"
+                href={SAIT_TEL_HREF}
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-default)] px-5 py-3 text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-cyan)] hover:text-[var(--color-accent-cyan)]"
               >
                 <Phone className="h-4 w-4" />
-                <span className="font-mono">0877 399 963</span>
+                <span className="font-mono">{SAIT_TEL_DISPLAY}</span>
               </a>
               <a
                 href="mailto:emmgivailopetev38@gmail.com"

@@ -5,7 +5,7 @@ import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { ProjectCard } from "@/components/ekip/ProjectCard";
-import { NapredakStrip } from "@/components/ekip/NapredakStrip";
+import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,7 @@ export default async function EkipProjectsPage() {
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "proekti")) redirect(homeFor(actor.member));
 
+  preloadNapredakStrip(actor);
   const [board, nav] = await Promise.all([loadDeliveryBoard(actor.member?.id ?? null), ekipNav(actor)]);
   const n = boardCounts(board);
 
@@ -30,7 +31,7 @@ export default async function EkipProjectsPage() {
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="proekti" unread={nav.unread} />
 
       <main className="space-y-6 px-4 py-4">
-        <section className="grid grid-cols-4 gap-2 text-center">
+        <section className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <Stat label="мои" value={n.mine} accent="cyan" />
           <Stat label="задачи" value={n.openTasks} accent="amber" />
           <Stat label="просрочени" value={n.overdue} accent="rose" />

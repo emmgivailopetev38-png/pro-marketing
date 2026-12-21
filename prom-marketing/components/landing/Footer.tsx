@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { SocialLinks } from "./SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -59,9 +60,9 @@ export function Footer() {
               <li>
                 <a
                   className="font-mono text-[var(--color-accent-cyan)] transition-colors hover:text-[var(--color-text-primary)]"
-                  href="tel:+359877399963"
+                  href={SAIT_TEL_HREF}
                 >
-                  +359 877 399 963
+                  {SAIT_TEL_INTL}
                 </a>
               </li>
               <li>

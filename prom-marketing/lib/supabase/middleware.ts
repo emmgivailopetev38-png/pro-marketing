@@ -15,7 +15,10 @@ export async function updateSession(request: NextRequest) {
   const token = request.cookies.get(ADMIN_COOKIE)?.value ?? null;
 
   if (path.startsWith("/ekip")) {
-    if (path === "/ekip/login") return NextResponse.next({ request });
+    // Входът, поканата (личен линк, с който човекът сам си прави входа) и личният
+    // линк за вход без парола (/ekip/v/<токен>, само ролята „napomnyane“) са отворени —
+    // маршрутът сам проверява токена.
+    if (path === "/ekip/login" || path.startsWith("/ekip/pokana/") || path.startsWith("/ekip/v/")) return NextResponse.next({ request });
     if (!readSession(token)) {
       url.pathname = "/ekip/login";
       url.search = "";

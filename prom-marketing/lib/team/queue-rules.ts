@@ -15,6 +15,19 @@
  */
 import { TZ, dayKey } from "@/lib/contacts/followup";
 import type { CardNote, LastAttempt } from "./types";
+import { IZCHERPAN_TYPE, SIGNAL_TYPES, opitiPoKontakt } from "./opiti-rules";
+
+const NE_SA_OPITI: ReadonlySet<string> = new Set<string>([...SIGNAL_TYPES, IZCHERPAN_TYPE]);
+
+/**
+ * Датите (metadata.date_iso на записването), чиито записани НЕ са за „🆕 Първо
+ * обаждане“ (04.12.2026): ВСИЧКИ издания + сегашното NA_ZHIVO. Всеки уебинарен лийд
+ * има своя опашка („🎓 Уебинар“ по изданието); иначе записан само за старо издание,
+ * без опит, излиза като „нов лийд“.
+ */
+export function uebinarDatiBezParvoObazhdane(izdaniya: ReadonlyArray<{ dateISO: string }>, naZhivoISO: string): string[] {
+  return [...new Set([...izdaniya.map((i) => i.dateISO), naZhivoISO])];
+}
 
 export interface AttemptRow {
   contact_id: string;
@@ -72,9 +85,16 @@ export interface AttemptSummary {
   escalated: boolean;
   /** колко от опитите са „не вдигна“ — на екипа и на Ивайло */
   noAnswer: number;
+  /** обажданията на екипа от последния нов повод (opiti-rules.ts) — „Опит N от 7“ */
+  opit: number;
+  /** изчерпан („7 опита без отговор“) и никой не е звънял след това; null = не е */
+  izcherpanAt: string | null;
+  /** има записана или проведена среща (активност meeting) — 16.12.2026, правилото „търси безплатно“ */
+  sreshta?: boolean;
 }
 
 /** Изходите, след които човекът може да върне обаждане и картата остава под ръка. */
+// „Пратен на уебинара“ НЕ е тук: картата не стои под ръка, излиза пак в деня след уебинара (next_followup_at).
 export const AWAITING_CALLBACK = new Set(["no_answer", "callback", "talked", "will_call"]);
 
 /**
@@ -119,8 +139,22 @@ export function lastAttemptFromRow(row: AttemptRow): LastAttempt {
 export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummary> {
   const out = new Map<string, AttemptSummary>();
   const touchedAfter = new Set<string>();
+  const opiti = opitiPoKontakt(rows);
   for (const a of rows) {
-    const cur = out.get(a.contact_id) ?? { count: 0, team: false, last: null, given: null, escalated: false, noAnswer: 0 };
+    // Новите поводи на човека и маркерът „изчерпан“ служат само за брояча (opiti-rules.ts):
+    // картон само с тях е „без опит“ и остава в „🆕 Нови“.
+    if (NE_SA_OPITI.has(a.activity_type)) continue;
+    const o = opiti.get(a.contact_id);
+    const cur = out.get(a.contact_id) ?? {
+      count: 0,
+      team: false,
+      last: null,
+      given: null,
+      escalated: false,
+      noAnswer: 0,
+      opit: o?.opit ?? 0,
+      izcherpanAt: o?.izcherpanAt ?? null,
+    };
     if (!out.has(a.contact_id)) out.set(a.contact_id, cur);
     if (a.activity_type === ESCALATED_TYPE) {
       // Върнат на Ивайло: важи, докато екипът не го докосне отново. По-старите
@@ -151,8 +185,12 @@ export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummar
     // Готовите съобщения за срещата (потвърждение, напомняне) не са опит за
     // контакт: не местят картата и не „докосват“ маркера от Ивайло.
     if (a.activity_type === "viber_sent" && a.metadata?.booking_msg === true) continue;
+    // Напомнянето за уебинара (/ekip/napomnyaniya) не е опит за продажба: не мести
+    // картата в опашката на сетъра и не трупа „не вдигна“.
+    if (a.metadata?.napomnyane === true) continue;
     const team = a.metadata?.team === true;
     cur.count += 1;
+    if (a.activity_type === "meeting") cur.sreshta = true;
     if (isNoAnswer(a)) cur.noAnswer += 1;
     cur.team = cur.team || team;
     if (team) touchedAfter.add(a.contact_id);
@@ -162,8 +200,10 @@ export function summarizeAttempts(rows: AttemptRow[]): Map<string, AttemptSummar
 }
 
 export interface NoteRow {
+  /** id на активността — за да не излезе два пъти, ако дойде от две заявки */
+  id?: string;
   contact_id: string;
-  /** `note` („Само бележка“) или изходът, с който е пратена (`call` / `meeting`); липсва = `note` */
+  /** `note` („Само бележка“) или изходът, с който е пратена (виж TEAM_NOTE_TYPES); липсва = `note` */
   activity_type?: string | null;
   title: string | null;
   body: string | null;
@@ -172,11 +212,67 @@ export interface NoteRow {
   metadata?: Record<string, unknown> | null;
 }
 
-/** Колко бележки стоят на картата — повече иска картонът в /admin. */
-export const NOTES_ON_CARD = 3;
+/**
+ * Колко бележки стоят на картата. До 11.12.2026 бяха 5 и по-старите изчезваха (Тео, Viber
+ * 11.12: „в картона няма скрол и по-старите бележки се скриват“). Сега е цялата история —
+ * картата я показва в кутия със скрол; таванът е само предпазител.
+ */
+export const NOTES_ON_CARD = 200;
+
+/**
+ * Изходите, които екипът записва в /ekip (metadata.team = true) с написан текст — той стои на
+ * картата като бележка, с изхода до нея:
+ *   call / meeting   — изходът от обаждането („Говорихме, чуване пак“, „Записах среща“…);
+ *   meeting_outcome  — изходът от срещата в 📅 Календар / 💼 Продажби („📝 Какво се случи на
+ *                      срещата“ при 🚫 DQ · 🙈 Не се яви · ❌ Отменена);
+ *   offer_sent / stage_change — 📄 Оферта · 💰 Сделка · Загубен · етап: там отива бележката от
+ *                      изхода на срещата при 📄/💰 (app/ekip/sreshti-actions.ts → salesAction).
+ * До 07.12.2026 картата четеше само call/meeting и бележката, написана в Календара след
+ * срещата, не излизаше в картона (Тео: „записах бележка след разговора, в картона я няма“).
+ */
+export const TEAM_NOTE_TYPES = ["call", "meeting", "meeting_outcome", "offer_sent", "stage_change"] as const;
+
+/** Дневникът на разговора (lib/contacts/dnevnik-repository.ts, metadata.kind = „dnevnik“) пише call/meeting без metadata.team. */
+export const DNEVNIK_NOTE_TYPES = ["call", "meeting"] as const;
+
+/**
+ * Техническите редове на поддръжката на базата — „🧹 Автоматично изравняване: …“ (crm_consistency)
+ * и „Корекция: next_followup_at…“ (Хермес) — не са бележки за човека. До 07.12.2026 стояха в
+ * историята и заемаха местата на картата, а написаното от екипа падаше под чертата.
+ */
+export function isTehnicheskaBelezhka(r: Pick<NoteRow, "title" | "created_by">): boolean {
+  if (r.created_by === "crm_consistency") return true;
+  return /^(Корекция:|🧹 Автоматично изравняване)/u.test((r.title ?? "").trim());
+}
 
 /** Редовете, които изходът сам слага в тялото — те не са думи на човека. */
 const GENERATED_LINE = /^(Дейност|Линк):\s/;
+
+/**
+ * Отговор от имейл маркетинга (`email_received`) — на картата стоят ТОЧНО думите
+ * на човека (Ивайло, 27.11.2026: „да записва в картоните, че са отговорили и
+ * точно какво са отговорили“), за да ги види сетърът и клоузърът, преди да звъни.
+ * Редът: `metadata.tekst` (дословно, както го пише задачата) → тялото от Gmail
+ * скрипта (там тялото е самият отговор) → заглавието („📩 Отговори на „…“: „…““).
+ * Вътрешното ни „Направено: чернова…“ не стига до екипа.
+ */
+function imeilOtgovorText(r: NoteRow): string | null {
+  const tekst = r.metadata?.tekst;
+  if (typeof tekst === "string" && tekst.trim()) return `„${tekst.trim()}“`;
+  if (r.metadata?.source === "gmail_script" && r.body?.trim()) return `„${r.body.trim()}“`;
+  const title = (r.title ?? "").replace(/^📩\s*/, "").trim();
+  return title || null;
+}
+
+/** Темата на писмото, на което е отговорил: от metadata или от първите кавички в заглавието. */
+function imeilTema(r: NoteRow): string | null {
+  for (const k of ["tema", "subject"]) {
+    const v = r.metadata?.[k];
+    if (typeof v === "string" && v.trim()) return v.trim().replace(/^(re|отг|fwd?)\s*:\s*/i, "");
+  }
+  const m = (r.title ?? "").match(/„([^“]+)“/);
+  return m ? m[1].trim() : null;
+}
 
 /**
  * Какво е написано в полето за бележка. От 01.10.2026 текстът стои и в
@@ -186,9 +282,10 @@ const GENERATED_LINE = /^(Дейност|Линк):\s/;
  * бележка не е бележка (той е в „Последно: …“).
  */
 export function noteText(r: NoteRow): string | null {
+  const type = r.activity_type ?? "note";
+  if (type === "email_received") return imeilOtgovorText(r);
   const typed = r.metadata?.note;
   if (typeof typed === "string" && typed.trim()) return typed.trim();
-  const type = r.activity_type ?? "note";
   if (type === "note") return (r.body ?? "").trim() || (r.title ?? "").trim() || null;
   const words = (r.body ?? "")
     .split("\n")
@@ -208,11 +305,18 @@ export function noteText(r: NoteRow): string | null {
 export function notesByContact(rows: NoteRow[], limit = NOTES_ON_CARD): Map<string, CardNote[]> {
   const out = new Map<string, CardNote[]>();
   for (const r of rows) {
+    if (isTehnicheskaBelezhka(r)) continue;
     const text = noteText(r);
     if (!text) continue;
     const list = out.get(r.contact_id) ?? [];
     if (list.length >= limit) continue;
     const type = r.activity_type ?? "note";
+    if (type === "email_received") {
+      const tema = imeilTema(r);
+      list.push({ body: text, at: r.occurred_at, by: null, context: tema ? `отговор на „${tema}“` : "отговор на имейл", kind: "imeil" });
+      out.set(r.contact_id, list);
+      continue;
+    }
     const context = type === "note" ? null : (r.title ?? "").trim() || null;
     list.push(context ? { body: text, at: r.occurred_at, by: r.created_by, context } : { body: text, at: r.occurred_at, by: r.created_by });
     out.set(r.contact_id, list);
@@ -260,7 +364,7 @@ export function splitTeamDue<T extends { id: string; next_followup_at: string | 
 ): DueSplit<T> {
   const team = due.filter((c) => {
     const a = attempts.get(c.id);
-    return !!a && a.team && !a.last?.handoff && !a.escalated;
+    return !!a && a.team && !a.last?.handoff && !a.escalated && !a.izcherpanAt;
   });
   const retry = team.filter((c) => (c.next_followup_at ?? "") <= todayEnd);
   const retryIds = new Set(retry.map((c) => c.id));

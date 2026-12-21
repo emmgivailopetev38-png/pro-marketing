@@ -3,6 +3,7 @@ import { Logo } from "@/components/landing/Logo";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
+import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 
 /* =====================================================================
    FooterV2 — the original Footer, redrawn in the "2050" "Luminescent
@@ -16,7 +17,10 @@ import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
    convert. Stays a server component (only new Date(), no hooks/state).
    ===================================================================== */
 
-export function FooterV2() {
+/** `light` — началната страница в зелената гама (app/v2/zeleno.css, 20.12.2026):
+ *  без неоновото ядро и без емоджитата. Другите страници са без промяна.
+ *  `tel` — телефонът в колоната „Контакт“ (SAIT_KONTAKT по подразбиране). */
+export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKontakt; light?: boolean } = {}) {
   const year = new Date().getFullYear();
   return (
     <footer className="v2-scope relative overflow-hidden border-t border-[var(--v2-line)] bg-[var(--v2-void)]/60 pb-12 pt-24">
@@ -39,12 +43,24 @@ export function FooterV2() {
           style={{ ["--v2-c" as string]: "var(--v2-cyan)" }}
         >
           {/* Living neural core breathing behind the brand block */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 opacity-30"
-          >
-            <NeuralCoreLazy radius={1.2} nodeCount={160} spin={0.6} />
-          </div>
+          {!light && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 opacity-30"
+            >
+              <NeuralCoreLazy radius={1.2} nodeCount={160} spin={0.6} />
+            </div>
+          )}
+          {/* 20.12.2026 — зелената начална: ядрото се връща и тук, само като лека
+              SVG решетка (без втори WebGL). */}
+          {light && (
+            <div
+              aria-hidden
+              className="pm-zh-futar-yadro pointer-events-none absolute -right-16 -top-20 h-72 w-72"
+            >
+              <NeuralCoreLazy samoLeko radius={1.2} nodeCount={160} colorA="#cdeccf" colorB="#2e9e5b" lineColor="#cdeccf" pulseColor="#cdeccf" />
+            </div>
+          )}
 
           <div className="relative z-[1]">
             <Logo markId="pm-footer" />
@@ -55,10 +71,10 @@ export function FooterV2() {
             <div className="mt-6 flex flex-wrap gap-2">
               {/* Беше „12-15ч/седмица спестено" — число без източник, свалено 04.10.2026. */}
               <span className="v2-mono rounded-full border border-[rgba(52,211,153,0.3)] bg-[rgba(52,211,153,0.1)] px-3 py-1 text-[11px] text-[var(--v2-mint)]">
-                🇧🇬 Всичко на български
+                {light ? "Всичко на български" : "🇧🇬 Всичко на български"}
               </span>
               <span className="v2-mono rounded-full border border-[var(--v2-line-bright)] bg-[color-mix(in_srgb,var(--v2-cyan)_10%,transparent)] px-3 py-1 text-[11px] text-[var(--v2-cyan)]">
-                🤖 24/7 AI агенти
+                {light ? "AI агенти 24/7" : "🤖 24/7 AI агенти"}
               </span>
             </div>
           </div>
@@ -85,9 +101,9 @@ export function FooterV2() {
               <li>
                 <a
                   className="v2-mono text-[var(--v2-cyan)] transition-colors hover:text-[var(--v2-ink)]"
-                  href="tel:+359877399963"
+                  href={tel.href}
                 >
-                  +359 877 399 963
+                  {tel.intl}
                 </a>
               </li>
               <li>
@@ -100,7 +116,7 @@ export function FooterV2() {
               </li>
               <li className="text-[var(--v2-muted)]">Пловдив, България</li>
               <li className="pt-2 text-xs text-[var(--v2-faint)]">
-                Работно време: пон-пет 9:00 — 19:00
+                Работно време: пон-пет от 9:00 до 19:00
               </li>
             </ul>
           </div>
@@ -123,6 +139,7 @@ export function FooterV2() {
                 { href: "/ai-marketing", label: "AI маркетинг" },
                 { href: "/ai-avtomatizacia-plovdiv", label: "AI автоматизация Пловдив" },
                 { href: "/rakovodstva", label: "Ръководства" },
+                { href: "/ivailo-petev", label: "Ивайло Петев" },
                 { href: "/kurs", label: "Курс за AI продажби" },
                 { href: "/en", label: "English" },
               ].map((l) => (
@@ -206,6 +223,12 @@ export function FooterV2() {
           <p>© {year} ProMarketing LTD. Всички права запазени.</p>
           <p className="v2-mono">EOOD · ЕИК 207223552 · ДДС BG207223552</p>
         </div>
+        {/* Тихият подпис на нашето съдържание (правило: в текст винаги „petevai.com“). */}
+        <p className="mt-4 text-xs text-[var(--v2-faint)]">
+          <a href="https://petevai.com" className="transition-colors hover:text-[var(--v2-ink)]">petevai.com</a>
+          {" · "}
+          <a href="https://promarketing.pw" className="transition-colors hover:text-[var(--v2-ink)]">promarketing.pw</a>
+        </p>
       </div>
     </footer>
   );

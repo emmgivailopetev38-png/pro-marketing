@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ATTEMPT_TYPES, followupState, type FollowupState } from "@/lib/contacts/followup";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/resend";
+import { izvorEtiket } from "@/lib/leads/produkt";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
   const internalToken = process.env.INTERNAL_SEND_TOKEN;
   const isVercelCron = cronSecret && authHeader === `Bearer ${cronSecret}`;
   const isManualTest = internalToken && authHeader === `Bearer ${internalToken}`;
-  if (cronSecret && !isVercelCron && !isManualTest) {
+  if (!isVercelCron && !isManualTest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -298,7 +299,7 @@ function sourceLabel(s: string): string {
     email: "Имейл",
     manual: "Ръчно",
   };
-  return map[s] ?? s;
+  return map[s] ?? izvorEtiket(s) ?? s;
 }
 
 const STAGE_LABELS: Record<string, string> = {

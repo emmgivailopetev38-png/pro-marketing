@@ -1,0 +1,16 @@
+import { Oswald, Onest } from "next/font/google";
+
+/* Шрифтовете се вграждат при build (без заявки към външен сървър). И двата имат кирилица. */
+export const display = Oswald({
+  subsets: ["cyrillic", "latin"],
+  weight: ["500", "600"],
+  variable: "--f-display",
+  display: "swap",
+});
+
+export const tekst = Onest({
+  subsets: ["cyrillic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--f-tekst",
+  display: "swap",
+});

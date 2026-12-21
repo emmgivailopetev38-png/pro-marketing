@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/robot" },
-  title: "Поръчай робот-работник, който говори български · скоро",
+  title: "Робот-работник, който говори български · скоро",
   description:
-    "Хуманоиден робот-работник с AI на ProMarketing: върши физическа работа — носи, подрежда, разнася — и говори с хората на български. Поръчките се отварят скоро. Запиши се първи.",
+    "Хуманоиден робот-работник с AI: носи, подрежда, разнася и говори с хората на български. Поръчките се отварят скоро — запиши се първи.",
   openGraph: {
     title: "Робот-работник, който говори български — скоро",
     description: "Още е под покривалото. Запиши се първи и научи всичко преди всички.",
     type: "website",
     locale: "bg_BG",
   },
-};
+});
 
 export default function RobotLayout({ children }: { children: React.ReactNode }) {
   return (

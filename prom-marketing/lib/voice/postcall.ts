@@ -72,6 +72,14 @@ export interface PostCallEvent {
   booked: boolean;
   /** „telefon" при истинско обаждане, „sait" при бутона. */
   channel: "telefon" | "sait";
+  /** Полетата от „Data collection“ на агента (входящият на 0876: ime, povod, obadi_se…). */
+  collected: Record<string, string>;
+  /**
+   * Гласова поща: агентът е разпознал запис (системният инструмент
+   * `voicemail_detection`) или ElevenLabs е затворил с такава причина. Не е
+   * вдигнал човек — Ели звъни пак, Ивайло не получава „разговор“.
+   */
+  voicemail: boolean;
 }
 
 type Json = Record<string, unknown>;
@@ -104,6 +112,7 @@ export function parsePostCall(payload: unknown): PostCallEvent | null {
 
   const transcript: TranscriptLine[] = [];
   let booked = false;
+  let voicemail = /voicemail/i.test(str(metadata.termination_reason) ?? "");
   const rawTranscript = Array.isArray(data.transcript) ? data.transcript : [];
   for (const item of rawTranscript) {
     const line = obj(item);
@@ -115,10 +124,20 @@ export function parsePostCall(payload: unknown): PostCallEvent | null {
     const calls = Array.isArray(line.tool_calls) ? line.tool_calls : [];
     const results = Array.isArray(line.tool_results) ? line.tool_results : [];
     const toolName = (x: unknown) => str(obj(x).tool_name) ?? str(obj(x).name) ?? "";
+    if (calls.some((c) => toolName(c) === "voicemail_detection")) voicemail = true;
     const calledBooking = calls.some((c) => toolName(c) === "zapishi_chas");
     const failedBooking = results.some((r) => toolName(r) === "zapishi_chas" && obj(r).is_error === true);
     const okBooking = results.some((r) => toolName(r) === "zapishi_chas" && obj(r).is_error !== true);
     if ((calledBooking && !failedBooking) || okBooking) booked = true;
+  }
+
+  const collected: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj(analysis.data_collection_results))) {
+    const val = obj(v).value;
+    if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+      const t = String(val).trim();
+      if (t) collected[k] = t;
+    }
   }
 
   const phoneCall = obj(metadata.phone_call);
@@ -141,6 +160,77 @@ export function parsePostCall(payload: unknown): PostCallEvent | null {
     callerNumber,
     booked,
     channel: callerNumber ? "telefon" : "sait",
+    collected,
+    voicemail,
+  };
+}
+
+/**
+ * Номерата на Ивайло. Пренасочен от Yettel разговор може да пристигне с
+ * неговия номер вместо с номера на човека — тогава номерът не е на човека
+ * и не бива да прави картон „Ивайло Петев“ от всеки звъннал.
+ */
+const OWN_KEYS = new Set(["876447159", "877399963"]);
+
+export function isOwnNumber(n: string | null | undefined): boolean {
+  const d = (n ?? "").replace(/\D/g, "");
+  return d.length >= 9 && OWN_KEYS.has(d.slice(-9));
+}
+
+export interface InboundInfo {
+  phone: string | null;
+  name: string | null;
+  povod: string | null;
+  kategoria: string | null;
+  obadiSe: boolean;
+  koga: string | null;
+}
+
+/** Входящ разговор на 0876 (агентът „Ели — входящ“): кой, за какво, да се обади ли Ивайло. */
+export function inboundInfo(ev: PostCallEvent): InboundInfo {
+  const c = ev.collected;
+  const caller = ev.callerNumber && !isOwnNumber(ev.callerNumber) && /\d{6}/.test(ev.callerNumber) ? ev.callerNumber : null;
+  const saidDigits = (c.telefon_za_vrazka ?? "").replace(/\D/g, "");
+  const said = saidDigits.length >= 9 && !isOwnNumber(saidDigits) ? (saidDigits.startsWith("359") ? `+${saidDigits}` : `+359${saidDigits.slice(-9)}`) : null;
+  return {
+    phone: caller ?? said,
+    name: c.ime ?? null,
+    povod: c.povod ?? null,
+    kategoria: c.kategoria ?? null,
+    obadiSe: /^(true|1|да|yes)$/i.test(c.obadi_se ?? ""),
+    koga: c.koga_udobno ?? null,
+  };
+}
+
+export interface OutboundInfo {
+  /** Кога човекът поиска да му се звънне — с неговите думи („утре в единайсет“); null, ако не е искал или има час. */
+  callbackWhen: string | null;
+  /** „Не ме търсете“ / „махнете ме“ / „не съм оставял заявка“. */
+  doNotCall: boolean;
+  /** Изходът по преценка на агента (zapisan_chas, obadi_se, zaet_bez_chas, ne_interesuva, ne_tarsete, ne_biznes, drugo). */
+  outcome: string | null;
+}
+
+/** Думите, с които моделът казва „няма такова“, вместо да остави полето празно. */
+const EMPTY_WORDS = /^(null|none|n\/a|nema|-|–|—|не|няма|не е казал|не е казала|не е поискал|не е поискала|не иска|празно|empty|unknown|false)$/i;
+
+function collectedText(v: string | undefined): string | null {
+  const t = (v ?? "").trim();
+  return !t || EMPTY_WORDS.test(t) ? null : t;
+}
+
+/**
+ * Изходящ разговор на Ели (нов лийд, неявил се, фолоуъп): какво е обещала и какво
+ * не бива да правим повече. Полетата идват от „Data collection“ на агента
+ * (obadi_se_koga, ne_tarsete, rezultat). Дотогава „ще ви потърсим утре в единайсет“
+ * оставаше само в транскрипта и никой не звънеше (Благой, 03.11.2026).
+ */
+export function outboundInfo(ev: PostCallEvent): OutboundInfo {
+  const c = ev.collected;
+  return {
+    callbackWhen: ev.booked ? null : collectedText(c.obadi_se_koga),
+    doNotCall: /^(true|1|да|yes)$/i.test((c.ne_tarsete ?? "").trim()),
+    outcome: collectedText(c.rezultat)?.toLowerCase() ?? null,
   };
 }
 
@@ -173,14 +263,29 @@ const ROLE_LABEL: Record<string, string> = { agent: "Агент", user: "Кли�
  * дума по дума, защото „какво са си говорили" е точно въпросът, на който
  * трябва да може да се отговори от картона, без да се влиза в ElevenLabs.
  */
-export function describeCall(ev: PostCallEvent): { title: string; body: string; minutes: number } {
+export function describeCall(ev: PostCallEvent, inbound: InboundInfo | null = null): { title: string; body: string; minutes: number } {
   const minutes = Math.max(1, Math.round(ev.durationSecs / 60));
   const where = ev.channel === "telefon" ? "по телефона" : "от сайта";
-  const title = `🎙️ Разговор с гласовия агент ${where} · ${minutes} мин${ev.booked ? " · записа си час" : ""}`;
+  const title = inbound
+    ? `📲 Входящо на 0876 · ${inbound.povod ? inbound.povod.slice(0, 90) : "без повод"} · ${minutes} мин${
+        ev.booked ? " · записа си час" : inbound.obadiSe ? " · 📞 да му се обади Ивайло" : ""
+      }`
+    : ev.voicemail
+      ? `📼 Гласова поща ${where} · ${ev.durationSecs} сек · Ели затвори, не е говорил човек`
+      : `🎙️ Разговор с гласовия агент ${where} · ${minutes} мин${ev.booked ? " · записа си час" : ""}`;
 
   const parts: string[] = [];
   if (ev.summary) parts.push(ev.summary);
   else parts.push("(ElevenLabs не върна резюме)");
+  if (inbound) {
+    const f: string[] = [];
+    if (inbound.name) f.push(`Име: ${inbound.name}`);
+    if (inbound.povod) f.push(`Повод: ${inbound.povod}`);
+    if (inbound.kategoria) f.push(`Вид: ${inbound.kategoria}`);
+    if (inbound.koga) f.push(`Удобно: ${inbound.koga}`);
+    if (!inbound.phone) f.push("⚠️ Номерът не дойде (скрит или пренасочен с номера на Ивайло)");
+    if (f.length) parts.push(f.join(" · "));
+  }
 
   const facts: string[] = [];
   if (ev.callerNumber) facts.push(`Номер: ${ev.callerNumber}`);
@@ -191,7 +296,9 @@ export function describeCall(ev: PostCallEvent): { title: string; body: string; 
   if (ev.transcript.length) {
     const lines = ev.transcript.map((l) => `${ROLE_LABEL[l.role] ?? l.role}: ${l.message}`);
     let text = lines.join("\n");
-    if (text.length > 6000) text = text.slice(0, 6000) + "\n…";
+    // 6 000 знака режеха 8–11-минутните разговори наполовина (видяно 28.10.2026);
+    // 15 минути говор са ~15–20 хил. знака, затова таванът е с резерв.
+    if (text.length > 30000) text = text.slice(0, 30000) + "\n…";
     parts.push(`— Транскрипт —\n${text}`);
   }
 

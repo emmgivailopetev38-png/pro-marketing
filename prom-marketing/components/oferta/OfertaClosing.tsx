@@ -1,6 +1,6 @@
 "use client";
 import { Phone, Mail, ExternalLink } from "lucide-react";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 import { format, addDays } from "date-fns";
 import { bg } from "date-fns/locale";
 
@@ -30,13 +30,13 @@ export function OfertaClosing() {
         </h2>
 
         <p className="mx-auto mt-12 max-w-2xl text-lg leading-relaxed text-[var(--color-text-secondary)] md:text-xl">
-          45 минути разговор. Запознаваме се, чуваме всичко конкретно за твоя бранд, отговаряме на въпроси. Излизаш с финален план и точна стартова дата.
+          60 минути разговор. Запознаваме се, чуваме всичко конкретно за твоя бранд, отговаряме на въпроси. Излизаш с финален план и точна стартова дата.
         </p>
 
         <div className="mt-16 flex flex-col items-center gap-6">
           <button
             type="button"
-            onClick={() => void openBookingPopup()}
+            onClick={() => void openIvailoCalendar()}
             className="group relative inline-flex items-center gap-3 px-12 py-5 text-base font-medium tracking-wide transition-all md:text-lg"
             style={{
               background: "var(--color-text-primary)",
@@ -44,7 +44,7 @@ export function OfertaClosing() {
               borderRadius: "9999px",
             }}
           >
-            Запази 45-минутен разговор
+            Запази 60-минутен разговор
             <span aria-hidden className="transition-transform group-hover:translate-x-1">
               →
             </span>

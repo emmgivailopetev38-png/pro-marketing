@@ -1,0 +1,178 @@
+/* GRIT · Обучението по AI. Черно, бяло и червено. Телефонът е първи (360 px).
+   --c черно, --p панел, --l линия, --w бяло, --m приглушен текст, --r червено (фон), --rt червено (текст). */
+
+.koren {--c:#0a0a0a; --p:#151515; --p2:#1d1d1d; --l:#2e2e2e; --w:#f4f1ea; --m:#b4afa6; --r:#e30613; --rt:#ff5a52; min-height:100vh; background-color:var(--c); background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.3px), radial-gradient(rgba(255,255,255,.03) 1px, transparent 1.3px); background-size:7px 7px, 11px 11px; background-position:0 0, 3px 5px; color:var(--w); font-family:var(--g-tekst), var(--d-body), system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.5; -webkit-text-size-adjust:100%; overflow-x:clip}
+.koren *, .koren *::before, .koren *::after {box-sizing:border-box}
+.koren p, .koren h1, .koren h2, .koren h3, .koren ul, .koren ol, .koren pre {margin:0}
+.koren ul, .koren ol {padding:0; list-style:none}
+:where(.koren) button, :where(.koren) input, :where(.koren) select {font:inherit; color:inherit}
+.koren :focus-visible {outline:3px solid #fff; outline-offset:3px}
+.obvivka {width:100%; max-width:1180px; margin:0 auto; padding:0 16px}
+.disp {font-family:var(--g-display), var(--d-body), sans-serif; text-transform:uppercase; letter-spacing:.01em; line-height:1.02; font-weight:700}
+
+/* горна и долна лента */
+.gore {background:#000; border-bottom:3px solid var(--r)}
+.goreVut {display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px}
+.logo {font-size:26px; letter-spacing:.14em}
+.nazad {display:inline-flex; align-items:center; min-height:44px; padding:0 4px; color:var(--w); font-weight:700; font-size:15px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--r); text-decoration-thickness:2px}
+.dolu {background:#000; border-top:3px solid var(--r); padding:22px 0 28px; text-align:center; font-size:15px; color:var(--m)}
+
+/* начало */
+.uvod {position:relative; padding:30px 0 10px; background-image:repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,.025) 46px 47px)}
+.nad {font-size:15px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--rt)}
+.h1 {margin-top:12px; font-size:clamp(40px, 11.5vw, 84px)}
+.h1 em {font-style:normal; color:var(--rt)}
+.podh1 {margin-top:16px; font-size:18px; color:var(--m); max-width:36em}
+.cena {margin-top:24px; position:relative; background:var(--r); color:#fff; padding:20px 18px 34px; clip-path:polygon(0 0, 100% 0, 100% 90%, 94% 100%, 88% 93%, 80% 100%, 71% 92%, 62% 100%, 52% 93%, 41% 100%, 31% 92%, 21% 100%, 11% 93%, 0 100%)}
+.cenaSuma {display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px}
+.cenaSuma b {font-size:clamp(52px, 15vw, 96px)}
+.cenaSuma span {font-size:clamp(24px, 6vw, 38px)}
+.cenaRed {margin-top:8px; font-size:16px; font-weight:800; letter-spacing:.06em; text-transform:uppercase}
+.format {margin-top:16px; padding:16px 18px; border:2px solid var(--w); font-size:18px; font-weight:700}
+.format small {display:block; margin-top:4px; font-size:15px; font-weight:500; color:var(--m)}
+.bel {margin-top:14px; font-size:16px; color:var(--w)}
+.bel b {color:var(--rt)}
+.btn {display:inline-flex; align-items:center; justify-content:center; text-align:center; min-height:52px; padding:10px 22px; border:2px solid var(--w); background:transparent; color:var(--w); font-weight:800; font-size:16px; line-height:1.25; text-decoration:none; cursor:pointer}
+.btn:hover {background:var(--w); color:var(--c)}
+.btnR {background:var(--r); border-color:var(--r); color:#fff}
+.btnR:hover {background:#fff; border-color:#fff; color:var(--r)}
+.skok {margin-top:22px}
+.chuhme {margin-top:30px; padding:18px; background:var(--p); border-left:5px solid var(--r)}
+.chuhme h2 {font-size:22px; margin-bottom:10px}
+.chuhme li {position:relative; padding:5px 0 5px 22px; font-size:17px}
+.chuhme li::before {content:""; position:absolute; left:2px; top:15px; width:9px; height:9px; background:var(--r)}
+
+/* блокове */
+.blok {padding:46px 0 8px}
+.blokH {font-size:clamp(30px, 7.6vw, 52px)}
+.blokP {margin-top:10px; color:var(--m); max-width:38em}
+
+/* лента на напредъка */
+.napr {margin-top:22px; padding:16px; background:var(--p); border:1px solid var(--l)}
+.naprG {display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px}
+.naprG b {font-size:20px}
+.naprG span {font-size:15px; color:var(--m)}
+.naprL {margin-top:10px; height:8px; background:var(--l)}
+.naprL span {display:block; height:100%; background:var(--r); transition:width .35s ease}
+.chipove {margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.chip {display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 10px; border:1px solid var(--l); font-size:15px; line-height:1.25; color:#7c7870}
+.chip i {flex:none; display:grid; place-items:center; width:24px; height:24px; font-style:normal; font-size:15px; font-weight:800; border:1px solid currentColor}
+.chipOn {color:var(--w); border-color:var(--r); background:rgba(227,6,19,.12)}
+.chipOn i {background:var(--r); border-color:var(--r); color:#fff}
+
+/* времевата линия: телефон = вертикална */
+.vremeObv {position:relative; margin-top:22px}
+.liniya {position:absolute; left:21px; top:24px; bottom:24px; width:3px; background:var(--l)}
+.liniya span {display:none}
+.vreme {position:relative}
+.vk {position:relative}
+.vk > button {display:grid; grid-template-columns:46px 1fr; align-items:center; gap:12px; width:100%; min-height:56px; padding:5px 8px 5px 0; background:transparent; border:0; text-align:left; cursor:pointer}
+.vazel {display:grid; place-items:center; width:46px; height:46px; background:var(--c); border:3px solid var(--l); font-family:var(--g-display), sans-serif; font-weight:700; font-size:22px; color:var(--w)}
+.vtekst small {display:block; font-size:15px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--m)}
+.vtekst b {display:block; font-size:18px; line-height:1.2}
+.gotova .vazel {border-color:var(--r)}
+.aktivna .vazel {background:var(--r); border-color:var(--r); color:#fff}
+.aktivna .vtekst b {color:var(--rt)}
+.vk > button:hover .vazel {border-color:#fff}
+.panel {margin:6px 0 20px 58px; padding:18px 16px; background:var(--p); border:1px solid var(--l); border-top:4px solid var(--r); animation:vlez .25s ease}
+.panelH {font-size:26px}
+.panelK {display:grid; gap:18px; margin-top:14px}
+.etik {font-size:15px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--rt); margin-bottom:8px}
+.nauch li {position:relative; padding:5px 0 5px 20px; font-size:16.5px}
+.nauch li::before {content:""; position:absolute; left:0; top:15px; width:8px; height:8px; background:var(--w)}
+.gotovoK {padding:14px; background:#000; border:2px solid var(--r); font-size:17px; font-weight:700}
+.gotovoK .etik {margin-bottom:6px}
+.instr {display:flex; flex-wrap:wrap; gap:8px}
+.instr li {padding:5px 11px; border:1px solid var(--m); font-size:15px}
+@keyframes vlez {from {opacity:0; transform:translateY(6px)} to {opacity:1; transform:none}}
+
+/* интерактив */
+.probvai {margin-top:22px; background:var(--p); border:1px solid var(--l)}
+.tabove {display:grid; gap:0; border-bottom:1px solid var(--l)}
+.tabove button {min-height:52px; padding:8px 16px; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--l); font-weight:700; font-size:16px; cursor:pointer}
+.tabove button:last-child {border-bottom:0}
+.tabove button[aria-pressed="true"] {background:var(--r); color:#fff}
+.probTelo {padding:16px; display:grid; gap:14px}
+.pole {display:flex; flex-direction:column; gap:6px; font-size:15px; font-weight:700}
+.pole input, .pole select {min-height:48px; padding:8px 12px; background:var(--c); border:2px solid var(--l); color:var(--w); font-size:17px; border-radius:0; width:100%}
+.pole input:focus, .pole select:focus {border-color:var(--w)}
+.kutiya {padding:14px; background:var(--c); border:1px solid var(--l); font-size:16px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere}
+.kutiya.res {border:2px solid var(--w); font-size:17px; animation:vlez .25s ease}
+.znak {display:inline-block; margin-bottom:8px; padding:2px 10px; background:#fff; color:#000; font-size:15px; font-weight:800; letter-spacing:.04em}
+.belj {font-size:15px; color:var(--m)}
+
+/* отметки */
+.mozh {margin-top:20px; display:grid; gap:8px}
+.mozh label {display:flex; align-items:flex-start; gap:12px; min-height:52px; padding:12px 14px; background:var(--p); border:1px solid var(--l); cursor:pointer; font-size:17px; line-height:1.35}
+.mozh input {flex:none; appearance:none; width:26px; height:26px; margin:0; border:3px solid var(--w); background:var(--c); display:grid; place-items:center; cursor:pointer}
+.mozh input:checked {background:var(--r); border-color:var(--r)}
+.mozh input:checked::after {content:"✓"; color:#fff; font-weight:800; font-size:17px; line-height:1}
+.mozh label:has(input:checked) {border-color:var(--r)}
+.broj {margin-top:14px; font-size:20px; font-weight:800}
+.broj span {color:var(--rt)}
+
+/* какво получаваш */
+.pol {margin-top:20px; display:grid; gap:10px}
+.pol li {padding:16px; background:var(--p); border-top:4px solid var(--r)}
+.pol b {display:block; font-size:19px; margin-bottom:4px}
+.pol span {color:var(--m); font-size:16.5px}
+.cenaBel {margin-top:16px; padding:16px; border:2px solid var(--w); font-size:18px; font-weight:700}
+
+/* въпроси */
+.vap {margin-top:20px; display:grid; gap:8px}
+.vap details {background:var(--p); border:1px solid var(--l)}
+.vap summary {display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:10px 14px; font-weight:700; font-size:17px; cursor:pointer; list-style:none}
+.vap summary::-webkit-details-marker {display:none}
+.vap summary::after {content:"+"; flex:none; font-size:26px; line-height:1; color:var(--rt)}
+.vap details[open] summary::after {content:"−"}
+.vap details p {padding:0 14px 16px; color:var(--m); font-size:17px}
+
+/* край */
+.krai {margin-top:46px; padding:28px 18px 30px; background:var(--r); color:#fff; clip-path:polygon(0 4%, 6% 0, 14% 3%, 25% 0, 36% 4%, 49% 0, 61% 3%, 73% 0, 86% 4%, 100% 0, 100% 100%, 0 100%)}
+.krai h2 {font-size:clamp(30px, 8vw, 52px); padding-top:10px}
+.krai p {margin-top:10px; font-size:18px}
+.btnove {margin-top:20px; display:grid; gap:10px}
+.krai .btn {border-color:#fff; background:#000; color:#fff}
+.krai .btn:hover {background:#fff; color:#000}
+.krai .btnW {background:#fff; color:#000}
+.krai .btnW:hover {background:#000; color:#fff}
+.kontakt {margin-top:18px; font-weight:800; font-size:18px}
+.krai .nazad {color:#fff; text-decoration-color:#fff; margin-top:8px}
+.kraiOb {padding-bottom:36px}
+
+@media (min-width:600px) {
+  .tabove {grid-template-columns:1fr 1fr}
+  .tabove button {border-bottom:1px solid var(--l)}
+  .tabove button:nth-child(odd) {border-right:1px solid var(--l)}
+  .pol {grid-template-columns:1fr 1fr}
+  .btnove {grid-template-columns:repeat(3, auto); justify-content:start}
+  .chipove {grid-template-columns:repeat(4, 1fr)}
+}
+
+/* компютър: хоризонтална линия */
+@media (min-width:900px) {
+  .vremeObv {margin-top:34px}
+  .liniya {left:calc(100% / 16); right:calc(100% / 16); top:23px; bottom:auto; width:auto; height:3px}
+  .liniya span {display:block; height:100%; background:var(--r); transition:width .35s ease}
+  .vreme {display:grid; grid-template-columns:repeat(8, 1fr); column-gap:6px}
+  .vk {display:contents}
+  .vk > button {grid-row:1; grid-column:var(--n); display:flex; flex-direction:column; align-items:center; gap:10px; padding:0 4px 8px; text-align:center}
+  .vtekst small {font-size:12px; letter-spacing:.1em}
+  .vtekst b {font-size:15px}
+  .panel {grid-row:2; grid-column:1 / -1; margin:14px 0 0; padding:26px 28px}
+  .panelK {grid-template-columns:1.3fr 1fr; gap:26px 34px}
+  .panelK .gotovoK {margin-bottom:18px}
+  .tabove {display:flex}
+  .tabove button {flex:1; border-bottom:0; border-right:1px solid var(--l)}
+  .tabove button:last-child {border-right:0}
+  .probTelo {grid-template-columns:1fr 1fr; align-items:start; padding:24px}
+  .mozh {grid-template-columns:1fr 1fr}
+  .pol {grid-template-columns:repeat(4, 1fr)}
+  .krai {padding:44px 44px 44px}
+  .vap {grid-template-columns:1fr 1fr; align-items:start}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .panel, .kutiya.res {animation:none}
+  .naprL span, .liniya span {transition:none}
+}

@@ -6,6 +6,8 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DAYS } from "@/lib/team/retry-rules";
 import { PROSPECT_STATUS_LABEL, phoneDisplay, telHref, type Prospect } from "@/lib/team/prospects-rules";
 import type { EkipActionResult } from "@/lib/team/types";
+import { FreeSlots } from "./FreeSlots";
+import { CopyPhone } from "./CopyPhone";
 
 const FIELD =
   "mt-1 w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent-cyan)]/60";
@@ -81,7 +83,9 @@ export function ProspectCard({ prospect: p }: { prospect: Prospect }) {
           >
             📞 {phoneDisplay(p.phone)}
           </a>
-        ) : (
+        ) : null}
+        {tel && <CopyPhone phone={p.phone} className="rounded-xl px-3 py-2.5 text-base" />}
+        {!tel && (
           <span className="text-sm text-rose-300">Няма телефон</span>
         )}
         {p.website && (
@@ -154,17 +158,19 @@ export function ProspectCard({ prospect: p }: { prospect: Prospect }) {
           </div>
         ) : (
           <div className="space-y-3">
-            <label className="block text-[11px] text-[var(--color-text-tertiary)]">
-              Какво каза — за картона и за Ивайло
-              <textarea name="note" rows={2} placeholder="напр. „губят поръчки, защото никой не вдига след 18:00“" className={FIELD} />
+            <label className="block rounded-xl border border-sky-400/40 bg-sky-400/[0.07] p-2 text-sm font-semibold text-sky-100">
+              📝 История на разговора
+              <span className="mt-0.5 block text-[11px] font-normal text-sky-100/70">Стои на картона — за Ивайло и за всеки след теб.</span>
+              <textarea name="note" rows={4} placeholder="Какво каза човекът, възражения, какво се разбрахте…" className={`${FIELD} font-normal`} />
             </label>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-2">
                 <label className="text-[11px] text-emerald-200/80">
-                  📅 Среща с Ивайло ({MEETING_MINUTES} мин) на
+                  📅 Среща ({MEETING_MINUTES} мин) на
                   <input type="datetime-local" name="meeting_at" defaultValue={tomorrowAt(11)} className={FIELD} />
                 </label>
+                <FreeSlots />
                 <input type="email" name="email" defaultValue={p.email ?? ""} placeholder="имейл — за поканата с Meet линк" className={`${FIELD} text-xs`} />
                 <label className="mt-1.5 flex items-start gap-2 text-[11px] leading-snug text-emerald-200/80">
                   <input type="checkbox" name="invite" value="1" defaultChecked className="mt-0.5 accent-emerald-400" />

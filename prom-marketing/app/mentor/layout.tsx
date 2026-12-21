@@ -2,6 +2,7 @@ import { Syne } from "next/font/google";
 import type { Metadata } from "next";
 
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 const syne = Syne({
   subsets: ["latin", "latin-ext"],
   display: "swap",
@@ -9,7 +10,7 @@ const syne = Syne({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/mentor" },
   title: "Менторска програма за AI системи",
   description:
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
       "16 седмични 1-на-1 сесии за изграждане на AI системи и автоматизация. От идея до собствен AI бизнес или внедряване в твоя текущ.",
     type: "website",
   },
-};
+});
 
 export default function MentorLayout({ children }: { children: React.ReactNode }) {
   return (

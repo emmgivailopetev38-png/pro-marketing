@@ -10,6 +10,12 @@ import { MEETING_MINUTES } from "@/lib/cal/types";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { identityForSessionKey, phoneKey } from "@/lib/voice/quota";
 import { checkBookingAllowed } from "@/lib/voice/booking-guard";
+import { escapeHtml as esc } from "@/lib/text/escape";
+import { assignMeetingToCloser, closerForMeeting } from "@/lib/team/closer";
+import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
+import { ivailoEventSlug } from "@/lib/team/split-rules";
+import { izvestiKlouzara } from "@/lib/team/izvestie-closer";
+import { fmtSofia } from "@/lib/team/time";
 
 export const dynamic = "force-dynamic";
 
@@ -133,7 +139,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const cal = await fetchSlots({ days: 21 });
+    // Чия е срещата: първата е на клоузъра — той влиза в поканата още сега, а
+    // картонът става негов (иначе не го вижда в „Продажби“). Фолоуъп или оферта
+    // от Ивайло, или лийд на Ивайло по 50/50 → неговият календар (пон–чт 12–18).
+    // Картонът се търси и по телефон: Ели не пита за имейл (03.11.2026).
+    const known = await findContactByEmailOrPhone(email, telefon).catch(() => null);
+    const closer = await closerForMeeting(known?.id ?? null).catch(() => null);
+    const eventSlug = closer ? undefined : ivailoEventSlug();
+
+    const cal = await fetchSlots({ days: 21, eventSlug });
     if (!cal.ok) {
       // Календарът мълчи. По-добре честно, отколкото обещан час, който после
       // го няма — човекът ще дойде.
@@ -170,6 +184,7 @@ export async function POST(request: Request) {
 
     const notes = [d.tema, d.deynost ? `Дейност: ${d.deynost}` : null].filter(Boolean).join(" · ") || null;
 
+
     // Календарът пръв: ако той откаже, в CRM-а не бива да остане среща,
     // за която Ивайло мисли, че е потвърдена.
     let inCalendar = false;
@@ -177,16 +192,21 @@ export async function POST(request: Request) {
     let calError: string | null = null;
     let calUid: string | null = null;
 
-    // И трите са задължителни за Cal.com: типът събитие иска телефон, а без
-    // имейл няма къде да отиде потвърждението. Липсва ли едно от тях, часът
-    // остава в CRM-а и Ивайло го потвърждава ръчно.
-    if (email && telefon?.trim() && isCalWriteConfigured()) {
+    // И трите са задължителни за Cal.com: типът събитие иска телефон и имейл.
+    // От 28.10.2026 Ели НЕ пита за имейл (хората затварят, докато диктуват) —
+    // потвърждението отива във Viber. За да влезе часът все пак в календара на
+    // Ивайло с линк за Meet, Cal.com получава неговия адрес с +glas (копието
+    // на потвърждението идва при него). В CRM-а имейлът остава празен.
+    const calEmail = email ?? (telefon?.trim() ? noEmailAlias(telefon) : null);
+    if (calEmail && telefon?.trim() && isCalWriteConfigured()) {
       const res = await createCalBooking({
         name: d.ime,
-        email,
+        email: calEmail,
         startISO: start.toISOString(),
         phone: telefon,
         notes,
+        eventSlug,
+        guests: closer?.email ? [closer.email] : [],
       });
       inCalendar = res.ok;
       meetingUrl = res.meetingUrl;
@@ -209,15 +229,33 @@ export async function POST(request: Request) {
       meeting_url: meetingUrl ?? undefined,
       notes: notes ?? undefined,
       cal_uid: calUid ?? undefined,
+      // При кой е — замразено в срещата (11.12.2026): клоузърът от поканата или Ивайло (null).
+      closer: closer ? { id: closer.id, full_name: closer.full_name } : null,
+      closer_by: "Ели",
     });
     if (booking.error) console.error("[voice/public/book] crm", booking.error);
+    // Клоузърът научава и в CRM-а (15.12.2026) — освен поканата през Cal.com.
+    if (closer && booking.id && booking.created) {
+      await izvestiKlouzara({
+        bookingId: booking.id,
+        closer: { id: closer.id, full_name: closer.full_name },
+        zapisa: { kind: "eli" },
+        ime: d.ime,
+        koga: fmtSofia(start),
+        telefon,
+        biznes: d.deynost,
+        meet: meetingUrl,
+        // Поканата до клоузъра тук е само през Cal.com (гост в събитието).
+        pokana: inCalendar && !!closer.email,
+      });
+    }
     if (meetingUrl && booking.id) {
       await updateBooking({ id: booking.id, meeting_url: meetingUrl }).catch(() => {});
     }
 
     // Картонът на човека — за да не остане срещата да виси без контакт.
     if (email || telefon) {
-      await upsertContactAndLog({
+      const saved = await upsertContactAndLog({
         full_name: d.ime,
         email,
         phone: telefon,
@@ -232,13 +270,25 @@ export async function POST(request: Request) {
           created_by: "voice_reception",
           metadata: { in_calendar: inCalendar, cal_error: calError, when: start.toISOString() },
         },
-      }).catch((e) => console.error("[voice/public/book] contact", e));
+      }).catch((e) => {
+        console.error("[voice/public/book] contact", e);
+        return null;
+      });
+      // Нов човек няма картон преди разговора — става негов чак сега.
+      if (closer && saved?.contact_id) {
+        await assignMeetingToCloser({
+          contactId: saved.contact_id,
+          reason: `Първа консултация ${speakDay(start)} в ${speakTime(start)} (записана от Ели)`,
+          createdBy: "voice_reception",
+        }).catch(() => null);
+      }
     }
 
-    await notify(d, start, inCalendar ? null : calError ?? (email ? "Cal.com отказа" : "няма имейл"));
+    await notify(d, start, inCalendar ? null : calError ?? (email ? "Cal.com отказа" : telefon ? "Cal.com отказа" : "няма телефон"));
 
     const when = `${speakDay(start)} в ${speakTime(start)}`;
     const moved = shifted ? `Най-близкото свободно е ${when} — записах теб там. ` : "";
+    const withWhom = closer ? `с ${spokenName(closer.full_name)} от екипа на Ивайло` : "с Ивайло";
 
     if (inCalendar) {
       return NextResponse.json({
@@ -246,7 +296,9 @@ export async function POST(request: Request) {
         id: booking.id,
         in_calendar: true,
         when: start.toISOString(),
-        spoken: `${moved}Готово — ${when}. Потвърждението вече е на ${email}, там е и линкът за срещата.`,
+        spoken: email
+          ? `${moved}Готово — ${when}, ${withWhom}. Потвърждението вече е на ${email}, там е и линкът за срещата.`
+          : `${moved}Готово — ${when}, ${withWhom}. ${noEmailConfirmation(closer)}`,
       });
     }
 
@@ -257,7 +309,7 @@ export async function POST(request: Request) {
       when: start.toISOString(),
       spoken: email
         ? `${moved}Записах те за ${when}. Потвърждението ще ти дойде на ${email} до няколко минути.`
-        : `${moved}Записах те за ${when}. Ивайло ще ти потвърди на телефона, който ми даде.`,
+        : `${moved}Записах ви за ${when}, ${withWhom}. ${noEmailConfirmation(closer)}`,
     });
   } catch (err) {
     console.error("[voice/public/book]", err);
@@ -290,8 +342,29 @@ async function notify(
   await sendTelegram(lines.join("\n")).catch(() => {});
 }
 
-function esc(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/**
+ * Без имейл потвърждение няма откъде да дойде: Viber потвърждения не правим
+ * (Ивайло, 06.11.2026: „Георги си ги потвърждава сам“), а обещан Viber без
+ * съобщение правеше неявили се (Пламен и Стоян, 04.11.2026 — и двамата без
+ * потвърждение). Затова казваме единственото сигурно: клоузърът ще звънне да потвърди.
+ */
+function noEmailConfirmation(closer: { full_name: string } | null): string {
+  const who = closer ? spokenName(closer.full_name) : "Ивайло";
+  return `${who} ще ви звънне на този номер, за да потвърди часа.`;
+}
+
+/** Как Ели казва клоузъра: „Георги“, не „Джордж“ — така е в поканата и в сценария ѝ. */
+function spokenName(fullName: string): string {
+  const first = fullName.trim().split(/\s+/)[0] ?? "";
+  return first === "Джордж" ? "Георги" : first;
+}
+
+/** `ime+glas-359888123456@gmail.com` — часът без имейл пак влиза в календара. */
+function noEmailAlias(phone: string): string {
+  const base = (process.env.EMAIL_REPLY_TO || "emmgivailopetev38@gmail.com").trim().toLowerCase();
+  const [user, domain] = base.split("@");
+  const digits = phone.replace(/\D/g, "").slice(-12);
+  return `${user.split("+")[0]}+glas-${digits}@${domain}`;
 }
 
 function slug(s: string): string {

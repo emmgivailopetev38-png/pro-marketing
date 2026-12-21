@@ -1,0 +1,190 @@
+/* Основата: цветовете на нощната месарница, нашите ленти, влизането и общите бутони. */
+.sait {
+  --nosht: #140c15;
+  --nosht2: #1f1220;
+  --nosht3: #2b1a2c;
+  --hartia: #efe2c6;
+  --hartia2: #e4d3b0;
+  --mastilo: #231417;
+  --zlato: #d9b06a;
+  --meso: #b8262c;
+  --meso2: #d63a3f;
+  --tabela: #f3c21b;
+  --tekst: #f2e8d6;
+  --tih: #c9b8a2;
+  --rub: rgba(217, 176, 106, 0.22);
+  --ai: #7fe0c4;
+  background: var(--nosht);
+  color: var(--tekst);
+  font-family: var(--m-tekst), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  position: relative;
+  isolation: isolate;
+}
+.sait :where(h1, h2, h3) {
+  font-family: var(--m-zaglavie), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  margin: 0;
+}
+.sait :where(p) { margin: 0; }
+.sait :where(a) { color: inherit; }
+.sait :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--tabela);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---- нашата горна лента ---- */
+.lenta {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 16px;
+  background: #0b070c;
+  color: #d8cdbd;
+  font-size: 14px;
+  border-bottom: 1px solid #2a1d2b;
+}
+.lenta b { color: #fff; font-weight: 600; }
+.lentaLink { color: var(--zlato); font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.lentaLink:hover { text-decoration: underline; }
+.aiKluch {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #3c2b3d;
+  background: #1a111b;
+  color: #fff;
+  font: 600 14px/1 var(--m-tekst), sans-serif;
+  cursor: pointer;
+}
+.aiKluch[aria-pressed="true"] { background: #123a31; border-color: var(--ai); }
+.aiKluchTochka { width: 10px; height: 10px; border-radius: 50%; background: #5d4c5e; }
+.aiKluch[aria-pressed="true"] .aiKluchTochka { background: var(--ai); box-shadow: 0 0 0 4px rgba(127, 224, 196, 0.25); }
+
+/* ---- AI точките ---- */
+.aiTochka { position: absolute; z-index: 12; }
+.aiTochkaBtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 4px 12px 4px 8px;
+  border-radius: 999px; border: 1px solid var(--ai);
+  background: rgba(8, 32, 27, 0.92); color: #e6fff8;
+  font: 600 13px/1.2 var(--m-tekst), sans-serif; cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(127, 224, 196, 0.6);
+  animation: puls 2.2s ease-out infinite;
+}
+.aiTochkaBtn::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ai); }
+.aiBalon {
+  position: absolute; top: calc(100% + 8px); left: 0; width: min(280px, 78vw);
+  padding: 12px 14px; border-radius: 12px; background: #08201b; color: #e6fff8;
+  border: 1px solid var(--ai); font-size: 15px; line-height: 1.45; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.aiBalonDesno { left: auto; right: 0; }
+@keyframes puls { 0% { box-shadow: 0 0 0 0 rgba(127, 224, 196, 0.55); } 70% { box-shadow: 0 0 0 12px rgba(127, 224, 196, 0); } 100% { box-shadow: 0 0 0 0 rgba(127, 224, 196, 0); } }
+
+/* ---- влизането ---- */
+.vhod {
+  position: relative;
+  min-height: 620px;
+  min-height: clamp(600px, 90svh, 880px);
+  overflow: hidden;
+  background: #0d080e;
+}
+.sloi { position: absolute; inset: 0; }
+.sloi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fasada img { object-position: 18% 60%; }
+.vatre img { object-position: 46% 50%; }
+.fasada {
+  transform-origin: var(--dx, 12%) var(--dy, 70%);
+  transition: transform 1.25s cubic-bezier(0.6, 0, 0.25, 1), opacity 0.5s ease 0.85s, filter 1.1s ease;
+}
+.vatre {
+  clip-path: circle(0% at var(--dx, 12%) var(--dy, 70%));
+  transition: clip-path 1.05s cubic-bezier(0.55, 0, 0.2, 1) 0.45s;
+}
+.vatre img { transform: scale(1.12); transition: transform 1.6s cubic-bezier(0.2, 0.6, 0.2, 1) 0.45s; }
+.vutre .fasada { transform: scale(3.4); opacity: 0; filter: brightness(1.6) blur(2px); }
+.vutre .vatre { clip-path: circle(150% at var(--dx, 12%) var(--dy, 70%)); }
+.vutre .vatre img { transform: scale(1); }
+.svetlina {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at var(--dx, 12%) var(--dy, 70%), rgba(255, 196, 110, 0.55), transparent 55%);
+  opacity: 0; transition: opacity 0.7s ease 0.35s;
+}
+.vutre .svetlina { opacity: 1; transition: opacity 1.6s ease 0.8s; }
+.vutre.sled .svetlina { opacity: 0.25; }
+.zatamnenie {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 6, 11, 0.55) 0%, rgba(10, 6, 11, 0.05) 30%, rgba(10, 6, 11, 0.35) 55%, rgba(10, 6, 11, 0.94) 100%);
+}
+.vhodTekst {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0 20px 28px; max-width: 980px; margin: 0 auto;
+}
+.logo { width: 132px; height: auto; display: block; margin-bottom: 14px; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6)); }
+.h1 { font-size: clamp(40px, 10.5vw, 92px); color: #fff8ea; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55); max-width: 14ch; }
+.podH1 { margin-top: 14px; font-size: 18px; max-width: 34em; color: #f4e9d6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+.znachka {
+  display: inline-grid; gap: 2px;
+  margin-top: 16px; padding: 8px 14px; border-radius: 10px;
+  background: rgba(15, 9, 16, 0.78); border: 1px solid var(--rub); font-size: 15px;
+}
+.znachka b { font-family: var(--m-etiket), sans-serif; font-size: 20px; color: var(--tabela); font-weight: 600; }
+.znachka small { color: var(--tih); font-size: 13px; }
+.vhodBtnove { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.nadpisVatre {
+  position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 8px;
+  background: rgba(15, 9, 16, 0.75); font-size: 14px; color: var(--tih);
+  opacity: 0; transition: opacity 0.6s ease 1.3s;
+}
+.vutre .nadpisVatre { opacity: 1; }
+
+/* ---- бутони ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 22px; border-radius: 12px; border: 0;
+  background: var(--meso); color: #fff; text-decoration: none; cursor: pointer;
+  font: 600 17px/1.1 var(--m-tekst), sans-serif;
+  box-shadow: 0 6px 0 #6e1418, 0 10px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #6e1418, 0 6px 14px rgba(0, 0, 0, 0.35); }
+.btnSvetal { background: var(--hartia); color: var(--mastilo); box-shadow: 0 6px 0 #a8946b, 0 10px 24px rgba(0, 0, 0, 0.3); }
+.btnPrazen { background: transparent; color: var(--tekst); border: 1.5px solid rgba(242, 232, 214, 0.5); box-shadow: none; }
+
+/* ---- общи за секциите ---- */
+.sekciya { padding: 64px 20px; position: relative; }
+.vatreshno { max-width: 1120px; margin: 0 auto; position: relative; }
+.h2 { font-size: clamp(32px, 7.5vw, 58px); max-width: 18ch; }
+.vavod { margin-top: 12px; color: var(--tih); max-width: 38em; font-size: 18px; }
+.ivitsa {
+  height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--tabela) 0 14px, #121012 14px 28px);
+}
+.primerno { font-size: 13px; color: var(--tih); font-style: italic; }
+
+@media (min-width: 720px) {
+  .vhodTekst { padding: 0 40px 56px; }
+  .logo { width: 170px; }
+  .sekciya { padding: 96px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fasada, .vatre, .vatre img, .svetlina, .nadpisVatre { transition: none !important; }
+  .aiTochkaBtn { animation: none; }
+  .btn { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fasada { opacity: 0; }
+  .vatre { clip-path: none; }
+  .vatre img { transform: none; }
+}

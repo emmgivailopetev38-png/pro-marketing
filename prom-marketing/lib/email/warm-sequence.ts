@@ -1,167 +1,77 @@
 import "server-only";
-import { sendEmail } from "./resend";
-import { CLOSING_KEY, WARM_SEQUENCE, subjectFor, trackFor, warmStepsFor, type WarmTrack } from "./warm-steps";
+import { WARM_SEQUENCE, subjectFor, type WarmTrack } from "./warm-steps";
 import { firstName, type BuildCtx, type SequenceStep } from "./sequence-layout";
-import { unsubscribeUrl } from "./unsubscribe-token";
+import { consentUrl, unsubscribeUrl } from "./unsubscribe-token";
 import { loadClientMap } from "./klienti";
-import type { ClientWhy } from "./klienti-rules";
+import { normEmail, type ClientWhy } from "./klienti-rules";
 import type { createServiceClient } from "@/lib/supabase/service";
+import { AUTOMATION_EXCLUDED_STAGES } from "./sequence-guard";
+import { produktZaKontakti } from "@/lib/leads/produkt-db";
+import { eRuchenLiid } from "@/lib/leads/ruchen";
+import { bookingsFor, talkSignals } from "./razgovor-rules";
+import { isOptedOut, loadOptOuts } from "./opt-out";
+import {
+  C1_KEYS,
+  DAILY_CAP,
+  D_KEYS,
+  D_MAX_DAYS,
+  D_PER_DAY,
+  WARM_MAX_PER_RUN,
+  audienceFor,
+  nurtureV2,
+  wantsConsentLink,
+  warmFlowOf,
+  type Audience,
+  type Flow,
+} from "./nurture-rules";
+import { MAX_SILENCE_DAYS, nextWarmStep, type Touches, type WarmContact } from "./warm-sequence-rules";
+import { temaSIme } from "./steps-firmi-v2";
+import { deliverSequenceEmail, pause, replyToAddress, senderFor, type Sender } from "./sequence-send";
+import { hasConsent, loadBookingIndex, loadConsents, loadSentToday, loadSignalActivities, rowsOrThrow } from "./sequence-data";
 
 type Sb = ReturnType<typeof createServiceClient>;
 
 /**
- * ТОПЛИЯТ КРЪГ — автоматичните писма след като човекът вече е реагирал.
+ * ТОПЛИЯТ КРЪГ — автоматичните писма след студената поредица.
  *
  * Студената поредица (`lead-sequence.ts`) спира при първия признак на живот:
- * обаждане, среща или отговор. Дотогава беше и краят на автоматиката, тоест
- * всеки, с когото Ивайло се е чул веднъж, изпадаше в тишина между обажданията.
- * Тук поредицата поема нататък и НЕ спира при разговор — целта е човекът да
- * стои топъл между чуванията, с полезни неща вместо с напомняния.
+ * истински разговор, записан час или отговор. Тук поредицата поема нататък и НЕ
+ * спира при разговор — целта е човекът да стои топъл между чуванията, с полезни
+ * неща вместо с напомняния.
  *
  * Кой влиза:
- *   • всеки, който вече е говорил с нас (разговор, среща или чуване), И
- *   • всеки, при когото студената поредица е изтекла (12 дни след влизането),
- * стига да е бил докоснат в последните `MAX_SILENCE_DAYS` дни.
+ *   • всеки, който вече е говорил с нас (истински разговор — razgovor-rules.ts —,
+ *     проведена среща, отговор, чуване), И
+ *   • всеки, при когото студената поредица е изтекла (14 дни след влизането),
+ * стига да е бил докоснат в последните `MAX_SILENCE_DAYS` дни. При NURTURE_V2=on
+ * по-старите (45–180 дни без допир, без проведена среща) получават веднъж 9-те думи.
  *
  * Кой НЕ влиза:
  *   • клиентите и хората в програмата — `won`, платили, Академията, ръчният
- *     знак `no_auto_email`, проформа (виж klienti-rules.ts). Ивайло, 16.10.2026:
- *     „Моите клиенти, аз си комуникирам с тях, няма нужда да им пращаме
- *     повече имейли.“ Важи и за другите им картони със същия имейл;
- *   • отписалите се — един клик в подписа и повече нищо не тръгва;
- *   • `lost` върви на половин темпо (виж `paceFor`), а не спира: „не сега"
- *     почти никога не значи „никога", но значи „по-рядко".
+ *     знак `no_auto_email`, проформа (klienti-rules.ts). Важи и за другите им
+ *     картони със същия имейл;
+ *   • отписалите се — от поредиците ИЛИ от уебинара (opt-out.ts), по картон и по имейл;
+ *   • записалите си час напред; отговорилите в последните 14 дни; събота и неделя;
+ *     който днес вече е получил автоматично писмо (стоп правилата, warm-sequence-rules.ts);
+ *   • 🎓 без флага — пауза (не получават писма за фирми).
  *
- * Кое писмо получава — решава пътеката (`trackFor` в `warm-steps.ts`): човек
- * с оферта на масата получава писмата след оферта, човек с презентация —
- * писмата след презентация, човек, с когото само сме се чули — какво обещах.
- * После всички минават през общия кръг. Пътеката се сменя от етапа и статуса
- * в CRM-а, тоест Ивайло я управлява с едно кликване в картона.
+ * Кое писмо — решава пътеката (warm-sequence-rules.ts → nurture-rules.ts):
+ * оферта > презентация > не се яви > говорили > не вдигна > общ кръг.
  */
 
-/** Дни след последното докосване, преди топлият кръг да проговори. */
-const QUIET_DAYS = 3;
-
-/** Минимум дни между две наши писма — важи и за ръчно пратените. */
-const MIN_GAP_DAYS = 7;
-
-/** След толкова дни студената поредица е изтекла и топлата поема. */
-const COLD_TAIL_DAYS = 12;
-
-/**
- * Контакт, който не е докосван от толкова дни, е архив, а не топъл лийд.
- * Предпазителят пази 147-те исторически лийда, внесени наведнъж през август,
- * от това да получат писмо заради един деплой.
- */
-const MAX_SILENCE_DAYS = 45;
-
-/** Таван за едно пускане — крон-ът е дневен, така пикът се разстила. */
-const MAX_PER_RUN = 25;
-
-/** Етапи, при които автоматиката мълчи. */
-const EXCLUDED_STAGES = ["won"];
+/** Етапи, при които автоматиката мълчи — won и lost (sequence-guard.ts, 25.10.2026). */
+const EXCLUDED_STAGES = AUTOMATION_EXCLUDED_STAGES;
 
 /** Активности, които броим за „докоснахме се" — meta_lead/website_form не са. */
-const TOUCH_TYPES = ["call", "meeting", "email_sent"];
+const TOUCH_TYPES = ["call", "meeting", "email_sent", "email_received"];
 
-interface WarmContact {
-  id: string;
-  full_name: string | null;
-  email: string | null;
-  stage: string;
-  followup_status: string | null;
-  created_at: string;
-  last_heard_from_at: string | null;
-}
-
-interface Touches {
-  /** Първи истински контакт с човека — оттук се мери кръгът. */
-  firstTalk: number | null;
-  /** Последно докосване от която и да е страна. */
-  lastTouch: number | null;
-  /** Последното НАШЕ писмо. */
-  lastEmail: number | null;
-  /** Изпратените стъпки — по ключ. */
-  sentKeys: Set<string>;
-  /** Човекът е казал „стига". */
-  optedOut: boolean;
-}
+/** Пауза между две писма от един подател — Resend приема ~2 заявки в секунда. */
+const SEND_PAUSE_MS = 300;
 
 const DAY = 86_400_000;
 
-/**
- * Загубените и незаинтересованите получават същото съдържание, но на половин
- * темпо. „Не сега" почти никога не значи „никога" — значи „по-рядко". Спира се
- * само с отписване, което е решение на човека отсреща, не наша преценка.
- */
-function paceFor(c: Pick<WarmContact, "stage" | "followup_status">): number {
-  return c.stage === "lost" || c.followup_status === "not_interested" ? 2 : 1;
-}
-
-/**
- * Началото на топлия кръг за един контакт.
- *
- * Първо истинско докосване, ако има такова. Ако няма — 12 дни след влизането,
- * тоест точно когато студената поредица си е казала думата и е замълчала.
- */
-export function warmStartAt(c: WarmContact, t: Touches): number {
-  const candidates = [
-    t.firstTalk,
-    c.last_heard_from_at ? new Date(c.last_heard_from_at).getTime() : null,
-    new Date(c.created_at).getTime() + COLD_TAIL_DAYS * DAY,
-  ].filter((x): x is number => x !== null);
-  return Math.min(...candidates);
-}
-
-/**
- * Следващата стъпка за този контакт — или причината да мълчим.
- *
- * Върви по РЕДА на писмата, а не по календара: който влиза късно, пак минава
- * през цялото съдържание отначало. Календарът решава само КОГА, не КОЕ.
- * Редът е: пътеката за неговия етап, после общият кръг. Смени ли се етапът
- * (оферта след разговор), следващото писмо е първото от новата пътека —
- * ключовете са различни, така че нищо вече пратено не се повтаря.
- */
-export function nextWarmStep(
-  c: WarmContact,
-  t: Touches,
-  now: number
-): { step: SequenceStep; track: WarmTrack } | { skip: string } {
-  if (EXCLUDED_STAGES.includes(c.stage)) return { skip: "stage_excluded" };
-  if (t.optedOut) return { skip: "opted_out" };
-  if (!c.email) return { skip: "no_email" };
-
-  const pace = paceFor(c);
-
-  const lastTouch = t.lastTouch ?? 0;
-  if (lastTouch && now - lastTouch > MAX_SILENCE_DAYS * DAY) return { skip: "too_cold" };
-  if (!lastTouch && now - new Date(c.created_at).getTime() > MAX_SILENCE_DAYS * DAY) {
-    return { skip: "too_cold" };
-  }
-
-  // Току-що сме говорили — човекът няма нужда от писмо утре сутрин.
-  if (lastTouch && now - lastTouch < QUIET_DAYS * DAY) return { skip: "just_talked" };
-
-  const track = trackFor(c, t.firstTalk !== null);
-  const steps = warmStepsFor(track);
-  const ctx: BuildCtx = { stage: c.stage, followupStatus: c.followup_status };
-
-  const start = warmStartAt(c, t);
-  if (now - start < steps[0].afterDays * pace * DAY) return { skip: "not_started" };
-
-  const step = steps.find((s) => !t.sentKeys.has(s.key) && !s.skipFor?.(ctx));
-  if (!step) return { skip: "sequence_done" };
-
-  // Между две наши писма стои разстояние, независимо кой ги е пратил — ръчният
-  // имейл на Ивайло също се брои, иначе автоматиката говори върху него.
-  // Писмата след оферта вървят по-начесто (`gapDays`); след „трите врати"
-  // темпото пада наполовина — оттам идва само новото, по-рядко.
-  const slow = t.sentKeys.has(CLOSING_KEY) ? 2 : 1;
-  const gap = (step.gapDays ?? MIN_GAP_DAYS) * pace * slow;
-  if (t.lastEmail && now - t.lastEmail < gap * DAY) return { skip: "too_soon" };
-
-  return { step, track };
-}
+/** Обратна съвместимост — правилата живеят в warm-sequence-rules.ts. */
+export { nextWarmStep, warmStartAt } from "./warm-sequence-rules";
 
 /** Изпраща една топла стъпка. Идемпотентно по (contact_id, step.key). */
 export async function sendWarmStep(args: {
@@ -173,21 +83,42 @@ export async function sendWarmStep(args: {
   followupStatus?: string | null;
   track?: WarmTrack;
   step: SequenceStep;
+  /** 🏢 / 🎓 — без стойност 🏢 */
+  produkt?: Audience;
+  /** 🎓 дал съгласие — без линка „Да, пращай ми“ */
+  consent?: boolean;
+  flow?: Flow;
 }): Promise<{ sent: boolean; skipped?: string; error?: string }> {
   const { supabase, contactId, to, fullName, stage, followupStatus, track, step } = args;
+  const audience: Audience = args.produkt ?? "ai_avtomatizacii";
 
-  const { data: already } = await supabase
+  // .limit(1), не .maybeSingle(): при два записа за една стъпка maybeSingle
+  // връща грешка без данни — и писмото тръгваше пак (10.11.2026).
+  const { data: already, error: alreadyErr } = await supabase
     .from("contact_activities")
     .select("id")
     .eq("contact_id", contactId)
     .eq("activity_type", "email_sent")
     .contains("metadata", { seq_step: step.key })
-    .maybeSingle();
-  if (already) return { sent: false, skipped: "already_sent" };
+    .limit(1);
+  if (alreadyErr) return { sent: false, skipped: "already_check_failed" };
+  if (already && already.length > 0) return { sent: false, skipped: "already_sent" };
 
-  const ctx: BuildCtx = { contactId, stage, followupStatus, unsubscribeUrl: unsubscribeUrl(contactId) };
-  const { html, text } = step.build(firstName(fullName), ctx);
-  const subject = subjectFor(step, ctx);
+  const flow: Flow = args.flow ?? warmFlowOf(step.key, track ?? "obshta", audience);
+  const unsub = unsubscribeUrl(contactId);
+  const ctx: BuildCtx = {
+    contactId,
+    stage,
+    followupStatus,
+    unsubscribeUrl: unsub,
+    produkt: audience,
+    src: step.key,
+    consentUrl: wantsConsentLink({ audience, consent: !!args.consent, flow, step }) ? consentUrl(contactId) : undefined,
+  };
+  const name = firstName(fullName);
+  const { html, text } = step.build(name, ctx);
+  // Писмата от 9 думи и залезът имат за тема името (temaSIme, steps-firmi-v2.ts).
+  const subject = temaSIme({ ...step, subject: subjectFor(step, ctx) }, name);
 
   // Тестовият режим праща всичко на един адрес — така целият кръг се чете от
   // истинска пощенска кутия, преди да тръгне към хора.
@@ -195,12 +126,16 @@ export async function sendWarmStep(args: {
   const recipient = testTo || to;
   const finalSubject = testTo ? `[тест → ${to}] ${subject}` : subject;
 
-  const res = await sendEmail({
+  const res = await deliverSequenceEmail({
+    audience,
     to: recipient,
     subject: finalSubject,
     html,
     text,
-    replyTo: process.env.EMAIL_REPLY_TO || "emmgivailopetev38@gmail.com",
+    unsubscribeUrl: unsub,
+    flow: "warm_sequence",
+    stepKey: step.key,
+    idempotencyKey: `warm:${contactId}:${step.key}${testTo ? ":test" : ""}`,
   });
 
   if (res.error) {
@@ -209,7 +144,7 @@ export async function sendWarmStep(args: {
       activity_type: "note",
       title: `Топлият имейл не тръгна (${step.key})`,
       body: res.error,
-      metadata: { warm_step_failed: step.key },
+      metadata: { warm_step_failed: step.key, produkt: audience, sender: res.sender },
       created_by: "warm_sequence",
     });
     return { sent: false, error: res.error };
@@ -219,136 +154,268 @@ export async function sendWarmStep(args: {
     contact_id: contactId,
     activity_type: "email_sent",
     title: `Топъл кръг · ${subject}`,
-    body: `Автоматично писмо до ${to}. Отговорите идват в Gmail-а.`,
-    metadata: { seq_step: step.key, warm: true, warm_track: track ?? null, resend_id: res.id, to: recipient, auto: true },
+    body: `Автоматично писмо${audience === "programa" ? " (🎓 програмата)" : ""} до ${to}. Отговорите идват на ${replyToAddress()}.`,
+    metadata: {
+      seq_step: step.key,
+      warm: true,
+      warm_track: track ?? null,
+      warm_flow: flow,
+      produkt: audience,
+      sender: res.sender,
+      resend_id: res.id,
+      to: recipient,
+      auto: true,
+    },
     created_by: "warm_sequence",
   });
   return { sent: true };
+}
+
+interface WarmRow extends WarmContact {
+  phone: string | null;
+  source: string | null;
+  company: string | null;
+  business: string | null;
+}
+
+export interface WarmDetail {
+  contact_id: string;
+  name: string | null;
+  step: string;
+  track: WarmTrack;
+  audience: Audience;
+  flow: Flow;
+}
+
+export interface WarmResult {
+  mode: "off" | "dry" | "live";
+  v2: boolean;
+  checked: number;
+  sent: number;
+  skipped: Record<string, number>;
+  details: WarmDetail[];
 }
 
 /**
  * Един такт на топлия кръг. Върви в дневния крон, след студената поредица.
  *
  * Праща наистина. `WARM_SEQUENCE_ENABLED=false` го спира изцяло, `=dry` го
- * връща в пробен режим — смята кого би докоснал и не праща нищо. До 05.09.2026
- * пробният режим беше по подразбиране, докато Ивайло не прочете 24-те писма;
- * прочете ги и каза „довърши на 100%", затова редът се обърна тук, в кода —
- * ключът във Vercel не можеше да бъде сложен от тази страна.
+ * връща в пробен режим — смята кого би докоснал и не праща нищо.
  */
-export async function runWarmSequence(supabase: Sb): Promise<{
-  mode: "off" | "dry" | "live";
-  checked: number;
-  sent: number;
-  skipped: Record<string, number>;
-  details: Array<{ contact_id: string; name: string | null; step: string; track: WarmTrack }>;
-}> {
+export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } = {}): Promise<WarmResult> {
   const enabled = (process.env.WARM_SEQUENCE_ENABLED ?? "").toLowerCase();
   const mode: "off" | "dry" | "live" = enabled === "false" ? "off" : enabled === "dry" ? "dry" : "live";
-  const out = {
-    mode,
-    checked: 0,
-    sent: 0,
-    skipped: {} as Record<string, number>,
-    details: [] as Array<{ contact_id: string; name: string | null; step: string; track: WarmTrack }>,
-  };
+  const v2 = nurtureV2();
+  const out: WarmResult = { mode, v2, checked: 0, sent: 0, skipped: {}, details: [] };
   if (mode === "off") return out;
+  const skip = (why: string) => (out.skipped[why] = (out.skipped[why] ?? 0) + 1);
 
-  const floor = new Date(Date.now() - MAX_SILENCE_DAYS * DAY).toISOString();
+  const now = Date.now();
+  // v2: и до 180 дни назад (9-те думи), и загубените (само „не вдигна“, ако никога не са вдигнали).
+  const floor = new Date(now - (v2 ? D_MAX_DAYS : MAX_SILENCE_DAYS) * DAY).toISOString();
+  const excluded = `(${(v2 ? EXCLUDED_STAGES.filter((s) => s !== "lost") : EXCLUDED_STAGES).join(",")})`;
 
-  const { data: rows } = await supabase
-    .from("contacts")
-    .select("id, full_name, email, stage, followup_status, created_at, last_heard_from_at, updated_at")
-    .not("stage", "in", `(${EXCLUDED_STAGES.join(",")})`)
-    .not("email", "is", null)
-    .gte("updated_at", floor)
-    .order("updated_at", { ascending: false })
-    .limit(300);
-
-  const contacts = (rows ?? []) as WarmContact[];
+  // Всичко се чете на страници (allRows). До 10.11.2026 тук имаше .limit(300) и
+  // кръгът не виждаше част от пратените писма и отказите. Не се прочете ли нещо —
+  // грешката се хвърля ПРЕДИ първото писмо: днес не тръгва нищо, а сутрешният
+  // отчет казва „Топлият кръг: грешка — …“ вместо тих празен ден.
+  const contacts = await rowsOrThrow<WarmRow>("хората", (from, to) =>
+    supabase
+      .from("contacts")
+      .select("id, full_name, email, phone, stage, followup_status, created_at, last_heard_from_at, updated_at, source, company, business")
+      .not("stage", "in", excluded)
+      .not("email", "is", null)
+      // Тригерът contact_activities_bump_parent мести updated_at при всяка нова
+      // активност (вкл. нашите писма) — затова този прозорец не изпуска никого.
+      .gte("updated_at", floor)
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
   if (contacts.length === 0) return out;
+
+  const [acts, bookings, optOuts, produkti, consents, sentToday] = await Promise.all([
+    loadSignalActivities(supabase, contacts.map((c) => c.id)),
+    loadBookingIndex(supabase),
+    loadOptOuts(supabase),
+    produktZaKontakti(supabase, contacts),
+    v2 ? loadConsents(supabase) : Promise.resolve({ ids: new Set<string>(), emails: new Set<string>() }),
+    loadSentToday(supabase, now),
+  ]).catch((e) => {
+    throw new Error(`топлият кръг: ${e instanceof Error ? e.message : String(e)}`);
+  });
 
   // Клиентите не получават автоматични писма. Не се знае ли кои са — днес
   // не тръгва нищо, утре пак: пропуснато писмо е по-евтино от писмо до клиент.
   let clients: Map<string, ClientWhy>;
   try {
     clients = await loadClientMap(contacts, supabase);
-  } catch {
-    out.skipped.client_check_failed = contacts.length;
-    return out;
+  } catch (e) {
+    throw new Error(`топлият кръг не провери кои са клиенти: ${e instanceof Error ? e.message : String(e)}`);
   }
 
-  const ids = contacts.map((c) => c.id);
-  const { data: acts } = await supabase
-    .from("contact_activities")
-    .select("contact_id, activity_type, occurred_at, created_at, metadata")
-    .in("contact_id", ids)
-    .order("occurred_at", { ascending: true });
-
-  const byContact = new Map<string, Touches>();
+  // ── 1. Решенията — чисти, за всички (warm-sequence-rules.ts) ─────────────
+  type Plan = { c: WarmRow; step: SequenceStep; track: WarmTrack; audience: Audience; flow: Flow; consent: boolean; lastEmail: number };
+  const plans: Plan[] = [];
   for (const c of contacts) {
-    byContact.set(c.id, { firstTalk: null, lastTouch: null, lastEmail: null, sentKeys: new Set(), optedOut: false });
-  }
-  for (const a of acts ?? []) {
-    const t = byContact.get(a.contact_id);
-    if (!t) continue;
-    const meta = (a.metadata ?? {}) as Record<string, unknown>;
-    if (meta.email_opt_out === true) t.optedOut = true;
-    if (typeof meta.seq_step === "string") t.sentKeys.add(meta.seq_step);
-    if (!TOUCH_TYPES.includes(a.activity_type)) continue;
-    const at = new Date(a.occurred_at ?? a.created_at).getTime();
-    if (Number.isNaN(at)) continue;
-    if (a.activity_type === "call" || a.activity_type === "meeting") {
-      t.firstTalk = t.firstTalk === null ? at : Math.min(t.firstTalk, at);
-    }
-    if (a.activity_type === "email_sent") {
-      t.lastEmail = t.lastEmail === null ? at : Math.max(t.lastEmail, at);
-    }
-    t.lastTouch = t.lastTouch === null ? at : Math.max(t.lastTouch, at);
-  }
-
-  const now = Date.now();
-  for (const c of contacts) {
-    if (out.sent >= MAX_PER_RUN) break;
     out.checked++;
-
     const clientWhy = clients.get(c.id);
     if (clientWhy) {
-      const key = `client_${clientWhy}`;
-      out.skipped[key] = (out.skipped[key] ?? 0) + 1;
+      skip(`client_${clientWhy}`);
       continue;
     }
+    // „➕ Нов лийд“ на ръка — хората от мрежата на екипа не получават автоматични писма (11.12.2026)
+    if (eRuchenLiid(c.source)) {
+      skip("ruchen_liid");
+      continue;
+    }
+    const audience = audienceFor(produkti.get(c.id) ?? null, c.source);
+    if (!audience) {
+      skip("no_audience");
+      continue;
+    }
+    const mine = acts.get(c.id) ?? [];
+    const sig = talkSignals({ activities: mine, bookings: bookingsFor(bookings, c), lastHeardFromAt: c.last_heard_from_at, now });
+    const consent = hasConsent(consents, c);
+    const t: Touches = {
+      firstTalk: sig.firstTalkAt,
+      lastTouch: null,
+      lastEmail: null,
+      sentKeys: new Set(),
+      sentAt: new Map(),
+      optedOut: isOptedOut(optOuts, c),
+      talked: sig.talked,
+      lastTalk: sig.lastTalkAt,
+      calls: sig.calls,
+      saidNo: sig.saidNo,
+      heldMeeting: sig.heldMeeting,
+      noShowOpen: sig.noShowOpen,
+      lastNoShowAt: sig.lastNoShowAt,
+      futureBooking: sig.futureBooking,
+      missedByUsOpen: sig.missedByUsOpen,
+      meetingUnmarkedOpen: sig.meetingUnmarkedOpen,
+      lastReplyAt: sig.lastReplyAt,
+      lastReactionAt: sig.lastReactionAt,
+      consent,
+    };
+    for (const a of mine) {
+      const at = Date.parse(a.occurred_at ?? a.created_at);
+      if (!Number.isFinite(at)) continue;
+      const meta = (a.metadata ?? {}) as Record<string, unknown>;
+      if (a.activity_type === "email_sent") {
+        if (typeof meta.seq_step === "string") {
+          t.sentKeys.add(meta.seq_step);
+          t.sentAt!.set(meta.seq_step, Math.max(t.sentAt!.get(meta.seq_step) ?? 0, at));
+        }
+        t.lastEmail = t.lastEmail === null ? at : Math.max(t.lastEmail, at);
+      }
+      if (!TOUCH_TYPES.includes(a.activity_type)) continue;
+      // Предстояща среща е в бъдещето — допирът е днес, не тогава.
+      const touchAt = Math.min(at, now);
+      t.lastTouch = t.lastTouch === null ? touchAt : Math.max(t.lastTouch, touchAt);
+    }
 
-    const t = byContact.get(c.id)!;
-    const decision = nextWarmStep(c, t, now);
+    const decision = nextWarmStep(c, t, now, { v2, audience });
     if ("skip" in decision) {
-      out.skipped[decision.skip] = (out.skipped[decision.skip] ?? 0) + 1;
+      skip(decision.skip);
       continue;
     }
-
-    if (mode === "dry") {
-      out.details.push({ contact_id: c.id, name: c.full_name, step: decision.step.key, track: decision.track });
-      out.skipped.dry_run = (out.skipped.dry_run ?? 0) + 1;
-      continue;
-    }
-
-    const res = await sendWarmStep({
-      supabase,
-      contactId: c.id,
-      to: c.email!,
-      fullName: c.full_name,
-      stage: c.stage,
-      followupStatus: c.followup_status,
-      track: decision.track,
+    plans.push({
+      c,
       step: decision.step,
+      track: decision.track,
+      audience,
+      flow: warmFlowOf(decision.step.key, decision.track, audience),
+      consent,
+      lastEmail: t.lastEmail ?? 0,
     });
-    if (res.sent) {
-      out.sent++;
-      out.details.push({ contact_id: c.id, name: c.full_name, step: decision.step.key, track: decision.track });
-    } else {
-      const why = res.skipped ?? res.error ?? "unknown";
-      out.skipped[why] = (out.skipped[why] ?? 0) + 1;
-    }
   }
+
+  // ── 2. Редът: C1 („не се яви“) първо, после най-дълго чакалите ───────────
+  // Таванът е на ден, а чакащите са стотици — старата подредба по updated_at
+  // даваше реда винаги на едни и същи картони.
+  plans.sort((a, b) => {
+    const ca = C1_KEYS.includes(a.step.key) ? 0 : 1;
+    const cb = C1_KEYS.includes(b.step.key) ? 0 : 1;
+    return ca - cb || a.lastEmail - b.lastEmail;
+  });
+
+  // ── 3. Таваните: на пускане (🏢 35 / 🎓 40), на ден за подател (60), 9-те думи (15/ден) ──
+  const left: Record<Sender, number> = {
+    promarketing: DAILY_CAP.ai_avtomatizacii - sentToday.bySender.promarketing,
+    ivailopetev: DAILY_CAP.programa - sentToday.bySender.ivailopetev,
+  };
+  const perRun: Record<Audience, number> = { ai_avtomatizacii: 0, programa: 0 };
+  const d9Left: Record<Audience, number> = {
+    ai_avtomatizacii: D_PER_DAY - sentToday.d9.ai_avtomatizacii,
+    programa: D_PER_DAY - sentToday.d9.programa,
+  };
+  const sentTo = new Set<string>();
+  const lanes = new Map<Sender, Plan[]>();
+  for (const p of plans) {
+    // Два картона с един имейл → едно писмо, не две в една сутрин.
+    const email = normEmail(p.c.email);
+    if (email && sentTo.has(email)) {
+      skip("same_email_today");
+      continue;
+    }
+    const sender = senderFor(p.audience);
+    const isC1 = C1_KEYS.includes(p.step.key);
+    if (!isC1 && perRun[p.audience] >= WARM_MAX_PER_RUN[p.audience]) {
+      skip("run_cap");
+      continue;
+    }
+    if (!isC1 && left[sender] <= 0) {
+      skip("daily_cap");
+      continue;
+    }
+    if (D_KEYS.includes(p.step.key)) {
+      if (d9Left[p.audience] <= 0) {
+        skip("d_cap");
+        continue;
+      }
+      d9Left[p.audience]--;
+    }
+    perRun[p.audience]++;
+    left[sender]--;
+    if (email) sentTo.add(email);
+    if (mode === "dry") {
+      out.details.push({ contact_id: p.c.id, name: p.c.full_name, step: p.step.key, track: p.track, audience: p.audience, flow: p.flow });
+      skip("dry_run");
+      continue;
+    }
+    lanes.set(sender, [...(lanes.get(sender) ?? []), p]);
+  }
+
+  // ── 4. Изпращането — двата подателя едновременно, всеки със своята пауза ──
+  await Promise.all(
+    [...lanes.values()].map(async (lane) => {
+      for (const p of lane) {
+        if (opts.deadline && Date.now() > opts.deadline) {
+          skip("deadline");
+          continue;
+        }
+        const res = await sendWarmStep({
+          supabase,
+          contactId: p.c.id,
+          to: p.c.email!,
+          fullName: p.c.full_name,
+          stage: p.c.stage,
+          followupStatus: p.c.followup_status,
+          track: p.track,
+          step: p.step,
+          produkt: p.audience,
+          consent: p.consent,
+          flow: p.flow,
+        });
+        if (res.sent) {
+          out.sent++;
+          out.details.push({ contact_id: p.c.id, name: p.c.full_name, step: p.step.key, track: p.track, audience: p.audience, flow: p.flow });
+        } else skip(res.skipped ?? res.error ?? "unknown");
+        await pause(SEND_PAUSE_MS);
+      }
+    })
+  );
 
   return out;
 }

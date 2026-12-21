@@ -28,7 +28,7 @@ describe("sreshta-saobshtenia", () => {
     expect(t).toContain("Димитър съм от Pro Marketing");
     expect(t).toContain("в четвъртък (24.09) в 15:00 ч.");
     expect(t).toContain("https://meet.google.com/abc-defg-hij");
-    expect(t).toContain("45 минути");
+    expect(t).toContain("60 минути");
     expect(t).not.toMatch(/безпокоя|губя времето|гоня/);
   });
 

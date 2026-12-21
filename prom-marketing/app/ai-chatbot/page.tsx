@@ -4,6 +4,7 @@ import { PillarPage } from "@/components/seo/PillarPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, abs } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Стълб №3 — „чатбот за сайт" / „AI чатбот на български".
@@ -25,7 +26,7 @@ const DESCRIPTION =
   "AI чатбот за сайт, Messenger, Instagram и Viber на естествен български — " +
   "квалифицира клиента и подава готовото запитване на теб. Пуска се за 7-10 дни.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {
@@ -99,6 +100,8 @@ export default function Page() {
       />
 
       <PillarPage
+        scena="chat"
+        sceniSekcii={["filtar", "softuer"]}
         breadcrumb="AI чатбот"
         eyebrow="AI ЧАТБОТ"
         h1={

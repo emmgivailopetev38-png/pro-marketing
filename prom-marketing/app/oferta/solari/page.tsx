@@ -16,7 +16,6 @@
  */
 
 const PDF = "/oferta/solari/ProMarketing-za-Zhoro-Solari.pdf";
-const VOICE_PHONE = "+1 475 426 9084";
 
 const CSS = `
 .sol-doc{
@@ -969,19 +968,14 @@ export default function SolariPage() {
 
               <div className="phone">
                 <p>
-                  <b>Звънни на агента.</b> Това е гласовият асистент, за който ти казах — попитай го
+                  <b>Говори с агента.</b> Това е гласовият асистент, за който ти казах — попитай го
                   каквото искаш, той записва час за разговор. Същият може да отговаря на хората по
-                  програмата или да потвърждава срещи за колите. Ако не искаш да звъниш в чужбина,
-                  пробвай го от бутона на{" "}
+                  програмата или да потвърждава срещи за колите. Пробвай го от бутона на{" "}
                   <a href="https://promarketing.pw/glas" target="_blank" rel="noopener noreferrer">
                     promarketing.pw/glas
                   </a>{" "}
-                  — оттам е безплатно.
+                  — безплатно е.
                 </p>
-                <div className="num">
-                  <small>телефонът на агента</small>
-                  {VOICE_PHONE}
-                </div>
               </div>
 
               <div className="demos">

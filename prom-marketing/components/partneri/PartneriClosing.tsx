@@ -1,6 +1,6 @@
 "use client";
 import { Phone, Mail, Download } from "lucide-react";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openIvailoCalendar } from "@/lib/cal/embed";
 
 export function PartneriClosing() {
   return (
@@ -28,7 +28,7 @@ export function PartneriClosing() {
         </h2>
 
         <p className="mx-auto mt-12 max-w-2xl text-lg leading-relaxed text-[var(--color-text-secondary)] md:text-xl">
-          45-минутен разговор. Носи си конкретен клиент или сценарий — излизаш с
+          60-минутен разговор. Носи си конкретен клиент или сценарий — излизаш с
           реален план как изглежда изпълнението и колко струва.
         </p>
 
@@ -36,7 +36,7 @@ export function PartneriClosing() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => void openBookingPopup()}
+              onClick={() => void openIvailoCalendar()}
               className="group inline-flex items-center gap-3 rounded-full px-10 py-5 text-base font-bold tracking-wide transition-all md:text-lg"
               style={{
                 background: "var(--color-accent-cyan)",

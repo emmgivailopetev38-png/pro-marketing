@@ -19,14 +19,29 @@ describe("кое писмо е дължимо в крона", () => {
     expect(dueSequenceStep({ source: "voice_web", ageDays: 0.4 })).toBe(VOICE_LEAD_SEQUENCE[0]);
   });
 
-  it("от ден 2 нататък стъпките са общите — и за наръчника", () => {
-    expect(dueSequenceStep({ source: "meta_lead", ageDays: 2.1, formId: NARACHNIK_FORM })?.key).toBe("s2_smetkata");
-    expect(dueSequenceStep({ source: "meta_lead", ageDays: 5.5, formId: NARACHNIK_FORM })?.key).toBe("s3_demota");
-    expect(dueSequenceStep({ source: "meta_lead", ageDays: 12, formId: NARACHNIK_FORM })?.key).toBe("s4_posledno");
+  it("от ден 3 нататък стъпките са общите — и за наръчника (d3 / d7 / d11 от 11.12.2026)", () => {
+    const s1 = new Set(["s1_lichno"]);
+    const s12 = new Set(["s1_lichno", "s2_smetkata"]);
+    const s123 = new Set(["s1_lichno", "s2_smetkata", "s3_demota"]);
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 2.1, formId: NARACHNIK_FORM, sentKeys: s1 })).toBeNull();
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 3.1, formId: NARACHNIK_FORM, sentKeys: s1 })?.key).toBe("s2_smetkata");
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 7.1, formId: NARACHNIK_FORM, sentKeys: s12 })?.key).toBe("s3_demota");
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 12, formId: NARACHNIK_FORM, sentKeys: s123 })?.key).toBe("s4_posledno");
+  });
+
+  it("пропуснат ден не губи писмо: идва ПЪРВОТО непратено, не последното дължимо (бъг 6)", () => {
+    // ден 12, пратено е само s1 → s2, после s3, после s4 — по едно на ден
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 12, sentKeys: new Set(["s1_lichno"]) })?.key).toBe("s2_smetkata");
+  });
+
+  it("под 20 часа след предишното ни писмо — нищо", () => {
+    const sent = new Set(["s1_lichno"]);
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 4, sentKeys: sent, hoursSinceLastEmail: 5 })).toBeNull();
+    expect(dueSequenceStep({ source: "meta_lead", ageDays: 4, sentKeys: sent, hoursSinceLastEmail: 21 })?.key).toBe("s2_smetkata");
   });
 
   it("третото писмо не твърди, че сме му пратили демота — лийдът на наръчника не е получавал", () => {
-    const s3 = dueSequenceStep({ source: "meta_lead", ageDays: 5.5, formId: NARACHNIK_FORM });
+    const s3 = dueSequenceStep({ source: "meta_lead", ageDays: 7.5, formId: NARACHNIK_FORM, sentKeys: new Set(["s1_lichno", "s2_smetkata"]) });
     const { html, text } = s3!.build("Иван", { contactId: "c1" });
     expect(html).not.toContain("които ти пратих");
     expect(text).not.toContain("които ти пратих");

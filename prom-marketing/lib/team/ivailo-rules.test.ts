@@ -6,7 +6,11 @@ import {
   isAkademiaMessage,
   isAkademiaSignal,
   isIvailoTalk,
+  isManualGive,
+  isTakenFromTeam,
   ivailoClaim,
+  takenMark,
+  isSplitToIvailo,
   type BookingRef,
   type ContactRef,
   type SignalRow,
@@ -54,6 +58,41 @@ describe("Академията", () => {
     expect(isAkademiaSignal(form)).toBe(false);
     expect(isAkademiaMessage("Академия · Заявка за достъп")).toBe(true);
     expect(isAkademiaMessage("Искам сайт за академия по танци")).toBe(false);
+  });
+});
+
+describe("Академията веднага след рекламата → на екипа (12.11.2026)", () => {
+  const form = (at: string) =>
+    act("website_form", at, "🎓 Заявка от Академията", {
+      created_by: "website",
+      body: "Фирма/дейност: Наказателно право\nСъобщение: Академия · Заявка за достъп\nИван Радославов…: Чака отключване",
+    });
+  const note = (at: string) => act("note", at, "🎓 Академия · регистрира се — чака отключване", { created_by: "claude" });
+
+  it("форма от рекламата и минута по-късно заявка в Академията — не е на Ивайло (Иван Радославов)", () => {
+    const ivan: ContactRef = { ...person, source: "meta_lead", created_at: "2026-11-09T12:17:51Z" };
+    expect(ivailoClaim(ivan, [form("2026-11-09T12:18:37Z"), note("2026-11-10T06:30:00Z")], [], { now: NOW })).toBeNull();
+  });
+
+  it("повторна форма от рекламата (meta_lead) отваря прозореца и за стар картон (Валерия Стоева)", () => {
+    const old: ContactRef = { ...person, source: "meta_lead", created_at: "2026-09-17T11:25:17Z" };
+    const relead = act("meta_lead", "2026-11-09T15:11:06Z", "Meta lead · ПОКРАЙ РАБОТАТА", { created_by: "meta_webhook" });
+    expect(ivailoClaim(old, [relead, form("2026-11-09T15:12:00Z")], [], { now: NOW })).toBeNull();
+  });
+
+  it("регистрация седмици след рекламата — пак е на Ивайло (Денис Коев)", () => {
+    const denis: ContactRef = { ...person, source: "meta_lead", created_at: "2026-09-19T13:58:06Z" };
+    expect(ivailoClaim(denis, [note("2026-10-07T08:00:00Z")], [], { now: NOW })?.why).toBe("akademia");
+  });
+
+  it("картон, създаден от самата Академия, си остава на Ивайло", () => {
+    expect(ivailoClaim({ ...person, source: AKADEMIA_SOURCE, created_at: "2026-11-09T12:17:51Z" }, [], [], { now: NOW })?.why).toBe("akademia");
+  });
+
+  it("разговор с Ивайло след рекламата пак го прави негов", () => {
+    const ivan: ContactRef = { ...person, source: "meta_lead", created_at: "2026-11-09T12:17:51Z" };
+    const talk = act("call", "2026-11-10T10:00:00Z", "📞 Разговор с Ивайло · Говорихме", { created_by: "ivailo" });
+    expect(ivailoClaim(ivan, [form("2026-11-09T12:18:37Z"), talk], [], { now: new Date("2026-11-12T12:00:00Z") })?.why).toBe("talked");
   });
 });
 
@@ -148,6 +187,39 @@ describe("среща в календара на Ивайло", () => {
   });
 });
 
+describe("срещата на клоузъра (/ekip от 23.10.2026) не е среща с Ивайло", () => {
+  const NOW12 = new Date("2026-11-12T13:35:00Z");
+  const georgi = { team: true, team_member_id: "g1", outcome: "meeting", booking_id: "b-ivan" };
+
+  it("Георги записа Иван Радославов за пт 13.11, 18:00 — картата не казва „Има среща с Ивайло“", () => {
+    const rows = [
+      act("meeting", "2026-11-13T16:00:00Z", "Среща · пт 13.11, 18:00 · записа Джордж Мандаджиев", {
+        created_by: "Джордж Мандаджиев",
+        created_at: "2026-11-12T12:39:27Z",
+        metadata: georgi,
+      }),
+    ];
+    const b = { ...booking("b-ivan", "2026-11-13T16:00:00Z", "accepted", { email: "ivan@abv.bg" }, "2026-11-12T12:39:27Z"), source: "ekip" };
+    expect(ivailoClaim(person, rows, indexBookings([b]), { now: NOW12 })).toBeNull();
+  });
+
+  it("и след срещата (проведена или „не се яви“) човекът си остава на екипа", () => {
+    const b = { ...booking("b1", "2026-11-05T12:00:00Z", "no_show", { phone: "0888111222" }, "2026-11-04T12:29:49Z"), source: "ekip" };
+    expect(ivailoClaim(person, [], [b], { now: NOW12 })).toBeNull();
+  });
+
+  it("срещата, записана от Димитър (до 21.10), си остава среща с Ивайло", () => {
+    const b = { ...booking("b1", "2026-10-08T13:15:00Z", "completed", { email: "ivan@abv.bg" }, "2026-10-05T18:00:00Z"), source: "ekip" };
+    expect(ivailoClaim(person, [], [b], { now: NOW12 })?.why).toBe("meeting");
+  });
+
+  it("среща в календара на Ивайло (Хермес, Cal.com) до срещата на клоузъра — пак е на Ивайло", () => {
+    const closer = { ...booking("b1", "2026-11-13T16:00:00Z", "accepted", { email: "ivan@abv.bg" }, "2026-11-12T12:39:27Z"), source: "ekip" };
+    const ivailos = { ...booking("b2", "2026-11-16T13:00:00Z", "accepted", { email: "ivan@abv.bg" }, "2026-11-12T11:00:00Z"), source: "hermes" };
+    expect(ivailoClaim(person, [], [closer, ivailos], { now: NOW12 })).toMatchObject({ why: "meeting", meetingAt: "2026-11-16T13:00:00Z" });
+  });
+});
+
 describe("надписът", () => {
   it("Академията е по-силна от срещата; надписът е за Димитър", () => {
     const b = booking("b1", "2026-10-08T13:15:00Z", "accepted", { email: "ivan@abv.bg" });
@@ -173,5 +245,85 @@ describe("„пак остави данни“ (relead) не отнема чов
     // за сравнение: изричното даване от Ивайло след разговора го прави на екипа
     const given = act("team_assigned", "2026-10-06T10:00:00Z", "🤝 Дадено на Димитър", { created_by: "Ивайло", metadata: { kind: "given" } });
     expect(ivailoClaim(person, [talk, given], [], { now: NOW })).toBeNull();
+  });
+});
+
+describe("🚫 махнат от звъненето на екипа (евро програмата, 11.11.2026)", () => {
+  const taken = act("team_assigned", "2026-11-11T10:00:00Z", "🚫 Махнат от звъненето на Георги · евро програмата (АЗ)", {
+    created_by: "claude",
+    metadata: takenMark("Евро програмата (АЗ) — не е за звънене от екипа"),
+  });
+  const NOW2 = new Date("2026-11-11T12:00:00Z");
+
+  it("следата е знак — картонът излиза от опашката на екипа, надписът казва защо", () => {
+    expect(isTakenFromTeam(taken)).toBe(true);
+    const c = ivailoClaim(person, [taken], [], { now: NOW2 });
+    expect(c?.why).toBe("taken");
+    expect(c?.label).toBe("🚫 Махнат от звъненето на екипа — човек на Ивайло. Не му звъни.");
+  });
+
+  it("не се чете като „🤝 даден на екипа“ и обикновеният „продавач“ не е знак", () => {
+    expect(isManualGive(taken)).toBe(false);
+    const sales = act("team_assigned", "2026-11-09T07:43:00Z", "🎯 Обаждането → Джордж го води", { metadata: { kind: "sales", to_member_id: "m1" } });
+    expect(isTakenFromTeam(sales)).toBe(false);
+    expect(ivailoClaim(person, [sales], [], { now: NOW2 })).toBeNull();
+  });
+
+  it("важи и за напомнянията, макар да е от днес (`before`)", () => {
+    expect(ivailoClaim(person, [taken], [], { now: NOW2, before: new Date("2026-11-11T00:00:00Z") })?.why).toBe("taken");
+  });
+
+  it("Ивайло го дава пак на екипа СЛЕД това — на екипа е; дадено ПРЕДИ — остава махнат", () => {
+    const after = act("team_assigned", "2026-11-12T09:00:00Z", "🤝 Дадено на Георги", { created_by: "Ивайло", metadata: { kind: "given" } });
+    const before = act("team_assigned", "2026-11-09T09:00:00Z", "🤝 Дадено на Георги", { created_by: "Ивайло", metadata: { kind: "given" } });
+    expect(ivailoClaim(person, [taken, after], [], { now: NOW2 })).toBeNull();
+    expect(ivailoClaim(person, [before, taken], [], { now: NOW2 })?.why).toBe("taken");
+  });
+
+  it("нова заявка от друга реклама (relead) СЛЕД това — пак е за звънене; relead ПРЕДИ това не го връща", () => {
+    const relead = (at: string) => act("team_assigned", at, "🔁 Пак остави данни", { created_by: "meta_webhook", metadata: { kind: "relead" } });
+    expect(ivailoClaim(person, [taken, relead("2026-11-13T08:00:00Z")], [], { now: new Date("2026-11-13T12:00:00Z") })).toBeNull();
+    expect(ivailoClaim(person, [relead("2026-11-10T08:00:00Z"), taken], [], { now: NOW2 })?.why).toBe("taken");
+  });
+
+  it("върнат на екипа и после говорил с Ивайло — надписът е за разговора, не за старото махане", () => {
+    const give = act("team_assigned", "2026-11-12T09:00:00Z", "🤝 Дадено на Георги", { created_by: "Ивайло", metadata: { kind: "given" } });
+    const talk = act("call", "2026-11-13T10:00:00Z", "📞 Разговор с Ивайло · Говорихме", { created_by: "ivailo" });
+    expect(ivailoClaim(person, [taken, give, talk], [], { now: new Date("2026-11-14T12:00:00Z") })?.why).toBe("talked");
+  });
+});
+
+describe("👤 50/50 — лийдът е на Ивайло (12.11.2026)", () => {
+  const split = act("team_assigned", "2026-11-12T10:00:00Z", "👤 Води: Ивайло", {
+    created_by: "система",
+    metadata: takenMark("Нов лийд от рекламата · 50/50 → води Ивайло", { split: true }),
+  });
+  const NOW3 = new Date("2026-11-12T12:00:00Z");
+
+  it("екипът не го вижда, а нова заявка от рекламата (relead) НЕ го връща на екипа", () => {
+    expect(isSplitToIvailo(split)).toBe(true);
+    expect(ivailoClaim(person, [split], [], { now: NOW3 })?.why).toBe("taken");
+    const relead = act("team_assigned", "2026-11-13T08:00:00Z", "🔁 Пак остави данни", { created_by: "meta_webhook", metadata: { kind: "relead" } });
+    expect(ivailoClaim(person, [split, relead], [], { now: new Date("2026-11-13T12:00:00Z") })?.why).toBe("taken");
+  });
+
+  it("само изричното „🤝 Дай на екипа“ от Ивайло го дава на Георги", () => {
+    const give = act("team_assigned", "2026-11-13T09:00:00Z", "🤝 Дадено на Георги", { created_by: "Ивайло", metadata: { kind: "given" } });
+    expect(ivailoClaim(person, [split, give], [], { now: new Date("2026-11-13T12:00:00Z") })).toBeNull();
+  });
+
+  it("обикновеното махане не е 50/50", () => {
+    expect(isSplitToIvailo(act("team_assigned", "2026-11-11T10:00:00Z", "🚫", { metadata: takenMark("евро") }))).toBe(false);
+  });
+});
+
+describe("SIGNAL_OR_FILTER (една заявка вместо четири, 15.12.2026)", () => {
+  it("съдържа четирите условия в синтаксиса на PostgREST", async () => {
+    const { SIGNAL_OR_FILTER, CLAIM_ACTIVITY_TYPES } = await import("./ivailo-rules");
+    expect(SIGNAL_OR_FILTER).toContain(`activity_type.in.(${CLAIM_ACTIVITY_TYPES.join(",")})`);
+    expect(SIGNAL_OR_FILTER).toContain("created_by.eq.akademia");
+    expect(SIGNAL_OR_FILTER).toContain("and(activity_type.eq.note,title.ilike.%Академи%)");
+    expect(SIGNAL_OR_FILTER).toContain("activity_type.eq.meta_lead");
+    expect(SIGNAL_OR_FILTER.split(",and(").length).toBe(2);
   });
 });

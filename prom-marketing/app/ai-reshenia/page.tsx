@@ -20,10 +20,12 @@ import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { AgentChatViz, DashboardViz, LevelsViz } from "@/components/store/StoreViz";
 import { OrderDialog } from "@/components/store/OrderDialog";
+import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 import { OFFERS } from "@/lib/webinar/config";
 
 import { PageSchema } from "@/components/seo/PageSchema";
-export const metadata: Metadata = {
+import { withSocial } from "@/lib/seo/social";
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/ai-reshenia" },
   // Страницата се казваше „Магазин" — неточно име за нещо, което продава
   // услуги и обучения, а не стоки. „AI решения" е и вярното описание, и
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
   title: { absolute: "AI решения за бизнес — агенти, системи, обучения" },
   description:
     "AI чат и гласови агенти, CRM системи на нива, пакети сайт + CRM + реклами, обучения и абонаментна поддръжка. Подредени по нива.",
-};
+});
 
 /**
  * /ai-reshenia — каталогът на ProMarketing: услугите, системите и обученията,
@@ -127,13 +129,17 @@ const COLOR_MAP: Record<string, { border: string; text: string; bg: string }> = 
   emerald: { border: "border-emerald-400/40", text: "text-emerald-300", bg: "rgba(52,211,153,0.09)" },
 };
 
-function CategoryHead({ n, title, sub }: { n: string; title: string; sub: string }) {
+function CategoryHead({ n, title, sub, scena }: { n: string; title: string; sub: string; scena?: Vid3D }) {
   return (
     <SectionReveal>
-      <div className="mb-7">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">{n}</p>
-        <h2 className="mt-2 text-2xl font-bold md:text-3xl">{title}</h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">{sub}</p>
+      <div className={scena ? "mb-7 pm3d-kat" : "mb-7"}>
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">{n}</p>
+          <h2 className="mt-2 text-2xl font-bold md:text-3xl">{title}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400">{sub}</p>
+        </div>
+        {/* 20.12.2026 — 3D сцена на категорията (components/scena3d) */}
+        {scena ? <Scena3D vid={scena} razmer="karta" ton="tamno" /> : null}
       </div>
     </SectionReveal>
   );
@@ -168,8 +174,10 @@ export default function MagazinPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[15px] text-slate-400">
             Учиш се сам, работиш с ментор — или ние строим вместо теб. Директна покупка със
-            Stripe за обученията; системите тръгват от безплатен 45-минутен разговор.
+            Stripe за обученията; системите тръгват от безплатен 60-минутен разговор.
           </p>
+          {/* 20.12.2026 — 3D: трите нива (учиш се, с ментор, ние строим) като стъпала */}
+          <Scena3D vid="niva" razmer="golyama" ton="tamno" className="mx-auto mt-6 max-w-xl" />
         </div>
       </section>
 
@@ -177,6 +185,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-10">
         <CategoryHead
           n="① Обучения · директна покупка"
+          scena="softuer"
           title="Научи се да строиш агенти и системи"
           sub="Започваш веднага след плащане. 14-дневна гаранция „връщане на парите” за курсовете."
         />
@@ -215,6 +224,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="② AI Агенти · внедряваме или те учим"
+          scena="chat"
           title="Работници, които не спят"
           sub="Чат, глас и трейдинг — агентът поема повтарящата се работа. Обхвата уточняваме заедно, според обема."
         />
@@ -256,6 +266,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="③ Системи · CRM достъпи на нива"
+          scena="crm"
           title="Ние строим — ти управляваш"
           sub="Всяко ниво надгражда предишното. Започваш откъдето ти трябва; детайлите са на /plan."
         />
@@ -264,7 +275,7 @@ export default function MagazinPage() {
             <LevelsViz />
           </div>
         </SectionReveal>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {LEVELS.map((l, i) => {
             const cm = COLOR_MAP[l.color];
             return (
@@ -312,6 +323,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="④ Пакети по бизнес · виж живото демо"
+          scena="integracii"
           title="Готови машини за твоя бранш"
           sub="Кликни демото — виждаш системата, която ще получиш, още преди да сме говорили."
         />
@@ -345,6 +357,7 @@ export default function MagazinPage() {
       <section className="mx-auto max-w-6xl px-6 py-12">
         <CategoryHead
           n="⑤ Абонаменти"
+          scena="marketing"
           title="Системата жива — всеки месец"
           sub="След изграждането: поддръжка, нови автоматизации и управление на рекламите."
         />
@@ -366,14 +379,14 @@ export default function MagazinPage() {
           <div className="rounded-[28px] border border-cyan-400/25 bg-[rgba(7,14,16,0.8)] p-8">
             <h2 className="text-2xl font-bold">Не си сигурен кое ниво е за теб?</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-              45 минути разговор — казваме ти честно откъде да започнеш (често отговорът е
+              60 минути разговор — казваме ти честно откъде да започнеш (често отговорът е
               безплатното обучение).
             </p>
             <Link
               href="/booking"
               className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-[var(--color-accent-cyan)] px-8 py-4 font-bold text-[var(--color-bg-void)] shadow-[0_0_44px_rgba(34,211,238,0.4)] transition hover:shadow-[0_0_70px_rgba(34,211,238,0.65)]"
             >
-              <Calendar className="h-5 w-5" /> Запази 45-мин разговор
+              <Calendar className="h-5 w-5" /> Запази 60-мин разговор
             </Link>
           </div>
         </SectionReveal>

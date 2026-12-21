@@ -33,7 +33,22 @@ export async function initCalEmbed() {
 
 let bookingListenerRegistered = false;
 
+/**
+ * „Запази час“ по сайта (началната, менюто, JARVIS, /pitch) → /booking
+ * (04.12.2026, Ивайло): там е „Консултация с Ивайло Петев“, а отзад системата
+ * разпределя 50/50 между Георги и Теодор. Затова вече не отваря Cal.com на
+ * Ивайло. Хората с оферта от Ивайло (офертите, /partneri) остават при него —
+ * те ползват openIvailoCalendar().
+ */
 export async function openBookingPopup() {
+  track("InitiateCheckout", {
+    params: { content_name: "booking page", content_category: "consultation" },
+  });
+  window.location.assign("/booking");
+}
+
+/** Cal.com календарът на Ивайло (събитието consultation) — за хората с оферта от него. */
+export async function openIvailoCalendar() {
   // Само InitiateCheckout при отваряне на попъпа. Дотук тук тръгваше и „Lead“
   // (без event_id) — т.е. всеки клик по „Запази час“ се броеше за лийд, преди
   // човекът да е попълнил каквото и да е; записаната среща после пращаше втори

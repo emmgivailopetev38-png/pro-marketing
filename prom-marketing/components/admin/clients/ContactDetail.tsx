@@ -23,6 +23,9 @@ import { DnevnikForm } from "./DnevnikForm";
 import { DnevnikEntryView } from "./DnevnikEntryView";
 import { entryFromMetadata, moodOf, moodTrend, type DnevnikEntry, type PromiseRow } from "@/lib/contacts/dnevnik";
 import { fmtSofia } from "@/lib/team/time";
+import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
+import { izvorEtiket, produktZaLiid, signaliOtAktivnosti } from "@/lib/leads/produkt";
+import { ProduktChip } from "@/components/ekip/ProduktChip";
 
 const LOGGER_TYPES: Array<{ v: string; label: string }> = [
   { v: "note", label: "📝 Бележка" },
@@ -97,6 +100,7 @@ export function ContactDetail({
   }, [contact.id]);
 
   const onStageChange = (s: ContactStage) => {
+    const wasWon = stage === "won";
     setStage(s);
     const fd = new FormData();
     fd.set("contact_id", contact.id);
@@ -104,6 +108,20 @@ export function ContactDetail({
     startTransition(() => {
       void updateStageAction(fd);
     });
+    // 🎉 Спечелена сделка — конфети (както при успешно записана среща).
+    if (s === "won" && !wasWon && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void import("canvas-confetti").then(({ default: confetti }) => {
+        const opts = {
+          spread: 80,
+          ticks: 200,
+          gravity: 0.7,
+          scalar: 0.9,
+          colors: ["#d9a74a", "#8ea3c4", "#c98e5a", "#f5f7ff"],
+        };
+        confetti({ ...opts, origin: { x: 0.25, y: 0.4 }, particleCount: 80, angle: 60 });
+        confetti({ ...opts, origin: { x: 0.75, y: 0.4 }, particleCount: 80, angle: 120 });
+      });
+    }
   };
 
   // Available filter types from current activities
@@ -120,6 +138,13 @@ export function ContactDetail({
 
   const lastActivity = activities[0];
   const firstActivity = activities[activities.length - 1];
+
+  // За кое е (07.12.2026): 🏢 AI автоматизации / 🎓 Програма — същото правило като в /ekip
+  // (lib/leads/produkt.ts), по последната заявка в историята; сменя се на живо с нова заявка.
+  const produkt = useMemo(
+    () => produktZaLiid({ source: contact.source, company: contact.company, business: contact.business, ...signaliOtAktivnosti(activities) }),
+    [activities, contact.source, contact.company, contact.business]
+  );
 
   // Записите от дневника — за настроението през времето.
   const dnevnikEntries = useMemo(
@@ -332,7 +357,22 @@ export function ContactDetail({
 
         <Card title="Източник">
           <dl className="space-y-1 text-xs text-[var(--color-text-secondary)]">
-            <Row label="Източник" value={contact.source} />
+            {produkt && (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">За</dt>
+                <dd>
+                  <ProduktChip produkt={produkt} small />
+                </dd>
+              </div>
+            )}
+            <Row
+              label="Източник"
+              value={
+                contact.source?.startsWith("uebinar")
+                  ? `${LEAD_OFFERS.uebinar.label} (${contact.source})`
+                  : izvorEtiket(contact.source) ?? contact.source
+              }
+            />
             {contact.source_ref && <Row label="Reference" value={contact.source_ref} mono />}
             <Row label="Създаден" value={fmtDate(contact.created_at)} />
             <Row label="Обновен" value={fmtDate(contact.updated_at)} />
@@ -360,8 +400,8 @@ function Stat({
     cyan: "var(--color-accent-cyan)",
     violet: "var(--color-accent-violet)",
     gold: "#FFB800",
-    green: "#22c55e",
-    red: "#ef4444",
+    green: "#35c08c",
+    red: "#e2574e",
   };
   return (
     <div

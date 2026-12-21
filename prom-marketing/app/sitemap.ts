@@ -13,12 +13,13 @@ import { GUIDES } from "@/lib/seo/guides";
    ===================================================================== */
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
+  // 17.12.2026: махнат `lastModified: now` от статичните страници. Датата на
+  // билда казваше на Google „обновено“ при всяко пускане на код, а Google ползва
+  // lastmod само ако е последователно вярна — иначе спира да вярва и на
+  // истинските дати на ръководствата. Сега дата имат само ръководствата и хъбът.
   return [
     {
       url: abs("/"),
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
       alternates: {
@@ -27,16 +28,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...[...PILLAR_PAGES, ...SUPPORTING_PAGES].map((p) => ({
       url: abs(p.path),
-      lastModified: now,
       changeFrequency: p.changeFrequency,
       priority: p.priority,
     })),
+
+    // 03.11.2026 — успехите: числа, видеа, зад кадър.
+    { url: abs("/uspehi"), changeFrequency: "weekly" as const, priority: 0.8 },
+    { url: abs("/portfolio"), changeFrequency: "weekly" as const, priority: 0.8 },
+    // 11.12.2026 — видео отзивите (строителят замъглен, Иво, Нели, Кати).
+    { url: abs("/otzivi"), changeFrequency: "monthly" as const, priority: 0.7 },
+    { url: abs("/obuchenia-s-vaucher"), changeFrequency: "monthly" as const, priority: 0.6 },
 
     // Хъбът на ръководствата и всяко ръководство. Идват директно от
     // lib/seo/guides.ts — ново ръководство влиза в картата само.
     {
       url: abs("/rakovodstva"),
-      lastModified: now,
+      // Хъбът се мени, когато се появи ново ръководство — датата е на най-новото.
+      lastModified: new Date(GUIDES.reduce((m, g) => (g.updated > m ? g.updated : m), "2026-01-01")),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     },

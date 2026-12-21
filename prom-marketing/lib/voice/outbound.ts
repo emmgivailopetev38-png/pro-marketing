@@ -62,6 +62,16 @@ export function buildOutboundPayload(args: {
     conversation_initiation_client_data: {
       dynamic_variables: args.variables,
     },
+    // Twilio познава гласова поща/факс още при вдигането → затваря, без да
+    // говори на запис (минути, кредити и „разговор“ в картона). „unknown“ и
+    // „human“ оставят разговора да тече; вторият пазач е системният инструмент
+    // voicemail_detection на агента.
+    telephony_call_config: {
+      twilio_machine_detection: {
+        mode: "enable",
+        actions: [{ action: "hang_up", answered_by: ["machine_start", "fax"] }],
+      },
+    },
   };
 }
 
@@ -129,13 +139,16 @@ export async function placeOutboundCall(args: {
   toNumber: string;
   variables: OutboundVariables;
   agentId?: string;
+  /** Друг номер от ElevenLabs (напр. 0876 447 159 на Ели) — без търсене по списъка. */
+  phoneNumberId?: string;
 }): Promise<OutboundResult> {
   const apiKey = outboundApiKey();
-  if (!apiKey || !isOutboundConfigured()) return { ok: false, reason: "not_configured" };
+  // `PUBLIC_VOICE_CALLBACK` е ключът на бутона в сайта; Ели (с изричен номер) има свои спирачки.
+  if (!apiKey || (!args.phoneNumberId && !isOutboundConfigured())) return { ok: false, reason: "not_configured" };
   const agentId = args.agentId ?? process.env.ELEVENLABS_PUBLIC_AGENT_ID ?? DEFAULT_PUBLIC_AGENT_ID;
 
   try {
-    const phoneNumberId = await resolvePhoneNumberId(apiKey, outboundNumber());
+    const phoneNumberId = args.phoneNumberId ?? (await resolvePhoneNumberId(apiKey, outboundNumber()));
     if (!phoneNumberId) return { ok: false, reason: "no_number_id" };
 
     const res = await fetch(`${API}/v1/convai/twilio/outbound-call`, {

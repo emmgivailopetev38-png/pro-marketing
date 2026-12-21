@@ -8,6 +8,7 @@ import {
   type BookingLite,
 } from "@/lib/crm/booking-status";
 import type { Person } from "@/lib/team/sreshti-zastapvane";
+import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
 
 /**
  * Отмяна и преместване, дошли от Cal.com, върху ИСТИНСКИЯ ред в CRM-а.
@@ -122,8 +123,14 @@ export async function applyCalReschedule(
   const nowIso = new Date().toISOString();
   const fromIso = target.scheduled_at;
   const moved = !sameInstant(fromIso, a.startIso);
+  // Два реда (нов по uid и стар) — новият носи клоузъра, замразен в стария, ако сам няма (11.12.2026).
+  const oldCloser =
+    current && old && old.id !== current.id && readZamrazenCloser(current.raw_payload) === undefined && readZamrazenCloser(old.raw_payload) !== undefined
+      ? { closer: (old.raw_payload ?? {}).closer ?? null }
+      : {};
   const raw = mergeRaw(moved ? stampMsgsForMove(target.raw_payload ?? {}, fromIso) : target.raw_payload, a.calData, {
     cal_uid: a.uid,
+    ...oldCloser,
     ...(moved ? { moved_from: { at: fromIso, uid: a.oldUid, via: "cal.com", on: nowIso } } : {}),
   });
   const { error } = await sb

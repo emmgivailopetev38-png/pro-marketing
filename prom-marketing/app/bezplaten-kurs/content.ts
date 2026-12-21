@@ -22,7 +22,7 @@ export const PROZRACHNOST =
 
 const UTM = "utm_source=kurs&utm_medium=stranica&utm_campaign=kurs";
 export const BOOKING = `https://promarketing.pw/booking?${UTM}`;
-export const AKADEMIA = `https://akademia.promarketing.pw/?${UTM}`;
+export const AKADEMIA = `https://akademia.ivailopetev.com/?${UTM}`;
 export const PHONE = "0877 399 963";
 export const PHONE_TEL = "+359877399963";
 
@@ -112,7 +112,7 @@ export const DVA_PATYA = {
   zaglavie: "Какво следва",
   odit: {
     kick: "Искаш това да работи при теб?",
-    zaglavie: "Безплатен AI одит · 45 минути онлайн",
+    zaglavie: "Безплатен AI одит · 60 минути онлайн",
     tekst: "Показваме ти кои задачи във фирмата ти може да поеме AI и откъде да започнеш.",
     buton: "Избери час",
     href: BOOKING,

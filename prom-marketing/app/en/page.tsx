@@ -6,6 +6,8 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, ORG, SITE_URL, abs } from "@/lib/seo/site";
+import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Английската страница.
@@ -33,7 +35,7 @@ const DESCRIPTION =
   "AI agents, Bulgarian-speaking chatbots, voice agents and custom CRM systems for " +
   "businesses in Bulgaria and the EU. Based in Plovdiv. Free first consultation.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   // absolute: без него шаблонът лепи марката отгоре и заглавието
   // излиза над 60 знака, тоест Google го реже в ключовата дума.
   title: { absolute: TITLE },
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-};
+});
 
 const FAQ = [
   {
@@ -107,7 +109,7 @@ export default function Page() {
       />
 
       <div data-v2 className="v2-scope">
-        <NavbarV2 />
+        <NavbarV2 tel={IVAILO_KONTAKT} />
 
         <main data-v2 id="top" lang="en">
           <section className="v2-section relative overflow-hidden pt-32">
@@ -239,7 +241,7 @@ export default function Page() {
           </section>
         </main>
 
-        <FooterV2 />
+        <FooterV2 tel={IVAILO_KONTAKT} />
       </div>
     </>
   );

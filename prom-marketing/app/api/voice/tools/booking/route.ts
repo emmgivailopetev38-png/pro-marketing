@@ -6,6 +6,7 @@ import { parseWhen, speakDate } from "@/lib/voice/when";
 import { upsertBooking, updateBooking } from "@/lib/crm/repository";
 import { listBookings } from "@/lib/crm/list-read";
 import { cancelCalBooking, createCalBooking, isCalWriteConfigured } from "@/lib/cal/create-booking";
+import { activeCloser } from "@/lib/team/closer";
 
 export const dynamic = "force-dynamic";
 
@@ -138,7 +139,7 @@ async function create(d: Input) {
     name,
     email,
     startISO: when.date.toISOString(),
-    // Нарочно БЕЗ „?? 60": типът събитие в Cal.com е 45-минутен и отказва
+    // Нарочно БЕЗ „?? 60": типът събитие в Cal.com е 60-минутен (от 20.12.2026) и отказва
     // подадена дължина, която не е в неговия списък. Пропуснем ли полето,
     // важи неговата собствена дължина. Подава се само ако Ивайло я е казал.
     durationMinutes: d.duration_minutes,
@@ -198,6 +199,11 @@ async function putInCalendar(args: {
     };
   }
 
+  // Клоузърът влиза в поканата ОЩЕ ПРИ ЗАПИСВАНЕТО — календарната задача
+  // минава чак в 07:30/13:30/18:30 и среща, записана час по-рано, би го
+  // подминала. Грешка тук не бива да спира самото записване.
+  const closer = await activeCloser().catch(() => null);
+
   const res = await createCalBooking({
     name: args.name,
     email: args.email,
@@ -205,6 +211,7 @@ async function putInCalendar(args: {
     durationMinutes: args.durationMinutes,
     phone: args.phone,
     notes: args.notes,
+    guests: closer?.email ? [closer.email] : [],
   });
 
   if (!res.ok) {

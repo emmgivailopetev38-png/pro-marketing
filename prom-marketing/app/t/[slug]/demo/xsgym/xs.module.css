@@ -1,0 +1,137 @@
+/* Демо за фитнес зала. Тъмно и плътно като зала вечер: графит #151619 и #1f2125, бетонно сиво #2c2f35,
+   един огнен акцент #ff5a1f (бутоните, готовото, „Вие“), топло бяло #f2eee7 за текста.
+   Заглавията са с широкия Unbounded, като надпис на стената. */
+
+.koren {--c0:#151619; --c1:#1f2125; --c2:#2c2f35; --c3:#40444c; --t:#f2eee7; --t2:#c4beb4; --t3:#9d978d; --og:#ff5a1f; --og2:#ff7a45; --ogS:rgba(255,90,31,.14); --ogT:#ff8a5c; --tam:#151619;
+  min-height:100%; background:var(--c0); color:var(--t); font-family:var(--x-tekst), system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%; overflow-x:clip; font-variant-numeric:tabular-nums}
+.koren *, .koren *::before, .koren *::after {box-sizing:border-box}
+:where(.koren) p, :where(.koren) ul, :where(.koren) ol, :where(.koren) dl, :where(.koren) dd, :where(.koren) dt, :where(.koren) figure {margin:0; padding:0}
+:where(.koren) ul, :where(.koren) ol {list-style:none}
+:where(.koren) h1, :where(.koren) h2, :where(.koren) h3 {margin:0; font-family:var(--x-display), "Arial Black", sans-serif; font-weight:800; line-height:1.12; text-wrap:balance; color:var(--t); letter-spacing:-.01em}
+:where(.koren) button, :where(.koren) input {font:inherit; color:inherit}
+:where(.koren) a {color:var(--ogT)}
+.koren :focus-visible {outline:3px solid #ffd2bd; outline-offset:2px; border-radius:10px}
+
+.obvivka {width:100%; max-width:1180px; margin:0 auto; padding:0 16px}
+.h1 {font-size:clamp(28px, 7.2vw, 58px); margin:12px 0 18px; line-height:1.06}
+.h2 {font-size:clamp(22px, 4.6vw, 34px); margin-bottom:16px; font-weight:600}
+.uvod {color:var(--t2); max-width:62ch; margin-bottom:16px}
+.dreben {font-size:15px; color:var(--t3)}
+
+.btnGlaven, .btnVtori, .btnTih {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:12px 26px; border-radius:14px; font-weight:800; font-size:18px; line-height:1.25; text-decoration:none; text-align:center; cursor:pointer; border:2px solid transparent; transition:background-color .15s, transform .1s}
+.btnGlaven {background:var(--og); color:var(--tam)}
+.btnGlaven:hover {background:var(--og2)}
+.btnGlaven:active, .btnVtori:active {transform:scale(.98)}
+.btnVtori {background:transparent; color:var(--t); border-color:var(--t2)}
+.btnTih {background:transparent; color:var(--t2); border-color:var(--c3)}
+:where(.koren) a.btnGlaven {color:var(--tam)}
+:where(.koren) a.btnVtori {color:var(--t)}
+:where(.koren) a.btnTih {color:var(--t2)}
+
+/* Начало */
+.nachalo {padding:22px 0 36px; background:linear-gradient(180deg, #1b1c20 0%, var(--c0) 100%); border-bottom:1px solid var(--c2)}
+.nachaloMrezha {display:grid; gap:28px; align-items:center}
+.zaKogo {font-size:16px; color:var(--ogT); font-weight:800}
+.podzaglavie {font-size:18px; color:var(--t2); max-width:56ch; margin-bottom:22px}
+.sledvashta {margin-top:18px; font-size:16px; color:var(--t2); max-width:60ch}
+.sledvashta b {color:var(--t)}
+.geroi {display:grid; justify-items:center; gap:12px}
+.geroiTel {width:min(280px, 78vw); padding:10px; border-radius:30px; background:#0c0c0e; border:1px solid var(--c3); display:grid; gap:10px; transform:rotate(2deg); box-shadow:-14px 14px 0 var(--og)}
+.geroiTekst {font-size:14px; line-height:1.4; color:var(--t2); padding:0 6px 6px}
+.aiMal {font-size:12px; font-weight:700; color:var(--ogT); white-space:nowrap}
+.geroiChip {font-size:14px; font-weight:800; color:var(--tam); background:var(--og); padding:6px 14px; border-radius:999px; text-align:center}
+
+.chuhme {padding:36px 0}
+.chuhmeSpisak {display:grid; gap:10px; max-width:860px}
+.chuhmeSpisak li {padding:12px 16px 12px 18px; border-radius:6px 16px 16px 6px; background:var(--c1); border-left:5px solid var(--og); color:var(--t2)}
+.chuhmeSpisak li b {color:var(--t)}
+.chuhmeSpisak li:last-child {border-left-color:var(--t)}
+
+/* Демото */
+.demoSekcia {padding:32px 0 40px; background:#191a1e; border-top:1px solid var(--c2); border-bottom:1px solid var(--c2)}
+.rama {background:var(--c0); border-radius:22px; overflow:clip; border:1px solid var(--c3); box-shadow:0 30px 60px -30px rgba(0,0,0,.8); scroll-margin-top:6px}
+.ramaLenta {display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; padding:10px 14px; background:var(--c1); border-bottom:1px solid var(--c2)}
+.ramaIme {font-family:var(--x-display), sans-serif; font-size:16px; font-weight:800; margin-right:auto}
+.chasovnik {font-weight:800; font-size:15px; background:var(--c2); padding:2px 12px; border-radius:999px}
+.simulacia {font-size:14px; font-weight:800; color:var(--tam); background:var(--og); padding:3px 12px; border-radius:999px}
+.menu {display:flex; gap:6px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 12px; background:var(--c0); border-bottom:1px solid var(--c2); scrollbar-width:none}
+.menu::-webkit-scrollbar {display:none}
+.menuBtn {flex:none; scroll-snap-align:center; display:flex; flex-direction:column; align-items:flex-start; min-height:52px; padding:6px 16px; border-radius:12px; border:1.5px solid var(--c2); background:var(--c1); cursor:pointer; text-align:left}
+.menuBtn span {font-weight:800; font-size:16px}
+.menuBtn small {font-size:13px; color:var(--t3); white-space:nowrap}
+.menuAkt {background:var(--t); border-color:var(--t); color:var(--tam)}
+.menuAkt small {color:#4a463f}
+.ekran {padding:12px 12px 22px; min-height:420px}
+.stapkaZ {font-size:16px; color:var(--t2); margin-bottom:12px; padding:8px 14px; background:var(--ogS); border-radius:10px; scroll-margin-top:8px}
+.stapkaZ b {color:var(--ogT)}
+.vodach {display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:10px 12px max(12px, env(safe-area-inset-bottom)); background:var(--c1); border-top:1px solid var(--c2); position:sticky; bottom:0; z-index:2}
+.stapki {display:flex; flex-wrap:nowrap; gap:4px; flex:1 1 100%; justify-content:space-between; max-width:420px}
+.stapkaBtn {width:44px; height:44px; border-radius:50%; border:1.5px solid var(--c3); background:var(--c0); font-weight:800; cursor:pointer}
+.stapkaVid {border-color:var(--og); color:var(--ogT)}
+.stapkaAkt {background:var(--og); border-color:var(--og); color:var(--tam)}
+.btnNapred {display:flex; flex-direction:column; align-items:flex-start; min-height:56px; padding:8px 20px; border-radius:14px; border:none; background:var(--og); color:var(--tam); font-weight:800; font-size:17px; cursor:pointer; flex:1 1 220px; max-width:400px; text-align:left}
+.btnNapred small {font-weight:600; font-size:13px}
+
+/* Разделите */
+.sekcia {padding:42px 0}
+.sekciaTon {background:var(--c1); border-top:1px solid var(--c2); border-bottom:1px solid var(--c2)}
+.nakratko {display:grid; gap:12px; max-width:980px}
+.nakratko li {padding:14px 16px; border-radius:14px; background:var(--c1); border:1px solid var(--c2); color:var(--t2)}
+.nakratko b {display:block; font-family:var(--x-display), sans-serif; font-size:18px; font-weight:600; color:var(--ogT); margin-bottom:2px}
+.den {display:grid; max-width:960px; border:1px solid var(--c3); border-radius:14px; overflow:hidden}
+.denRed {display:grid; grid-template-columns:1fr 1fr}
+.denRed + .denRed {border-top:1px solid var(--c2)}
+.denRed > span {padding:12px 14px; font-size:16px}
+.denGlava {font-family:var(--x-display), sans-serif; font-size:16px !important; font-weight:600; background:var(--c2)}
+.denGlava + .denGlava {background:var(--og); color:var(--tam)}
+.denDnes {color:var(--t3)}
+.denS {background:var(--ogS); font-weight:700}
+.uchi {display:grid; gap:16px; max-width:960px}
+.uchi dt {font-weight:800; color:var(--t)}
+.uchi dd {color:var(--t2)}
+.posle {display:grid; gap:10px; max-width:840px}
+.posle li {padding-left:26px; position:relative; color:var(--t2)}
+.posle li::before {content:"+"; position:absolute; left:4px; font-weight:800; color:var(--ogT)}
+.vaprosi {display:grid; gap:8px; max-width:860px}
+.vapros {border:1px solid var(--c2); border-radius:12px; background:var(--c1)}
+.vapros summary {cursor:pointer; min-height:52px; padding:13px 44px 13px 16px; font-weight:800; list-style:none; position:relative}
+.vapros summary::-webkit-details-marker {display:none}
+.vapros summary::after {content:"+"; position:absolute; right:16px; top:12px; font-weight:800; color:var(--ogT)}
+.vapros[open] summary::after {content:"−"}
+.vapros p {padding:0 16px 14px; color:var(--t2)}
+.krai {padding:46px 0 28px; background:linear-gradient(0deg, #1b1c20, var(--c0)); border-top:1px solid var(--c2)}
+.kraiMrezha {display:grid; gap:28px; align-items:center}
+.kraiButoni {display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+.kontakt {margin-top:16px; font-weight:800}
+.kontakt a {color:inherit; display:inline-flex; align-items:center; min-height:44px; padding:0 4px}
+.primerno {margin-top:24px; font-size:15px; color:var(--t3)}
+.podpis {padding:20px 16px max(28px, env(safe-area-inset-bottom)); text-align:center; font-size:15px; color:var(--t3); background:var(--c0); border-top:1px solid var(--c2)}
+
+@media (min-width:900px) {
+  .obvivka {padding:0 28px}
+  .nachalo {padding:48px 0 60px}
+  .nachaloMrezha {grid-template-columns:1.35fr 1fr; gap:48px}
+  .kraiMrezha {grid-template-columns:1.25fr 1fr; gap:48px}
+  .ekran {padding:20px 24px 28px; min-height:560px}
+  .nakratko {grid-template-columns:repeat(3, 1fr); gap:14px}
+  .uchi {grid-template-columns:1fr 1fr; gap:18px 32px}
+}
+
+@media (max-width:400px) {
+  .vodach {padding-left:7px; padding-right:7px}
+  .stapki {gap:0}
+}
+
+@media (max-width:520px) {
+  .denRed {grid-template-columns:1fr}
+  .denRed:first-child {display:none}
+  .denDnes::before {content:"Днес: "; font-weight:800; color:var(--t2)}
+  .denS::before {content:"С асистента: "; color:var(--ogT)}
+  .kraiButoni > * {width:100%}
+  .simulacia {font-size:13px}
+  .geroiTel {transform:none; box-shadow:-10px 10px 0 var(--og)}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .btnGlaven, .btnVtori {transition:none}
+}

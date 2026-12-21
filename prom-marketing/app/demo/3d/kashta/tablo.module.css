@@ -1,0 +1,60 @@
+/* Класът (Стандарт / Премиум), марките по клас и таблото на варианта.
+   Цветовете идват от .koren в interior.module.css (--a, --g, --l1 …). */
+
+/* превключвателят на класа */
+.klas {margin:4px 0 14px}
+.klasButoni {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; max-width:520px}
+.klasButoni button {display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:56px; padding:8px 12px; border:1.5px solid var(--l2); border-radius:10px; background:#fff; text-align:left; cursor:pointer; line-height:1.2}
+.klasButoni button b {font-size:17px}
+.klasButoni button span {font-size:14px; color:var(--sm)}
+.klasButoni button[aria-pressed="true"] {border-color:var(--a); background:var(--as); box-shadow:inset 0 0 0 1px var(--a)}
+.klasBelezhka {font-size:14px; color:var(--sm); margin-top:6px}
+
+/* марките */
+.markaKlas {display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 2px 30px}
+.klasZnak, .segaZnak {display:inline-block; padding:1px 8px; border-radius:999px; font-size:13px; font-weight:700}
+.klasZnak {border:1px solid var(--l2); color:var(--g2); background:var(--ls)}
+.segaZnak {background:var(--as); color:var(--at); border:1px solid var(--a)}
+.oshteMarki {margin-top:16px; padding:12px 14px; border:1px dashed var(--l2); border-radius:10px; background:var(--ls)}
+.oshteMarki ul {margin:6px 0 0; padding-left:18px}
+
+/* таблото */
+.tablo {max-width:980px}
+.tabloStil {margin-top:12px; font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sm)}
+.tabloIme {font-size:clamp(26px, 6vw, 38px) !important; letter-spacing:.02em; text-transform:uppercase; margin-top:2px}
+.tabloGore {display:grid; gap:12px; margin-top:12px}
+.kadri {margin:0 !important}
+.tabloDyasno {display:grid; gap:12px; align-content:start}
+.zaglavie {font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--g2); margin:0 0 6px}
+.paleta {list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px}
+.paleta li {min-width:0}
+.paleta i {display:block; height:34px; border-radius:4px; border:1px solid rgba(36,39,43,.15)}
+.paleta span {display:block; font-size:13px; line-height:1.25; margin-top:3px; overflow-wrap:anywhere}
+.budzhet {margin:0; border-top:1px solid var(--l1)}
+.budzhet div {display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:6px 8px; border-bottom:1px solid var(--l1); font-size:15px}
+.budzhet div[data-akt] {background:var(--as); box-shadow:inset 3px 0 0 var(--a)}
+.budzhet dt {font-weight:800}
+.budzhet dt small {display:block; font-size:12px; font-weight:600; color:var(--sm)}
+.budzhet dd {margin:0; font-weight:700; text-align:right}
+.signature {font-weight:600 !important; color:var(--sm)}
+
+.kletki {display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin:14px 0}
+.kletka {min-width:0; padding:8px; border:1px solid var(--l1); border-radius:6px; background:var(--ls)}
+.kletka h5 {margin:0 0 6px; font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--at)}
+.kletka ul {list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.kletka li {display:flex; gap:6px; align-items:flex-start; font-size:13.5px; line-height:1.3; min-width:0}
+.kletka li > span {min-width:0; overflow-wrap:anywhere}
+.kletka small {display:block; font-size:12px; color:var(--sm)}
+.kletka em {font-style:normal; color:var(--sm); font-size:12px}
+.mostrichka {flex:0 0 auto; width:18px; height:18px; margin-top:2px; border-radius:3px; border:1px solid rgba(36,39,43,.18)}
+
+@media (min-width:640px) {
+  .tabloGore {grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr)}
+  .kadri {grid-template-columns:repeat(2, minmax(0, 1fr)) !important}
+  .kadri li:first-child {grid-column:1 / -1}
+  .paleta {grid-template-columns:repeat(6, minmax(0, 1fr))}
+  .tabloDyasno .paleta {grid-template-columns:repeat(3, minmax(0, 1fr))}
+}
+@media (min-width:860px) {
+  .kletki {grid-template-columns:repeat(4, minmax(0, 1fr))}
+}

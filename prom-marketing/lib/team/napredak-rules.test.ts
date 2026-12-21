@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { CHANNELS } from "@/lib/contacts/dnevnik";
 import {
+  NAPREDAK_ACTIVITY_TYPES,
   OWNER_REF,
   actedAt,
   aggregateAll,
@@ -7,6 +9,9 @@ import {
   callOutcome,
   callStats,
   dataFor,
+  emptyCallStats,
+  isAction,
+  isTouch,
   humanMinutes,
   insightsFor,
   meetingStats,
@@ -207,6 +212,13 @@ describe("кой е записал срещата", () => {
     expect(bookedBy({ notes: null }, TEAM).kind).toBe("owner");
     expect(bookedBy({ notes: "Записа: Някой Друг" }, TEAM).kind).toBe("owner");
   });
+  it("raw_payload.booked_by (zapisa) печели пред подписа; изгубен подпис не губи записалия", () => {
+    expect(bookedBy({ notes: "Записа: Ivan Tashev", zapisa: "Димитър" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    expect(bookedBy({ notes: null, zapisa: "Димитър" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    // Непознато име в booked_by → подписът, после Ивайло.
+    expect(bookedBy({ notes: "Записа: Димитър", zapisa: "Някой Друг" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
+    expect(bookedBy({ notes: null, zapisa: "  " }, TEAM).kind).toBe("owner");
+  });
 });
 
 describe("обемът", () => {
@@ -331,7 +343,7 @@ describe("един човек за период и за предходния", (
       "Говорихме в 67% от обажданията (6 от 9). Миналия период: 67%.",
       "Обажданията са с 200% повече от предходния период (9 срещу 3).",
       "Средно стигаш до новия лийд за 1 ч. Миналия период: 1 ч.",
-      "Явяемост 50% — 1 проведени, 1 не се явиха.",
+      "Явяемост на записаните от теб: 50% — 1 проведени, 1 не се явиха.",
       "1 минала среща без отбелязан изход — проведена или не се яви?",
       "1 човек е предаден на Ивайло.",
       "1 лийд е върнат на Ивайло след 7 дни без отговор.",
@@ -388,7 +400,7 @@ describe("всички наведнъж и сравнението", () => {
   });
 
   it("средното е по хората, които са работили; явяемост и скорост — по тези, които ги имат", () => {
-    expect(all.average).toEqual({
+    expect(all.average).toMatchObject({
       calls: 3.7,
       talked: 2.3,
       meetings: 2,
@@ -430,5 +442,21 @@ describe("думите", () => {
     expect(plural(1, "среща", "срещи")).toBe("1 среща");
     expect(plural(3, "среща", "срещи")).toBe("3 срещи");
     expect(plural(1.5, "разговор", "разговора")).toBe("1,5 разговора");
+  });
+});
+
+describe("NAPREDAK_ACTIVITY_TYPES — базата чете само тези видове", () => {
+  const other = ["email_sent", "meta_lead", "team_assigned", "voice_outbound", "voice_call", "uebinar_registration", "offer_created", "website_form", "payment_received", "demo_view", "task"];
+  it("вид извън списъка не мърда нито едно число", () => {
+    for (const t of other) {
+      expect(NAPREDAK_ACTIVITY_TYPES as readonly string[]).not.toContain(t);
+      const a: NapredakActivity = { contact_id: "x", activity_type: t, occurred_at: "2026-11-20T09:00:00Z", created_by: "Георги", metadata: { team: true, outcome: "talked" } };
+      expect(callStats([a])).toEqual(emptyCallStats());
+      expect(isTouch(a)).toBe(false);
+      expect(isAction(a)).toBe(false);
+    }
+  });
+  it("дневникът пише само видове от списъка (call / meeting / note / email_received)", () => {
+    for (const t of CHANNELS.map((c) => c.activity)) expect(NAPREDAK_ACTIVITY_TYPES as readonly string[]).toContain(t);
   });
 });

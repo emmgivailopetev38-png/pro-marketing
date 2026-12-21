@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { GUIDES, getGuide, relatedFor, type Guide, type GuideBlock } from "@/lib/seo/guides";
 import { ORG, SITE_URL, abs } from "@/lib/seo/site";
+import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
    Едно ръководство.
@@ -40,7 +41,7 @@ export async function generateMetadata({
   const g = getGuide(slug);
   if (!g) return {};
   const path = `/rakovodstva/${g.slug}`;
-  return {
+  return withSocial({
     title: { absolute: g.metaTitle },
     description: g.description,
     keywords: g.keywords,
@@ -55,7 +56,7 @@ export async function generateMetadata({
       modifiedTime: g.updated,
       authors: [ORG.founder.name],
     },
-  };
+  });
 }
 
 function Block({ b }: { b: GuideBlock }) {
@@ -144,7 +145,12 @@ function articleSchema(g: Guide) {
     inLanguage: "bg-BG",
     datePublished: g.published,
     dateModified: g.updated,
-    author: { "@id": `${SITE_URL}/#ivailo-petev` },
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#ivailo-petev`,
+      name: ORG.founder.name,
+      url: `${SITE_URL}/ivailo-petev`,
+    },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@id": `${url}#webpage` },
     articleSection: g.sections.map((s) => s.h2),
@@ -216,7 +222,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {/* Автор и дати — видими, защото Google ги търси точно тук. */}
               <p className="v2-mono mt-5 text-[12px] text-[var(--v2-faint)]">
-                {ORG.founder.name} · обновено{" "}
+                <Link href="/ivailo-petev" rel="author" className="hover:text-[var(--v2-cyan)]">
+                  {ORG.founder.name}
+                </Link>{" "}
+                · обновено{" "}
                 <time dateTime={g.updated}>
                   {new Date(g.updated).toLocaleDateString("bg-BG", {
                     day: "numeric",

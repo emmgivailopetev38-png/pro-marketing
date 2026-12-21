@@ -1,0 +1,365 @@
+/* Стъпките 2–7 на генералното демо. Цветът идва от --f-akcent на .koren (osnova.module.css). */
+
+/* Стъпките */
+.stapki {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+.sekciya {
+  background: var(--f-karta);
+  border: 1px solid var(--f-liniya);
+  border-radius: 20px;
+  padding: 22px 16px;
+  margin: 0 0 18px;
+  scroll-margin-top: 12px;
+  min-width: 0;
+}
+.glava {
+  margin-bottom: 6px;
+}
+.zaKogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--f-sivo);
+}
+.nomer {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--f-akcent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
+.h2 {
+  font-weight: 800;
+  font-size: clamp(22px, 5.4vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.uvod {
+  margin: 6px 0 14px;
+  max-width: 40em;
+}
+.butoni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.uauMreja {
+  display: grid;
+  gap: 12px;
+}
+.chatProzorec {
+  border: 1px solid var(--f-liniya);
+  border-radius: 16px;
+  background: #f4f6f7;
+  overflow: hidden;
+  min-width: 0;
+}
+.chatGlava {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--f-karta);
+  border-bottom: 1px solid var(--f-liniya);
+}
+.aiZnachka {
+  color: var(--f-akcent);
+}
+.chatSabitiya {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  max-height: 300px;
+  min-height: 140px;
+  overflow-y: auto;
+}
+.balon {
+  position: relative;
+  max-width: 88%;
+  padding: 9px 12px 20px;
+  border-radius: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.balon p {
+  margin: 0;
+}
+.balonKlient {
+  align-self: flex-end;
+  background: #dfe7e3;
+  border-bottom-right-radius: 4px;
+}
+.balonAi {
+  align-self: flex-start;
+  background: var(--f-karta);
+  border: 1px solid var(--f-liniya);
+  border-left: 4px solid var(--f-akcent);
+  border-bottom-left-radius: 4px;
+}
+.prazno {
+  margin: auto;
+  color: var(--f-sivo);
+  font-size: 15px;
+  text-align: center;
+}
+
+.rezultat {
+  border: 2px solid var(--f-akcent);
+  border-radius: 16px;
+  padding: 14px;
+  min-width: 0;
+  scroll-margin-bottom: 16px;
+}
+.rezultatZaglavie {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.poleta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 0;
+}
+.poleta div {
+  min-width: 0;
+}
+.poleta dt {
+  font-size: 13px;
+  color: var(--f-sivo);
+}
+.poleta dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: var(--d-mono), ui-monospace, monospace;
+  font-size: 15px;
+}
+.status {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px dashed var(--f-akcent);
+  color: var(--f-akcent);
+  font-weight: 800;
+  transform: rotate(-1.5deg);
+}
+
+/* Превключвател */
+.prevkl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.prevkl button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--f-liniya);
+  background: #f4f6f7;
+  color: var(--f-mastilo);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prevkl .prevklAktiven {
+  border-color: var(--f-akcent);
+  background: var(--f-akcent);
+  color: #fff;
+}
+
+.napomnyane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f4f6f7;
+  border-radius: 16px;
+  padding: 12px;
+}
+.napomnyaneMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--f-sivo);
+  font-weight: 700;
+}
+.napomnyane .balon {
+  max-width: 100%;
+  padding-bottom: 10px;
+}
+.spisak {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.spisak p {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.spisak ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.spisak li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--f-liniya);
+}
+
+/* Въпросите */
+.chipove {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+.chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--f-akcent);
+  background: var(--f-karta);
+  color: var(--f-akcent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pole {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.pole input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--f-liniya);
+  font: inherit;
+  font-size: 16px;
+  color: var(--f-mastilo);
+  background: var(--f-karta);
+}
+.predadeno {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--f-akcent);
+}
+.skrito {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Роли, получавате */
+.roliSpisak,
+.otmetki {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.roliSpisak li {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0f1;
+}
+.roliSpisak .zaklyucheno {
+  color: var(--f-sivo);
+}
+.otmetki li {
+  position: relative;
+  padding: 9px 0 9px 34px;
+  border-bottom: 1px solid #edf0f1;
+}
+.otmetki li::before {
+  content: "✓";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  font-weight: 800;
+  color: var(--f-akcent);
+}
+.doverie {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f4f6f7;
+  font-weight: 700;
+}
+
+/* Призивът */
+.prizov {
+  border: 2px solid var(--f-akcent);
+}
+.otchetMalak {
+  background: #f4f6f7;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 14px 0 18px;
+  max-width: 440px;
+}
+.gotovo {
+  margin: 8px 0 0;
+  font-weight: 800;
+  color: var(--f-akcent);
+}
+
+@media (min-width: 768px) {
+  .sekciya {
+    padding: 28px;
+  }
+  .uauMreja {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .chatSabitiya {
+    max-height: 380px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .status {
+    transform: none;
+  }
+}

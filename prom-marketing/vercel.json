@@ -26,6 +26,14 @@
     {
       "path": "/api/cron/late-tasks",
       "schedule": "0 11 * * 1-5"
+    },
+    {
+      "path": "/api/cron/voice-auto",
+      "schedule": "*/2 5-14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/uebinar",
+      "schedule": "*/5 * * * *"
     }
   ],
   "headers": [

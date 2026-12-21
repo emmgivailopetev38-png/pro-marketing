@@ -1,0 +1,211 @@
+/* Демо „Фитнесът работи сам“ (Казанлък). Светло: поцинкована стомана, мастило, сигналът на турникета
+   (зелено/червено) и жълтото на дисковете като единствен акцент. Oswald за заглавия, Onest за текста.
+   Телефонът е първи; без 100vh; без хоризонтален скрол. */
+
+.koren {--bet:#e3e8eb; --lst:#f6f8f9; --m:#15202b; --m2:#3f4d59; --m3:#56636e; --l1:#cdd5da; --l2:#aab6be; --st:#22313d; --st2:#101b24; --zel:#137a43; --zelS:#22c06a; --zelF:#e2f4ea; --cher:#b81d35; --cherS:#ff4d64; --cherF:#fbe6e9; --zh:#f2c230; --zhF:#fdf3cf; --zhT:#5e4500;
+  min-height:100%; background:var(--lst); color:var(--m); font-family:var(--f-tekst), system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%; overflow-x:clip; font-variant-numeric:tabular-nums}
+.koren *, .koren *::before, .koren *::after {box-sizing:border-box}
+.koren p {margin:0}
+.koren h1, .koren h2, .koren h3 {margin:0; font-family:var(--f-display), "Arial Narrow", sans-serif; font-weight:600; line-height:1.1; letter-spacing:.005em; text-wrap:balance}
+.koren :focus-visible {outline:3px solid var(--st); outline-offset:2px}
+.koren button {font:inherit; color:inherit}
+.koren a {color:var(--st)}
+
+.obvivka {width:100%; max-width:1160px; margin:0 auto; padding:0 16px}
+.skrito {position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:-1px}
+.h1 {font-size:clamp(36px, 9vw, 64px)}
+.h2 {font-size:clamp(28px, 6vw, 40px); margin-bottom:16px}
+.dreben {font-size:15px; color:var(--m3); margin-top:12px}
+.primerno {display:inline-block; vertical-align:middle; padding:0 7px; border-radius:4px; background:var(--zhF); color:var(--zhT); border:1px solid var(--zh); font-size:12px; font-weight:700; line-height:1.6; font-family:var(--f-tekst), sans-serif}
+
+/* бутони */
+.btn {display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:12px 18px; border-radius:8px; border:2px solid transparent; font-weight:700; font-size:17px; line-height:1.25; text-decoration:none; text-align:center; cursor:pointer; transition:background-color .15s, transform .1s}
+.btn:active {transform:translateY(1px)}
+.btn:disabled {opacity:.6; cursor:default}
+.koren .btnGlaven {background:var(--st); color:#fff}
+.btnGlaven:hover:not(:disabled) {background:var(--st2)}
+.koren .btnVtori {background:#fff; color:var(--st); border-color:var(--st)}
+.koren .btnTih {background:transparent; color:var(--m); border-color:var(--l2)}
+.koren .btnDa {background:var(--zel); color:#fff; flex:1}
+.koren .btnNe {background:#fff; color:var(--cher); border-color:var(--cher); flex:1}
+.puls {position:relative}
+.puls::after {content:""; position:absolute; inset:-5px; border-radius:11px; border:3px solid var(--zh); animation:puls 1.6s ease-out infinite; pointer-events:none}
+@keyframes puls {0% {opacity:.9; transform:scale(.97)} 100% {opacity:0; transform:scale(1.06)}}
+
+/* начало */
+.hero {padding:28px 0 40px; background:var(--bet); border-bottom:6px solid var(--m)}
+.heroMrezha {display:grid; gap:28px; align-items:center}
+.nadzaglavie {font-size:15px; font-weight:700; color:var(--m2); margin-bottom:10px}
+.podzaglavie {font-size:19px; color:var(--m2); margin-top:16px; max-width:36em}
+.heroButoni {margin-top:22px}
+.heroButoni .btn {width:min(100%, 360px)}
+.sledvashta {margin-top:18px; padding:10px 14px; background:#fff; border-left:4px solid var(--zh); font-size:16px; max-width:36em}
+.heroKarta {background:#fff; border:2px solid var(--m); border-radius:18px; padding:14px; max-width:360px; box-shadow:8px 8px 0 var(--m)}
+.heroIzvestie {font-weight:700; font-size:15px; color:var(--m2); margin-bottom:10px}
+.heroNatisnat {margin-top:12px; padding:10px; border-radius:8px; background:var(--zel); color:#fff; font-weight:700; text-align:center}
+.heroVrata {margin-top:12px; display:flex; align-items:center; gap:10px; font-size:16px}
+
+/* секции */
+.sekcia {padding:44px 0}
+.sekciaSiva {background:var(--bet)}
+.sekciaDemo {background:var(--bet); border-top:1px solid var(--l1); border-bottom:1px solid var(--l1)}
+.sekciaPod {color:var(--m2); margin:-6px 0 18px; max-width:40em}
+.chuhme {list-style:none; margin:0; padding:0; display:grid; gap:14px; max-width:46em}
+.chuhme li {padding-left:16px; border-left:4px solid var(--l1); color:var(--m2)}
+.chuhme li:first-child {border-left-color:var(--zh)}
+.chuhme b {display:block; color:var(--m); font-size:19px; line-height:1.35}
+
+/* рамката като софтуер */
+.rama {background:#fff; border:2px solid var(--m); border-radius:16px; overflow:hidden}
+.ramaLenta {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:var(--m); color:#fff; font-family:var(--f-display), sans-serif; font-size:19px; letter-spacing:.02em}
+.simulacia {font-family:var(--f-tekst), sans-serif; font-size:13px; font-weight:700; padding:3px 9px; border-radius:4px; background:var(--zh); color:var(--m); letter-spacing:0}
+.menu {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; border-bottom:1px solid var(--l1); background:var(--lst)}
+.menuBtn {flex:0 0 auto; min-width:42%; scroll-snap-align:start; min-height:56px; padding:8px 14px; border:0; border-bottom:3px solid transparent; background:transparent; text-align:left; cursor:pointer}
+.menuBtn b {display:block; font-size:16px}
+.menuBtn small {display:block; font-size:13px; color:var(--m3)}
+.menuBtn[aria-current="step"] {border-bottom-color:var(--zh); background:#fff}
+.vodachGore {padding:14px 16px 4px}
+.broi {font-size:14px; color:var(--m3); font-weight:600}
+.stapkaZ {font-size:26px; margin-top:2px}
+.stapkaT {font-size:16px; color:var(--m2); margin-top:4px; max-width:40em}
+.stsena {display:grid; gap:14px; padding:14px 16px; align-items:start}
+.stsena > :not([data-akt]) {display:none}
+.stsena[data-stapka="odobri"] {grid-template-columns:1fr 1fr}
+.stsena[data-stapka="odobri"] > :nth-child(2) {grid-column:1 / -1; order:-1}
+.vodachDolu {display:grid; grid-template-columns:auto 1fr; gap:10px; padding:12px 16px max(12px, env(safe-area-inset-bottom)); border-top:1px solid var(--l1); background:var(--lst)}
+.pokazhiKraya {display:block; margin:0 auto; min-height:44px; padding:8px 14px; border:0; background:none; color:var(--m2); text-decoration:underline; cursor:pointer; font-size:15px}
+.belezhka {font-size:14px; color:var(--m3); padding:0 16px 14px; text-align:center}
+
+/* телефонът */
+.tel {margin:0; display:flex; flex-direction:column; gap:6px; min-width:0}
+.telZa {font-size:13px; font-weight:700; color:var(--m3)}
+.telEkran {background:var(--lst); border:2px solid var(--m); border-radius:22px; padding:8px 10px 14px; min-height:200px; display:flex; flex-direction:column; gap:10px}
+.telLenta {display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--m3); padding:0 6px}
+.avatar, .avatarGolyam {position:relative; display:inline-block; flex:0 0 auto; width:40px; height:40px}
+.avatarGolyam {width:64px; height:64px}
+.avatar b, .avatarGolyam b {position:absolute; right:-4px; bottom:-4px; padding:0 5px; border-radius:4px; background:var(--m); color:#fff; font-size:11px; line-height:1.6}
+.forma {display:grid; gap:8px}
+.formaZ {font-size:17px}
+.forma label {display:grid; gap:2px; font-size:13px; color:var(--m3); font-weight:600}
+.forma input {min-height:40px; padding:6px 10px; border:1px solid var(--l2); border-radius:6px; background:#fff; font:inherit; font-size:16px; color:var(--m)}
+.selfi {display:flex; align-items:center; gap:12px; font-weight:700}
+.selfi small {display:block; font-weight:500; color:var(--m3); font-size:13px}
+.chaka, .prazno {display:grid; gap:6px; place-items:center; text-align:center; padding:26px 6px; color:var(--m2)}
+.prazno small {color:var(--m3); font-size:14px}
+.tochki {display:flex; gap:5px}
+.tochki i {width:8px; height:8px; border-radius:50%; background:var(--m3); animation:tochka 1s infinite alternate}
+.tochki i:nth-child(2) {animation-delay:.2s}
+.tochki i:nth-child(3) {animation-delay:.4s}
+@keyframes tochka {to {opacity:.25}}
+.molba {display:grid; gap:10px}
+.izvestie {padding:8px 10px; border-radius:10px; background:var(--m); color:#fff; font-weight:700; font-size:15px; animation:vliza .35s ease-out}
+@keyframes vliza {from {opacity:0; transform:translateY(-8px)}}
+.molbaKarta {display:flex; gap:12px; align-items:center}
+.molbaKarta b {display:block; font-size:19px}
+.molbaKarta small {display:block; color:var(--m3); font-size:14px}
+.molbaBel {font-size:14px; color:var(--m2)}
+.dvaBtn {display:flex; gap:8px}
+.reshenoDa, .reshenoNe {padding:10px; border-radius:8px; font-weight:700; text-align:center}
+.reshenoDa {background:var(--zelF); color:var(--zel)}
+.reshenoNe {background:var(--cherF); color:var(--cher)}
+.vrani {width:100%; font-size:15px; min-height:44px}
+.saobshtenie {display:grid; gap:6px; padding:12px; border-radius:12px 12px 12px 2px; background:#fff; border:1px solid var(--l1); font-size:15px}
+.saobshtenie small {color:var(--m3)}
+.linkFals {color:var(--st); text-decoration:underline; font-weight:700}
+.plashtane {display:grid; gap:10px; animation:vliza .3s ease-out}
+.odobrenTekst {font-weight:700; color:var(--zel); font-size:18px}
+.plashtaneRed {display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#fff; border:1px solid var(--l1); border-radius:8px; font-size:15px}
+.plashtaneBtn {padding:12px; border-radius:8px; background:var(--st); color:#fff; font-weight:700; text-align:center; transition:background-color .3s}
+.plashtaneBtn[data-natisnat] {background:var(--zel)}
+.karta {display:grid; gap:8px; padding:12px; border-radius:14px; background:#fff; border:2px solid var(--m); animation:vliza .35s ease-out}
+.kartaGore {display:flex; justify-content:space-between; gap:6px; font-size:12px; font-weight:700; color:var(--m3)}
+.kartaAkt {color:var(--zel)}
+.kartaIme {display:flex; gap:10px; align-items:center}
+.kartaIme b {display:block; font-size:16px}
+.kartaIme small {display:block; font-size:13px; color:var(--m3)}
+.qr {display:block; width:min(100%, 150px); margin:0 auto; aspect-ratio:1}
+.kartaPod {font-size:13px; color:var(--m3); text-align:center}
+.izteklaKarta {display:grid; gap:4px; padding:14px; border-radius:14px; border:2px dashed var(--cher); background:#fff; color:var(--cher); font-size:15px}
+
+/* вратата: светлинната лента е знакът на страницата */
+.vrata {margin:0; display:flex; flex-direction:column; gap:6px; min-width:0}
+.vrataTyalo {display:grid; grid-template-columns:22px 1fr; grid-template-rows:auto auto; gap:10px 12px; padding:14px; border-radius:14px; background:var(--m); color:#fff; min-height:150px}
+.svetlina {grid-row:1 / 3; border-radius:6px; background:#4a5864; transition:background-color .4s, box-shadow .4s}
+.vrata[data-sv="zeleno"] .svetlina {background:var(--zelS); box-shadow:0 0 22px var(--zelS)}
+.vrata[data-sv="cherveno"] .svetlina {background:var(--cherS); box-shadow:0 0 22px var(--cherS)}
+.chetec {width:54px; height:54px; border-radius:10px; background:#2c3a46; display:grid; place-items:center}
+.chetec span {width:24px; height:24px; border:3px solid #8597a4; border-radius:4px}
+.vrata[data-sv="zeleno"] .chetec span {border-color:var(--zelS)}
+.vrata[data-sv="cherveno"] .chetec span {border-color:var(--cherS)}
+.vrataNadpis {display:block; font-family:var(--f-display), sans-serif; font-weight:600; font-size:22px; line-height:1.15}
+.vrataPod {font-size:14px; color:#c5d0d8; margin-top:4px}
+.vrataKolona, .pravilaKolona {display:grid; gap:12px; align-content:start}
+.kraiSvetlina {flex:0 0 auto; width:14px; height:40px; border-radius:4px; background:var(--zelS); box-shadow:0 0 16px var(--zelS)}
+
+/* правила и отчет */
+.pravila {display:grid; gap:14px}
+.grupa {margin:0; padding:0; border:0; min-width:0}
+.grupa legend {font-weight:700; font-size:16px; margin-bottom:6px; padding:0}
+.izbori {display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.izbor {display:grid; gap:2px; align-content:start; min-height:56px; padding:10px 12px; border:2px solid var(--l1); border-radius:8px; background:#fff; text-align:left; cursor:pointer}
+.izbor b {font-size:15px; line-height:1.3}
+.izbor small {font-size:13px; color:var(--m3)}
+.izbor[aria-pressed="true"] {border-color:var(--m); background:var(--zhF)}
+.izbor[aria-pressed="true"] b::before {content:"✓ "}
+.chat {display:grid; gap:8px}
+.pishe {font-size:14px; color:var(--m3); font-style:italic; padding:10px}
+.balon {display:grid; gap:3px; padding:10px 12px; border-radius:12px 12px 12px 2px; background:#fff; border:1px solid var(--l1); font-size:15px; animation:vliza .3s ease-out}
+.balon b {font-size:15px}
+.balon small {color:var(--m3); font-size:13px}
+.gotovo {justify-self:start; padding:6px 12px; border-radius:6px; background:var(--zelF); color:var(--zel); font-weight:700}
+.lenta {display:grid; flex-direction:column; gap:8px; min-width:0}
+.lentaZ {font-size:16px}
+.lenta ol {list-style:none; margin:0; padding:0; display:grid; gap:2px; font-size:15px}
+.lenta li {display:grid; grid-template-columns:52px 1fr; gap:8px; padding:6px 8px; border-left:4px solid var(--l1); background:#fff}
+.lenta li[data-vid="vlez"] {border-left-color:var(--zelS)}
+.lenta li[data-vid="stop"] {border-left-color:var(--cherS)}
+.lenta li[data-vid="plat"] {border-left-color:var(--zh)}
+.lenta li[data-vid="ai"] {border-left-color:var(--st)}
+.lenta time {font-weight:700; color:var(--m3)}
+
+/* секции под демото */
+.nakratko, .vrazva {margin:0; display:grid; gap:12px}
+.nakratko > div, .vrazva > div {padding:14px 16px; background:#fff; border:1px solid var(--l1); border-radius:10px}
+.nakratko dt, .vrazva dt {font-family:var(--f-display), sans-serif; font-weight:600; font-size:22px}
+.nakratko dd, .vrazva dd {margin:4px 0 0; color:var(--m2)}
+.promyana {display:grid; gap:10px}
+.promyanaGlava {display:none}
+.promyanaRed {display:grid; gap:8px; padding:12px 14px; background:#fff; border-radius:10px; border:1px solid var(--l1)}
+.promyanaRed p:first-child {color:var(--m3); text-decoration:line-through; text-decoration-color:var(--l2)}
+.promyanaRed p:last-child {font-weight:700; padding-left:12px; border-left:4px solid var(--zelS)}
+.vaprosi {display:grid; gap:8px; max-width:46em}
+.vaprosi details {background:#fff; border:1px solid var(--l1); border-radius:10px}
+.vaprosi summary {min-height:52px; padding:13px 16px; font-weight:700; cursor:pointer; list-style-position:inside}
+.vaprosi details p {padding:0 16px 14px; color:var(--m2)}
+.krai {background:var(--bet); border-top:6px solid var(--m)}
+.kraiRezultat {display:flex; gap:14px; align-items:center; padding:14px 16px; margin-bottom:22px; background:var(--m); color:#fff; border-radius:12px; max-width:560px}
+.kraiRezultat small {display:block; color:#c5d0d8; font-size:14px; margin-top:2px}
+.kraiTekst {font-size:19px; max-width:34em}
+.kraiButoni {display:grid; gap:10px; margin-top:20px; max-width:560px}
+.podpis {padding:18px 16px calc(18px + env(safe-area-inset-bottom)); background:var(--m); color:#dbe3e8; font-size:15px; text-align:center}
+
+@media (min-width:768px) {
+  .heroMrezha {grid-template-columns:1.4fr 1fr}
+  .menuBtn {min-width:0; flex:1}
+  .stsena {grid-template-columns:repeat(3, minmax(0, 1fr)); padding:18px 22px}
+  .stsena > :not([data-akt]) {display:flex}
+  .stsena[data-stapka="odobri"] {grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .stsena[data-stapka="odobri"] > :nth-child(2) {grid-column:auto; order:0}
+  .stsena[data-stapka="vrata"], .stsena[data-stapka="greshka"] {grid-template-columns:minmax(0, 1fr) minmax(0, 2fr)}
+  .stsena[data-stapka="pravila"], .stsena[data-stapka="otchet"] {grid-template-columns:minmax(0, 3fr) minmax(0, 2fr)}
+  .stsena[data-stapka="otchet"] {grid-template-columns:minmax(0, 2fr) minmax(0, 3fr)}
+  .vodachDolu {grid-template-columns:auto auto; justify-content:end}
+  .nakratko, .vrazva {grid-template-columns:1fr 1fr}
+  .promyanaGlava {display:grid; grid-template-columns:1fr 1fr; gap:16px; font-weight:700; color:var(--m3); padding:0 14px}
+  .promyanaRed {grid-template-columns:1fr 1fr; gap:16px}
+  .kraiButoni {grid-template-columns:1fr 1fr}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .koren *, .koren *::before, .koren *::after {animation:none !important; transition:none !important}
+}

@@ -16,9 +16,19 @@ export interface Material {
   /** ако е зададен — вижда се само с този модул */
   module?: TeamModule;
   minutes: number;
+  /** файлът е само PDF (няма .html версия „за екрана“) */
+  samoPdf?: true;
 }
 
 export const MATERIALS: Material[] = [
+  {
+    id: "onboarding-pari-s-ai",
+    title: "Онбординг „Пари с AI“: от затворената сделка до първия сайт",
+    about: "Какво става след „да“: плащането и TBI, какво записваш в CRM картона, отключването в Академията (akademia.ivailopetev.com) и в petevai.com, приветствието с 3-те линка, първият ден на клиента, бонусите (кой и кога), ритъмът за 4-те месеца, „Търсачът“ (фирми без сайт → демо с един клик → готово съобщение) и какво отговаряш на въпросите за petevai.com (свой Claude, кредити, шаблони, 30 %).",
+    file: "/materiali/onboarding-pari-s-ai.pdf",
+    roles: ["sales", "setter", "delivery", "manager", "owner"],
+    minutes: 12,
+  },
   {
     id: "dimitar-setter",
     title: "Наръчник на сетъра: как уговаряш срещи",
@@ -26,6 +36,28 @@ export const MATERIALS: Material[] = [
     file: "/materiali/dimitar-setter.pdf",
     roles: ["setter", "owner"],
     minutes: 40,
+  },
+  {
+    // 07.12.2026, оперативката: Сезер поиска пак B2B скрипта. Файлът е оригиналът, 1:1 (само PDF).
+    id: "skript-seter-firmi",
+    title: "Скрипт за сетъра · фирми (AI автоматизации)",
+    about:
+      "Обаждане до фирма, оставила контакт за AI автоматизация: начало → откриване → ситуацията → целта → квалификация → среща с два конкретни часа → видеото преди срещата. Отзад: какво записваш за всеки лийд, напомнянията 24 ч и 2 ч, ако не се появи.",
+    file: "/materiali/skript-seter-firmi.pdf",
+    roles: ["setter", "sales", "manager", "owner"],
+    minutes: 10,
+    samoPdf: true,
+  },
+  {
+    // 07.12.2026, Ивайло: и скриптът за клоузърите при фирмите. Файлът е оригиналът, 1:1 (само PDF).
+    id: "skript-kloozar-firmi",
+    title: "Скрипт за клоузъра · фирми (AI автоматизации)",
+    about:
+      "Срещата с фирма: причината → ситуацията → болката в часове и пари → целта → последствията → резюме и презентация с демо. Удебеленото са основните реплики.",
+    file: "/materiali/skript-kloozar-firmi.pdf",
+    roles: ["sales", "manager", "owner"],
+    minutes: 15,
+    samoPdf: true,
   },
   {
     id: "ivan-delivery",
@@ -72,6 +104,8 @@ export const MATERIALS: Material[] = [
 
 export function materialsFor(role: TeamRole, canSeeModule: (m: TeamModule) => boolean): { mine: Material[]; other: Material[] } {
   const allowed = MATERIALS.filter((m) => !m.module || canSeeModule(m.module));
+  // Мениджърът води и сетъри, и клоузъри — за него всичко е „негово“.
+  if (role === "manager") return { mine: allowed, other: [] };
   return {
     mine: allowed.filter((m) => m.roles.includes(role)),
     other: allowed.filter((m) => !m.roles.includes(role)),

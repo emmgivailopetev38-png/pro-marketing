@@ -1,0 +1,267 @@
+/* Генералното демо /demo/firma. Светла тема, телефонът е героят.
+   Цветът на лицето идва от --f-akcent (счетоводство зелено, магазин кафяво-оранжево, адвокат бордо). */
+
+.koren {
+  --f-hartiya: #eef1ef;
+  --f-karta: #ffffff;
+  --f-mastilo: #17212b;
+  --f-sivo: #55616c;
+  --f-liniya: #d3d9dc;
+  --f-ust: #1b1f24;
+  background: var(--f-hartiya);
+  color: var(--f-mastilo);
+  font-family: var(--d-body), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.koren *,
+.koren *::before,
+.koren *::after {
+  box-sizing: border-box;
+}
+
+.koren :focus-visible {
+  outline: 3px solid var(--f-akcent);
+  outline-offset: 2px;
+}
+
+.gornaLenta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 18px;
+}
+.marka {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.simulaciya {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--f-mastilo);
+}
+
+/* Началото: заглавие + телефон */
+.nachalo {
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 18px 40px;
+}
+.nachaloTekst {
+  min-width: 0;
+}
+.h1 {
+  font-family: var(--d-body), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 7.4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 6px 0 10px;
+  overflow-wrap: anywhere;
+}
+.podred {
+  margin: 0 0 18px;
+  font-weight: 700;
+  color: var(--f-akcent);
+}
+.uvodGolyam {
+  margin: 0 0 18px;
+  max-width: 34em;
+}
+
+.tabove {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+  padding-bottom: 2px;
+}
+.tabove button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--f-liniya);
+  background: var(--f-karta);
+  color: var(--f-mastilo);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabove .tabAktiven {
+  background: var(--f-tab);
+  border-color: var(--f-tab);
+  color: #fff;
+}
+
+.btnGlaven,
+.btnVtori {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btnGlaven {
+  background: var(--f-akcent);
+  border: 2px solid var(--f-akcent);
+  color: #fff;
+}
+.btnGlaven:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btnVtori {
+  background: transparent;
+  border: 2px solid var(--f-mastilo);
+  color: var(--f-mastilo);
+  min-height: 44px;
+}
+.btnVtori:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.belezhka {
+  font-size: 14px;
+  color: var(--f-sivo);
+  margin: 12px 0 0;
+  max-width: 40em;
+}
+
+/* Телефонът */
+.telefon {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 360px;
+  background: var(--f-ust);
+  border-radius: 38px;
+  padding: 12px;
+  box-shadow: 0 24px 48px -24px rgba(23, 33, 43, 0.55);
+}
+.telefonGlava {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 12px;
+  color: #fff;
+  line-height: 1.2;
+}
+.telefonGlava b {
+  display: block;
+}
+.telefonGlava small {
+  color: #b9c2ca;
+  font-size: 13px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--f-akcent);
+  font-size: 20px;
+}
+.telefonEkran {
+  background: #e4e8ea;
+  border-radius: 26px;
+  padding: 14px 12px 18px;
+  min-height: 300px;
+}
+.otchetBalon {
+  position: relative;
+  background: var(--f-karta);
+  border-radius: 4px 16px 16px 16px;
+  padding: 12px 14px 22px;
+}
+.otchetZaglavie {
+  margin: 0 0 6px;
+  font-weight: 800;
+  color: var(--f-akcent);
+  overflow-wrap: anywhere;
+}
+.otchetRedove {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.otchetRedove li {
+  padding: 5px 0;
+  border-top: 1px solid #edf0f1;
+}
+.chasBalon {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  font-size: 12px;
+  color: var(--f-sivo);
+}
+.pishe {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--f-sivo);
+  font-style: italic;
+}
+.primerno {
+  color: #c9d1d7;
+  font-size: 13px;
+  text-align: center;
+  padding: 10px 4px 2px;
+}
+
+.novRed {
+  animation: poyava 0.45s ease-out;
+}
+@keyframes poyava {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dolnaLenta {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 18px 32px;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  font-size: 14px;
+  color: var(--f-sivo);
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .nachalo {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    padding-top: 24px;
+    padding-bottom: 56px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .novRed {
+    animation: none;
+  }
+}

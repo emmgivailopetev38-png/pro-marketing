@@ -3,6 +3,9 @@ import {
   contactEmail,
   contactPhone,
   describeCall,
+  inboundInfo,
+  isOwnNumber,
+  outboundInfo,
   parsePostCall,
   signElevenLabs,
   verifyElevenLabsSignature,
@@ -112,5 +115,90 @@ describe("разборът на разговора", () => {
     expect(body.indexOf("климатици")).toBeLessThan(body.indexOf("— Транскрипт —"));
     expect(body).toContain("Клиент: Имам сервиз за климатици");
     expect(body).toContain("Агент: Записах те");
+  });
+});
+
+describe("входящото на 0876", () => {
+  const inbound = (phone: string, collected: Record<string, unknown>) =>
+    parsePostCall(
+      sample({
+        agent_id: "agent_vhodyasht",
+        transcript: [{ role: "agent", message: "Здравейте, Ели съм.", time_in_call_secs: 0 }],
+        metadata: { phone_call: { external_number: phone } },
+        analysis: {
+          transcript_summary: "Пита за къщата.",
+          call_successful: "success",
+          data_collection_results: Object.fromEntries(Object.entries(collected).map(([k, v]) => [k, { data_collection_id: k, value: v }])),
+        },
+        conversation_initiation_client_data: { dynamic_variables: {} },
+      })
+    )!;
+
+  it("номерът на звъннал, повод и „обади се“ от Data collection", () => {
+    const ev = inbound("+359888111222", { ime: "Петър", povod: "за къщата в Белцов", obadi_se: true, koga_udobno: "след пет" });
+    const info = inboundInfo(ev);
+    expect(info).toMatchObject({ phone: "+359888111222", name: "Петър", povod: "за къщата в Белцов", obadiSe: true, koga: "след пет" });
+    const d = describeCall(ev, info);
+    expect(d.title).toContain("📲 Входящо на 0876 · за къщата в Белцов");
+    expect(d.title).toContain("📞 да му се обади Ивайло");
+  });
+
+  it("пренасочено с номера на Ивайло → взима казания на глас, не прави картон на Ивайло", () => {
+    expect(isOwnNumber("+359876447159")).toBe(true);
+    expect(isOwnNumber("0877 399 963")).toBe(true);
+    expect(isOwnNumber("+359888111222")).toBe(false);
+    const ev = inbound("+359876447159", { povod: "клиент", telefon_za_vrazka: "0899 123 456", obadi_se: "true" });
+    expect(inboundInfo(ev).phone).toBe("+359899123456");
+    const hidden = inbound("+359876447159", { povod: "лично" });
+    expect(inboundInfo(hidden).phone).toBeNull();
+  });
+});
+
+describe("обещанията от изходящото на Ели", () => {
+  const noBooking = [
+    { role: "agent", message: "Здравейте, Благой! Един бърз въпрос — става ли?", time_in_call_secs: 0 },
+    { role: "user", message: "Не, утре в единайсет.", time_in_call_secs: 4 },
+  ];
+  const collected = (fields: Record<string, unknown>) => ({
+    data_collection_results: Object.fromEntries(Object.entries(fields).map(([k, value]) => [k, { value }])),
+  });
+
+  it("„звъннете ми утре в единайсет“ → кога, с думите на човека", () => {
+    const ev = parsePostCall(sample({ transcript: noBooking, analysis: collected({ obadi_se_koga: "утре в 11", ne_tarsete: false, rezultat: "obadi_se" }) }))!;
+    expect(ev.booked).toBe(false);
+    expect(outboundInfo(ev)).toEqual({ callbackWhen: "утре в 11", doNotCall: false, outcome: "obadi_se" });
+  });
+
+  it("„не ме търсете“ и празните думи на модела", () => {
+    const ev = parsePostCall(sample({ transcript: noBooking, analysis: collected({ obadi_se_koga: "няма", ne_tarsete: "true", rezultat: "ne_tarsete" }) }))!;
+    expect(outboundInfo(ev)).toEqual({ callbackWhen: null, doNotCall: true, outcome: "ne_tarsete" });
+    const none = parsePostCall(sample({ transcript: noBooking, analysis: collected({ obadi_se_koga: "null", ne_tarsete: "false" }) }))!;
+    expect(outboundInfo(none)).toEqual({ callbackWhen: null, doNotCall: false, outcome: null });
+  });
+
+  it("записан час → няма обещание за обаждане, дори моделът да е написал нещо", () => {
+    const ev = parsePostCall(sample({ analysis: collected({ obadi_se_koga: "утре", rezultat: "zapisan_chas" }) }))!;
+    expect(ev.booked).toBe(true);
+    expect(outboundInfo(ev).callbackWhen).toBeNull();
+  });
+});
+
+describe("гласова поща", () => {
+  it("системният инструмент voicemail_detection → не е говорил човек, заглавието го казва", () => {
+    const transcript = [
+      { role: "agent", message: "Здравейте, Благой! Ели съм, от Про Маркетинг…", time_in_call_secs: 0 },
+      { role: "user", message: "Здравейте, в момента не мога да се обадя, оставете съобщение след сигнала.", time_in_call_secs: 5 },
+      { role: "agent", message: "", time_in_call_secs: 12, tool_calls: [{ tool_name: "voicemail_detection", params_as_json: "{}" }] },
+    ];
+    const ev = parsePostCall(sample({ transcript, metadata: { call_duration_secs: 38 } }))!;
+    expect(ev.voicemail).toBe(true);
+    expect(ev.booked).toBe(false);
+    expect(describeCall(ev).title).toMatch(/^📼 Гласова поща/);
+  });
+
+  it("причина за край с voicemail от ElevenLabs — също гласова поща; обикновен разговор — не", () => {
+    expect(parsePostCall(sample({ metadata: { termination_reason: "voicemail_detected" } }))!.voicemail).toBe(true);
+    expect(parsePostCall(sample())!.voicemail).toBe(false);
+    expect(describeCall(parsePostCall(sample())!).title).toMatch(/^🎙️ Разговор/);
   });
 });

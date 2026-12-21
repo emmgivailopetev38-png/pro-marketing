@@ -2,24 +2,35 @@
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { ekipAction } from "@/app/ekip/actions";
+import { CopyPhone } from "./CopyPhone";
+import { ekBadge } from "./ui";
 import { guessBusinessOption } from "@/lib/leads/form-labels";
 import { openerFor } from "@/lib/leads/lead-offers";
+import { izvorOpisanie } from "@/lib/leads/produkt";
+import { ProduktChip } from "./ProduktChip";
+import { BezplatnoChip } from "./BezplatnoChip";
 import { BUSINESS_OPTIONS, type EkipActionResult, type LeadCardMode, type QueueLead } from "@/lib/team/types";
 import { MEETING_MINUTES } from "@/lib/cal/types";
 import { RETRY_PRESETS, RETRY_PRESET_LABEL, TALKED_AFTER_DAYS, TALKED_DEFAULT_DAYS } from "@/lib/team/retry-rules";
 import { meetingMessage } from "@/lib/team/sreshta-saobshtenia";
-import { canGiveUp } from "@/lib/team/queue-rules";
+import { MAX_OPITI } from "@/lib/team/opiti-rules";
+import { EtapOpit } from "./EtapOpit";
+import { KakMina, zapomniZvane } from "./KakMina";
+import { GlasovaBelezhka } from "./GlasovaBelezhka";
+import { KachiZapis } from "./KachiZapis";
+import { PosledenZapis } from "./ZapisiRazgovori";
+import { etiketIzdanie } from "@/lib/team/prati-na-uebinara-rules";
 import { MessageBox } from "./MessageBox";
+import { ago } from "@/lib/team/time";
+import { useClosers } from "./ClosersContext";
+import { ZapishiSreshta } from "./ZapishiSreshta";
+import { FreeSlots } from "./FreeSlots";
+import { PokazhiVsichko } from "./PokazhiVsichko";
+import { VisyashtiSreshti } from "./VisyashtiSreshti";
+import { PratiNaUebinaraBlok, PratenoSay, VechePraten, ViberSaobshtenie } from "./PratiNaUebinara";
+import { ZatopliBtn } from "./Zatoplyane";
 
 const CAL_URL = "https://cal.com/promarketing/consultation";
-
-function ago(iso: string): string {
-  const diff = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (diff < 3600) return `преди ${Math.max(1, Math.round(diff / 60))} мин`;
-  if (diff < 86400) return `преди ${Math.round(diff / 3600)} ч`;
-  if (diff < 7 * 86400) return `преди ${Math.round(diff / 86400)} дни`;
-  return new Date(iso).toLocaleDateString("bg-BG", { day: "2-digit", month: "short", timeZone: "Europe/Sofia" });
-}
 
 function when(iso: string): string {
   return new Date(iso).toLocaleString("bg-BG", {
@@ -50,18 +61,7 @@ const SOURCE_LABEL: Record<string, string> = {
   hermes: "Хермес",
   manual: "Ръчно",
   akademia: "Академията",
-};
-
-/** Етапът с думи — само в търсачката, където излизат и хора извън опашката. */
-const STAGE_LABEL: Record<string, string> = {
-  lead: "нов лийд",
-  contacted: "говорено",
-  discovery: "среща уговорена",
-  presentation_sent: "презентация пратена",
-  offer_sent: "оферта пратена",
-  negotiating: "преговори",
-  won: "клиент",
-  lost: "отказал / затворен",
+  ekip_ruchno: "➕ На ръка от екипа",
 };
 
 function splitBusiness(b: string | null): { option: string; detail: string } {
@@ -130,6 +130,7 @@ function useNoteDraft(id: string): [string, (text: string) => void] {
  * след „Не вдигна“ и срещата трябва да се запише от същата карта.
  */
 export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: QueueLead; mode: LeadCardMode; setterName?: string }) {
+  const closers = useClosers();
   const [state, formAction] = useActionState<EkipActionResult | null, FormData>(async (prev, formData) => {
     const res = await ekipAction(prev, formData);
     // Записано — бележката вече е в картона и излиза на картата; черновата се чисти.
@@ -137,9 +138,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
     if (res?.ok) writeDraft(lead.id, "");
     return res;
   }, null);
+  // Срещата е записана от горния „📅 Запиши среща“ — картата се затваря като при долния бутон,
+  // за да не може същата среща да се запише втори път (ревизията 30.11.2026, С4).
+  const [topSaved, setTopSaved] = useState<EkipActionResult | null>(null);
   // При отказана или пропусната среща формата е отворена веднага — целта е нов час, не бутон.
   const [open, setOpen] = useState(mode === "retry" || mode === "cancelled" || mode === "noshow");
-  const [preset, setPreset] = useState<string>("3h");
+  // „по стълбата“ (15.12.2026): следващият опит се насрочва сам; ръчен избор печели.
+  const [preset, setPreset] = useState<string>("auto");
   // Бележката е една за цялата карта и тръгва с бутона, който и да е натиснат —
   // и от затворената карта („Не вдигна“, „Иска той да се обади“), и от отворената.
   const [note, onNote] = useNoteDraft(lead.id);
@@ -150,9 +155,14 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   const noshow = mode === "noshow";
   const fromIvailo = given || cancelled || noshow;
   const noAnswers = lead.no_answers ?? 0;
-  // Два пъти не вдигна → третото обаждане може да е последното.
-  const giveUp = canGiveUp(noAnswers) && lead.stage !== "lost" && lead.stage !== "won";
+  // 7 опита (15.12.2026): предстоящото обаждане е седмото — не вдигне ли, картата излиза от опашката.
+  const posleden = (lead.opit ?? 0) + 1 >= MAX_OPITI && lead.stage !== "lost" && lead.stage !== "won";
   const notes = lead.team_notes ?? [];
+  // Текстът от гласовата бележка се добавя към черновата, каквато е В МОМЕНТА (записът е асинхронен).
+  const dopalni = (t: string) => {
+    const cur = readDraft(lead.id).trim();
+    writeDraft(lead.id, cur ? `${cur}\n${t}` : t);
+  };
 
   const fromForm = lead.form_answers.find((a) => a.question === "С какво се занимава")?.answer ?? null;
   const saved = splitBusiness(lead.business);
@@ -162,19 +172,24 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
   const name = lead.full_name?.trim() || "Без име";
   // Първото изречение на разговора — докато с човека още не сме говорили.
   const opener =
-    mode === "fresh" || mode === "waiting" || (mode === "search" && lead.stage === "lead")
+    lead.opener_override ??
+    (mode === "fresh" || mode === "waiting" || ((mode === "search" || mode === "stari") && lead.stage === "lead")
       ? openerFor(lead.offer_key ?? null, setterName)
-      : null;
+      : null);
   const calParams = new URLSearchParams();
   if (lead.full_name) calParams.set("name", lead.full_name);
   if (lead.email) calParams.set("email", lead.email);
   calParams.set("attendeePhoneNumber", lead.phone);
   const calUrl = `${CAL_URL}?${calParams.toString()}`;
 
-  if (state?.ok && !state.keep) {
+  const done = topSaved ?? (state?.ok && !state.keep ? state : null);
+  if (done) {
     return (
       <article className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-        ✅ {name}: {state.message}
+        ✅ {name}: {done.message}
+        <PratenoSay say={done.say} />
+        <ViberSaobshtenie tekst={done.viberTekst} link={done.viberLink} />
+        <VisyashtiSreshti items={done.hanging} name={name} />
       </article>
     );
   }
@@ -194,50 +209,68 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-lg font-bold text-[var(--color-text-primary)]">{name}</h3>
-          {lead.offer_label && (
-            <p className="mt-1">
-              <span className="inline-flex items-center rounded-full border border-[var(--color-accent-cyan)]/45 bg-[var(--color-accent-cyan)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-accent-cyan)]">
-                {lead.offer_label}
-              </span>
+          <h3 className="truncate text-xl font-bold leading-tight text-[var(--color-text-primary)] sm:text-2xl">{name}</h3>
+          {(lead.produkt || lead.offer_label || lead.tarsi_bezplatno) && (
+            <p className="mt-1 flex flex-wrap gap-1.5">
+              <ProduktChip produkt={lead.produkt} />
+              <BezplatnoChip show={lead.tarsi_bezplatno} />
+              {lead.offer_label && (
+                <span className="inline-flex items-center rounded-full border border-[var(--color-accent-cyan)]/45 bg-[var(--color-accent-cyan)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-accent-cyan)]">
+                  {lead.offer_label}
+                </span>
+              )}
             </p>
           )}
           <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">
-            {SOURCE_LABEL[lead.source] ?? lead.source}
-            {lead.ad_name ? ` · ${lead.ad_name}` : ""} · {ago(lead.relead_at ?? lead.created_at)}
+            {SOURCE_LABEL[lead.source] ?? izvorOpisanie(lead.source) ?? lead.source}
+            {lead.ad_name ? ` · ${lead.ad_name}` : ""} · {ago(lead.relead_at ?? lead.created_at, true)}
           </p>
         </div>
         {mode === "retry" && lead.next_followup_at && (
-          <span className="shrink-0 rounded-full border border-amber-400/40 px-2 py-0.5 text-[11px] text-amber-300">
+          <span className={ekBadge("amber")}>
             ⏰ {when(lead.next_followup_at)}
           </span>
         )}
         {waiting && lead.next_followup_at && (
-          <span className="shrink-0 rounded-full border border-amber-400/40 px-2 py-0.5 text-[11px] text-amber-300">
+          <span className={ekBadge(willCall ? "amber" : "neutral")}>
             {willCall ? `📲 той ще се обади · иначе ${when(lead.next_followup_at)}` : `📵 пак ${when(lead.next_followup_at)}`}
           </span>
         )}
         {given && (
-          <span className="shrink-0 rounded-full border border-violet-400/40 px-2 py-0.5 text-[11px] text-violet-200">
+          <span className={ekBadge("violet")}>
             🤝 от Ивайло
           </span>
         )}
         {cancelled && (
-          <span className="shrink-0 rounded-full border border-rose-400/45 px-2 py-0.5 text-[11px] text-rose-200">
+          <span className={ekBadge("rose")}>
             ❌ отказа срещата
           </span>
         )}
         {noshow && (
-          <span className="shrink-0 rounded-full border border-rose-400/45 px-2 py-0.5 text-[11px] text-rose-200">
+          <span className={ekBadge("rose")}>
             🙈 не се яви{lead.missed_at ? ` · ${when(lead.missed_at)}` : ""}
           </span>
         )}
-        {mode === "search" && (
-          <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-[var(--color-text-secondary)]">
-            {STAGE_LABEL[lead.stage] ?? lead.stage}
-          </span>
-        )}
       </div>
+      {/* Етапът, опитът и картонът — на всяка карта (15.12.2026). */}
+      <EtapOpit id={lead.id} stage={lead.stage} opit={lead.opit ?? 0} sledvasht={lead.next_followup_at} izcherpanAt={lead.izcherpan_at ?? null} />
+      {/* „Как мина?“ — излиза сам, когато се върнеш от телефона (15.12.2026). */}
+      <KakMina
+        contactId={lead.id}
+        name={name}
+        note={note}
+        onNote={onNote}
+        onAppend={dopalni}
+        onSaved={(r) => {
+          writeDraft(lead.id, "");
+          setTopSaved(r);
+        }}
+        onMeeting={() => {
+          setOpen(true);
+          document.getElementById(`lead-${lead.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
+      {lead.posleden_zapis && <PosledenZapis z={lead.posleden_zapis} />}
 
       {/* Човек на Ивайло (Академията, говорил с него, среща в календара му) — излиза
           само в търсачката, за да знае Димитър с кого говори, ако той се обади. */}
@@ -250,13 +283,37 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         </p>
       )}
 
-      <a
-        href={`tel:${lead.phone}`}
-        className="mt-3 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-lg font-bold tracking-wide"
-        style={{ background: "var(--color-accent-cyan)", color: "var(--color-bg-void)" }}
-      >
-        📞 {lead.phone}
-      </a>
+      {/* „Стари и топли“: защо човекът е в списъка — „🔥 оферта пратена · последно се чухме 12.10“. */}
+      {mode === "stari" && lead.given_reason && (
+        <p className="mt-3 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-100">
+          {lead.given_reason}
+        </p>
+      )}
+
+      <div className="mt-3 flex items-stretch gap-2">
+        <a
+          href={`tel:${lead.phone}`}
+          onClick={() => zapomniZvane(lead.id)}
+          className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xl font-bold tabular-nums tracking-wide shadow-[0_8px_24px_-12px_rgba(6,182,212,0.7)] sm:text-2xl"
+          style={{ background: "var(--color-accent-cyan)", color: "var(--color-bg-void)" }}
+        >
+          📞 {lead.phone}
+        </a>
+        <CopyPhone phone={lead.phone} className="rounded-xl px-3 text-base" />
+      </div>
+      {/* Пряк път (30.11.2026, Сезер): свободните часове и „Записах среща“ веднага при
+          отваряне на картата, докато е в разговора — същата форма и ekipAction като долу. */}
+      <div className="mt-2">
+        <ZapishiSreshta
+          contactId={lead.id}
+          hasEmail={!!lead.email}
+          closers={closers}
+          onSaved={(r) => {
+            writeDraft(lead.id, "");
+            setTopSaved(r);
+          }}
+        />
+      </div>
 
       {opener && (
         <p className="mt-2 rounded-lg border border-[var(--color-accent-cyan)]/25 bg-[var(--color-accent-cyan)]/[0.06] px-3 py-2 text-sm leading-snug text-[var(--color-text-primary)]">
@@ -276,21 +333,62 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         </p>
       )}
 
+      {/* Уебинарите (Сезер, 02.12): бил ли е, колко е стоял, чул ли е офертата. */}
+      {(lead.uebinar_istoria?.length ?? 0) > 0 && (
+        <div className="mt-3 rounded-lg border border-violet-400/25 bg-violet-400/[0.06] px-3 py-2">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">🎓 Уебинарите</p>
+          <ul className="mt-1 space-y-0.5 text-xs text-[var(--color-text-primary)]">
+            {lead.uebinar_istoria!.map((u) => (
+              <li key={u.izdanie}>
+                <span className="font-semibold" title={u.aktivno ? "Уебинарът, по който се звъни сега" : undefined}>
+                  {u.aktivno ? "🆕 " : ""}
+                  {`${Number(u.izdanie.slice(8, 10))}.${u.izdanie.slice(5, 7)}`}
+                </span>
+                {u.vlyazal
+                  ? ` · влезе${u.minuti != null ? `, стоя ${u.minuti} мин` : ""}${u.chulOfertata ? " · чу офертата ✅" : " · тръгна преди офертата"}${u.toplinaNivo === "hot" ? " · 🔥 горещ" : u.toplinaNivo === "warm" ? " · 🔥 топъл" : u.toplinaNivo === "cold" ? " · ❄️ хладен" : ""}`
+                  : " · записан, не влезе"}
+                {u.zapisalChas ? " · записа си час 📅" : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Бележките — най-отгоре, най-новата първа: какво е казал човекът миналия път,
           с който и бутон да е записано („Само бележка“, „Говорихме, чуване пак“…). */}
       {notes.length > 0 && (
-        <ul aria-label="Бележки" className="mt-3 space-y-1.5">
-          {notes.map((n, i) => (
-            <li key={`${n.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-3 py-2 text-xs">
-              <p className="line-clamp-4 whitespace-pre-line text-[var(--color-text-primary)]">📝 {n.body}</p>
-              <p className="mt-0.5 text-[10px] text-[var(--color-text-tertiary)]">
-                {n.by ?? "—"} · {when(n.at)}
-                {n.context ? ` · ${n.context}` : ""}
-              </p>
-            </li>
-          ))}
+        <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">
+          📝 История на разговорите{notes.length > 1 ? ` · ${notes.length}` : ""}
+        </p>
+      )}
+      {notes.length > 0 && (
+        // Цялата история в кутия със скрол (11.12.2026, Тео: „няма скрол и по-старите бележки се скриват“).
+        <ul aria-label="Бележки" tabIndex={0} className="mt-1 max-h-80 space-y-1.5 overflow-y-auto overscroll-contain pr-1">
+          {notes.map((n, i) =>
+            n.kind === "imeil" ? (
+              // Отговорът на човека на наше писмо — неговите думи, затова друг цвят и без „кой“.
+              <li key={`${n.at}-${i}`} className="rounded-lg border border-amber-400/30 bg-amber-400/[0.07] px-3 py-2 text-xs">
+                <PokazhiVsichko prefix="📩 " text={n.body} className="text-[var(--color-text-primary)]" />
+                <p className="mt-0.5 text-[10px] text-[var(--color-text-tertiary)]">
+                  Писа ни · {when(n.at)}
+                  {n.context ? ` · ${n.context}` : ""}
+                </p>
+              </li>
+            ) : (
+              // „История на лийда“ (30.11.2026): кой · кога · изходът, под тях целият разказ.
+              <li key={`${n.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-3 py-2 text-xs">
+                <p className="mb-0.5 text-[10px] text-[var(--color-text-tertiary)]">
+                  {n.by ?? "—"} · {when(n.at)}
+                  {n.context ? ` · ${n.context}` : ""}
+                </p>
+                <PokazhiVsichko text={n.body} lines={4} className="text-[var(--color-text-primary)]" />
+              </li>
+            )
+          )}
         </ul>
       )}
+      {/* На телефона кутията със скрол не личи (15.12.2026) — казваме, че по-старите са вътре. */}
+      {notes.length > 3 && <p className="mt-1 text-[10px] text-[var(--color-text-tertiary)]">↕ Всички {notes.length} са тук: превърти в кутията за по-старите.</p>}
 
       {(lead.form_answers.length > 0 || lead.company || lead.email) && (
         <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
@@ -343,10 +441,25 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         />
       )}
 
+      {/* 🔥 Затопли (07.12.2026, оперативката): видео, отзив или PDF между обажданията — едно докосване до копиране.
+          На клиент (спечелен) не се праща. */}
+      {lead.stage !== "won" && <ZatopliBtn ime={lead.full_name} className="mt-3" />}
+
       {lead.notes && (
         <p className="mt-2 whitespace-pre-line rounded-lg bg-black/25 p-2 text-xs text-[var(--color-text-secondary)]">
           {lead.notes}
         </p>
+      )}
+
+      {lead.eli && (
+        <div className="mt-2 rounded-md border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
+          <p>{lead.eli.line}</p>
+          {lead.eli.summary && (
+            <div className="mt-1">
+              <PokazhiVsichko text={lead.eli.summary} lines={3} className="text-violet-200/80" />
+            </div>
+          )}
+        </div>
       )}
 
       {lead.last_attempt && (
@@ -370,6 +483,15 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
         {!open ? (
           <div className="space-y-2">
             <NoteField value={note} onChange={onNote} compact />
+            <NoteSaveBtn note={note} state={state} />
+            <ZapisBlok contactId={lead.id} onText={dopalni} />
+            {/* 01.12.2026, Сезер: „не го виждам къде е“ — бутонът е най-горе, веднага под бележката. */}
+            {lead.last_attempt?.outcome === "sent_to_webinar" && <VechePraten ime={setterName} phone={lead.phone} />}
+            <PratiNaUebinaraBlok imaImeil={!!lead.email}>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
             <div className="flex flex-wrap gap-2">
               {waiting ? (
                 <>
@@ -388,7 +510,6 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                   <SubmitBtn action="hide" className="border-white/15 text-[var(--color-text-tertiary)]">
                     🙈 Скрий
                   </SubmitBtn>
-                  {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
                 </>
               ) : (
                 <>
@@ -403,14 +524,13 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                     💬 Говорихме…
                   </button>
                   <WillCallBtn />
-                  {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
                 </>
               )}
             </div>
-            {giveUp && (
+            {posleden && (
               <p className="text-[11px] leading-snug text-rose-200/70">
-                📵 Не вдигна {noAnswers} пъти. Ако и сега не вдигне — „🚫 Спираме да звъним“: картата се затваря и никой няма
-                да му звъни повече.
+                📵 Това е {MAX_OPITI}-ият опит. Не вдигне ли и сега, картата излиза от опашката и отива в „🪫 Изчерпани“.
+                Етапът не се пипа и шефовете могат да я върнат.
               </p>
             )}
             {/* Кога да звънне пак — на самата карта, без да се отваря цялата форма. */}
@@ -418,6 +538,16 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
           </div>
         ) : (
           <div className="space-y-3">
+            <NoteField value={note} onChange={onNote} />
+            <NoteSaveBtn note={note} state={state} />
+            <ZapisBlok contactId={lead.id} onText={dopalni} />
+            {/* Имейлът (ако картонът няма) е полето в срещата долу — едно поле „email“ във формата. */}
+            <PratiNaUebinaraBlok imaImeil={!!lead.email} bezPole>
+              <SubmitBtn action="sent_to_webinar" className="w-full border-cyan-300/70 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 font-semibold text-cyan-50">
+                <PratiLabel />
+              </SubmitBtn>
+            </PratiNaUebinaraBlok>
+
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-xs text-[var(--color-text-tertiary)]">
                 С какво се занимава
@@ -440,12 +570,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 />
               </label>
             </div>
-            <NoteField value={note} onChange={onNote} />
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-2">
                 <label className="text-[11px] text-emerald-200/80">
-                  📅 Среща с Ивайло ({MEETING_MINUTES} мин) на
+                  📅 Среща ({MEETING_MINUTES} мин) на
                   <input
                     type="datetime-local"
                     name="meeting_at"
@@ -453,6 +582,24 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                     className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
                   />
                 </label>
+                {closers.length > 1 && (
+                  <label className="mt-1.5 block text-[11px] text-emerald-200/80">
+                    👤 Кой води срещата
+                    <select
+                      name="closer_id"
+                      defaultValue=""
+                      className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+                    >
+                      <option value="">По ред — честно между клоузърите</option>
+                      {closers.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <FreeSlots />
                 {!lead.email && (
                   <input
                     type="email"
@@ -463,10 +610,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 )}
                 <label className="mt-1.5 flex items-start gap-2 text-[11px] leading-snug text-emerald-200/80">
                   <input type="checkbox" name="invite" value="1" defaultChecked className="mt-0.5 accent-emerald-400" />
-                  <span>📨 Покана с Meet линк по имейл (през Cal.com). Ти получаваш готово съобщение за Viber с линка.</span>
+                  <span>📨 Покана с Meet линк по имейл за човека. Ти получаваш готово съобщение за Viber с линка.</span>
                 </label>
                 <p className="mt-1 text-[10px] leading-snug text-emerald-200/50">
-                  Без имейл няма линк — Ивайло звъни по телефона в уговорения час.
+                  📅 Срещата влиза в календара на клоузъра и на Ивайло за всеки час; човекът с имейл получава покана с Meet линка. Записва се
+                  само в часовете, в които клоузърът е на линия по графика си — свободните са горе, целият график е в „📅 Календар“.
                 </p>
                 <SubmitBtn action="meeting" className="mt-2 w-full border-emerald-400/60 bg-emerald-500/15 text-emerald-200">
                   ✅ Записах среща
@@ -547,14 +695,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                 </SubmitBtn>
               </div>
               <p className="text-[10px] text-[var(--color-text-tertiary)]">
-                След 7 дни без резултат картата се връща на Ивайло сама, с цялата история.
+                До {MAX_OPITI} опита по стълбата: след 3 ч, следващия работен ден 10:00, по-следващия 15:00, после след 2, 3 и 5 дни. Седми без отговор → „🪫 Изчерпани“.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <SubmitBtn action="note" className="border-white/15 text-[var(--color-text-secondary)]">
-                📝 Само бележка
-              </SubmitBtn>
               {waiting && (
                 <SubmitBtn action="hide" className="border-white/15 text-[var(--color-text-tertiary)]">
                   🙈 Скрий
@@ -563,10 +708,12 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
               <SubmitBtn action="not_interested" className="border-white/15 text-[var(--color-text-tertiary)]">
                 ✕ Не се интересува
               </SubmitBtn>
+              <SubmitBtn action="dq" className="border-rose-400/40 text-rose-200">
+                🚫 Неквалифициран (DQ)
+              </SubmitBtn>
               <SubmitBtn action="wrong_number" className="border-white/15 text-[var(--color-text-tertiary)]">
                 ⛔ Грешен номер
               </SubmitBtn>
-              {giveUp && <GiveUpBtn name={name} noAnswers={noAnswers} />}
               <a
                 href={calUrl}
                 target="_blank"
@@ -593,25 +740,105 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
  * тръгне с бутона, който и да е натиснат. До 01.10.2026 имаше поле само в
  * отворената карта, а картата показваше само „Само бележка“: написаното и
  * изпратено с „Говорихме, чуване пак“ се пазеше в базата, но не излизаше.
+ *
+ * „История на лийда“ (30.11.2026, Даниел Гелов): в отворената карта (там са
+ * изходите на проведен разговор — среща, чуване пак, без среща, DQ, не се
+ * интересува) полето е най-отгоре, голямо и с покана да се напише разказът.
+ * Не е задължително — бързото отбелязване не се спира. На затворената карта
+ * („Не вдигна“) остава малко и по желание.
  */
-function NoteField({ value, onChange, compact = false }: { value: string; onChange: (v: string) => void; compact?: boolean }) {
+/**
+ * „🎙 Кажи какво стана“ и „📎 Качи запис на разговора“ (15.12.2026) — до бележката, в
+ * затворената и в отворената карта. Нищо от тях не тръгва с формата: бутоните са type=button,
+ * файловото поле е без name.
+ */
+function ZapisBlok({ contactId, onText }: { contactId: string; onText: (t: string) => void }) {
   return (
-    <label className="block text-xs text-[var(--color-text-tertiary)]">
-      {compact ? "📝 Бележка — тръгва с бутона, който натиснеш" : "📝 Какво каза (една реплика стига) — тръгва с бутона, който натиснеш"}
+    <div className="flex flex-wrap items-start gap-2">
+      <GlasovaBelezhka contactId={contactId} onText={onText} />
+      <KachiZapis contactId={contactId} />
+    </div>
+  );
+}
+
+function NoteField({ value, onChange, compact = false }: { value: string; onChange: (v: string) => void; compact?: boolean }) {
+  if (compact) {
+    return (
+      <label className="block text-xs text-[var(--color-text-tertiary)]">
+        📝 Бележка — тръгва с бутона, който натиснеш, или с „💾 Запиши бележката“ отдолу
+        <textarea
+          name="note"
+          rows={1}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="кратко, по желание… Говорихте ли — „💬 Говорихме…“ и разкажи"
+          className={FIELD}
+        />
+        {value.trim() && (
+          <span className="mt-0.5 block text-[10px] text-[var(--color-text-tertiary)]">
+            💾 Черновата се пази на това устройство, докато не натиснеш бутон.
+          </span>
+        )}
+      </label>
+    );
+  }
+  return (
+    <label className="block rounded-xl border border-sky-400/40 bg-sky-400/[0.07] p-2 text-sm font-semibold text-sky-100">
+      📝 История на разговора
+      <span className="mt-0.5 block text-[11px] font-normal leading-snug text-sky-100/70">
+        Разкажи как мина. Историята стои на лийда и я чете всеки след теб: клоузърът, Ивайло, мениджърът. Тръгва с бутона, който
+        натиснеш долу.
+      </span>
       <textarea
         name="note"
-        rows={compact ? 1 : 2}
+        rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={compact ? "какво каза, кога да звъннеш… (по желание)" : "напр. „губя по 2 часа на ден в отговори на запитвания“"}
-        className={FIELD}
+        placeholder="Какво каза човекът, възражения, какво се разбрахте…"
+        className={`${FIELD} font-normal`}
       />
       {value.trim() && (
-        <span className="mt-0.5 block text-[10px] text-[var(--color-text-tertiary)]">
+        <span className="mt-0.5 block text-[10px] font-normal text-[var(--color-text-tertiary)]">
           💾 Черновата се пази на това устройство, докато не натиснеш бутон.
         </span>
       )}
     </label>
+  );
+}
+
+/**
+ * „💾 Запиши бележката“ — винаги видим, точно под полето (01.12.2026, Теодор:
+ * „като пиша бележка в картона, не виждам бутон“). Дотогава затворената карта
+ * нямаше бутон само за бележка — само изходите от обаждането, — а в отворената
+ * „📝 Само бележка“ стоеше най-долу, след пет блока. Действието е същото
+ * („note“ в app/ekip/actions.ts): картата не мърда, бележката влиза в картона.
+ */
+function NoteSaveBtn({ note, state }: { note: string; state: EkipActionResult | null }) {
+  const { pending, data } = useFormStatus();
+  const [tried, setTried] = useState(false);
+  const mine = pending && data?.get("action") === "note";
+  // Записано: последният отговор е от „note“ (само той връща keep) и полето е изчистено.
+  const saved = !pending && !!state?.ok && !!state.keep && !note.trim();
+  const failed = !pending && tried && state && !state.ok ? state.error : null;
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="submit"
+          name="action"
+          value="note"
+          disabled={pending}
+          onClick={() => setTried(true)}
+          className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-sky-400/60 bg-sky-500/15 px-4 py-2 text-sm font-semibold text-sky-100 transition-colors hover:brightness-125 disabled:opacity-60"
+        >
+          {mine ? "⏳ Записва…" : "💾 Запиши бележката"}
+        </button>
+        {saved && <span className="text-xs font-semibold text-emerald-300">✓ Записано</span>}
+      </div>
+      {failed && (
+        <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">✕ Не се записа: {failed}</p>
+      )}
+    </div>
   );
 }
 
@@ -664,17 +891,8 @@ function WillCallBtn() {
   );
 }
 
-/** Затваря картата на човек, който не вдига — с потвърждение, защото е краен изход. */
-function GiveUpBtn({ name, noAnswers }: { name: string; noAnswers: number }) {
-  return (
-    <SubmitBtn
-      action="give_up"
-      confirmText={`${name} не вдигна ${noAnswers} пъти. Спираме да му звъним? Картата излиза от всички списъци.`}
-      className="border-rose-400/40 text-rose-200"
-    >
-      🚫 Спираме да звъним
-    </SubmitBtn>
-  );
+function PratiLabel() {
+  return <>🎓 Прати на уебинара ({etiketIzdanie()})</>;
 }
 
 function SubmitBtn({
@@ -696,7 +914,7 @@ function SubmitBtn({
       value={action}
       disabled={pending}
       onClick={confirmText ? (e) => (window.confirm(confirmText) ? undefined : e.preventDefault()) : undefined}
-      className={`inline-flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${className ?? ""}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:brightness-125 disabled:opacity-50 ${className ?? ""}`}
     >
       {pending ? "…" : children}
     </button>

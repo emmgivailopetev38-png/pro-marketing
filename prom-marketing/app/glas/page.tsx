@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { GlasLanding } from "@/components/glas/GlasLanding";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
+import { withSocial } from "@/lib/seo/social";
 
 /* /glas — лендингът, към който води рекламата за гласовия агент.
    Стълбът за търсачката е /glasov-ai-agent; тук текстът е за онлайн
    магазини и конверсията, затова каноничният адрес е собствен и
-   страницата НЕ е в картата на сайта — както /automation-audit. */
+   страницата НЕ е в картата на сайта — както /automation-audit.
 
-export const metadata: Metadata = {
+   noindex (10.09.2026): само картата не стига. Страницата си оставаше
+   индексируема и се припокриваше със стълба на 75% — двете се биеха за
+   една заявка. Платеният трафик не се влияе от noindex; follow остава,
+   за да тече авторитет по връзките навътре. */
+
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/glas" },
+  robots: { index: false, follow: true },
   title: "AI гласов агент за онлайн магазин — говори с него сега",
   description:
     "AI гласов агент, който вдига телефона на магазина ти денонощно: къде е пратката, поръчки по телефона, потвърждение на наложен платеж. Чуй го на живо и си запиши среща.",
@@ -18,7 +25,7 @@ export const metadata: Metadata = {
     locale: "bg_BG",
     type: "website",
   },
-};
+});
 
 export default function GlasPage() {
   return (

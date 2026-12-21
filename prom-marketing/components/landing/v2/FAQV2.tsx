@@ -15,14 +15,15 @@
    No currency strings present → nothing to convert.
    ===================================================================== */
 import { useEffect } from "react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { HOME_FAQ } from "@/lib/seo/home-content";
+import { nb } from "@/lib/site/tipografia";
 
 /* Въпросите живеят в lib/seo/home-content.ts, защото същият текст се
    подава и като FAQPage структурирани данни на началната страница.
@@ -59,7 +60,7 @@ export function FAQV2() {
           {/* Header + signature neural core */}
           <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="v2-head v2-reveal mb-0 max-w-2xl">
-              <span className="v2-eyebrow">{"// въпроси"}</span>
+              <span className="v2-eyebrow">Въпроси</span>
               <h2
                 className="v2-title"
                 style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
@@ -69,12 +70,15 @@ export function FAQV2() {
               </h2>
             </div>
 
-            <div
-              className="v2-reveal pointer-events-none relative mx-auto hidden h-[220px] w-[220px] shrink-0 md:block"
-              style={{ ["--d" as string]: "0.12s" }}
-              aria-hidden
-            >
-              <NeuralCoreLazy nodeCount={160} radius={1.2} spin={0.8} />
+            {/* 20.12.2026 — „агентът пише": три точки в балонче, после отметка.
+                Въпросите тук са същите, на които AI агентът отговаря денонощно. */}
+            <div className="pm-faq-3d">
+              {/* 20.12.2026 — 3D: картата с въпроса се вдига и отдолу излиза отговорът */}
+              <Scena3D vid="vapros" razmer="malka" />
+              <div aria-hidden className="pm-zh-pishe">
+                <span className="pm-zh-pishe-balon pm-zh-pishe-1"><i /><i /><i /></span>
+                <span className="pm-zh-pishe-balon pm-zh-pishe-2"><b /></span>
+              </div>
             </div>
           </div>
 
@@ -97,13 +101,13 @@ export function FAQV2() {
                       className="py-5 text-left text-lg font-semibold hover:no-underline"
                       style={{ fontFamily: "var(--v2-font-display)", color: "var(--v2-ink)" }}
                     >
-                      {item.q}
+                      {nb(item.q)}
                     </AccordionTrigger>
                     <AccordionContent
                       className="pb-5 text-[0.95rem] leading-relaxed"
                       style={{ color: "var(--v2-muted)" }}
                     >
-                      {item.a}
+                      {nb(item.a)}
                     </AccordionContent>
                   </AccordionItem>
                 </div>

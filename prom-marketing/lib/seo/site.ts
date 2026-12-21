@@ -23,7 +23,7 @@ export const SITE_URL = "https://promarketing.pw";
    ⚠️ LinkedIn НЯМА нарочно — в репото няма реален адрес на профила му, а
    измислен адрес в `sameAs` е по-лош от липсващ. Добавя се тук, щом има.
    --------------------------------------------------------------------- */
-/** Поканата за Viber канала „AI България · Пари с AI“ — ползва се и от пренасочването /viber. */
+/** Поканата за Viber канала „Ивайло Петев · Допълнителен доход с AI“ (до 25.11 „AI България · Пари с AI“) — ползва се и от пренасочването /viber. */
 export const VIBER_KANAL =
   "https://invite.viber.com/?g2=AQAqzZ05GRKnLVdWtuxQm%2FpaRecgu2KbzUByCyptRY7b8fkm5KfWqkJNJ%2Fldl9ts";
 
@@ -96,7 +96,7 @@ export const SOCIAL_PROFILES: readonly SocialProfile[] = [
     key: "viber-kanal",
     brand: "viber",
     label: "Viber канал",
-    handle: "AI България · Пари с AI",
+    handle: "Ивайло Петев · Допълнителен доход с AI",
     href: VIBER_KANAL,
     sameAs: [],
   },
@@ -113,7 +113,7 @@ function sameAsFor(who: "person" | "org"): string[] {
    Показва се като обикновена връзка във футъра и под плочките на началната.
    --------------------------------------------------------------------- */
 export const PETEVAI = {
-  label: "Petev.ai",
+  label: "petevai.com", // в текст винаги „petevai.com“ (правило от 20.12.2026)
   tagline: "AI платформа за фирми",
   href: "https://petevai.com",
 } as const;
@@ -283,10 +283,10 @@ export const SUPPORTING_PAGES: SitemapEntry[] = [
   { path: "/kurs", priority: 0.7, changeFrequency: "monthly" },
   { path: "/mentor", priority: 0.7, changeFrequency: "monthly" },
   { path: "/jarvis", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/ivailo-petev", priority: 0.7, changeFrequency: "monthly" },
   { path: "/robot", priority: 0.6, changeFrequency: "weekly" },
   { path: "/plan", priority: 0.6, changeFrequency: "monthly" },
   { path: "/partneri", priority: 0.6, changeFrequency: "monthly" },
-  { path: "/strategii", priority: 0.6, changeFrequency: "monthly" },
   { path: "/booking", priority: 0.6, changeFrequency: "monthly" },
   { path: "/demo/schetovodstvo", priority: 0.6, changeFrequency: "monthly" },
   { path: "/demo/transport", priority: 0.6, changeFrequency: "monthly" },
@@ -297,6 +297,7 @@ export const SUPPORTING_PAGES: SitemapEntry[] = [
   { path: "/demo/dokumenti", priority: 0.6, changeFrequency: "monthly" },
   { path: "/demo/b2b", priority: 0.6, changeFrequency: "monthly" },
   { path: "/demo/influencer", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/demo/hotel", priority: 0.6, changeFrequency: "monthly" },
   { path: "/en", priority: 0.6, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.2, changeFrequency: "yearly" },

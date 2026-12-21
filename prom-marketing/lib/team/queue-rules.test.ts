@@ -1,11 +1,17 @@
 import { describe, it, expect } from "vitest";
+import { IZDANIYA } from "@/lib/uebinar/izdaniya";
+import { NA_ZHIVO } from "@/lib/uebinar/na-zhivo";
 import {
+  uebinarDatiBezParvoObazhdane,
   ASSIGN_TYPE,
   GIVE_UP_AFTER_NO_ANSWERS,
   NOTES_ON_CARD,
+  DNEVNIK_NOTE_TYPES,
+  TEAM_NOTE_TYPES,
   canGiveUp,
   givenKindOf,
   isNoAnswer,
+  isTehnicheskaBelezhka,
   looksLikePhone,
   notesByContact,
   noteText,
@@ -280,22 +286,65 @@ describe("бележките по картон", () => {
     created_by: "Димитър",
   });
 
-  it("най-новата отгоре, най-много три на картон", () => {
+  it("най-новата отгоре, таванът се спазва (на картата са 5)", () => {
     const m = notesByContact([
       n("a", "2026-09-24T15:09:00Z", "Бележка тест"),
       n("a", "2026-09-24T14:54:00Z", "Интересува се от гласов агент"),
       n("b", "2026-09-24T14:00:00Z", "друг картон"),
       n("a", "2026-09-20T10:00:00Z", "трета"),
       n("a", "2026-09-19T10:00:00Z", "четвърта — не влиза"),
-    ]);
+    ], 3);
     expect(m.get("a")?.map((x) => x.body)).toEqual(["Бележка тест", "Интересува се от гласов агент", "трета"]);
     expect(m.get("b")).toHaveLength(1);
-    expect(NOTES_ON_CARD).toBe(3);
+    expect(NOTES_ON_CARD).toBeGreaterThanOrEqual(100);
   });
 
   it("бележка без текст носи заглавието си; съвсем празна не излиза", () => {
     const m = notesByContact([n("a", "2026-09-24T10:00:00Z", null, "Дейност: Салон"), n("a", "2026-09-24T09:00:00Z", "  ", "  ")]);
     expect(m.get("a")).toEqual([{ body: "Дейност: Салон", at: "2026-09-24T10:00:00Z", by: "Димитър" }]);
+  });
+});
+
+describe("отговорът на човека на наше писмо стои на картата дословно", () => {
+  const otg = (o: Partial<{ title: string; body: string | null; metadata: Record<string, unknown>; occurred_at: string; contact_id: string }>) => ({
+    contact_id: o.contact_id ?? "a",
+    activity_type: "email_received",
+    title: o.title ?? "📩 Отговори на „Бърз въпрос“: „неща, които ми носят доход“",
+    body: o.body ?? "Борис отговори на писмото „Бърз въпрос“ (26.11 22:26): „…“\n\nНаправено: чернова в Gmail r765…",
+    occurred_at: o.occurred_at ?? "2026-11-26T20:26:53Z",
+    created_by: "claude",
+    metadata: o.metadata ?? null,
+  });
+
+  it("с metadata.tekst — точно думите му, с темата на писмото, без вътрешното „Направено“", () => {
+    const m = notesByContact([otg({ metadata: { tekst: "Здравейте, Искам да си запълвам времето с неща който ми носят доход.", tema: "Re: Бърз въпрос" } })]);
+    expect(m.get("a")).toEqual([
+      {
+        body: "„Здравейте, Искам да си запълвам времето с неща който ми носят доход.“",
+        at: "2026-11-26T20:26:53Z",
+        by: null,
+        context: "отговор на „Бърз въпрос“",
+        kind: "imeil",
+      },
+    ]);
+  });
+
+  it("стар запис без tekst → заглавието с цитата; от Gmail скрипта → тялото (там е самият отговор)", () => {
+    expect(noteText(otg({}))).toBe("Отговори на „Бърз въпрос“: „неща, които ми носят доход“");
+    expect(notesByContact([otg({})]).get("a")?.[0].context).toBe("отговор на „Бърз въпрос“");
+    expect(
+      noteText(otg({ title: "📩 Отговори на имейла „Трите неща“", body: "Нека да се чуем довечера след 17 ч", metadata: { source: "gmail_script", subject: "Трите неща" } }))
+    ).toBe("„Нека да се чуем довечера след 17 ч“");
+  });
+
+  it("смесва се с бележките по време, таванът се спазва", () => {
+    const m = notesByContact([
+      { contact_id: "a", title: "Бележка", body: "звъннах, не вдигна", occurred_at: "2026-11-30T10:00:00Z", created_by: "Сезер" },
+      otg({ metadata: { tekst: "имам свободно време", tema: "Бърз въпрос" } }),
+      { contact_id: "a", title: "Бележка", body: "стара", occurred_at: "2026-11-20T10:00:00Z", created_by: "Сезер" },
+      { contact_id: "a", title: "Бележка", body: "най-стара — не влиза", occurred_at: "2026-11-19T10:00:00Z", created_by: "Сезер" },
+    ], 3);
+    expect(m.get("a")?.map((x) => x.kind ?? "belezhka")).toEqual(["belezhka", "imeil", "belezhka"]);
   });
 });
 
@@ -349,6 +398,71 @@ describe("бележката от изхода на разговора стои 
   });
 });
 
+describe("бележката от изхода на срещата (📅 Календар / 💼 Продажби) стои в картона", () => {
+  const act = (
+    o: Partial<{ activity_type: string; title: string; body: string | null; occurred_at: string; created_by: string; metadata: Record<string, unknown> | null }>
+  ) => ({
+    contact_id: "a",
+    activity_type: o.activity_type ?? "meeting_outcome",
+    title: o.title ?? "🙈 Не се яви на срещата · пн 07.12, 10:00 · без звънене",
+    body: o.body === undefined ? "Три пъти се чухме по телефона, не може да влезе в линка." : o.body,
+    occurred_at: o.occurred_at ?? "2026-12-07T08:19:17Z",
+    created_by: o.created_by ?? "Теодор",
+    metadata: o.metadata === undefined ? { team: true, outcome: "no_show" } : o.metadata,
+  });
+
+  it("картата чете изходите от срещата, офертата/сделката и дневника", () => {
+    expect(TEAM_NOTE_TYPES).toEqual(expect.arrayContaining(["call", "meeting", "meeting_outcome", "offer_sent", "stage_change"]));
+    expect(DNEVNIK_NOTE_TYPES).toEqual(["call", "meeting"]);
+  });
+
+  it("истинският случай (Тео, 07.12): „Не се яви“ с описание излиза в историята, с изхода до него", () => {
+    const m = notesByContact([act({})]);
+    expect(m.get("a")).toEqual([
+      {
+        body: "Три пъти се чухме по телефона, не може да влезе в линка.",
+        at: "2026-12-07T08:19:17Z",
+        by: "Теодор",
+        context: "🙈 Не се яви на срещата · пн 07.12, 10:00 · без звънене",
+      },
+    ]);
+  });
+
+  it("📄 оферта: разказът е в „Оферта изпратена“; изходът без текст не е бележка; „Отменена“ — с причината", () => {
+    const m = notesByContact([
+      act({ activity_type: "offer_sent", title: "💎 Оферта изпратена · 3900 €", body: "Иска да го обсъди с жената.", occurred_at: "2026-12-04T13:25:53Z" }),
+      act({ title: "📄 Срещата се проведе · дадена оферта · пт 04.12, 14:00", body: null, occurred_at: "2026-12-04T13:25:52Z" }),
+      act({ title: "❌ Срещата е отменена от Теодор · ср 02.12, 16:00", body: "Причина: пренасочен към уебинара", occurred_at: "2026-12-02T16:03:09Z" }),
+    ]);
+    expect(m.get("a")?.map((x) => [x.context, x.body])).toEqual([
+      ["💎 Оферта изпратена · 3900 €", "Иска да го обсъди с жената."],
+      ["❌ Срещата е отменена от Теодор · ср 02.12, 16:00", "Причина: пренасочен към уебинара"],
+    ]);
+  });
+
+  it("техническите редове („🧹 Автоматично изравняване“, „Корекция:“) не заемат местата на картата", () => {
+    const tech = [
+      { contact_id: "a", activity_type: "note", title: "🧹 Автоматично изравняване: next_followup_at", body: "next_followup_at: … → празно", occurred_at: "2026-12-07T05:00:46Z", created_by: "crm_consistency", metadata: null },
+      { contact_id: "a", activity_type: "note", title: "Корекция: next_followup_at", body: "next_followup_at: (празно) → 2026-12-07", occurred_at: "2026-12-05T05:48:05Z", created_by: "hermes", metadata: null },
+    ];
+    const m = notesByContact(
+      [
+        tech[0],
+        act({}),
+        tech[1],
+        { contact_id: "a", activity_type: "note", title: "Бележка от Теодор", body: "писано", occurred_at: "2026-12-06T17:44:27Z", created_by: "Теодор", metadata: { team: true } },
+        { contact_id: "a", activity_type: "note", title: "Бележка от Сезер", body: "по-стара — не влиза", occurred_at: "2026-12-01T10:00:00Z", created_by: "Сезер Дурмуш", metadata: { team: true } },
+      ].sort((x, y) => y.occurred_at.localeCompare(x.occurred_at)),
+      2
+    );
+    expect(m.get("a")?.map((x) => x.body)).toEqual(["Три пъти се чухме по телефона, не може да влезе в линка.", "писано"]);
+    expect(isTehnicheskaBelezhka(tech[0])).toBe(true);
+    expect(isTehnicheskaBelezhka(tech[1])).toBe(true);
+    expect(isTehnicheskaBelezhka({ title: "🔔 3 дни от изпратена оферта — звънни", created_by: "auto-reminder" })).toBe(false);
+    expect(isTehnicheskaBelezhka({ title: "Бележка от Ивайло", created_by: "Ивайло" })).toBe(false);
+  });
+});
+
 describe("пак остави данни (relead)", () => {
   it("видът се чете от маркера; непознатият е „given“ като старите маркери на Ивайло", () => {
     expect(givenKindOf("relead")).toBe("relead");
@@ -377,5 +491,48 @@ describe("пак остави данни (relead)", () => {
     );
     expect(after.get("r")?.given).toBeNull();
     expect(after.get("r")?.last?.outcome).toBe("no_answer");
+  });
+});
+
+describe("„🆕 Първо обаждане“ без записаните за уебинар (04.12.2026)", () => {
+  it("изключват се записаните за ВСИЧКИ издания, не само последните", () => {
+    const dati = uebinarDatiBezParvoObazhdane(IZDANIYA, NA_ZHIVO.dateISO);
+    expect(dati).toContain("2026-11-29T19:00:00+02:00");
+    expect(dati).toContain(NA_ZHIVO.dateISO);
+    expect(dati).toHaveLength(new Set([...IZDANIYA.map((i) => i.dateISO), NA_ZHIVO.dateISO]).size);
+    expect(uebinarDatiBezParvoObazhdane([{ dateISO: "a" }, { dateISO: "b" }], "c")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("7-те опита в опашката (15.12.2026)", () => {
+  const t = (h: number) => `2026-12-${String(h).padStart(2, "0")}T08:00:00.000Z`;
+  const desc = (rows: AttemptRow[]) => [...rows].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+
+  it("нова заявка без нито един опит не е „опит“ — картонът остава в „🆕 Нови“", () => {
+    const s = summarizeAttempts([{ contact_id: "n", activity_type: "meta_lead", title: "заявка", occurred_at: t(1), created_by: null, metadata: {} }]);
+    expect(s.has("n")).toBe(false);
+  });
+
+  it("картата носи номера на опита от последния нов повод", () => {
+    const s = summarizeAttempts(
+      desc([
+        row("a", t(1), { ...member, outcome: "no_answer" }),
+        { contact_id: "a", activity_type: "email_received", title: "отговори", occurred_at: t(2), created_by: null, metadata: {} },
+        row("a", t(3), { ...member, outcome: "no_answer" }),
+        row("a", t(4), { ...member, outcome: "talked" }),
+      ])
+    );
+    expect(s.get("a")?.opit).toBe(2);
+    expect(s.get("a")?.count).toBe(3);
+  });
+
+  it("изчерпаният излиза от „за повторно“ и „чакат“", () => {
+    const sedem = Array.from({ length: 7 }, (_, i) => row("x", t(i + 1), { ...member, outcome: "no_answer" }));
+    const marker: AttemptRow = { contact_id: "x", activity_type: "izcherpan", title: "🪫", occurred_at: "2026-12-07T08:00:00.001Z", created_by: "Сезер", metadata: {} };
+    const attempts = summarizeAttempts(desc([...sedem, marker]));
+    expect(attempts.get("x")?.izcherpanAt).toBe(marker.occurred_at);
+    const s = splitTeamDue([{ id: "x", next_followup_at: t(1) }], attempts, t(20));
+    expect(s.retry).toEqual([]);
+    expect(s.waiting).toEqual([]);
   });
 });

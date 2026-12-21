@@ -33,6 +33,7 @@ import { NeuralCoreLazy } from "./NeuralCoreLazy";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
+import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 
 // „Услуги“ вече сочи към истинска страница, не към котва в началната:
 // котвата не е адрес, Google не я брои за отделна страница и авторитетът
@@ -48,8 +49,9 @@ import { track } from "@/lib/analytics/track";
 // /rabota → играта остава в next.config.ts за линковете, които вече са пратени.
 const NAV: { href: string; label: string; isNew?: boolean; soon?: boolean }[] = [
   { href: "/ai-avtomatizacia", label: "Услуги" },
-  { href: "/#klienti", label: "Клиенти" },
-  { href: "https://petevai.com", label: "Petev.ai", isNew: true },
+  { href: "/portfolio", label: "Портфолио", isNew: true },
+  { href: "/uspehi", label: "Успехи" },
+  { href: "https://petevai.com", label: "petevai.com", isNew: true },
   { href: "/rakovodstva", label: "Ръководства" },
   { href: "/#kontakti", label: "Контакти" },
 ];
@@ -106,7 +108,10 @@ function NewDot() {
   );
 }
 
-export function NavbarV2() {
+/** `light` — светлата зелена гама на началната страница (app/v2/zeleno.css, 20.12.2026).
+ *  Без него навбарът е тъмният v2 (другите страници не се променят).
+ *  `tel` — телефонът в лентата и в мобилното меню (SAIT_KONTAKT по подразбиране). */
+export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKontakt; light?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [explore, setExplore] = useState(false);
@@ -123,8 +128,13 @@ export function NavbarV2() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -163,12 +173,16 @@ export function NavbarV2() {
       <nav
         className={cn(
           "v2-glow flex w-full max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2.5 transition-all duration-300 sm:px-4 md:px-5",
-          scrolled || explore
-            ? "border shadow-[0_0_40px_-8px_var(--v2-glow-cyan)]"
-            : "border border-transparent bg-transparent"
+          light
+            ? "border"
+            : scrolled || explore
+              ? "border shadow-[0_0_40px_-8px_var(--v2-glow-cyan)]"
+              : "border border-transparent bg-transparent"
         )}
         style={
-          scrolled || explore
+          light
+            ? { background: "#ffffff", borderColor: scrolled || explore ? "var(--pm-line)" : "transparent" }
+            : scrolled || explore
             ? {
                 background: "rgba(7, 10, 22, 0.88)",
                 backdropFilter: "blur(22px) saturate(125%)",
@@ -178,11 +192,15 @@ export function NavbarV2() {
             : undefined
         }
       >
-        <a href="/" aria-label="ProMarketing начало" className="min-w-0 shrink">
+        <a href="/" aria-label="ProMarketing начало" className="min-w-0 shrink lg:shrink-0">
           <Logo markId="pm-nav" />
         </a>
         <ul
-          className="hidden items-center gap-6 whitespace-nowrap text-sm lg:flex"
+          className={cn(
+            "hidden items-center gap-4 whitespace-nowrap text-sm xl:gap-6",
+            /* светлата (началната): Montserrat е по-широк — менюто се събира от 1280 px */
+            light ? "xl:flex" : "lg:flex"
+          )}
           style={{ color: "var(--v2-muted)" }}
         >
           {NAV.map((item) => (
@@ -214,7 +232,7 @@ export function NavbarV2() {
             {explore && (
               <div
                 className="absolute right-0 top-[calc(100%+18px)] w-[560px] rounded-2xl border p-3"
-                style={{
+                style={light ? { background: "#ffffff", borderColor: "var(--pm-line)" } : {
                   background: "rgba(7, 10, 22, 0.96)",
                   backdropFilter: "blur(24px) saturate(130%)",
                   WebkitBackdropFilter: "blur(24px) saturate(130%)",
@@ -244,9 +262,9 @@ export function NavbarV2() {
                     >
                       <span
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform group-hover:scale-110"
-                        style={{ borderColor: `${it.color}44`, background: `${it.color}12` }}
+                        style={light ? { borderColor: "var(--pm-line)", background: "var(--pm-soft)" } : { borderColor: `${it.color}44`, background: `${it.color}12` }}
                       >
-                        <it.icon className="h-4 w-4" style={{ color: it.color }} />
+                        <it.icon className="h-4 w-4" style={{ color: light ? "var(--pm-g)" : it.color }} />
                       </span>
                       <span className="min-w-0">
                         <span
@@ -272,9 +290,9 @@ export function NavbarV2() {
         </ul>
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href="tel:+359877399963"
-            aria-label="Обади се: 0877 399 963"
-            className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors lg:inline-flex"
+            href={tel.href}
+            aria-label={`Обади се: ${tel.display}`}
+            className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors xl:inline-flex"
             style={{
               border: "1px solid var(--v2-line)",
               color: "var(--v2-muted)",
@@ -282,7 +300,7 @@ export function NavbarV2() {
           >
             <Phone className="h-3.5 w-3.5" />
             <span style={{ fontFamily: "var(--v2-font-mono)", letterSpacing: "0.04em" }}>
-              0877 399 963
+              {tel.display}
             </span>
           </a>
           <button
@@ -305,7 +323,10 @@ export function NavbarV2() {
             aria-label="Отвори меню"
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/5 lg:hidden"
+            className={cn(
+              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors",
+              light ? "hover:bg-[var(--pm-soft)] xl:hidden" : "hover:bg-white/5 lg:hidden"
+            )}
             style={{ color: "var(--v2-ink)" }}
           >
             <Menu className="h-5 w-5" />
@@ -315,20 +336,27 @@ export function NavbarV2() {
 
       {open && (
         <div
-          className="v2-glass fixed inset-0 z-50 flex flex-col overflow-hidden px-6 pt-6 pb-10 lg:hidden"
+          className={cn(
+            "v2-glass fixed inset-0 z-50 flex flex-col overflow-hidden px-6 pt-6 pb-10",
+            light ? "xl:hidden" : "lg:hidden"
+          )}
           role="dialog"
           aria-modal="true"
           aria-label="Мобилна навигация"
-          style={{ background: "var(--v2-grad-surface)" }}
+          style={{ background: light ? "#ffffff" : "var(--v2-grad-surface)" }}
         >
           {/* Atmospheric 2050 backdrop — faint NeuralCore + aurora glow */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-[38%] h-[120vw] w-[120vw] -translate-x-1/2 -translate-y-1/2 opacity-[0.35]"
-          >
-            <NeuralCoreLazy radius={1.5} nodeCount={180} spin={0.6} />
-          </div>
-          <div className="v2-aurora" aria-hidden />
+          {!light && (
+            <>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-[38%] h-[120vw] w-[120vw] -translate-x-1/2 -translate-y-1/2 opacity-[0.35]"
+              >
+                <NeuralCoreLazy radius={1.5} nodeCount={180} spin={0.6} />
+              </div>
+              <div className="v2-aurora" aria-hidden />
+            </>
+          )}
 
           <div className="relative z-[2] flex items-center justify-between">
             <a href="/" aria-label="ProMarketing начало" onClick={() => setOpen(false)}>
@@ -390,9 +418,9 @@ export function NavbarV2() {
                   >
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-                      style={{ borderColor: `${it.color}44`, background: `${it.color}12` }}
+                      style={light ? { borderColor: "var(--pm-line)", background: "var(--pm-soft)" } : { borderColor: `${it.color}44`, background: `${it.color}12` }}
                     >
-                      <it.icon className="h-4 w-4" style={{ color: it.color }} />
+                      <it.icon className="h-4 w-4" style={{ color: light ? "var(--pm-g)" : it.color }} />
                     </span>
                     <span className="min-w-0">
                       <span
@@ -422,7 +450,7 @@ export function NavbarV2() {
               <span aria-hidden className="v2-arrow">→</span>
             </button>
             <a
-              href="tel:+359877399963"
+              href={tel.href}
               onClick={() => setOpen(false)}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-medium transition-colors hover:bg-white/5"
               style={{
@@ -432,7 +460,7 @@ export function NavbarV2() {
             >
               <Phone className="h-4 w-4" />
               <span style={{ fontFamily: "var(--v2-font-mono)", letterSpacing: "0.04em" }}>
-                0877 399 963
+                {tel.display}
               </span>
             </a>
           </div>
@@ -444,7 +472,7 @@ export function NavbarV2() {
         .v2-navlink:hover { color: var(--v2-ink); }
         .v2-phone-pill:hover { border-color: var(--v2-line-bright) !important; color: var(--v2-cyan) !important; }
         .v2-mobile-link:hover { color: var(--v2-cyan); }
-        .v2-explore-item:hover { background: rgba(34, 211, 238, 0.07); }
+        .v2-explore-item:hover { background: ${light ? "var(--pm-soft)" : "rgba(34, 211, 238, 0.07)"}; }
       `}</style>
     </header>
   );

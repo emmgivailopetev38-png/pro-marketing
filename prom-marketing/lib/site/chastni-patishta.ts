@@ -1,0 +1,19 @@
+/* Частните страници (15.12.2026): порталът на партньора /partnyor/<token> (таен ключ)
+   и страниците му за клиенти /t/<slug> (витрина и демота: изолация от екипа). На тях не тръгва нито един тракер (Meta
+   Pixel, Google tag, PostHog, Vercel Analytics) — иначе ключът и всичко на
+   екрана отиват в чужди табла, които вижда и екипът. */
+
+export const CHASTNI_PREFIKSI = ["/partnyor", "/t"] as const;
+
+export function eChastenPat(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return CHASTNI_PREFIKSI.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Ботове и предварителни прегледи на линкове (Viber, WhatsApp, Messenger…) — не са гледане от човек. */
+const BOT_RE = /bot|crawl|spider|preview|facebookexternalhit|facebot|whatsapp|telegrambot|slack|discord|skype|linkedin|embedly|vkshare|pinterest|google-?(inspection|read-aloud)|headless|curl|wget|python-requests|node-fetch|axios/i;
+
+export function eBot(userAgent: string | null | undefined): boolean {
+  if (!userAgent) return true;
+  return BOT_RE.test(userAgent);
+}

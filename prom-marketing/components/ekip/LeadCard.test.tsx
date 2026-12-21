@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { LeadCard, NOTE_DRAFT_PREFIX } from "./LeadCard";
 import type { QueueLead } from "@/lib/team/types";
@@ -70,7 +70,8 @@ describe("новата карта и намерената през търсач�
 
   it("намерената показва етапа с думи и всички изходи след „Говорихме…“", () => {
     render(<LeadCard lead={{ ...lead, stage: "contacted" }} mode="search" />);
-    expect(screen.getByText("говорено")).toBeInTheDocument();
+    expect(screen.getByText("Етап: говорено")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Картон/ })).toHaveAttribute("href", `/ekip/liid/${lead.id}`);
     fireEvent.click(screen.getByRole("button", { name: /Говорихме…/ }));
     expect(screen.getByRole("button", { name: /Записах среща/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ивайло да му звънне/ })).toBeInTheDocument();
@@ -82,7 +83,8 @@ describe("кога да звънна пак — направо от картат
     render(<LeadCard lead={{ ...lead, last_attempt: null, attempts: 0 }} mode="fresh" />);
     const pick = screen.getByLabelText("Кога да звънна пак") as HTMLSelectElement;
     expect(pick).toBeInTheDocument();
-    expect(pick.value).toBe("3h");
+    // 15.12.2026: подразбирането е стълбата на 7-те опита; ръчният избор печели.
+    expect(pick.value).toBe("auto");
     expect(screen.getByRole("button", { name: /^📵 Не вдигна$/ })).toBeInTheDocument();
     // Старото „пак друг път…“, което отваряше целия панел, вече не е нужно.
     expect(screen.queryByRole("button", { name: /пак друг път/ })).not.toBeInTheDocument();
@@ -117,26 +119,43 @@ describe("бележките стоят на картата", () => {
     expect(screen.getByText(/^Димитър ·/)).toBeInTheDocument();
   });
 
+  it("„💾 Запиши бележката“ стои под полето — и на затворената, и на отворената карта", () => {
+    render(<LeadCard lead={{ ...lead, team_notes: [] }} mode="fresh" />);
+    const btn = screen.getByRole("button", { name: /Запиши бележката/ });
+    expect(btn).toHaveAttribute("type", "submit");
+    expect(btn).toHaveAttribute("value", "note");
+    fireEvent.click(screen.getByRole("button", { name: /Говорихме…/ }));
+    expect(screen.getByRole("button", { name: /Запиши бележката/ })).toHaveAttribute("value", "note");
+  });
+
+  it("15.12.2026: всичките 12 бележки са в списъка със скрол, с подсказка за телефона", () => {
+    const notes = Array.from({ length: 12 }, (_, i) => ({ body: `бележка ${i + 1}`, at: `2026-12-${String(14 - i).padStart(2, "0")}T10:00:00.000Z`, by: "Теодор" }));
+    render(<LeadCard lead={{ ...lead, team_notes: notes }} mode="waiting" />);
+    const list = screen.getByRole("list", { name: "Бележки" });
+    expect(list.querySelectorAll("li")).toHaveLength(12);
+    expect(list.className).toContain("overflow-y-auto");
+    expect(screen.getByText(/бележка 12/)).toBeInTheDocument();
+    expect(screen.getByText(/Всички 12 са тук/)).toBeInTheDocument();
+  });
+
   it("без бележки няма празен списък", () => {
     render(<LeadCard lead={{ ...lead, team_notes: [] }} mode="fresh" />);
     expect(screen.queryByRole("list", { name: "Бележки" })).not.toBeInTheDocument();
   });
 });
 
-describe("„Спираме да звъним“ за хората, които не вдигат", () => {
-  it("след един „не вдигна“ бутонът го няма", () => {
-    render(<LeadCard lead={{ ...lead, no_answers: 1 }} mode="waiting" />);
+describe("до 7 опита (15.12.2026) — „Спираме да звъним“ вече го няма", () => {
+  it("след два „не вдигна“ бутонът го няма; картата казва кой опит е", () => {
+    render(<LeadCard lead={{ ...lead, no_answers: 2, attempts: 2, opit: 2 }} mode="waiting" />);
     expect(screen.queryByRole("button", { name: /Спираме да звъним/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Опит 3 от 7")).toBeInTheDocument();
   });
 
-  it("след два „не вдигна“ е до „Пак не вдигна“, с подсказка колко пъти", () => {
-    render(<LeadCard lead={{ ...lead, no_answers: 2, attempts: 2 }} mode="retry" />);
-    // При „за повторно“ формата е отворена — бутонът е в долния ред.
-    expect(screen.getByRole("button", { name: /Спираме да звъним/ })).toBeInTheDocument();
-    render(<LeadCard lead={{ ...lead, no_answers: 5, attempts: 5 }} mode="waiting" />);
-    expect(screen.getAllByRole("button", { name: /Спираме да звъним/ }).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/Не вдигна 5 пъти/)).toBeInTheDocument();
-    expect(screen.getByText(/5 × не вдигна/)).toBeInTheDocument();
+  it("на седмия опит предупреждава, че е последен", () => {
+    render(<LeadCard lead={{ ...lead, no_answers: 6, attempts: 6, opit: 6 }} mode="waiting" />);
+    expect(screen.getByText("Последен опит (7 от 7)")).toBeInTheDocument();
+    expect(screen.getByText(/Това е 7-ият опит/)).toBeInTheDocument();
+    expect(screen.getByText(/6 × не вдигна/)).toBeInTheDocument();
   });
 
   it("затворен картон, намерен през търсачката, не го показва пак", () => {
@@ -168,7 +187,7 @@ describe("бележката тръгва с всеки бутон и не се 
     fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "Иска оферта за сайт" } });
     fireEvent.click(screen.getByRole("button", { name: /Върна обаждане/ }));
     // отворената форма пази написаното на затворената карта
-    expect(field(/Какво каза/).value).toBe("Иска оферта за сайт");
+    expect(field(/История на разговора/).value).toBe("Иска оферта за сайт");
     fireEvent.click(screen.getByRole("button", { name: /Говорихме, чуване пак/ }));
     await waitFor(() => expect(box.sent).toHaveLength(1));
     expect(box.sent[0].get("action")).toBe("callback");
@@ -187,6 +206,17 @@ describe("бележката тръгва с всеки бутон и не се 
     expect(box.sent[0].get("note")).toBe("гласова поща");
   });
 
+  it("„💾 Запиши бележката“ праща само бележката и казва „✓ Записано“", async () => {
+    box.reply = { ok: true, message: "Бележката е записана.", keep: true };
+    render(<LeadCard lead={{ ...lead, id: "n-save" }} mode="fresh" />);
+    fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "иска оферта" } });
+    fireEvent.click(screen.getByRole("button", { name: /Запиши бележката/ }));
+    await waitFor(() => expect(box.sent).toHaveLength(1));
+    expect(box.sent[0].get("action")).toBe("note");
+    expect(box.sent[0].get("note")).toBe("иска оферта");
+    await waitFor(() => expect(screen.getByText("✓ Записано")).toBeInTheDocument());
+  });
+
   it("черновата се пази, докато се пише, и се връща, когато картата излезе пак", () => {
     const id = "n-draft";
     const first = render(<LeadCard lead={{ ...lead, id }} mode="fresh" />);
@@ -198,14 +228,25 @@ describe("бележката тръгва с всеки бутон и не се 
     expect(field(/Бележка — тръгва с бутона/).value).toBe("каза да звъня след 18 ч");
   });
 
+  it("горният „📅 Запиши среща“ след успех затваря картата — без втори „Записах среща“ (С4)", async () => {
+    box.reply = { ok: true, message: "Срещата е записана за пт 04.12, 11:00." };
+    render(<LeadCard lead={{ ...lead, id: "n-top-zapis" }} mode="fresh" />);
+    fireEvent.click(screen.getByRole("button", { name: /Запиши среща/ }));
+    const buttons = screen.getAllByRole("button", { name: /Записах среща/ });
+    fireEvent.click(buttons[0]);
+    await waitFor(() => expect(screen.getByText(/Срещата е записана за пт 04.12, 11:00/)).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: /Записах среща/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Запиши среща/ })).not.toBeInTheDocument();
+  });
+
   it("при грешка бележката остава — не се пише наново", async () => {
     box.reply = { ok: false, error: "Часът се застъпва с друга среща." };
     const id = "n-error";
     render(<LeadCard lead={{ ...lead, id }} mode="retry" />);
-    fireEvent.change(field(/Какво каза/), { target: { value: "иска среща в четвъртък" } });
+    fireEvent.change(field(/История на разговора/), { target: { value: "иска среща в четвъртък" } });
     fireEvent.click(screen.getByRole("button", { name: /Записах среща/ }));
     await waitFor(() => expect(screen.getByText("Часът се застъпва с друга среща.")).toBeInTheDocument());
-    expect(field(/Какво каза/).value).toBe("иска среща в четвъртък");
+    expect(field(/История на разговора/).value).toBe("иска среща в четвъртък");
     expect(window.localStorage.getItem(NOTE_DRAFT_PREFIX + id)).toBe("иска среща в четвъртък");
   });
 
@@ -268,5 +309,84 @@ describe("какво е поискал и с какво започва разг�
   it("без оферта — без значка и без изречение (както преди)", () => {
     render(<LeadCard lead={{ ...fresh, offer_key: null, offer_label: null }} mode="fresh" />);
     expect(screen.queryByText(/Започни така/)).not.toBeInTheDocument();
+  });
+});
+
+describe("🎓 Прати на уебинара (01.12.2026, Сезер)", () => {
+  const field = (re: RegExp) => screen.getByLabelText(re) as HTMLTextAreaElement;
+  beforeEach(() => {
+    box.sent.length = 0;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T15:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("бутонът е на затворената карта, праща sent_to_webinar с бележката и показва какво да каже", async () => {
+    box.reply = {
+      ok: true,
+      message: "✓ Отбелязан: пратен на уебинара (чт 03.12) · писмото тръгна.",
+      say: "„Сега ще Ви пратя във Viber линка…“",
+      viberTekst: "Здравейте! Сезер съм…\nhttps://ivailopetev.com/viber",
+      viberLink: "viber://chat?number=%2B359876888162",
+    };
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar", last_attempt: null, attempts: 0 }} mode="fresh" />);
+    fireEvent.change(field(/Бележка — тръгва с бутона/), { target: { value: "не дойде на 29.11" } });
+    fireEvent.click(screen.getByRole("button", { name: /Прати на уебинара \(чт 03\.12\)/ }));
+    await waitFor(() => expect(box.sent).toHaveLength(1));
+    expect(box.sent[0].get("action")).toBe("sent_to_webinar");
+    expect(box.sent[0].get("note")).toBe("не дойде на 29.11");
+    expect(await screen.findByText(/Отбелязан: пратен на уебинара/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Копирай съобщението/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Отвори Viber/ })).toHaveAttribute("href", "viber://chat?number=%2B359876888162");
+    expect(screen.getByText(/Кажи му:/)).toBeInTheDocument();
+  });
+
+  it("без имейл в картона излиза поле за имейла", () => {
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar2", email: null, last_attempt: null, attempts: 0 }} mode="fresh" />);
+    expect(screen.getByPlaceholderText(/Имейл \(за писмата\)/)).toBeInTheDocument();
+  });
+
+  it("вече пратен (след презареждане): редът „📋 Съобщение за Viber“ с готовия текст", () => {
+    render(
+      <LeadCard
+        lead={{ ...lead, id: "n-uebinar4", last_attempt: { ...lead.last_attempt!, outcome: "sent_to_webinar" } }}
+        mode="search"
+        setterName="Сезер Мехмед"
+      />
+    );
+    expect(screen.getByText(/Вече е пратен на уебинара · 📋 Съобщение за Viber/)).toBeInTheDocument();
+    expect(screen.getByText(/Сезер съм, от екипа на Ивайло Петев/)).toBeInTheDocument();
+  });
+
+  it("след началото на уебинара бутонът го няма", () => {
+    vi.setSystemTime(new Date("2026-12-03T18:00:00Z"));
+    render(<LeadCard lead={{ ...lead, id: "n-uebinar3", last_attempt: null, attempts: 0 }} mode="fresh" />);
+    expect(screen.queryByRole("button", { name: /Прати на уебинара/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("за кое е лийдът — 🏢 AI автоматизации / 🎓 Програма (07.12.2026)", () => {
+  it("програмата: чипът, значката на заявката, разбираем източник и изречението на екипа на Ивайло", () => {
+    render(
+      <LeadCard
+        lead={{ ...lead, source: "konsultacia", ad_name: null, last_attempt: null, attempts: 0, produkt: "programa", offer_key: "razgovor", offer_label: "💬 Стратегически разговор" }}
+        mode="fresh"
+        setterName="Сезер"
+      />
+    );
+    expect(screen.getByText("🎓 Програма")).toBeInTheDocument();
+    expect(screen.getByText("💬 Стратегически разговор")).toBeInTheDocument();
+    expect(screen.getByText(/Стратегически разговор от сайта \(\/konsultacia\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/^konsultacia/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Сезер съм от екипа на Ивайло Петев/)).toBeInTheDocument();
+  });
+
+  it("фирмите: чипът „🏢 AI автоматизации“; без продукт — без чип", () => {
+    const { unmount } = render(<LeadCard lead={{ ...lead, produkt: "ai_avtomatizacii" }} mode="waiting" />);
+    expect(screen.getByText("🏢 AI автоматизации")).toBeInTheDocument();
+    unmount();
+    render(<LeadCard lead={{ ...lead, produkt: null }} mode="waiting" />);
+    expect(screen.queryByText("🏢 AI автоматизации")).not.toBeInTheDocument();
+    expect(screen.queryByText("🎓 Програма")).not.toBeInTheDocument();
   });
 });

@@ -14,7 +14,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { NeuralCoreProps } from "./NeuralCore";
+
 
 /* Build the node cloud + the synapse line segments once (memoized). */
 function useCoreGeometry(nodeCount: number, radius: number, colorA: string, colorB: string) {
@@ -88,28 +88,79 @@ function useGlowTexture() {
   }, []);
 }
 
-type CoreObjectProps = Required<Omit<NeuralCoreProps, "className">> & {
+
+/* ---- Мишката: следи се по целия прозорец, не само над canvas-а ----------
+   Ядрото стои до заглавието; човек движи мишката над текста и бутоните, а
+   r3f брои само движенията над самия canvas. Затова — един пасивен слушател
+   на window, нормализиран към -1..1 спрямо центъра на екрана. */
+const mysh = { x: 0, y: 0 };
+let myshSlushateli = 0;
+function onMove(e: PointerEvent) {
+  mysh.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mysh.y = -((e.clientY / window.innerHeight) * 2 - 1);
+}
+function useWindowPointer() {
+  useEffect(() => {
+    if (myshSlushateli++ === 0) window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      if (--myshSlushateli === 0) window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+}
+
+/* ---- Импулсите: светли точки, които тичат по синапсите ------------------ */
+const IMPULSI = 26;
+function useImpulsi(lineGeo: THREE.BufferGeometry) {
+  return useMemo(() => {
+    const seg = lineGeo.getAttribute("position").array as Float32Array;
+    const segCount = Math.floor(seg.length / 6);
+    const pos = new Float32Array(IMPULSI * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    // Всеки импулс: на коя линия е, докъде е стигнал (0..1), колко бързо.
+    // Детерминистичен „случаен" избор — без Math.random при рендер.
+    const state = Array.from({ length: IMPULSI }, (_, i) => ({
+      s: segCount ? (i * 7919) % segCount : 0,
+      t: (i * 0.137) % 1,
+      v: 0.35 + ((i * 37) % 10) / 22,
+    }));
+    return { geo, pos, seg, segCount, state };
+  }, [lineGeo]);
+}
+
+interface CoreObjectProps {
+  nodeCount: number;
+  radius: number;
+  colorA: string;
+  colorB: string;
+  lineColor: string;
+  pulseColor: string;
+  spin: number;
+  svetlo: boolean;
   animate: boolean;
   onReady?: () => void;
-};
+}
 
-function CoreObject({ nodeCount, radius, colorA, colorB, lineColor, spin, animate, onReady }: CoreObjectProps) {
+function CoreObject({ nodeCount, radius, colorA, colorB, lineColor, pulseColor, spin, svetlo, animate, onReady }: CoreObjectProps) {
   const group = useRef<THREE.Group>(null);
   const ready = useRef(false);
   const { pointsGeo, lineGeo } = useCoreGeometry(nodeCount, radius, colorA, colorB);
   const sprite = useGlowTexture();
+  const imp = useImpulsi(lineGeo);
+  useWindowPointer();
 
-  // Геометрията и текстурата са на GPU-то — да не текат при смяна на пропс.
   useEffect(() => {
     return () => {
       pointsGeo.dispose();
       lineGeo.dispose();
+      imp.geo.dispose();
     };
-  }, [pointsGeo, lineGeo]);
+  }, [pointsGeo, lineGeo, imp]);
   useEffect(() => () => sprite.dispose(), [sprite]);
 
-  useFrame((state) => {
-    // Първият кадър е нарисуван → родителят може да покаже canvas-а.
+  const blending = svetlo ? THREE.NormalBlending : THREE.AdditiveBlending;
+
+  useFrame((state, delta) => {
     if (!ready.current) {
       ready.current = true;
       onReady?.();
@@ -117,54 +168,83 @@ function CoreObject({ nodeCount, radius, colorA, colorB, lineColor, spin, animat
     const g = group.current;
     if (!g || !animate) return;
     const t = state.clock.elapsedTime;
-    // breathing scale + base auto-rotation
-    const breathe = 1 + Math.sin(t * 1.6) * 0.045;
+    const dt = Math.min(delta, 0.05);
+
+    // дишане + бавно въртене; мишката леко ускорява/забавя въртенето
+    const breathe = 1 + Math.sin(t * 1.6) * 0.035;
     g.scale.setScalar(breathe);
-    g.rotation.y += 0.0038 * spin;
-    g.rotation.x += 0.0011 * spin;
-    // gentle cursor parallax (pointer is normalised -1..1)
-    const px = state.pointer.x;
-    const py = state.pointer.y;
-    g.rotation.z += (px * 0.25 - g.rotation.z) * 0.04;
-    state.camera.position.x += (px * 0.6 - state.camera.position.x) * 0.04;
-    state.camera.position.y += (py * 0.6 - state.camera.position.y) * 0.04;
+    g.rotation.y += (0.0034 + mysh.x * 0.0022) * spin;
+    g.rotation.x += 0.0009 * spin;
+    g.rotation.z += (mysh.x * 0.22 - g.rotation.z) * 0.035;
+    state.camera.position.x += (mysh.x * 0.55 - state.camera.position.x) * 0.035;
+    state.camera.position.y += (mysh.y * 0.45 - state.camera.position.y) * 0.035;
     state.camera.lookAt(0, 0, 0);
+
+    // импулсите напредват по линиите си; стигнат ли края — скачат на друга
+    if (imp.segCount) {
+      for (let i = 0; i < IMPULSI; i++) {
+        const p = imp.state[i];
+        p.t += p.v * dt;
+        if (p.t >= 1) {
+          p.t = 0;
+          p.s = (p.s + 1 + ((i * 131 + Math.floor(t * 10)) % 17)) % imp.segCount;
+        }
+        const o = p.s * 6;
+        const k = p.t;
+        imp.pos[i * 3] = imp.seg[o] + (imp.seg[o + 3] - imp.seg[o]) * k;
+        imp.pos[i * 3 + 1] = imp.seg[o + 1] + (imp.seg[o + 4] - imp.seg[o + 1]) * k;
+        imp.pos[i * 3 + 2] = imp.seg[o + 2] + (imp.seg[o + 5] - imp.seg[o + 2]) * k;
+      }
+      imp.geo.attributes.position.needsUpdate = true;
+    }
   });
 
   return (
     <group ref={group}>
       <points geometry={pointsGeo}>
         <pointsMaterial
-          size={radius * 0.1}
+          size={radius * (svetlo ? 0.085 : 0.1)}
           map={sprite}
           vertexColors
           transparent
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={blending}
           sizeAttenuation
         />
       </points>
       <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color={lineColor} transparent opacity={0.22} blending={THREE.AdditiveBlending} />
+        <lineBasicMaterial color={lineColor} transparent opacity={svetlo ? 0.3 : 0.22} blending={blending} />
       </lineSegments>
+      <points geometry={imp.geo}>
+        <pointsMaterial
+          size={radius * 0.13}
+          map={sprite}
+          color={pulseColor}
+          transparent
+          depthWrite={false}
+          blending={blending}
+          sizeAttenuation
+        />
+      </points>
     </group>
   );
 }
 
-export interface NeuralCoreGLProps extends Required<Omit<NeuralCoreProps, "className">> {
+export interface NeuralCoreGLProps extends Omit<CoreObjectProps, "animate" | "onReady"> {
   /** Върти се само докато е в кадър — извън него render loop-ът спи. */
   animate: boolean;
   /** След първия кадър. */
   onReady?: () => void;
+  /** Canvas-ът се маха (прозорецът се сви, reduced motion) — родителят връща SVG решетката. */
+  onGone?: () => void;
 }
 
-export function NeuralCoreGL({ animate, onReady, ...core }: NeuralCoreGLProps) {
+export function NeuralCoreGL({ animate, onReady, onGone, ...core }: NeuralCoreGLProps) {
+  useEffect(() => () => onGone?.(), [onGone]);
   return (
     <Canvas
       camera={{ position: [0, 0, 3.2], fov: 55 }}
-      // Без antialias — точките са спрайтове, линиите са полупрозрачни; MSAA
-      // само пали лаптопа. DPR таван 1.5: на Retina 2× е двойно повече
-      // пиксели за ефект, който стои под текста при 60% непрозрачност.
+      // Без antialias — точките са спрайтове; DPR таван 1.5.
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       dpr={[1, 1.5]}
       frameloop={animate ? "always" : "never"}

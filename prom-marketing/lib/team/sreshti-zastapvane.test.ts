@@ -11,12 +11,12 @@ const koceto: BusyMeeting = { name: "Коцето", startIso: at("2026-09-30T15:
 const busy = [fani, yordan, koceto];
 
 describe("sreshti-zastapvane", () => {
-  it("13:45 се застъпва с 14:00, защото срещите са по 45 минути", () => {
+  it("13:45 се застъпва с 14:00, защото срещите са по 60 минути", () => {
     expect(findOverlap(at("2026-09-30T13:45:00+03:00"), busy)?.name).toBe("Фани");
   });
 
   it("точно една след друга не е застъпване", () => {
-    expect(findOverlap(at("2026-09-30T13:15:00+03:00"), busy)).toBeNull(); // 13:15–14:00
+    expect(findOverlap(at("2026-09-30T13:00:00+03:00"), busy)).toBeNull(); // 13:00–14:00 (новата е 60 мин)
     expect(findOverlap(at("2026-09-30T16:30:00+03:00"), busy)).toBeNull(); // след Коцето
   });
 
@@ -65,10 +65,10 @@ describe("sreshti-zastapvane", () => {
     expect(findOverlap(at("2026-09-30T14:00:00+03:00"), [phoneOnly], { email: "bez-imeil@promarketing.pw" })?.name).toBe("+359888103448");
   });
 
-  it("среща без дължина се брои за 45 минути", () => {
+  it("среща без дължина се брои за MEETING_MINUTES (60 от 20.12.2026)", () => {
     const noLen: BusyMeeting = { name: "Без дължина", startIso: at("2026-10-01T11:00:00+03:00"), minutes: null };
-    expect(findOverlap(at("2026-10-01T11:30:00+03:00"), [noLen])?.name).toBe("Без дължина");
-    expect(findOverlap(at("2026-10-01T11:45:00+03:00"), [noLen])).toBeNull();
+    expect(findOverlap(at("2026-10-01T11:45:00+03:00"), [noLen])?.name).toBe("Без дължина");
+    expect(findOverlap(at("2026-10-01T12:00:00+03:00"), [noLen])).toBeNull();
   });
 
   it("часова среща (60 мин) пази целия си час", () => {
@@ -86,7 +86,7 @@ describe("clashMessage", () => {
     const msg = clashMessage(clash, before, after);
     expect(msg).toContain("Фани");
     expect(msg).toContain("14:45");
-    expect(msg).toContain("45 минути");
+    expect(msg).toContain("60 минути");
     expect(msg).toContain("13:15");
   });
 });

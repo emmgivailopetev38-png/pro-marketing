@@ -9,7 +9,7 @@ import { ZVANENE_HINT, type ZvaneneTab, type ZvaneneView } from "@/lib/team/zvan
 export function ZvaneneTabs({ tabs, active }: { tabs: ZvaneneTab[]; active: ZvaneneView }) {
   return (
     <div className="space-y-2">
-      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Изгледи на звъненето">
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Изгледи на звъненето">
         {tabs.map((t) => {
           const on = t.view === active;
           return (
@@ -17,14 +17,16 @@ export function ZvaneneTabs({ tabs, active }: { tabs: ZvaneneTab[]; active: Zvan
               key={t.view}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold ${
                 on
-                  ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]"
-                  : "border-white/10 text-[var(--color-text-secondary)]"
+                  ? "border-[var(--color-accent-cyan)] bg-[var(--color-accent-cyan)]/20 text-[var(--color-accent-cyan)] shadow-[0_0_0_1px_var(--color-accent-cyan)]"
+                  : "border-white/10 bg-white/[0.02] text-[var(--color-text-secondary)] hover:border-white/25"
               }`}
             >
               {t.label}
-              <span className={on ? "text-[var(--color-accent-cyan)]" : "text-[var(--color-text-tertiary)]"}>{t.count}</span>
+              {t.count !== null && (
+                <span className={on ? "text-[var(--color-accent-cyan)]" : "text-[var(--color-text-tertiary)]"}>{t.count}</span>
+              )}
               {t.urgent > 0 && (
                 <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{t.urgent}</span>
               )}

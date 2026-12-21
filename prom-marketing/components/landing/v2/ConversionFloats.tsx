@@ -5,7 +5,8 @@
    ---------------------------------------------------------------------------
    (1) EXIT-INTENT модал: при бързо движение на мишката извън горния ръб
        (mouseleave + clientY<=0) показва ВЕДНЪЖ на сесия покана за телефон.
-   (2) WhatsApp FAB: дискретен зелен бутон долу-вляво → wa.me/359877399963.
+   (2) Viber FAB: дискретен лилав бутон долу-вляво → чат във Viber с телефона на сайта
+       (lib/site/kontakt.ts, 20.12.2026: преди беше WhatsApp към личния номер на Ивайло).
 
    Capture контрактът е същият като components/landing/v2/AiAudit.tsx и
    ProductShowcaseV2.tsx → POST /api/leads/submit с { phone, message } (само
@@ -17,8 +18,8 @@ import { useEffect, useRef, useState } from "react";
 import { Phone, ArrowRight, Check, Loader2, X, MessageCircle } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "@/lib/site/kontakt";
 
-const WHATSAPP_URL = "https://wa.me/359877399963";
 const EXIT_FLAG = "pm_v2_exit_intent_shown"; // sessionStorage: показвай само веднъж/сесия
 
 export function ConversionFloats() {
@@ -185,7 +186,7 @@ export function ConversionFloats() {
               <div className="flex flex-col items-center py-6 text-center">
                 <span
                   className="mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-                  style={{ background: "rgba(34,211,238,0.12)" }}
+                  style={{ background: "var(--v2-tint, rgba(34,211,238,0.12))" }}
                 >
                   <Check className="h-7 w-7" style={{ color: "var(--v2-cyan)" }} />
                 </span>
@@ -194,11 +195,12 @@ export function ConversionFloats() {
                   className="text-xl font-bold text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)" }}
                 >
-                  Прието — обаждаме се днес.
+                  Прието — Ели ти звъни до минути.
                 </h3>
                 <p id="pm-exit-desc" className="mt-2 text-sm text-[var(--v2-muted)]">
-                  Благодарим! Звъним ти в рамките на работния ден, за да видим как AI
-                  да свали рутината от твоя бизнес.
+                  Ели, AI асистентката ни, ще ти се обади до няколко минути (делник 9–18 ч.),
+                  за да ти запише кратка безплатна среща с Ивайло. Извън часовете — на
+                  следващата работна сутрин.
                 </p>
               </div>
             ) : (
@@ -209,12 +211,12 @@ export function ConversionFloats() {
                   className="mt-3 text-[1.55rem] font-bold leading-[1.12] text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)", letterSpacing: "-0.02em" }}
                 >
-                  Тръгваш? Остави телефон —{" "}
-                  <span className="v2-grad">обаждаме се днес.</span>
+                  Тръгваш? Остави телефон и{" "}
+                  <span className="v2-grad">запазваме ти среща.</span>
                 </h3>
                 <p id="pm-exit-desc" className="mt-2.5 text-sm leading-relaxed text-[var(--v2-muted)]">
-                  60 секунди разговор, безплатно и без ангажимент. Показваме ти точно
-                  какво AI може да автоматизира при теб.
+                  Ели, нашата AI асистентка, ти звъни до няколко минути и ти записва кратка
+                  безплатна среща с Ивайло — показва ти точно какво AI може да автоматизира при теб.
                 </p>
 
                 <form onSubmit={submit} className="mt-5">
@@ -251,11 +253,17 @@ export function ConversionFloats() {
                     )}
                   </button>
 
+                  {/* Съгласието за AI обаждането (EU AI Act чл. 50 / ЗЕС) — видимо, до бутона. */}
+                  <p className="mt-2.5 text-center text-[11px] leading-snug text-[var(--v2-faint)]">
+                    🤖 С „Обадете ми се“ се съгласяваш AI асистентка да ти звънне на този номер за
+                    записване на среща; разговорът се записва. Делник 9–18 ч.
+                  </p>
+
                   {status === "error" && (
-                    <p className="mt-2.5 text-[12px] text-[#fca5a5]">
+                    <p className="mt-2.5 text-[12px] text-[var(--v2-err,#fca5a5)]">
                       Грешка — опитай пак или звънни на{" "}
-                      <a href="tel:+359877399963" className="underline">
-                        +359 877 399 963
+                      <a href={SAIT_TEL_HREF} className="underline">
+                        {SAIT_TEL_INTL}
                       </a>
                       .
                     </p>
@@ -275,20 +283,18 @@ export function ConversionFloats() {
         </div>
       )}
 
-      {/* ============================ WHATSAPP FAB ========================== */}
+      {/* ============================= VIBER FAB ============================ */}
       <a
-        href={WHATSAPP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => track("whatsapp_fab_click", {})}
-        aria-label="Пиши ни в WhatsApp"
-        className="group fixed bottom-[88px] left-5 z-[110] md:bottom-5 inline-flex items-center gap-0 overflow-hidden rounded-[var(--v2-r-pill)] py-3.5 pl-3.5 pr-3.5 text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,0.6)] transition-all duration-300 hover:pr-5 hover:shadow-[0_12px_38px_-6px_rgba(37,211,102,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-void)]"
-        style={{ background: "linear-gradient(150deg, #25d366, #1ebe5a)" }}
+        href={SAIT_VIBER}
+        onClick={() => track("viber_fab_click", {})}
+        aria-label="Пиши ни във Viber"
+        className="pm-viber-fab group fixed bottom-[88px] left-5 z-[110] inline-flex md:hidden items-center gap-0 overflow-hidden rounded-[var(--v2-r-pill)] py-3.5 pl-3.5 pr-3.5 text-white shadow-[0_10px_30px_-8px_rgba(115,96,242,0.6)] transition-all duration-300 hover:pr-5 hover:shadow-[0_12px_38px_-6px_rgba(115,96,242,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7360F2] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-void)]"
+        style={{ background: "linear-gradient(150deg, #7360F2, #5b48d9)" }}
       >
         <MessageCircle className="h-[22px] w-[22px] shrink-0" />
         {/* Етикетът се разгъва на hover — дискретно по подразбиране */}
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold opacity-0 transition-all duration-300 group-hover:ml-2 group-hover:max-w-[160px] group-hover:opacity-100">
-          Пиши ни в WhatsApp
+          Пиши ни във Viber
         </span>
       </a>
 

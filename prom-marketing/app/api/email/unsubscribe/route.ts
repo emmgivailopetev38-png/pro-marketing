@@ -53,28 +53,49 @@ export async function GET(request: Request) {
   );
 }
 
+/**
+ * c и t идват от адреса (one-click от Gmail/Yahoo: POST към адреса от заглавката
+ * `List-Unsubscribe` с тяло `List-Unsubscribe=One-Click`, RFC 8058) или от формата
+ * на страницата. Пощенските сървъри чакат 200 — затова и повторното отписване
+ * връща 200, без втора бележка.
+ */
 export async function POST(request: Request) {
+  const url = new URL(request.url);
   const form = await request.formData().catch(() => null);
-  const id = String(form?.get("c") ?? "");
-  const token = String(form?.get("t") ?? "");
+  const id = url.searchParams.get("c") || String(form?.get("c") ?? "");
+  const token = url.searchParams.get("t") || String(form?.get("t") ?? "");
   if (!verifyUnsubscribeToken(id, token)) {
     return NextResponse.json({ error: "invalid_token" }, { status: 403 });
   }
+  const oneClick = String(form?.get("List-Unsubscribe") ?? "") === "One-Click";
 
   const supabase = createServiceClient();
-  await supabase.from("contact_activities").insert({
-    contact_id: id,
-    activity_type: "note",
-    title: "Отписа се от автоматичните имейли",
-    body: "Натисна линка в подписа. Автоматичните поредици спират; ръчните имейли и обажданията не са засегнати.",
-    metadata: { email_opt_out: true },
-    created_by: "unsubscribe",
-  });
+  const { data: already } = await supabase
+    .from("contact_activities")
+    .select("id")
+    .eq("contact_id", id)
+    .eq("metadata->>email_opt_out", "true")
+    .limit(1);
+  if (!already || already.length === 0) {
+    const { error } = await supabase.from("contact_activities").insert({
+      contact_id: id,
+      activity_type: "note",
+      title: "Отписа се от автоматичните имейли",
+      body: oneClick
+        ? "Натисна „Отписване“ в пощата си (Gmail/Yahoo, един клик). Автоматичните поредици спират; ръчните имейли и обажданията не са засегнати."
+        : "Натисна линка в подписа. Автоматичните поредици спират; ръчните имейли и обажданията не са засегнати.",
+      metadata: { email_opt_out: true, ...(oneClick ? { one_click: true } : {}) },
+      created_by: "unsubscribe",
+    });
+    // Не се записа — пощата ще опита пак; не казваме „готово“, без да е готово.
+    if (error) return NextResponse.json({ error: "save_failed" }, { status: 500 });
+  }
 
+  if (oneClick) return NextResponse.json({ ok: true });
   return page(
     "Готово — спрях ги",
     `<p>Повече автоматични писма няма да идват.</p>
      <p>Ако някога ти потрябва нещо, просто ми пиши — ще се радвам да помогна.</p>
-     <p style="margin-top:20px;color:#4a5651">Ивайло Петев · Pro Marketing</p>`
+     <p style="margin-top:20px;color:#4a5651">Ивайло Петев</p>`
   );
 }

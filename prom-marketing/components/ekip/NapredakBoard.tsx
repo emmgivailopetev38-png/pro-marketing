@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { TEAM_ROLE_SHORT } from "@/lib/team/types";
+import { ChisloLink } from "@/components/ekip/ChisloLink";
+import { spisakHref, type SpisakMetrika } from "@/lib/team/spisak-metriki";
 import {
   PERIODS,
+  periodLabel,
   fmtNum,
   humanMinutes,
   isWeekend,
@@ -36,11 +39,11 @@ const SKIN: Record<Tone, { panel: string; panelStyle?: React.CSSProperties; titl
 
 const C = {
   cyan: "var(--color-accent-cyan)",
-  green: "#22c55e",
-  amber: "#facc15",
+  green: "#35c08c",
+  amber: "#e5c069",
   rose: "#f87171",
-  violet: "#a78bfa",
-  orange: "#fb923c",
+  violet: "#9b8ec9",
+  orange: "#e08a3c",
   muted: "rgba(255,255,255,0.28)",
 } as const;
 
@@ -55,10 +58,27 @@ export interface NapredakBoardProps {
   switcher?: boolean;
   /** къде са задачите на този човек */
   tasksHref?: string;
+  /**
+   * „/ekip“ (15.12.2026): обажданията водят към „Откъде идва числото“ (/ekip/spisak) в същия плъзгащ
+   * прозорец (?oti=&doi=). Записаните срещи тук се броят по бележката „записа“ — друга логика от таблото,
+   * затова не водят натам.
+   */
+  spisak?: boolean;
+  /** само „Напредък“ без „Табло“/„Отчет EOD“ (spisak-prava): водят само собствените числа */
+  spisakSamoSvoi?: boolean;
+  /** „От началото“: колко дни назад е първият запис; няма → без бутона */
+  vsichkoDni?: number | null;
+}
+
+/** Линкът зад число от обажданията: същият прозорец, същият човек. */
+function spH(on: boolean | undefined, data: NapredakData, m: SpisakMetrika, key: string): string | null {
+  return on ? spisakHref({ oti: data.from, doi: data.to }, { m, kto: key }) : null;
 }
 
 function hrefFor(basePath: string, days: number, who: string | null | undefined): string {
-  return `${basePath}?d=${days}${who ? `&who=${encodeURIComponent(who)}` : ""}`;
+  // Дни извън готовите (1/7/30/90) са „От началото“ → ?d=all.
+  const d = (PERIODS as readonly number[]).includes(days) ? String(days) : "all";
+  return `${basePath}?d=${d}${who ? `&who=${encodeURIComponent(who)}` : ""}`;
 }
 
 function pct(n: number, of: number): string {
@@ -77,11 +97,13 @@ function Panel({ skin, title, hint, children }: { skin: Skin; title: string; hin
   );
 }
 
-function Big({ skin, value, label, color, sub }: { skin: Skin; value: string; label: string; color?: string; sub?: React.ReactNode }) {
+function Big({ skin, value, label, color, sub, href }: { skin: Skin; value: string; label: string; color?: string; sub?: React.ReactNode; href?: string | null }) {
   return (
     <div>
       <p className={`${skin.big} font-bold`} style={{ color: color ?? "var(--color-text-primary)" }}>
-        {value}
+        <ChisloLink href={href} title={label}>
+          {value}
+        </ChisloLink>
       </p>
       <p className="text-[10px] uppercase leading-tight tracking-[0.12em] text-[var(--color-text-tertiary)]">{label}</p>
       {sub && <p className="mt-0.5 text-[11px]">{sub}</p>}
@@ -100,7 +122,7 @@ function Delta({ value, prev, unit = "" }: { value: number | null; prev: number;
   );
 }
 
-export function NapredakBoard({ data, tone, basePath, who = null, switcher = false, tasksHref }: NapredakBoardProps) {
+export function NapredakBoard({ data, tone, basePath, who = null, switcher = false, tasksHref, spisak, spisakSamoSvoi, vsichkoDni }: NapredakBoardProps) {
   const skin = SKIN[tone];
   const me = data.me;
   const v = me.cur.volume;
@@ -119,7 +141,7 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
           <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--color-text-tertiary)]">Напредък · {TEAM_ROLE_SHORT[role]}</p>
           <h1 className="text-xl font-bold">{me.person.name}</h1>
           <p className="text-[11px] text-[var(--color-text-tertiary)]">
-            последните {data.days} дни · {data.workdays} работни · сравнено с предходните {data.days}
+            {data.days === 1 ? "днес, от полунощ · сравнено с вчера" : `${vsichkoDni && data.days === vsichkoDni ? "от началото · " : ""}последните ${data.days} дни · ${data.workdays} работни · сравнено с предходните ${data.days}`}
           </p>
         </div>
         <div className="flex gap-1.5">
@@ -135,10 +157,22 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
                     : "border-white/10 text-[var(--color-text-secondary)]"
                 }`}
               >
-                {p} дни
+                {periodLabel(p)}
               </Link>
             );
           })}
+          {vsichkoDni ? (
+            <Link
+              href={`${basePath}?d=all${who ? `&who=${encodeURIComponent(who)}` : ""}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                data.days === vsichkoDni
+                  ? "border-[var(--color-accent-cyan)]/60 bg-[var(--color-accent-cyan)]/15 text-[var(--color-accent-cyan)]"
+                  : "border-white/10 text-[var(--color-text-secondary)]"
+              }`}
+            >
+              От началото
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -177,10 +211,11 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
       {showCalls && (
         <Panel skin={skin} title="Обаждания" hint="всяко натискане на бутон в опашката е обаждане; „Записах среща“ също">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Big skin={skin} value={String(v.calls)} label="обаждания" color={C.cyan} sub={<Delta value={me.deltas.calls} prev={me.prev.volume.calls} />} />
+            <Big skin={skin} value={String(v.calls)} href={spH(spisak, data, "nabirania", me.person.key)} label="обаждания" color={C.cyan} sub={<Delta value={me.deltas.calls} prev={me.prev.volume.calls} />} />
             <Big
               skin={skin}
               value={String(v.talked)}
+              href={spH(spisak, data, "razgovori", me.person.key)}
               label="говорихме"
               color={C.green}
               sub={me.cur.talkedPct === null ? <Delta value={me.deltas.talked} prev={me.prev.volume.talked} /> : <span>{me.cur.talkedPct}% от обажданията с изход</span>}
@@ -202,6 +237,7 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
                   [
                     ["говорихме", v.talked, C.green],
                     ["не се интересува", v.notInterested, C.amber],
+                    ["DQ · неквалифициран", v.dq, C.rose],
                     ["не вдигна", v.noAnswer, C.muted],
                     ["грешен номер", v.wrongNumber, C.rose],
                     ["без изход", v.unknown, "rgba(255,255,255,0.12)"],
@@ -213,6 +249,7 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
               <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--color-text-secondary)]">
                 <span style={{ color: C.green }}>● говорихме {v.talked}</span>
                 <span style={{ color: C.amber }}>● не се интересува {v.notInterested}</span>
+                {v.dq > 0 && <span style={{ color: C.rose }}>● DQ {v.dq}{me.cur.dqPct !== null ? ` (${me.cur.dqPct}% от вдигналите)` : ""}</span>}
                 <span className="text-[var(--color-text-tertiary)]">● не вдигна {v.noAnswer}</span>
                 <span style={{ color: C.rose }}>● грешен номер {v.wrongNumber}</span>
                 {v.unknown > 0 && <span className="text-[var(--color-text-tertiary)]">● без изход {v.unknown}</span>}
@@ -222,8 +259,10 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
 
           <p className="mt-3 text-[11px] text-[var(--color-text-tertiary)]">
             {me.cur.perMeeting !== null && me.cur.perMeeting >= 1 ? `за 1 среща — ${fmtNum(me.cur.perMeeting)} разговора · ` : ""}
-            вдигнали {v.reached}
-            {v.calls - v.unknown > 0 ? ` (${pct(v.reached, v.calls - v.unknown)})` : ""}
+            <ChisloLink href={spH(spisak, data, "vdignali", me.person.key)} title="Вдигнали" hint={false}>
+              вдигнали {v.reached}
+              {v.calls - v.unknown > 0 ? ` (${pct(v.reached, v.calls - v.unknown)})` : ""}
+            </ChisloLink>
             {v.handoffs > 0 ? ` · предадени на Ивайло ${v.handoffs}` : ""}
             {v.escalated > 0 ? ` · върнати на Ивайло след 7 дни ${v.escalated}` : ""}
             {v.messages > 0 ? ` · Viber съобщения за срещи ${v.messages}` : ""}
@@ -254,6 +293,19 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
               }
             />
           </div>
+          {(me.cur.closer.scheduled > 0 || me.cur.closer.upcoming > 0) && (
+            <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
+              <b>Срещите, които водиш</b> (по часа им): проведени {me.cur.closer.held} (💰 затворени {me.cur.closer.closed} · 📄 оферта {me.cur.closer.offered}
+              {me.cur.closer.negotiating > 0 ? ` · 🤝 в преговори ${me.cur.closer.negotiating}` : ""} · 🚫 без оферта/DQ{" "}
+              {me.cur.closer.dq}
+              {me.cur.closer.heldOther > 0 ? ` · ${me.cur.closer.heldOther} без разбивка` : ""}) · 🙈 не се явиха {me.cur.closer.noShow}
+              {me.cur.closer.cancelledByCloser > 0 ? ` · ❌ отменени от теб ${me.cur.closer.cancelledByCloser}` : ""}
+              {me.cur.closer.showRate !== null ? ` · явяване ${me.cur.closer.showRate}% (отменените не влизат)` : ""}
+              {me.cur.closer.pastUnmarked > 0 ? ` · ⚠️ ${me.cur.closer.pastUnmarked} без отбелязан изход` : ""}
+              {me.cur.closer.upcoming > 0 ? ` · предстоят ${me.cur.closer.upcoming}` : ""}
+              {v.meetingDq > 0 ? ` · DQ на срещата ${v.meetingDq}` : ""}
+            </p>
+          )}
           {me.cur.meetings.pastUnmarked > 0 && (
             <p className="mt-3 text-[11px] text-[var(--color-text-tertiary)]">
               {me.cur.meetings.pastUnmarked} минали без отбелязан изход — не влизат в явяемостта, докато някой не отбележи „проведена“ или „не се яви“.
@@ -312,7 +364,7 @@ export function NapredakBoard({ data, tone, basePath, who = null, switcher = fal
 
       {/* Сравнението */}
       <Panel skin={skin} title="Спрямо другите" hint="същите числа за всеки в екипа за същия период; средното е по хората, които са работили">
-        <TeamTable rows={data.team} average={data.average} meKey={me.person.key} />
+        <TeamTable rows={data.team} average={data.average} meKey={me.person.key} h={(m, key) => (spisakSamoSvoi && key !== me.person.key ? null : spH(spisak, data, m, key))} />
       </Panel>
 
       <p className="text-[11px] text-[var(--color-text-tertiary)]">
@@ -346,7 +398,7 @@ function DayBars({ days }: { days: PersonNapredak["perDay"] }) {
   );
 }
 
-function TeamTable({ rows, average, meKey }: { rows: TeamRow[]; average: TeamAverage | null; meKey: string }) {
+function TeamTable({ rows, average, meKey, h }: { rows: TeamRow[]; average: TeamAverage | null; meKey: string; h: (m: SpisakMetrika, key: string) => string | null }) {
   const cell = "py-2 text-right font-mono text-xs";
   return (
     <div className="-mx-1 overflow-x-auto px-1">
@@ -373,8 +425,16 @@ function TeamTable({ rows, average, meKey }: { rows: TeamRow[]; average: TeamAve
                   {r.person.name}
                   {mine && <span className="ml-1 text-[10px] text-[var(--color-accent-cyan)]">ти</span>}
                 </td>
-                <td className={cell}>{r.calls}</td>
-                <td className={cell}>{r.talked}</td>
+                <td className={cell}>
+                  <ChisloLink href={h("nabirania", r.person.key)} title={`Обаждания · ${r.person.name}`} hint={false}>
+                    {r.calls}
+                  </ChisloLink>
+                </td>
+                <td className={cell}>
+                  <ChisloLink href={h("razgovori", r.person.key)} title={`Разговори · ${r.person.name}`} hint={false}>
+                    {r.talked}
+                  </ChisloLink>
+                </td>
                 <td className={cell}>{r.meetings}</td>
                 <td className={cell}>{r.showRate === null ? "—" : `${r.showRate}%`}</td>
                 <td className={cell}>{humanMinutes(r.medianMinutes)}</td>

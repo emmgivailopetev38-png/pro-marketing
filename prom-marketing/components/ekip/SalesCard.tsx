@@ -3,11 +3,19 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { salesAction, salesDnevnikAction } from "@/app/ekip/prodazhbi/actions";
 import { DnevnikForm } from "@/components/admin/clients/DnevnikForm";
+import { CopyPhone } from "./CopyPhone";
 import { STAGE_COLOR, STAGE_LABEL, type ContactStage } from "@/lib/contacts/types";
 import { moodOf, REMIND_PRESETS } from "@/lib/contacts/dnevnik";
 import { SERVICE_TYPES, SERVICE_TYPE_LABEL } from "@/lib/team/service-types";
 import type { SalesRow } from "@/lib/team/sales";
 import type { EkipActionResult } from "@/lib/team/types";
+import { ago } from "@/lib/team/time";
+import { briefLines, type BriefSegment } from "@/lib/team/brief-rules";
+import { PayLinks } from "./PayLinks";
+import { PokazhiVsichko } from "./PokazhiVsichko";
+import { ZatopliPanel } from "./Zatoplyane";
+import { ProduktChip } from "./ProduktChip";
+import { PlashtaneFields } from "./PlashtaneFields";
 
 /**
  * Един картон в таблото на продавача. Отгоре кой е и докъде е, после
@@ -23,13 +31,6 @@ const STAGES: ContactStage[] = ["contacted", "discovery", "presentation_sent", "
 
 function when(iso: string): string {
   return new Date(iso).toLocaleString("bg-BG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sofia" });
-}
-
-function ago(iso: string): string {
-  const diff = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (diff < 3600) return `преди ${Math.max(1, Math.round(diff / 60))} мин`;
-  if (diff < 86400) return `преди ${Math.round(diff / 3600)} ч`;
-  return `преди ${Math.round(diff / 86400)} дни`;
 }
 
 function Submit({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "go" | "win" | "bad" }) {
@@ -49,17 +50,64 @@ function Submit({ children, tone = "plain" }: { children: React.ReactNode; tone?
   );
 }
 
+function Seg({ s }: { s: BriefSegment }) {
+  if (s.kind === "link")
+    return (
+      <a href={s.href} target="_blank" rel="noreferrer" className="break-all text-[var(--color-accent-cyan)] underline">
+        {s.label}
+      </a>
+    );
+  if (s.kind === "bold") return <b className="text-[var(--color-text-primary)]">{s.text}</b>;
+  return <>{s.text}</>;
+}
+
+/**
+ * Брифът от Ивайло (05.11.2026: „всичко да е в системата, в неговата система да си е“):
+ * кой е човекът, оферта, възражения дословно с линк към записа, къде се изгуби,
+ * как да го отвори. Свит по подразбиране — отваря се с един клик на картата.
+ */
+function BriefBox({ brief }: { brief: NonNullable<SalesRow["brief"]> }) {
+  const lines = briefLines(brief.body);
+  return (
+    <details className="rounded-xl border border-amber-400/30 bg-amber-400/5 px-3 py-2">
+      <summary className="cursor-pointer select-none text-xs font-semibold text-amber-200">
+        {brief.title} · {when(brief.at)}
+      </summary>
+      <div className="mt-2 max-h-[28rem] space-y-1 overflow-y-auto text-[12px] leading-snug text-[var(--color-text-secondary)]">
+        {lines.map((l, i) => {
+          if (l.kind === "blank") return <div key={i} className="h-1" />;
+          if (l.kind === "h")
+            return (
+              <p key={i} className={`font-semibold text-[var(--color-text-primary)] ${l.level === 3 ? "mt-2 text-[12px]" : "mt-3 text-[13px]"}`}>
+                {l.segments.map((s, j) => (
+                  <Seg key={j} s={s} />
+                ))}
+              </p>
+            );
+          return (
+            <p key={i} className="whitespace-pre-wrap break-words">
+              {l.segments.map((s, j) => (
+                <Seg key={j} s={s} />
+              ))}
+            </p>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 function Result({ res }: { res: EkipActionResult | null }) {
   if (!res) return null;
   return <p className={`mt-2 text-xs ${res.ok ? "text-emerald-300" : "text-red-300"}`}>{res.message ?? res.error}</p>;
 }
 
-type Panel = "none" | "dnevnik" | "offer" | "won" | "lost" | "remind" | "handoff" | "stage";
+type Panel = "none" | "dnevnik" | "offer" | "won" | "lost" | "remind" | "handoff" | "stage" | "zatopli";
 
 export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode: "today" | "overdue" | "handed" | "pipeline" | "won" | "lost"; isOwner?: boolean }) {
   const [panel, setPanel] = useState<Panel>("none");
   const [res, act] = useActionState(salesAction, null);
-  const color = STAGE_COLOR[row.stage as ContactStage] ?? "#7da8cc";
+  const color = STAGE_COLOR[row.stage as ContactStage] ?? "#879cba";
   const mood = moodOf(row.mood);
   const closed = row.stage === "won" || row.stage === "lost";
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? "none" : p));
@@ -77,6 +125,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             )}
           </h3>
           <p className="mt-0.5 text-xs text-[var(--color-text-tertiary)]">
+            <ProduktChip produkt={row.produkt} small className="mr-1.5 align-middle" />
             {[row.company, row.business].filter(Boolean).join(" · ") || "—"}
             {row.deal_value_eur != null ? ` · ${row.deal_value_eur.toLocaleString("bg-BG")} €` : ""}
           </p>
@@ -92,6 +141,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             📞 {row.phone}
           </a>
         )}
+        {row.phone && <CopyPhone phone={row.phone} className="rounded-full px-2.5" />}
         {row.email && (
           <a href={`mailto:${row.email}`} className="rounded-full border border-white/10 px-3 py-1 text-[var(--color-text-secondary)]">
             ✉️ {row.email}
@@ -104,6 +154,8 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
         )}
       </div>
 
+      {mode !== "won" && mode !== "lost" && <PayLinks contactId={row.id} email={row.email} />}
+
       <div className="mt-2 space-y-1 text-xs text-[var(--color-text-secondary)]">
         {row.next_followup_at && (
           <p>
@@ -113,7 +165,20 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
         {row.next_meeting && (
           <p>
             📅 среща: <b className="text-emerald-300">{when(row.next_meeting)}</b>
+            {row.next_meeting_url && (
+              <>
+                {" · "}
+                <a href={row.next_meeting_url} target="_blank" rel="noreferrer" className="text-[var(--color-accent-cyan)] underline">
+                  ▶ Meet
+                </a>
+              </>
+            )}
           </p>
+        )}
+        {row.next_meeting_note && (
+          <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-2 py-1 text-[11px] leading-snug text-emerald-100">
+            <PokazhiVsichko prefix="📝 При записването: " text={row.next_meeting_note} lines={3} />
+          </div>
         )}
         {row.promises.length > 0 && (
           <ul className="space-y-0.5">
@@ -129,6 +194,29 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             {row.last_activity.by ?? "—"} · {row.last_activity.title} · {ago(row.last_activity.at)}
           </p>
         )}
+        {/* „История на лийда“ (30.11.2026): какво е разказал търговецът след всеки разговор. */}
+        {row.stories.length > 0 && (
+          <div aria-label="История на разговорите" className="space-y-1">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-200/80">
+              📝 История на разговорите{row.stories.length > 1 ? ` · ${row.stories.length}` : ""}
+            </p>
+            {/* Цялата история в кутия със скрол (11.12.2026, Тео: „няма скрол и по-старите бележки се скриват“). */}
+            <div tabIndex={0} className="max-h-80 space-y-1 overflow-y-auto overscroll-contain pr-1">
+            {row.stories.map((s, i) => (
+              <div key={`${s.at}-${i}`} className="rounded-lg border border-sky-400/25 bg-sky-400/[0.06] px-2 py-1 text-[11px] leading-snug">
+                <p className="text-[10px] text-[var(--color-text-tertiary)]">
+                  {when(s.at)} · {s.by ?? "—"}
+                  {s.title ? ` · ${s.title}` : ""}
+                </p>
+                <PokazhiVsichko text={s.text} lines={3} className="text-[var(--color-text-primary)]" />
+              </div>
+            ))}
+            </div>
+            {/* На телефона кутията със скрол не личи (15.12.2026) — казваме, че по-старите са вътре. */}
+            {row.stories.length > 3 && <p className="text-[10px] text-[var(--color-text-tertiary)]">↕ Всички {row.stories.length} са тук: превърти в кутията за по-старите.</p>}
+          </div>
+        )}
+        {row.brief && <BriefBox brief={row.brief} />}
       </div>
 
       {!closed && (
@@ -145,6 +233,15 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
           <button type="button" onClick={() => toggle("remind")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
             🔔 Чуване
           </button>
+          {/* 07.12.2026, оперативката: „ще помисля“ / не се яви → между обажданията нещо за гледане. */}
+          <button
+            type="button"
+            aria-expanded={panel === "zatopli"}
+            onClick={() => toggle("zatopli")}
+            className="rounded-xl border border-orange-400/50 bg-orange-500/10 px-3 py-2 text-xs font-semibold text-orange-100"
+          >
+            🔥 Затопли
+          </button>
           <button type="button" onClick={() => toggle("stage")} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
             🔄 Етап
           </button>
@@ -156,6 +253,12 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
               🤝 На Ивайло
             </button>
           )}
+        </div>
+      )}
+
+      {panel === "zatopli" && (
+        <div className="mt-3">
+          <ZatopliPanel ime={row.full_name} />
         </div>
       )}
 
@@ -199,6 +302,7 @@ export function SalesCard({ row, mode, isOwner = false }: { row: SalesRow; mode:
             ))}
           </select>
           <input name="deal_value" inputMode="decimal" placeholder="сума на сделката в € (с ДДС)" defaultValue={row.deal_value_eur ?? ""} className={FIELD} />
+          <PlashtaneFields />
           <input name="note" placeholder="какво точно купи, кога стартира" className={FIELD} />
           <Submit tone="win">🏆 Отбележи спечелен</Submit>
         </form>

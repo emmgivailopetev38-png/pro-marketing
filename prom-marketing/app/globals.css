@@ -152,3 +152,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Зоната на екипа (/ekip) на пръст — телефон и таблет (30.11.2026, „мобилно и таблет перфектно“).
+ * Само при `pointer: coarse`, с мишка всичко остава компактно, както е.
+ * - бутоните, падащите списъци и линковете-бутони (с рамка) са поне 44 px високи;
+ * - полетата за писане са 16 px — иначе iPhone приближава екрана при всяко докосване.
+ */
+@media (pointer: coarse) {
+  .ekip-zona button,
+  .ekip-zona select {
+    min-height: 44px;
+  }
+  .ekip-zona a.border:is(.rounded-full, .rounded-md, .rounded-lg, .rounded-xl):not([class*="hidden"], [class*="flex"], [class*="block"], [class*="grid"], [class*="inline"], [class*="table"], [class*="contents"]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .ekip-zona a.border:is(.rounded-full, .rounded-md, .rounded-lg, .rounded-xl):is([class*="flex"], [class*="block"]) {
+    min-height: 44px;
+  }
+  .ekip-zona input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .ekip-zona select,
+  .ekip-zona textarea {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,107 @@
+/* Залите: тъмна орехова сцена, 3D-то е голямо, изборът е до него (на телефон отдолу).
+   Цветовете идват от .sait в sait.module.css. */
+
+[data-hotel] .zali {background:var(--orech); color:#f3e8d2; padding:40px 0 34px; scroll-margin-top:56px}
+[data-hotel] .vatreshno {padding:0 14px; max-width:1100px; margin:0 auto}
+[data-hotel] .zagl {font-size:clamp(32px, 8vw, 54px); color:#fff6e4}
+[data-hotel] .uvod {margin:10px 0 18px; color:#dccdb2; max-width:40em}
+[data-hotel] .mrezha {display:grid; gap:16px}
+
+[data-hotel] .scenaKutia {position:relative; margin:0 -14px; background:#160d07; min-width:0}
+[data-hotel] .scena {display:block; width:100%; height:clamp(300px, 64svh, 620px); object-fit:cover}
+[data-hotel] .scenaLenta {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:#1d120a; font-size:15px; font-weight:600}
+[data-hotel] .btnVlez {min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--zlato); background:transparent; color:var(--zlatoT); font-weight:700; cursor:pointer}
+[data-hotel] .btnVlez:hover {background:rgba(196,154,69,.15)}
+[data-hotel] .scenaStatus {color:#bfe5cd}
+
+[data-hotel] .izbor {display:grid; gap:14px; align-content:start}
+[data-hotel] .grupa {border:0; margin:0; padding:0; display:grid; gap:8px; min-width:0}
+[data-hotel] .grupa legend {font-family:var(--f-serif), Georgia, serif; font-size:21px; font-weight:600; color:var(--zlatoT); margin-bottom:6px; padding:0}
+
+[data-hotel] .zalaKarti {display:grid; grid-template-columns:1fr 1fr; gap:10px}
+[data-hotel] .zalaKarta, [data-hotel] .zalaKartaIzbrana {display:grid; gap:2px; padding:6px 6px 10px; border-radius:12px; border:2px solid rgba(241,223,174,.22); background:#2d1c11;
+  color:#f3e8d2; text-align:left; cursor:pointer; min-width:0}
+[data-hotel] .zalaKartaIzbrana {border-color:var(--zlato); background:#4a2f1d}
+[data-hotel] .zalaSnimka {width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-radius:8px; margin-bottom:4px}
+[data-hotel] .zalaIme {font-family:var(--f-serif), Georgia, serif; font-size:22px; font-weight:600; padding:0 4px}
+[data-hotel] .zalaKvm {font-size:14px; color:#d7c6a6; padding:0 4px}
+
+[data-hotel] .podredbi {display:grid; grid-template-columns:repeat(3, 1fr); gap:8px}
+[data-hotel] .podredba, [data-hotel] .podredbaIzbrana {display:grid; gap:2px; min-height:56px; padding:8px 6px; border-radius:10px; border:1.5px solid rgba(241,223,174,.3); background:transparent;
+  color:#f3e8d2; font-weight:700; font-size:15px; cursor:pointer; text-align:center}
+[data-hotel] .podredba small, [data-hotel] .podredbaIzbrana small {font-weight:500; font-size:13px; color:#d7c6a6}
+[data-hotel] .podredbaIzbrana {background:var(--zlatoT); color:var(--orech2); border-color:var(--zlatoT)}
+[data-hotel] .podredbaIzbrana small {color:#5a4630}
+
+[data-hotel] .stapki {display:flex; align-items:center; gap:10px}
+[data-hotel] .stapka {min-width:56px; min-height:48px; border-radius:10px; border:1.5px solid rgba(241,223,174,.4); background:#2d1c11; color:#fff6e4; font-weight:700; font-size:17px; cursor:pointer}
+[data-hotel] .broi {flex:1; text-align:center; font-family:var(--f-serif), Georgia, serif; font-size:38px; font-weight:700; color:#fff6e4; line-height:1}
+[data-hotel] .plazgach {width:100%; min-height:36px; accent-color:var(--zlato)}
+
+[data-hotel] .ekstri {display:grid; gap:6px}
+[data-hotel] .otmetka {display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 10px; border-radius:10px; background:#2d1c11; cursor:pointer}
+[data-hotel] .otmetka input {width:22px; height:22px; accent-color:var(--zlato); flex:none}
+
+[data-hotel] .kapOk, [data-hotel] .kapNe {border-radius:12px; padding:12px 14px; font-weight:600; display:grid; gap:10px}
+[data-hotel] .kapOk {background:#203a2c; color:#cdebd8; border:1px solid #2f5b43}
+[data-hotel] .kapNe {background:#4a2a12; color:#ffe5c4; border:1px solid #a1652d}
+[data-hotel] .alternativi {display:grid; gap:8px}
+[data-hotel] .alternativa {min-height:44px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--zlatoT); background:transparent; color:#fff6e4; font-weight:700; cursor:pointer; text-align:left}
+
+/* формата */
+[data-hotel] .forma {margin-top:22px; background:var(--slon); color:var(--tinta); border-radius:16px; padding:16px 14px; display:grid; gap:12px}
+[data-hotel] .formaZagl {font-size:26px; color:var(--orech)}
+[data-hotel] .formaMrezha {display:grid; gap:12px; align-items:start}
+[data-hotel] .pole {display:grid; gap:4px; font-size:14px; font-weight:600; color:var(--siv); min-width:0}
+[data-hotel] .pole input, [data-hotel] .pole textarea {width:100%; min-height:46px; padding:8px 10px; border:1px solid #cdbfa6; border-radius:10px; background:#fff; color:var(--tinta); font:inherit; font-size:16px}
+[data-hotel] .poleRadio {border:0; margin:0; padding:0; display:grid; gap:6px; min-width:0}
+[data-hotel] .poleRadio legend {font-size:14px; font-weight:600; color:var(--siv); margin-bottom:4px; padding:0}
+[data-hotel] .poleRadio label {display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 10px; border-radius:10px; background:var(--krem); cursor:pointer}
+[data-hotel] .poleRadio input {width:20px; height:20px; accent-color:var(--konyak)}
+[data-hotel] .greshka {color:#9b2c1c; font-weight:700}
+.btnIzprati {composes:btnZlato from "./sait.module.css"}
+[data-hotel] .btnIzprati {justify-self:start}
+[data-hotel] .btnIzprati:disabled {opacity:.45; cursor:not-allowed}
+[data-hotel] .malko {font-size:14px; color:var(--siv)}
+
+/* готовият резултат */
+[data-hotel] .gotovo {margin-top:22px; display:grid; gap:12px; scroll-margin-top:60px}
+[data-hotel] .simulacia {justify-self:start; padding:3px 10px; border-radius:999px; background:var(--mesF); color:var(--mesT); font-weight:700; font-size:13px}
+[data-hotel] .dveKarti {display:grid; gap:12px}
+[data-hotel] .kartaGost, [data-hotel] .kartaVie {border-radius:16px; padding:16px 14px; display:grid; gap:8px; align-content:start}
+[data-hotel] .kartaGost h3, [data-hotel] .kartaVie h3 {font-size:23px}
+[data-hotel] .kartaGost {background:var(--slon); color:var(--tinta)}
+[data-hotel] .priet {font-size:22px; font-weight:700; color:#24603f}
+[data-hotel] .nomer {font-weight:700; color:var(--siv)}
+[data-hotel] .sledva {background:var(--krem); border-radius:10px; padding:10px 12px; font-weight:600}
+[data-hotel] .kartaVie {background:#eef2ee; color:#1c2a22}
+[data-hotel] .kartaVieNad {font-weight:600; color:#3d5247}
+[data-hotel] .crm {background:#fff; border:1px solid #cfd9d2; border-radius:12px; padding:12px; display:grid; gap:10px}
+[data-hotel] .crmZagl {font-weight:700; color:var(--hotac)}
+[data-hotel] .crmRedove {margin:0; display:grid; gap:3px}
+[data-hotel] .crmRedove div {display:grid; grid-template-columns:96px 1fr; gap:8px; font-size:15.5px}
+[data-hotel] .crmRedove dt {color:#5a6a61}
+[data-hotel] .crmRedove dd {margin:0; font-weight:600; overflow-wrap:anywhere}
+[data-hotel] .btnPotvardi, [data-hotel] .btnPotvardeno {justify-self:start; min-height:44px; padding:8px 18px; border-radius:10px; border:0; font-weight:700; cursor:pointer}
+[data-hotel] .btnPotvardi {background:var(--hotac); color:#fff}
+[data-hotel] .btnPotvardeno {background:#d7eadf; color:#1d5a38}
+.btnNovo {composes:btnVlez}
+[data-hotel] .btnNovo {justify-self:start}
+
+@media (min-width:720px) {
+  [data-hotel] .formaMrezha {grid-template-columns:1fr 1fr}
+  [data-hotel] .poleShiroko {grid-column:1 / -1}
+  [data-hotel] .dveKarti {grid-template-columns:1fr 1fr}
+  [data-hotel] .forma {padding:22px}
+}
+
+@media (min-width:980px) {
+  [data-hotel] .zali {padding:56px 0 48px}
+  [data-hotel] .vatreshno {padding:0 32px}
+  [data-hotel] .mrezha {grid-template-columns:1.45fr 1fr; gap:24px; align-items:start}
+  [data-hotel] .scenaKutia {margin:0; border-radius:14px; overflow:clip}
+  [data-hotel] .scena {height:clamp(380px, 62vh, 560px)}
+}
+
+/* Надписите и бутоните на 3D сцената (от _zali3d) идват със system-ui; тук ги връщаме на Onest. */
+[data-hotel] .scenaKutia :is(div, span, p, button, small, b, strong) {font-family:var(--f-tekst), system-ui, sans-serif !important; font-feature-settings:"locl" 0}

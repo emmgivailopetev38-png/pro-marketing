@@ -1,9 +1,11 @@
 import { createServiceClient } from "@/lib/supabase/service";
+import { defaultDueDate } from "./invoice-reminders-rules";
 import { phoneVariants } from "@/lib/contacts/repository";
 import { alignStage, alignStatus, dayKey, nextWorkingDayAt } from "@/lib/contacts/followup";
 import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
-import { sameInstant, stampMsgsForMove } from "./booking-status";
+import { ePovtorenZapis, sameInstant, stampMsgsForMove } from "./booking-status";
+import { readZamrazenCloser, slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
 import {
@@ -308,7 +310,9 @@ export async function upsertInvoice(
     invoice_number: input.invoice_number ?? null,
     invoice_type: input.invoice_type,
     issue_date: input.issue_date ?? null,
-    due_date: input.due_date ?? null,
+    // Без падеж никой не напомня (одит 24.10.2026: 8 от 11 неплатени бяха без) —
+    // по подразбиране издаване + 7 дни.
+    due_date: input.due_date ?? defaultDueDate(input.issue_date),
     amount_net: convertWith(input.amount_net, fx.fx_rate),
     amount_gross: fx.amount_eur,
     vat_amount: convertWith(input.vat_amount, fx.fx_rate),
@@ -901,6 +905,8 @@ const CONTACT_PATCH_FIELDS = [
   "followup_status",
   "next_followup_at",
   "last_heard_from_at",
+  "owner_id",
+  "business",
 ] as const;
 
 /**
@@ -922,6 +928,9 @@ export async function updateContact(args: {
   next_followup_at?: string | null;
   /** Кога сме се чули за последно — Хермес го слага след истински разговор. */
   last_heard_from_at?: string | null;
+  /** чий е картонът (team_members.id) */
+  owner_id?: string | null;
+  business?: string;
 }): Promise<{ error: string | null }> {
   const sb = createServiceClient();
   const { data: contact } = await sb
@@ -1636,7 +1645,21 @@ export async function upsertBooking(input: {
   source?: string;
   /** `false`, когато извикващият сам записва по-богата активност `meeting` в картона. */
   log_activity?: boolean;
-}): Promise<{ id: string | null; created: boolean; error: string | null }> {
+  /** „ivailo“ = срещата е в календара на Ивайло (Cal.com consultation, 50/50) — клоузърът не я получава. */
+  vodi?: "ivailo";
+  /** Кой я записа от /ekip — id на човека или „owner“ (филтърът „👤 Мои“ в „💜 Срещите“, 09.12.2026). */
+  booked_by?: { id: string; name: string };
+  /** Ключът на писмото от `?v=` на /booking (11.12.2026) — кое писмо доведе часа. */
+  v?: string | null;
+  /**
+   * При кой клоузър е записана срещата — замразява се в raw_payload.closer (11.12.2026,
+   * lib/team/sreshta-closer-rules.ts). null = води Ивайло. Без него (undefined) ключът не
+   * се пише и клоузърът идва от базата (тригерът) или от даването на картона. `vodi: "ivailo"` = null.
+   */
+  closer?: { id: string; full_name: string } | null;
+  /** Кой замразява клоузъра (raw_payload.closer.by) — човекът от екипа, „сайта“, „Ели“. */
+  closer_by?: string;
+}): Promise<{ id: string | null; created: boolean; error: string | null; povtoren?: boolean }> {
   const sb = createServiceClient();
 
   const when = new Date(input.scheduled_at);
@@ -1648,9 +1671,12 @@ export async function upsertBooking(input: {
 
   const { data: existing } = await sb
     .from("bookings")
-    .select("id")
+    .select("id, raw_payload, status, attendee_phone")
     .eq("cal_booking_id", key)
     .maybeSingle();
+
+  // Клоузърът е известен при записа → замразява се в срещата; „води Ивайло“ = без клоузър.
+  const closer = input.closer !== undefined ? input.closer : input.vodi === "ivailo" ? null : undefined;
 
   const payload: Record<string, unknown> = {
     cal_booking_id: key,
@@ -1665,14 +1691,34 @@ export async function upsertBooking(input: {
     timeline: input.timeline?.trim() ?? null,
     meeting_url: input.meeting_url?.trim() ?? null,
     services_interested: input.services_interested ?? null,
-    raw_payload: { source: input.source ?? "hermes", notes: input.notes ?? null, cal_uid: input.cal_uid ?? null },
+    raw_payload: {
+      source: input.source ?? "hermes",
+      notes: input.notes ?? null,
+      cal_uid: input.cal_uid ?? null,
+      ...(input.booked_by ? { booked_by: input.booked_by } : {}),
+      ...(input.v ? { v: input.v } : {}),
+      ...(closer !== undefined ? { closer: zamraziCloser(closer, input.closer_by ?? input.source ?? "система") } : {}),
+    },
     updated_at: new Date().toISOString(),
   };
 
   if (existing) {
+    // Повторен запис на същата среща (синхронът на календара, Хермес, второ „Записах среща“)
+    // не забравя нищо, което новият не носи изрично: кой я води и кой я записа (и подписа
+    // „Записа: …“), поканите в календарите (иначе се пращат втори път), отметката от общия
+    // календар, бележките и изхода — lib/team/sreshta-closer-rules.ts → slejRawPayload.
+    const prevRaw = (existing as { raw_payload?: Record<string, unknown> | null }).raw_payload ?? null;
+    payload.raw_payload = slejRawPayload(prevRaw, payload.raw_payload as Record<string, unknown>);
     const { error } = await sb.from("bookings").update(payload).eq("id", existing.id);
     if (error) return { id: existing.id, created: false, error: error.message ?? "update failed" };
-    return { id: existing.id, created: false, error: null };
+    // „Повторен“ = същият жив час за същия човек (същият телефон). Съживен отменен ред или
+    // друг човек без имейл в същия час (общ ключ) НЕ е повторен: за него търговецът трябва да научи.
+    const prev = existing as { status?: string | null; attendee_phone?: string | null };
+    const povtoren = ePovtorenZapis(prev, input.attendee_phone, {
+      predi: readZamrazenCloser(prevRaw)?.id,
+      sega: closer === undefined ? undefined : (closer?.id ?? null),
+    });
+    return { id: existing.id, created: false, error: null, povtoren };
   }
 
   const { data, error } = await sb.from("bookings").insert(payload).select("id").single();
@@ -1680,12 +1726,25 @@ export async function upsertBooking(input: {
     return { id: null, created: false, error: error?.message ?? "insert failed" };
   }
 
-  // Срещата се отразява и в картона на контакта, ако го има по имейл или телефон.
-  const { data: contact } = await sb
-    .from("contacts")
-    .select("id")
-    .eq("email", payload.attendee_email as string)
-    .maybeSingle();
+  // Срещата се отразява и в картона на контакта — по истински имейл, иначе по телефон.
+  // Ели не пита за имейл (от 28.10): часът идва с `bez-imeil@…` или `…+glas-<номер>@…`,
+  // а търсенето само по имейл оставяше картона без среща и без клоузър (03.11.2026).
+  const attendeeEmail = payload.attendee_email as string;
+  const realMail = /^(bez-imeil@promarketing\.pw|unknown@unknown)$|\+glas-/.test(attendeeEmail) ? null : attendeeEmail;
+  let contact: { id: string } | null = null;
+  if (realMail) {
+    const { data: byEmail } = await sb.from("contacts").select("id").eq("email", realMail).maybeSingle();
+    contact = byEmail;
+  }
+  if (!contact && payload.attendee_phone) {
+    const { data: byPhone } = await sb
+      .from("contacts")
+      .select("id")
+      .in("phone", phoneVariants(payload.attendee_phone as string))
+      .order("created_at", { ascending: true })
+      .limit(1);
+    contact = byPhone?.[0] ?? null;
+  }
   if (contact && input.log_activity !== false) {
     await logActivity(sb, {
       contact_id: contact.id,
@@ -1695,6 +1754,32 @@ export async function upsertBooking(input: {
       occurred_at: when.toISOString(),
       metadata: { booking_id: data.id, meeting_url: payload.meeting_url, source: input.source ?? "hermes" },
     }).catch(() => {});
+  }
+
+  // Срещата е на клоузъра: картонът отива в неговите „Продажби · моите хора“
+  // (lib/team/closer.ts). Важи за всички входове — Cal.com синхрон, екипа, гласовия агент.
+  if (contact && input.vodi === "ivailo") {
+    // Срещата е при Ивайло (50/50, lib/team/split-rules.ts) — тиха следа, екипът не вижда човека.
+    const { isIvailoSplitLead } = await import("@/lib/team/closer");
+    if (!(await isIvailoSplitLead(contact.id).catch(() => false))) {
+      const { takenMark } = await import("@/lib/team/ivailo-rules");
+      const reason = "Среща в календара на Ивайло (сайта) · 50/50 → води Ивайло";
+      await sb.from("contact_activities").insert({
+        contact_id: contact.id,
+        activity_type: "team_assigned",
+        title: "👤 Води: Ивайло",
+        body: reason,
+        metadata: takenMark(reason, { split: true }),
+        created_by: "система",
+      });
+    }
+  } else if (contact) {
+    const { assignMeetingToCloser } = await import("@/lib/team/closer");
+    await assignMeetingToCloser({
+      contactId: contact.id,
+      reason: `Среща на ${when.toISOString().slice(0, 16).replace("T", " ")} UTC (${input.source ?? "hermes"})`,
+      createdBy: "система",
+    }).catch(() => null);
   }
 
   await recordAutomationEvent({
@@ -1717,6 +1802,8 @@ export async function updateBooking(args: {
   notes?: string;
   /** Записва се при създаване в Cal.com; после отваря пътя към отмяната. */
   cal_uid?: string;
+  /** Изход на минала среща, отбелязан от екипа: поканата на човека не се пипа — към него не тръгва писмо. */
+  bezPismoKamLead?: boolean;
 }): Promise<{ error: string | null; cal_uid: string | null }> {
   const sb = createServiceClient();
   const { data: row } = await sb
@@ -1767,5 +1854,12 @@ export async function updateBooking(args: {
         .join(", "),
     idempotency_key: `booking-upd:${args.id}:${Date.now()}`,
   }).catch(() => {});
+
+  // Срещата е в календара на клоузъра от наша покана (lib/team/closer-calendar.ts) →
+  // нов час или отмяна стигат и до календара му. Само за такива срещи — другите ги води Cal.com.
+  if ((args.status || args.scheduled_at) && (rawNow.closer_invite || rawNow.lead_invite || rawNow.owner_invite)) {
+    const { syncCloserInvite } = await import("@/lib/team/closer-calendar");
+    await syncCloserInvite(args.id, new Date(), { bezPismoKamLead: args.bezPismoKamLead }).catch(() => {});
+  }
   return { error: null, cal_uid: calUid };
 }

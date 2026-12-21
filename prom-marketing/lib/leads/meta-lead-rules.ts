@@ -72,6 +72,66 @@ export function leadAttribution(
   };
 }
 
+// ── Име, телефон, имейл от лийда ────────────────────────────────────────────
+// Стандартните въпроси на Meta (FULL_NAME, PHONE, EMAIL) идват в field_data под
+// КЛЮЧА, който им е даден при създаването на формата. Старите форми са с
+// full_name / phone_number / email, но „Стратегически разговор · Допълнителен
+// доход с AI“ (3062054670810313, 07.12.2026) е с „ime“ и „telefon“ — без тях
+// лийдът нямаше нито име, нито телефон и се губеше („no_contact_info“).
+// Затова: първо по ТИПА на въпроса от формата, после по познатите ключове.
+export const NAME_KEYS = ["full_name", "name", "ime", "imena", "ime_familia", "ime_i_familia"] as const;
+export const PHONE_KEYS = ["phone_number", "phone", "telefon", "tel", "telefonen_nomer", "nomer"] as const;
+export const EMAIL_KEYS = ["email", "email_address", "imeil", "e_mail", "mail"] as const;
+const FIRST_KEYS = ["first_name", "parvo_ime"];
+const LAST_KEYS = ["last_name", "familia"];
+
+export interface LeadFieldLite {
+  name: string;
+  values?: unknown;
+}
+
+/** Въпрос от формата — `GET /{form_id}?fields=questions` дава key и type. */
+export interface FormQuestionLite {
+  key: string;
+  type?: string | null;
+}
+
+export interface LeadContact {
+  fullName: string | null;
+  phone: string | null;
+  email: string | null;
+}
+
+function firstValue(f: LeadFieldLite | undefined): string | null {
+  const values = Array.isArray(f?.values) ? f.values : [];
+  for (const v of values) {
+    const t = typeof v === "string" ? v.trim() : "";
+    if (t) return t;
+  }
+  return null;
+}
+
+export function leadContact(fieldData: readonly LeadFieldLite[] | null | undefined, questions?: readonly FormQuestionLite[] | null): LeadContact {
+  const list = (fieldData ?? []).filter((f) => f && typeof f.name === "string");
+  const typeOf = new Map((questions ?? []).map((q) => [q.key.toLowerCase(), (q.type ?? "").toUpperCase()]));
+  const byType = (type: string) => firstValue(list.find((f) => typeOf.get(f.name.toLowerCase()) === type));
+  const byKeys = (keys: readonly string[]) => {
+    for (const k of keys) {
+      const v = firstValue(list.find((f) => f.name.toLowerCase() === k));
+      if (v) return v;
+    }
+    return null;
+  };
+  const first = byType("FIRST_NAME") ?? byKeys(FIRST_KEYS);
+  const last = byType("LAST_NAME") ?? byKeys(LAST_KEYS);
+  const joined = [first, last].filter(Boolean).join(" ").trim();
+  return {
+    fullName: byType("FULL_NAME") ?? byKeys(NAME_KEYS) ?? (joined || null),
+    phone: byType("PHONE") ?? byKeys(PHONE_KEYS),
+    email: byType("EMAIL") ?? byKeys(EMAIL_KEYS),
+  };
+}
+
 /** Тялото на активността `meta_lead`: какво е поискал и откъде — четимо в картона. */
 export function attributionBody(a: LeadAttribution): string {
   const lines = [

@@ -5,6 +5,7 @@ import { GoogleTag } from "@/components/effects/GoogleTag";
 import { CookieConsent } from "@/components/effects/CookieConsent";
 import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
+import { SamoPublichni } from "@/components/analytics/SamoPublichni";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { baseGraph, graph, localBusinessSchema } from "@/lib/seo/schema";
 import { ALL_KEYWORDS, ORG, SITE_URL } from "@/lib/seo/site";
@@ -133,11 +134,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Прескочи към съдържанието
         </a>
-        <MetaPixel />
-        <GoogleTag />
+        {/* На частните страници (порталът на партньора, ключ в адреса) тракерите не тръгват: lib/site/chastni-patishta.ts */}
+        <SamoPublichni>
+          <MetaPixel />
+          <GoogleTag />
+        </SamoPublichni>
         <PostHogProvider>{children}</PostHogProvider>
-        <Analytics />
-        <CookieConsent />
+        <SamoPublichni>
+          <Analytics />
+        </SamoPublichni>
+        <SamoPublichni>
+          <CookieConsent />
+        </SamoPublichni>
       </body>
     </html>
   );

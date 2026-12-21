@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
+import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -50,6 +52,8 @@ export function QuickLeadFormV2() {
 
   return (
     <section id="kontakti" className="v2-section scroll-mt-20">
+      {/* 20.12.2026 — бавна зелена аврора на тъмния фон (app/v2/zhivo.css) */}
+      <div aria-hidden className="pm-zh-avrora"><span /><span /></div>
       <div className="v2-wrap">
         <div className="relative grid gap-12 md:grid-cols-[1fr_1.2fr] md:gap-16">
           {/* Left side: pitch */}
@@ -60,29 +64,26 @@ export function QuickLeadFormV2() {
               style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
               lang="bg"
             >
-              Остави си контакта —<br />
-              <span className="v2-grad">ние се обаждаме.</span>
+              Остави си контакта.<br />
+              <span className="v2-grad">Ние се обаждаме.</span>
             </h2>
             <p className="v2-sub mt-5 max-w-md">
-              Не искаш да резервираш среща в календара? Просто остави име, имейл и
-              телефон — обаждаме ти се в рамките на работния ден за безплатна
-              консултация.
+              {nb("Не искаш да резервираш среща в календара? Просто остави име, имейл и телефон и ще ти се обадим в рамките на работния ден за безплатна консултация.")}
             </p>
 
-            {/* Signature core — sits under the pitch, atmospheric */}
-            <div className="relative mt-10 hidden h-[260px] w-full max-w-md overflow-hidden rounded-[var(--v2-r)] md:block">
-              <NeuralCoreLazy radius={1.15} nodeCount={200} spin={0.8} />
-            </div>
+            {/* 20.12.2026 — 3D: оставяш контакт → данните летят → телефонът ти звъни */}
+            <Scena3D vid="obratno" razmer="malka" ton="noshtno" className="pm-kontakt-3d" />
+
 
             <div className="mt-8 space-y-3 text-sm">
               <p className="flex items-center gap-2 text-[color:var(--v2-muted)]">
                 <Phone className="h-4 w-4" style={{ color: "var(--v2-cyan)" }} />
                 Или директно на{" "}
                 <a
-                  href="tel:+359877399963"
+                  href={SAIT_TEL_HREF}
                   className="text-[color:var(--v2-ink)] transition-colors hover:text-[color:var(--v2-cyan)]"
                 >
-                  +359 877 399 963
+                  {SAIT_TEL_INTL}
                 </a>
               </p>
               <p className="flex items-center gap-2 text-[color:var(--v2-muted)]">
@@ -100,14 +101,17 @@ export function QuickLeadFormV2() {
           {/* Right side: form */}
           <form
             onSubmit={onSubmit}
-            className="v2-glass v2-glow v2-reveal is-in relative p-6 md:p-8"
+            className="v2-glass v2-glow v2-reveal is-in pm-zh-forma relative p-6 md:p-8"
+            data-zh-tilt="2.5"
+            data-zh-tilt-fokus="spri"
             style={{ ["--d" as string]: "0.1s" }}
           >
+            <span aria-hidden className="pm-zh-ramka" />
             {status === "success" ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div
                   className="mb-4 flex h-16 w-16 items-center justify-center rounded-full"
-                  style={{ background: "rgba(34, 211, 238, 0.1)" }}
+                  style={{ background: "var(--v2-tint, rgba(34, 211, 238, 0.1))" }}
                 >
                   <Check className="h-8 w-8" style={{ color: "var(--v2-cyan)" }} />
                 </div>
@@ -115,7 +119,7 @@ export function QuickLeadFormV2() {
                   Получихме данните ти!
                 </h3>
                 <p className="v2-sub mt-2 max-w-xs" style={{ fontSize: "0.875rem" }}>
-                  Обаждаме ти се в рамките на работния ден. Междувременно — спокойно разгледай{" "}
+                  Обаждаме ти се в рамките на работния ден. Междувременно разгледай спокойно{" "}
                   <a
                     href="/pitch"
                     className="underline transition-colors hover:text-[color:var(--v2-cyan)]"
@@ -212,9 +216,9 @@ export function QuickLeadFormV2() {
                   <p
                     className="mt-4 rounded-md px-3 py-2 text-xs"
                     style={{
-                      border: "1px solid rgba(239, 68, 68, 0.3)",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      color: "#fca5a5",
+                      border: "1px solid var(--v2-err-line, rgba(239, 68, 68, 0.3))",
+                      background: "var(--v2-err-bg, rgba(239, 68, 68, 0.1))",
+                      color: "var(--v2-err, #fca5a5)",
                     }}
                   >
                     {error}
@@ -263,10 +267,10 @@ function FieldRow({
 }) {
   return (
     <div
-      className="mb-4 rounded-[var(--v2-r-sm)] px-4 py-3 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
+      className="pm-field mb-4 rounded-[var(--v2-r-sm)] px-4 py-3 transition-colors focus-within:border-[color:var(--v2-line-bright)]"
       style={{
         border: "1px solid var(--v2-line)",
-        background: "rgba(4, 6, 13, 0.4)",
+        background: "var(--v2-inset, rgba(4, 6, 13, 0.4))",
       }}
     >
       <label

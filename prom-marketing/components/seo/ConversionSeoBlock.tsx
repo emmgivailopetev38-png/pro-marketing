@@ -2,7 +2,7 @@ import Link from "next/link";
 import "@/app/v2/v2-design.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
-import { ORG } from "@/lib/seo/site";
+import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
 /* =====================================================================
    Сървърен блок за страниците-конверсия (/booking, /automation-audit).
@@ -125,7 +125,7 @@ export function ConversionSeoBlock({
             <Link href="/demo" style={{ color: "var(--v2-cyan)" }}>
               живото демо
             </Link>
-            . Или направо на телефона: {ORG.phoneDisplay}.
+            . Или направо на телефона: {SAIT_TEL_DISPLAY}.
           </p>
         </div>
       </section>

@@ -55,3 +55,12 @@ describe("sameOrNextWorkingDayAt", () => {
     expect(sameOrNextWorkingDayAt(new Date("2026-09-26T07:00:00+03:00")).toISOString()).toBe(new Date("2026-09-28T10:00:00+03:00").toISOString());
   });
 });
+
+describe("retry-rules · „по стълбата“ (15.12.2026)", () => {
+  it("auto е първият избор и не дава час — часът идва от стълбата", async () => {
+    const { RETRY_PRESETS, RETRY_PRESET_LABEL } = await import("./retry-rules");
+    expect(RETRY_PRESETS[0]).toBe("auto");
+    expect(RETRY_PRESET_LABEL.auto).toContain("стълбата");
+    expect(retryFromPreset("auto", null, new Date("2026-12-15T10:00:00Z"))).toBeNull();
+  });
+});

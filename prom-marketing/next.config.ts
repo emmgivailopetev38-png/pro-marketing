@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { VIBER_KANAL } from "./lib/seo/site";
+import { UEBINAR_LINKOVE } from "./lib/uebinar/linkove";
 
 const nextConfig: NextConfig = {
   // Версията на Next в отговорите не помага на никого освен на скенерите.
@@ -60,18 +61,54 @@ const nextConfig: NextConfig = {
 
       // Viber каналът „AI България · Пари с AI“ — кратък адрес за имейли, SMS и
       // съобщения. Временен (307): ако Viber смени поканата, сменя се само тук.
+      // ivailopetev.com/viber → каналът на ТЕКУЩОТО издание на уебинара (01.12.2026:
+      // нов канал за 03.12). Стои ПРЕДИ общото правило: пренасочванията оттук
+      // минават преди middleware-а, затова без този ред печелеше старият канал.
+      ...(UEBINAR_LINKOVE.viberKanal
+        ? ["ivailopetev.com", "www.ivailopetev.com"].map((host) => ({
+            source: "/viber",
+            has: [{ type: "host" as const, value: host }],
+            destination: UEBINAR_LINKOVE.viberKanal as string,
+            permanent: false,
+          }))
+        : []),
       { source: "/viber", destination: VIBER_KANAL, permanent: false },
+
+      // Старите постнати линкове за календара: promarketing.pw/razgovor даваше
+      // 404 (фунията живее на ivailopetev.com). Старото и новото име водят към
+      // календара, за да работи всеки некогаш постнат линк. Временни (307).
+      ...["promarketing.pw", "www.promarketing.pw"].flatMap((host) =>
+        ["/razgovor", "/promyana", "/promqna"].map((source) => ({
+          source,
+          has: [{ type: "host" as const, value: host }],
+          destination: "https://ivailopetev.com/razgovor",
+          permanent: false,
+        }))
+      ),
     ];
   },
 
   async rewrites() {
-    return [
-      // Самостоятелна статична страница (Велко) — обслужва се от public/velko/index.html.
-      // Скоупната само за /velko; не засяга нито един app/CRM маршрут.
-      { source: "/velko", destination: "/velko/index.html" },
-      // Демото за Арт Сувенири (Бургас) е статична страница — виж /oferta/art-suveniri.
-      { source: "/oferta/art-suveniri/demo", destination: "/oferta/art-suveniri/demo/index.html" },
-    ];
+    // ivailopetev.com (уебинарът): иконката в таба и на телефона е Ивайло,
+    // не логото на Pro Marketing. Адресите в страницата са същите
+    // (/favicon.ico, /icon.png, /apple-icon.png) — сменя се само какво връщат
+    // на този домейн. beforeFiles, защото иначе файловете от app/ печелят.
+    const ivailoIkoni = ["favicon.ico", "icon.png", "apple-icon.png"].map((f) => ({
+      source: `/${f}`,
+      has: [{ type: "host" as const, value: "ivailopetev.com" }],
+      destination: `/ivailo/${f}`,
+    }));
+    return {
+      beforeFiles: ivailoIkoni,
+      afterFiles: [
+        // Самостоятелна статична страница (Велко) — обслужва се от public/velko/index.html.
+        // Скоупната само за /velko; не засяга нито един app/CRM маршрут.
+        { source: "/velko", destination: "/velko/index.html" },
+        // Демото за Арт Сувенири (Бургас) е статична страница — виж /oferta/art-suveniri.
+        { source: "/oferta/art-suveniri/demo", destination: "/oferta/art-suveniri/demo/index.html" },
+      ],
+      fallback: [],
+    };
   },
 
   async headers() {
@@ -92,8 +129,13 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        // Обложките на „Отзиви от срещите“: страниците са noindex, картинките също.
+        source: "/otzivi-sreshti/:file*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         // Картинките и видеата се сменят рядко — нека кешът работи.
-        source: "/:path(videa|images|ads)/:file*",
+        source: "/:path(videa|images|ads|vsl)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];

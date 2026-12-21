@@ -1,0 +1,5 @@
+/* Кадрите: квадрат за постовете, 9:16 за кратките видеа. */
+.kadar {position:relative; width:100%; overflow:hidden; background:#e9e2d4}
+.kadar svg {position:absolute; inset:0; width:100%; height:100%; display:block}
+.kvadrat {aspect-ratio:1 / 1}
+.vertikal {aspect-ratio:9 / 16}

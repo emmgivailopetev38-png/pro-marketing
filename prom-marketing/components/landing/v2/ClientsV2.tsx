@@ -7,19 +7,21 @@
 --------------------------------------------------------------------------- */
 
 import { CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
+import { nb } from "@/lib/site/tipografia";
 
 export function ClientsV2() {
   return (
     <section id="klienti" className="v2-section" style={{ paddingBlock: "clamp(56px, 8vw, 104px)" }}>
+      {/* 20.12.2026 — жива перспективна решетка „под" картите (app/v2/zhivo.css) */}
+      <div aria-hidden className="pm-zh-pod-mreja"><span /></div>
       <div className="v2-wrap">
         <div className="v2-head">
           <p className="v2-eyebrow">Истински клиенти</p>
           <h2 className="v2-title-plain">
-            Не сценарии. <span className="v2-grad">Направено и работи.</span>
+            {nb("Направено и ")}<span className="v2-grad">работи днес.</span>
           </h2>
           <p className="v2-sub">
-            Пет български фирми, пет различни системи. Без обещания, които не се виждат: само
-            какво е построено и какво върши днес.
+            {nb("Пет български фирми, пет различни системи. Без обещания, които не се виждат: само какво е построено и какво върши днес.")}
           </p>
         </div>
 
@@ -42,15 +44,15 @@ export function ClientsV2() {
                 </div>
                 <span
                   aria-hidden
-                  className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                  className="pm-zh-puls mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ background: c.accent, boxShadow: `0 0 12px ${c.accent}` }}
                 />
               </header>
 
-              <p className="text-[15px] leading-relaxed text-[var(--v2-muted)]">{c.built}</p>
+              <p className="text-[15px] leading-relaxed text-[var(--v2-muted)]">{nb(c.built)}</p>
 
               <p className="mt-auto border-t border-[var(--v2-line,rgba(255,255,255,0.08))] pt-4 text-sm font-semibold text-[var(--v2-ink)]">
-                {c.result}
+                {nb(c.result)}
               </p>
             </article>
           ))}

@@ -255,7 +255,7 @@ export function VoiceCallForm({ location }: { location: string }) {
             <p>
               Отворил си страницата във вградения браузър на Facebook или Instagram — там микрофонът
               обикновено не тръгва. Най-сигурно е да си запазиш час направо от календара на Ивайло:
-              двайсет минути, безплатно.
+              до 60 минути, безплатно.
             </p>
             <a
               href="/booking"
@@ -333,12 +333,6 @@ export function VoiceCallForm({ location }: { location: string }) {
             className="rounded-full bg-[var(--color-accent-cyan)] px-6 py-3 font-bold text-[var(--color-bg-void)]"
           >
             Запази час от календара →
-          </a>
-          <a
-            href="tel:+14754269084"
-            className="rounded-full border border-white/20 px-6 py-3 font-semibold text-slate-200"
-          >
-            Или звънни на агента
           </a>
         </div>
       </div>

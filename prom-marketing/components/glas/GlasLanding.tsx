@@ -15,6 +15,7 @@
    агентът, а обхватът се уточнява на срещата.
    ===================================================================== */
 import {
+  CalendarCheck,
   Check,
   Clock,
   Headphones,
@@ -102,17 +103,17 @@ export function GlasLanding() {
         }}
       />
 
-      {/* Тънка шапка — марка и телефон, нищо, което да отвежда от формата. */}
+      {/* Тънка шапка — марка и календарът, нищо, което да отвежда от формата. */}
       <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 pt-6">
         <Link href="/" className="font-mono text-sm font-bold tracking-[0.18em] text-white">
           PRO<span className="text-cyan-300">MARKETING</span>
         </Link>
-        <a
-          href="tel:+14754269084"
+        <Link
+          href="/booking"
           className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3.5 py-1.5 text-xs text-slate-300 transition hover:border-cyan-400/50"
         >
-          <PhoneCall className="h-3.5 w-3.5 text-cyan-300" /> Или звънни на агента
-        </a>
+          <CalendarCheck className="h-3.5 w-3.5 text-cyan-300" /> Или запази час
+        </Link>
       </header>
 
       {/* HERO — формата е веднага видима */}

@@ -1,0 +1,258 @@
+/* 3D сцените, част А: чат, глас, CRM, софтуер, имейл/SMS, интеграции,
+   квалификация. Основният стил е крайният кадър (така стои при
+   reduced-motion); анимацията разказва как се стига до него. Кутиите се
+   показват чрез scale, не opacity (opacity сплесква preserve-3d). */
+
+/* ---- общи ---------------------------------------------------------- */
+.s3-pateka {
+  border-radius: 2px;
+  background: radial-gradient(circle, var(--a1) 1.7px, transparent 2.2px) 0 0 / 8px 8px;
+  animation: s3Tok 0.9s linear infinite;
+}
+@keyframes s3Tok { to { background-position: 8px 8px; } }
+.s3-yadro {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 7%, var(--a1) 42%, var(--a3) 100%);
+  box-shadow: 0 0 28px 6px var(--sv);
+  animation: s3Dish 2.6s ease-in-out infinite alternate;
+}
+@keyframes s3Dish { from { scale: 0.92; } to { scale: 1.06; } }
+.s3-prasten::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--r) * 1px);
+  height: calc(var(--r) * 1px);
+  left: calc(var(--r) * -0.5px);
+  top: calc(var(--r) * -0.5px);
+  border-radius: 50%;
+  border: 3px solid var(--a1);
+  background: radial-gradient(circle, color-mix(in srgb, var(--m1) 10%, transparent), color-mix(in srgb, var(--m1) 45%, transparent));
+  box-shadow: 0 0 14px -2px var(--sv);
+}
+.s3-hab > b:nth-child(1) { box-shadow: 0 0 24px 2px var(--sv), inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+
+/* ---- чат ----------------------------------------------------------- */
+/* (балончетата: s3-p05 / p20 / p38 / p62; „пише…": s3-tmp) */
+
+/* ---- глас: звъни → AI вдига и говори → записан час ----------------- */
+.s3-zv-a,
+.s3-zv-b {
+  position: absolute;
+  inset: 18px 7px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.s3-zv-a .s3-red,
+.s3-zv-b .s3-red { align-self: stretch; margin-inline: 8px; width: auto; }
+.s3-zv-a { opacity: 0; animation: s3ZvA var(--T) infinite; }
+.s3-zv-b { animation: s3ZvB var(--T) infinite; }
+@keyframes s3ZvA { 0%, 27% { opacity: 1; } 31%, 100% { opacity: 0; } }
+@keyframes s3ZvB { 0%, 27% { opacity: 0; } 31%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.s3-vdigni {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--a1), var(--a2));
+  box-shadow: 0 0 0 0 var(--sv);
+  animation: s3Vdigni 0.9s ease-out infinite;
+}
+.s3-vdigni::after { content: "📞"; font-size: 13px; font-style: normal; }
+@keyframes s3Vdigni { from { box-shadow: 0 0 0 0 var(--sv); } to { box-shadow: 0 0 0 12px transparent; } }
+.s3-forma-vali { display: flex; align-items: center; gap: 3px; height: 34px; }
+.s3-forma-vali i {
+  display: block;
+  width: 4px;
+  height: calc(30% + var(--i) * 7%);
+  border-radius: 2px;
+  background: linear-gradient(var(--a1), var(--a2));
+  animation: s3Vala 0.7s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
+}
+@keyframes s3Vala { from { height: 22%; } to { height: 100%; } }
+.s3-zvani { animation: s3Trese var(--T) infinite; }
+@keyframes s3Trese {
+  0%, 28%, 100% { translate: 0 0; }
+  3%, 9%, 15%, 21% { translate: 2px 0; }
+  6%, 12%, 18%, 24% { translate: -2px 0; }
+}
+.s3-valna-krag::before,
+.s3-valna-krag::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  left: -45px;
+  top: -45px;
+  border-radius: 50%;
+  border: 2px solid var(--a1);
+  opacity: 0;
+  animation: s3Krag var(--T) infinite;
+}
+.s3-valna-krag::after { animation-delay: 0.35s; }
+@keyframes s3Krag { 0% { opacity: 0.9; scale: 0.35; } 13%, 100% { opacity: 0; scale: 1.7; } }
+.s3-val { animation: s3Val var(--T) calc(var(--i) * 0.06s) infinite; }
+@keyframes s3Val {
+  0%, 30% { scale: 1 1 0.1; }
+  35% { scale: 1 1 1; }
+  40% { scale: 1 1 0.45; }
+  45% { scale: 1 1 1.1; }
+  50% { scale: 1 1 0.55; }
+  55%, 95% { scale: 1 1 1; }
+  100% { scale: 1 1 0.1; }
+}
+.s3-kal-gotov .s3-kal-den { animation: s3Den var(--T) infinite; }
+.s3-kal-gotov .s3-kal-den::after { animation: s3DenCek var(--T) infinite; }
+@keyframes s3Den { 0%, 62% { background: var(--lin); box-shadow: none; } 66%, 95% { background: var(--a1); box-shadow: 0 0 10px var(--sv); } }
+@keyframes s3DenCek { 0%, 62% { opacity: 0; scale: 0.4; } 67%, 95% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+
+/* ---- CRM: картонът Ново → Оферта → Клиент --------------------------- */
+.s3-tablo > b:nth-child(1) { background-image: linear-gradient(160deg, #ffffff10, transparent), radial-gradient(120% 100% at 0 0, rgba(255, 255, 255, 0.5), transparent 60%); }
+.s3-kolona { border-radius: 9px; background: linear-gradient(180deg, color-mix(in srgb, var(--m1) 55%, transparent), color-mix(in srgb, var(--m1) 20%, transparent)); }
+.s3-crm-hod { translate: 140px 0 0; animation: s3Crm var(--T) infinite; }
+@keyframes s3Crm {
+  0% { translate: 0 0 0; scale: 0.001; }
+  6%, 14% { translate: 0 0 0; scale: 1; }
+  24% { translate: 35px 0 26px; }
+  32%, 42% { translate: 70px 0 0; }
+  52% { translate: 105px 0 26px; }
+  60%, 95% { translate: 140px 0 0; scale: 1; }
+  100% { translate: 140px 0 0; scale: 0.001; }
+}
+.s3-chip-kraj { animation: s3Kraj var(--T) infinite; background: var(--a1); color: #ffffff; }
+@keyframes s3Kraj {
+  0%, 60% { background: var(--chip-bg); color: var(--chip-ink); }
+  64%, 95% { background: var(--a1); color: #ffffff; box-shadow: 0 0 18px var(--sv); }
+}
+.s3-redove > b:nth-child(1) {
+  background-image: repeating-linear-gradient(180deg, transparent 0 8px, var(--lin) 8px 11px);
+  background-size: 72% calc(100% - 14px);
+  background-position: 8px 8px;
+  background-repeat: no-repeat;
+}
+
+/* ---- софтуер: модулите се сглобяват в прозореца --------------------- */
+.s3-pr-telo { display: flex; flex: 1; gap: 6px; padding: 7px; }
+.s3-pr-strana { display: flex; flex-direction: column; gap: 6px; width: 24%; padding-top: 2px; }
+.s3-pr-mreja { display: grid; flex: 1; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+.s3-mod { display: flex; padding: 5px; border-radius: 6px; background: var(--scr2); box-shadow: inset 0 0 0 1px var(--lin), 0 6px 10px -8px var(--senka-s); }
+.s3-mod-grafika { align-items: flex-end; gap: 3px; }
+.s3-mod-grafika i { display: block; flex: 1; height: var(--hh); border-radius: 2px 2px 0 0; background: linear-gradient(var(--a1), var(--a2)); }
+.s3-mod-krag {
+  place-self: center;
+  width: 64%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--a1) 0 64%, var(--m1) 0 100%);
+  -webkit-mask: radial-gradient(circle, transparent 0 36%, #000 37%);
+  mask: radial-gradient(circle, transparent 0 36%, #000 37%);
+  box-shadow: none;
+}
+.s3-mod-chislo,
+.s3-mod-spisak { flex-direction: column; justify-content: center; gap: 5px; }
+.s3-golyam-red { display: block; width: 72%; height: 9px; border-radius: 3px; background: var(--a1); }
+.s3-m1 { --ox: -34px; --oy: -26px; --orot: -12deg; animation: s3P05 var(--T) infinite both; }
+.s3-m2 { --ox: 34px; --oy: -26px; --orot: 12deg; animation: s3P20 var(--T) infinite both; }
+.s3-m3 { --ox: -34px; --oy: 26px; --orot: 10deg; animation: s3P38 var(--T) infinite both; }
+.s3-m4 { --ox: 34px; --oy: 26px; --orot: -10deg; animation: s3P55 var(--T) infinite both; }
+
+/* ---- имейл и SMS: тръгват сами → известие -------------------------- */
+.s3-plik {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff, #eef4ef);
+  box-shadow: 0 0 0 1px var(--chip-r), 0 10px 16px -8px var(--senka-s);
+}
+.s3-plik::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 34%;
+  background: linear-gradient(180deg, #dbe9de, #c9dccd);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.s3-plik::after {
+  content: "@";
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  font-style: normal;
+  color: #ffffff;
+  background: var(--a1);
+}
+.s3-po-pat { animation: s3Pat var(--T) infinite both; }
+.s3-plik-s { translate: 76px 0 0; }
+.s3-sms-s { translate: 152px -20px 0; animation-delay: 0.9s; }
+@keyframes s3Pat {
+  0% { translate: 0 0 0; opacity: 0; }
+  6% { opacity: 1; }
+  42% { translate: 152px 0 0; }
+  70% { translate: 152px -42px 0; opacity: 1; }
+  76%, 100% { translate: 152px -42px 0; opacity: 0; }
+}
+.s3-start { animation: s3Start var(--T) infinite; }
+@keyframes s3Start { 0%, 8%, 100% { scale: 1; } 4% { scale: 1 1 0.5; } }
+.s3-izv {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--bin);
+  box-shadow: 0 0 0 1px var(--a1);
+}
+.s3-izv .s3-red { flex: 1; width: auto; }
+.s3-izv-plik { display: block; flex: none; width: 12px; height: 9px; border-radius: 2px; background: linear-gradient(160deg, var(--a1), var(--a2)); }
+.s3-znachka { position: absolute; top: -4px; right: -3px; width: 13px; height: 13px; border-radius: 50%; background: var(--a1); box-shadow: 0 0 0 2px var(--karta), 0 0 10px var(--sv); }
+
+/* ---- интеграции: данните текат към AI в центъра ------------------- */
+.s3-luch { border-radius: 2px; background: var(--a1); opacity: 0.6; box-shadow: 0 0 10px var(--sv); }
+.s3-hab { animation: s3Hab 2.4s ease-in-out infinite alternate; }
+@keyframes s3Hab { from { scale: 1 1 0.94; } to { scale: 1 1 1.06; } }
+.s3-impuls { animation: s3Imp 2.2s calc(var(--i) * 0.55s) infinite both; }
+.s3-imp-s { --tx: 0px; --ty: 34px; }
+.s3-imp-i { --tx: -34px; --ty: 0px; }
+.s3-imp-yu { --tx: 0px; --ty: -34px; }
+.s3-imp-z { --tx: 34px; --ty: 0px; }
+@keyframes s3Imp {
+  0% { translate: 0 0 0; scale: 0.001; }
+  15% { scale: 1; }
+  85% { translate: var(--tx) var(--ty) 0; scale: 1; }
+  100% { translate: var(--tx) var(--ty) 0; scale: 0.001; }
+}
+
+/* ---- квалификация: през фунията → подредени, 🔥 отгоре -------------- */
+.s3-lid { animation: s3Lid var(--T) calc(var(--i) * 0.55s) infinite both; }
+.s3-lid-0 { --z0: 126px; --z1: 16px; }
+.s3-lid-1 { --z0: 100px; --z1: -10px; }
+.s3-lid-2 { --z0: 74px; --z1: -36px; }
+@keyframes s3Lid {
+  0% { opacity: 0; translate: -102px -90px var(--z0); scale: 0.8; }
+  7% { opacity: 1; }
+  28% { translate: -102px -90px var(--z1); scale: 0.55; }
+  48% { translate: 0 0 0; scale: 1; }
+  92% { opacity: 1; translate: 0 0 0; }
+  100% { opacity: 0; translate: 0 0 0; }
+}
+.s3-kontakt-goresht::after {
+  content: "🔥";
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  font-size: 14px;
+  font-style: normal;
+}

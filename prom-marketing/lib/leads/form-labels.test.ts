@@ -169,3 +169,98 @@ describe("формата на безплатния курс (1370445844914854, 0
     expect(decodeFormAnswers([{ name: "kolko_dushi", values: ["nyama_biznes"] }])[0].answer).toBe("Още няма бизнес");
   });
 });
+
+describe("формите от 07.12.2026", () => {
+  it("програмата (3062054670810313): часове, цел, инвестиция с думи; името и телефонът не са отговори", () => {
+    expect(
+      decodeFormAnswers([
+        { name: "chasove", values: ["3do6"] },
+        { name: "cel", values: ["1000do2000"] },
+        { name: "investicia", values: ["da"] },
+        { name: "ime", values: ["Петър Петров"] },
+        { name: "telefon", values: ["+359877000000"] },
+      ])
+    ).toEqual([
+      { question: "Колко часа седмично може да отделя", answer: "3 до 6 часа" },
+      { question: "Колко допълнително иска да изкарва на месец", answer: "1 000 до 2 000 €" },
+      { question: "Готов ли е да инвестира в обучение", answer: "Да, ако му е ясна сметката" },
+    ]);
+  });
+
+  it("същите ключове от старата форма за фирми си остават със старите думи", () => {
+    expect(decodeFormAnswers([{ name: "chasove", values: ["o4"] }, { name: "cel", values: ["o5"] }])).toEqual([
+      { question: "Часове седмично ръчна работа", answer: "Над 20 часа" },
+      { question: "Целта му за 12 месеца", answer: "Още не знае — иска план" },
+    ]);
+  });
+
+  it("B2B (2089140528450682): новите отговори за времето и „С какво би започнал“", () => {
+    expect(
+      decodeFormAnswers([
+        { name: "kolko_dushi", values: ["11_50"] },
+        { name: "vreme", values: ["sreshti"] },
+        { name: "zapochni", values: ["ai_otgovarya"] },
+      ])
+    ).toEqual([
+      { question: "Колко души са във фирмата", answer: "11–50 души" },
+      { question: "Какво му яде най-много време", answer: "Гони клиенти за потвърждение на среща" },
+      { question: "С какво би започнал", answer: "AI, който отговаря на клиентите вместо него" },
+    ]);
+    expect(decodeFormAnswers([{ name: "vreme", values: ["malko_klienti"] }])[0].answer).toBe("Малко запитвания — трябват му клиенти");
+  });
+});
+
+describe("програмата v3 (1170162689163584, отсяващи въпроси) и v2 (3062054670810313) — сетърът вижда думи", () => {
+  const V3 = [
+    { name: "cel", values: ["osnoven"] },
+    { name: "chasove", values: ["do3"] },
+    { name: "investicia", values: ["vednaga"] },
+    { name: "ime", values: ["Петър Петров"] },
+    { name: "telefon", values: ["+359877000000"] },
+  ];
+
+  it("v3: цел, часове, как ще започне — с думи; името и телефонът не са отговори", () => {
+    expect(decodeFormAnswers(V3)).toEqual([
+      { question: "Какво иска да постигне с AI", answer: "Допълнителен доход, който да стане основен" },
+      { question: "Колко часа седмично може да отделя", answer: "До 3 часа" },
+      { question: "Как ще започне, ако програмата е за него", answer: "Веднага, иска да инвестира" },
+    ]);
+  });
+
+  it("v3: всяка опция е дума, не код", () => {
+    const answer = (name: string, code: string) => decodeFormAnswers([{ name, values: [code] }])[0];
+    expect(answer("cel", "dopalnitelen")).toEqual({ question: "Какво иска да постигне с AI", answer: "Допълнителен доход покрай работата" });
+    expect(answer("cel", "biznes")).toEqual({ question: "Какво иска да постигне с AI", answer: "Собствен бизнес с AI услуги" });
+    expect(answer("chasove", "3do6").answer).toBe("3 до 6 часа");
+    expect(answer("chasove", "nad6").answer).toBe("Над 6 часа");
+    expect(answer("investicia", "razsrocheno")).toEqual({ question: "Как ще започне, ако програмата е за него", answer: "С разсрочено плащане" });
+    expect(answer("investicia", "bezplatno")).toEqual({ question: "Как ще започне, ако програмата е за него", answer: "Търси само безплатни неща" });
+  });
+
+  it(`v3: „Собствен бизнес с AI услуги“ е цел, не дейност — не попълва „С какво се занимава“`, () => {
+    expect(businessFromForm([{ name: "cel", values: ["biznes"] }, ...V3.slice(1)])).toBeNull();
+  });
+
+  it("v2 си се чете както досега: старите опции на cel и investicia", () => {
+    expect(
+      decodeFormAnswers([
+        { name: "chasove", values: ["nad6"] },
+        { name: "cel", values: ["do500"] },
+        { name: "investicia", values: ["prouchvam"] },
+      ])
+    ).toEqual([
+      { question: "Колко часа седмично може да отделя", answer: "Над 6 часа" },
+      { question: "Колко допълнително иска да изкарва на месец", answer: "До 500 €" },
+      { question: "Готов ли е да инвестира в обучение", answer: "Още проучва" },
+    ]);
+    const cel = (code: string) => decodeFormAnswers([{ name: "cel", values: [code] }])[0];
+    expect(cel("500do1000")).toEqual({ question: "Колко допълнително иска да изкарва на месец", answer: "500 до 1 000 €" });
+    expect(cel("nad2000")).toEqual({ question: "Колко допълнително иска да изкарва на месец", answer: "Над 2 000 €" });
+    expect(decodeFormAnswers([{ name: "investicia", values: ["da"] }])[0]).toEqual({
+      question: "Готов ли е да инвестира в обучение",
+      answer: "Да, ако му е ясна сметката",
+    });
+    // „bezplatno“ е и в двете версии — думите са едни и същи.
+    expect(decodeFormAnswers([{ name: "investicia", values: ["bezplatno"] }])[0].answer).toBe("Търси само безплатни неща");
+  });
+});

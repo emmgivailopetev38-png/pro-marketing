@@ -1,0 +1,72 @@
+/* Стаите, Нова година и Релакс клуб. */
+
+[data-park] .stai, [data-park] .relaks {padding:38px 14px 30px; max-width:1100px; margin:0 auto; scroll-margin-top:56px}
+[data-park] .relaks {background:var(--krem); max-width:none}
+[data-park] .relaks > * {max-width:1072px; margin-left:auto; margin-right:auto}
+[data-park] .zagl {font-size:clamp(32px, 8vw, 50px); color:var(--orech)}
+[data-park] .uvod {margin:8px 0 18px; color:var(--siv)}
+[data-park] .snimka {object-fit:cover}
+.btnKontur {composes:btnKontur from "./sait.module.css"}
+[data-park] .btnKontur {justify-self:start}
+.btnZlato {composes:btnZlato from "./sait.module.css"}
+[data-park] .btnZlato {justify-self:start}
+.primerno {composes:primerno from "./sait.module.css"}
+[data-park] .malko {font-size:14px; color:var(--siv)}
+[data-park] .gotovo {color:#24603f; font-weight:700}
+[data-park] .greshka {color:#9b2c1c; font-weight:700}
+
+[data-park] .karti {display:grid; gap:14px}
+[data-park] .karta {background:#fff; border:1px solid #e6d9c3; border-radius:14px; overflow:hidden; display:grid}
+[data-park] .snimkaKutia {position:relative; aspect-ratio:3/2}
+[data-park] .tyalo {padding:14px; display:grid; gap:8px; align-content:start}
+[data-park] .ime {font-size:27px; color:var(--orech)}
+[data-park] .kap {font-weight:700; color:var(--konyak)}
+[data-park] .udobstva {display:grid; gap:4px; font-size:15px}
+[data-park] .udobstva li {position:relative; padding-left:18px}
+[data-park] .udobstva li::before {content:""; position:absolute; left:2px; top:.62em; width:7px; height:7px; border-radius:50%; background:var(--zlato)}
+
+[data-park] .ng {margin-top:18px; display:grid; background:var(--orech2); color:#f3e8d2; border-radius:16px; overflow:hidden}
+[data-park] .ngSnimka {position:relative; aspect-ratio:16/9}
+[data-park] .ngTyalo {padding:18px 16px; display:grid; gap:10px}
+[data-park] .ngZagl {font-size:clamp(30px, 7vw, 42px); color:var(--zlatoT)}
+[data-park] .ngDati {font-weight:700}
+[data-park] .ngCeni {display:grid; gap:6px; margin-top:4px}
+[data-park] .ngCeni li {display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:8px 0; border-top:1px solid rgba(241,223,174,.2)}
+[data-park] .ngCeni b {font-family:var(--f-serif), Georgia, serif; font-size:clamp(24px, 6.5vw, 30px); color:#fff6e4; white-space:nowrap}
+[data-park] .ng .malko {color:#cdbb9b}
+
+/* Релакс клуб */
+[data-park] .relaksGlava {display:grid; gap:16px; align-items:center; margin-bottom:18px}
+[data-park] .relaksSnimka {position:relative; aspect-ratio:15/8; border-radius:14px; overflow:hidden}
+[data-park] .relaksForma {display:grid; gap:14px}
+[data-park] .masazhi {border:0; margin:0; padding:0; display:grid; gap:8px; min-width:0}
+[data-park] .masazhi legend, [data-park] .chasove legend {font-family:var(--f-serif), Georgia, serif; font-size:22px; font-weight:600; color:var(--orech); margin-bottom:6px; padding:0}
+[data-park] .masazh, [data-park] .masazhIzbran {display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"r ime cena" "r min cena"; column-gap:10px; align-items:center;
+  padding:10px 12px; min-height:56px; border-radius:12px; background:#fff; border:1.5px solid #e2d4bb; cursor:pointer}
+[data-park] .masazhIzbran {border-color:var(--konyak); background:#fbefe4}
+[data-park] .masazh input, [data-park] .masazhIzbran input {grid-area:r; width:20px; height:20px; accent-color:var(--konyak)}
+[data-park] .mIme {grid-area:ime; font-weight:600}
+[data-park] .mMin {grid-area:min; font-size:14px; color:var(--siv)}
+[data-park] .mCena {grid-area:cena; font-family:var(--f-serif), Georgia, serif; font-size:24px; font-weight:700; color:var(--orech)}
+[data-park] .denChas {display:grid; gap:12px}
+[data-park] .poleDen {display:grid; gap:4px; font-size:14px; font-weight:600; color:var(--siv); max-width:260px}
+[data-park] .poleDen input {min-height:46px; padding:8px 10px; border:1px solid #cdbfa6; border-radius:10px; background:#fff; font:inherit; font-size:16px; color:var(--tinta)}
+[data-park] .chasove {border:0; margin:0; padding:0; min-width:0}
+[data-park] .chasove > div {display:flex; flex-wrap:wrap; gap:8px}
+[data-park] .chas, [data-park] .chasIzbran {min-width:72px; min-height:44px; border-radius:10px; border:1.5px solid #cdbfa6; background:#fff; color:var(--tinta); font-weight:700; cursor:pointer}
+[data-park] .chasIzbran {background:var(--konyak); border-color:var(--konyak); color:#fff}
+[data-park] .relaksGotovo {background:#fff; border-radius:16px; padding:18px 16px; display:grid; gap:8px; justify-items:start; border-left:6px solid #2f7a52}
+[data-park] .gotovoZagl {font-family:var(--f-serif), Georgia, serif; font-size:30px; font-weight:700; color:#24603f}
+[data-park] .nomer {font-weight:700; color:var(--siv)}
+
+@media (min-width:760px) {
+  [data-park] .karti {grid-template-columns:repeat(3, 1fr)}
+  [data-park] .ng {grid-template-columns:1fr 1.1fr}
+  [data-park] .ngSnimka {aspect-ratio:auto; min-height:280px}
+  [data-park] .ngTyalo {padding:26px}
+  [data-park] .relaksGlava {grid-template-columns:1fr 1fr; gap:28px}
+  [data-park] .masazhi {grid-template-columns:1fr 1fr}
+  [data-park] .masazhi legend {grid-column:1 / -1}
+  [data-park] .denChas {grid-template-columns:auto 1fr; align-items:start; gap:24px}
+  [data-park] .stai, [data-park] .relaks {padding:56px 32px 44px}
+}

@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
 import { getProspect, linkProspectContact, promoteProspect, saveProspectCall } from "@/lib/team/prospects";
@@ -28,6 +29,7 @@ export async function prospectAction(_prev: EkipActionResult | null, formData: F
   } catch {
     return { ok: false, error: "Сесията е изтекла — влез отново." };
   }
+  if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
 
   const id = str(formData, "prospect_id");
   const outcome = str(formData, "action") as ProspectOutcome;

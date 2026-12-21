@@ -7,6 +7,7 @@ import { NOTE_AREAS, NOTE_STATUS_LABEL, areaLabel, listAllNotes, listNotesFor, t
 import { fmtSofia } from "@/lib/team/time";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { NotesPanel } from "@/components/ekip/NotesPanel";
+import { PokazhiVsichko } from "@/components/ekip/PokazhiVsichko";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function BelezhkiPage() {
       <EkipHeader name={actor.name} isOwner={isOwner} nav={nav.items} section="belezhki" unread={nav.unread} />
       <main className="space-y-5 px-4 py-4">
         <section className="rounded-2xl border border-[var(--color-accent-cyan)]/25 bg-[var(--color-accent-cyan)]/5 p-4">
-          <h1 className="text-base font-bold">📝 Бележки за системата</h1>
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-[1.75rem]">📝 Бележки за системата</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             Нещо в системата ти пречи или може да е по-лесно? Напиши го тук — Ивайло чете всичко и подобряваме.
           </p>
@@ -74,7 +75,9 @@ export default async function BelezhkiPage() {
                         {NOTE_STATUS_LABEL[n.status] ?? n.status}
                       </span>
                     </p>
-                    <p className="mt-0.5 line-clamp-2 text-sm">{n.text}</p>
+                    <div className="mt-0.5">
+                      <PokazhiVsichko text={n.text} lines={2} className="text-sm" />
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -6,208 +6,210 @@ import {
   Filter,
   Sparkles,
   LayoutDashboard,
-    Code2,
+  Code2,
   Megaphone,
   Globe,
+  Check,
+  type LucideIcon,
 } from "lucide-react";
-import { LiveChatFeed } from "@/components/landing/LiveChatFeed";
-import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
+import { KameriDemo, type KameriVideo } from "./KameriDemo";
+import { nb } from "@/lib/site/tipografia";
+import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 
 /* =====================================================================
-   ServicesV2 — the original Services section, redrawn in the "2050"
-   language ("Luminescent Depth"). Content is 1:1 with the original:
-   the same 8 services (texts, icons, feature/highlight flags), the same
-   live typing chat embed, and the same "Ново" badges. Only the skin
-   changes — depth-glass cards, neon conic edges, holographic title — plus
-   a NeuralCore living behind the flagship "AI чат агенти" card.
+   ServicesV2 — услугите на началната страница.
 
-   No client boundary here: LiveChatFeed and NeuralCore each own their own
-   "use client" runtime, so this stays a server component (matches
-   TrustStripV2's pattern).
+   20.12.2026 — редизайн в гамата на ivailopetev.com (app/v2/zeleno.css):
+   светли карти с тънка рамка, без неон и без анимирани ядра. Новата
+   услуга (AI за камерите и касата в магазина) стои първа, в тъмнозелен
+   блок. Списъкът за структурираните данни е в lib/seo/home-content.ts
+   (HOME_SERVICES) — пази двете места в синхрон.
+
+   ⛔ Текстът за камерите: без числа, клиенти, проценти и „гарантирано“;
+   законността не се обещава (казваме само, че настройваме системата по
+   правилата за видеонаблюдение и лични данни).
    ===================================================================== */
 
-type Service = {
-  icon: typeof Bot;
-  title: string;
-  body: string;
-  feature?: boolean;
-  highlight?: boolean;
-};
+/* 20.12.2026 — „по-малко за четене, повече за гледане": всяка карта е най-вече
+   3D сцена (vid), която показва какво прави услугата; под нея заглавие и един
+   кратък ред (kratko). Пълният текст (body) остава за екранните четци. */
+type Service = { icon: LucideIcon; title: string; body: string; kratko: string; vid: Vid3D };
 
 const SERVICES: Service[] = [
   {
     icon: Bot,
     title: "AI чат агенти",
-    body: "24/7 поддръжка, продажби и квалификация на лийдове по Messenger, Viber, Instagram и сайт.",
-    feature: true,
-  },
-  {
-    icon: LayoutDashboard,
-    title: "AI CRM",
-    body: "Личен CRM с AI агент — автоматично преглежда лидове, праща оферти, следи договори. Не плащаш Salesforce. Табло на твоя домейн.",
-    highlight: true,
-  },
-  {
-    icon: Code2,
-    title: "AI Софтуер по поръчка",
-    body: "Персонализирани AI инструменти за конкретни процеси в бизнеса ти — от сметки и оферти до планиране и анализи.",
-    highlight: true,
-  },
-  {
-    icon: Mail,
-    title: "Имейл и SMS автоматизация",
-    body: "Персонализирани имейл последователности, сегментация по поведение, винаги навреме.",
-  },
-  {
-    icon: Database,
-    title: "CRM интеграции",
-    body: "Свързваме Salesforce, HubSpot, Pipedrive, Bitrix със системите ти и автоматизираме записите.",
+    body: "Поддръжка, продажби и квалификация на запитванията по Messenger, Viber, Instagram и сайта, денонощно.",
+    kratko: "Отговаря в Messenger, Viber, Instagram и сайта. Денонощно.",
+    vid: "chat",
   },
   {
     icon: Mic,
     title: "Гласови AI агенти",
-    body: "Изходящи и входящи обаждания на естествен български — потвърждения, заявки, проследяване.",
+    body: "Входящи и изходящи обаждания на естествен български: потвърждения, заявки, проследяване.",
+    kratko: "Вдига и звъни сам, на естествен български.",
+    vid: "glas",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "AI CRM",
+    body: "Личен CRM с AI агент. Преглежда запитванията, праща оферти и следи договорите. Таблото е на твоя домейн.",
+    kratko: "Запитвания, оферти и договори на едно табло.",
+    vid: "crm",
+  },
+  {
+    icon: Code2,
+    title: "AI софтуер по поръчка",
+    body: "AI инструменти за конкретен процес в бизнеса ти, от сметки и оферти до планиране и анализи.",
+    kratko: "AI инструмент точно за твоя процес.",
+    vid: "softuer",
+  },
+  {
+    icon: Mail,
+    title: "Имейл и SMS автоматизация",
+    body: "Писма и съобщения, които тръгват сами и навреме, според това какво е направил клиентът.",
+    kratko: "Писмата и съобщенията тръгват сами, навреме.",
+    vid: "poshta",
+  },
+  {
+    icon: Database,
+    title: "CRM интеграции",
+    body: "Свързваме Salesforce, HubSpot, Pipedrive и Bitrix със системите ти и записите се попълват сами.",
+    kratko: "Системите ти са свързани и записите се попълват сами.",
+    vid: "integracii",
   },
   {
     icon: Filter,
-    title: "Квалификация на лидове",
-    body: "AI оценка и приоритизация — продажбите получават само горещите контакти.",
+    title: "Квалификация на запитванията",
+    body: "AI оценява и подрежда контактите, за да звъниш първо на най-горещите.",
+    kratko: "Звъниш първо на най-горещите.",
+    vid: "filtar",
   },
   {
     icon: Sparkles,
     title: "Генериране на съдържание",
-    body: "Блог постове, продуктови описания, социални публикации — на твоя глас, в твоето темпо.",
+    body: "Постове, статии и описания на продукти, написани с твоя глас.",
+    kratko: "Постове и статии с твоя глас.",
+    vid: "sadarjanie",
   },
-  { icon: Megaphone, title: "Маркетинг", body: "Meta и Google реклами, фунии за продажби и месечни отчети — водим ти клиенти, не просто импресии." },
-  { icon: Globe, title: "Изработка на уебсайт", body: "Бърз и модерен сайт с вградени форми и CRM — превръща посетителите в клиенти." },
+  {
+    icon: Megaphone,
+    title: "Маркетинг",
+    body: "Meta и Google реклами, фунии за продажби и месечен отчет за това колко клиенти дойдоха.",
+    kratko: "Реклами, фунии и отчет колко клиенти дойдоха.",
+    vid: "marketing",
+  },
+  {
+    icon: Globe,
+    title: "Изработка на уебсайт",
+    body: "Бърз сайт с вградени форми и CRM, в който всяко запитване отива при теб.",
+    kratko: "Всяко запитване от сайта отива при теб.",
+    vid: "sait",
+  },
 ];
 
-export function ServicesV2() {
+/* Демо клиповете на услугата с камерите (20.12.2026): стоков кадър от магазин
+   (Pexels) + нашият AI анализ върху него, без звук. Празен масив → блокът изчезва
+   (без празно място). На телефон касата е вертикална, на компютър 16:9. */
+const KAMERI_DEMO: KameriVideo[] = [
+  {
+    src: "/videa/ai-kameri-opashka.mp4",
+    poster: "/videa/ai-kameri-opashka.jpg",
+    format: "16x9",
+    opisanie: "Демо: AI вижда опашка на касата и праща известие „Отвори втора каса“",
+    len: "0:12",
+  },
+  {
+    src: "/videa/ai-kameri-kasa.mp4",
+    poster: "/videa/ai-kameri-kasa.jpg",
+    format: "16x9",
+    opisanie: "Демо: AI следи касата",
+    len: "0:10",
+    vidimo: "kompyutar",
+  },
+  {
+    src: "/videa/ai-kameri-kasa-9x16.mp4",
+    poster: "/videa/ai-kameri-kasa-9x16.jpg",
+    format: "9x16",
+    opisanie: "Демо: AI следи касата",
+    len: "0:10",
+    vidimo: "telefon",
+  },
+];
+
+const KAMERI = [
+  "Сверява касата с видеото: сторно, анулирани бележки, отстъпки и отворено чекмедже без продажба.",
+  "Хваща подозрително поведение и възможни кражби в залата.",
+  "Казва ти, когато на касата се събира опашка или рафт остане празен.",
+  "Клипът от момента идва на телефона ти, във Viber или Telegram.",
+  "Вечерта получаваш кратък отчет за деня.",
+];
+
+export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: KameriVideo[] } = {}) {
   return (
     <section id="services" className="v2-section">
-      <div aria-hidden className="v2-grid pointer-events-none absolute inset-0 -z-[1]" />
-
       <div className="v2-wrap">
-        {/* Section header — holographic title + sub, 1:1 copy */}
         <div className="v2-head">
-          <div className="v2-reveal">
-            <span className="v2-eyebrow">УСЛУГИ</span>
-          </div>
-          <h2
-            className="v2-title v2-reveal"
-            style={{
-              ["--d" as string]: "0.06s",
-              overflowWrap: "break-word",
-              hyphens: "auto",
-              wordBreak: "break-word",
-            }}
-            lang="bg"
-          >
-            Десет начина да автоматизираш бизнеса си
+          <span className="v2-eyebrow">Услуги</span>
+          <h2 className="v2-title" lang="bg">
+            {nb("Какво поема AI във фирмата ти")}
           </h2>
-          <p className="v2-sub v2-reveal" style={{ ["--d" as string]: "0.12s" }}>
-            От готови чат агенти до{" "}
-            <span className="font-semibold text-[var(--v2-ink)]">собствен AI CRM</span>{" "}
-            и{" "}
-            <span className="font-semibold text-[var(--v2-ink)]">
-              AI софтуер по поръчка
-            </span>{" "}
-            — изграждаме точно това, което бизнесът ти иска.
+          <p className="v2-sub">
+            От готови чат агенти до <strong className="font-semibold text-[var(--pm-ink)]">собствен AI CRM</strong> и
+            софтуер по поръчка. Правим точно това, което трябва на бизнеса ти.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {SERVICES.map((s, i) => {
+        {/* 20.12.2026 — целият път в 3D: запитване → AI агент → CRM → записана среща */}
+        <Scena3D vid="protses" razmer="lenta" className="pm-usl-protses" />
+
+        {/* Новата услуга: AI за камерите и касата */}
+        <article id="kameri" className="pm-nova scroll-mt-24" aria-labelledby="kameri-title">
+          <div>
+            <span className="pm-pill">Ново · за магазини</span>
+            <h3 id="kameri-title">
+              {nb("AI, който гледа камерите и касата в магазина")}
+            </h3>
+            <p className="mt-4">
+              {nb("Записите от камерите се трупат и никой не ги гледа, а касата показва само какво е маркирано. Свързваме изкуствен интелект към двете и той следи вместо теб.")}
+            </p>
+            <p className="pm-nova-note mt-4">
+              Настройваме системата съобразно правилата за видеонаблюдение и лични данни (GDPR).
+            </p>
+          </div>
+          <div>
+            <ul>
+              {KAMERI.map((t) => (
+                <li key={t}>
+                  <Check aria-hidden className="h-5 w-5" />
+                  <span>{nb(t)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {kameriKlipove.length > 0 && (
+            <div style={{ gridColumn: "1 / -1" }}>
+              <KameriDemo klipove={kameriKlipove} />
+            </div>
+          )}
+        </article>
+
+        <div className="pm-usl-grid">
+          {SERVICES.map((s) => {
             const Icon = s.icon;
-            const accent = s.highlight ? "var(--v2-violet)" : "var(--v2-cyan)";
             return (
-              <div
-                key={s.title}
-                className={`v2-reveal ${s.feature ? "md:col-span-2" : ""}`}
-                style={{ ["--d" as string]: `${0.14 + i * 0.06}s` }}
-              >
-                <div
-                  className={`v2-card v2-glow group relative flex h-full flex-col${
-                    s.highlight || s.feature ? " is-always" : ""
-                  }`}
-                  style={{ ["--v2-c" as string]: accent }}
-                >
-                  {/* Living neural core behind the flagship chat-agents card */}
-                  {s.feature && (
-                    <div aria-hidden className="pointer-events-none absolute inset-0">
-                      <div className="absolute right-[-6%] top-[-10%] h-[80%] w-[55%] opacity-60">
-                        <NeuralCoreLazy radius={1.15} nodeCount={170} spin={0.7} />
-                      </div>
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(105deg, var(--v2-bg-2) 38%, transparent 100%)",
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {s.highlight && (
-                    <span
-                      className="v2-status absolute right-4 top-4 z-[2]"
-                      style={{
-                        color: "var(--v2-cyan)",
-                        borderColor: "var(--v2-line-bright)",
-                      }}
-                    >
-                      Ново
-                    </span>
-                  )}
-
-                  <div className="relative z-[1] flex h-full flex-col">
-                    <span
-                      aria-hidden
-                      className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-[var(--v2-r-sm)]"
-                      style={{
-                        background: "var(--v2-glass-2)",
-                        border: "1px solid var(--v2-line)",
-                        boxShadow: "var(--v2-shadow-glow)",
-                      }}
-                    >
-                      <Icon
-                        className="h-6 w-6"
-                        style={{ color: accent }}
-                        strokeWidth={1.5}
-                      />
-                    </span>
-
-                    <h3
-                      className="text-xl font-bold tracking-tight text-[var(--v2-ink)]"
-                      style={{ fontFamily: "var(--v2-font-display)" }}
-                    >
-                      {s.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--v2-muted)]">
-                      {s.body}
-                    </p>
-
-                    {s.feature && (
-                      <div
-                        className="mt-6 rounded-[var(--v2-r-sm)] p-5"
-                        style={{
-                          background: "rgba(4, 6, 13, 0.72)",
-                          border: "1px solid var(--v2-line)",
-                          backdropFilter: "blur(8px)",
-                        }}
-                      >
-                        <div className="mb-3 flex items-center gap-2.5">
-                          <span className="v2-status">AI Агент · онлайн</span>
-                          <span className="v2-mono text-[10px] text-[var(--v2-faint)]">
-                            live demo
-                          </span>
-                        </div>
-                        <LiveChatFeed />
-                      </div>
-                    )}
-                  </div>
+              <article key={s.title} className="pm-usl pm-usl-3d" data-zh-tilt="4">
+                <span aria-hidden className="pm-zh-blyasak" />
+                <Scena3D vid={s.vid} razmer="karta" className="pm-usl-scena" />
+                <div className="pm-usl-red">
+                  <span aria-hidden className="pm-usl-ikona">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3>{nb(s.title)}</h3>
                 </div>
-              </div>
+                <p aria-hidden>{nb(s.kratko)}</p>
+                <p className="sr-only">{s.body}</p>
+              </article>
             );
           })}
         </div>

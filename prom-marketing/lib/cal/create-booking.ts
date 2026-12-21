@@ -49,10 +49,14 @@ export type CalBookingInput = {
   email: string;
   /** Начало в UTC (ISO). Cal.com иска UTC, не местно време. */
   startISO: string;
+  /** друг тип събитие — напр. календарът на Ивайло при 50/50 (lib/team/split-rules.ts) */
+  eventSlug?: string;
   durationMinutes?: number;
   phone?: string | null;
   notes?: string | null;
   timeZone?: string;
+  /** Още хора в поканата (клоузърът) — получават събитието с Meet линка в своя календар. */
+  guests?: string[];
 };
 
 export type CalBookingResult = {
@@ -90,7 +94,7 @@ export function toE164(raw: string | null | undefined): string | null {
 export function buildCalPayload(input: CalBookingInput): Record<string, unknown> {
   const body: Record<string, unknown> = {
     start: new Date(input.startISO).toISOString(),
-    eventTypeSlug: eventSlug(),
+    eventTypeSlug: input.eventSlug?.trim() || eventSlug(),
     username: username(),
     attendee: {
       name: input.name.trim(),
@@ -101,6 +105,9 @@ export function buildCalPayload(input: CalBookingInput): Record<string, unknown>
   };
 
   if (input.durationMinutes) body.lengthInMinutes = input.durationMinutes;
+
+  const guests = (input.guests ?? []).map((g) => g.trim().toLowerCase()).filter((g) => g && g !== input.email.trim().toLowerCase());
+  if (guests.length) body.guests = Array.from(new Set(guests));
 
   /**
    * ⚠️ Телефонът е ЗАДЪЛЖИТЕЛЕН за този тип събитие — полето

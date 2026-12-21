@@ -119,6 +119,22 @@ describe("пътеките — различен човек, различно п�
     expect(d2).toEqual({ step: WARM_SEQUENCE[2], track: "oferta" });
   });
 
+  it("🙋 пропусната от нас (още без обаждане) → никакво топло писмо, докато екипът не му звънне", () => {
+    const c = contact({ stage: "contacted" });
+    expect("step" in nextWarmStep(c, touches(), NOW)).toBe(true);
+    expect(nextWarmStep(c, touches({ missedByUsOpen: true }), NOW)).toEqual({ skip: "missed_by_us" });
+  });
+
+  it("минала среща без отбелязан изход → „след разговора“ чака изхода; другите пътеки не", () => {
+    const c = contact({ stage: "contacted" });
+    const d = nextWarmStep(c, touches(), NOW);
+    expect("step" in d && d.track).toBe("govorili");
+    expect(nextWarmStep(c, touches({ meetingUnmarkedOpen: true }), NOW)).toEqual({ skip: "meeting_unmarked" });
+    // С оферта пътеката е „оферта“ — флагът не я спира.
+    const o = nextWarmStep(contact({ stage: "offer_sent" }), touches({ meetingUnmarkedOpen: true }), NOW);
+    expect("step" in o && o.track).toBe("oferta");
+  });
+
   it(`човек с оферта не получава „ще ти сглобя демо" — той вече го е видял`, () => {
     const rotationOnly = new Set(OFERTA.map((s) => s.key));
     const c = contact({ stage: "offer_sent" });
@@ -162,11 +178,15 @@ describe("темпо и предпазители", () => {
     expect(nextWarmStep(contact({ followup_status: "not_interested" }), t, NOW)).toEqual({ skip: "too_soon" });
   });
 
-  it("загубеният върви на половин темпо, не спира", () => {
-    const t = touches({ lastEmail: NOW - 9 * DAY, lastTouch: NOW - 9 * DAY });
-    expect(nextWarmStep(contact({ stage: "lost" }), t, NOW)).toEqual({ skip: "too_soon" });
+  it("загубеният не получава нищо — казал е „не“ (25.10.2026)", () => {
     const t2 = touches({ lastEmail: NOW - 15 * DAY, lastTouch: NOW - 15 * DAY });
-    expect(nextWarmStep(contact({ stage: "lost" }), t2, NOW)).toEqual({ step: WARM_SEQUENCE[0], track: "obshta" });
+    expect(nextWarmStep(contact({ stage: "lost" }), t2, NOW)).toEqual({ skip: "stage_excluded" });
+  });
+
+  it("картон „ДУБЛИКАТ …“ не получава нищо, какъвто и да е етапът (25.10.2026)", () => {
+    const t2 = touches({ lastEmail: NOW - 15 * DAY, lastTouch: NOW - 15 * DAY });
+    expect(nextWarmStep(contact({ full_name: "ДУБЛИКАТ Иван Петров" }), t2, NOW)).toEqual({ skip: "duplicate" });
+    expect(nextWarmStep(contact({ full_name: "дубликат — Иван" }), t2, NOW)).toEqual({ skip: "duplicate" });
   });
 
   it("архивът мълчи — контакт без докосване от два месеца не се буди", () => {
@@ -223,10 +243,10 @@ describe("редът на писмата", () => {
     expect(nextWarmStep(contact(), t, NOW)).toEqual({ skip: "sequence_done" });
   });
 
-  it("човек без разговор влиза 12 дни след създаването си, когато студената е изтекла", () => {
+  it("човек без разговор влиза 14 дни след създаването си, когато студената е изтекла (s4 е на ден 11)", () => {
     const c = contact({ created_at: ago(20), last_heard_from_at: null });
     const start = warmStartAt(c, touches({ firstTalk: null, lastTouch: null }));
-    expect(Math.round((NOW - start) / DAY)).toBe(8);
+    expect(Math.round((NOW - start) / DAY)).toBe(6);
   });
 
   it("камерите идват рано — четвърто писмо в общия кръг", () => {

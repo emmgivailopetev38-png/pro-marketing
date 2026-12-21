@@ -1,4 +1,5 @@
 "use server";
+import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getTeamActor } from "@/lib/team/session";
@@ -51,7 +52,7 @@ export async function setTaskStatusAction(
   formData: FormData
 ): Promise<EkipActionResult> {
   const actor = await getTeamActor();
-  if (!actor) return { ok: false, error: "Влез отново." };
+  if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
   const taskId = str(formData.get("task_id"));
   const projectId = str(formData.get("project_id"));
   const status = str(formData.get("status")) as ProjectTaskStatus;
@@ -74,7 +75,7 @@ export async function setTaskStatusAction(
 /** Нова задача по проекта — пише я този, който я е намерил. */
 export async function addTaskAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   const actor = await getTeamActor();
-  if (!actor) return { ok: false, error: "Влез отново." };
+  if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
   const projectId = str(formData.get("project_id"));
   const title = str(formData.get("title"));
   if (!projectId || !title) return { ok: false, error: "Напиши какво трябва да се свърши." };
@@ -103,7 +104,7 @@ export async function addTaskAction(_prev: EkipActionResult | null, formData: Fo
 /** Бележка по проекта — влиза в картона на клиента с неговото име. */
 export async function noteAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   const actor = await getTeamActor();
-  if (!actor) return { ok: false, error: "Влез отново." };
+  if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
   const projectId = str(formData.get("project_id"));
   const text = str(formData.get("note"));
   if (!projectId || !text) return { ok: false, error: "Празна бележка." };

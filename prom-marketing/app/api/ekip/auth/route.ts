@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { ADMIN_COOKIE, ADMIN_MAX_AGE, issueMemberSession } from "@/lib/admin/session";
+import { ADMIN_COOKIE } from "@/lib/admin/session";
+import { setMemberSessionCookie } from "@/lib/team/session-cookie";
 import { verifyPassword } from "@/lib/team/password";
 import { findMemberForLogin, touchLogin } from "@/lib/team/repository";
 
@@ -28,17 +29,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Грешен имейл или парола" }, { status: 401 });
   }
 
-  const token = issueMemberSession(member.id);
   await touchLogin(member.id).catch(() => {});
-  const res = NextResponse.json({ ok: true, name: member.full_name, role: member.role });
-  res.cookies.set(ADMIN_COOKIE, token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: ADMIN_MAX_AGE,
-  });
-  return res;
+  return setMemberSessionCookie(NextResponse.json({ ok: true, name: member.full_name, role: member.role }), member.id);
 }
 
 // Изход — DELETE

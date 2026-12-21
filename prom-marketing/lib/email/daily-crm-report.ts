@@ -2,6 +2,13 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ATTEMPT_TYPES, followupState } from "@/lib/contacts/followup";
 import { escapeHtml } from "./escape";
+import { loadTopCalls } from "@/lib/crm/top-calls";
+import type { TopCallsResult } from "@/lib/crm/top-calls-rules";
+import { runInvoiceReminders, type InvoiceRemindersResult } from "@/lib/crm/invoice-reminders";
+import { overdueBucket } from "@/lib/crm/invoice-reminders-rules";
+import { isOfferActivity } from "@/lib/crm/consistency-rules";
+import { planFollowupAt, planOfferReminders, type OfferSignal } from "@/lib/crm/offer-reminders-rules";
+import { settlePhoneBookings, type PhoneBookingsResult } from "@/lib/crm/phone-bookings";
 
 /** Vercel върви на UTC — без това сутрешният отчет показва 08:00 вместо 11:00. */
 const TZ = "Europe/Sofia";
@@ -47,6 +54,8 @@ interface OfferReminder {
   offerSentAt: string;
   daysSince: number;
   lastActivity: { title: string; occurred_at: string } | null;
+  dedupeKey: string;
+  label: string;
 }
 
 const HOST = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://promarketing.pw";
@@ -61,9 +70,6 @@ export async function buildDailyCrmReport() {
   // occurred_at = the meeting time, every FUTURE meeting was counted as "вчера".
   const yesterday = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000);
   const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-  const sevenDaysAgoStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  sevenDaysAgoStart.setHours(0, 0, 0, 0);
-  const eightDaysAgoStart = new Date(sevenDaysAgoStart.getTime() - 24 * 60 * 60 * 1000);
 
   // --- 1. Yesterday's activity ---
   const { data: yesterdayActsRaw } = await supabase
@@ -163,67 +169,128 @@ export async function buildDailyCrmReport() {
     (c) => followupState(c, attempts.get(c.id) ?? null, now) === "overdue"
   );
 
-  // --- 4. 7-day offer follow-up reminders ---
-  // Намери всички 'offer_sent' / 'contract_sent' / 'presentation_sent' активности
-  // отпреди ~7 дни (между 7 и 8 дни назад), след което провери дали има по-нова комуникация.
-  const { data: sevenDayOffers } = await supabase
-    .from("contact_activities")
-    .select("contact_id, activity_type, title, occurred_at, contacts!inner(id, full_name, company, email, phone, stage, next_followup_at)")
-    .in("activity_type", ["offer_sent", "contract_sent", "presentation_sent"])
-    .gte("occurred_at", eightDaysAgoStart.toISOString())
-    .lt("occurred_at", sevenDaysAgoStart.toISOString());
+  // --- 4. Напомняния за пратена оферта — на 3-ия и на 7-ия ден ---
+  // Сигналите: активности offer_sent / contract_sent / presentation_sent (или
+  // ръчно пратен имейл с „оферта" в заглавието) и редове в `offers` със
+  // status sent/viewed. Отговор от човека след офертата → без напомняне.
+  // Всяко напомняне: бележка с dedupe_key + „да се обади" + напомняне за
+  // следващата работна сутрин (10:00 София), ако няма по-ранна бъдеща дата.
+  const windowFrom = new Date(todayStart.getTime() - 8 * 24 * 60 * 60 * 1000).toISOString();
+  const windowTo = new Date(todayStart.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const [{ data: offerActsRaw }, { data: offerRowsRaw }, { data: offerNotesRaw }] = await Promise.all([
+    supabase
+      .from("contact_activities")
+      .select("id, contact_id, activity_type, title, occurred_at")
+      .in("activity_type", ["offer_sent", "contract_sent", "presentation_sent", "email_sent"])
+      .gte("occurred_at", windowFrom)
+      .lt("occurred_at", windowTo),
+    supabase
+      .from("offers")
+      .select("id, contact_id, title, sent_at, status")
+      .in("status", ["sent", "viewed"])
+      .gte("sent_at", windowFrom)
+      .lt("sent_at", windowTo),
+    supabase.from("contact_activities").select("metadata").like("metadata->>dedupe_key", "offer-reminder:%").limit(3000),
+  ]);
+  const signals: OfferSignal[] = [];
+  for (const a of (offerActsRaw ?? []) as Array<{ id: string; contact_id: string; activity_type: string; title: string | null; occurred_at: string }>) {
+    if (!isOfferActivity(a) && a.activity_type !== "contract_sent" && a.activity_type !== "presentation_sent") continue;
+    signals.push({ contact_id: a.contact_id, sent_at: a.occurred_at, label: a.title ?? activityLabel(a.activity_type) });
+  }
+  for (const o of (offerRowsRaw ?? []) as Array<{ id: string; contact_id: string | null; title: string; sent_at: string | null }>) {
+    if (o.contact_id && o.sent_at) signals.push({ contact_id: o.contact_id, sent_at: o.sent_at, label: `Оферта „${o.title}"` });
+  }
+  const existingOfferKeys = new Set<string>();
+  for (const n of (offerNotesRaw ?? []) as Array<{ metadata: Record<string, unknown> | null }>) {
+    const k = n.metadata?.dedupe_key;
+    if (typeof k === "string") existingOfferKeys.add(k);
+  }
+  const planned = planOfferReminders(signals, existingOfferKeys, now);
 
   const reminders: OfferReminder[] = [];
-  const seen = new Set<string>();
-  for (const a of (sevenDayOffers ?? []) as Array<{
-    contact_id: string;
-    title: string;
-    occurred_at: string;
-    activity_type: string;
-    contacts: ContactBrief | ContactBrief[];
-  }>) {
-    if (seen.has(a.contact_id)) continue;
-    const contact = Array.isArray(a.contacts) ? a.contacts[0] : a.contacts;
+  for (const pl of planned) {
+    const { data: contactRow } = await supabase
+      .from("contacts")
+      .select("id, full_name, company, email, phone, stage, next_followup_at")
+      .eq("id", pl.contact_id)
+      .maybeSingle();
+    const contact = contactRow as ContactBrief | null;
     if (!contact || contact.stage === "lost" || contact.stage === "won") continue;
 
-    // Проверка: има ли по-нова активност от offer-а?
+    // Отговорил ли е човекът след офертата?
     const { data: latestAct } = await supabase
       .from("contact_activities")
-      .select("title, occurred_at")
-      .eq("contact_id", a.contact_id)
-      .gt("occurred_at", a.occurred_at)
+      .select("activity_type, title, occurred_at")
+      .eq("contact_id", pl.contact_id)
+      .gt("occurred_at", pl.sent_at)
+      .lte("occurred_at", now.toISOString())
       .order("occurred_at", { ascending: false })
-      .limit(1);
-
+      .limit(10);
     const hasResponse = (latestAct ?? []).some(
       (la) =>
+        la.activity_type === "email_received" ||
         la.title.toLowerCase().includes("email_received") ||
         la.title.includes("📨") ||
         la.title.includes("получен")
     );
-
     if (hasResponse) continue;
 
-    seen.add(a.contact_id);
-    const daysSince = Math.floor((now.getTime() - new Date(a.occurred_at).getTime()) / (1000 * 60 * 60 * 24));
     reminders.push({
       contact,
-      offerSentAt: a.occurred_at,
-      daysSince,
+      offerSentAt: pl.sent_at,
+      daysSince: pl.day,
       lastActivity: (latestAct ?? [])[0] ?? null,
+      dedupeKey: pl.dedupe_key,
+      label: pl.label,
     });
   }
 
-  // Auto-log a "reminder" note on each contact's timeline so it shows up in /admin
+  // Бележка в картона (с dedupe_key) + „да се обади" + напомняне за следващата
+  // работна сутрин — така офертата влиза в „Топ 10 за днес", не само в този имейл.
   for (const r of reminders) {
-    await supabase.from("contact_activities").insert({
+    const sentStr = new Date(r.offerSentAt).toLocaleDateString("bg-BG", { timeZone: TZ });
+    const { error: nErr } = await supabase.from("contact_activities").insert({
       contact_id: r.contact.id,
       activity_type: "note",
-      title: `🔔 Напомняне: 7 дни от изпратена оферта — звънни`,
-      body: `Изпратена оферта/презентация преди ${r.daysSince} дни (${new Date(r.offerSentAt).toLocaleDateString("bg-BG", { timeZone: TZ })}). Все още без отговор. Време е за follow-up разговор.`,
-      occurred_at: new Date().toISOString(),
+      title: `🔔 ${r.daysSince} дни от изпратена оферта — звънни`,
+      body: `${r.label} · пратена на ${sentStr}, без отговор. ${r.daysSince === 3 ? "Първо" : "Второ"} напомняне към Ивайло — към клиента не е пращано нищо.`,
+      occurred_at: now.toISOString(),
       created_by: "auto-reminder",
+      metadata: { dedupe_key: r.dedupeKey, kind: "offer_reminder", day: r.daysSince, offer_sent_at: r.offerSentAt },
     });
+    if (nErr) continue;
+    const nextAt = planFollowupAt(r.contact.next_followup_at, now);
+    const patch: Record<string, unknown> = { followup_status: "needs_call" };
+    if (nextAt) patch.next_followup_at = nextAt;
+    await supabase.from("contacts").update(patch).eq("id", r.contact.id);
+  }
+
+  // --- 4b. „📞 Топ 10 за днес" — просрочените и днешните по стойност, после по давност.
+  // Студените (lead/contacted без сума, needs_call > 14 дни) са само брой — за вълната.
+  let topCalls: TopCallsResult = { top: [], cold: 0, warm_total: 0 };
+  try {
+    topCalls = await loadTopCalls(now);
+  } catch {
+    // отчетът е по-важен от този блок
+  }
+
+  // --- 4c. „💶 Неплатени" — просрочените фактури (3/7/14+ дни след падежа) +
+  // бележка в картона на всеки праг. Нищо към клиента.
+  let unpaid: InvoiceRemindersResult = { overdue: [], notes_written: 0, errors: [] };
+  try {
+    unpaid = await runInvoiceReminders(now);
+  } catch {
+    // отчетът е по-важен от този блок
+  }
+
+  // --- 4d. Телефонните срещи (без meeting_url): 2 ч след края — проведена при
+  // следа в картона, иначе остава accepted + „да се обади" + бележка. Тук е
+  // броят „❓ Срещи без статус".
+  let phone: PhoneBookingsResult = { checked: 0, completed: 0, unclear: 0, notes_written: 0, errors: [] };
+  try {
+    phone = await settlePhoneBookings(now);
+  } catch {
+    // отчетът е по-важен от този блок
   }
 
   // --- 5. Pipeline counts ---
@@ -303,12 +370,13 @@ export async function buildDailyCrmReport() {
         : ""
     }
     ${todayCount === 0 ? `<p style="margin:0;color:#666">Празно. Време за хладен outreach или follow-up.</p>` : ""}
+    ${phone.unclear > 0 ? `<p style="margin:10px 0 0;color:#b45309">❓ Срещи без статус: <strong>${phone.unclear}</strong> — телефонни срещи без следа в картона · <a href="${HOST}/admin/bookings" style="color:#0066cc">отбележи ги</a></p>` : ""}${phone.completed > 0 ? `<p style="margin:4px 0 0;color:#666;font-size:12px">✅ ${phone.completed} телефонни срещи затворени като проведени (има обаждане в картона).</p>` : ""}
   </div>`;
 
-  // 7-day reminders
+  // Напомнянията за оферти (3-ия / 7-ия ден)
   if (reminders.length > 0) {
     html += `<div style="background:#fff3cd;border-left:4px solid #f59e0b;border-radius:8px;padding:18px;margin-bottom:18px">
-    <h2 style="margin:0 0 10px;font-size:16px;color:#b45309">🔔 7 дни от изпратена оферта — време за звънване</h2>
+    <h2 style="margin:0 0 10px;font-size:16px;color:#b45309">🔔 Оферти без отговор — 3-ия / 7-ия ден, време за звънване</h2>
     <ul style="margin:0;padding-left:20px">
       ${reminders
         .map(
@@ -319,6 +387,22 @@ export async function buildDailyCrmReport() {
         )
         .join("")}
     </ul>
+  </div>`;
+  }
+
+  // „📞 Топ 10 за днес"
+  if (topCalls.top.length > 0 || topCalls.cold > 0) {
+    html += `<div style="background:#eef2ff;border-left:4px solid #4f46e5;border-radius:8px;padding:18px;margin-bottom:18px">
+    <h2 style="margin:0 0 10px;font-size:16px;color:#3730a3">📞 Топ ${topCalls.top.length} за днес${topCalls.warm_total > topCalls.top.length ? ` <span style="font-weight:normal;color:#666;font-size:13px">(от ${topCalls.warm_total} живи)</span>` : ""}</h2>
+    <ol style="margin:0;padding-left:20px">
+      ${topCalls.top
+        .map(
+          (r) =>
+            `<li style="margin-bottom:6px"><a href="${HOST}/admin/clients/${r.id}" style="color:#0066cc;font-weight:bold">${escapeHtml(r.name)}</a>${r.company && r.company !== r.name ? ` <span style="color:#666">(${escapeHtml(r.company)})</span>` : ""}${r.amount ? ` · <strong>${r.amount.toLocaleString("bg-BG")} €</strong>` : ""} · ${stageLabel(r.stage)} · <span style="color:${r.days_overdue > 0 ? "#b91c1c" : "#22a722"}">${r.days_overdue > 0 ? `${r.days_overdue} дни просрочие` : "за днес"}</span>${r.last_activity ? ` · <span style="color:#666;font-size:12px">последно: ${activityIcon(r.last_activity.type)} ${activityLabel(r.last_activity.type)} ${formatRelative(r.last_activity.occurred_at)}</span>` : ""}${r.phone ? ` · <a href="tel:${escapeHtml(r.phone)}" style="color:#22a722">${escapeHtml(r.phone)}</a>` : ""}</li>`
+        )
+        .join("")}
+    </ol>
+    ${topCalls.cold > 0 ? `<p style="margin:10px 0 0;color:#444">❄️ студени за вълна: <strong>${topCalls.cold}</strong> (по 10 на ден)</p>` : ""}
   </div>`;
   }
 
@@ -335,6 +419,33 @@ export async function buildDailyCrmReport() {
         )
         .join("")}
     </ul>
+  </div>`;
+  }
+
+  // „💶 Неплатени"
+  if (unpaid.overdue.length > 0) {
+    const total = unpaid.overdue.reduce((s, o) => s + o.remaining, 0);
+    const buckets: Array<["14+" | "7+" | "3+" | "1+", string]> = [
+      ["14+", "14+ дни"],
+      ["7+", "7–13 дни"],
+      ["3+", "3–6 дни"],
+      ["1+", "1–2 дни"],
+    ];
+    html += `<div style="background:#fdf2f8;border-left:4px solid #be185d;border-radius:8px;padding:18px;margin-bottom:18px">
+    <h2 style="margin:0 0 10px;font-size:16px;color:#9d174d">💶 Неплатени · ${unpaid.overdue.length} фактури · ${total.toLocaleString("bg-BG", { maximumFractionDigits: 0 })} €</h2>
+    ${buckets
+      .map(([b, label]) => {
+        const rows = unpaid.overdue.filter((o) => overdueBucket(o.days_overdue) === b);
+        if (rows.length === 0) return "";
+        return `<p style="margin:8px 0 2px;font-weight:bold;color:${b === "14+" ? "#b91c1c" : b === "7+" ? "#b45309" : "#444"}">${label}</p><ul style="margin:0;padding-left:20px">${rows
+          .map(
+            (o) =>
+              `<li style="margin-bottom:4px">${o.invoice.contact_id ? `<a href="${HOST}/admin/clients/${o.invoice.contact_id}" style="color:#0066cc">${escapeHtml(o.invoice.client_name ?? "—")}</a>` : escapeHtml(o.invoice.client_name ?? "—")} · №${escapeHtml(o.invoice.invoice_number ?? "—")} · <strong>${o.remaining.toLocaleString("bg-BG", { maximumFractionDigits: 2 })} €</strong>${o.paid > 0 ? ` <span style="color:#666;font-size:12px">(остатък, платени ${o.paid.toLocaleString("bg-BG", { maximumFractionDigits: 2 })} €)</span>` : ""} · <span style="color:#888;font-size:12px">падеж ${o.invoice.due_date ? new Date(o.invoice.due_date).toLocaleDateString("bg-BG", { timeZone: TZ }) : "—"} · ${o.days_overdue} дни</span></li>`
+          )
+          .join("")}</ul>`;
+      })
+      .join("")}
+    ${unpaid.notes_written > 0 ? `<p style="margin:8px 0 0;color:#666;font-size:12px">🔔 ${unpaid.notes_written} бележки „просрочена“ записани в картоните (към клиентите не е пращано нищо).</p>` : ""}
   </div>`;
   }
 
@@ -380,10 +491,20 @@ ${
 📅 ДНЕС · ${todayCount} срещи
 ${todayBookings.map((b) => `  📅 ${formatTime(b.scheduled_at)} · ${b.attendee_name}${b.status === "rescheduled" ? " (преместена)" : ""}${b.attendee_phone ? ` · ${b.attendee_phone}` : ""}`).join("\n")}
 ${(todayFollowups ?? []).map((c) => `  📞 ${formatTime(c.next_followup_at!)} · ${c.full_name}${c.company ? ` (${c.company})` : ""}`).join("\n")}
-
+${phone.unclear > 0 ? `  ❓ Срещи без статус: ${phone.unclear} (телефонни, без следа — /admin/bookings)\n` : ""}
 ${
   reminders.length > 0
-    ? `\n🔔 7-ДНЕВНИ НАПОМНЯНИЯ ЗА ОФЕРТИ\n${reminders.map((r) => `  ${r.contact.full_name}${r.contact.phone ? ` (${r.contact.phone})` : ""} — ${r.daysSince} дни`).join("\n")}\n`
+    ? `\n🔔 ОФЕРТИ БЕЗ ОТГОВОР (3-ия / 7-ия ден)\n${reminders.map((r) => `  ${r.contact.full_name}${r.contact.phone ? ` (${r.contact.phone})` : ""} — ${r.daysSince} дни`).join("\n")}\n`
+    : ""
+}
+${
+  topCalls.top.length > 0 || topCalls.cold > 0
+    ? `\n📞 ТОП ${topCalls.top.length} ЗА ДНЕС\n${topCalls.top
+        .map(
+          (r, i) =>
+            `  ${i + 1}. ${r.name}${r.company && r.company !== r.name ? ` (${r.company})` : ""}${r.amount ? ` · ${r.amount} €` : ""} · ${stageLabel(r.stage)} · ${r.days_overdue > 0 ? `${r.days_overdue} дни просрочие` : "за днес"}${r.last_activity ? ` · последно: ${activityLabel(r.last_activity.type)} ${formatRelative(r.last_activity.occurred_at)}` : ""}${r.phone ? ` · ${r.phone}` : ""}`
+        )
+        .join("\n")}${topCalls.cold > 0 ? `\n  ❄️ студени за вълна: ${topCalls.cold} (по 10 на ден)` : ""}\n`
     : ""
 }
 ${
@@ -391,7 +512,13 @@ ${
     ? `\n⚠️ ПРОСРОЧЕНИ · ${overdueFollowups?.length}\n${(overdueFollowups ?? []).slice(0, 8).map((c) => `  ${c.full_name}${c.company ? ` (${c.company})` : ""}`).join("\n")}\n`
     : ""
 }
-
+${
+  unpaid.overdue.length > 0
+    ? `\n💶 НЕПЛАТЕНИ · ${unpaid.overdue.length}\n${unpaid.overdue
+        .map((o) => `  ${o.invoice.client_name ?? "—"} · №${o.invoice.invoice_number ?? "—"} · ${o.remaining} €${o.paid > 0 ? ` (остатък)` : ""} · ${o.days_overdue} дни след падежа`)
+        .join("\n")}\n`
+    : ""
+}
 🚀 PIPELINE
 ${pipelineOrder.map((s) => `  ${stageLabel(s)}: ${byStage.get(s) ?? 0}`).join("\n")}
 
@@ -408,6 +535,12 @@ ${pipelineOrder.map((s) => `  ${stageLabel(s)}: ${byStage.get(s) ?? 0}`).join("\
       todayBookings: todayBookings.length,
       overdueFollowups: overdueFollowups?.length ?? 0,
       sevenDayReminders: reminders.length,
+      topCalls: topCalls.top.length,
+      coldForWave: topCalls.cold,
+      overdueInvoices: unpaid.overdue.length,
+      invoiceNotes: unpaid.notes_written,
+      phoneBookingsUnclear: phone.unclear,
+      phoneBookingsCompleted: phone.completed,
     },
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attributionBody, leadAttribution, magnetStepFor, magnetVariantFor } from "./meta-lead-rules";
+import { attributionBody, leadAttribution, leadContact, magnetStepFor, magnetVariantFor } from "./meta-lead-rules";
 import { LEAD_SEQUENCE, NARACHNIK_FORM_IDS } from "@/lib/email/lead-steps";
 
 const NARACHNIK_FORM = [...NARACHNIK_FORM_IDS][0];
@@ -78,5 +78,67 @@ describe("материалът на лийд магнита", () => {
     expect(magnetStepFor(null, false)).toBeNull();
     expect(magnetVariantFor("4166605913635626")).toBeNull();
     expect(magnetVariantFor(NARACHNIK_FORM)).toBe("narachnik");
+  });
+});
+
+describe("име, телефон и имейл от лийда", () => {
+  it("старите форми — full_name / phone_number / email", () => {
+    expect(
+      leadContact([
+        { name: "full_name", values: ["Мария Иванова"] },
+        { name: "phone_number", values: ["+359888000000"] },
+        { name: "email", values: ["m@example.com"] },
+        { name: "vreme", values: ["vaprosi"] },
+      ])
+    ).toEqual({ fullName: "Мария Иванова", phone: "+359888000000", email: "m@example.com" });
+  });
+
+  // „Стратегически разговор · Допълнителен доход с AI“ (3062054670810313): FULL_NAME = „ime“, PHONE = „telefon“, без имейл.
+  const PROGRAMA = [
+    { name: "chasove", values: ["3do6"] },
+    { name: "cel", values: ["1000do2000"] },
+    { name: "investicia", values: ["da"] },
+    { name: "ime", values: ["Петър Петров"] },
+    { name: "telefon", values: ["+359877000000"] },
+  ];
+  const VAPROSI = [
+    { key: "chasove", type: "CUSTOM" },
+    { key: "cel", type: "CUSTOM" },
+    { key: "investicia", type: "CUSTOM" },
+    { key: "ime", type: "FULL_NAME" },
+    { key: "telefon", type: "PHONE" },
+  ];
+
+  it("формата на програмата — по типа на въпроса (ime, telefon)", () => {
+    expect(leadContact(PROGRAMA, VAPROSI)).toEqual({ fullName: "Петър Петров", phone: "+359877000000", email: null });
+  });
+
+  it("…и без въпросите на формата (Graph се е забавил) — по познатите ключове", () => {
+    expect(leadContact(PROGRAMA)).toEqual({ fullName: "Петър Петров", phone: "+359877000000", email: null });
+  });
+
+  it("непознат ключ се познава само по типа", () => {
+    const f = [
+      { name: "kak_se_kazvash", values: ["Иво"] },
+      { name: "za_obratna_vrazka", values: ["0888111222"] },
+    ];
+    expect(leadContact(f)).toEqual({ fullName: null, phone: null, email: null });
+    expect(
+      leadContact(f, [
+        { key: "kak_se_kazvash", type: "FULL_NAME" },
+        { key: "za_obratna_vrazka", type: "PHONE" },
+      ])
+    ).toEqual({ fullName: "Иво", phone: "0888111222", email: null });
+  });
+
+  it("име и фамилия поотделно; празните стойности се прескачат", () => {
+    expect(
+      leadContact([
+        { name: "first_name", values: ["Ана"] },
+        { name: "last_name", values: ["Петрова"] },
+        { name: "phone_number", values: ["  ", "+359888999000"] },
+      ])
+    ).toEqual({ fullName: "Ана Петрова", phone: "+359888999000", email: null });
+    expect(leadContact(null)).toEqual({ fullName: null, phone: null, email: null });
   });
 });

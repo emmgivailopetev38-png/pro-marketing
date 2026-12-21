@@ -4,6 +4,7 @@ import { chatRequestSchema, chatReplySchema } from "@/lib/chatbot/types";
 import { callChatProvider, type ProviderMessage } from "@/lib/chatbot/providers";
 import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ const SYSTEM_PROMPT = `Ти си AI асистентът на ProMarketing — �
 - Meta/Google реклами с автоматичен отчет
 
 КАК РАБОТИ ПРОЦЕСЪТ:
-1. Разговор — безплатен 45-мин разговор за бизнеса
+1. Разговор — безплатен разговор за бизнеса
 2. Дизайн — измисляме персонализирано решение
 3. Изграждане — 30 дни средно за пълна система
 4. Старт — инсталация на място + обучение + 30 дни безплатна поддръжка
@@ -36,7 +37,7 @@ const SYSTEM_PROMPT = `Ти си AI асистентът на ProMarketing — �
 
 КОНТАКТ:
 - Имейл: emmgivailopetev38@gmail.com
-- Телефон: +359 877 399 963
+- Телефон за обаждане и Viber: ${SAIT_TEL_INTL}
 - Локация: Пловдив, България
 - Работно време: пон-пет 9:00 – 19:00
 
