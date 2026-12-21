@@ -185,6 +185,21 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                   Партньори
                 </a>
               </li>
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/narachnik">
+                  AI наръчник (PDF)
+                </a>
+              </li>
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/obuchenie-az">
+                  Обучение, платено от държавата
+                </a>
+              </li>
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/obuchenia-s-vaucher">
+                  Обучения с ваучер
+                </a>
+              </li>
             </ul>
           </div>
 

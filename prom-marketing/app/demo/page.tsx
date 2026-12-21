@@ -193,6 +193,10 @@ export default function Page() {
             ·{" "}
             <Link href="/glasov-ai-agent" style={{ color: "var(--v2-cyan)" }}>
               гласов AI агент
+            </Link>{" "}
+            ·{" "}
+            <Link href="/demo/protokol" style={{ color: "var(--v2-cyan)" }}>
+              протокол за пожароизвестяване от телефона
             </Link>
           </p>
         </div>
