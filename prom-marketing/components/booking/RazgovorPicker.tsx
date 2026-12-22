@@ -276,7 +276,7 @@ export function RazgovorPicker({
                 {s.slice(11, 16)}
               </button>
             ))}
-            {!daySlots.length ? <p className={`col-span-3 ${v.mut}`}>Няма свободни часове този ден.</p> : null}
+            {!daySlots.length ? <p className={`col-span-3 text-sm ${v.mut}`}>Няма свободни часове този ден.</p> : null}
           </div>
         </>
       ) : null}

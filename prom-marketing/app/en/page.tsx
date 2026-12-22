@@ -135,7 +135,7 @@ export default function Page() {
                     <p className="pmA-etiket">In short</p>
                     <p>
                       ProMarketing builds AI agents, chatbots, voice agents and custom CRM systems for
-                      small and mid-sized businesses. We are based in Plovdiv, Bulgaria, we work in
+                      small and mid-sized businesses. We are based in {ORG.cityEn}, Bulgaria, we work in
                       Bulgarian and English, and we start with one process that pays for itself before
                       building the next one.
                     </p>
@@ -209,7 +209,7 @@ export default function Page() {
                 </Link>
               </div>
               <p className="pmA-malko">
-                Plovdiv, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
+                {ORG.cityEn}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
               </p>
             </div>
           </section>

@@ -13,6 +13,11 @@ function normal(s: string): string {
   return s.toLocaleLowerCase("bg").replace(/[„“"'.,!?:;()]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/** Телефонът в отговора не се чупи на два реда (копираният текст остава с обикновени интервали). */
+function telNaEdinRed(s: string): string {
+  return s.replace(/\b(\d{4}) (\d{3}) (\d{3})\b/g, "$1\u00a0$2\u00a0$3");
+}
+
 /** Грубо корен на думата, за да намира „месечно“ в „на месец“ и „месечни“. */
 function koren(w: string): string {
   return w.length >= 5 ? w.slice(0, Math.max(4, w.length - 3)) : w;
@@ -134,7 +139,7 @@ export function Baza({
               <span className="hidden text-[var(--v2-cyan-2)] group-open:inline">−</span>
               <span className="flex-1">{rejim === "klient" ? `„${r.v}“` : r.v}</span>
             </summary>
-            <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[var(--v2-muted)]">{r.o}</p>
+            <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[var(--v2-muted)]">{telNaEdinRed(r.o)}</p>
             {r.koi && (
               <p className="pb-izt mt-3">Питал го: {r.koi}</p>
             )}

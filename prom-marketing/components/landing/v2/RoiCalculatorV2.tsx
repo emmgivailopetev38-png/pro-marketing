@@ -51,7 +51,8 @@ const fmtInt = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 0, useGro
    `active` стане true (т.е. секцията е във viewport). Уважава
    prefers-reduced-motion — тогава скача директно. ------------------- */
 function useCountUp(target: number, active: boolean, duration = 900) {
-  const [value, setValue] = useState(0);
+  // Сървърният HTML носи готовото число; броенето тръгва от 0, щом секцията влезе в кадър.
+  const [value, setValue] = useState(target);
   const fromRef = useRef(0);
   const rafRef = useRef<number | null>(null);
 

@@ -29,7 +29,8 @@ function load(reduced: boolean, delay = 0) {
 function CountUp({ to, reduced }: { to: number; reduced: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
-  const [val, setVal] = useState(0);
+  // Сървърният HTML носи истинското число (за Google и без JavaScript); броенето тръгва от 0 в кадър.
+  const [val, setVal] = useState(to);
 
   useEffect(() => {
     if (reduced || !inView) return;
