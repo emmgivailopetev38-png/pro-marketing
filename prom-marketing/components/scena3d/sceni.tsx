@@ -1,6 +1,5 @@
 /* =====================================================================
    Всички сцени по име. От 22.12.2026 са архитектурни макети (maket/).
-   Предишните (sceni-a.tsx, sceni-b.tsx) вече не се показват.
    ===================================================================== */
 import { chat, crm, glas, poshta, softuer } from "./maket/maketi-a";
 import { filtar, integracii, marketing, sadarjanie, sait } from "./maket/maketi-b";

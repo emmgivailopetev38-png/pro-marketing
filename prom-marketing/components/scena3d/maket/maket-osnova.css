@@ -17,7 +17,7 @@
   -webkit-font-smoothing: antialiased;
 }
 .mk-kamera {
-  --fit: var(--sk, 1);
+  --fit: 0.72;
   --lab: 1;
   position: absolute;
   left: 50%;

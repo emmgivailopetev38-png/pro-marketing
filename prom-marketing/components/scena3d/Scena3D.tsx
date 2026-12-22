@@ -14,10 +14,6 @@
    ===================================================================== */
 import type { CSSProperties } from "react";
 import "./scena3d-osnova.css";
-import "./scena3d-ui.css";
-import "./scena3d-sceni-a.css";
-import "./scena3d-sceni-b.css";
-import "./scena3d-stranici.css";
 import "./maket/maket-osnova.css";
 import "./maket/maket-ui.css";
 import "./maket/maket-dvijenie.css";
@@ -43,39 +39,22 @@ export function Scena3D({
   ton?: Ton3D;
   className?: string;
 }) {
-  const s = SCENI[vid];
-  if (s.mk) {
-    const { fw, fh, mx, my, sn } = s.mk;
-    return (
-      <div
-        aria-hidden
-        data-s3={vid}
-        className={`s3 s3-mk s3--${razmer} s3-ton-${ton}${className ? ` ${className}` : ""}`}
-      >
-        <div className="mk-kamera" style={{ "--fw": fw, "--fh": fh, "--mx": mx, "--my": my } as CSSProperties}>
-          <div className="mk-masa" style={{ "--pw": s.pw, "--pd": s.pd } as CSSProperties}>
-            <i className="mk-zem" />
-            <Plot x={0} y={0} z={-9} w={s.pw} d={s.pd} h={9} r={14} t="n" c="mk-osnova" />
-            <Senki s={sn} />
-            {s.telo}
-          </div>
-        </div>
-        <Scena3DPazach />
-      </div>
-    );
-  }
+  const { pw, pd, telo, mk } = SCENI[vid];
+  const { fw, fh, mx, my, sn } = mk;
   return (
     <div
       aria-hidden
       data-s3={vid}
-      className={`s3 s3--${razmer} s3-ton-${ton}${className ? ` ${className}` : ""}`}
+      className={`s3 s3-mk s3--${razmer} s3-ton-${ton}${className ? ` ${className}` : ""}`}
     >
-      <div className="s3-kamera">
-        <div className="s3-pod" style={{ ["--pw" as string]: s.pw, ["--pd" as string]: s.pd }}>
-          {s.telo}
+      <div className="mk-kamera" style={{ "--fw": fw, "--fh": fh, "--mx": mx, "--my": my } as CSSProperties}>
+        <div className="mk-masa" style={{ "--pw": pw, "--pd": pd } as CSSProperties}>
+          <i className="mk-zem" />
+          <Plot x={0} y={0} z={-9} w={pw} d={pd} h={9} r={14} t="n" c="mk-osnova" />
+          <Senki s={sn} />
+          {telo}
         </div>
       </div>
-      {s.nad}
       <Scena3DPazach />
     </div>
   );
