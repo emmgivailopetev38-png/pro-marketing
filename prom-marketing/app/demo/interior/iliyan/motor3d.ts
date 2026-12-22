@@ -4,16 +4,17 @@
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { StaiaBtn } from "./danni";
 import type { Proekt, Scena3DRezhim } from "./tipove";
-import { etiketZaMebel, type BlizakEtiket } from "./blizak-plan3d";
+import { etiketZaMebel, etiketZaPovarhnost, type BlizakEtiket } from "./blizak-plan3d";
 import { iztochniciOtMebeli, postroiDetaili } from "./detaili3d";
 import { Razmeri } from "./etiketi3d";
 import { Kamera, FOV_OTGORE, hodimo, type Posoka } from "./kamera3d";
 import { Kachestvo, NIVA } from "./kachestvo3d";
-import { Materiali } from "./materiali3d";
+import { Materiali, type MatId } from "./materiali3d";
 import { geometriiNaMebel, type MebelCtx } from "./mebeli3d";
-import { dobaviChasti, dobaviSbori, dokosnato, izchistiGrupa, mrezha, prechki, senkiPodMebeli, tochkiPoPoda } from "./scena-chasti3d";
+import { dobaviChasti, dobaviSbori, dokosnato, izchistiGrupa, mebelPod, mrezha, prechki, senkiPodMebeli, tochkiPoPoda } from "./scena-chasti3d";
 import { postroiSgrada, type VhodnaVrata } from "./sgrada3d";
 import { materialiZaStil, zadaiStil, type StilId } from "./stil3d";
 import { Svetlini, type Iztochnik } from "./svetlini3d";
@@ -49,7 +50,7 @@ export class Motor {
   private vrataG = new THREE.Group();
   private vrata: VhodnaVrata | null = null;
   private razmeri = new Razmeri();
-  private mebeli = new Map<string, { kluch: string; g: THREE.Group }>();
+  private kluchMebeli = "";
   private proekt: Proekt | null = null;
   private stil: StilId = "klasika";
   private iztSgrada: Iztochnik[] = [];
@@ -125,6 +126,12 @@ export class Motor {
     soba.dispose();
     pmrem.dispose();
     this.scena.environment = this.env.texture;
+    // огледалото и металите отразяват по-силно от останалото (средата вътре е приглушена)
+    for (const [id, sila] of [["ogledalo", 3.2], ["metalMebeli", 2], ["metalSmesitel", 2], ["inox", 1.8]] as const) {
+      const mt = this.mat.vzemi(id) as THREE.MeshStandardMaterial;
+      mt.envMap = this.env.texture;
+      mt.envMapIntensity = sila;
+    }
     this.scena.background = new THREE.Color(FON);
     this.svet = new Svetlini(this.scena, this.telefon);
     this.kach = new Kachestvo(r, this.scena, this.kamera, { ...(this.telefon ? NIVA.telefon : NIVA.kompyutar) }, (u, v, parva) => {
@@ -193,36 +200,33 @@ export class Motor {
       }
       tochkiPoPoda(this.tochkiG, this.mat, (x, y) => hodimo(sg.zona, x, y));
       this.tavanSenki();
-      // всички мебели зависят от стените (страната на стъклото на душа)
-      for (const e of this.mebeli.values()) e.kluch = "";
       promyana = true;
     }
     const plaktni = this.kam.zona.plaktni;
     const ctx: MebelCtx = {
       blizost: (x, y) => Math.min(...plaktni.map((w) => Math.hypot(Math.max(w.x0 - x, 0, x - w.x1), Math.max(w.y0 - y, 0, y - w.y1))), 99),
     };
-    const ostavat = new Set<string>();
-    for (const m of p.mebeli) {
-      ostavat.add(m.id);
-      const kluch = stilId + JSON.stringify(m);
-      const e = this.mebeli.get(m.id);
-      if (e && e.kluch === kluch) continue;
-      if (e) {
-        izchistiGrupa(e.g);
-        this.mebeliG.remove(e.g);
+    // Всички мебели се сливат по материал (малко извиквания към видеокартата);
+    // кой мебел е докоснат се познава по отпечатъка му.
+    const kMebeli = stilId + JSON.stringify(p.mebeli) + ks.length;
+    if (kMebeli !== this.kluchMebeli) {
+      this.kluchMebeli = kMebeli;
+      izchistiGrupa(this.mebeliG);
+      const poMat = new Map<MatId, THREE.BufferGeometry[]>();
+      for (const m of p.mebeli)
+        for (const [mat, geo] of geometriiNaMebel(m, ctx)) {
+          const l = poMat.get(mat);
+          if (l) l.push(geo);
+          else poMat.set(mat, [geo]);
+        }
+      for (const [mat, l] of poMat) {
+        const geo = l.length === 1 ? l[0] : mergeGeometries(l, false);
+        if (!geo) continue;
+        if (l.length > 1) for (const g of l) g.dispose();
+        const ms = mrezha(geo, mat, this.mat);
+        ms.userData.mebeli = true;
+        this.mebeliG.add(ms);
       }
-      const g = new THREE.Group();
-      g.userData.mebel = m.id;
-      for (const [mat, geo] of geometriiNaMebel(m, ctx)) g.add(mrezha(geo, mat, this.mat));
-      this.mebeliG.add(g);
-      this.mebeli.set(m.id, { kluch, g });
-      promyana = true;
-    }
-    for (const [id, e] of this.mebeli) {
-      if (ostavat.has(id)) continue;
-      izchistiGrupa(e.g);
-      this.mebeliG.remove(e.g);
-      this.mebeli.delete(id);
       promyana = true;
     }
     const kSenki = JSON.stringify(p.mebeli.map((m) => [m.vid, m.x, m.y, m.sh, m.d, m.z, m.lice]));
@@ -280,13 +284,17 @@ export class Motor {
   private dokosni(cx: number, cy: number) {
     if (this.mrtav || !this.kam.vHod || !this.proekt) return;
     const b = this.r.domElement.getBoundingClientRect();
+    this.kamera.updateMatrixWorld();
     const ndc = new THREE.Vector2(((cx - b.left) / b.width) * 2 - 1, -((cy - b.top) / b.height) * 2 + 1);
     const d = dokosnato(ndc, this.kamera, [this.tochkiG, this.mebeliG, this.sgradaG, this.vrataG]);
     if (!d) return;
-    const m = d.vid === "mebel" ? this.proekt.mebeli.find((x) => x.id === d.id) : undefined;
+    const m = d.vid === "mebel" ? mebelPod(this.proekt.mebeli, d.t) : undefined;
     if (d.vid === "mebel" && m && m.vid !== "kilim") {
       const e = etiketZaMebel(m, materialiZaStil(this.stil, this.proekt.materiali), this.stil);
       if (this.kam.priblizhi(d.t)) this.cb.blizak?.(e);
+    } else if (d.vid === "stena") {
+      const e = etiketZaPovarhnost(d.mat, materialiZaStil(this.stil, this.proekt.materiali));
+      if (e && this.kam.priblizhi(d.t)) this.cb.blizak?.(e);
     } else {
       const [x, z] = d.vid === "mebel" ? [d.t.x, d.t.z] : [d.x, d.z];
       this.krajBlizak();

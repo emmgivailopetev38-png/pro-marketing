@@ -203,7 +203,10 @@ export function postroiDetaili(p: Proekt): Detaili {
     } else spot(d, a.x1 - 1.6, (a.y0 + a.y1) / 2, 1.4);
     // картина над дивана до северната стена на горната част
     const dv = p.mebeli.find((m) => m.id === "divan-2");
-    if (dv && b) kartinaVRamka(d, dv.x, 1.55, b.y0, 0, 1, 1.1, 0.7, 2);
+    if (dv && b) {
+      kartinaVRamka(d, dv.x, 1.55, b.y0, 0, 1, 1.1, 0.7, 2);
+      if (klasika) for (const sg of [-1, 1]) aplik(d, dv.x + sg * 0.86, 1.5, b.y0, 0, 1);
+    }
   }
   const ko = st("koridor");
   if (ko) {
@@ -211,7 +214,7 @@ export function postroiDetaili(p: Proekt): Detaili {
     const [cx, cz] = sreda(ko.r);
     spot(d, cx - 0.9, cz, 1.3);
     spot(d, cx + 0.9, cz, 1.3);
-    kartinaVRamka(d, ko.r.x1 - 1.0, 1.5, ko.r.y0, 0, 1, 0.5, 0.7, 3);
+    kartinaVRamka(d, ko.r.x0 + 0.52, 1.5, ko.r.y0, 0, 1, 0.5, 0.7, 3);
   }
   for (const id of ["spalnya1", "spalnya2"]) {
     const s = st(id);

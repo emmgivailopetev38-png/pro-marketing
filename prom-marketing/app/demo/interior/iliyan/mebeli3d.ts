@@ -22,7 +22,7 @@ import {
   type MebelCtx,
 } from "./kuhnya3d";
 import type { MatId } from "./materiali3d";
-import { divanDetaili, divanKraka, kamina, legloDetaili, stolTapiceria, tablaKanali } from "./mebeli-klasa3d";
+import { divanDetaili, divanKraka, kamina, legloDetaili, pendeliStaklo, stolTapiciran, tablaKanali } from "./mebeli-klasa3d";
 import { stil } from "./stil3d";
 import { hesh, rng } from "./teksturi";
 
@@ -127,9 +127,11 @@ function divan(m: Mebel): Chast[] {
 function holnaMasa(m: Mebel): Chast[] {
   const ch: Chast[] = [];
   const { sh, d, v } = m;
-  const krak: MatId = m.mat2 ?? "metalMebeli";
-  ch.push({ g: kutiya(sh, 0.035, d, 0, v - 0.035, 0, 0.012, 2), mat: m.mat });
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) ch.push({ g: cilindar(0.016, v - 0.035, sx * (sh / 2 - 0.07), 0, sz * (d / 2 - 0.07), 12), mat: krak });
+  const klas = stil().profili;
+  const krak: MatId = klas ? "vrata" : (m.mat2 ?? "metalMebeli");
+  ch.push({ g: kutiya(sh, 0.035, d, 0, v - 0.035, 0, 0.012, 2), mat: klas ? "vrata" : m.mat });
+  if (klas) ch.push({ g: kutiya(sh - 0.08, 0.09, d - 0.08, 0, v - 0.125, 0, 0.004, 1), mat: "vrata" });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) ch.push({ g: cilindar(klas ? 0.024 : 0.016, v - 0.035, sx * (sh / 2 - 0.07), 0, sz * (d / 2 - 0.07), 12), mat: krak });
   ch.push({ g: kutiya(0.24, 0.026, 0.17, -sh * 0.2, v, 0.02, 0.003), mat: "knigi2" });
   ch.push({ g: kutiya(0.21, 0.02, 0.15, -sh * 0.2 + 0.012, v + 0.026, 0.012, 0.003), mat: "knigi3" });
   const vaza = vartene(
@@ -171,9 +173,11 @@ function tvShkaf(m: Mebel): Chast[] {
 function trapezMasa(m: Mebel): Chast[] {
   const ch: Chast[] = [];
   const { sh, d, v } = m;
-  const krak: MatId = m.mat2 ?? "metalMebeli";
-  ch.push({ g: kutiya(sh, 0.04, d, 0, v - 0.04, 0, 0.01, 2), mat: m.mat });
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) ch.push({ g: kutiya(0.055, v - 0.04, 0.055, sx * (sh / 2 - 0.1), 0, sz * (d / 2 - 0.1), 0.004), mat: krak });
+  // в „Топла класика“ масата е тъмен орех с масивни крака, както на рендерите
+  const klas = stil().profili;
+  const krak: MatId = klas ? "vrata" : (m.mat2 ?? "metalMebeli");
+  ch.push({ g: kutiya(sh, 0.04, d, 0, v - 0.04, 0, 0.01, 2), mat: klas ? "vrata" : m.mat });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) ch.push({ g: kutiya(klas ? 0.07 : 0.055, v - 0.04, klas ? 0.07 : 0.055, sx * (sh / 2 - 0.1), 0, sz * (d / 2 - 0.1), 0.004), mat: krak });
   for (const sz of [-1, 1]) ch.push({ g: kutiya(sh - 0.26, 0.05, 0.025, 0, v - 0.09, sz * (d / 2 - 0.1), 0.003), mat: krak });
   const kupa = vartene(
     [
@@ -194,6 +198,7 @@ function trapezMasa(m: Mebel): Chast[] {
 }
 
 function stol(m: Mebel): Chast[] {
+  if (stil().profili && m.v <= 0.95) return stolTapiciran(m);
   const ch: Chast[] = [];
   const { sh, d } = m;
   const krak: MatId = m.mat2 ?? "metalMebeli";
@@ -204,7 +209,6 @@ function stol(m: Mebel): Chast[] {
   for (const sx of [-1, 1]) ch.push({ g: cilindar(0.011, 0.42, sx * (sh / 2 - 0.05), 0.46, zb + 0.06, 10), mat: krak });
   const zg = zb + 0.05;
   ch.push({ g: zavarti(kutiya(sh - 0.04, 0.2, 0.025, 0, 0.64, zg, 0.01, 2), "x", -0.1, [0, 0.64, zg]), mat: m.mat });
-  if (stil().profili) stolTapiceria(ch, m);
   return ch;
 }
 
@@ -442,7 +446,7 @@ export function chastiNaMebel(m: Mebel, ctx: MebelCtx): Chast[] {
     case "kilim":
       return [{ g: kutiya(m.sh, 0.008, m.d, 0, 0, 0, 0.004, 1), mat: m.mat }];
     case "lampaVisyashta":
-      return lampaVisyashta(m);
+      return stil().profili ? pendeliStaklo(m) : lampaVisyashta(m);
     case "lampaPodova":
       return lampaPodova(m);
     case "rastenie":

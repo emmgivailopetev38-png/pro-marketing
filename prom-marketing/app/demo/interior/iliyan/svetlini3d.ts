@@ -27,7 +27,7 @@ export class Svetlini {
     private scena: THREE.Scene,
     telefon: boolean,
   ) {
-    this.nebe = new THREE.HemisphereLight("#f4f1ea", "#b9a88f", 0.4);
+    this.nebe = new THREE.HemisphereLight("#f6f0e6", "#c9b08f", 0.4);
     scena.add(this.nebe);
     const sl = new THREE.DirectionalLight("#ffe9cc", 3.1);
     sl.castShadow = true;
@@ -75,7 +75,7 @@ export class Svetlini {
 
   // Вътре (с таван) небето е по-слабо: светят слънцето през прозорците и лампите.
   rezhim(vatre: boolean) {
-    this.nebe.intensity = vatre ? 0.16 : 0.5;
+    this.nebe.intensity = vatre ? 0.3 : 0.5;
     this.scena.environmentIntensity = vatre ? 0.3 : 0.5;
     this.slance.intensity = vatre ? 4.6 : 2.9;
   }

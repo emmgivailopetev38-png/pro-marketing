@@ -76,12 +76,46 @@ export function legloDetaili(ch: Chast[], m: Mebel, tekstil: MatId) {
 
 // ───────── стол ─────────
 
-export function stolTapiceria(ch: Chast[], m: Mebel) {
-  if (m.v > 0.95) return; // бар столовете остават дървени
+// Тапициран трапезен стол: мека седалка, висока облегалка с кант, тъмни конусни крака.
+export function stolTapiciran(m: Mebel): Chast[] {
+  const ch: Chast[] = [];
   const { sh, d } = m;
-  ch.push({ g: kutiya(sh - 0.04, 0.045, d - 0.09, 0, 0.455, 0.02, 0.02, 3), mat: "tapiceria" });
-  const zg = -d / 2 + 0.062;
-  ch.push({ g: zavarti(kutiya(sh - 0.07, 0.17, 0.03, 0, 0.655, zg, 0.014, 2), "x", -0.1, [0, 0.64, zg - 0.012]), mat: "tapiceria" });
+  const zb = -d / 2;
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const g = cilindar(0.014, 0.4, sx * (sh / 2 - 0.045), 0, sz * (d / 2 - 0.06), 10, 0.022);
+      ch.push({ g: sz < 0 ? zavarti(g, "x", 0.05, [0, 0.4, sz * (d / 2 - 0.06)]) : g, mat: "vrata" });
+    }
+  ch.push({ g: kutiya(sh - 0.03, 0.05, d - 0.07, 0, 0.385, 0.02, 0.006, 1), mat: "vrata" });
+  ch.push({ g: kutiya(sh - 0.01, 0.075, d - 0.05, 0, 0.425, 0.025, 0.035, 4), mat: "tapiceria" });
+  const zg = zb + 0.07;
+  const obl = kutiya(sh - 0.02, 0.5, 0.085, 0, 0.44, zg, 0.04, 4);
+  ch.push({ g: zavarti(obl, "x", -0.11, [0, 0.44, zg]), mat: "tapiceria" });
+  const kant = kutiya(sh - 0.012, 0.5, 0.008, 0, 0.44, zg - 0.002, 0.004, 1);
+  ch.push({ g: zavarti(kant, "x", -0.11, [0, 0.44, zg]), mat: "tapiceria" });
+  return ch;
+}
+
+// Три стъклени пендела в редица над масата (вместо един купол).
+export function pendeliStaklo(m: Mebel): Chast[] {
+  const ch: Chast[] = [];
+  const gore = TAVAN - m.z;
+  ch.push({ g: kutiya(Math.min(0.9, m.sh), 0.02, 0.07, 0, gore - 0.02, 0, 0.004), mat: "metalMebeli", svoiUv: true });
+  for (const [x, dy] of [
+    [-0.3, 0.0],
+    [0, -0.12],
+    [0.3, 0.06],
+  ] as const) {
+    const y = 0.02 + dy + 0.12;
+    ch.push({ g: cilindar(0.003, gore - 0.02 - (y + 0.26), x, y + 0.26, 0, 6), mat: "cherno", svoiUv: true });
+    ch.push({ g: cilindar(0.02, 0.06, x, y + 0.2, 0, 14), mat: "metalMebeli", svoiUv: true });
+    const g = new THREE.CylinderGeometry(0.06, 0.075, 0.22, 28, 1, true);
+    g.translate(x, y + 0.11, 0);
+    ch.push({ g, mat: "staklo", svoiUv: true });
+    ch.push({ g: cilindar(0.062, 0.008, x, y + 0.215, 0, 28), mat: "metalMebeli", svoiUv: true });
+    ch.push({ g: cilindar(0.011, 0.05, x, y + 0.1, 0, 10), mat: "krushka", svoiUv: true });
+  }
+  return ch;
 }
 
 // ───────── камина ─────────

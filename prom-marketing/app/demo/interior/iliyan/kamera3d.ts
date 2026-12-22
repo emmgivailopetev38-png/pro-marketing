@@ -1,7 +1,7 @@
 // Камерата: „отгоре“ (орбита около къщата без покрив), „разходка“
 // (на 1,65 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
 // стаите (~1,2 s), преливане през бяло, когато между двете точки има стена,
-// видео разходката по VIDEO_PAT (Catmull-Rom, ~22 s) и намалено движение.
+// видео разходката по VIDEO_PAT (Catmull-Rom, ~30 s) и намалено движение.
 
 import * as THREE from "three";
 import { KASHTA, GLEDNI_TOCHKI, VIDEO_PAT, type StaiaBtn } from "./danni";
@@ -11,7 +11,7 @@ import type { Zona } from "./sgrada3d";
 export const OCHI = 1.6;
 const R_MEBEL = 0.1;
 const T_POLET = 1.2;
-const T_VIDEO = 22;
+const T_VIDEO = 30;
 const T_PRELIV = 1.0;
 const R_TYALO = 0.2;
 export const FOV_OTGORE = 38;
@@ -186,6 +186,7 @@ export class Kamera {
 
   zadaiVideo(v: "spryano" | "varvi" | "pauza", animirai: boolean) {
     this.zhelano = v;
+    if (v === "varvi") this.vrataU = 1; // видеото влиза през отворената входна врата
     if (v === "pauza") {
       if (this.video) this.video.s = "pauza";
       return;

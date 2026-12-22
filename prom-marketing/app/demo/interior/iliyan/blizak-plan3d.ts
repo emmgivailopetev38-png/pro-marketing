@@ -75,3 +75,11 @@ export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialI
   if (!redove.length) return null;
   return { zaglavie: IME[m.vid], redove: redove.slice(0, 4) };
 }
+
+// Повърхност от сградата (плочки, стена, врата): само материалът ѝ.
+export function etiketZaPovarhnost(k: string, mat: Partial<Record<MatKlyuch, MaterialInfo>>): BlizakEtiket | null {
+  const info = mat[k as MatKlyuch];
+  const rolya = ROLI[k];
+  if (!info || !rolya) return null;
+  return { zaglavie: rolya, redove: [{ rolya: "Материал", ime: info.ime, marka: info.marka }] };
+}

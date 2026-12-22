@@ -16,6 +16,7 @@ const NE_PRECHAT = new Set<Mebel["vid"]>(["kilim", "lampaVisyashta", "zakachalka
 
 export function mrezha(geo: THREE.BufferGeometry, mat: MatId, m: Materiali): THREE.Mesh {
   const ms = new THREE.Mesh(geo, m.vzemi(mat));
+  ms.userData.mat = mat;
   ms.castShadow = !NE_HVARLYA.has(mat);
   ms.receiveShadow = mat !== "ao" && mat !== "senka" && mat !== "nebe" && mat !== "siyanie";
   if (mat === "ao" || mat === "senka") ms.renderOrder = 1;
@@ -95,7 +96,12 @@ export function tochkiPoPoda(g: THREE.Group, m: Materiali, hodimo: (x: number, y
   }
 }
 
-export type Dokosnato = { vid: "tochka"; x: number; z: number } | { vid: "mebel"; id: string; t: THREE.Vector3 } | { vid: "pod"; x: number; z: number } | null;
+export type Dokosnato =
+  | { vid: "tochka"; x: number; z: number }
+  | { vid: "mebel"; t: THREE.Vector3 }
+  | { vid: "pod"; x: number; z: number }
+  | { vid: "stena"; mat: MatId; t: THREE.Vector3 }
+  | null;
 
 const lach = new THREE.Raycaster();
 
@@ -110,10 +116,26 @@ export function dokosnato(ndc: THREE.Vector2, kamera: THREE.Camera, grupi: THREE
     if (tc) return { vid: "tochka", x: tc[0], z: tc[1] };
     const mt = o.material as THREE.Material;
     if (mt.transparent) continue;
-    const id = o.parent?.userData.mebel as string | undefined;
-    if (id) return { vid: "mebel", id, t: h.point.clone() };
+    if (o.userData.mebeli) return { vid: "mebel", t: h.point.clone() };
     if (h.point.y < 0.06 && (h.face?.normal.y ?? 0) > 0.7) return { vid: "pod", x: h.point.x, z: h.point.z };
-    return null;
+    return { vid: "stena", mat: o.userData.mat as MatId, t: h.point.clone() };
   }
   return null;
+}
+
+// Кой мебел е на тази точка: най-малкият отпечатък, който я съдържа.
+export function mebelPod(mebeli: Mebel[], t: THREE.Vector3): Mebel | undefined {
+  let nai: Mebel | undefined;
+  let plosht = Infinity;
+  for (const m of mebeli) {
+    const o = otpechatak(m);
+    const e = 0.06;
+    if (t.x < o.x0 - e || t.x > o.x1 + e || t.z < o.y0 - e || t.z > o.y1 + e || t.y < m.z - 0.06 || t.y > m.z + m.v + 0.7) continue;
+    const a = (o.x1 - o.x0) * (o.y1 - o.y0);
+    if (a < plosht) {
+      plosht = a;
+      nai = m;
+    }
+  }
+  return nai;
 }

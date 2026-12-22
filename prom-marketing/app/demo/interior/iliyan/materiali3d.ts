@@ -259,9 +259,9 @@ export class Materiali {
     const fn = fon();
     const tc = tochkaTekstura();
     this.postoyanni.push(si, tr, fn, tc);
-    d("siyanie", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.55), map: si, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    d("treva", new THREE.MeshStandardMaterial({ color: "#ffffff", map: tr, roughness: 1 }));
-    d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(2.0), map: fn, side: THREE.BackSide, fog: false }));
+    d("siyanie", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.85), map: si, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    d("treva", new THREE.MeshStandardMaterial({ color: "#8f9c80", map: tr, roughness: 1 }));
+    d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.55), map: fn, side: THREE.BackSide, fog: false }));
     for (const i of [1, 2, 3] as const) {
       const kt2 = kartina(i);
       this.postoyanni.push(kt2);
@@ -270,7 +270,7 @@ export class Materiali {
     const ob = zayavka({ tip: "kamak", osnova: "#e6d9c3", zhilki: "#b9a888", grub: 0.9 }, "oblicovka", TAVAN);
     const obk = this.tx.vzemi(ob.kluch, ob.napravi);
     d("oblicovka", new THREE.MeshStandardMaterial({ color: "#ffffff", map: obk.map, normalMap: obk.norm, roughnessMap: obk.grub, normalScale: new THREE.Vector2(1.6, 1.6), roughness: 0.95 }));
-    d("tyul", this.sKarta("tkan", { color: "#fbf8f2", roughness: 1, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }, 0.4));
+    d("tyul", this.sKarta("tkan", { color: "#fbf8f2", roughness: 1, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false }, 0.4));
     const dk = zayavka({ tip: "parket", svetlo: "#9a7a58", osnova: "#84674a", tamno: "#5d4733", daskaSh: 0.14, daskaD: 2.4, grub: 0.85 }, "obshto", TAVAN);
     const dkk = this.tx.vzemi(dk.kluch, dk.napravi);
     d("deking", new THREE.MeshStandardMaterial({ color: "#ffffff", map: dkk.map, normalMap: dkk.norm, roughnessMap: dkk.grub, roughness: 0.95 }));

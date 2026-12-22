@@ -37,7 +37,7 @@ export function zadaiStil(id: StilId) {
 const m = (ime: string, vid: Vid): MaterialInfo => ({ ime, vid });
 
 const KLASIKA: Partial<Record<MatKlyuch, MaterialInfo>> = {
-  pod: m("Под с вид на дъб, топъл кафяв, дъска 19 × 138 см", { tip: "parket", svetlo: "#b07c47", osnova: "#935f33", tamno: "#6a4324", daskaSh: 0.19, daskaD: 1.38, grub: 0.5 }),
+  pod: m("Под с вид на дъб, топъл кафяв, дъска 19 × 138 см", { tip: "parket", svetlo: "#8e6a48", osnova: "#735136", tamno: "#4c3422", daskaSh: 0.19, daskaD: 1.38, grub: 0.5 }),
   podBanya: m("Гранитогрес 60 × 60 см, пясъчен", { tip: "plochka", cvyat: "#cdb28e", cvyat2: "#c1a47e", fuga: "#8d7a61", sh: 0.6, v: 0.6, grub: 0.45 }),
   plochkiStena: m("Фаянс 40 × 120 см, топло сиво-бял, фуга 2 мм", { tip: "plochka", cvyat: "#e0dcd4", cvyat2: "#d6d1c8", fuga: "#9d978d", sh: 1.2, v: 0.4, grub: 0.4 }),
   boyaStena: m("Боя, топло кремаво, мат", { tip: "boya", cvyat: "#eee4d5" }),
@@ -52,11 +52,11 @@ const KLASIKA: Partial<Record<MatKlyuch, MaterialInfo>> = {
   metalSmesitel: m("Матиран никел", { tip: "metal", cvyat: "#b9b6ae", grub: 0.34 }),
   metalMebeli: m("Месинг мат", { tip: "metal", cvyat: "#b48f55", grub: 0.38 }),
   uredi: m("Уреди: инокс", { tip: "metal", cvyat: "#b4b6b8", grub: 0.36 }),
-  divan: m("Естествена кожа, коняк, с шев и кант", { tip: "plosko", cvyat: "#6f3d22", grub: 0.42 }),
+  divan: m("Естествена кожа, коняк, с шев и кант", { tip: "plosko", cvyat: "#623c25", grub: 0.42 }),
   zavivka: m("Завивка, памучен сатен, слонова кост", { tip: "plosko", cvyat: "#efe6d6", grub: 0.9 }),
   vazglavnici: m("Възглавници, лен, пясък", { tip: "plosko", cvyat: "#d8c7ab", grub: 0.9 }),
   kilim: m("Килим, вълна, ниска нишка, крем", { tip: "plosko", cvyat: "#ddd1bd", grub: 0.95 }),
-  zavesi: m("Плътни завеси, лен, капучино + тънко перде", { tip: "plosko", cvyat: "#a48a6c", grub: 0.9 }),
+  zavesi: m("Плътни завеси, лен, топло сиво-бежово + тънко перде", { tip: "plosko", cvyat: "#a39483", grub: 0.9 }),
 };
 
 export function materialiZaStil(id: StilId, osnovni: Record<MatKlyuch, MaterialInfo>): Record<MatKlyuch, MaterialInfo> {
