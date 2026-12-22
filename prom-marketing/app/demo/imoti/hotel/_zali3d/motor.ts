@@ -169,7 +169,7 @@ export class Motor {
     }
     const koren = new THREE.Group();
     const sg = postroiSgrada(key, mat);
-    koren.add(sg.grupa, svetlini(key, true, this.telefon ? 1024 : 2048));
+    koren.add(sg.grupa, svetlini(key, true, this.telefon));
     const ex = postroiEkstri(key, mat, koren);
     const meb = new Mebeli(key, mat, this.namaleno);
     koren.add(meb.grupa);
@@ -200,6 +200,7 @@ export class Motor {
     this.scena.remove(z.koren);
     z.meb.osvobodi();
     z.koren.traverse((o) => {
+      if (o instanceof THREE.Light) o.dispose(); // и картата на сенките ѝ
       if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh)) o.geometry.dispose();
       if (o instanceof THREE.Mesh) {
         const ms = Array.isArray(o.material) ? o.material : [o.material];

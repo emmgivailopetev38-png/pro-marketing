@@ -52,7 +52,7 @@ function tabelka(ime: string, kol: string, sem: string) {
   return kato(c);
 }
 
-export function napraviKutiya(el: HTMLElement, nachalen: string) {
+export function napraviKutiya(el: HTMLElement, nachalen: string, greshka: () => void) {
   let cel = { kapak: 0, vatre: 0 };
   const tek = { kapak: 0, vatre: 0 };
   let ugal = -0.62;
@@ -65,6 +65,7 @@ export function napraviKutiya(el: HTMLElement, nachalen: string) {
 
   const kym = (a: number, b: number, k: number, prag: number) => (Math.abs(b - a) < prag ? b : a + (b - a) * k);
   const d = new Dvigatel(el, {
+    greshka,
     fov: 27,
     ekspozicia: 1.35,
     radiusAO: 0.2,

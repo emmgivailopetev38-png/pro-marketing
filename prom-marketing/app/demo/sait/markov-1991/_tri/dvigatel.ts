@@ -52,6 +52,8 @@ type Nastroiki = {
   kadar: (dt: number, t: number) => boolean;
   /** Подрежда камерата според размера на платното. */
   razmer: (w: number, h: number, telefon: boolean) => void;
+  /** Контекстът падна: страницата показва резервата вместо празно платно. */
+  greshka: () => void;
 };
 
 export class Dvigatel {
@@ -71,7 +73,8 @@ export class Dvigatel {
     private el: HTMLElement,
     private n: Nastroiki,
   ) {
-    this.telefon = el.clientWidth < 560;
+    // телефон в пейзаж е по-широк от 560, затова гледаме и пръста
+    this.telefon = el.clientWidth < 560 || window.matchMedia("(pointer: coarse)").matches;
     const r = (this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 2));
     r.toneMappingExposure = n.ekspozicia;
@@ -83,7 +86,6 @@ export class Dvigatel {
     const c = r.domElement;
     c.style.cssText = "display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y";
     c.addEventListener("webglcontextlost", this.izgubi);
-    c.addEventListener("webglcontextrestored", this.varni);
     el.appendChild(c);
     this.kam = new THREE.PerspectiveCamera(n.fov, 1, 0.1, 60);
     this.ris = new Risuvach(r, this.scena, this.kam, this.telefon, n.radiusAO);
@@ -142,11 +144,9 @@ export class Dvigatel {
   private izgubi = (e: Event) => {
     e.preventDefault();
     this.zagub = true;
-  };
-  private varni = () => {
-    this.zagub = false;
-    this.senki();
-    this.pusni();
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.n.greshka();
   };
 
   pusni() {
@@ -181,7 +181,6 @@ export class Dvigatel {
     this.io.disconnect();
     const c = this.r.domElement;
     c.removeEventListener("webglcontextlost", this.izgubi);
-    c.removeEventListener("webglcontextrestored", this.varni);
     this.scena.environment?.dispose();
     osvobodiObekt(this.scena);
     this.ris.osvobodi();

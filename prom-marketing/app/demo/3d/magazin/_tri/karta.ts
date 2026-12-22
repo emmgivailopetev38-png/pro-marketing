@@ -16,7 +16,7 @@ const PAT = 7.5; // секунди за целия маршрут
 const VALNA = 1.7;
 const VALNI = 4;
 
-export function napraviKarta(el: HTMLElement) {
+export function napraviKarta(el: HTMLElement, greshka: () => void) {
   let ugal = 0.5;
   let celUgal = 0.2;
   let mina = 0;
@@ -28,6 +28,7 @@ export function napraviKarta(el: HTMLElement) {
   const doto = new THREE.Vector3();
 
   const d = new Dvigatel(el, {
+    greshka,
     fov: 26,
     ekspozicia: 1.7,
     radiusAO: 0.16,

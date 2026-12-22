@@ -192,7 +192,9 @@ export function postroiSgrada(zala: ZalaKey, m: Materiali): Sgrada {
 
 /** Светлините за мебелите. Стените и подът са изпечени; тези дават форма и сенки на
     столовете. sasSenki — двигателят рисува карта на сенките (слънцето влиза само тогава). */
-export function svetlini(zala: ZalaKey, sasSenki = false, karta = 2048) {
+export function svetlini(zala: ZalaKey, sasSenki = false, leko = false) {
+  const karta = leko ? 1024 : 2048;
+  const slance = prozorci(zala).length > 0;
   const o = oborudvane(zala);
   const g = new THREE.Group();
   const senka = (l: THREE.DirectionalLight, razm: number) => {
@@ -213,9 +215,10 @@ export function svetlini(zala: ZalaKey, sasSenki = false, karta = 2048) {
   const gl = new THREE.DirectionalLight("#ffe9cf", o.golyama ? 1.15 : 0.8);
   gl.position.set(o.cx + 2.6, 10, o.d / 2 + 2.2);
   gl.target.position.set(o.cx, 0, o.d / 2);
-  senka(gl, 7);
+  // на телефон само една светлина хвърля сянка: слънцето, ако залата има прозорци
+  if (!(leko && slance)) senka(gl, 7);
   g.add(gl, gl.target);
-  if (prozorci(zala).length) {
+  if (slance) {
     const den = new THREE.DirectionalLight("#fff1dc", sasSenki ? 3.4 : 0.55);
     den.position.set(-8, 7.2, o.d / 2 + 4.6);
     den.target.position.set(o.sh * 0.42, 0, o.d / 2);

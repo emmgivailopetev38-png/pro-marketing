@@ -18,7 +18,7 @@ const RELSA = 1.98;
 
 type Myasto = { g: THREE.Group; id: string; baza: THREE.Vector3; cel: number; tek: number };
 
-export function napraviVitrina(el: HTMLElement, izbor: Produkt[], izberi: (id: string) => void, gotovo?: () => void) {
+export function napraviVitrina(el: HTMLElement, izbor: Produkt[], izberi: (id: string) => void, greshka: () => void, gotovo?: () => void) {
   const naRed = Math.ceil(izbor.length / 2);
   // на широк екран продуктите се разреждат, за да е пълен целият рафт
   const stapka = THREE.MathUtils.clamp(((2.03 * el.clientWidth) / Math.max(1, el.clientHeight) - 1) / Math.max(1, naRed - 1), STAPKA, 1.4);
@@ -33,6 +33,7 @@ export function napraviVitrina(el: HTMLElement, izbor: Produkt[], izberi: (id: s
   const kam = { y: 1.78, z: 4.7, gleda: 0.93, fov: 27.5 };
 
   const d = new Dvigatel(el, {
+    greshka,
     fov: kam.fov,
     ekspozicia: 1.42,
     radiusAO: 0.16,
@@ -80,7 +81,7 @@ export function napraviVitrina(el: HTMLElement, izbor: Produkt[], izberi: (id: s
   ], "#4a3a33");
   scena.environmentIntensity = 0.62;
   scena.add(new THREE.HemisphereLight("#fff0dc", "#4a3226", 0.3));
-  d.slance("#ffe6c4", 4.2, [-0.9, 5.2, 3], [0, 0.6, -0.2], LK, 5.2, telefon ? [2048, 512] : [4096, 1024]);
+  d.slance("#ffe6c4", 4.2, [-0.9, 5.2, 3], [0, 0.6, -0.2], LK, 5.2, telefon ? [1024, 512] : [4096, 1024]);
 
   tyalo();
   zakacheni();

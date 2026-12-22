@@ -15,7 +15,7 @@ import { DALG, doLiniya, lenta, PATYAT, poz, REKA, relef, SHIR, SLOI, sloeve } f
 const VALNI = 3;
 const VALNA = 1.8; // секунди
 
-export function napraviKarta(el: HTMLElement) {
+export function napraviKarta(el: HTMLElement, greshka: () => void) {
   let ugal = 0.42;
   let celUgal = 0.0;
   let mina = 0;
@@ -24,6 +24,7 @@ export function napraviKarta(el: HTMLElement) {
   const tabeli: ReturnType<typeof tabela>[] = [];
 
   const d = new Dvigatel(el, {
+    greshka,
     fov: 26,
     ekspozicia: 1.8,
     radiusAO: 0.22,

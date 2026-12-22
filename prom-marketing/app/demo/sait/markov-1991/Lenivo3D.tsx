@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { mozhe3D } from "./tri";
+
+/** Сцената го вика, ако WebGL не тръгне или контекстът падне: на нейно място идва резервата. */
+export const Greshka3D = createContext<() => void>(() => {});
 
 /** Зарежда 3D сцената чак когато стигнеш до нея. Без WebGL, на слаб телефон или при „Намали движението“ остава снимката. */
 export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rezhim, setRezhim] = useState<"chaka" | "3d" | "snimka">("chaka");
+  const greshka = useCallback(() => setRezhim("snimka"), []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -23,7 +27,8 @@ export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode;
     // на телефон далечната сцена се маха, за да не стоят три сцени в паметта едновременно
     const dalech = new IntersectionObserver(
       (e) => {
-        if (window.innerWidth >= 768 || e[e.length - 1].isIntersecting) return;
+        const telefon = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+        if (!telefon || e[e.length - 1].isIntersecting) return;
         setRezhim((r) => {
           if (r !== "3d") return r;
           el.style.minHeight = `${el.offsetHeight}px`; // страницата не подскача
@@ -31,7 +36,7 @@ export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode;
           return "chaka";
         });
       },
-      { rootMargin: "1000px 0px" },
+      { rootMargin: "600px 0px" },
     );
     dalech.observe(el);
     return () => {
@@ -41,7 +46,7 @@ export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode;
   }, []);
   return (
     <div ref={ref} className={className}>
-      {rezhim === "3d" ? children : rezerva}
+      {rezhim === "3d" ? <Greshka3D value={greshka}>{children}</Greshka3D> : rezerva}
     </div>
   );
 }
