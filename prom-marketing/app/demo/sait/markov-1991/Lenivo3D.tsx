@@ -31,7 +31,7 @@ export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode;
           return "chaka";
         });
       },
-      { rootMargin: "1600px 0px" },
+      { rootMargin: "1000px 0px" },
     );
     dalech.observe(el);
     return () => {
