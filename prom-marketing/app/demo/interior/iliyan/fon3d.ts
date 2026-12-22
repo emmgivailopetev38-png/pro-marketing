@@ -23,11 +23,25 @@ export function darvetaTekstura(): THREE.CanvasTexture {
     }
   };
   // задна редица (по-светла, по-висока), после предна (по-тъмна) и жив плет
-  for (let i = 0; i < 34; i++) korona((i / 34) * W + r() * 30, H * (0.42 + r() * 0.16), 34 + r() * 26, 50 + r() * 34, ["#6f8f5e", "#688a59", "#76956a"][i % 3]);
-  for (let i = 0; i < 46; i++) korona((i / 46) * W + r() * 26, H * (0.62 + r() * 0.12), 26 + r() * 20, 36 + r() * 22, ["#4f7343", "#466a3d", "#57794a"][i % 3]);
-  m.fillStyle = "#44663a";
+  // бледи и размити (далечни са): да не се четат като картон зад прозорците
+  m.filter = "blur(4px)";
+  for (let i = 0; i < 34; i++) korona((i / 34) * W + r() * 30, H * (0.42 + r() * 0.16), 34 + r() * 26, 50 + r() * 34, ["#93a890", "#8ca28a", "#9aae96"][i % 3]);
+  m.filter = "blur(3px)";
+  for (let i = 0; i < 46; i++) korona((i / 46) * W + r() * 26, H * (0.62 + r() * 0.12), 26 + r() * 20, 36 + r() * 22, ["#748e6c", "#6d8867", "#7b9472"][i % 3]);
+  m.fillStyle = "#6a8562";
   m.fillRect(0, H * 0.8, W, H * 0.2);
-  for (let i = 0; i < 160; i++) korona((i / 160) * W + r() * 8, H * 0.8, 10 + r() * 6, 8 + r() * 6, "#44663a");
+  for (let i = 0; i < 160; i++) korona((i / 160) * W + r() * 8, H * 0.8, 10 + r() * 6, 8 + r() * 6, "#6a8562");
+  // светли и тъмни петна вътре в короните (обем), без да пипат контура
+  m.globalCompositeOperation = "source-atop";
+  m.filter = "blur(6px)";
+  for (let i = 0; i < 260; i++) {
+    m.fillStyle = i % 2 ? "rgba(214,226,200,0.2)" : "rgba(52,74,52,0.18)";
+    m.beginPath();
+    m.ellipse(r() * W, H * (0.3 + r() * 0.6), 14 + r() * 22, 10 + r() * 16, 0, 0, Math.PI * 2);
+    m.fill();
+  }
+  m.globalCompositeOperation = "source-over";
+  m.filter = "none";
   const t = new THREE.CanvasTexture(c);
   t.wrapS = THREE.RepeatWrapping;
   t.repeat.set(3, 1);
@@ -37,8 +51,8 @@ export function darvetaTekstura(): THREE.CanvasTexture {
 
 // Пръстенът с дърветата около къщата.
 export function darvetaPrasten(cx: number, cz: number): Chast {
-  const g = new THREE.CylinderGeometry(40, 40, 9, 72, 1, true);
-  g.translate(cx, 4.5 - 0.4, cz);
+  const g = new THREE.CylinderGeometry(48, 48, 10, 72, 1, true);
+  g.translate(cx, 5 - 0.4, cz);
   return { g, mat: "darveta", svoiUv: true };
 }
 

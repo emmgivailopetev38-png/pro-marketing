@@ -62,6 +62,7 @@ export default function Scena3D(props: Scena3DProps) {
     const api: Scena3DApi = {
       snimka: () => m.snimka(),
       snimkaOt: (kade) => m.snimkaOt(kade),
+      snimkiOt: (kade, s) => m.snimkiOt(kade, s),
     };
     cb.current.onApi?.(api);
     return () => {

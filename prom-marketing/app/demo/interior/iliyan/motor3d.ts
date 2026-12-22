@@ -51,6 +51,7 @@ export class Motor {
   private vrataG = new THREE.Group();
   private wcG = new THREE.Group();
   private wcAlfa = 1;
+  private tiho = false;
   private ogRT: THREE.WebGLCubeRenderTarget | null = null;
   private ogStaro = true;
   private vrata: VhodnaVrata | null = null;
@@ -178,7 +179,16 @@ export class Motor {
 
   // ───────── пропсовете ─────────
 
+  // Грешка при строежа не оставя празно платно: излиза резервният план.
   zadaiProekt(p: Proekt, stilId: StilId = this.stil) {
+    try {
+      this.postroi(p, stilId);
+    } catch {
+      this.zagubi();
+    }
+  }
+
+  private postroi(p: Proekt, stilId: StilId) {
     if (this.mrtav) return;
     const t0 = performance.now();
     this.proekt = p;
@@ -359,6 +369,9 @@ export class Motor {
       k.quaternion.copy(poza.q);
       k.updateMatrixWorld();
       this.postaviTavan(poza.tavan);
+      // вътрешен кадър = вътрешна светлина, поляна и небе зад прозорците (и от „Отгоре“)
+      this.rezhimSceni(poza.tavan);
+      if (poza.tavan && this.ogStaro) this.snimaiOgledalo();
       if (this.vrata) this.vrataG.rotation.y = this.vrata.zatvoreno;
       this.tochkiG.visible = false;
       this.svet.podredi(k.position, !poza.tavan);
@@ -376,9 +389,33 @@ export class Motor {
       this.kach.razmer(r.domElement.width, r.domElement.height);
       this.postaviTavan(tavanBeshe);
       this.vrataG.rotation.y = vrataBeshe;
+      this.rezhimSceni(tavanBeshe);
       this.mrasno = true;
-      this.risuvai(true);
+      if (!this.tiho) this.risuvai(true);
       this.poiskai();
+    }
+  }
+
+  // Кадрите за листа на брокера: в стила на ВАРИАНТА, не в „Топла класика“ от разходката.
+  // Сцената се превключва веднъж, снима се и се връща, без междинен кадър на екрана.
+  snimkiOt(kade: (StaiaBtn | "otgore")[], stilV: StilId): (string | null)[] {
+    const p = this.proekt;
+    if (this.mrtav || !p) return kade.map(() => null);
+    const beshe = this.stil;
+    this.tiho = true;
+    try {
+      if (beshe !== stilV) this.postroi(p, stilV);
+      return kade.map((k) => this.snimkaOt(k));
+    } catch {
+      return kade.map(() => null);
+    } finally {
+      this.tiho = false;
+      try {
+        if (beshe !== stilV) this.postroi(p, beshe);
+        this.risuvai(true);
+      } catch {
+        this.zagubi();
+      }
     }
   }
 
@@ -416,6 +453,14 @@ export class Motor {
   private kadar = (t: number) => {
     this.raf = 0;
     if (this.mrtav) return;
+    try {
+      this.kadarV(t);
+    } catch {
+      this.zagubi();
+    }
+  };
+
+  private kadarV(t: number) {
     const ms = this.predishno ? t - this.predishno : 16;
     const dt = Math.min(0.1, ms / 1000);
     this.predishno = t;
@@ -436,12 +481,20 @@ export class Motor {
       this.risuvai(false);
       this.nasrochi();
     } else this.predishno = 0;
-  };
+  }
+
+  // Какво се вижда и как свети според това дали сме вътре или гледаме макета отгоре.
+  private rezhimSceni(vatre: boolean) {
+    this.okolnostG.visible = vatre;
+    // светлата „маса“ под макета е само за изгледа отгоре; вътре има поляна
+    for (const o of this.sgradaG.children) if (o.userData.mat === "zemya") o.visible = !vatre;
+    this.svet.rezhim(vatre);
+  }
 
   private podgotvi() {
     this.razmeri.mashtab(this.cssH, this.kamera.fov);
     const vatre = this.tavanG.visible;
-    this.okolnostG.visible = vatre;
+    this.rezhimSceni(vatre);
     // крилото на WC се стопява, докато си в него или на прага му
     const kp = this.kamera.position;
     const vWc = vatre && kp.x > 4.5 && kp.x < 6.0 && kp.z > 5.22 && kp.z < 6.6;
@@ -455,10 +508,7 @@ export class Motor {
       this.mrasno = true;
     }
     if (vatre && this.ogStaro) this.snimaiOgledalo();
-    // светлата „маса“ под макета е само за изгледа отгоре; вътре има поляна
-    for (const o of this.sgradaG.children) if (o.userData.mat === "zemya") o.visible = !vatre;
     this.tochkiG.visible = this.kam.vHod;
-    this.svet.rezhim(vatre);
     this.svet.podredi(this.kamera.position, !vatre);
     if (this.vrata) {
       const u = this.kam.vrataU;
@@ -475,7 +525,7 @@ export class Motor {
     this.ogStaro = false;
     const m = this.proekt?.mebeli.find((x) => x.vid === "ogledalo");
     if (!m) return;
-    this.ogRT ??= new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    this.ogRT ??= new THREE.WebGLCubeRenderTarget(512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     const kk = new THREE.CubeCamera(0.06, 30, this.ogRT);
     const dx = m.lice === "E" ? 1 : m.lice === "W" ? -1 : 0;
     const dz = m.lice === "N" ? -1 : m.lice === "S" ? 1 : dx ? 0 : 1;
@@ -488,7 +538,8 @@ export class Motor {
     for (const o of skrii) o.visible = true;
     const mt = this.mat.vzemi("ogledalo") as THREE.MeshStandardMaterial;
     mt.envMap = this.ogRT.texture;
-    mt.envMapIntensity = 0.7;
+    // снимката е в 8 бита (отрязана на 1,0): отражението не може да прегори и да хване bloom
+    mt.envMapIntensity = 0.85;
     mt.color.set("#cfd5d7");
     mt.roughness = 0.02;
     mt.needsUpdate = true;

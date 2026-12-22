@@ -144,15 +144,17 @@ export function fon(): THREE.CanvasTexture {
     }
     m.fillRect(0, y0, W, H - y0);
   };
-  m.filter = "blur(6px)";
-  sloi(H * 0.6, 30, "#a9bfa6", 0.9, 40, 70);
-  m.filter = "blur(3px)";
-  sloi(H * 0.66, 50, "#7f9d6c", 0.95, 70, 46);
-  sloi(H * 0.74, 40, "#5f8250", 0.95, 110, 30);
-  m.filter = "blur(2px)";
-  sloi(H * 0.82, 22, "#6f9156", 1, 160, 18);
+  // въздушна перспектива: далечното е по-бледо, по-синкаво и по-размито
+  m.filter = "blur(14px)";
+  sloi(H * 0.6, 30, "#bccbc6", 0.9, 40, 70);
+  m.filter = "blur(9px)";
+  sloi(H * 0.66, 50, "#9bb09b", 0.95, 70, 46);
+  m.filter = "blur(7px)";
+  sloi(H * 0.74, 40, "#829c80", 0.95, 110, 30);
+  m.filter = "blur(5px)";
+  sloi(H * 0.82, 22, "#7f9b6e", 1, 160, 18);
   m.filter = "none";
-  m.fillStyle = "#789a5c";
+  m.fillStyle = "#809c68";
   m.fillRect(0, H * 0.86, W, H);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = THREE.RepeatWrapping;

@@ -34,7 +34,9 @@ export function zadaiStil(id: StilId) {
   TEKUSHT = STILOVE[id];
 }
 
-const m = (ime: string, vid: Vid): MaterialInfo => ({ ime, vid });
+// Всичко в „Топла класика“ е наше предположение по рендерите му: казва се във всеки етикет.
+export const PO_RENDERITE = " (примерно, по рендерите ти)";
+const m = (ime: string, vid: Vid): MaterialInfo => ({ ime: ime + PO_RENDERITE, vid });
 
 const KLASIKA: Partial<Record<MatKlyuch, MaterialInfo>> = {
   pod: m("Под с вид на дъб, топъл кафяв, дъска 19 × 138 см", { tip: "parket", svetlo: "#8e6a48", osnova: "#735136", tamno: "#4c3422", daskaSh: 0.19, daskaD: 1.38, grub: 0.5 }),

@@ -112,8 +112,10 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[], ekstra: E
     const gornoMat: MatId = pc.y1 >= H - E ? "kapak" : "boyaStena";
     sbor(s, gornoMat).quad(P(pc.s0, pc.y1, c0), P(pc.s1, pc.y1, c0), P(pc.s1, pc.y1, c1), P(pc.s0, pc.y1, c1), [0, 1, 0]);
     if (pc.y0 > E) sbor(s, "boyaStena").quad(P(pc.s0, pc.y0, c0), P(pc.s1, pc.y0, c0), P(pc.s1, pc.y0, c1), P(pc.s0, pc.y0, c1), [0, -1, 0]);
-    sbor(s, "boyaStena").quad(P(pc.s0, pc.y0, c0), P(pc.s0, pc.y1, c0), P(pc.s0, pc.y1, c1), P(pc.s0, pc.y0, c1), N(-1, 0, 0));
-    sbor(s, "boyaStena").quad(P(pc.s1, pc.y0, c0), P(pc.s1, pc.y1, c0), P(pc.s1, pc.y1, c1), P(pc.s1, pc.y0, c1), N(1, 0, 0));
+    // челата на външна стена (ъгълът на къщата) са в обшивката на фасадата, не бели
+    const chelo = (kraj: boolean): MatId => (kraj && w.vid === "vanshna" ? "fasada" : "boyaStena");
+    sbor(s, chelo(pc.s0 <= a0 + E)).quad(P(pc.s0, pc.y0, c0), P(pc.s0, pc.y1, c0), P(pc.s0, pc.y1, c1), P(pc.s0, pc.y0, c1), N(-1, 0, 0), [0, 0, 0]);
+    sbor(s, chelo(pc.s1 >= a1 - E)).quad(P(pc.s1, pc.y0, c0), P(pc.s1, pc.y1, c0), P(pc.s1, pc.y1, c1), P(pc.s1, pc.y0, c1), N(1, 0, 0), [0, 0, 0]);
   }
 
   // плътните части за разходката: всичко без вратите

@@ -117,6 +117,8 @@ export class Kamera {
   private drzhi = new Set<Posoka>();
   private posledna: StaiaBtn | null = null;
   private pipnato = false;
+  private chakashta: StaiaBtn | null = null; // стая, натисната по време на преливане
+  private videoChaka = false; // видеото е поискано, преливането към него още тече
   private pat: THREE.CatmullRomCurve3;
   private gled: THREE.CatmullRomCurve3;
 
@@ -158,15 +160,27 @@ export class Kamera {
   zadaiRezhim(r: Scena3DRezhim, animirai: boolean) {
     if (r === this.rezhim) return;
     this.rezhim = r;
-    if (this.video) return;
+    // чакащото видео не се губи от смяна на изгледа (иначе бутонът стои на „Пауза“)
+    if (this.video || this.videoChaka) return;
+    this.chakashta = null;
     this.kamDoRezhim(animirai && !this.namaleno);
   }
 
   leti(staia: StaiaBtn, animirai: boolean) {
     this.posledna = staia;
     this.pipnato = true;
-    if (this.video || this.preliv) return;
+    if (this.video || this.videoChaka) return;
+    // по време на преливане (и в първата секунда на входа) натискането се изпълнява след него
+    if (this.preliv) {
+      this.chakashta = staia;
+      return;
+    }
     const anim = animirai && !this.namaleno;
+    // прекъснат полет: тръгваме от мястото, където камерата е СЕГА, не от старта му
+    if (this.polet && this.rezhim === "razhodka") {
+      this.postaviHod(this.hodOtKamera());
+      this.tavan = true;
+    }
     this.polet = null;
     if (this.rezhim === "otgore") {
       const o = this.orbitaStaia(staia);
@@ -193,6 +207,7 @@ export class Kamera {
     }
     if (v === "spryano") {
       this.videoSvarshi = false;
+      this.videoChaka = false;
       if (this.video) {
         this.video = null;
         this.slezVideo(animirai);
@@ -205,14 +220,19 @@ export class Kamera {
     }
     if (this.videoSvarshi) return;
     this.polet = null;
+    this.chakashta = null;
     // ако междувременно е спряно или на пауза, преливането го зачита
     const start = () => {
+      this.videoChaka = false;
       if (this.zhelano === "spryano") return;
       this.video = { s: this.zhelano === "pauza" ? "pauza" : "varvi", t: 0, dir: null };
       this.tavan = true;
     };
     if (!animirai || this.namaleno) start();
-    else this.preliv = { t: 0, skok: start };
+    else {
+      this.videoChaka = true;
+      this.preliv = { t: 0, skok: start };
+    }
   }
 
   drzhiPosoka(p: Posoka, on: boolean) {
@@ -285,6 +305,9 @@ export class Kamera {
       if (u >= 1) {
         this.preliv = null;
         this.prelivAlfa = 0;
+        const s = this.chakashta;
+        this.chakashta = null;
+        if (s && !this.video) this.leti(s, true);
       }
       akt = true;
     }
@@ -432,6 +455,12 @@ export class Kamera {
     this.otHod(this.hod);
   }
 
+  // Позата за ходене, прочетена от самата камера (по средата на полет).
+  private hodOtKamera(): Hod {
+    const e = new THREE.Euler().setFromQuaternion(this.kam.quaternion, "YXZ");
+    return { x: this.kam.position.x, y: this.kam.position.z, yaw: e.y, pitch: clamp(e.x, -1, 0.85), vis: this.kam.position.y };
+  }
+
   private kamDoRezhim(anim: boolean) {
     this.polet = null;
     this.preliv = null;
@@ -482,7 +511,11 @@ export class Kamera {
     const dt = kasoUgal(o1.theta - o0.theta);
     this.polet = {
       t: 0,
-      f: (u) => this.otOrbita({ cel: o0.cel.clone().lerp(o1.cel, u), theta: o0.theta + dt * u, phi: lerp(o0.phi, o1.phi, u), r: lerp(o0.r, o1.r, u) }),
+      f: (u) => {
+        // текущата орбита се помни на всеки кадър: прекъснат полет продължава оттук
+        this.orb = { cel: o0.cel.clone().lerp(o1.cel, u), theta: o0.theta + dt * u, phi: lerp(o0.phi, o1.phi, u), r: lerp(o0.r, o1.r, u) };
+        this.otOrbita(this.orb);
+      },
       krai: () => this.postaviOrbita(o1),
     };
   }

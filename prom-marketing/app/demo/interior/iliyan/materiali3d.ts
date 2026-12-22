@@ -199,7 +199,7 @@ export class Materiali {
       }
       if (k === "staklo") {
         mat.color.set(vid.tip === "plosko" || vid.tip === "boya" ? cvyatNaVid(vid) : "#d6e6ea").lerp(new THREE.Color("#cfe2e8"), 0.5);
-        mat.roughness = 0.06;
+        mat.roughness = 0.16; // без остри искри от лампите по стъклата
       }
       if (star?.tex) this.tx.pusni(star.tex);
       this.s.set(k, { vid: kluchVid, tex: novTex });

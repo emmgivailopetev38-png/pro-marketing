@@ -76,7 +76,7 @@ export function senkiPodMebeli(g: THREE.Group, mebeli: Mebel[], m: Materiali) {
 // Точките „ела тук“: по една във всяка стая + две в дневната.
 // Гледната точка на прага на WC (помещението е 1,39 × 0,99 м).
 export const WC_TOCHKA: [number, number] = [5.0, 5.66];
-export const WC_POGLED = { poz: [4.95, 5.54] as [number, number], gleda: [5.3, 6.3] as [number, number], pitch: -0.6, zum: 1.4 };
+export const WC_POGLED = { poz: [4.95, 5.54] as [number, number], gleda: [5.3, 6.3] as [number, number], pitch: -0.62, zum: 1.2 };
 
 const DOP_TOCHKI: [number, number][] = [
   WC_TOCHKA,

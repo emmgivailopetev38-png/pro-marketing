@@ -3,7 +3,7 @@
 // нищо не се измисля: няма ли марка, пише се само материалът.
 
 import type { MatKlyuch, MaterialInfo, Mebel, MebelVid } from "./tipove";
-import { ROLI, STILOVE, type StilId } from "./stil3d";
+import { PO_RENDERITE, ROLI, STILOVE, type StilId } from "./stil3d";
 
 export type BlizakEtiket = { zaglavie: string; redove: { rolya: string; ime: string; marka?: string }[] };
 
@@ -39,6 +39,8 @@ const IME: Record<MebelVid, string> = {
   kamina: "Камина",
 };
 
+const OREH = new Set<MebelVid>(["trapezMasa", "holnaMasa", "noshtnoShkafche", "stol"]);
+
 // Кои материали се виждат по мебела (освен mat и mat2).
 const OSHTE: Partial<Record<MebelVid, MatKlyuch[]>> = {
   kuhnyaDolen: ["plot", "metalMebeli"],
@@ -68,9 +70,12 @@ export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialI
     } else if ((k === "frontDolen" || k === "frontGoren") && m.vid !== "garderob") ime = `${st.frontIme} · ${info.ime}`;
     redove.push({ rolya, ime, marka: info.marka });
   };
+  // в „Топла класика“ масите, шкафчетата и столовете са нарисувани в тъмен орех (по рендерите)
+  const oreh = stilId === "klasika" && OREH.has(m.vid);
   if (m.vid === "kamina") redove.push({ rolya: "Облицовка", ime: "Естествен камък, редена зидария (примерно)" });
+  else if (oreh) redove.push({ rolya: "Дърво", ime: "Тъмен орех" + PO_RENDERITE });
   else dobavi(m.mat);
-  dobavi(m.mat2);
+  if (!oreh) dobavi(m.mat2);
   for (const k of OSHTE[m.vid] ?? []) dobavi(k);
   if (!redove.length) return null;
   return { zaglavie: IME[m.vid], redove: redove.slice(0, 4) };
