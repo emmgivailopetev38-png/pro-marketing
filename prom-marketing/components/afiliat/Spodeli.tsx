@@ -85,9 +85,9 @@ export function NovLink({ celi }: { celi: { path: string; ime: string }[] }) {
   return (
     <form action={act} className="flex max-w-[560px] flex-col gap-4">
       <Pole ime="cel" etiket="Към коя страница да води">
-        <select value={cel} onChange={(e) => setCel(e.target.value)} className={POLE} style={{ colorScheme: "dark" }}>
+        <select value={cel} onChange={(e) => setCel(e.target.value)} className={POLE}>
           {celi.map((c) => (
-            <option key={c.path} value={c.path} className="bg-[#0a0f1f]">
+            <option key={c.path} value={c.path}>
               {c.ime}
             </option>
           ))}
