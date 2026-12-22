@@ -10,6 +10,7 @@ import { RAZMERI, TAVAN } from "./danni";
 import type { Mebel } from "./tipove";
 import { Sbor, cilindar, kutiya, tuba, vartene, zavarti, type Chast } from "./geometria";
 import type { MatId } from "./materiali3d";
+import { stil } from "./stil3d";
 
 export type MebelCtx = {
   // Колко е далеч точка от плана (x, y) от най-близката стена, в метри.
@@ -19,16 +20,52 @@ export type MebelCtx = {
 const F = 0.018; // дебелина на фронта
 const G = 0.0035; // фугата между фронтовете
 
+// Дръжката според стила: скоба на две крачета, дълга тънка релса или топче.
 export function drazhka(ch: Chast[], x: number, y: number, z: number, dalzh: number, vert: boolean, mat: MatId = "metalMebeli") {
-  const w = vert ? 0.011 : dalzh;
-  const h = vert ? dalzh : 0.011;
-  ch.push({ g: kutiya(w, h, 0.011, x, y - h / 2, z + 0.024, 0.004), mat });
-  const k = dalzh / 2 - 0.02;
-  for (const s of [-1, 1]) {
-    const sx = vert ? x : x + s * k;
-    const sy = vert ? y + s * k : y;
-    ch.push({ g: kutiya(0.008, 0.008, 0.022, sx, sy - 0.004, z + 0.011, 0), mat });
+  const vid = mat === "metalMebeli" ? stil().drazhka : "skoba";
+  if (vid === "topche") {
+    const st = cilindar(0.006, 0.02, 0, 0, 0, 10);
+    zavarti(st, "x", Math.PI / 2);
+    st.translate(x, y, z);
+    const gl = cilindar(0.016, 0.014, 0, 0, 0, 20, 0.013);
+    zavarti(gl, "x", Math.PI / 2);
+    gl.translate(x, y, z + 0.02);
+    ch.push({ g: st, mat }, { g: gl, mat });
+    return;
   }
+  const L = vid === "relsa" ? dalzh * 1.25 : dalzh;
+  const deb = vid === "relsa" ? 0.008 : 0.012;
+  const prat = cilindar(deb / 2, L, 0, -L / 2, 0, 12);
+  if (!vert) zavarti(prat, "z", Math.PI / 2);
+  prat.translate(x, y, z + 0.028);
+  ch.push({ g: prat, mat });
+  const k = L / 2 - (vid === "relsa" ? 0.035 : 0.022);
+  for (const s of [-1, 1]) {
+    const kr = cilindar(deb / 2 - 0.0005, 0.028, 0, 0, 0, 10);
+    zavarti(kr, "x", Math.PI / 2);
+    kr.translate(vert ? x : x + s * k, vert ? y + s * k : y, z);
+    ch.push({ g: kr, mat });
+    const roz = cilindar(deb / 2 + 0.003, 0.003, 0, 0, 0, 12);
+    zavarti(roz, "x", Math.PI / 2);
+    roz.translate(vert ? x : x + s * k, vert ? y + s * k : y, z);
+    ch.push({ g: roz, mat });
+  }
+}
+
+// Едно крило или чело: рамка от фризове с вдлъбната плоча (рамков фронт) или гладко с фаска.
+function chelo(ch: Chast[], mat: MatId, a: number, b: number, y0: number, h: number, zLice: number) {
+  const w = b - a;
+  const cx = (a + b) / 2;
+  const R = 0.062;
+  if (stil().front !== "ramka" || w < 0.2 || h < 0.2) {
+    ch.push({ g: kutiya(w, h, F, cx, y0, zLice - F / 2, 0.0025), mat });
+    return;
+  }
+  ch.push({ g: kutiya(R, h, F, a + R / 2, y0, zLice - F / 2, 0.002), mat });
+  ch.push({ g: kutiya(R, h, F, b - R / 2, y0, zLice - F / 2, 0.002), mat });
+  ch.push({ g: kutiya(w - 2 * R + 0.002, R, F, cx, y0, zLice - F / 2, 0.002), mat });
+  ch.push({ g: kutiya(w - 2 * R + 0.002, R, F, cx, y0 + h - R, zLice - F / 2, 0.002), mat });
+  ch.push({ g: kutiya(w - 2 * R + 0.004, h - 2 * R + 0.004, F - 0.007, cx, y0 + R - 0.002, zLice - F / 2 - 0.0035, 0), mat });
 }
 
 export type Drazhki = "gore" | "dolu" | "sreda" | "niama";
@@ -56,10 +93,11 @@ export function frontove(
     for (let i = 0; i < n; i++) {
       const a = x0 + i * dw + G / 2;
       const b = x0 + (i + 1) * dw - G / 2;
-      ch.push({ g: kutiya(b - a, h - G, F, (a + b) / 2, y0 + G / 2, zLice - F / 2, 0.0015), mat });
+      chelo(ch, mat, a, b, y0 + G / 2, h - G, zLice);
       if (drazhki === "niama") continue;
       const dalzh = Math.min(0.16, h * 0.3);
-      const hx = n === 1 ? b - 0.04 : i % 2 === 0 ? b - 0.04 : a + 0.04;
+      const ot = stil().front === "ramka" ? 0.031 : 0.04;
+      const hx = n === 1 ? b - ot : i % 2 === 0 ? b - ot : a + ot;
       const hy = yDrazhka ?? (drazhki === "gore" ? y1 - 0.05 - dalzh / 2 : drazhki === "dolu" ? y0 + 0.05 + dalzh / 2 : (y0 + y1) / 2);
       drazhka(ch, hx, hy + dalzh / 2, zLice, dalzh, true);
     }
@@ -69,8 +107,8 @@ export function frontove(
     let y = y0;
     for (const dl of d) {
       const dh = (dl / sum) * h;
-      ch.push({ g: kutiya(w - G, dh - G, F, (x0 + x1) / 2, y + G / 2, zLice - F / 2, 0.0015), mat });
-      if (drazhki !== "niama") drazhka(ch, (x0 + x1) / 2, y + dh - 0.035, zLice, Math.min(0.32, w * 0.5), false);
+      chelo(ch, mat, x0 + G / 2, x1 - G / 2, y + G / 2, dh - G, zLice);
+      if (drazhki !== "niama") drazhka(ch, (x0 + x1) / 2, stil().front === "ramka" && dh >= 0.2 ? y + dh - 0.031 : y + dh - Math.min(0.045, dh / 2), zLice, Math.min(0.32, w * 0.5), false);
       y += dh;
     }
   }
@@ -178,7 +216,11 @@ export function kuhnyaGoren(m: Mebel): Chast[] {
   const x1 = sh / 2;
   if (pv === "absorbator") {
     frontove(ch, m.mat, x0, x1, 0.075, v, zL, "vrati", 1, "niama");
+    // абсорбаторът: изтеглящ се инокс панел с решетка и бутони
     ch.push({ g: kutiya(sh - 0.006, 0.062, 0.06, 0, 0.006, zL - 0.02, 0.003), mat: "inox" });
+    ch.push({ g: kutiya(sh - 0.02, 0.018, d + 0.1, 0, -0.012, 0.05, 0.004), mat: "inox" });
+    ch.push({ g: kutiya(sh - 0.12, 0.003, d - 0.08, 0, -0.014, 0.04, 0), mat: "cherno" });
+    for (const bx of [-0.06, 0, 0.06]) ch.push({ g: kutiya(0.018, 0.008, 0.004, bx, 0.028, zL + 0.012, 0.002), mat: "ekran" });
   } else if (pv === "mikrovalnova") {
     const mh = Math.min(0.39, v * 0.55);
     ch.push({ g: kutiya(sh - G, mh - G, 0.02, 0, G / 2, zL - 0.01, 0.002), mat: "inox" });
@@ -186,6 +228,8 @@ export function kuhnyaGoren(m: Mebel): Chast[] {
     ch.push({ g: kutiya(sh * 0.16, mh * 0.5, 0.003, sh * 0.34, mh * 0.25, zL + 0.001, 0.001), mat: "ekran" });
     frontove(ch, m.mat, x0, x1, mh, v, zL, "vrati", 1, "dolu");
   } else frontove(ch, m.mat, x0, x1, 0, v, zL, "vrati", sh > 0.6 ? 2 : 1, "dolu");
+  // LED лента под шкафа: свети надолу към плота
+  if (pv !== "absorbator") ch.push({ g: kutiya(sh - 0.06, 0.006, 0.014, 0, -0.006, zL - 0.07, 0), mat: "led" });
   return ch;
 }
 
@@ -331,13 +375,25 @@ export function mivkaBanya(m: Mebel): Chast[] {
   return ch;
 }
 
+// Огледало с LED подсветка зад ръба: светла рамка + сияние по стената.
 export function ogledalo(m: Mebel): Chast[] {
   const { sh, d, v } = m;
   const zb = -d / 2;
-  return [
+  const ch: Chast[] = [
     { g: kutiya(sh - 0.04, v - 0.04, 0.02, 0, 0.02, zb + 0.01, 0), mat: "cherno" },
+    { g: kutiya(sh + 0.012, v + 0.012, 0.004, 0, -0.006, zb + 0.016, 0.004), mat: "led" },
     { g: kutiya(sh, v, 0.006, 0, 0, zb + 0.023, 0.003), mat: "ogledalo" },
   ];
+  const sb = new Sbor();
+  const o = 0.22;
+  sb.quad([-sh / 2 - o, -o, zb + 0.003], [sh / 2 + o, -o, zb + 0.003], [sh / 2 + o, v + o, zb + 0.003], [-sh / 2 - o, v + o, zb + 0.003], [0, 0, 1], [0, 0, 0], [
+    [0, 0.5],
+    [1, 0.5],
+    [1, 0.5],
+    [0, 0.5],
+  ]);
+  ch.push({ g: sb.geometria(), mat: "siyanie", svoiUv: true });
+  return ch;
 }
 
 export function dush(m: Mebel, ctx: MebelCtx): Chast[] {
@@ -345,7 +401,10 @@ export function dush(m: Mebel, ctx: MebelCtx): Chast[] {
   const { sh, d } = m;
   const zb = -d / 2;
   ch.push({ g: kutiya(sh, 0.035, d, 0, 0, 0, 0.012, 2), mat: "keramika" });
-  ch.push({ g: kutiya(Math.min(0.6, sh - 0.3), 0.003, 0.06, 0, 0.035, zb + 0.12, 0), mat: "inox" });
+  // линеен сифон: инокс рамка с тъмни процепи
+  const sw = Math.min(0.6, sh - 0.3);
+  ch.push({ g: kutiya(sw, 0.003, 0.07, 0, 0.035, zb + 0.12, 0), mat: "inox" });
+  for (let i = 0; i < 9; i++) ch.push({ g: kutiya(sw / 12, 0.0005, 0.05, -sw / 2 + (sw * (i + 0.5)) / 9, 0.038, zb + 0.12, 0), mat: "cherno" });
   // стъкленият панел стои откъм по-близката до стена страна
   const [lx, ly] = lokalnoKamPlan(m, -sh / 2, d / 2);
   const [dx, dy] = lokalnoKamPlan(m, sh / 2, d / 2);
@@ -357,6 +416,11 @@ export function dush(m: Mebel, ctx: MebelCtx): Chast[] {
   const xSvoboden = otLyavo ? -sh / 2 + Lg : sh / 2 - Lg;
   ch.push({ g: kutiya(Lg, 2.0, 0.008, xs, 0.035, zs, 0), mat: "staklo" });
   ch.push({ g: kutiya(0.02, 2.0, 0.03, xStena, 0.035, zs, 0.002), mat: "metalSmesitel" });
+  // обковът: две стъклодържачи долу и кърпа на релса отвън
+  for (const fx of [0.25, 0.75]) ch.push({ g: kutiya(0.045, 0.03, 0.03, xs - Lg / 2 + Lg * fx, 0.035, zs, 0.003), mat: "metalSmesitel" });
+  ch.push({ g: cilindar(0.007, Lg * 0.6, 0, 0, 0, 10), mat: "metalSmesitel" });
+  zavarti(ch[ch.length - 1].g, "z", Math.PI / 2).translate(xs + Lg * 0.3, 1.0, zs + 0.045);
+  for (const kz of [0, 0.02]) ch.push({ g: kutiya(Lg * 0.42, 0.42 - kz * 4, 0.012, xs, 0.59 + kz * 4, zs + 0.039 + kz, 0.005, 2), mat: "vazglavnici" });
   ch.push({ g: kutiya(0.014, 0.014, d - 0.04, xSvoboden + (otLyavo ? -0.12 : 0.12), 1.99, 0.0, 0.004), mat: "metalSmesitel" });
   // душ системата на задната стена
   const xd = otLyavo ? sh * 0.12 : -sh * 0.12;

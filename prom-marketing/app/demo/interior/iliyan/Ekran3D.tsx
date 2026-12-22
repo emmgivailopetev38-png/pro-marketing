@@ -26,6 +26,8 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
   const [cyal, setCyal] = useState<Cyal>("ne");
   const [bavno, setBavno] = useState(false);
   const [dobaveni, setDobaveni] = useState(0);
+  // Първото, което вижда в 3D, е по неговите рендери; вариантите са един бутон встрани.
+  const [klasika, setKlasika] = useState(true);
 
   const { setStatus, setVideo, setApi } = d;
   const priGotovo = useCallback(() => setStatus("gotovo"), [setStatus]);
@@ -153,7 +155,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
               >
                 {PLAY} Влез в къщата
               </button>
-              <p>3D разходка в браузъра · вариант „{v.ime}“</p>
+              <p>3D разходка в браузъра · по рендерите, които прати</p>
             </div>
           </div>
         ) : null}
@@ -170,6 +172,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
             onGreshka={priGreshka}
             onApi={setApi}
             className={st.scena}
+            stil={klasika ? "klasika" : d.vhod.variant}
           />
         ) : null}
 
@@ -217,6 +220,21 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
       </div>
 
       <div className={st.kontroli}>
+        <div className={st.red3d}>
+          <button
+            type="button"
+            className={st.chip}
+            aria-pressed={klasika}
+            onClick={() => setKlasika((k) => !k)}
+          >
+            🏡 Топла класика
+          </button>
+          <p className={st.dreben} aria-live="polite">
+            {klasika
+              ? `3D-то е по рендерите, които прати. Сметката е за вариант ${v.id}.`
+              : `3D-то показва вариант ${v.id} „${v.ime}“.`}
+          </p>
+        </div>
         <div className={st.varianti} role="group" aria-label="Вариант">
           {VARIANTI.map((x) => (
             <button
@@ -224,7 +242,10 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
               type="button"
               className={st.variantBtn}
               aria-pressed={d.vhod.variant === x.id}
-              onClick={() => d.promeni({ variant: x.id })}
+              onClick={() => {
+                d.promeni({ variant: x.id });
+                setKlasika(false);
+              }}
             >
               <span className={st.mostra} aria-hidden="true">
                 {x.mostra.map((c) => (
@@ -319,7 +340,7 @@ export function Ekran3D({ d, skrit }: { d: Demo; skrit: boolean }) {
 
             <p className={st.podskazka}>
               {d.rezhim === "razhodka"
-                ? "Плъзни по картината, за да се огледаш. Ходиш със стрелките на екрана или на клавиатурата."
+                ? "Плъзни по картината, за да се огледаш. Докосни кръгче на пода, за да отидеш там, или мебел, за да я видиш отблизо."
                 : "Плъзни, за да завъртиш къщата. Бутоните със стаите те водят вътре."}
             </p>
           </>

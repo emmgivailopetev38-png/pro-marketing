@@ -112,7 +112,7 @@ function plafon(d: Detaili, x: number, z: number) {
   g.translate(x, H - 0.16, z);
   svetovniUv(g);
   d.tavan.push({ g, mat: "abazhur", svoiUv: true });
-  cil(d.tavan, 0.262, 0.006, x, H - 0.245, z, "krushka", 40);
+  cil(d.tavan, 0.262, 0.006, x, H - 0.245, z, "abazhur", 40);
   cil(d.tavan, 0.05, 0.075, x, H - 0.075, z, "metalMebeli", 20);
   d.iztochnici.push({ x, y: H - 0.42, z, sila: 2.6, obhvat: 5.5 });
 }

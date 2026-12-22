@@ -51,6 +51,7 @@ export type Dop =
   | "oblicovka" // каменната облицовка на камината
   | "tyul" // тънкото перде
   | "deking"
+  | "tapiceria" // тапицерията на таблата и столовете
   | "svesht"
   | "tochka"; // „ела тук“ на пода
 
@@ -251,7 +252,7 @@ export class Materiali {
     d("krushka", new THREE.MeshStandardMaterial({ color: "#fbf3e4", emissive: "#ffd9a6", emissiveIntensity: 7, roughness: 0.6 }));
     d("abazhur", this.sKarta("tkan", { color: "#efe6d6", roughness: 0.95, side: THREE.DoubleSide, emissive: "#ffcf96", emissiveIntensity: 0.55 }, 0.8));
     d("led", new THREE.MeshStandardMaterial({ color: "#fff1dc", emissive: "#ffd6a0", emissiveIntensity: 2.2, roughness: 0.7 }));
-    d("plamak", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff9a3c").multiplyScalar(3.2), transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide }));
+    d("plamak", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff8a2a").multiplyScalar(1.7), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     d("zhar", new THREE.MeshStandardMaterial({ color: "#2a1a12", emissive: "#ff5a1e", emissiveIntensity: 0.9, roughness: 1 }));
     const si = siyanieTekstura();
     const tr = treva();
@@ -273,6 +274,7 @@ export class Materiali {
     const dk = zayavka({ tip: "parket", svetlo: "#9a7a58", osnova: "#84674a", tamno: "#5d4733", daskaSh: 0.14, daskaD: 2.4, grub: 0.85 }, "obshto", TAVAN);
     const dkk = this.tx.vzemi(dk.kluch, dk.napravi);
     d("deking", new THREE.MeshStandardMaterial({ color: "#ffffff", map: dkk.map, normalMap: dkk.norm, roughnessMap: dkk.grub, roughness: 0.95 }));
+    d("tapiceria", this.sKarta("tkan", { color: "#ddd2c0", roughness: 0.96 }, 0.9));
     d("svesht", new THREE.MeshStandardMaterial({ color: "#f3ead8", roughness: 0.6, emissive: "#ffb878", emissiveIntensity: 0.25 }));
     d("tochka", new THREE.MeshBasicMaterial({ color: "#ffffff", map: tc, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     d("knigi1", new THREE.MeshStandardMaterial({ color: "#8d8273", roughness: 0.85 }));
