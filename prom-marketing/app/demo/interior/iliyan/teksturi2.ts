@@ -124,9 +124,10 @@ export function fon(): THREE.CanvasTexture {
   const r = rng(12);
   const [c, m] = kanava(W, H);
   const g = m.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#bcd3ea");
-  g.addColorStop(0.45, "#e4edf3");
-  g.addColorStop(0.62, "#f3f1e6");
+  g.addColorStop(0, "#6f9fd4");
+  g.addColorStop(0.3, "#a6c6e4");
+  g.addColorStop(0.52, "#dbe7ee");
+  g.addColorStop(0.62, "#efeee4");
   m.fillStyle = g;
   m.fillRect(0, 0, W, H);
   const sloi = (y0: number, amp: number, cv: string, alfa: number, br: number, rad: number) => {

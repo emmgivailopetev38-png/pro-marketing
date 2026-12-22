@@ -5,6 +5,7 @@
 // прекомпилират шейдърите при всяка смяна. Всичко е матово: без гланц и сияние.
 
 import { petnoTekstura, plamakTekstura } from "./ogan3d";
+import { darvetaTekstura, kupolTekstura } from "./fon3d";
 import * as THREE from "three";
 import { TAVAN, type Vid } from "./danni";
 import type { MatKlyuch, MaterialInfo } from "./tipove";
@@ -54,6 +55,8 @@ export type Dop =
   | "deking"
   | "iztrivalka"
   | "petno"
+  | "darveta"
+  | "kupol"
   | "pateka"
   | "tapiceria" // тапицерията на таблата и столовете
   | "svesht"
@@ -267,8 +270,8 @@ export class Materiali {
     const tc = tochkaTekstura();
     this.postoyanni.push(si, tr, fn, tc);
     d("siyanie", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.85), map: si, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    d("treva", new THREE.MeshStandardMaterial({ color: "#5b6b45", map: tr, roughness: 1 }));
-    d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.55), map: fn, side: THREE.BackSide, fog: false }));
+    d("treva", new THREE.MeshStandardMaterial({ vertexColors: true, color: "#5b6b45", map: tr, roughness: 1 }));
+    d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.3), map: fn, side: THREE.BackSide, fog: false }));
     for (const i of [1, 2, 3] as const) {
       const kt2 = kartina(i);
       this.postoyanni.push(kt2);
@@ -287,6 +290,12 @@ export class Materiali {
     const pt = petnoTekstura();
     this.postoyanni.push(pt);
     d("petno", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.7), map: pt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    const kp = kupolTekstura();
+    this.postoyanni.push(kp);
+    d("kupol", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.3), map: kp, side: THREE.BackSide, fog: false }));
+    const dv = darvetaTekstura();
+    this.postoyanni.push(dv);
+    d("darveta", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.05), map: dv, transparent: true, alphaTest: 0.5, side: THREE.BackSide, fog: false }));
     d("pateka", this.sKarta("obshto", { color: "#8f887c", roughness: 0.95 }, 1));
     d("iztrivalka", this.sKarta("kilim", { color: "#5d4a35", roughness: 1 }, 1));
     d("deking", new THREE.MeshStandardMaterial({ color: "#ffffff", map: dkk.map, normalMap: dkk.norm, roughnessMap: dkk.grub, roughness: 0.95 }));

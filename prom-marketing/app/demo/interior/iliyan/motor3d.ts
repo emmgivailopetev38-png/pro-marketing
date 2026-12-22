@@ -14,13 +14,13 @@ import { Kamera, FOV_OTGORE, hodimo, type Posoka } from "./kamera3d";
 import { Kachestvo, NIVA } from "./kachestvo3d";
 import { Materiali, type MatId } from "./materiali3d";
 import { geometriiNaMebel, type MebelCtx } from "./mebeli3d";
-import { dobaviChasti, dobaviSbori, dokosnato, izchistiGrupa, mebelPod, mrezha, prechki, senkiPodMebeli, tochkiPoPoda } from "./scena-chasti3d";
+import { WC_POGLED, WC_TOCHKA, dobaviChasti, dobaviSbori, dokosnato, izchistiGrupa, mebelPod, mrezha, prechki, senkiPodMebeli, tochkiPoPoda } from "./scena-chasti3d";
 import { postroiSgrada, type VhodnaVrata } from "./sgrada3d";
 import { materialiZaStil, zadaiStil, type StilId } from "./stil3d";
 import { Svetlini, type Iztochnik } from "./svetlini3d";
 import { Teksturi } from "./teksturi";
 import { postroiOkolnost, postroiVeranda } from "./vanshno3d";
-import { postroiVhodOtvan } from "./vhod-vanshno3d";
+import { FENER, postroiVhodOtvan } from "./vhod-vanshno3d";
 import { Vhod, jpeg } from "./vhod3d";
 
 // Светлината: ниско следобедно слънце през прозорците + топлите лампи. Кривата
@@ -49,6 +49,10 @@ export class Motor {
   private verandaG = new THREE.Group();
   private tochkiG = new THREE.Group();
   private vrataG = new THREE.Group();
+  private wcG = new THREE.Group();
+  private wcAlfa = 1;
+  private ogRT: THREE.WebGLCubeRenderTarget | null = null;
+  private ogStaro = true;
   private vrata: VhodnaVrata | null = null;
   private razmeri = new Razmeri();
   private kluchMebeli = "";
@@ -145,7 +149,7 @@ export class Motor {
     this.tavanG.visible = false;
     this.okolnostG.visible = false;
     this.tochkiG.visible = false;
-    this.scena.add(this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.okolnostG, this.verandaG, this.tochkiG, this.vrataG, this.razmeri.grupa);
+    this.scena.add(this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.okolnostG, this.verandaG, this.tochkiG, this.vrataG, this.wcG, this.razmeri.grupa);
     dobaviChasti(this.okolnostG, [...postroiOkolnost(), ...postroiVhodOtvan()], this.mat);
     dobaviChasti(this.verandaG, postroiVeranda(), this.mat);
 
@@ -184,7 +188,10 @@ export class Motor {
     const ks = JSON.stringify([stilId, p.stai, p.steni, p.otvori, p.akcentStena, p.mebeli.map((m) => [m.id, m.x, m.y, m.sh])]);
     if (ks !== this.kluchSgrada) {
       this.kluchSgrada = ks;
-      for (const g of [this.sgradaG, this.tavanG, this.vrataG]) izchistiGrupa(g);
+      this.wcG.traverse((o) => {
+        if (o instanceof THREE.Mesh) (o.material as THREE.Material).dispose();
+      });
+      for (const g of [this.sgradaG, this.tavanG, this.vrataG, this.wcG]) izchistiGrupa(g);
       const sg = postroiSgrada(p);
       sg.zona.mebeli = prechki(p.mebeli);
       this.kam.zona = sg.zona;
@@ -194,6 +201,14 @@ export class Motor {
       dobaviChasti(this.sgradaG, [...sg.chasti, ...dt.steni], this.mat);
       dobaviSbori(this.tavanG, sg.tavan, this.mat);
       dobaviChasti(this.tavanG, dt.tavan, this.mat);
+      dobaviChasti(this.wcG, sg.wcKrilo, this.mat);
+      this.wcG.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        const k = (o.material as THREE.Material).clone();
+        k.transparent = true;
+        o.material = k;
+      });
+      this.wcAlfa = 1;
       this.vrata = sg.vhodna;
       if (sg.vhodna) {
         dobaviChasti(this.vrataG, sg.vhodna.chasti, this.mat);
@@ -237,7 +252,10 @@ export class Motor {
       this.kam.zona.mebeli = prechki(p.mebeli);
       promyana = true;
     }
-    if (promyana) this.svet.zadaiIztochnici([...this.iztSgrada, ...iztochniciOtMebeli(p.mebeli)]);
+    if (promyana) {
+      this.svet.zadaiIztochnici([...this.iztSgrada, ...iztochniciOtMebeli(p.mebeli), FENER]);
+      this.ogStaro = true;
+    }
     if (this.razmeri.postroi(p.koti, p.etiketi, this.telefon)) promyana = true;
     if (promyana) {
       this.r.shadowMap.needsUpdate = true;
@@ -299,7 +317,8 @@ export class Motor {
     } else {
       const [x, z] = d.vid === "mebel" ? [d.t.x, d.t.z] : [d.x, d.z];
       this.krajBlizak();
-      this.kam.otidi(x, z);
+      if (d.vid === "tochka" && Math.hypot(x - WC_TOCHKA[0], z - WC_TOCHKA[1]) < 0.3) this.kam.otidiSPogled(WC_POGLED.poz, WC_POGLED.gleda, WC_POGLED.pitch, WC_POGLED.zum);
+      else this.kam.otidi(x, z);
     }
     this.poiskai();
   }
@@ -423,6 +442,19 @@ export class Motor {
     this.razmeri.mashtab(this.cssH, this.kamera.fov);
     const vatre = this.tavanG.visible;
     this.okolnostG.visible = vatre;
+    // крилото на WC се стопява, докато си в него или на прага му
+    const kp = this.kamera.position;
+    const vWc = vatre && kp.x > 4.5 && kp.x < 6.0 && kp.z > 5.22 && kp.z < 6.6;
+    const celAlfa = vWc ? 0 : 1;
+    if (Math.abs(celAlfa - this.wcAlfa) > 0.004) {
+      this.wcAlfa = Math.abs(celAlfa - this.wcAlfa) < 0.03 ? celAlfa : this.wcAlfa + (celAlfa - this.wcAlfa) * 0.2;
+      this.wcG.traverse((o) => {
+        if (o instanceof THREE.Mesh) (o.material as THREE.Material).opacity = this.wcAlfa;
+      });
+      this.wcG.visible = this.wcAlfa > 0.02;
+      this.mrasno = true;
+    }
+    if (vatre && this.ogStaro) this.snimaiOgledalo();
     // светлата „маса“ под макета е само за изгледа отгоре; вътре има поляна
     for (const o of this.sgradaG.children) if (o.userData.mat === "zemya") o.visible = !vatre;
     this.tochkiG.visible = this.kam.vHod;
@@ -436,6 +468,31 @@ export class Motor {
         this.r.shadowMap.needsUpdate = true;
       }
     }
+  }
+
+  // Огледалото отразява банята: еднократна кубична снимка от мястото му.
+  private snimaiOgledalo() {
+    this.ogStaro = false;
+    const m = this.proekt?.mebeli.find((x) => x.vid === "ogledalo");
+    if (!m) return;
+    this.ogRT ??= new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const kk = new THREE.CubeCamera(0.06, 30, this.ogRT);
+    const dx = m.lice === "E" ? 1 : m.lice === "W" ? -1 : 0;
+    const dz = m.lice === "N" ? -1 : m.lice === "S" ? 1 : dx ? 0 : 1;
+    kk.position.set(m.x + dx * 0.14, m.z + m.v / 2, m.y + dz * 0.14);
+    const og = this.mebeliG.children.find((o) => o.userData.mat === "ogledalo");
+    const skrii = [og, this.tochkiG, this.razmeri.grupa].filter((o): o is THREE.Object3D => !!o && o.visible);
+    for (const o of skrii) o.visible = false;
+    this.svet.podredi(kk.position, false);
+    kk.update(this.r, this.scena);
+    for (const o of skrii) o.visible = true;
+    const mt = this.mat.vzemi("ogledalo") as THREE.MeshStandardMaterial;
+    mt.envMap = this.ogRT.texture;
+    mt.envMapIntensity = 0.7;
+    mt.color.set("#cfd5d7");
+    mt.roughness = 0.02;
+    mt.needsUpdate = true;
+    this.r.shadowMap.needsUpdate = true;
   }
 
   private risuvai(barzo: boolean) {
@@ -497,7 +554,8 @@ export class Motor {
     this.ro?.disconnect();
     this.io?.disconnect();
     this.vhod.osvobodi();
-    for (const g of [this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.okolnostG, this.verandaG, this.tochkiG, this.vrataG]) izchistiGrupa(g);
+    for (const g of [this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.okolnostG, this.verandaG, this.tochkiG, this.vrataG, this.wcG]) izchistiGrupa(g);
+    this.ogRT?.dispose();
     this.razmeri.osvobodi();
     this.kach.osvobodi();
     this.mat.osvobodi();

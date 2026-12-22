@@ -43,6 +43,16 @@ export function plamakTekstura(): THREE.CanvasTexture {
   // много полупрозрачни слоеве един върху друг → меки ръбове без филтър
   for (let i = 0; i < 14; i++) ezik(30 + r() * (W - 60), 40 + r() * 40, 110 + r() * 110, 0.04, false);
   for (let i = 0; i < 8; i++) ezik(50 + r() * (W - 100), 20 + r() * 22, 60 + r() * 70, 0.035, true);
+  // яркото ядро в основата
+  for (let i = 0; i < 5; i++) {
+    const cx = 60 + r() * (W - 120);
+    const gz = m.createRadialGradient(cx, W - 14, 2, cx, W - 14, 46 + r() * 20);
+    gz.addColorStop(0, "rgba(255,244,200,0.5)");
+    gz.addColorStop(0.5, "rgba(255,190,90,0.22)");
+    gz.addColorStop(1, "rgba(255,120,20,0)");
+    m.fillStyle = gz;
+    m.fillRect(0, W - 90, W, 90);
+  }
   // меко затихване към страните и долу
   m.globalCompositeOperation = "destination-in";
   const s = m.createLinearGradient(0, 0, W, 0);
@@ -65,11 +75,11 @@ export function plamaci(shirina: number, y0: number, z0: number): THREE.BufferGe
   const izhod: THREE.BufferGeometry[] = [];
   const sloeve: [number, number, number, number, number, number][] = [
     // ширина, височина, x, z, завъртане, отместване на картинката (u)
-    [shirina, 0.34, 0, z0, 0, 0],
-    [shirina * 0.8, 0.28, 0.02, z0 + 0.035, 0.16, 0.31],
-    [shirina * 0.72, 0.3, -0.03, z0 - 0.03, -0.2, 0.57],
-    [shirina * 0.5, 0.2, 0.05, z0 + 0.06, 0.5, 0.13],
-    [shirina * 0.5, 0.22, -0.06, z0 + 0.05, -0.55, 0.74],
+    [shirina, 0.47, 0, z0, 0, 0],
+    [shirina * 0.8, 0.39, 0.02, z0 + 0.035, 0.16, 0.31],
+    [shirina * 0.72, 0.41, -0.03, z0 - 0.03, -0.2, 0.57],
+    [shirina * 0.5, 0.28, 0.05, z0 + 0.06, 0.5, 0.13],
+    [shirina * 0.5, 0.3, -0.06, z0 + 0.05, -0.55, 0.74],
   ];
   for (const [w, h, x, z, ug, du] of sloeve) {
     const g = new THREE.PlaneGeometry(w, h);

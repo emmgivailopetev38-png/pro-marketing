@@ -6,26 +6,33 @@ import * as THREE from "three";
 import { KASHTA, VERANDA } from "./danni";
 import { svetovniUv, type Chast } from "./geometria";
 import { kb } from "./detaili3d";
+import { darvetaPrasten, kupol } from "./fon3d";
 
 export function postroiOkolnost(): Chast[] {
   const ch: Chast[] = [];
   const cx = (KASHTA.x0 + KASHTA.x1) / 2;
   const cz = (KASHTA.y0 + KASHTA.y1) / 2;
-  const tr = new THREE.PlaneGeometry(120, 120);
+  const tr = new THREE.PlaneGeometry(120, 120, 80, 80);
   tr.rotateX(-Math.PI / 2);
   tr.translate(cx, -0.06, cz);
   svetovniUv(tr);
+  // тонът на тревата се мени на петна (по-сочно и по-сухо)
+  const tp = tr.getAttribute("position");
+  const tc = new Float32Array(tp.count * 3);
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i);
+    const z = tp.getZ(i);
+    const sh = Math.sin(x * 0.9 + 1.3) * Math.sin(z * 0.7 + 0.4) + 0.6 * Math.sin(x * 0.31 - z * 0.43) + 0.4 * Math.sin(x * 2.3 + z * 1.9);
+    const k = 0.88 + 0.13 * sh;
+    tc.set([k * (1 + 0.06 * sh), k, k * (1 - 0.1 * sh)], i * 3);
+  }
+  tr.setAttribute("color", new THREE.BufferAttribute(tc, 3));
   ch.push({ g: tr, mat: "treva", svoiUv: true });
   const nb = new THREE.CylinderGeometry(55, 55, 26, 64, 1, true);
   nb.translate(cx, 13 - 8.2, cz);
   ch.push({ g: nb, mat: "nebe", svoiUv: true });
-  const kap = new THREE.CircleGeometry(55, 48);
-  kap.rotateX(Math.PI / 2);
-  kap.translate(cx, 17.7, cz);
-  // капакът взима цвета на небето от горния ръб на панорамата
-  const uv = kap.getAttribute("uv");
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5, 0.995);
-  ch.push({ g: kap, mat: "nebe", svoiUv: true });
+  ch.push(kupol(cx, 17.7, cz, 55));
+  ch.push(darvetaPrasten(cx, cz));
   return ch;
 }
 

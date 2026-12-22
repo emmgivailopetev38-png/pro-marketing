@@ -557,6 +557,21 @@ export class Kamera {
     return true;
   }
 
+  // Отива в точка и гледа към друга (за тесни помещения с подбрана гледна точка).
+  otidiSPogled(poz: [number, number], gleda: [number, number], pitch: number, zum: number): boolean {
+    if (this.blokirano() || this.rezhim !== "razhodka") return false;
+    this.pipnato = true;
+    const h = hodOtTochki(poz, gleda);
+    h.pitch = pitch;
+    h.vis = 1.55;
+    if (vidimo(this.zona, this.hod.x, this.hod.y, h.x, h.y)) this.letiHod(h, zum);
+    else {
+      this.zum = zum;
+      this.prelivDo(h);
+    }
+    return true;
+  }
+
   // Близък план: приближава към точката (без да минава през стена) и гледа в нея.
   priblizhi(t: THREE.Vector3): boolean {
     if (this.blokirano() || this.rezhim !== "razhodka") return false;

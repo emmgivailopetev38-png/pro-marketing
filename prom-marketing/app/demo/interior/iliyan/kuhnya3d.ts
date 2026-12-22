@@ -387,18 +387,19 @@ export function ogledalo(m: Mebel): Chast[] {
   const zb = -d / 2;
   const ch: Chast[] = [
     { g: kutiya(sh - 0.04, v - 0.04, 0.02, 0, 0.02, zb + 0.01, 0), mat: "cherno" },
-    { g: kutiya(sh + 0.012, v + 0.012, 0.004, 0, -0.006, zb + 0.016, 0.004), mat: "led" },
+    { g: kutiya(sh + 0.036, v + 0.036, 0.012, 0, -0.018, zb + 0.012, 0.006), mat: "led" },
     { g: kutiya(sh, v, 0.006, 0, 0, zb + 0.023, 0.003), mat: "ogledalo" },
   ];
   const sb = new Sbor();
-  const o = 0.22;
+  const o = 0.34;
   sb.quad([-sh / 2 - o, -o, zb + 0.003], [sh / 2 + o, -o, zb + 0.003], [sh / 2 + o, v + o, zb + 0.003], [-sh / 2 - o, v + o, zb + 0.003], [0, 0, 1], [0, 0, 0], [
-    [0, 0.5],
-    [1, 0.5],
-    [1, 0.5],
-    [0, 0.5],
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
   ]);
-  ch.push({ g: sb.geometria(), mat: "siyanie", svoiUv: true });
+  const sg = sb.geometria();
+  ch.push({ g: sg, mat: "petno", svoiUv: true }, { g: sg.clone(), mat: "petno", svoiUv: true });
   return ch;
 }
 

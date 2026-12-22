@@ -13,8 +13,8 @@ import { kriloChasti, postaviKrilo, type VidKrilo } from "./vrati3d";
 export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[]; mebeli?: Pravoagalnik[] };
 // Входната врата е отделно (върти се на пантата, когато влизаш в къщата).
 export type VhodnaVrata = { chasti: Chast[]; x: number; z: number; y: number; zatvoreno: number; otvoreno: number };
-type Ekstra = { chasti: Chast[]; vhodna: VhodnaVrata | null };
-export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona; chasti: Chast[]; vhodna: VhodnaVrata | null };
+type Ekstra = { chasti: Chast[]; vhodna: VhodnaVrata | null; wcKrilo: Chast[] };
+export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona; chasti: Chast[]; vhodna: VhodnaVrata | null; wcKrilo: Chast[] };
 
 const H = TAVAN;
 const E = 1e-4;
@@ -46,7 +46,7 @@ export function postroiSgrada(p: Proekt): Sgrada {
   const steni: Sbori = new Map();
   const tavan: Sbori = new Map();
   const plaktni: Pravoagalnik[] = [];
-  const ekstra: Ekstra = { chasti: [], vhodna: null };
+  const ekstra: Ekstra = { chasti: [], vhodna: null, wcKrilo: [] };
   for (const w of p.steni) stena(steni, w, p, plaktni, ekstra);
   podove(steni, tavan, p);
   // земята около къщата (за изгледа отгоре)
@@ -55,7 +55,7 @@ export function postroiSgrada(p: Proekt): Sgrada {
   const R = 30;
   sbor(steni, "zemya").quad([cx - R, -0.012, cz - R], [cx + R, -0.012, cz - R], [cx + R, -0.012, cz + R], [cx - R, -0.012, cz + R], [0, 1, 0]);
   const stai = p.stai.flatMap((s) => (s.chasti.length ? s.chasti : [s.r]));
-  return { steni, tavan, zona: { stai, plaktni }, chasti: ekstra.chasti, vhodna: ekstra.vhodna };
+  return { steni, tavan, zona: { stai, plaktni }, chasti: ekstra.chasti, vhodna: ekstra.vhodna, wcKrilo: ekstra.wcKrilo };
 }
 
 // ───────── една стена ─────────
@@ -308,7 +308,8 @@ function vrata(o: StenaOtvor, info: Otvor | undefined, w: Stena, hor: boolean, c
     svetovniUv(c.g);
     c.svoiUv = true;
   }
-  ekstra.chasti.push(...kr);
+  // крилото на WC е отделно: скрива се, докато си вътре (иначе закрива помещението)
+  (o.id === "v-wc" ? ekstra.wcKrilo : ekstra.chasti).push(...kr);
 }
 
 // ───────── подове, тавани, меките ъгли ─────────
