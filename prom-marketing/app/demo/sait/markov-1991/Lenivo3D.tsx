@@ -20,7 +20,24 @@ export function Lenivo3D({ rezerva, children, className }: { rezerva: ReactNode;
       { rootMargin: "300px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // на телефон далечната сцена се маха, за да не стоят три сцени в паметта едновременно
+    const dalech = new IntersectionObserver(
+      (e) => {
+        if (window.innerWidth >= 768 || e[e.length - 1].isIntersecting) return;
+        setRezhim((r) => {
+          if (r !== "3d") return r;
+          el.style.minHeight = `${el.offsetHeight}px`; // страницата не подскача
+          io.observe(el);
+          return "chaka";
+        });
+      },
+      { rootMargin: "1600px 0px" },
+    );
+    dalech.observe(el);
+    return () => {
+      io.disconnect();
+      dalech.disconnect();
+    };
   }, []);
   return (
     <div ref={ref} className={className}>
