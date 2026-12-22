@@ -14,8 +14,8 @@ import { postroiSgrada, type Sgrada } from "./sgrada";
 
 /** Топли лунички и LED в голямата; дневна от прозорците в малката. */
 const SVETLINA: Record<"golyama" | "malka", Svetlina> = {
-  golyama: { tavan: 2.9, cvyat: "#fff0dc", otdolu: "#d6c9ba", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 1.35 },
-  malka: { tavan: 2.2, cvyat: "#ffeedb", otdolu: "#d2c7bb", den: { p: [-1, 0.5, 0.12], sila: 1.9, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 1.35 },
+  golyama: { tavan: 2.9, cvyat: "#fff3e4", otdolu: "#aaa59d", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 1.55 },
+  malka: { tavan: 2.2, cvyat: "#fff1e0", otdolu: "#aeaaa4", den: { p: [-1, 0.5, 0.12], sila: 2.4, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 1.55 },
 };
 
 export class Zalata {

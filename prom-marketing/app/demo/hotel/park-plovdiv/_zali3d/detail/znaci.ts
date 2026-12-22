@@ -109,14 +109,14 @@ export function folio(w: number) {
   const { c, ctx } = platno(w, w / 2);
   const m = w / 5;
   const y = (v: number) => (2.6 - v) * m * (w / 2 / (2.6 * m));
-  ctx.fillStyle = "rgba(226,232,228,0.80)";
+  ctx.fillStyle = "rgba(203,212,205,0.84)";
   ctx.fillRect(0, y(2.02), w, y(0) - y(2.02));
   // стъклото над фолиото носи съвсем лек зелен тон
   ctx.fillStyle = "rgba(190,205,198,0.10)";
   ctx.fillRect(0, 0, w, y(2.02));
   ctx.globalCompositeOperation = "destination-out";
-  ctx.strokeStyle = "rgba(0,0,0,0.75)";
-  ctx.lineWidth = w / 700;
+  ctx.strokeStyle = "rgba(0,0,0,0.95)";
+  ctx.lineWidth = w / 480;
   for (const [x, h, o, zh] of [
     [0.35, 1.62, 1, true],
     [0.92, 1.74, -1, false],

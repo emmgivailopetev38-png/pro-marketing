@@ -174,7 +174,7 @@ export function postroiSgrada(zala: ZalaKey, m: MatD, kk: Kach): Sgrada {
     const g = new THREE.Group();
     g.position.set(s < 0 ? vp.x0 : vp.x1, 0, d + STENA - 0.03);
     const kr = new Kup(m);
-    krilo(kr, (vp.x1 - vp.x0) / 2 - 0.004, vp.h - 0.012, -s);
+    krilo(kr, (vp.x1 - vp.x0) / 2 - 0.0008, vp.h - 0.012, -s);
     kr.gotovo(g);
     g.children.forEach((c) => (c.position.y = 0.006));
     grupa.add(g);

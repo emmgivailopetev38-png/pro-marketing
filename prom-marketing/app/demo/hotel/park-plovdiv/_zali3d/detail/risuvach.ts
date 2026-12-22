@@ -68,9 +68,9 @@ export class Risuvach {
      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
      void main(){
        vec3 c = mix(texture2D(a, vUv).rgb, texture2D(b, vUv).rgb, k) + texture2D(g, vUv).rgb * .10;
-       c = AgXToneMapping(c);
-       c = pow(max(c, 0.), vec3(1.16));
-       float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, .96);
+       c = AgXToneMapping(c * vec3(.965, 1., 1.035));
+       c = pow(max(c, 0.), vec3(1.3));
+       float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.);
        c = mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c));
        c += (h(gl_FragCoord.xy) - .5) * .011;
        gl_FragColor = vec4(c, 1.); }`,

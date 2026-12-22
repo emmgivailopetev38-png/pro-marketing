@@ -69,6 +69,7 @@ export class Motor {
     const r = this.r;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 1.75);
     r.setPixelRatio(this.dpr);
+    r.debug.checkShaderErrors = process.env.NODE_ENV !== "production" && !window.location.search.includes("merene");
     r.outputColorSpace = THREE.SRGBColorSpace;
     const c = r.domElement;
     c.className = klas;
@@ -177,8 +178,9 @@ export class Motor {
   }
 
   private postroiZala(key: ZalaKey) {
-    this.z?.osvobodi();
+    const stara = this.z;
     const z = new Zalata(key, { fino: !this.telefon }, this.namaleno, Math.min(this.telefon ? 4 : 8, this.r.capabilities.getMaxAnisotropy()));
+    stara?.koren.removeFromParent();
     this.z = z;
     this.scena.add(z.koren);
     this.kam.zadaiZala(key);
@@ -186,6 +188,8 @@ export class Motor {
     z.sg.etiket.visible = false;
     this.mark.mesh.visible = false;
     this.ris.sreda(z.o.cx, 1.45, z.o.d * 0.5);
+    // чак сега: общите шейдъри остават компилирани
+    stara?.osvobodi();
   }
 
   // ───────── разходката ─────────

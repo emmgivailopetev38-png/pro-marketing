@@ -12,7 +12,7 @@ import st from "./zali3d.module.css";
 export type Zali3DVatreProps = Zali3DProps & { onGreshka?: () => void };
 
 const GLEDKI: { g: Gledka; ime: string }[] = [
-  { g: "otzad", ime: "От вратата" },
+  { g: "otzad", ime: "Вход" },
   { g: "red", ime: "Последен ред" },
   { g: "tribuna", ime: "От сцената" },
   { g: "otgore", ime: "Отгоре" },

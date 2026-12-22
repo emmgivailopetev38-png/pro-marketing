@@ -177,7 +177,7 @@ export function profil(t: [number, number][], L: number) {
 }
 
 /** Възглавница w × h × d (h е дебелината, по y): мек кант и леко издуване. */
-export function vazglavka(w: number, h: number, d: number, nx: number, nz: number, izvivka = 0, kant = 0.45) {
+export function vazglavka(w: number, h: number, d: number, nx: number, nz: number, izvivka = 0, kant = 0.45, agli = 0.045) {
   let g: G = new THREE.BoxGeometry(w, h, d, nx, 2, nz);
   g.deleteAttribute("uv");
   g.deleteAttribute("normal");
@@ -189,7 +189,7 @@ export function vazglavka(w: number, h: number, d: number, nx: number, nz: numbe
     u = Math.sign(u) * (1 - (1 - Math.abs(u)) ** 1.5);
     v = Math.sign(v) * (1 - (1 - Math.abs(v)) ** 1.5);
     const e = (kant + (1 - kant) * (1 - Math.abs(u) ** 5) ** 0.5 * (1 - Math.abs(v) ** 5) ** 0.5) * (1 + 0.1 * (1 - u * u) * (1 - v * v));
-    const kt = 1 - 0.045 * u * u * v * v;
+    const kt = 1 - agli * u ** 4 * v ** 4;
     p.setXYZ(i, (u * w * kt) / 2, p.getY(i) * e + izvivka * u * u, (v * d * kt) / 2);
   }
   const m = mergeVertices(g, 1e-5);
@@ -238,7 +238,7 @@ export function pokrivkaKrag(r: number, y1: number, k: Kach, seed: number) {
   const pola = polaPoLiniya(lin, y1 - 0.006, k.fino ? 10 : 5, (s, t) => {
     const f = s * g + Math.sin(s * 3 + seed) * 1.1;
     const sila = 0.55 + 0.45 * Math.sin(s * 5 + seed * 2);
-    return 0.006 * Math.sin(Math.min(1, t * 8) * 1.57) + t ** 0.75 * (0.045 + 0.05 * sila * Math.sin(f));
+    return 0.006 * Math.sin(Math.min(1, t * 8) * 1.57) + t ** 0.6 * (0.05 + 0.075 * sila * (Math.sin(f) + 0.3 * Math.sin(2 * f + 0.6)));
   });
   const gore = new THREE.CircleGeometry(r + 0.004, k.fino ? 64 : 40);
   gore.rotateX(-Math.PI / 2);

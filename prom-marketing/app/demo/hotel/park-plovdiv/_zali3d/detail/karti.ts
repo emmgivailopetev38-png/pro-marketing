@@ -100,7 +100,11 @@ function vlakno(x: number, y: number, s: number, prav: number) {
   const fin = shum(x * 420 + s * 90, y * 5 + s * 40);
   const pora = Math.max(0, shum(x * 700 + s * 13, y * 11) - 0.66) * 2.6;
   const oblak = fbm(x * 3 + s * 11, y * 1.1 + s * 5);
-  return { t: prasten * 0.42 + fin * 0.28 + oblak * 0.3, pora };
+  // при правите нишки кръговете почти не личат — иначе плотът става на райета
+  const kp = 0.42 * (1 - prav) ** 1.4;
+  const ivici = shum(x * 95 + s * 21, y * 1.6 + s * 9);
+  const os = 1 - kp;
+  return { t: prasten * kp + os * (fin * 0.42 + ivici * 0.26 + oblak * 0.32), pora };
 }
 
 export interface DarvoP {
@@ -217,7 +221,7 @@ export function plat(w: number, n: number, cvyat: string, melanj: number, seed: 
     const a = Math.sin((x - xi) * Math.PI);
     const b = Math.sin((y - yi) * Math.PI);
     const h = gore ? a * (0.55 + 0.45 * b) : b * (0.55 + 0.45 * a);
-    const zr = gore ? shum(xi * 7.7 + seed, yi * 1.3) : shum(xi * 1.3 + 50, yi * 7.7 + seed);
+    const zr = 0.5 * (gore ? shum(xi * 7.7 + seed, yi * 1.3) : shum(xi * 1.3 + 50, yi * 7.7 + seed)) + 0.5 * shum(u * 256, v * 256 + seed);
     const k = (0.72 + h * 0.34) * (1 + (zr - 0.5) * melanj);
     for (let c = 0; c < 3; c++) o[c] = A[c] * k;
     o[3] = h;

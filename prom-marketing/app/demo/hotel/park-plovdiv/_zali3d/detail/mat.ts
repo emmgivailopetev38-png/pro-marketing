@@ -32,25 +32,48 @@ const svet = (map: THREE.Texture | null, cvyat: string, sila: number) =>
 const tamni = (map: THREE.Texture, sila: number) =>
   new THREE.MeshBasicMaterial({ map, color: new THREE.Color(sila, sila, sila), blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcColorFactor, transparent: true, depthWrite: false, toneMapped: false });
 
+/** Стъкло без пречупване: в средата прозрачно, по ръба плътно (както се вижда истинска чаша). */
+function stakleno(sreda: number, rab: number, p: Std) {
+  const m = mat({ transparent: true, depthWrite: false, ...p });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.2);
+       diffuseColor.a = clamp(mix(${sreda.toFixed(3)}, ${rab.toFixed(3)}, fr) + dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(.33)) * .8, 0., 1.);
+       #include <opaque_fragment>`,
+    );
+  };
+  m.customProgramCacheKey = () => `staklo${sreda}|${rab}`;
+  return m;
+}
+
+/** Сметнатите карти се пазят: връщането в другата зала е почти мигновено. На телефон — не, заради паметта. */
+const KESH = new Map<string, Karti>();
+
 export function napraviMat(golyama: boolean, ime: string, k: Kach) {
+  const pazi = (kl: string, fn: () => Karti) => {
+    if (!k.fino) return fn();
+    if (!KESH.has(kl)) KESH.set(kl, fn());
+    return kopie(KESH.get(kl)!);
+  };
   const W = k.fino ? 2048 : 1024;
   const H = k.fino ? 1024 : 512;
   const S = k.fino ? 512 : 256;
 
-  const lamK = darvo({ w: W, h: H, mx: 2.6, my: 3.2, svetlo: golyama ? "#c0946a" : "#b8916f", tamno: golyama ? "#7f573b" : "#795a44", dski: [19, 12, 23, 9, 16, 21, 11, 24, 14, 20, 17, 22, 10, 18], prav: 0.25, seed: golyama ? 3 : 5 });
-  const rebraK = darvo({ w: S * 2, h: H, mx: 0.8, my: 3.2, svetlo: golyama ? "#b2865d" : "#a88263", tamno: golyama ? "#6f4b33" : "#6b4f3c", dski: [1], prav: 0.6, seed: 31 });
-  const vrataK = darvo({ w: S * 2, h: H, mx: 0.9, my: 2.4, svetlo: "#5b3b28", tamno: "#2f1c12", dski: [1], prav: 0.35, seed: 9, gr: 0.5 });
-  const plotK = darvo({ w: S * 2, h: S * 2, mx: 0.9, my: 1.9, svetlo: golyama ? "#93735a" : "#bfa687", tamno: golyama ? "#6f5442" : "#8d7355", dski: [1], prav: 0.55, seed: 13, gr: 0.5 });
-  const korpusK = darvo({ w: S * 2, h: S * 2, mx: 0.8, my: 1.7, svetlo: "#5d4a42", tamno: "#372a26", dski: [1], prav: 0.9, seed: 17, gr: 0.56 });
-  const shiferK = boya(S, "#4b5058", "darvo", 5);
-  const mazK = boya(S, "#f3f0ea", "mazilka", 8);
-  const podK = plochki({ w: W / (k.fino ? 1 : 1), broi: 5, cvyat: golyama ? "#846552" : "#655049", petna: golyama ? "#5d4538" : "#41332d", fuga: golyama ? "#4a372b" : "#332620", seed: 21, gr: 0.55 });
-  const kremK = plochki({ w: W / 2, broi: 3, cvyat: "#ded1b8", petna: "#c3b090", fuga: "#94866f", seed: 22, gr: 0.52 });
-  const moketK = moket(W / 2, "#6a6c72", "#83858b", 3);
-  const chernPlat = plat(S, 28, "#2b2c30", 0.5, 4);
-  const sivPlat = plat(S, 26, "#7b7d82", 0.55, 6, 1.2);
-  const zavK = plat(S, 40, "#77747a", 0.28, 8, 0.8);
-  const lenK = plat(S, 44, "#f4f1ea", 0.08, 9, 0.6);
+  const lamK = pazi(`lamK${golyama}`, () => darvo({ w: W, h: H, mx: 2.6, my: 3.2, svetlo: golyama ? "#c0946a" : "#b8916f", tamno: golyama ? "#7f573b" : "#795a44", dski: [19, 12, 23, 9, 16, 21, 11, 24, 14, 20, 17, 22, 10, 18], prav: 0.25, seed: golyama ? 3 : 5 }));
+  const rebraK = pazi(`rebraK${golyama}`, () => darvo({ w: S * 2, h: S, mx: 0.8, my: 3.2, svetlo: golyama ? "#b2865d" : "#a88263", tamno: golyama ? "#6f4b33" : "#6b4f3c", dski: [1], prav: 0.6, seed: 31 }));
+  const vrataK = pazi("vrataK", () => darvo({ w: S * 2, h: S, mx: 0.9, my: 2.4, svetlo: "#5b3b28", tamno: "#2f1c12", dski: [1], prav: 0.35, seed: 9, gr: 0.5 }));
+  const plotK = pazi(`plotK${golyama}`, () => darvo({ w: S * 2, h: S, mx: 0.9, my: 1.9, svetlo: golyama ? "#93735a" : "#bfa687", tamno: golyama ? "#6f5442" : "#8d7355", dski: [1], prav: 0.55, seed: 13, gr: 0.5 }));
+  const korpusK = pazi("korpusK", () => darvo({ w: S * 2, h: S, mx: 0.8, my: 1.7, svetlo: "#5d4a42", tamno: "#372a26", dski: [1], prav: 0.9, seed: 17, gr: 0.56 }));
+  const shiferK = pazi("shiferK", () => boya(S, "#4b5058", "darvo", 5));
+  const mazK = pazi("mazK", () => boya(S, "#f3f0ea", "mazilka", 8));
+  const podK = pazi(`podK${golyama}`, () => plochki({ w: k.fino ? 1280 : 768, broi: 5, cvyat: golyama ? "#836549" : "#655049", petna: golyama ? "#5c4431" : "#41332d", fuga: golyama ? "#4a372b" : "#332620", seed: 21, gr: 0.55 }));
+  const kremK = pazi("kremK", () => plochki({ w: W / 2, broi: 3, cvyat: "#ded1b8", petna: "#c3b090", fuga: "#94866f", seed: 22, gr: 0.52 }));
+  const moketK = pazi("moketK", () => moket(W / 2, "#6a6c72", "#83858b", 3));
+  const chernPlat = pazi("chernPlat", () => plat(S, 28, "#2b2c30", 0.5, 4));
+  const sivPlat = pazi("sivPlat", () => plat(S, 26, "#7b7d82", 0.55, 6, 1.2));
+  const zavK = pazi("zavK", () => plat(S, 40, "#77747a", 0.28, 8, 0.8));
+  const lenK = pazi("lenK", () => plat(S, 44, "#f4f1ea", 0.08, 9, 0.6));
   const nd = nadpis("Екран");
   const zlatoZnak = Z.znakTex();
   const slaidT = slaid(ime);
@@ -74,19 +97,19 @@ export function napraviMat(golyama: boolean, ime: string, k: Kach) {
     korpusPrav: pbr(kopie(korpusK), 0.8, 1.7, { relef: 0.6 }),
     // метали
     stomana: mat({ color: "#b9bcc0", metalness: 1, roughness: 0.34 }),
-    chernMetal: mat({ color: "#1b1c1e", metalness: 0.35, roughness: 0.5 }),
+    chernMetal: mat({ color: "#26272a", roughness: 0.5 }),
     mesing: mat({ color: "#b98f4c", metalness: 1, roughness: 0.38 }),
-    cherno: mat({ color: "#17181a", roughness: 0.48 }),
+    cherno: mat({ color: "#1f2022", roughness: 0.48 }),
     byalo: mat({ color: "#ebeae6", roughness: 0.42 }),
     // тъкани
     stolPlat: pbr(golyama ? chernPlat : sivPlat, 0.09, 0.09, { relef: 0.9, sheen: 0.35, sheenRoughness: 0.7, sheenColor: new THREE.Color(golyama ? "#4a4c52" : "#a4a6ab") }),
     zavesa: pbr(zavK, 0.12, 0.12, { relef: 0.7, side: THREE.DoubleSide, sheen: 0.3, sheenRoughness: 0.8, sheenColor: new THREE.Color("#a09da6") }),
     pokrivka: pbr(lenK, 0.11, 0.11, { relef: 0.5, side: THREE.DoubleSide, sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color("#ffffff") }),
-    perde: mat({ color: "#fbfaf6", roughness: 0.95, transparent: true, opacity: 0.5, side: THREE.DoubleSide, emissive: new THREE.Color("#eef3f6"), emissiveIntensity: 0.32, depthWrite: false }),
+    perde: mat({ color: "#fbfaf6", roughness: 0.95, transparent: true, opacity: 0.5, side: THREE.DoubleSide, emissive: new THREE.Color("#eef3f6"), emissiveIntensity: 0.75, depthWrite: false }),
     // стъкло
-    staklo: mat({ color: "#dfe9e6", roughness: 0.06, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide }),
-    chasha: mat({ color: "#f3f8fa", roughness: 0.05, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 2.2 }),
-    butilka: mat({ color: "#cfe3f1", roughness: 0.09, transparent: true, opacity: 0.42, depthWrite: false, envMapIntensity: 1.8 }),
+    staklo: stakleno(0.07, 0.35, { color: "#aebdb6", roughness: 0.04, depthWrite: false, side: THREE.DoubleSide }),
+    chasha: stakleno(0.05, 0.85, { color: "#c4d2d8", roughness: 0.04, envMapIntensity: 1.6, side: THREE.DoubleSide }),
+    butilka: stakleno(0.16, 0.85, { color: "#a9cbe4", roughness: 0.07, envMapIntensity: 1.6 }),
     voda: mat({ color: "#dcebf2", roughness: 0.04, transparent: true, opacity: 0.35, depthWrite: false }),
     folio: mat({ map: Z.folio(k.fino ? 2048 : 1024), roughness: 0.75, transparent: true, depthWrite: false, side: THREE.DoubleSide }),
     // маса
@@ -111,7 +134,7 @@ export function napraviMat(golyama: boolean, ime: string, k: Kach) {
     // светлина
     led: new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff1dc").multiplyScalar(5) }),
     abazhur: mat({ color: "#f7ead2", roughness: 0.9, emissive: new THREE.Color("#ffcf94"), emissiveIntensity: 1.5, side: THREE.DoubleSide }),
-    navan: new THREE.MeshBasicMaterial({ map: Z.gradina(41), color: new THREE.Color("#ffffff").multiplyScalar(2.3) }),
+    navan: new THREE.MeshBasicMaterial({ map: Z.gradina(41), color: new THREE.Color("#ffffff").multiplyScalar(2.6) }),
     ivica: svet(Z.siyanie("lenta"), "#ffbf7d", 0.55),
     konus: svet(Z.siyanie("konus"), "#ffc88e", 0.5),
     krag: svet(Z.siyanie("krag"), "#ffe9cc", 0.42),

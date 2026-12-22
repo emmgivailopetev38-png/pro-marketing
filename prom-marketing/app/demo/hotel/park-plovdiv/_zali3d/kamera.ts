@@ -93,7 +93,7 @@ export class Kamera {
     }
     if (g === "red" && this.red) return kam(new THREE.Vector3(this.red.x, SEDNAL, this.red.z), o.cx, o.golyama ? 1.42 : 1.36, 0);
     // току до вратата, към екрана
-    return kam(new THREE.Vector3(o.cx, OCHI, o.d - (o.golyama ? 0.95 : 0.62)), o.cx, o.golyama ? 1.12 : 1.02, 0);
+    return kam(new THREE.Vector3(o.cx, OCHI, o.d - (o.golyama ? 0.95 : 0.62)), o.cx, o.golyama ? 0.86 : 0.8, 0);
   }
 
   private nachalo(): Poza {

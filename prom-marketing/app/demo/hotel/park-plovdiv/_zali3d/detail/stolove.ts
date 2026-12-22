@@ -8,8 +8,8 @@ import { cil, kut, mesti, skos, slei, traba, vazglavka, type Kach, type T3 } fro
 type G = THREE.BufferGeometry;
 
 /** Възглавница, изправена като облегалка: дебелината става по z, наклон назад rx. */
-function oblegalka(w: number, h: number, deb: number, nx: number, ny: number, izv: number, rx: number, x: number, y: number, z: number) {
-  const g = vazglavka(w, deb, h, nx, ny, izv);
+function oblegalka(w: number, h: number, deb: number, nx: number, ny: number, izv: number, rx: number, x: number, y: number, z: number, agli = 0.07) {
+  const g = vazglavka(w, deb, h, nx, ny, izv, 0.36, agli);
   g.rotateX(-Math.PI / 2);
   g.rotateX(rx);
   return mesti(g, x, y, z);
@@ -20,7 +20,7 @@ function stolGolyama(k: Kach) {
   const rad = k.fino ? 8 : 5;
   const plat: G[] = [];
   const met: G[] = [];
-  plat.push(mesti(vazglavka(0.46, 0.05, 0.43, n, n, 0.006, 0.55), 0, 0.462, -0.015));
+  plat.push(mesti(vazglavka(0.46, 0.052, 0.43, n, n, 0.006, 0.5, 0.09), 0, 0.462, -0.015));
   // облегалката е обла: краищата идват напред
   plat.push(oblegalka(0.45, 0.31, 0.042, n, k.fino ? 6 : 4, 0.045, 0.16, 0, 0.72, 0.232));
   // пластмасовият гръб
@@ -44,19 +44,19 @@ function stolMalka(k: Kach) {
   const met: G[] = [];
   const S = 0.24;
   // седалката: две възглавници и челен валик — между тях личи шевът
-  for (const s of [-1, 1]) plat.push(mesti(vazglavka(S, 0.085, 0.37, n, n, 0, 0.5), (s * S) / 2, 0.45, 0.015));
-  plat.push(mesti(vazglavka(0.482, 0.09, 0.1, n + 2, 4, 0, 0.55), 0, 0.446, -0.205));
+  for (const s of [-1, 1]) plat.push(mesti(vazglavka(S, 0.105, 0.37, n, n, 0, 0.42, 0.05), (s * S) / 2, 0.45, 0.015));
+  plat.push(mesti(vazglavka(0.482, 0.105, 0.115, n + 2, 5, 0, 0.45, 0.1), 0, 0.446, -0.205));
   plat.push(kut(0.45, 0.03, 0.42, 0, 0.415, -0.01));
   // облегалката: две долни и горна възглавница, леко назад
-  for (const s of [-1, 1]) plat.push(oblegalka(S, 0.3, 0.07, n, n, 0, 0.17, (s * S) / 2, 0.63, 0.222));
-  plat.push(oblegalka(0.482, 0.185, 0.08, n + 2, n, 0.012, 0.2, 0, 0.862, 0.262));
+  for (const s of [-1, 1]) plat.push(oblegalka(S, 0.3, 0.1, n, n, 0, 0.17, (s * S) / 2, 0.63, 0.222));
+  plat.push(oblegalka(0.485, 0.2, 0.115, n + 2, n, 0.012, 0.2, 0, 0.862, 0.262, 0.13));
   plat.push(oblegalka(0.462, 0.46, 0.03, n, 4, 0, 0.18, 0, 0.72, 0.268));
   // рамката-шейна: два извити пръта отстрани
   for (const s of [-1, 1]) {
     const x = s * 0.215;
     const pr: T3[] = [[x * 0.86, 0.405, -0.17], [x, 0.0085, -0.235], [x, 0.0085, 0.235], [x * 0.86, 0.405, 0.13]];
     met.push(traba(pr, 0.0075, rad, 0.05));
-    met.push(traba([[x * 0.8, 0.405, 0.16], [x * 0.78, 0.5, 0.235], [x * 0.78, 0.7, 0.29]], 0.0075, rad, 0.05));
+    met.push(traba([[x * 0.8, 0.405, 0.16], [x * 0.78, 0.5, 0.205], [x * 0.78, 0.62, 0.235]], 0.0075, rad, 0.05));
   }
   met.push(traba([[-0.19, 0.402, -0.16], [0.19, 0.402, -0.16]], 0.0075, rad, 0), traba([[-0.19, 0.402, 0.13], [0.19, 0.402, 0.13]], 0.0075, rad, 0));
   return { plat: slei(plat), met: slei(met) };
