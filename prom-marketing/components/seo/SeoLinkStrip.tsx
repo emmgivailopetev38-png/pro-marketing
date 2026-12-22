@@ -1,18 +1,8 @@
 import Link from "next/link";
 import { ORG } from "@/lib/seo/site";
 
-/* =====================================================================
-   Лента с връзки за страниците, които нямат навигация и колонтитул.
-
-   Някои лендинги (например /partneri) са нарочно самостоятелни — без
-   меню и без футър, за да не разсейват. За търсачката обаче такава
-   страница е задънена улица: получава авторитет и не го предава на
-   никого. Google чете това като сигнал, че страницата е откъсната от
-   сайта.
-
-   Лентата е дискретна, стои най-отдолу и решава точно това, без да
-   връща цялото меню обратно.
-   ===================================================================== */
+/* Лента с връзки към останалите услуги, най-отдолу на /partneri. От 22.12.2026
+   страницата има общото меню и футър, а лентата е в зелената гама. */
 
 const DEFAULT_LINKS = [
   { href: "/ai-avtomatizacia", label: "AI автоматизация" },
@@ -35,43 +25,18 @@ export function SeoLinkStrip({
   title?: string;
 }) {
   return (
-    <section
-      aria-label={title}
-      style={{
-        borderTop: "1px solid rgba(255,255,255,.08)",
-        background: "#05070d",
-        padding: "44px 24px 52px",
-      }}
-    >
-      <div style={{ maxWidth: 1120, margin: "0 auto" }}>
-        <p
-          style={{
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 11,
-            letterSpacing: ".2em",
-            textTransform: "uppercase",
-            color: "rgba(255,255,255,.38)",
-            marginBottom: 16,
-          }}
-        >
-          {title}
-        </p>
-        <nav style={{ display: "flex", flexWrap: "wrap", gap: "10px 22px" }}>
+    <section aria-label={title} className="border-b border-[var(--pm-line)] bg-[var(--pm-soft)] py-12">
+      <div className="v2-wrap">
+        <p className="vc-etiket">{title}</p>
+        <nav aria-label={title} className="flex flex-wrap gap-x-7 gap-y-1">
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              style={{ fontSize: 15, color: "rgba(255,255,255,.66)", textDecoration: "none" }}
-            >
+            <Link key={l.href} href={l.href} className="pm-link">
               {l.label}
             </Link>
           ))}
         </nav>
-        <p style={{ marginTop: 22, fontSize: 13, color: "rgba(255,255,255,.3)" }}>
-          {ORG.legalName} · {ORG.city}, България ·{" "}
-          <a href={`tel:${ORG.phone}`} style={{ color: "rgba(255,255,255,.55)" }}>
-            {ORG.phoneDisplay}
-          </a>
+        <p className="vc-malki mt-5">
+          {ORG.legalName} · {ORG.city}, България · <a className="whitespace-nowrap" href={`tel:${ORG.phone}`}>{ORG.phoneDisplay}</a>
         </p>
       </div>
     </section>

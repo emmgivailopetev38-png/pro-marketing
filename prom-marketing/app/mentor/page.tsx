@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 
 const MODULES = [
   {
@@ -89,126 +91,56 @@ const FAQ = [
 
 export default function MentorPage() {
   return (
-    <main className="font-[family-name:var(--font-body)] text-[var(--color-text-primary)]">
+    <main data-v2>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(139, 92, 246, 1) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 92, 246, 1) 1px, transparent 1px)",
-            backgroundSize: "70px 70px",
-          }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 20% 25%, rgba(139, 92, 246, 0.20) 0%, transparent 50%), radial-gradient(ellipse at 80% 75%, rgba(250, 204, 21, 0.08) 0%, transparent 45%)",
-          }}
-        />
-
-        <div className="relative mx-auto flex min-h-[92vh] max-w-5xl flex-col justify-center px-6 py-32 md:px-12">
-          <p className="mb-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Менторска програма · 1-на-1
-          </p>
-
-          <h1 className="font-[family-name:var(--font-editorial)] text-[clamp(36px,6vw,72px)] font-extrabold leading-[1.05] tracking-tight">
-            <span style={{ color: "var(--color-text-primary)" }}>4 месеца до </span>
-            <span
-              style={{
-                color: "transparent",
-                backgroundImage: "linear-gradient(135deg, #a78bfa, #8b5cf6 50%, #7c3aed)",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-              }}
-            >
-              AI системи
-            </span>
-            <span style={{ color: "var(--color-text-primary)" }}> в реалния ти живот.</span>
-          </h1>
-
-          <p className="mt-6 inline-block w-fit rounded-full border border-[var(--color-border-bright)] bg-[rgba(139,92,246,0.10)] px-4 py-1.5 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-[var(--color-violet-bright)]">
-            🧠 AI · автоматизация · CRM маркетинг
-          </p>
-
-          <div className="mt-12 max-w-2xl">
-            <p className="text-lg leading-relaxed text-[var(--color-text-secondary)] md:text-xl">
+      <section className="v2-section vc-geroy vc-meko">
+        <div className="v2-wrap vc-dva">
+          <div>
+            <span className="v2-eyebrow">Менторска програма · 1-на-1</span>
+            <h1 className="pm-hero-h1">
+              4 месеца до <span className="v2-grad">AI системи</span> в реалния ти живот.
+            </h1>
+            <p className="mt-5 text-[17px] font-bold text-[var(--pm-g)]">🧠 AI · автоматизация · CRM маркетинг</p>
+            <p className="pm-hero-sub !mt-4">
               16 седмични 1-на-1 сесии. Аз и ти. Изграждаш{" "}
-              <span className="font-[family-name:var(--font-editorial)] font-bold text-[var(--color-text-primary)]">
-                реални AI системи
-              </span>{" "}
-              — за твоя бизнес или като нов твой бизнес. Без теория без приложение.
+              <strong className="text-[var(--pm-ink)]">реални AI системи</strong> — за твоя бизнес или като нов
+              твой бизнес. Без теория без приложение.
             </p>
-          </div>
 
-          <div className="mt-14 flex items-center gap-6">
-            <div aria-hidden className="h-px w-12" style={{ background: "var(--color-violet-bright)" }} />
-            <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-[var(--color-text-tertiary)]">
-              С Ивайло Петев · „ПроМаркетинг" ЕООД
-            </p>
-          </div>
-
-          <div className="mt-20 flex flex-wrap gap-4">
-            <a
-              href="#usloviya"
-              className="inline-flex items-center gap-2 rounded-full border-2 px-6 py-3 text-sm font-bold uppercase tracking-[0.15em] transition-colors"
-              style={{
-                borderColor: "var(--color-violet-bright)",
-                color: "var(--color-violet-bright)",
-                background: "rgba(139, 92, 246, 0.10)",
-              }}
-            >
-              💎 Виж условията
-              <span aria-hidden>↓</span>
-            </a>
-            <a
-              href="#modules"
-              className="inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm uppercase tracking-[0.15em] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-violet-bright)] hover:text-[var(--color-violet-bright)]"
-              style={{ borderColor: "var(--color-border-default)" }}
-            >
-              📚 4 месеца · 16 сесии
-            </a>
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.15em] text-[var(--color-text-tertiary)] transition-colors hover:text-[var(--color-violet-bright)]"
-            >
-              Запази безплатен разговор
-              <span aria-hidden>→</span>
+            <div className="vc-butoni">
+              <a href="#usloviya" className="pm-btn">
+                💎 Виж условията <span aria-hidden>↓</span>
+              </a>
+              <a href="#modules" className="pm-btn-sec">
+                📚 4 месеца · 16 сесии
+              </a>
+            </div>
+            <Link href="/booking" className="pm-link mt-4">
+              Запази безплатен разговор&nbsp;<span aria-hidden>→</span>
             </Link>
+            <p className="vc-pod !mt-3">С Ивайло Петев · „ПроМаркетинг&quot; ЕООД</p>
           </div>
+
+          {/* 22.12.2026 — стъпалата на уменията: маркетинг → реклами → имейли → CRM → AI агенти */}
+          <Scena3D vid="ekspert" razmer="golyama" className="vc-scena" />
         </div>
       </section>
 
       {/* FOR WHO */}
-      <section className="relative border-t border-[var(--color-border-default)] py-32">
-        <div className="mx-auto max-w-5xl px-6 md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            За кого е програмата
-          </p>
-          <h2 className="mb-16 max-w-3xl font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            Подходяща ли е <span className="text-[var(--color-violet-bright)]">за теб</span>?
-          </h2>
-
-          <div className="grid gap-6 md:grid-cols-3">
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <div className="v2-head">
+            <span className="v2-eyebrow">За кого е програмата</span>
+            <h2 className="v2-title-plain">
+              Подходяща ли е <span className="v2-grad">за теб</span>?
+            </h2>
+          </div>
+          <div className="vc-r3">
             {FOR_WHO.map((f, i) => (
-              <div
-                key={i}
-                className="rounded-2xl border p-6"
-                style={{
-                  borderColor: "var(--color-border-default)",
-                  background: "rgba(139, 92, 246, 0.04)",
-                }}
-              >
-                <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--color-violet-bright)]">
-                  0{i + 1}
-                </p>
-                <h3 className="mb-3 font-[family-name:var(--font-editorial)] text-xl font-bold leading-tight">
-                  {f.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{f.body}</p>
+              <div key={i} className="v2-card vc-karta">
+                <p className="vc-etiket !mt-0">0{i + 1}</p>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
               </div>
             ))}
           </div>
@@ -216,47 +148,29 @@ export default function MentorPage() {
       </section>
 
       {/* MODULES */}
-      <section
-        id="modules"
-        className="relative border-t border-[var(--color-border-default)] py-32"
-        style={{ background: "rgba(139, 92, 246, 0.02)" }}
-      >
-        <div className="mx-auto max-w-5xl px-6 md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Структура · 4 месеца
-          </p>
-          <h2 className="mb-4 max-w-3xl font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            16 сесии. От <span className="text-[var(--color-violet-bright)]">нулата</span> до{" "}
-            <span className="text-[var(--color-gold)]">работещ AI продукт</span>.
-          </h2>
-          <p className="mb-16 max-w-3xl text-base leading-relaxed text-[var(--color-text-secondary)]">
-            Седмично по 60 минути в Google Meet. Между сесиите — Telegram канал за бързи въпроси и
-            преглед на това, което изграждаш.
-          </p>
+      <section id="modules" className="v2-section vc-meko scroll-mt-20">
+        <div className="v2-wrap">
+          <div className="v2-head">
+            <span className="v2-eyebrow">Структура · 4 месеца</span>
+            <h2 className="v2-title-plain">
+              16 сесии. От нулата до <span className="v2-grad">работещ AI продукт</span>.
+            </h2>
+            <p className="v2-sub">
+              Седмично по 60 минути в Google Meet. Между сесиите — Telegram канал за бързи въпроси и
+              преглед на това, което изграждаш.
+            </p>
+          </div>
 
-          <div className="space-y-6">
+          <div className="vc-r2">
             {MODULES.map((m, i) => (
-              <div
-                key={i}
-                className="rounded-2xl border p-8"
-                style={{
-                  borderColor: "var(--color-border-default)",
-                  background: "rgba(15, 10, 30, 0.50)",
-                }}
-              >
-                <div className="mb-4 flex flex-wrap items-baseline gap-4">
-                  <span className="rounded-full border border-[var(--color-violet-bright)] bg-[rgba(139,92,246,0.10)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--color-violet-bright)]">
-                    {m.n}
-                  </span>
-                  <h3 className="font-[family-name:var(--font-editorial)] text-2xl font-bold leading-tight md:text-3xl">
-                    {m.title}
-                  </h3>
-                </div>
-                <p className="mb-5 text-base leading-relaxed text-[var(--color-text-secondary)]">{m.body}</p>
-                <ul className="space-y-2">
+              <div key={i} className="v2-card vc-karta">
+                <p className="vc-etiket !mt-0">{m.n}</p>
+                <h3 className="!text-[22px]">{m.title}</h3>
+                <p>{m.body}</p>
+                <ul className="vc-spisak">
                   {m.bullets.map((b, j) => (
-                    <li key={j} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--color-text-primary)]">
-                      <span className="mt-1 text-[var(--color-violet-bright)]">▸</span>
+                    <li key={j}>
+                      <Check aria-hidden />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -268,29 +182,20 @@ export default function MentorPage() {
       </section>
 
       {/* INCLUDED */}
-      <section className="relative border-t border-[var(--color-border-default)] py-32">
-        <div className="mx-auto max-w-5xl px-6 md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Какво получаваш
-          </p>
-          <h2 className="mb-16 max-w-3xl font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            Не само сесии. <span className="text-[var(--color-violet-bright)]">Цяла екосистема</span>.
-          </h2>
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <div className="v2-head">
+            <span className="v2-eyebrow">Какво получаваш</span>
+            <h2 className="v2-title-plain">
+              Не само сесии. <span className="v2-grad">Цяла екосистема</span>.
+            </h2>
+          </div>
 
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="vc-r2 !gap-3">
             {INCLUDED.map((item, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-4 rounded-xl border p-5"
-                style={{
-                  borderColor: "var(--color-border-default)",
-                  background: "rgba(139, 92, 246, 0.04)",
-                }}
-              >
-                <span className="mt-0.5 inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-violet-bright)] text-[10px] font-bold text-[#080612]">
-                  ✓
-                </span>
-                <span className="text-sm leading-relaxed text-[var(--color-text-primary)]">{item}</span>
+              <li key={i} className="v2-card flex items-start gap-3.5 !px-5 !py-4 text-[17px] leading-normal text-[var(--pm-ink)]">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-[var(--pm-g)]" aria-hidden />
+                <span>{item}</span>
               </li>
             ))}
           </ul>
@@ -299,87 +204,49 @@ export default function MentorPage() {
 
       {/* УСЛОВИЯ — без цена: сайтът не показва цени (04.10.2026).
           Условията се уговарят на безплатния разговор. */}
-      <section
-        id="usloviya"
-        className="relative border-t border-[var(--color-border-default)] py-32"
-        style={{ background: "rgba(139, 92, 246, 0.04)" }}
-      >
-        <div className="mx-auto max-w-4xl px-6 md:px-12">
-          <p className="mb-4 text-center font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Условия
-          </p>
-          <h2 className="mb-16 text-center font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            <span className="text-[var(--color-violet-bright)]">4 месеца</span>, лично с мен.
-          </h2>
+      <section id="usloviya" className="v2-section pm-tamno scroll-mt-20">
+        <div className="v2-wrap">
+          <div className="v2-head is-center">
+            <span className="v2-eyebrow">Условия</span>
+            <h2 className="v2-title-plain">
+              <span className="v2-grad">4 месеца</span>, лично с мен.
+            </h2>
+          </div>
 
-          <div
-            className="rounded-3xl border-2 p-10 md:p-14"
-            style={{
-              borderColor: "var(--color-violet-bright)",
-              background: "linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(124, 58, 237, 0.06))",
-            }}
-          >
-            <div className="mb-8 text-center">
-              <p className="font-[family-name:var(--font-editorial)] text-6xl font-extrabold text-[var(--color-text-primary)] md:text-7xl">
+          <div className="vc-r2 mx-auto max-w-[920px]">
+            <div className="v2-card vc-karta justify-center text-center">
+              <p className="!mt-0 !text-[clamp(40px,3vw+20px,60px)] !leading-none font-extrabold !text-[var(--v2-ink)] [font-family:var(--pm-display)]">
                 16 сесии
               </p>
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.3em] text-[var(--color-text-tertiary)]">
-                1-на-1 · онлайн · за цялата 4-месечна програма
-              </p>
+              <p className="!mt-4">1-на-1 · онлайн · за цялата <span className="whitespace-nowrap">4-месечна</span> програма</p>
             </div>
-
-            <div
-              className="mb-8 rounded-xl border p-6 text-center"
-              style={{
-                borderColor: "var(--color-border-bright)",
-                background: "rgba(139, 92, 246, 0.06)",
-              }}
-            >
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--color-violet-bright)]">
-                Как започваме
-              </p>
-              <p className="mt-2 font-[family-name:var(--font-editorial)] text-2xl font-bold text-[var(--color-text-primary)]">
-                Безплатен 60-мин разговор
-              </p>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                Ако усетим, че си пасваме — уговаряме условията и датата на старта.
-              </p>
+            <div className="v2-card vc-karta justify-center text-center">
+              <p className="vc-etiket !mt-0">Как започваме</p>
+              <h3 className="!text-[24px]">Безплатен <span className="whitespace-nowrap">60-мин</span> разговор</h3>
+              <p>Ако усетим, че си пасваме — уговаряме условията и датата на старта.</p>
             </div>
-
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="relative border-t border-[var(--color-border-default)] py-32">
-        <div className="mx-auto max-w-4xl px-6 md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Често задавани въпроси
-          </p>
-          <h2 className="mb-16 max-w-3xl font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            Каквото <span className="text-[var(--color-violet-bright)]">хората питат</span>.
-          </h2>
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <div className="v2-head">
+            <span className="v2-eyebrow">Често задавани въпроси</span>
+            <h2 className="v2-title-plain">
+              Каквото <span className="v2-grad">хората питат</span>.
+            </h2>
+          </div>
 
-          <div className="space-y-4">
+          <div className="grid gap-3">
             {FAQ.map((f, i) => (
-              <details
-                key={i}
-                className="group rounded-2xl border p-6 transition-colors hover:border-[var(--color-violet-bright)]"
-                style={{
-                  borderColor: "var(--color-border-default)",
-                  background: "rgba(139, 92, 246, 0.04)",
-                }}
-              >
-                <summary className="flex cursor-pointer items-center justify-between gap-4 font-[family-name:var(--font-editorial)] text-lg font-bold">
+              <details key={i} className="v2-card vc-vapros">
+                <summary>
                   {f.q}
-                  <span
-                    aria-hidden
-                    className="text-2xl text-[var(--color-violet-bright)] transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
+                  <span aria-hidden>+</span>
                 </summary>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">{f.a}</p>
+                <p>{f.a}</p>
               </details>
             ))}
           </div>
@@ -387,51 +254,28 @@ export default function MentorPage() {
       </section>
 
       {/* CLOSING CTA */}
-      <section
-        className="relative border-t border-[var(--color-border-default)] py-32"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(15, 10, 30, 0.20))",
-        }}
-      >
-        <div className="mx-auto max-w-4xl px-6 text-center md:px-12">
-          <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-violet-bright)]">
-            Следваща стъпка
-          </p>
-          <h2 className="mb-8 font-[family-name:var(--font-editorial)] text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05]">
-            Безплатен 60-мин разговор. <br />
-            <span className="text-[var(--color-violet-bright)]">Виж дали си пасваме.</span>
+      <section className="v2-section vc-meko">
+        <div className="v2-wrap text-center">
+          <span className="v2-eyebrow">Следваща стъпка</span>
+          <h2 className="v2-title-plain">
+            Безплатен <span className="whitespace-nowrap">60-мин</span> разговор. <br />
+            <span className="v2-grad">Виж дали си пасваме.</span>
           </h2>
-          <p className="mb-12 mx-auto max-w-2xl text-base leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="v2-sub mx-auto mt-5">
             Запазваш разговор. Питаш каквото искаш. Ако усетим връзка — стартираме. Ако не — поне си
             тръгваш с ясни идеи накъде да гледаш.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-2 rounded-full border-2 px-8 py-4 text-sm font-bold uppercase tracking-[0.15em] transition-colors"
-              style={{
-                borderColor: "var(--color-violet-bright)",
-                color: "#080612",
-                background: "var(--color-violet-bright)",
-              }}
-            >
-              📅 Запази разговор
-              <span aria-hidden>→</span>
+          <div className="vc-butoni justify-center">
+            <Link href="/booking" className="pm-btn">
+              📅 Запази разговор <span aria-hidden className="pm-strelka">→</span>
             </Link>
-            <a
-              href="mailto:emmgivailopetev38@gmail.com"
-              className="inline-flex items-center gap-2 rounded-full border px-8 py-4 text-sm uppercase tracking-[0.15em] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-violet-bright)] hover:text-[var(--color-violet-bright)]"
-              style={{ borderColor: "var(--color-border-default)" }}
-            >
+            <a href="mailto:emmgivailopetev38@gmail.com" className="pm-btn-sec">
               ✉️ Пиши директно
             </a>
           </div>
 
-          <p className="mt-16 font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--color-text-tertiary)]">
-            Ивайло Петев · ProMarketing ЕООД · Пловдив, България
-          </p>
+          <p className="vc-pod !mt-9">Ивайло Петев · ProMarketing ЕООД · Пловдив, България</p>
         </div>
       </section>
     </main>

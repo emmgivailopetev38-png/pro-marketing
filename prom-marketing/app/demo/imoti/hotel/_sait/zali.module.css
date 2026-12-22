@@ -12,7 +12,7 @@
 [data-hotel] .scenaLenta {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 14px; background:#1d120a; font-size:15px; font-weight:600}
 [data-hotel] .btnVlez {min-height:44px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--zlato); background:transparent; color:var(--zlatoT); font-weight:700; cursor:pointer}
 [data-hotel] .btnVlez:hover {background:rgba(196,154,69,.15)}
-[data-hotel] .scenaStatus {color:#bfe5cd}
+[data-hotel] .scenaStatus {color:#bfe5cd; white-space:nowrap}
 
 [data-hotel] .izbor {display:grid; gap:14px; align-content:start}
 [data-hotel] .grupa {border:0; margin:0; padding:0; display:grid; gap:8px; min-width:0}

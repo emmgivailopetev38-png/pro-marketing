@@ -59,7 +59,10 @@ export default function Karta3D() {
     // Маршрутът на доставката: от цеха през пазара до магазина.
     const tochki = OBEKTI.map((o) => new THREE.Vector3(o.x, 0.06, o.z));
     const marshrut = new THREE.CatmullRomCurve3([tochki[2], new THREE.Vector3(2.8, 0.06, 0.2), tochki[1], new THREE.Vector3(-0.6, 0.06, -0.4), tochki[0]]);
-    grupa.add(new THREE.Mesh(new THREE.TubeGeometry(marshrut, 160, 0.04, 8), new THREE.MeshBasicMaterial({ color: "#f3c21b" })));
+    // 22.12.2026: линията минава над блокчетата (прекъсваше се зад тях)
+    const liniya = new THREE.Mesh(new THREE.TubeGeometry(marshrut, 160, 0.04, 8), new THREE.MeshBasicMaterial({ color: "#f3c21b", depthTest: false, transparent: true }));
+    liniya.renderOrder = 1;
+    grupa.add(liniya);
     grupa.add(
       new THREE.Mesh(
         new THREE.TubeGeometry(marshrut, 160, 0.14, 8),
@@ -86,14 +89,14 @@ export default function Karta3D() {
       pulsove.push(prasten);
       grupa.add(t, s, prasten);
       const n = nadpis(o.ime, "#fff3dc", 44);
-      n.s.position.copy(v).setY(0.95);
+      n.s.position.copy(v).setY(1.3);
       nadpisi.push(n);
       grupa.add(n.s);
     }
     const grad = nadpis("Примерен град", "#c9b8a2", 34);
     grad.s.position.set(0, 0.5, 4.6);
     nadpisi.push(grad);
-    grupa.add(grad.s);
+    scena.add(grad.s); // извън въртенето: иначе се режеше в края
 
     let ugal = 0.35;
     let celUgal = 0.0;

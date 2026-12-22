@@ -11,12 +11,13 @@
      за резултати: само какво се случва (обаждане → записан час).
    Размерът е фиксиран от CSS (квадрат) — нулев CLS, заглавието не чака.
    ===================================================================== */
+import { CalendarDays, Check, FileText, MessageCircle, Phone } from "lucide-react";
 import { NeuralCore } from "../NeuralCore";
 
 const CHIPOVE = [
-  { ikona: "📞", tekst: "Обаждане 21:14", krai: "✅ записан час" },
-  { ikona: "💬", tekst: "Viber 07:52", krai: "📄 оферта пратена" },
-  { ikona: "🗓", tekst: "Напомняне ден преди", krai: "✅ потвърдено" },
+  { Ikona: Phone, tekst: "Обаждане 21:14", KraiIkona: Check, krai: "записан час" },
+  { Ikona: MessageCircle, tekst: "Viber 07:52", KraiIkona: FileText, krai: "оферта пратена" },
+  { Ikona: CalendarDays, tekst: "Напомняне ден преди", KraiIkona: Check, krai: "потвърдено" },
 ];
 
 export function HeroYadro() {
@@ -43,11 +44,15 @@ export function HeroYadro() {
         {CHIPOVE.map((c, i) => (
           <span key={c.tekst} className={`pm-chip pm-chip-${i + 1}`}>
             <span className="pm-chip-tochka" />
-            <span>
-              {c.ikona} {c.tekst}
+            <span className="pm-chip-del">
+              <c.Ikona className="h-3.5 w-3.5 text-[var(--pm-g)]" />
+              {c.tekst}
             </span>
             <span className="pm-chip-strelka">→</span>
-            <strong>{c.krai}</strong>
+            <strong className="pm-chip-del">
+              <c.KraiIkona className="h-3.5 w-3.5" strokeWidth={2.6} />
+              {c.krai}
+            </strong>
           </span>
         ))}
       </div>

@@ -85,7 +85,9 @@ export async function PATCH(request: Request) {
 
   if (!notified) {
     const head = status === "done" ? "✅ Хермес свърши задачата от телефона" : "⚠️ Хермес не успя със задачата от телефона";
-    void sendTelegram(`${head}\n\n${escapeHtml((result ?? error ?? "").slice(0, 3000))}`);
+    await sendTelegram(`${head}\n\n${escapeHtml((result ?? error ?? "").slice(0, 3000))}`, {
+      puls: { tema: "sistema", vazhnost: status === "done" ? "normalno" : "vazhno", izvor: "hermes", dedupe_key: `agent-task:${id}:${status}` },
+    });
   }
   return NextResponse.json({ ok: true, id, status });
 }

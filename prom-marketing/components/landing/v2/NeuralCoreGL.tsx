@@ -16,78 +16,68 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 
-/* Build the node cloud + the synapse line segments once (memoized). */
-function useCoreGeometry(nodeCount: number, radius: number, colorA: string, colorB: string) {
+/* 22.12.2026: ядрото е макет, а не облак от точки. Възлите са осветени сфери,
+   връзките са тънки пръти, в средата има плътно ядро. Едно слънце отгоре-отляво,
+   далечната половина избледнява с мъгла. Всичко е InstancedMesh: 6 рисувания. */
+interface Mreja { matVazli: Float32Array; cvetove: Float32Array; matPrati: Float32Array; seg: Float32Array }
+
+function useMreja(nodeCount: number, radius: number, colorA: string, colorB: string): Mreja {
   return useMemo(() => {
     const cA = new THREE.Color(colorA);
     const cB = new THREE.Color(colorB);
-    const positions = new Float32Array(nodeCount * 3);
-    const colors = new Float32Array(nodeCount * 3);
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-
-    for (let i = 0; i < nodeCount; i++) {
-      // Fibonacci sphere — even, organic node spread.
-      const y = 1 - (i / (nodeCount - 1)) * 2;
+    const n = nodeCount;
+    const tochki: THREE.Vector3[] = [];
+    const matVazli = new Float32Array(n * 16);
+    const cvetove = new Float32Array(n * 3);
+    const zlaten = Math.PI * (3 - Math.sqrt(5));
+    const m = new THREE.Matrix4();
+    const c = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      // Fibonacci сфера: равномерно, без струпване по полюсите.
+      const y = 1 - (i / (n - 1)) * 2;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      const x = Math.cos(theta) * r;
-      const z = Math.sin(theta) * r;
-      positions[i * 3] = x * radius;
-      positions[i * 3 + 1] = y * radius;
-      positions[i * 3 + 2] = z * radius;
-
-      const c = cA.clone().lerp(cB, (y + 1) / 2);
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
+      const p = new THREE.Vector3(Math.cos(zlaten * i) * r, y, Math.sin(zlaten * i) * r).multiplyScalar(radius);
+      tochki.push(p);
+      // всеки 9-и е голям възел, останалите леко се различават
+      const d = radius * (i % 9 === 4 ? 0.05 : 0.02 + ((i * 53) % 10) * 0.0012);
+      m.makeScale(d, d, d).setPosition(p).toArray(matVazli, i * 16);
+      c.copy(cA).lerp(cB, ((i * 37) % 100) / 100).toArray(cvetove, i * 3);
     }
 
-    // Wire near-neighbours into synapse lines (squared-distance threshold).
-    const linePts: number[] = [];
-    const threshold = (radius * 0.5) ** 2;
-    for (let i = 0; i < nodeCount; i += 2) {
-      for (let j = i + 2; j < nodeCount; j += 2) {
-        const dx = positions[i * 3] - positions[j * 3];
-        const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
-        const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
-        if (dx * dx + dy * dy + dz * dz < threshold) {
-          linePts.push(
-            positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
-            positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2],
-          );
-        }
+    // Прът до трите най-близки съседа; всяка двойка веднъж.
+    const seg: number[] = [];
+    const imaVeche = new Set<number>();
+    for (let i = 0; i < n; i++) {
+      const blizki = tochki
+        .map((p, j) => [p.distanceToSquared(tochki[i]), j])
+        .filter(([, j]) => j !== i)
+        .sort((x, y) => x[0] - y[0])
+        .slice(0, 3);
+      for (const [, j] of blizki) {
+        const klyuch = Math.min(i, j) * n + Math.max(i, j);
+        if (imaVeche.has(klyuch)) continue;
+        imaVeche.add(klyuch);
+        seg.push(...tochki[i].toArray(), ...tochki[j].toArray());
       }
     }
+    // Спици от ядрото до големите възли: по тях минават импулсите навън.
+    for (let i = 4; i < n; i += 18) seg.push(...tochki[i].clone().multiplyScalar(0.36).toArray(), ...tochki[i].toArray());
 
-    const pointsGeo = new THREE.BufferGeometry();
-    pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    pointsGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-    const lineGeo = new THREE.BufferGeometry();
-    lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(linePts), 3));
-
-    return { pointsGeo, lineGeo };
+    const broi = seg.length / 6;
+    const matPrati = new Float32Array(broi * 16);
+    const gore = new THREE.Vector3(0, 1, 0);
+    const q = new THREE.Quaternion();
+    for (let i = 0; i < broi; i++) {
+      const o = new THREE.Vector3().fromArray(seg, i * 6);
+      const k = new THREE.Vector3().fromArray(seg, i * 6 + 3);
+      const posoka = k.clone().sub(o);
+      const dal = posoka.length();
+      q.setFromUnitVectors(gore, posoka.normalize());
+      m.compose(o.add(k).multiplyScalar(0.5), q, new THREE.Vector3(radius * 0.0055, dal, radius * 0.0055)).toArray(matPrati, i * 16);
+    }
+    return { matVazli, cvetove, matPrati, seg: new Float32Array(seg) };
   }, [nodeCount, radius, colorA, colorB]);
 }
-
-/* Soft radial sprite so each node reads as a glowing dot, not a hard pixel. */
-function useGlowTexture() {
-  return useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const ctx = c.getContext("2d")!;
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.3, "rgba(255,255,255,0.9)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
-  }, []);
-}
-
 
 /* ---- Мишката: следи се по целия прозорец, не само над canvas-а ----------
    Ядрото стои до заглавието; човек движи мишката над текста и бутоните, а
@@ -108,24 +98,16 @@ function useWindowPointer() {
   }, []);
 }
 
-/* ---- Импулсите: светли точки, които тичат по синапсите ------------------ */
+/* ---- Импулсите: светли топчета, които тичат по прътите ------------------ */
 const IMPULSI = 26;
-function useImpulsi(lineGeo: THREE.BufferGeometry) {
-  return useMemo(() => {
-    const seg = lineGeo.getAttribute("position").array as Float32Array;
-    const segCount = Math.floor(seg.length / 6);
-    const pos = new Float32Array(IMPULSI * 3);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    // Всеки импулс: на коя линия е, докъде е стигнал (0..1), колко бързо.
-    // Детерминистичен „случаен" избор — без Math.random при рендер.
-    const state = Array.from({ length: IMPULSI }, (_, i) => ({
-      s: segCount ? (i * 7919) % segCount : 0,
-      t: (i * 0.137) % 1,
-      v: 0.35 + ((i * 37) % 10) / 22,
-    }));
-    return { geo, pos, seg, segCount, state };
-  }, [lineGeo]);
+function novoSastoyanie(broi: number) {
+  // Всеки импулс: на кой прът е, докъде е стигнал (0..1), колко бързо.
+  // Подборът е постоянен, без Math.random при рендер.
+  return Array.from({ length: IMPULSI }, (_, i) => ({
+    s: broi ? (i * 7919) % broi : 0,
+    t: (i * 0.137) % 1,
+    v: 0.35 + ((i * 37) % 10) / 22,
+  }));
 }
 
 interface CoreObjectProps {
@@ -143,22 +125,13 @@ interface CoreObjectProps {
 
 function CoreObject({ nodeCount, radius, colorA, colorB, lineColor, pulseColor, spin, svetlo, animate, onReady }: CoreObjectProps) {
   const group = useRef<THREE.Group>(null);
+  const impulsi = useRef<THREE.InstancedMesh>(null);
   const ready = useRef(false);
-  const { pointsGeo, lineGeo } = useCoreGeometry(nodeCount, radius, colorA, colorB);
-  const sprite = useGlowTexture();
-  const imp = useImpulsi(lineGeo);
+  const pomosht = useRef(new THREE.Matrix4());
+  const mreja = useMreja(nodeCount, radius, colorA, colorB);
+  const sastoyanie = useRef(novoSastoyanie(mreja.seg.length / 6));
   useWindowPointer();
-
-  useEffect(() => {
-    return () => {
-      pointsGeo.dispose();
-      lineGeo.dispose();
-      imp.geo.dispose();
-    };
-  }, [pointsGeo, lineGeo, imp]);
-  useEffect(() => () => sprite.dispose(), [sprite]);
-
-  const blending = svetlo ? THREE.NormalBlending : THREE.AdditiveBlending;
+  const broi = mreja.seg.length / 6;
 
   useFrame((state, delta) => {
     if (!ready.current) {
@@ -166,66 +139,71 @@ function CoreObject({ nodeCount, radius, colorA, colorB, lineColor, pulseColor, 
       onReady?.();
     }
     const g = group.current;
-    if (!g || !animate) return;
-    const t = state.clock.elapsedTime;
+    const im = impulsi.current;
+    if (!g || !im || !animate) return;
     const dt = Math.min(delta, 0.05);
+    const k60 = dt * 60;
 
-    // дишане + бавно въртене; мишката леко ускорява/забавя въртенето
-    const breathe = 1 + Math.sin(t * 1.6) * 0.035;
-    g.scale.setScalar(breathe);
-    g.rotation.y += (0.0034 + mysh.x * 0.0022) * spin;
-    g.rotation.x += 0.0009 * spin;
-    g.rotation.z += (mysh.x * 0.22 - g.rotation.z) * 0.035;
-    state.camera.position.x += (mysh.x * 0.55 - state.camera.position.x) * 0.035;
-    state.camera.position.y += (mysh.y * 0.45 - state.camera.position.y) * 0.035;
+    // бавно въртене; мишката леко го ускорява и накланя
+    g.rotation.y += (0.0034 + mysh.x * 0.0022) * spin * k60;
+    g.rotation.x = Math.sin(g.rotation.y * 0.7) * 0.16 + 0.1;
+    g.rotation.z += (mysh.x * 0.12 - g.rotation.z) * 0.035 * k60;
+    state.camera.position.x += (mysh.x * 0.55 - state.camera.position.x) * 0.035 * k60;
+    state.camera.position.y += (mysh.y * 0.45 - state.camera.position.y) * 0.035 * k60;
     state.camera.lookAt(0, 0, 0);
 
-    // импулсите напредват по линиите си; стигнат ли края — скачат на друга
-    if (imp.segCount) {
-      for (let i = 0; i < IMPULSI; i++) {
-        const p = imp.state[i];
-        p.t += p.v * dt;
-        if (p.t >= 1) {
-          p.t = 0;
-          p.s = (p.s + 1 + ((i * 131 + Math.floor(t * 10)) % 17)) % imp.segCount;
-        }
-        const o = p.s * 6;
-        const k = p.t;
-        imp.pos[i * 3] = imp.seg[o] + (imp.seg[o + 3] - imp.seg[o]) * k;
-        imp.pos[i * 3 + 1] = imp.seg[o + 1] + (imp.seg[o + 4] - imp.seg[o + 1]) * k;
-        imp.pos[i * 3 + 2] = imp.seg[o + 2] + (imp.seg[o + 5] - imp.seg[o + 2]) * k;
+    for (let i = 0; i < IMPULSI; i++) {
+      const p = sastoyanie.current[i];
+      p.t += p.v * dt;
+      if (p.t >= 1) {
+        p.t = 0;
+        p.s = (p.s + 41 + i * 7) % broi;
       }
-      imp.geo.attributes.position.needsUpdate = true;
+      const o = (p.s % broi) * 6;
+      const { seg } = mreja;
+      const e = p.t * p.t * (3 - 2 * p.t);
+      const r = radius * 0.021 * Math.min(1, Math.sin(Math.PI * p.t) * 2.2);
+      pomosht.current
+        .makeScale(r, r, r)
+        .setPosition(seg[o] + (seg[o + 3] - seg[o]) * e, seg[o + 1] + (seg[o + 4] - seg[o + 1]) * e, seg[o + 2] + (seg[o + 5] - seg[o + 2]) * e);
+      im.setMatrixAt(i, pomosht.current);
     }
+    im.instanceMatrix.needsUpdate = true;
   });
 
+  // В тъмната тема телата носят и малко собствена светлина, за да не потънат.
+  const svoya = svetlo ? 0 : 0.35;
   return (
-    <group ref={group}>
-      <points geometry={pointsGeo}>
-        <pointsMaterial
-          size={radius * (svetlo ? 0.085 : 0.1)}
-          map={sprite}
-          vertexColors
-          transparent
-          depthWrite={false}
-          blending={blending}
-          sizeAttenuation
-        />
-      </points>
-      <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color={lineColor} transparent opacity={svetlo ? 0.3 : 0.22} blending={blending} />
-      </lineSegments>
-      <points geometry={imp.geo}>
-        <pointsMaterial
-          size={radius * 0.13}
-          map={sprite}
-          color={pulseColor}
-          transparent
-          depthWrite={false}
-          blending={blending}
-          sizeAttenuation
-        />
-      </points>
+    <group ref={group} rotation={[0.1, 0, 0]}>
+      <instancedMesh key={`v${nodeCount}`} args={[undefined, undefined, nodeCount]} frustumCulled={false}>
+        <icosahedronGeometry args={[1, 3]} />
+        <instancedBufferAttribute attach="instanceMatrix" args={[mreja.matVazli, 16]} />
+        <instancedBufferAttribute attach="instanceColor" args={[mreja.cvetove, 3]} />
+        <meshStandardMaterial roughness={0.5} emissive={colorA} emissiveIntensity={svoya} />
+      </instancedMesh>
+      <instancedMesh key={`p${broi}`} args={[undefined, undefined, broi]} frustumCulled={false}>
+        <cylinderGeometry args={[1, 1, 1, 6, 1, true]} />
+        <instancedBufferAttribute attach="instanceMatrix" args={[mreja.matPrati, 16]} />
+        <meshStandardMaterial color={lineColor} roughness={0.6} emissive={lineColor} emissiveIntensity={svoya} />
+      </instancedMesh>
+      <instancedMesh ref={impulsi} args={[undefined, undefined, IMPULSI]} frustumCulled={false}>
+        <icosahedronGeometry args={[1, 2]} />
+        <meshBasicMaterial color={svetlo ? "#8fe0ac" : pulseColor} />
+      </instancedMesh>
+
+      {/* ядрото: плътна матова сфера с два сглобени пръстена */}
+      <mesh>
+        <sphereGeometry args={[radius * 0.33, 64, 48]} />
+        <meshStandardMaterial color={colorB} roughness={0.55} emissive={colorB} emissiveIntensity={svoya} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2 - 0.35, 0.2, 0]}>
+        <torusGeometry args={[radius * 0.43, radius * 0.014, 12, 96]} />
+        <meshStandardMaterial color={svetlo ? "#f7fbf8" : colorA} roughness={0.45} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2 + 0.5, -0.6, 0]}>
+        <torusGeometry args={[radius * 0.52, radius * 0.008, 10, 96]} />
+        <meshStandardMaterial color={colorA} roughness={0.45} emissive={colorA} emissiveIntensity={svoya} />
+      </mesh>
     </group>
   );
 }
@@ -244,12 +222,15 @@ export function NeuralCoreGL({ animate, onReady, onGone, ...core }: NeuralCoreGL
   return (
     <Canvas
       camera={{ position: [0, 0, 3.2], fov: 55 }}
-      // Без antialias — точките са спрайтове; DPR таван 1.5.
-      gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+      // Телата имат истински ръбове: MSAA е включен, DPR таван 1.5. Без тон-мапинг, цветовете са на марката.
+      flat
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       dpr={[1, 1.5]}
       frameloop={animate ? "always" : "never"}
     >
-      <ambientLight intensity={0.6} />
+      <fog attach="fog" args={[core.svetlo ? "#c4e2cc" : "#0a1226", 2.2, 5]} />
+      <hemisphereLight args={["#ffffff", core.svetlo ? "#5f9a76" : "#1b2450", core.svetlo ? 1.5 : 1.2]} />
+      <directionalLight position={[-3, 4.5, 4]} intensity={core.svetlo ? 2.6 : 2.2} />
       <CoreObject {...core} animate={animate} onReady={onReady} />
     </Canvas>
   );

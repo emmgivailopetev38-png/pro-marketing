@@ -474,7 +474,8 @@ export async function runAutoCalls(args: { now?: Date; dryRun?: boolean; force?:
     await sendTelegram(
       `⚠️ Ели не можа да набере ${failed.length} души: ${failed
         .map((f) => (f.error ?? "").slice(0, 120).replace(/</g, "&lt;"))
-        .join(" · ")}`
+        .join(" · ")}`,
+      { puls: { tema: "sistema", vazhnost: "normalno" } }
     );
   }
   return { ok: true, state: "ran", ...res, today: today + dialed.filter((d) => d.ok).length, dialed };

@@ -93,6 +93,7 @@ export async function pratiDemoImeil(a: { id: string; contactId: string; tema: u
   const ime = (k.full_name ?? "").trim() || k.company?.trim() || "клиента";
   await sendTelegram(`📧 <b>${escapeHtml(a.ot.ime)}</b> прати демото на <b>${escapeHtml(ime)}</b> · ${escapeHtml(url)}`, {
     buttons: [{ text: "Картонът", url: `${SITE()}/ekip/liid/${a.contactId}#demo` }],
+    puls: { tema: "prodazhba", vazhnost: "normalno" },
   }).catch(() => false);
   return { ok: true, data: { to: p.to } };
 }

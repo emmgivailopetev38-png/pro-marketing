@@ -128,8 +128,12 @@ export default function Kutiya3D({ kutiya }: { kutiya: string }) {
       const h = el.clientHeight;
       r.setSize(w, h);
       kam.aspect = w / h;
-      kam.position.set(0, 3.4, w < 560 ? 3.9 : 3.3);
-      kam.lookAt(0, 0.45, 0);
+      // 22.12.2026: отвореният капак се режеше отгоре. Разстоянието се смята така, че кутията с капака да се побере.
+      const tan = Math.tan((kam.fov * Math.PI) / 360);
+      const daljina = Math.max(1.42 / tan, 1.8 / (tan * kam.aspect)) + 0.8;
+      const posoka = new THREE.Vector3(0, 0.62, 0.78).normalize();
+      kam.position.set(0, 0.92, -0.3).addScaledVector(posoka, daljina);
+      kam.lookAt(0, 0.92, -0.3);
       kam.updateProjectionMatrix();
       pusni();
     };
@@ -176,7 +180,7 @@ export default function Kutiya3D({ kutiya }: { kutiya: string }) {
     const spri = vlachene(
       r.domElement,
       (dx) => {
-        celUgal = THREE.MathUtils.clamp(celUgal + dx * 0.01, -1.4, 1.4);
+        celUgal = THREE.MathUtils.clamp(celUgal + dx * 0.01, -1.1, 1.1);
         pusni();
       },
       () => {},

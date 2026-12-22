@@ -6,6 +6,10 @@ import { useEffect, useState } from "react";
 import { Clock } from "lucide-react";
 import { countdownText, OBUCHENIE_AZ_DEADLINE } from "@/lib/leads/obuchenie-az";
 
+const PRIKLYUCHI = "Приемът приключи. Остави телефон за следващия";
+/* Минал ли е срокът още при рисуването, и първият кадър казва „приключи“ (стария срок да не проблясва). */
+const MINAL = countdownText(new Date(), OBUCHENIE_AZ_DEADLINE) === null;
+
 export function Countdown() {
   const [text, setText] = useState<string | null | undefined>(undefined);
 
@@ -22,18 +26,16 @@ export function Countdown() {
       role="timer"
       aria-live="polite"
       className="flex items-center justify-center gap-2 px-4 py-2.5 text-center text-[13.5px] font-semibold sm:text-sm"
-      style={{
-        background: over ? "rgba(147,163,196,0.12)" : "linear-gradient(90deg, rgba(34,211,238,0.16), rgba(124,58,237,0.18))",
-        borderBottom: "1px solid var(--v2-line)",
-        color: "var(--v2-ink)",
-      }}
+      style={{ background: "var(--pm-dark, #123d24)", color: "var(--pm-onDark, #f3f8f4)" }}
     >
-      <Clock className="h-4 w-4 shrink-0" style={{ color: "var(--v2-cyan)" }} aria-hidden />
+      <Clock className="h-4 w-4 shrink-0" style={{ color: "var(--pm-mark, #cdeccf)" }} aria-hidden />
       <span>
         {text === undefined
-          ? "Срок за заявления: 16.11.2026, 16:00 ч."
+          ? MINAL
+            ? PRIKLYUCHI
+            : "Срок за заявления: 16.11.2026, 16:00 ч."
           : over
-            ? "Приемът приключи — остави телефон за следващия"
+            ? PRIKLYUCHI
             : text}
       </span>
     </div>

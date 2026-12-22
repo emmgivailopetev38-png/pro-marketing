@@ -52,16 +52,15 @@ export function CheckoutButton({
         onClick={buy}
         disabled={state === "loading"}
         className={
-          className ??
-          "group inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--color-accent-cyan)] px-8 py-4 text-base font-bold text-[var(--color-bg-void)] shadow-[0_0_44px_rgba(34,211,238,0.4)] transition hover:shadow-[0_0_70px_rgba(34,211,238,0.65)] disabled:opacity-60"
+          className ?? "pm-btn max-[559px]:w-full disabled:opacity-60"
         }
       >
         {state === "loading" ? "Отваряме плащането…" : children}
       </button>
-      {notice && <p className="mt-3 text-sm text-amber-400">{notice}</p>}
-      <p className="mt-3 max-w-md text-xs leading-relaxed text-slate-500">
+      {notice && <p className="mt-3 text-[15px] font-semibold text-[var(--v2-err)]">{notice}</p>}
+      <p className="vc-usloviya max-w-md">
         С продължаването приемаш{" "}
-        <a href="/usloviya-kursove" target="_blank" className="underline underline-offset-2 hover:text-slate-300">
+        <a href="/usloviya-kursove" target="_blank">
           Общите условия за онлайн курсове
         </a>{" "}
         и се съгласяваш с незабавен достъп до цифровото съдържание. Важи нашата 14-дневна

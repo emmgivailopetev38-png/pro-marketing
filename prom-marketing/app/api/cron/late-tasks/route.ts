@@ -5,6 +5,7 @@ import { MAX_DUE_DAYS, dueLabel } from "@/lib/team/tasks-rules";
 import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { denSofia } from "@/lib/puls/rules";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -69,7 +70,7 @@ ${today.length ? `<p><strong style="color:#b45309;">🟠 За днес · ${toda
   if (lines.length || ownerLate) {
     await sendTelegram(
       `⏰ <b>Задачи · следобедна проверка</b>\n${lines.join("\n") || "Екипът е в срок."}${ownerLate ? `\n🔴 Твои закъснели: ${ownerLate}` : ""}`,
-      { buttons: [{ text: "Задачите на екипа", url: `${SITE}/admin/zadachi` }] }
+      { buttons: [{ text: "Задачите на екипа", url: `${SITE}/admin/zadachi` }], puls: { tema: "ekip", vazhnost: "normalno", izvor: "cron", dedupe_key: `zadachi:${denSofia()}` } }
     ).catch(() => false);
   }
   return NextResponse.json({ ok: true, members: out, ownerLate });

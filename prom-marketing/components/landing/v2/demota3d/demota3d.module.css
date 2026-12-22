@@ -9,10 +9,11 @@
   scroll-margin-top: 80px;
   overflow-x: clip;
 }
+/* същата мярка като .v2-wrap на съседните секции (22.12.2026) */
 .vatre {
-  max-width: 1240px;
+  max-width: 1160px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 3vw, 32px);
+  padding-inline: clamp(20px, 5vw, 52px);
 }
 .glava {
   max-width: 60ch;
@@ -76,16 +77,18 @@
 }
 .sekcia .tab:focus-visible,
 .sekcia .pusni:focus-visible,
+.sekcia .zum button:focus-visible,
 .sekcia .vlez:focus-visible {
   outline: 3px solid #8fc4a0;
   outline-offset: 2px;
 }
 
-/* сцената: размерът е от корицата (16:10), на телефон по-висока */
+/* сцената: табовете, 3D-то и бутонът се виждат наведнъж и на лаптоп 1366×768;
+   268px са менюто, табовете, описанието и въздухът между тях */
 .scena {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: clamp(360px, calc(100svh - 268px), 660px);
   overflow: hidden;
   border-radius: 20px;
   background: #0c2817;
@@ -158,6 +161,30 @@
   color: #eaf5ec;
   text-align: center;
 }
+.zum {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 6px;
+}
+.sekcia .zum button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(10, 30, 18, 0.72);
+  color: #eaf5ec;
+  font-family: var(--pm-text, system-ui, sans-serif);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sekcia .zum button:hover {
+  background: rgba(10, 30, 18, 0.9);
+}
 .podskazka {
   right: 14px;
   bottom: 14px;
@@ -175,15 +202,24 @@
   background: rgba(10, 30, 18, 0.72);
   color: #eaf5ec;
 }
-/* етикетът на залата стои горе вляво на хотела: местим нашия долу вляво */
+/* „Схема, не точен план“ стои горе вляво на хотела: нашият етикет е точно под него
+   (долу са гледните точки и на телефон се застъпваха) */
 .scena[data-slug="hotel"] .etiket {
-  top: auto;
-  bottom: 14px;
+  top: 42px;
+  left: 10px;
 }
-/* долу вдясно на хотела са гледните точки: подсказката отива горе вдясно */
-.scena[data-slug="hotel"] .podskazka {
+/* под лампата на витрината, за да не минава през надписа */
+.scena[data-slug="magazin"] .etiket {
+  top: 24px;
+}
+/* долу са гледните точки на хотела и цените на магазина: подсказката е горе вдясно */
+.scena[data-slug="hotel"] .podskazka,
+.scena[data-slug="magazin"] .podskazka {
   bottom: auto;
   top: 14px;
+}
+.scena[data-slug="magazin"] .podskazka {
+  top: 24px;
 }
 @keyframes izchezni {
   0%, 70% { opacity: 1; }
@@ -206,7 +242,7 @@
 }
 .sekcia .kakvo {
   margin: 6px 0 0;
-  max-width: 62ch;
+  max-width: 74ch;
   font-family: var(--pm-text, system-ui, sans-serif);
   font-size: 17px;
   line-height: 1.55;
@@ -239,10 +275,6 @@
   position: absolute;
   inset: 0;
 }
-/* витрината е нагласена за ниска лента: на широка сцена я държим в средата */
-.magazin > div {
-  inset: 12% 0;
-}
 .magazin [data-3d="vitrina"] {
   height: 100% !important;
 }
@@ -261,11 +293,15 @@
 }
 @media (max-width: 767px) {
   .scena {
+    height: auto;
     aspect-ratio: 4 / 5;
     border-radius: 16px;
   }
 }
 @media (max-width: 519px) {
+  .scena[data-slug="magazin"] .podskazka {
+    top: 60px;
+  }
   .tabove {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -279,4 +315,10 @@
   .podskazka {
     animation: none;
   }
+}
+
+/* 22.12.2026: на телефон подсказката лягаше върху другите два надписа (хотел) и върху продукта (магазин) */
+@media (max-width: 519px) {
+  .scena[data-slug="hotel"] .podskazka { top: 74px; left: 10px; right: auto; }
+  .scena[data-slug="magazin"] .podskazka { display: none; }
 }

@@ -16,6 +16,7 @@ import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import { ivailoEventSlug } from "@/lib/team/split-rules";
 import { izvestiKlouzara } from "@/lib/team/izvestie-closer";
 import { fmtSofia } from "@/lib/team/time";
+import { sreshtaZapisana } from "@/lib/puls/sreshti";
 
 export const dynamic = "force-dynamic";
 
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
         `Няма нужда от втори. Ако този не ти е удобен, кажи ми кога и ще помоля Ивайло да го премести.`,
     });
     if (!guard.ok) {
-      await notify(d, wanted.date, `отказан: ${guard.reason}`);
+      await notify(d, wanted.date, `отказан: ${guard.reason}`, false);
       return NextResponse.json(
         { ok: false, blocked: guard.reason, spoken: guard.spoken },
         { status: 200 }
@@ -152,7 +153,7 @@ export async function POST(request: Request) {
       // Календарът мълчи. По-добре честно, отколкото обещан час, който после
       // го няма — човекът ще дойде.
       console.error("[voice/public/book] slots", cal.error);
-      await notify(d, wanted.date, "календарът не отговори");
+      await notify(d, wanted.date, "календарът не отговори", false);
       return NextResponse.json(
         {
           ok: false,
@@ -284,7 +285,7 @@ export async function POST(request: Request) {
       }
     }
 
-    await notify(d, start, inCalendar ? null : calError ?? (email ? "Cal.com отказа" : telefon ? "Cal.com отказа" : "няма телефон"));
+    await notify(d, start, inCalendar ? null : calError ?? (email ? "Cal.com отказа" : telefon ? "Cal.com отказа" : "няма телефон"), !booking.error);
 
     const when = `${speakDay(start)} в ${speakTime(start)}`;
     const moved = shifted ? `Най-близкото свободно е ${when} — записах теб там. ` : "";
@@ -328,7 +329,9 @@ export async function POST(request: Request) {
 async function notify(
   d: z.infer<typeof schema>,
   when: Date,
-  problem: string | null
+  problem: string | null,
+  /** срещата влезе ли в CRM-а; иначе в Пулс е запитване, не записана среща */
+  zapisana = true
 ): Promise<void> {
   const head = problem ? "⚠️ Гласовата рецепция записа час, но" : "📅 Гласовата рецепция записа час";
   const lines = [
@@ -339,7 +342,25 @@ async function notify(
     d.deynost ? `🏢 ${esc(d.deynost)}` : null,
     d.tema ? `💬 ${esc(d.tema)}` : null,
   ].filter(Boolean);
-  await sendTelegram(lines.join("\n")).catch(() => {});
+  const s = sreshtaZapisana({
+    ime: d.ime,
+    email: d.imeil,
+    phone: d.telefon,
+    iso: when.toISOString(),
+    biznes: [d.deynost, d.tema].filter(Boolean).join(" · "),
+    otkade: problem ? `Гласовата рецепция · ⚠️ ${problem}` : "Гласовата рецепция",
+  });
+  await sendTelegram(lines.join("\n"), {
+    puls: zapisana
+      ? s
+      : {
+          tema: "zapitvane",
+          vazhnost: "vazhno",
+          zaglavie: `⚠️ ${d.ime} иска час по гласовия агент, но не е записан`,
+          tekst: `${speakDay(when)} в ${speakTime(when)}\n${s.tekst}`,
+          url: "/admin/new-leads",
+        },
+  }).catch(() => {});
 }
 
 /**

@@ -9,6 +9,11 @@ const h = vi.hoisted(() => ({
   ima: true,
 }));
 
+// 22.12.2026: шрифтовете на темата (app/v2/shrift.ts) съществуват само в компилацията на Next
+vi.mock("next/font/google", () => {
+  const shrift = () => ({ variable: "", className: "" });
+  return { Montserrat: shrift, Commissioner: shrift };
+});
 vi.mock("next/navigation", () => ({
   usePathname: () => "/otzivi/sreshti",
   notFound: () => {
@@ -44,9 +49,14 @@ const vidimTekst = (html: string) =>
     .replace(/&quot;|&#x27;|&amp;/g, " ");
 
 function chist(html: string) {
+  // 22.12.2026: менюто и футърът са общите за сайта (там е адресът на нашата фирма, Пловдив),
+  // затова забраненото се търси в съдържанието на страницата.
+  const main = html.match(/<main[\s\S]*<\/main>/)?.[0];
+  expect(main).toBeTruthy();
+  const sadarzhanie = vidimTekst(main!);
+  expect(sadarzhanie).not.toMatch(ZAB);
+  expect(sadarzhanie).not.toMatch(ZAB_TEKST);
   const t = vidimTekst(html);
-  expect(t).not.toMatch(ZAB);
-  expect(t).not.toMatch(ZAB_TEKST);
   expect(t).toContain("petevai.com");
   expect(t).toContain("promarketing.pw");
 }

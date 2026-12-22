@@ -44,13 +44,15 @@ const WEEKS_PER_MONTH = 4.33;
 
 type Status = "idle" | "submitting" | "done" | "error";
 
-const fmtInt = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 0 });
+// „8 729“, а не „8729“: както е изписано навсякъде по сайта
+const fmtInt = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 0, useGrouping: "always" });
 
 /* ---- малък count-up хук: анимира число към `target`, но само след като
    `active` стане true (т.е. секцията е във viewport). Уважава
    prefers-reduced-motion — тогава скача директно. ------------------- */
 function useCountUp(target: number, active: boolean, duration = 900) {
-  const [value, setValue] = useState(0);
+  // Сървърният HTML носи готовото число; броенето тръгва от 0, щом секцията влезе в кадър.
+  const [value, setValue] = useState(target);
   const fromRef = useRef(0);
   const rafRef = useRef<number | null>(null);
 
@@ -200,7 +202,7 @@ export function RoiCalculatorV2() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-8">
           {/* ВХОДОВЕ */}
           <div
-            className="v2-card v2-reveal is-in flex flex-col gap-8"
+            className="v2-card v2-reveal is-in flex flex-col gap-4"
             style={{ ["--d" as string]: "0.06s" }}
           >
             <div className="flex items-center gap-3">
@@ -252,7 +254,7 @@ export function RoiCalculatorV2() {
               style={{ border: "1px solid var(--v2-line)", background: "var(--v2-inset, rgba(4, 6, 13, 0.45))" }}
             >
               <Bot className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--v2-violet-2)" }} />
-              <p className="text-[13px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+              <p className="text-[14.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
                 Сметката приема, че AI слоят поема{" "}
                 <span style={{ color: "var(--v2-ink)", fontWeight: 600 }}>~60%</span>{" "}
                 от рутината. Това е примерна стойност, на разговора я сверяваме
@@ -270,7 +272,7 @@ export function RoiCalculatorV2() {
               <span className="v2-eyebrow" style={{ marginBottom: 0 }}>
                 разчет / месец
               </span>
-              <span className="v2-status">live</span>
+              <span className="v2-status">на живо</span>
             </div>
 
             {/* голямото € число */}
@@ -293,7 +295,7 @@ export function RoiCalculatorV2() {
                     color: "transparent",
                   }}
                 >
-                  {fmtInt.format(Math.round(moneyAnimated))}€
+                  {fmtInt.format(Math.round(moneyAnimated))}{"\u00A0"}€
                 </span>
                 <span className="v2-mono mb-2 text-sm" style={{ color: "var(--v2-muted)" }}>
                   / месец
@@ -303,7 +305,7 @@ export function RoiCalculatorV2() {
                 className="v2-mono mt-2 inline-flex items-center gap-1.5 text-[12px]"
                 style={{ color: "var(--v2-mint)" }}
               >
-                <TrendingUp className="h-3.5 w-3.5" />~{fmtInt.format(Math.round(yearAnimated))}€ на година
+                <TrendingUp className="h-3.5 w-3.5" />~{fmtInt.format(Math.round(yearAnimated))}{"\u00A0"}€ на година
               </p>
             </div>
 
@@ -315,7 +317,7 @@ export function RoiCalculatorV2() {
             {/* вторични метрики */}
             <div className="grid grid-cols-2 gap-4">
               <Metric
-                value={`${fmtInt.format(Math.round(hoursAnimated))}ч`}
+                value={`${fmtInt.format(Math.round(hoursAnimated))}\u00A0ч`}
                 label="върнато време / месец"
                 icon={<Clock className="h-4 w-4" />}
               />
@@ -352,7 +354,7 @@ export function RoiCalculatorV2() {
               <p className="v2-sub mt-2" style={{ fontSize: "0.95rem" }}>
                 Обаждаме се в рамките на работния ден с точния разчет за{" "}
                 <b style={{ color: "var(--v2-ink)" }}>
-                  ~{fmtInt.format(Math.round(savedMoneyMonth))}€/месец
+                  ~{fmtInt.format(Math.round(savedMoneyMonth))}{"\u00A0"}€/месец
                 </b>{" "}
                 спестявания и кратко живо демо.
               </p>
@@ -437,7 +439,7 @@ export function RoiCalculatorV2() {
                   ) : (
                     <>
                       Изпрати ми пълния разчет
-                      <ArrowRight className="v2-arrow h-4 w-4" />
+                      <ArrowRight className="v2-arrow h-4 w-4 shrink-0" />
                     </>
                   )}
                 </button>
@@ -482,23 +484,23 @@ function SliderField({
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
 
   return (
-    <div>
-      <div className="mb-3 flex items-end justify-between gap-3">
+    <div className="pm-plazgach">
+      <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <label
-            className="v2-mono flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]"
-            style={{ color: "var(--v2-faint)" }}
+            className="flex items-center gap-2 text-[16px] font-bold leading-snug"
+            style={{ color: "var(--v2-ink)" }}
           >
-            <span style={{ color: "var(--v2-cyan)" }}>{icon}</span>
+            <span className="shrink-0" style={{ color: "var(--v2-cyan)" }}>{icon}</span>
             {label}
           </label>
-          <p className="mt-1 text-[12px] leading-snug" style={{ color: "var(--v2-muted)" }}>
+          <p className="mt-1 text-[14.5px] leading-snug" style={{ color: "var(--v2-muted)" }}>
             {hint}
           </p>
         </div>
         {/* числов вход — синхронизиран с плъзгача */}
         <div
-          className="flex shrink-0 items-baseline gap-1 rounded-[10px] px-3 py-1.5"
+          className="pm-pole-chislo flex shrink-0 items-baseline gap-1 rounded-[10px] px-3 py-1.5"
           style={{ border: "1px solid var(--v2-line-bright)", background: "var(--v2-glass-2)" }}
         >
           <input
@@ -510,10 +512,10 @@ function SliderField({
             step={step}
             onChange={(e) => onChange(clamp(Number(e.target.value) || min))}
             aria-label={label}
-            className="w-[3.5ch] bg-transparent text-right text-lg font-bold outline-none"
+            className="w-[2.6ch] bg-transparent text-right text-lg font-bold outline-none"
             style={{ fontFamily: "var(--v2-font-display)", color: "var(--v2-ink)" }}
           />
-          <span className="v2-mono text-[11px]" style={{ color: "var(--v2-faint)" }}>
+          <span className="v2-mono text-[13px]" style={{ color: "var(--v2-faint)" }}>
             {suffix}
           </span>
         </div>
@@ -540,7 +542,7 @@ function SliderField({
           -webkit-appearance: none;
           appearance: none;
           width: 100%;
-          height: 6px;
+          height: 8px;
           border-radius: 100px;
           outline: none;
           cursor: pointer;
@@ -549,28 +551,28 @@ function SliderField({
         .roi-range::-webkit-slider-thumb {
           -webkit-appearance: none;
           appearance: none;
-          width: 20px;
-          height: 20px;
+          width: 26px;
+          height: 26px;
           border-radius: 50%;
-          background: var(--v2-ink);
-          border: 3px solid var(--v2-cyan);
-          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 4px 12px rgba(0, 0, 0, 0.6);
+          background: #ffffff;
+          border: 6px solid var(--v2-cyan);
+          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 3px 8px rgba(15, 77, 42, 0.28);
           transition: transform 0.15s var(--v2-ease), box-shadow 0.2s var(--v2-ease);
         }
         .roi-range::-webkit-slider-thumb:hover {
           transform: scale(1.12);
-          box-shadow: 0 0 0 6px var(--v2-ring, rgba(34, 211, 238, 0.22)), 0 4px 16px rgba(0, 0, 0, 0.7);
+          box-shadow: 0 0 0 6px var(--v2-ring, rgba(34, 211, 238, 0.22)), 0 4px 12px rgba(15, 77, 42, 0.32);
         }
         .roi-range:active::-webkit-slider-thumb {
           transform: scale(1.04);
         }
         .roi-range::-moz-range-thumb {
-          width: 20px;
-          height: 20px;
+          width: 26px;
+          height: 26px;
           border-radius: 50%;
-          background: var(--v2-ink);
-          border: 3px solid var(--v2-cyan);
-          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 4px 12px rgba(0, 0, 0, 0.6);
+          background: #ffffff;
+          border: 6px solid var(--v2-cyan);
+          box-shadow: 0 0 0 4px var(--v2-ring, rgba(34, 211, 238, 0.18)), 0 3px 8px rgba(15, 77, 42, 0.28);
           cursor: pointer;
         }
         .roi-range::-moz-range-track {
