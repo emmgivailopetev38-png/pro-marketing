@@ -1,0 +1,215 @@
+/* =====================================================================
+   Екраните и повърхностите в макетите: какво се вижда на телефона,
+   лаптопа, картите и табелките. Само рисунка, без данни на клиенти.
+   ===================================================================== */
+.mk-ik { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mk-ik-pl { fill: currentColor; stroke-width: 1; }
+.mk-l { display: block; flex: none; height: 3.5px; border-radius: 2px; background: var(--red); }
+.mk-l-a { background: var(--a2); }
+:is(.mk-a, .mk-d) > .mk-lice .mk-l, .mk-karton-b .mk-l { background: rgba(255, 255, 255, 0.55); }
+.mk-lik {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, #fff 0 19%, transparent 21%),
+    radial-gradient(ellipse 36% 27% at 50% 94%, #fff 0 96%, transparent 100%),
+    linear-gradient(140deg, var(--a1), var(--a3));
+}
+.mk-lik-ai { background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 24%), radial-gradient(circle at 40% 35%, var(--a1), var(--a3) 85%); }
+.mk-lik-g { width: 32px; height: 32px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 20%, transparent); }
+.mk-lik-b { box-shadow: 0 0 0 1.2px #fff; }
+
+/* ---- телефон --------------------------------------------------------- */
+.mk-tel { background: linear-gradient(140deg, #3a4f43, #0a1610 60%); box-shadow: inset 0 0 0 0.9px rgba(255, 255, 255, 0.35); }
+.mk-ekran {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 5px 6px;
+  border-radius: calc(var(--r) - 3px);
+  background: linear-gradient(180deg, var(--ekr1), var(--ekr2));
+}
+.mk-stat { display: flex; flex: none; align-items: center; justify-content: space-between; height: 8px; padding: 0 3px; font-size: 5.5px; line-height: 1; color: var(--ink); }
+.mk-stat i { width: 9px; height: 4.5px; border-radius: 1.5px; box-shadow: inset 0 0 0 0.7px var(--ink); background: linear-gradient(90deg, var(--ink) 70%, transparent 0); }
+.mk-ostrov { position: absolute; top: 6px; left: 50%; width: 26%; height: 6px; margin-left: -13%; border-radius: 4px; background: #060d09; }
+.mk-blyasak { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(112deg, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0.1) 24%, rgba(255, 255, 255, 0) 24.6%); }
+.mk-glava { display: flex; flex: none; align-items: center; gap: 4px; padding: 1px 0 5px; font-size: 8px; line-height: 1; color: var(--ink); border-bottom: 0.8px solid var(--red); }
+.mk-glava b { font-weight: 800; }
+.mk-onlain { width: 4px; height: 4px; margin-left: auto; border-radius: 50%; background: var(--a1); }
+.mk-b { position: relative; display: block; flex: none; max-width: 92%; padding: 4px 5.5px; border-radius: 7px; font-size: 7.6px; font-weight: 650; line-height: 1.2; }
+.mk-b-in { align-self: flex-start; color: var(--ink); background: color-mix(in srgb, var(--red) 62%, var(--karta1)); border-bottom-left-radius: 2px; }
+.mk-b-out { align-self: flex-end; color: #fff; background: linear-gradient(135deg, var(--a1), var(--a2) 70%); border-bottom-right-radius: 2px; }
+.mk-b-out .mk-ik { display: inline-block; margin-left: 2px; vertical-align: -1px; stroke-width: 3.4; }
+.mk-b-out .mk-l { width: 15px !important; background: rgba(255, 255, 255, 0.7); }
+.mk-pole { display: flex; flex: none; align-items: center; gap: 4px; margin-top: auto; color: var(--a2); }
+.mk-pole i { flex: 1; height: 10px; border-radius: 6px; background: var(--karta1); box-shadow: inset 0 0 0 0.8px var(--red2); }
+.mk-razg { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font-size: 9px; line-height: 1; color: var(--ink); }
+.mk-razg small { margin-top: -2px; font-size: 7.5px; color: var(--bled); }
+.mk-razg-a, .mk-razg-b { position: absolute; inset: 14px 6px 6px; }
+.mk-kopcheta { display: flex; gap: 14px; margin-top: 8px; }
+.mk-kop { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; background: linear-gradient(140deg, var(--a1), var(--a2)); }
+.mk-kop-ne { background: linear-gradient(140deg, #f0394e, #c20d22); }
+.mk-kop-ne .mk-ik { rotate: 135deg; }
+.mk-vali { display: flex; align-items: center; gap: 2.5px; height: 34px; }
+.mk-vali i { width: 3.5px; border-radius: 2px; background: linear-gradient(var(--a1), var(--a2)); }
+.mk-izv { display: flex; flex: none; align-items: center; gap: 3px; padding: 5px 5px; border-radius: 5px; font-size: 7.6px; line-height: 1; white-space: nowrap; color: var(--ink); background: var(--karta1); box-shadow: 0 0 0 0.8px var(--red2), 0 3px 6px -3px rgba(0, 0, 0, 0.4); }
+.mk-izv .mk-ik { color: var(--a2); }
+
+/* ---- лаптоп и монитор ------------------------------------------------ */
+.mk-monitor { background: linear-gradient(140deg, #33473c, #08120c 70%); }
+.mk-ekran-sh { position: absolute; inset: 4px 4px 6px; display: flex; flex-direction: column; border-radius: 3px; background: linear-gradient(180deg, var(--ekr1), var(--ekr2)); }
+.mk-lice :is(.mk-ekran, .mk-ekran-sh) .mk-l:not(.mk-l-a) { background: var(--red); }
+.mk-lice .mk-l-a { background: var(--a2) !important; }
+.mk-klaviatura {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 14%;
+  height: 46%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #24382d 0 8px, transparent 8px 10px), #0c1711;
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 6.4px, rgba(0, 0, 0, 0.35) 6.4px 8.4px);
+  mask: repeating-linear-gradient(180deg, #000 0 6.4px, rgba(0, 0, 0, 0.35) 6.4px 8.4px);
+}
+.mk-kl-m { inset: 3px 4px; height: auto; background: repeating-linear-gradient(90deg, var(--n2) 0 6px, var(--n3) 6px 7px); -webkit-mask: none; mask: none; }
+.mk-kl-m::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 4.4px, var(--n3) 4.4px 5.4px); }
+.mk-tachpad { position: absolute; left: 34%; right: 34%; bottom: 8%; height: 25%; border-radius: 3px; background: linear-gradient(128deg, var(--s1), var(--s2)); box-shadow: inset 0 0 0 0.7px var(--s3); }
+.mk-lenta { display: flex; flex: none; align-items: center; gap: 3px; height: 11px; padding: 0 5px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--red) 42%, var(--ekr1)); }
+.mk-lenta > i { width: 4px; height: 4px; border-radius: 50%; background: var(--red2); }
+.mk-lenta > b { margin-left: 5px; font-size: 6.2px; font-weight: 700; line-height: 1; color: var(--bled); }
+.mk-tablo { display: grid; flex: 1; grid-template: 1fr 1fr / 27px 1.35fr 1fr; gap: 4px; min-height: 0; padding: 5px; }
+.mk-menu { display: flex; flex-direction: column; gap: 5px; grid-row: span 2; }
+.mk-mod { display: flex; flex-direction: column; gap: 3.5px; min-width: 0; min-height: 0; padding: 4px 5px; border-radius: 4px; background: var(--karta1); box-shadow: 0 0 0 0.7px var(--ryb), 0 3px 6px -3px rgba(13, 61, 34, 0.35); }
+.mk-mod small { font-size: 6.4px; font-weight: 750; line-height: 1; color: var(--bled); }
+.mk-stalb-r { display: flex; flex: 1; align-items: flex-end; gap: 4px; min-height: 0; border-bottom: 0.8px solid var(--red2); }
+.mk-stalb-r > i { flex: 1; border-radius: 1.5px 1.5px 0 0; background: linear-gradient(var(--a1), var(--a2)); }
+.mk-ponichka { width: 25px; height: 25px; margin: auto; border-radius: 50%; background: radial-gradient(circle, var(--karta1) 0 44%, transparent 46%), conic-gradient(var(--a2) 0 58%, var(--a1) 0 80%, var(--m2) 0); }
+.mk-mod svg { flex: 1; width: 100%; min-height: 0; }
+.mk-tr-p { fill: color-mix(in srgb, var(--a1) 24%, transparent); }
+.mk-tr-l { fill: none; stroke: var(--a2); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.mk-sait { display: grid; flex: 1; grid-template-columns: 1fr 0.95fr; gap: 7px; min-height: 0; padding: 7px; }
+.mk-sait-l { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.mk-sait-l b { font-size: 8.4px; font-weight: 850; line-height: 1.05; color: var(--ink); }
+.mk-sait-l .mk-snimka { flex: 1; height: auto; margin-top: 2px; }
+.mk-forma, .mk-formata { display: flex; flex-direction: column; gap: 3px; }
+.mk-forma { padding: 6px; border-radius: 5px; background: var(--karta1); box-shadow: 0 0 0 0.7px var(--ryb), 0 4px 8px -4px rgba(13, 61, 34, 0.4); }
+.mk-formata { padding: 9px 8px 8px; gap: 5px; }
+.mk-forma small, .mk-formata small { font-size: 6.6px; font-weight: 700; line-height: 1; color: var(--bled); }
+.mk-formata small { font-size: 8px; }
+.mk-vhod { position: relative; display: block; flex: none; height: 11px; overflow: hidden; border-radius: 3px; background: var(--ekr2); box-shadow: inset 0 0 0 0.8px var(--red2); }
+.mk-formata .mk-vhod { height: 15px; }
+.mk-vhod::after { content: ""; position: absolute; left: 4px; top: 50%; width: 62%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--ink); transform-origin: 0 50%; }
+.mk-vh-2::after { width: 74%; }
+.mk-buton { display: grid; flex: none; place-items: center; height: 14px; margin-top: auto; border-radius: 4px; font-size: 7px; font-weight: 800; line-height: 1; color: #fff; background: linear-gradient(180deg, #ef2f46, #cf0d24); }
+.mk-formata .mk-buton { height: 19px; font-size: 8.4px; }
+
+/* ---- карти, календар, плик ------------------------------------------- */
+.mk-snimka {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 74% 28%, #fff6d8 0 8%, transparent 9.5%),
+    linear-gradient(178deg, var(--m1), var(--a1) 120%);
+}
+.mk-snimka::before, .mk-snimka::after { content: ""; position: absolute; inset: 34% 0 0; }
+.mk-snimka::before { background: var(--a1); clip-path: polygon(0 60%, 30% 8%, 58% 62%, 78% 30%, 100% 66%, 100% 100%, 0 100%); }
+.mk-snimka::after { inset: 56% 0 0; background: linear-gradient(var(--a2), var(--a3)); clip-path: polygon(0 40%, 22% 18%, 48% 56%, 70% 26%, 100% 58%, 100% 100%, 0 100%); }
+.mk-snimka-m { height: 18px; }
+.mk-post, .mk-statia { display: flex; flex-direction: column; gap: 5px; padding: 6px; }
+.mk-post-r { display: flex; align-items: center; gap: 4px; color: #e3122a; }
+.mk-post-r .mk-ik + .mk-ik { color: var(--a2); }
+.mk-statia > b { flex: none; width: 74%; height: 7px; margin: 2px 0; border-radius: 2px; background: var(--ink); }
+.mk-video { display: flex; flex-direction: column; justify-content: flex-end; padding: 7px; background: radial-gradient(120% 70% at 30% 12%, color-mix(in srgb, var(--a1) 75%, transparent), transparent 70%), linear-gradient(165deg, var(--d1), var(--d3)); }
+.mk-video > span { display: grid; gap: 5px; }
+.mk-pusni { position: absolute; left: 50%; top: 42%; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px; border-radius: 50%; color: #0d4526; background: linear-gradient(160deg, #fff, #dcebe0); box-shadow: 0 5px 10px -3px rgba(0, 0, 0, 0.6); }
+.mk-pusni .mk-ik { margin-left: 2px; }
+.mk-napredak { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.28); }
+.mk-napredak::after { content: ""; display: block; height: 100%; border-radius: 2px; background: #fff; transform-origin: 0 50%; transform: scaleX(0.7); }
+.mk-kal { display: flex; flex-direction: column; }
+.mk-kal-glava { display: flex; flex: none; align-items: center; justify-content: space-around; height: 14px; padding: 0 7px; border-radius: var(--r) var(--r) 0 0; background: linear-gradient(180deg, var(--a1), var(--a2)); }
+.mk-kal-glava i { width: 3px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #fff, #9fb1a6); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.mk-kal-dni { display: grid; flex: 1; grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 3.5px; padding: 6px; }
+.mk-kal-dni i { display: grid; place-items: center; border-radius: 2.5px; background: var(--red); }
+.mk-den { position: relative; color: #fff; background: linear-gradient(140deg, var(--a1), var(--a2)) !important; box-shadow: 0 2px 4px -1px var(--a3); scale: 1.18; }
+.mk-den .mk-ik { stroke-width: 4; }
+.mk-kontakt, .mk-karton { display: flex; align-items: center; gap: 5px; height: 100%; padding: 0 6px; }
+.mk-kontakt > span, .mk-karton > span { display: grid; flex: 1; gap: 4px; }
+.mk-karton { padding: 0 5px; }
+.mk-bezram { background: none !important; }
+.mk-plik { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: linear-gradient(160deg, var(--karta1), var(--n2)); }
+.mk-plik svg { width: 100%; height: 100%; }
+.mk-plik-t { fill: color-mix(in srgb, var(--n2) 70%, var(--karta1)); stroke: var(--n3); stroke-width: 0.5; }
+.mk-plik-k { fill: color-mix(in srgb, var(--m1) 55%, var(--karta1)); stroke: var(--n3); stroke-width: 0.6; }
+.mk-oblak { display: grid; place-items: center; font-size: 9.6px; line-height: 1; text-align: center; white-space: nowrap; }
+.mk-tabela { display: grid; place-items: center; font-size: 9.4px; font-weight: 800; line-height: 1; letter-spacing: -0.005em; white-space: nowrap; }
+.mk-minikrm { display: flex; gap: 3px; padding: 4px; }
+.mk-minikrm > span { display: flex; flex: 1; flex-direction: column; gap: 2.5px; padding: 2.5px 2px; border-radius: 2.5px; background: var(--ekr2); box-shadow: inset 0 2px 0 var(--m3); }
+.mk-minikrm > span:last-child { box-shadow: inset 0 2px 0 var(--a1); }
+.mk-minikrm > span > i { display: block; height: 8px; margin-top: 1px; border-radius: 2px; background: var(--karta1); box-shadow: 0 0 0 0.6px var(--red2), 0 1.5px 2px -1px rgba(0, 0, 0, 0.35); }
+.mk-minikrm > span:last-child > i { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+.mk-minisait { display: flex; flex-direction: column; gap: 3px; }
+.mk-minisait .mk-lenta { height: 7px; }
+.mk-minisait .mk-lenta > i { width: 3px; height: 3px; }
+.mk-minisait .mk-l { margin-left: 4px; height: 2.6px; }
+.mk-ms-geroy { display: block; height: 13px; margin: 0 4px; border-radius: 2px; background: linear-gradient(120deg, var(--m1), var(--a1)); }
+.mk-vapros { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 12px; }
+.mk-vapros > b { font-size: 60px; font-weight: 900; line-height: 0.95; color: var(--a2); text-shadow: 0.7px 0.7px 0 var(--a3), 1.4px 1.4px 0 var(--a3), 2.1px 2.1px 0 var(--a3), 4px 5px 5px rgba(13, 61, 34, 0.28); }
+.mk-otgovor { display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.mk-otgovor > span { display: grid; flex: 1; gap: 6px; }
+.mk-otgovor > i { display: grid; flex: none; place-items: center; width: 25px; height: 25px; border-radius: 50%; color: var(--a2); background: linear-gradient(160deg, #fff, #dcebe0); box-shadow: 0 3px 6px -2px rgba(0, 0, 0, 0.5); }
+.mk-otgovor .mk-ik { stroke-width: 3.4; }
+.mk-kniga { display: grid; align-content: center; gap: 3px; padding: 4px; }
+.mk-bilbord { padding: 3px; }
+.mk-bb { display: grid; grid-template-columns: 0.9fr 1fr; gap: 5px; height: 100%; padding: 4px; border-radius: 3px; background: linear-gradient(165deg, #fff, #eaf3ec); }
+.mk-bb .mk-snimka { height: 100%; border-radius: 2px; }
+.mk-bb > span { display: flex; flex-direction: column; gap: 4px; }
+.mk-bb b { font-size: 7.6px; font-weight: 850; line-height: 1.08; color: #123d24; }
+.mk-bb .mk-l { background: #cfe0d3 !important; }
+.mk-cta { display: grid; place-items: center; width: 26px; height: 11px; margin-top: auto; border-radius: 3px; font-size: 6.6px; font-weight: 800; color: #fff; background: #e3122a; }
+
+/* ---- лицата на призмите ---------------------------------------------- */
+.mk-k1 > b, .mk-sl-gore > b.mk-gore-ai { display: grid; }
+.mk-gore-ai { position: absolute; inset: 4px; place-items: center; border-radius: 4px; font-size: 15px; font-weight: 900; line-height: 1; color: #fff; box-shadow: inset 0 0 0 0.9px rgba(255, 255, 255, 0.42); }
+.mk-gore-g { inset: 5px; font-size: 21px; }
+.mk-krachka { position: absolute; inset: 1.5px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--s3) 0 1.6px, transparent 1.6px 5px) 50% 0 / 78% 3px no-repeat, repeating-linear-gradient(90deg, var(--s3) 0 1.6px, transparent 1.6px 5px) 50% 100% / 78% 3px no-repeat, repeating-linear-gradient(180deg, var(--s3) 0 1.6px, transparent 1.6px 5px) 0 50% / 3px 74% no-repeat, repeating-linear-gradient(180deg, var(--s3) 0 1.6px, transparent 1.6px 5px) 100% 50% / 3px 74% no-repeat; }
+.mk-lampi { position: absolute; left: 5px; bottom: 5px; width: 17px; height: 3px; background: radial-gradient(circle, #a6f0bf 0 1.4px, transparent 1.8px) 0 0 / 6px 3px; }
+.mk-mashina { position: absolute; inset: 7px 6px auto; display: grid; gap: 4px; }
+.mk-mashina .mk-l { background: rgba(255, 255, 255, 0.3); }
+.mk-mashina .mk-lampi { position: static; }
+.mk-otvor::after { content: ""; position: absolute; left: 24%; top: 22%; width: 60%; height: 56%; border-radius: 2px; background: #030a06; box-shadow: inset 2px 0 4px #000, 0 0 0 0.7px rgba(255, 255, 255, 0.2); }
+.mk-lentata { position: absolute; inset: 2.5px 0; overflow: hidden; background: #1c2a22; }
+.mk-lentata::after { content: ""; position: absolute; inset: 0 0 0 -12px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 1.2px, transparent 1.2px 12px); animation: mkLenta 0.9s linear infinite; }
+@keyframes mkLenta { to { translate: 12px 0; } }
+.mk-rolki { position: absolute; inset: 2px 3px; background: radial-gradient(circle, var(--s1) 0 1.6px, var(--d2) 1.9px 3.4px, transparent 3.8px) 0 50% / 13px 8px repeat-x; }
+.mk-fasada { position: absolute; inset: 3px 5px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%), color-mix(in srgb, var(--f3) 72%, #06180e); -webkit-mask: repeating-linear-gradient(90deg, #000 0 6.4px, transparent 6.4px 9px); mask: repeating-linear-gradient(90deg, #000 0 6.4px, transparent 6.4px 9px); }
+.mk-fasada-s::after { content: ""; position: absolute; inset: 5px 3px; background: color-mix(in srgb, var(--f3) 55%, #06180e); -webkit-mask: repeating-linear-gradient(180deg, #000 0 6.4px, transparent 6.4px 9px); mask: repeating-linear-gradient(180deg, #000 0 6.4px, transparent 6.4px 9px); }
+.mk-stakla { position: absolute; inset: 3px 2.5px; background: rgba(255, 255, 255, 0.32); -webkit-mask: repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 8px); mask: repeating-linear-gradient(180deg, #000 0 5px, transparent 5px 8px); }
+.mk-vrata { position: absolute; left: 50%; bottom: 0; width: 9px; height: 15px; margin-left: -4.5px; border-radius: 1px 1px 0 0; background: linear-gradient(var(--a2), var(--a3)); box-shadow: -11px -3px 0 -1.5px var(--a3), 11px -3px 0 -1.5px var(--a3); }
+.mk-nomer { position: absolute; left: 0; right: 0; top: 4px; font-size: 13px; font-weight: 900; line-height: 1; text-align: center; color: rgba(255, 255, 255, 0.95); }
+.mk-n > .mk-k2 > .mk-nomer, .mk-nomer-m { color: var(--ink); }
+.mk-nomer-m { top: 1.5px; font-size: 8px; }
+.mk-shkaf { position: absolute; inset: 4px; display: grid; gap: 3px; }
+.mk-shkaf > i { position: relative; display: grid; place-items: center; border-radius: 2px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 0.7px rgba(255, 255, 255, 0.28); }
+.mk-shkaf > i:not(:has(b))::after { content: ""; width: 11px; height: 2.4px; border-radius: 2px; background: linear-gradient(#fff, #9fb1a6); }
+.mk-shkaf b { font-size: 10px; font-weight: 850; line-height: 1; color: #fff; }
+.mk-kolona { position: absolute; width: 60px; height: 112px; border-radius: 5px; background: var(--uley); opacity: 0.62; box-shadow: inset 1px 1px 2px var(--uley-s); transform: translateZ(0.2px); }
+.mk-prasten { position: absolute; display: block; border-radius: 50%; border: 1.1px solid color-mix(in srgb, var(--a1) 55%, transparent); background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.2), color-mix(in srgb, var(--m2) 17%, transparent) 70%); }
+.mk-prasten-g { border: 2px solid var(--a2); background: radial-gradient(circle, color-mix(in srgb, var(--a3) 24%, transparent), transparent 75%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.mk-tochka-r { width: 8px; height: 8px; border-radius: 50%; background: #e3122a; }
+
+/* ---- каналите (само цвят и форма, без лога) --------------------------- */
+.mk-kan-msg, .mk-kan-vib, .mk-kan-ig, .mk-kan-web { display: grid; place-items: center; }
+.mk-lice.mk-kan-msg { background: linear-gradient(35deg, #0a7cff, #8a3cff 62%, #ff6a8a); }
+.mk-lice.mk-kan-vib { background: linear-gradient(160deg, #8b7bff, #5f4be0); }
+.mk-lice.mk-kan-ig { background: radial-gradient(circle at 24% 108%, #feda75 0 16%, #fa7e1e 34%, #d62976 58%, #962fbf 80%, #4f5bd5); }
+.mk-lice.mk-kan-web { background: linear-gradient(160deg, var(--a1), var(--a3)); }
+.mk-b-in .mk-l { width: 17px !important; background: var(--bled) !important; }
