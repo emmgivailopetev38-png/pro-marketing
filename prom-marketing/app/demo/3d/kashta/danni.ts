@@ -397,10 +397,10 @@ export const STAI_BUTONI: { id: StaiaBtn; ime: string }[] = [
 // Точки в плана (x, y) за разходката: къде стои човекът и накъде гледа.
 export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [number, number] }> = {
   dnevna: { poz: [X(5.2), Y(7.2)], gleda: [X(1.0), Y(8.6)] },
-  kuhnya: { poz: [X(3.6), Y(7.05)], gleda: [X(8.0), Y(8.3)] },
+  kuhnya: { poz: [X(4.55), Y(7.8)], gleda: [X(8.3), Y(7.75)] },
   spalnya1: { poz: [X(4.4), Y(2.7)], gleda: [X(2.4), Y(0.8)] },
   spalnya2: { poz: [X(5.5), Y(2.7)], gleda: [X(7.6), Y(0.8)] },
-  banya: { poz: [X(6.42), Y(4.55)], gleda: [X(8.1), Y(5.7)] },
+  banya: { poz: [X(7.98), Y(5.02)], gleda: [X(6.72), Y(4.02)] },
 };
 
 // Пътят на видео разходката: дневната → коридора → спалня 2 → банята,

@@ -590,9 +590,9 @@ export const STAI_BUTONI: { id: StaiaBtn; ime: string }[] = [
 
 // Точки в плана (x, y) за разходката: къде стои човекът и накъде гледа.
 export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [number, number] }> = {
-  dnevna: { poz: [4.3, 3.05], gleda: [0.9, 1.3] },
-  kuhnya: { poz: [2.05, 2.7], gleda: [5.2, 2.0] },
-  spalnya: { poz: [6.05, 3.2], gleda: [8.9, 1.6] },
+  dnevna: { poz: [4.45, 1.95], gleda: [0.9, 1.6] },
+  kuhnya: { poz: [2.7, 2.2], gleda: [5.2, 2.35] },
+  spalnya: { poz: [8.55, 3.75], gleda: [6.3, 1.2] },
   detska: { poz: [3.1, 5.1], gleda: [0.6, 6.6] },
   banya: { poz: [6.72, 4.68], gleda: [8.6, 5.5] },
 };

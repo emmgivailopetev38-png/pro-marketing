@@ -3,32 +3,22 @@
 // (влачене, щипане, колелце, клавиши), снимките и освобождаването на всичко.
 
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import type { StaiaBtn } from "./danni";
+import { Arhitekt } from "@/lib/arh3d/arhitekt";
+import { sleyPoMaterial } from "@/lib/arh3d/slivane";
+import { staiaNa } from "@/lib/arh3d/detaili";
+import { chastiNa } from "@/lib/arh3d/tipove";
+import { TAVAN, type StaiaBtn } from "./danni";
 import type { Mebel, Proekt, Scena3DRezhim } from "./tipove";
 import { Razmeri } from "./etiketi3d";
 import { Sbor, type Sbori } from "./geometria";
 import { Kamera, FOV_OTGORE, type Posoka } from "./kamera3d";
-import { Materiali, type MatId } from "./materiali3d";
+import { Materiali, cvyatNaVid, type MatId } from "./materiali3d";
 import { geometriiNaMebel, otpechatak, type MebelCtx } from "./mebeli3d";
 import { postroiSgrada } from "./sgrada3d";
 import { Teksturi } from "./teksturi";
 import { Vhod, jpeg } from "./vhod3d";
 
-// Светлината: естествен дневен ден през прозорците, малко под средната
-// експозиция. Клиентът мрази „светнато, лъснато“, затова без сияние.
-const SVETLINA = {
-  ekspoziciya: 0.9,
-  okolna: 0.42, // RoomEnvironment
-  nebe: "#f2efe9",
-  zemya: "#b3a48f",
-  polukalbo: 0.5,
-  slance: "#ffeedb",
-  slanceSila: 2.1,
-  fon: "#ece8e1",
-};
-
-const NE_HVARLYA = new Set<MatId>(["lajsna", "led", "pod", "podBanya", "staklo", "ao", "senka", "zemya", "krushka", "kilim"]);
+const NE_HVARLYA = new Set<MatId>(["lajsna", "led", "pod", "podBanya", "staklo", "ao", "senka", "krushka", "kilim"]);
 const BEZ_SENKA_POD = new Set<Mebel["vid"]>(["kilim", "lampaVisyashta", "zakachalka", "polica", "ogledalo", "boiler", "kuhnyaGoren", "toaletna", "mivkaBanya"]);
 const NA_KRACHETA = new Set<Mebel["vid"]>(["stol", "trapezMasa", "holnaMasa", "biuro", "lampaPodova", "kupichki"]);
 
@@ -42,10 +32,11 @@ export class Motor {
   private kam: Kamera;
   private tx: Teksturi;
   private mat: Materiali;
-  private env: THREE.WebGLRenderTarget;
+  private arh: Arhitekt;
   private sgradaG = new THREE.Group();
   private tavanG = new THREE.Group();
   private mebeliG = new THREE.Group();
+  private sletiG = new THREE.Group(); // мебелите, слети по материал
   private senkiG = new THREE.Group();
   private razmeri = new Razmeri();
   private mebeli = new Map<string, { kluch: string; g: THREE.Group }>();
@@ -57,6 +48,8 @@ export class Motor {
   private predishno = 0;
   private mrtav = false;
   private gotovo = false;
+  private svetlo = false; // светлинният обем е сметнат
+  private proekt: Proekt | null = null;
   private vidimo = true;
   private chaka = false;
   private cssW = 1;
@@ -74,10 +67,8 @@ export class Motor {
     // хвърля, ако няма WebGL: компонентът хваща и вика onGreshka
     this.r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     const r = this.r;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.telefon ? 1.75 : 2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 2));
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = SVETLINA.ekspoziciya;
     r.shadowMap.enabled = true;
     // PCFSoftShadowMap е отменен в three r184; PCF с radius дава същата мекота.
     r.shadowMap.type = THREE.PCFShadowMap;
@@ -108,35 +99,20 @@ export class Motor {
     this.tx = new Teksturi(this.telefon ? 1024 : 2048, anizo);
     this.mat = new Materiali(this.tx);
 
-    // околната среда и светлините: веднъж
-    const pmrem = new THREE.PMREMGenerator(r);
-    const soba = new RoomEnvironment();
-    this.env = pmrem.fromScene(soba, 0.04);
-    soba.dispose();
-    pmrem.dispose();
-    this.scena.environment = this.env.texture;
-    this.scena.environmentIntensity = SVETLINA.okolna;
-    this.scena.background = new THREE.Color(SVETLINA.fon);
-    this.scena.add(new THREE.HemisphereLight(SVETLINA.nebe, SVETLINA.zemya, SVETLINA.polukalbo));
-    const sl = new THREE.DirectionalLight(SVETLINA.slance, SVETLINA.slanceSila);
-    sl.position.set(4.7 - 5, 7, 3.7 - 8.5);
-    sl.target.position.set(4.7, 0, 3.7);
-    sl.castShadow = true;
-    const m = this.telefon ? 1024 : 2048;
-    sl.shadow.mapSize.set(m, m);
-    const sc = sl.shadow.camera;
-    sc.left = -8;
-    sc.right = 8;
-    sc.top = 8;
-    sc.bottom = -8;
-    sc.near = 1;
-    sc.far = 30;
-    sl.shadow.bias = -0.0004;
-    sl.shadow.normalBias = 0.025;
-    sl.shadow.radius = this.telefon ? 3 : 4;
-    this.scena.add(sl, sl.target);
+    // слънцето, небето, светлинният обем, теренът и детайлите: общият слой
+    this.arh = new Arhitekt({
+      r,
+      scena: this.scena,
+      telefon: this.telefon,
+      poiskai: () => this.poiskai(),
+      gotovo: () => {
+        this.svetlo = true;
+        this.poiskai();
+      },
+    });
+    this.mat.zakachi((m, prosvet) => this.arh.zakachi(m, prosvet));
     this.tavanG.visible = false;
-    this.scena.add(this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.razmeri.grupa);
+    this.scena.add(this.sgradaG, this.tavanG, this.mebeliG, this.sletiG, this.senkiG, this.razmeri.grupa);
 
     this.vhod = new Vhod(c, {
       vlachi: (dx, dy) => this.kam.vlachi(dx, dy, this.cssH),
@@ -150,6 +126,7 @@ export class Motor {
     this.ro.observe(holder);
     this.io = new IntersectionObserver((e) => {
       this.vidimo = e.some((x) => x.isIntersecting);
+      if (!this.vidimo) this.arh.spriPokoy();
       if (this.vidimo && this.chaka) {
         this.chaka = false;
         this.poiskai();
@@ -162,6 +139,7 @@ export class Motor {
 
   zadaiProekt(p: Proekt) {
     if (this.mrtav) return;
+    this.proekt = p;
     let promyana = this.mat.obnovi(p.materiali);
     const ks = JSON.stringify([p.stai, p.steni, p.otvori, p.akcentStena, p.vhod.variant === "C"]);
     if (ks !== this.kluchSgrada) {
@@ -196,6 +174,7 @@ export class Motor {
         const ms = new THREE.Mesh(geo, this.mat.vzemi(mat));
         ms.castShadow = !NE_HVARLYA.has(mat);
         ms.receiveShadow = true;
+        ms.userData.mat = mat;
         g.add(ms);
       }
       this.mebeliG.add(g);
@@ -209,12 +188,24 @@ export class Motor {
       this.mebeli.delete(id);
       promyana = true;
     }
+    if (promyana) sleyPoMaterial(this.mebeliG, this.sletiG);
     const kSenki = JSON.stringify(p.mebeli.map((m) => [m.vid, m.x, m.y, m.sh, m.d, m.z, m.lice]));
     if (kSenki !== this.kluchSenki) {
       this.kluchSenki = kSenki;
       this.senki(p.mebeli);
     }
     if (this.razmeri.postroi(p.koti, p.etiketi, this.telefon)) promyana = true;
+    const cv = (k: keyof Proekt["materiali"]) => cvyatNaVid(p.materiali[k].vid);
+    this.arh.postroi({
+      p,
+      H: TAVAN,
+      variant: p.vhod.variant,
+      cvetove: { divan: cv("divan"), vazglavnici: cv("vazglavnici"), kilim: cv("kilim"), zavivka: cv("zavivka"), zavesi: cv("zavesi"), metal: cv("metalMebeli"), darvo: cv("dekor") },
+      kashta: false,
+      veranda: null,
+      grupi: [this.sgradaG, ...[...this.mebeli.values()].map((e) => e.g)],
+      promyana,
+    });
     if (promyana) {
       this.r.shadowMap.needsUpdate = true;
       this.poiskai();
@@ -279,8 +270,9 @@ export class Motor {
       this.postaviTavan(poza.tavan);
       r.setPixelRatio(1);
       r.setSize(W, H, false);
-      this.razmeri.mashtab(Math.round(H * 0.8), poza.fov);
-      r.render(this.scena, k);
+      this.arh.predi(k, 0);
+      this.podrediRazmeri(k, W * 0.8, H * 0.8);
+      this.arh.snimka(k);
       return jpeg(r.domElement);
     } catch {
       return null;
@@ -308,25 +300,36 @@ export class Motor {
     if (this.mrtav) return;
     const dt = this.predishno ? Math.min(0.1, (t - this.predishno) / 1000) : 1 / 60;
     this.predishno = t;
-    const oshte = this.kam.obnovi(dt);
+    let oshte = this.kam.obnovi(dt);
     this.postaviTavan(this.kam.tavan);
+    if (this.arh.predi(this.kamera, dt)) oshte = true;
     this.preliv.style.opacity = this.kam.prelivAlfa > 0.001 ? this.kam.prelivAlfa.toFixed(3) : "0";
     this.risuvai();
     if (oshte || this.vhod.vlachat) this.poiskai();
-    else this.predishno = 0;
+    else {
+      this.predishno = 0;
+      this.arh.pokoy(this.kamera);
+    }
   };
 
   private risuvai() {
     if (this.mrtav) return;
-    this.razmeri.mashtab(this.cssH, this.kamera.fov);
-    this.r.render(this.scena, this.kamera);
-    if (!this.gotovo && this.kluchSgrada) {
+    this.podrediRazmeri(this.kamera, this.cssW, this.cssH);
+    this.arh.risuvai(this.kamera);
+    if (!this.gotovo && this.kluchSgrada && this.svetlo) {
       this.gotovo = true;
       this.cb.gotovo();
     }
   }
 
+  // При разходка се показват само размерите на стаята, в която е човекът.
+  private podrediRazmeri(k: THREE.PerspectiveCamera, w: number, h: number) {
+    const st = this.tavanG.visible && this.proekt ? staiaNa(this.proekt, k.position.x, k.position.z) : null;
+    this.razmeri.podredi(k, w, h, st ? chastiNa(st) : null, TAVAN + 0.03);
+  }
+
   private postaviTavan(da: boolean) {
+    this.arh.tavan(da);
     if (this.tavanG.visible === da) return;
     this.tavanG.visible = da;
     const boya = this.mat.vzemi("boyaTavan");
@@ -364,6 +367,7 @@ export class Motor {
       const ms = new THREE.Mesh(sb.geometria(), this.mat.vzemi(mat));
       ms.castShadow = !NE_HVARLYA.has(mat);
       ms.receiveShadow = mat !== "ao" && mat !== "senka";
+      ms.userData.mat = mat;
       if (mat === "ao") ms.renderOrder = 1;
       g.add(ms);
     }
@@ -414,12 +418,12 @@ export class Motor {
     this.ro?.disconnect();
     this.io?.disconnect();
     this.vhod.osvobodi();
-    for (const g of [this.sgradaG, this.tavanG, this.mebeliG, this.senkiG]) this.izchistiGrupa(g);
+    for (const g of [this.sgradaG, this.tavanG, this.mebeliG, this.sletiG, this.senkiG]) this.izchistiGrupa(g);
     this.razmeri.osvobodi();
     this.mat.osvobodi();
-    this.env.dispose();
+    this.arh.osvobodi();
     this.r.dispose();
-    this.r.forceContextLoss();
+    if (!this.r.getContext().isContextLost()) this.r.forceContextLoss();
     this.r.domElement.remove();
     this.preliv.remove();
   }

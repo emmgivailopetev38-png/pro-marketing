@@ -12,10 +12,10 @@ import { Teksturi, aoTekstura, kotlonTekstura, senkaTekstura, zayavka, type Roly
 export type Dop =
   | "fasada"
   | "kapak"
+  | "poshe"
   | "ramka"
   | "pervaz"
   | "vhodna"
-  | "zemya"
   | "matrak"
   | "cherno"
   | "ekran"
@@ -119,6 +119,11 @@ export class Materiali {
     return m;
   }
 
+  // Общият архитектурен слой добавя осветеността към всеки материал.
+  zakachi(fn: (m: THREE.Material, prosvet: number) => void) {
+    for (const [id, m] of this.m) fn(m, id === "zavesi" ? 0.35 : id === "abazhur" || id === "lista" ? 0.5 : 0);
+  }
+
   // Връща true, ако нещо се е сменило.
   obnovi(materiali: Partial<Record<MatKlyuch, MaterialInfo>>): boolean {
     let promyana = false;
@@ -206,10 +211,11 @@ export class Materiali {
     const d = (id: Dop, m: THREE.Material) => this.m.set(id, m);
     d("fasada", this.sKarta("obshto", { color: "#e6e1d8", roughness: 0.95 }));
     d("kapak", new THREE.MeshStandardMaterial({ color: "#cdc6bb", roughness: 0.95 }));
+    // плътната шапка на стените в разрез (poché), както в архитектурен макет
+    d("poshe", new THREE.MeshStandardMaterial({ color: "#2f3033", roughness: 0.9 }));
     d("ramka", new THREE.MeshStandardMaterial({ color: "#f3f2ef", roughness: 0.55 }));
     d("pervaz", new THREE.MeshStandardMaterial({ color: "#f1efea", roughness: 0.6 }));
     d("vhodna", new THREE.MeshStandardMaterial({ color: "#4a4642", roughness: 0.62, metalness: 0.15 }));
-    d("zemya", new THREE.MeshStandardMaterial({ color: "#e3ddd3", roughness: 1 }));
     d("matrak", this.sKarta("tkan", { color: "#f3f1ec", roughness: 0.95 }, 1));
     d("cherno", new THREE.MeshStandardMaterial({ color: "#232426", roughness: 0.6 }));
     d("ekran", new THREE.MeshStandardMaterial({ color: "#0e0f11", roughness: 0.32 }));

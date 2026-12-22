@@ -28,7 +28,25 @@ export function drazhka(ch: Chast[], x: number, y: number, z: number, dalzh: num
     const sx = vert ? x : x + s * k;
     const sy = vert ? y + s * k : y;
     ch.push({ g: kutiya(0.008, 0.008, 0.022, sx, sy - 0.004, z + 0.011, 0), mat });
+    ch.push({ g: kutiya(0.019, 0.019, 0.003, sx, sy - 0.0095, z + 0.0015, 0.0012), mat }); // розетката
   }
+}
+
+// Рамков фронт: четири летви по 58 мм около пано, хлътнало с 7 мм, и фаска по
+// ръбовете. Ниските чекмеджета и тесните парчета остават гладки.
+function pano(ch: Chast[], mat: MatId, x0: number, x1: number, y0: number, y1: number, zLice: number) {
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const cx = (x0 + x1) / 2;
+  if (w < 0.24 || h < 0.22) {
+    ch.push({ g: kutiya(w, h, F, cx, y0, zLice - F / 2, 0.0018), mat });
+    return;
+  }
+  const l = 0.058;
+  const t = 0.007;
+  ch.push({ g: kutiya(w - 0.004, h - 0.004, F - t, cx, y0 + 0.002, zLice - t - (F - t) / 2, 0), mat });
+  for (const s of [-1, 1]) ch.push({ g: kutiya(l, h, t + 0.002, cx + (s * (w - l)) / 2, y0, zLice - t / 2 - 0.001, 0.0018), mat });
+  for (const y of [y0, y1 - l]) ch.push({ g: kutiya(w - 2 * l + 0.002, l, t + 0.002, cx, y, zLice - t / 2 - 0.001, 0.0018), mat });
 }
 
 export type Drazhki = "gore" | "dolu" | "sreda" | "niama";
@@ -56,7 +74,7 @@ export function frontove(
     for (let i = 0; i < n; i++) {
       const a = x0 + i * dw + G / 2;
       const b = x0 + (i + 1) * dw - G / 2;
-      ch.push({ g: kutiya(b - a, h - G, F, (a + b) / 2, y0 + G / 2, zLice - F / 2, 0.0015), mat });
+      pano(ch, mat, a, b, y0 + G / 2, y1 - G / 2, zLice);
       if (drazhki === "niama") continue;
       const dalzh = Math.min(0.16, h * 0.3);
       const hx = n === 1 ? b - 0.04 : i % 2 === 0 ? b - 0.04 : a + 0.04;
@@ -69,7 +87,7 @@ export function frontove(
     let y = y0;
     for (const dl of d) {
       const dh = (dl / sum) * h;
-      ch.push({ g: kutiya(w - G, dh - G, F, (x0 + x1) / 2, y + G / 2, zLice - F / 2, 0.0015), mat });
+      pano(ch, mat, x0 + G / 2, x1 - G / 2, y + G / 2, y + dh - G / 2, zLice);
       if (drazhki !== "niama") drazhka(ch, (x0 + x1) / 2, y + dh - 0.035, zLice, Math.min(0.32, w * 0.5), false);
       y += dh;
     }
@@ -116,7 +134,9 @@ export function kuhnyaDolen(m: Mebel): Chast[] {
   const gore = v - pt;
   const zL = d / 2;
   ch.push({ g: kutiya(sh, cok, d - 0.06, 0, 0, -0.03, 0), mat: m.mat });
-  ch.push({ g: kutiya(sh - 0.002, gore - cok, d - F - 0.002, 0, cok, -F / 2, 0.001), mat: "korpus" });
+  // под мивката корпусът спира по-ниско: иначе закрива коритото
+  const kg = pv === "mivka" ? v - 0.2 : gore;
+  ch.push({ g: kutiya(sh - 0.002, kg - cok, d - F - 0.002, 0, cok, -F / 2, 0.001), mat: "korpus" });
   const y0 = cok + 0.002;
   const y1 = gore - 0.002;
   const x0 = -sh / 2;
