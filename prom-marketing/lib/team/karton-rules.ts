@@ -159,6 +159,8 @@ const TIP: Record<string, string> = {
   followup_scheduled: "⏰ Напомняне",
   reminder: "⏰ Напомняне",
   client_review: "⭐ Отзив",
+  client_message: "💬 Клиентът написа",
+  team_message: "💬 Съобщение в CRM-а",
 };
 
 /** „call“ → „📞 Обаждане“; непознат тип — „• <тип>“. */
