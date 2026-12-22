@@ -11,11 +11,11 @@ import st from "./zali3d.module.css";
 
 export type Zali3DVatreProps = Zali3DProps & { onGreshka?: () => void };
 
-const GLEDKI: { g: Gledka; ime: string }[] = [
-  { g: "otzad", ime: "Вход" },
-  { g: "red", ime: "Последен ред" },
-  { g: "tribuna", ime: "От сцената" },
-  { g: "otgore", ime: "Отгоре" },
+const GLEDKI: { g: Gledka; ime: string; opis: string }[] = [
+  { g: "otzad", ime: "Вход", opis: "От вратата към екрана" },
+  { g: "red", ime: "Последен ред", opis: "От последния ред към екрана" },
+  { g: "tribuna", ime: "Сцена", opis: "От сцената към залата" },
+  { g: "otgore", ime: "Отгоре", opis: "Цялата зала отгоре" },
 ];
 
 export default function Zali3D(props: Zali3DVatreProps) {
@@ -89,7 +89,7 @@ export default function Zali3D(props: Zali3DVatreProps) {
       <span className={st.shema}>Схема по снимките, не точен план</span>
       <div className={vatre ? st.butoni : `${st.butoni} ${st.skrito}`} role="group" aria-label="Гледна точка">
         {GLEDKI.map((b) => (
-          <button key={b.g} type="button" tabIndex={vatre ? 0 : -1} aria-pressed={gledka === b.g} className={gledka === b.g ? `${st.btn} ${st.aktiven}` : st.btn} onClick={() => izberi(b.g)}>
+          <button key={b.g} type="button" title={b.opis} tabIndex={vatre ? 0 : -1} aria-pressed={gledka === b.g} className={gledka === b.g ? `${st.btn} ${st.aktiven}` : st.btn} onClick={() => izberi(b.g)}>
             {b.ime}
           </button>
         ))}

@@ -294,6 +294,7 @@ export class Motor {
     z.sg.krilaL.rotation.y = -kam.vrata;
     z.sg.krilaD.rotation.y = kam.vrata;
     z.sg.tavan.visible = z.ex.proektorTelo.visible = kam.tavanVidim;
+    for (const x of z.navan) x.visible = kam.tavanVidim;
     z.sg.etiket.visible = kam.gledka === "otgore" && !kam.tavanVidim;
     // отпред, между екрана и проектора, лъчът само пречи
     z.ex.lach.visible = kam.poza.p.z > z.ex.pz;

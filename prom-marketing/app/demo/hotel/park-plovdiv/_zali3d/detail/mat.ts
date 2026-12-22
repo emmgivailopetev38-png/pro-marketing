@@ -102,7 +102,7 @@ export function napraviMat(golyama: boolean, ime: string, k: Kach) {
     cherno: mat({ color: "#1f2022", roughness: 0.48 }),
     byalo: mat({ color: "#ebeae6", roughness: 0.42 }),
     // тъкани
-    stolPlat: pbr(golyama ? chernPlat : sivPlat, 0.09, 0.09, { relef: 0.9, sheen: 0.35, sheenRoughness: 0.7, sheenColor: new THREE.Color(golyama ? "#4a4c52" : "#a4a6ab") }),
+    stolPlat: pbr(golyama ? chernPlat : sivPlat, 0.07, 0.07, { relef: 0.9, sheen: 0.35, sheenRoughness: 0.7, sheenColor: new THREE.Color(golyama ? "#4a4c52" : "#a4a6ab") }),
     zavesa: pbr(zavK, 0.12, 0.12, { relef: 0.7, side: THREE.DoubleSide, sheen: 0.3, sheenRoughness: 0.8, sheenColor: new THREE.Color("#a09da6") }),
     pokrivka: pbr(lenK, 0.11, 0.11, { relef: 0.5, side: THREE.DoubleSide, sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color("#ffffff") }),
     perde: mat({ color: "#fbfaf6", roughness: 0.95, transparent: true, opacity: 0.5, side: THREE.DoubleSide, emissive: new THREE.Color("#eef3f6"), emissiveIntensity: 0.75, depthWrite: false }),

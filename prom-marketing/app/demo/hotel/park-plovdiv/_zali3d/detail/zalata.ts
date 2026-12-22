@@ -14,8 +14,8 @@ import { postroiSgrada, type Sgrada } from "./sgrada";
 
 /** Топли лунички и LED в голямата; дневна от прозорците в малката. */
 const SVETLINA: Record<"golyama" | "malka", Svetlina> = {
-  golyama: { tavan: 2.9, cvyat: "#fff3e4", otdolu: "#aaa59d", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 1.55 },
-  malka: { tavan: 2.2, cvyat: "#fff1e0", otdolu: "#aeaaa4", den: { p: [-1, 0.5, 0.12], sila: 2.4, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 1.55 },
+  golyama: { tavan: 2.9, cvyat: "#fff3e4", otdolu: "#aaa59d", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 2 },
+  malka: { tavan: 2.2, cvyat: "#fff1e0", otdolu: "#aeaaa4", den: { p: [-1, 0.5, 0.12], sila: 2.4, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 2 },
 };
 
 export class Zalata {
@@ -26,6 +26,8 @@ export class Zalata {
   readonly meb: Mebeli;
   readonly sv: Svetlina;
   readonly o: ReturnType<typeof oborudvane>;
+  /** гледката зад прозорците — отгоре се скрива */
+  readonly navan: THREE.Object3D[] = [];
   pod: Pod;
   tochki: XZ[] = [];
   /** мястото на очите за „Последен ред“ */
@@ -48,6 +50,9 @@ export class Zalata {
     this.koren.add(this.sg.grupa, this.meb.grupa);
     // таванът и лампите не хвърлят сянка: светлината идва от тях
     for (const g of [this.sg.tavan, this.ex.proektorTelo]) g.traverse((x) => (x.castShadow = false));
+    this.sg.grupa.traverse((x) => {
+      if (x instanceof THREE.Mesh && x.material === this.mat.navan) this.navan.push(x);
+    });
     this.pod = new Pod(o.sh, o.d, []);
   }
 

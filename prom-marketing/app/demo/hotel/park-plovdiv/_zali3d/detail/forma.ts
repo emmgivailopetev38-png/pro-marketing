@@ -262,8 +262,8 @@ export function pokrivkaPrava(w: number, d: number, y1: number, k: Kach) {
     for (let i = 0; i <= n; i++) lin.push({ x: x + (dx * L * i) / n, z: z + (dz * L * i) / n, nx, nz, s: s + (L * i) / n });
     s += L;
   }
-  const pola = polaPoLiniya(lin, y1 - 0.004, k.fino ? 5 : 3, (q, t) => 0.012 + 0.012 * Math.tanh(2.2 * Math.sin(q * 62.8)) + t * 0.012 * (shum(q * 6, 3) + 0.3));
-  return slei([pola, skos(w + 0.03, 0.012, d + 0.03, 0, y1 - 0.004, 0, 0.005)]);
+  const pola = polaPoLiniya(lin, y1 - 0.004, k.fino ? 5 : 3, (q, t) => 0.02 + 0.02 * Math.tanh(2.2 * Math.sin(q * 62.8)) + t * 0.012 * (shum(q * 6, 3) + 0.3));
+  return slei([pola, skos(w + 0.09, 0.012, d + 0.09, 0, y1 - 0.004, 0, 0.005)]);
 }
 
 /** Завеса/перде с дипли: ширина w по x, височина h, центрирана; гъне се по z. */
