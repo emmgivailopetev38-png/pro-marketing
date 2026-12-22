@@ -1,8 +1,9 @@
+import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@/app/v2/v2-design.css";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, ORG, SITE_URL, abs } from "@/lib/seo/site";
@@ -62,11 +63,11 @@ const FAQ = [
   },
   {
     q: "Do you work with clients outside Bulgaria?",
-    a: "Yes. We are based in Plovdiv, Bulgaria and work remotely across the EU and beyond. Everything we build is bilingual by default — the same agent can handle Bulgarian and English customers.",
+    a: "Yes. We are based in Plovdiv, Bulgaria and work remotely across the EU and beyond. Everything we build is bilingual by default: the same agent can handle Bulgarian and English customers.",
   },
   {
     q: "Why hire a Bulgarian team for AI automation?",
-    a: "We are a small senior team, so you talk to the person who writes the system rather than to an account manager. And for Bulgarian-language work — voice, chat, sales calls — nobody offshore comes close.",
+    a: "We are a small senior team, so you talk to the person who writes the system rather than to an account manager. And for Bulgarian-language work (voice, chat, sales calls), nobody offshore comes close.",
   },
   {
     q: "How long does a first project take?",
@@ -82,7 +83,7 @@ const SERVICES = [
   { title: "AI agents", text: "Software colleagues that qualify enquiries, draft quotes, update the CRM and chase silent leads.", href: "/ai-agenti" },
   { title: "AI chatbots", text: "Website, Messenger, Instagram and Viber. Natural Bulgarian and English, 24/7, with a clean handover to a human.", href: "/ai-chatbot" },
   { title: "Voice AI agents", text: "Answer the phone in natural Bulgarian, take bookings, confirm appointments and follow up after quotes.", href: "/glasov-ai-agent" },
-  { title: "Custom AI CRM", text: "Your own CRM on your own domain — no per-seat pricing, filled in automatically from every channel.", href: "/ai-crm" },
+  { title: "Custom AI CRM", text: "Your own CRM on your own domain, no per-seat pricing, filled in automatically from every channel.", href: "/ai-crm" },
   { title: "Process automation", text: "Invoices, documents, reporting and hand-offs between tools, wired into one system that runs itself.", href: "/ai-avtomatizacia" },
   { title: "Paid ads & video", text: "Meta and Google campaigns plus AI-produced video creative, feeding the automation behind it.", href: "/demo" },
 ];
@@ -108,140 +109,113 @@ export default function Page() {
         )}
       />
 
-      <div data-v2 className="v2-scope">
-        <NavbarV2 tel={IVAILO_KONTAKT} />
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 tel={IVAILO_KONTAKT} light />
 
-        <main data-v2 id="top" lang="en">
-          <section className="v2-section relative overflow-hidden pt-32">
-            <div aria-hidden className="v2-grid pointer-events-none absolute inset-0 -z-[1]" />
+        <main data-v2 id="top" lang="en" className="pmA">
+          <section className="v2-section pmA-geroy pmA-meko">
             <div className="v2-wrap">
-              <nav aria-label="Breadcrumb" className="v2-mono mb-6 text-[12px]">
-                <Link href="/" className="text-[var(--v2-muted)] hover:text-[var(--v2-cyan)]" hrefLang="bg">
-                  Начало (Bulgarian)
-                </Link>
-                <span className="mx-2 text-[var(--v2-faint)]">/</span>
-                <span className="text-[var(--v2-cyan)]">English</span>
-              </nav>
+              <div className="pmA-dva is-geroy">
+                <div>
+                  <nav aria-label="Breadcrumb" className="pmA-trohi">
+                    <Link href="/" hrefLang="bg">
+                      Home (in Bulgarian)
+                    </Link>
+                    <span aria-hidden>/</span>
+                    <span>English</span>
+                  </nav>
 
-              <span className="v2-eyebrow">AI AUTOMATION · BULGARIA</span>
+                  <span className="v2-eyebrow">AI AUTOMATION · BULGARIA</span>
 
-              <h1 className="v2-title-plain mt-4 max-w-4xl text-[clamp(30px,5vw,56px)] leading-[1.08]">
-                AI automation agency in <span className="v2-grad">Bulgaria</span>
-              </h1>
+                  <h1 className="pm-hero-h1">
+                    AI automation agency in <span className="v2-grad">Bulgaria</span>
+                  </h1>
 
-              <div className="v2-card mt-8 max-w-3xl p-6 md:p-7">
-                <p className="v2-mono mb-3 text-[11px] uppercase tracking-[0.2em] text-[var(--v2-cyan)]">
-                  In short
-                </p>
-                <p className="text-[17px] leading-[1.65] text-[var(--v2-ink)] md:text-[18px]">
-                  ProMarketing builds AI agents, chatbots, voice agents and custom CRM systems for
-                  small and mid-sized businesses. We are based in {ORG.city}, Bulgaria, we work in
-                  Bulgarian and English, and we start with one process that pays for itself before
-                  building the next one.
-                </p>
+                  <div className="pmA-nakratko">
+                    <p className="pmA-etiket">In short</p>
+                    <p>
+                      ProMarketing builds AI agents, chatbots, voice agents and custom CRM systems for
+                      small and mid-sized businesses. We are based in {ORG.cityEn}, Bulgaria, we work in
+                      Bulgarian and English, and we start with one process that pays for itself before
+                      building the next one.
+                    </p>
+                  </div>
+
+                  <div className="pmA-butoni">
+                    <Link href="/booking" className="pm-btn">
+                      Book a free consultation
+                    </Link>
+                    <a href={`mailto:${ORG.email}`} className="pm-btn-sec">
+                      {ORG.email}
+                    </a>
+                  </div>
+                </div>
+                <Scena3D vid="chat" razmer="golyama" className="pmA-panel" />
               </div>
-
-              <p className="mt-7 max-w-3xl text-[16px] leading-[1.75] text-[var(--v2-muted)] md:text-[17px]">
+              <p className="pmA-tekst mt-10">
                 Most companies do not lose customers because they are bad at what they do. They lose
                 them because the enquiry arrived at 21:40, the quote went out three days later, and by
                 then the customer had already spoken to somebody else. That gap is what we close.
               </p>
-
-              <div className="mt-9 flex flex-wrap gap-4">
-                <Link href="/booking" className="v2-btn v2-btn-primary">
-                  Book a free consultation
-                </Link>
-                <a href={`mailto:${ORG.email}`} className="v2-btn">
-                  {ORG.email}
-                </a>
-              </div>
             </div>
           </section>
 
-          <div className="v2-divider" />
-
-          <section className="v2-section relative">
+          <section className="v2-section">
             <div className="v2-wrap">
               <span className="v2-eyebrow">WHAT WE BUILD</span>
-              <h2 className="v2-title-plain mt-4 text-[clamp(24px,3.6vw,38px)]">
-                Six things, done properly
-              </h2>
-              <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <h2 className="v2-title-plain">Six things, done properly</h2>
+              <div className="pmA-mreja k3">
                 {SERVICES.map((s) => (
-                  <Link
-                    key={s.title}
-                    href={s.href}
-                    hrefLang="bg"
-                    className="v2-card block p-5 transition hover:border-[var(--v2-cyan)]"
-                  >
-                    <h3
-                      className="text-[16px] font-bold text-[var(--v2-ink)]"
-                      style={{ fontFamily: "var(--v2-font-display)" }}
-                    >
-                      {s.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-[1.6] text-[var(--v2-muted)]">{s.text}</p>
-                    <span className="v2-mono mt-4 inline-block text-[12px] text-[var(--v2-cyan)]">
-                      Details in Bulgarian →
-                    </span>
+                  <Link key={s.title} href={s.href} hrefLang="bg" className="v2-card pmA-karta">
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                    <span className="pmA-vizh">Details in Bulgarian →</span>
                   </Link>
                 ))}
               </div>
             </div>
           </section>
 
-          <div className="v2-divider" />
-
-          <section className="v2-section relative">
-            <div className="v2-wrap max-w-4xl">
-              <span className="v2-eyebrow">FAQ</span>
-              <h2 className="v2-title-plain mt-4 text-[clamp(24px,3.6vw,38px)]">
-                What people ask first
-              </h2>
-              <div className="mt-8 space-y-3">
+          <section className="v2-section pmA-meko">
+            <div className="v2-wrap pmA-dva is-vaprosi">
+              <div>
+                <span className="v2-eyebrow">FAQ</span>
+                <h2 className="v2-title-plain">What people ask first</h2>
+              </div>
+              <div className="pmA-vaprosi">
                 {FAQ.map((item) => (
-                  <details key={item.q} className="v2-card group p-5 md:p-6">
-                    <summary className="cursor-pointer list-none text-[16px] font-semibold text-[var(--v2-ink)] md:text-[17px]">
-                      <span className="mr-3 inline-block text-[var(--v2-cyan)] transition-transform group-open:rotate-90">
-                        ›
-                      </span>
-                      {item.q}
-                    </summary>
-                    <p className="mt-4 pl-6 text-[15px] leading-[1.75] text-[var(--v2-muted)] md:text-[16px]">
-                      {item.a}
-                    </p>
+                  <details key={item.q} className="v2-card pmA-vapros">
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
                   </details>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="v2-section relative overflow-hidden">
-            <div aria-hidden className="v2-aurora pointer-events-none absolute inset-0" />
-            <div className="v2-wrap relative max-w-3xl text-center">
-              <h2 className="v2-title-plain text-[clamp(26px,4vw,42px)] leading-[1.12]">
-                Tell us what keeps repeating
-              </h2>
-              <p className="mt-5 text-[16px] leading-[1.75] text-[var(--v2-muted)] md:text-[17px]">
-                Half an hour is enough to map which processes eat the most hours and what each one is
+          <section className="v2-section">
+            <div className="v2-wrap text-center">
+              <h2 className="v2-title-plain">Tell us what keeps repeating</h2>
+              <p className="pmA-tekst mx-auto">
+                One hour is enough to map which processes eat the most hours and what each one is
                 worth automating. You keep the list either way.
               </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <Link href="/booking" className="v2-btn v2-btn-primary">
+              <div className="pmA-butoni is-sreda">
+                <Link href="/booking" className="pm-btn">
                   Book a free consultation
                 </Link>
-                <Link href="/demo" className="v2-btn" hrefLang="bg">
+                <Link href="/demo" className="pm-btn-sec" hrefLang="bg">
                   See the live demo
                 </Link>
               </div>
-              <p className="v2-mono mt-6 text-[12px] text-[var(--v2-faint)]">
-                {ORG.city}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
+              <p className="pmA-malko">
+                {ORG.cityEn}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
               </p>
             </div>
           </section>
         </main>
 
-        <FooterV2 tel={IVAILO_KONTAKT} />
+        <FooterV2 tel={IVAILO_KONTAKT} light />
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import "server-only";
+import { afiliatEtiketi } from "./afiliat-izvori";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
@@ -326,7 +327,8 @@ function toLead(
   eli: Map<string, EliInfo> = new Map(),
   prisastvie: Map<string, UebinarIstoriaRed[]> = new Map(),
   produkti: Map<string, Produkt | null> = new Map(),
-  zapisi: Map<string, ZapisKratko> = new Map()
+  zapisi: Map<string, ZapisKratko> = new Map(),
+  afiliati: Map<string, string> = new Map()
 ): QueueLead {
   const form = forms.get(c.id);
   const att = attempts.get(c.id);
@@ -351,6 +353,7 @@ function toLead(
     created_at: c.created_at,
     notes: c.notes,
     ad_name: form?.ad_name ?? null,
+    afiliat: (c.source_ref && afiliati.get(c.source_ref)) || null,
     form_answers: form ? decodeFormAnswers(form.field_data) : [],
     tarsi_bezplatno: form ? tarsiBezplatno(form.field_data) : false,
     attempts: att?.count ?? 0,
@@ -446,6 +449,7 @@ interface KartiDanni {
   prisastvie: Map<string, UebinarIstoriaRed[]>;
   produkti: Map<string, Produkt | null>;
   zapisi: Map<string, ZapisKratko>;
+  afiliati: Map<string, string>;
 }
 
 const PRAZNI_KARTI = (): KartiDanni => ({
@@ -455,20 +459,22 @@ const PRAZNI_KARTI = (): KartiDanni => ({
   prisastvie: new Map(),
   produkti: new Map(),
   zapisi: new Map(),
+  afiliati: new Map(),
 });
 
 async function zarediKarti(sb: Sb, contacts: ContactLite[]): Promise<KartiDanni> {
   if (contacts.length === 0) return PRAZNI_KARTI();
   const ids = contacts.map((c) => c.id);
-  const [forms, notes, eli, prisastvie, produkti, zapisi] = await Promise.all([
+  const [forms, notes, eli, prisastvie, produkti, zapisi, afiliati] = await Promise.all([
     loadForms(sb, contacts),
     loadNotes(sb, ids),
     loadEli(sb, ids),
     loadPrisastvie(sb, ids),
     produktZaKontakti(sb, contacts),
     posledniZapisi(ids).catch(() => new Map<string, ZapisKratko>()),
+    afiliatEtiketi(sb, contacts),
   ]);
-  return { forms, notes, eli, prisastvie, produkti, zapisi };
+  return { forms, notes, eli, prisastvie, produkti, zapisi, afiliati };
 }
 
 function slei(a: KartiDanni, b: KartiDanni): KartiDanni {
@@ -480,6 +486,7 @@ function slei(a: KartiDanni, b: KartiDanni): KartiDanni {
     prisastvie: m(a.prisastvie, b.prisastvie),
     produkti: m(a.produkti, b.produkti),
     zapisi: m(a.zapisi, b.zapisi),
+    afiliati: m(a.afiliati, b.afiliati),
   };
 }
 
@@ -628,7 +635,7 @@ export async function loadSetterQueue(
   const kasni = [...new Map(naEkrana.filter((c) => !ranoIds.has(c.id)).map((c) => [c.id, c] as const)).values()];
   const [ranni, kasniKarti] = await Promise.all([kartiP, zarediKarti(sb, kasni)]);
   const k = slei(ranni, kasniKarti);
-  const lead = (c: ContactLite) => toLead(c, attempts, k.forms, k.notes, undefined, k.eli, k.prisastvie, k.produkti, k.zapisi);
+  const lead = (c: ContactLite) => toLead(c, attempts, k.forms, k.notes, undefined, k.eli, k.prisastvie, k.produkti, k.zapisi, k.afiliati);
 
   const booked: BookedRow[] = ((bookedRows ?? []) as Array<Record<string, unknown>>).map((b) => ({
     id: String(b.id),
@@ -690,7 +697,7 @@ export async function searchLeadById(id: string, samoZaEkipa = false): Promise<Q
 async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found: ContactLite[]): Promise<QueueLead[]> {
   if (found.length === 0) return [];
   const ids = found.map((c) => c.id);
-  const [attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi] = await Promise.all([
+  const [attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi, afiliati] = await Promise.all([
     loadAttempts(sb, ids),
     loadForms(sb, found),
     loadNotes(sb, ids),
@@ -700,8 +707,9 @@ async function kartiZaTarsene(sb: ReturnType<typeof createServiceClient>, found:
     loadPrisastvie(sb, ids),
     produktZaKontakti(sb, found),
     posledniZapisi(ids).catch(() => new Map<string, ZapisKratko>()),
+    afiliatEtiketi(sb, found),
   ]);
-  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi));
+  return found.map((c) => toLead(c, attempts, forms, notes, claims, eli, prisastvie, produkti, zapisi, afiliati));
 }
 
 /**
@@ -729,7 +737,8 @@ export async function loadLeadCards(ids: string[]): Promise<QueueLead[]> {
     produktZaKontakti(sb, found),
     posledniZapisi(have).catch(() => new Map<string, ZapisKratko>()),
   ]);
-  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi)]));
+  const afiliati = await afiliatEtiketi(sb, found);
+  const byId = new Map(found.map((c) => [c.id, toLead(c, attempts, forms, notes, undefined, eli, prisastvie, produkti, zapisi, afiliati)]));
   return ids.flatMap((id) => {
     const lead = byId.get(id);
     return lead ? [lead] : [];

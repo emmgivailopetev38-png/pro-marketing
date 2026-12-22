@@ -24,11 +24,13 @@ const ease = (x: number) => {
 };
 const kopie = (a: Poza): Poza => ({ p: a.p.clone(), yaw: a.yaw, pitch: a.pitch, fov: a.fov });
 
-/** Вертикален ъгъл на зрение, така че хоризонтално да се вижда достатъчно. */
-function fovZa(aspekt: number) {
-  const hor = (aspekt < 1 ? 68 : 80) * (Math.PI / 180);
+/** Вертикален ъгъл на зрение, така че хоризонтално да се вижда достатъчно.
+    „Отзад“ е по-тесен: екранът и столовете пълнят кадъра (22.12.2026). */
+function fovZa(aspekt: number, g: Gledka) {
+  const otzad = g === "otzad";
+  const hor = (aspekt < 1 ? (otzad ? 58 : 68) : otzad ? 72 : 80) * (Math.PI / 180);
   const v = 2 * Math.atan(Math.tan(hor / 2) / aspekt) * (180 / Math.PI);
-  return Math.min(86, Math.max(48, v));
+  return Math.min(86, Math.max(otzad ? 42 : 48, v));
 }
 
 export class Kamera {
@@ -38,6 +40,8 @@ export class Kamera {
   /** ъгълът на крилата на вратата (0 = затворена) */
   vrata = VRATA_UGAL;
   private zala: ZalaKey = "evropa";
+  /** гърбът на последния зает ред (z в метри): „Отзад“ застава точно зад него */
+  private krai = 99;
   private vhodT = -1;
   private prehod: { ot: Poza; t: number } | null = null;
 
@@ -60,23 +64,26 @@ export class Kamera {
 
   pozaZa(g: Gledka): Poza {
     const o = oborudvane(this.zala);
-    const fov = fovZa(this.aspekt);
+    const fov = fovZa(this.aspekt, g);
     if (g === "otgore") {
-      const y = o.golyama ? 10.8 : 7.6;
-      const z = o.d + 0.6;
-      return { p: new THREE.Vector3(o.cx, y, z), yaw: 0, pitch: -Math.atan2(y, z - o.d * 0.42), fov };
+      // гледа заетата част: при малко гости не остава празен под отпред
+      const d = Math.min(o.d, this.krai + 2.2);
+      const y = (o.golyama ? 10.8 : 7.6) * (0.4 + (0.6 * d) / o.d);
+      const z = d + 0.6;
+      return { p: new THREE.Vector3(o.cx, y, z), yaw: 0, pitch: -Math.atan2(y, z - d * 0.42), fov };
     }
     if (g === "tribuna") {
       const t = o.tribuna;
       const p = new THREE.Vector3(t.x + 0.05, 1.68, t.z - 0.48);
       return { p, yaw: Math.atan2(-(o.cx - p.x), -(o.d * 0.55 - p.z)), pitch: -0.13, fov };
     }
-    return { p: new THREE.Vector3(o.cx, o.golyama ? 1.95 : 2.1, o.d - (o.golyama ? 0.7 : 0.4)), yaw: 0, pitch: o.golyama ? -0.16 : -0.24, fov };
+    const z = Math.min(o.d - (o.golyama ? 0.7 : 0.4), this.krai + 2.5);
+    return { p: new THREE.Vector3(o.cx, 1.85, z), yaw: 0, pitch: -0.13, fov };
   }
 
   private nachalo(): Poza {
     const o = oborudvane(this.zala);
-    return { p: new THREE.Vector3(o.cx, 1.62, o.d + 0.2 + 4.4), yaw: 0, pitch: 0.07, fov: fovZa(this.aspekt) };
+    return { p: new THREE.Vector3(o.cx, 1.62, o.d + 0.2 + 4.4), yaw: 0, pitch: 0.07, fov: fovZa(this.aspekt, "otzad") };
   }
 
   zadaiZala(z: ZalaKey) {
@@ -88,18 +95,30 @@ export class Kamera {
     this.baza = kopie(this.poza);
   }
 
+  /** Последният зает ред се смени: камерата „Отзад“ и „Отгоре“ го догонва. */
+  zadaiKrai(z: number) {
+    if (Math.abs(z - this.krai) < 0.01) return;
+    const parvi = this.krai === 99;
+    this.krai = z;
+    if (this.vlizame || this.gledka === "tribuna") return;
+    if (parvi) {
+      this.poza = this.pozaZa("otzad");
+      this.baza = kopie(this.poza);
+    } else this.kam(this.gledka);
+  }
+
   novAspekt(a: number) {
     this.aspekt = a;
-    const f = fovZa(a);
+    const f = fovZa(a, this.gledka);
     this.baza.fov = f;
     this.poza.fov = f;
   }
 
-  /** Пуска влизането през вратата отначало. */
-  vlez() {
+  /** Пуска влизането през вратата отначало; vednaga = направо вътре, без влизането. */
+  vlez(vednaga = false) {
     this.prehod = null;
     this.gledka = "otzad";
-    this.vhodT = this.namaleno ? VHOD.obshto : 0;
+    this.vhodT = this.namaleno || vednaga ? VHOD.obshto : 0;
   }
 
   kam(g: Gledka) {

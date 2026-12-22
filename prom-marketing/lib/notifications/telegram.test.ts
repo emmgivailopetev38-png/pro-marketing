@@ -1,10 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { buildTelegramPayload, sendTelegram, isTelegramConfigured } from "./telegram";
+import { buildTelegramPayload, sendTelegram, isTelegramConfigured, pulsOtTelegram, tgNotify } from "./telegram";
+
+const puls = vi.hoisted(() => ({ zapishi: vi.fn(async () => ({ id: "s1", dublirano: false, prateni: 0 })) }));
+vi.mock("@/lib/puls/zapis", () => ({ zapishiPuls: puls.zapishi }));
 
 const ENV_KEYS = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"] as const;
 const saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
+  puls.zapishi.mockClear();
   for (const k of ENV_KEYS) saved[k] = process.env[k];
 });
 afterEach(() => {
@@ -56,5 +60,49 @@ describe("telegram мост", () => {
     process.env.TELEGRAM_CHAT_ID = "123";
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     expect(await sendTelegram("тест")).toBe(false);
+  });
+});
+
+describe("огледалото в Пулс", () => {
+  it("записва и без настроен Telegram", async () => {
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    delete process.env.TELEGRAM_CHAT_ID;
+    expect(await sendTelegram("⏰ <b>Проверка</b>\nред две", { puls: { tema: "ekip" } })).toBe(false);
+    expect(puls.zapishi).toHaveBeenCalledWith(
+      expect.objectContaining({ tema: "ekip", vazhnost: "normalno", zaglavie: "⏰ Проверка", tekst: "ред две", izvor: "telegram" })
+    );
+  });
+
+  it("puls: false не влиза в лентата", async () => {
+    await sendTelegram("тест", { puls: false });
+    expect(puls.zapishi).not.toHaveBeenCalled();
+  });
+
+  it("счупен Пулс не проваля Telegram, счупен Telegram не спира Пулс", async () => {
+    process.env.TELEGRAM_BOT_TOKEN = "t0k";
+    process.env.TELEGRAM_CHAT_ID = "123";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+    puls.zapishi.mockRejectedValueOnce(new Error("база"));
+    expect(await sendTelegram("тест")).toBe(true);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    expect(await sendTelegram("тест")).toBe(false);
+    expect(puls.zapishi).toHaveBeenCalledTimes(2);
+  });
+
+  it("подаденото печели, undefined не затрива извлеченото", () => {
+    const s = pulsOtTelegram("Нова оферта", { buttons: [{ text: "x", url: "https://promarketing.pw/admin/offers" }], puls: { tema: "pari", url: undefined } });
+    expect(s).toMatchObject({ tema: "pari", url: "/admin/offers", zaglavie: "Нова оферта" });
+  });
+
+  it("готовите известия носят своята тема и път към картона", async () => {
+    await tgNotify.offerViewed("CRM", "Иван", "c1");
+    await tgNotify.paymentMatched("100 EUR", "42");
+    await tgNotify.emailReply("Иван", "Тема", "текст", "c1", null);
+    const vikania = (puls.zapishi.mock.calls as unknown as [{ tema: string; vazhnost: string; url: string }][]).map(([x]) => [x.tema, x.vazhnost, x.url]);
+    expect(vikania).toEqual([
+      ["prodazhba", "vazhno", "/admin/clients/c1"],
+      ["pari", "vazhno", "/admin/pari"],
+      ["imeil", "vazhno", "/admin/clients/c1"],
+    ]);
   });
 });

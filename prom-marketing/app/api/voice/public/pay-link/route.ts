@@ -393,7 +393,9 @@ ${a.url ? `<tr><td style="padding:3px 12px 3px 0;color:#6b7772">Линкът:</t
 </div>`;
   await Promise.all([
     sendEmail({ to, subject: `${head} · ${a.d.ime} · ${product.priceEur} €`, html, text: `${head}\n${lines.map((l) => String(l).replace(/<[^>]+>/g, "")).join("\n")}` }),
-    sendTelegram(`${head}\n${lines.join("\n")}`),
+    sendTelegram(`${head}\n${lines.join("\n")}`, {
+      puls: { tema: "prodazhba", vazhnost: "vazhno", zaglavie: `${head} · ${a.d.ime}`.slice(0, 200), url: a.contactId ? `/admin/clients/${a.contactId}` : "/admin" },
+    }),
   ]);
 }
 

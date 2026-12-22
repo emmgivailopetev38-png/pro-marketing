@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -5,6 +6,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { confirmationAllowed, isOwnOrigin, safeForMail } from "@/lib/security/form-guard";
 import { TRADING, TRADING_DISCLAIMER } from "@/lib/trading/config";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +97,9 @@ export async function POST(request: Request) {
     metadata: { full_name, email, phone, funnel: "trading" },
   });
 
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
+
   // Книгата към лийда.
   // Към непознат адрес: веднъж на денонощие, с таван на час и без връзки от заявката.
   const greetName = safeForMail(full_name, 60, "приятелю");
@@ -138,6 +143,16 @@ ${TRADING_DISCLAIMER}`,
       text: `ТРЕЙДИНГ лийд: ${full_name} / ${phone} / ${email}\nЗвънни до 24ч. CRM: ${SITE}/admin/clients/${contactId}`,
     }).catch(() => {});
   }
+
+  // „Пулс“ — приложението на собственика (не хвърля).
+  await zapishiPuls({
+    tema: "zapitvane",
+    vazhnost: "normalno",
+    zaglavie: `Трейдинг лийд: ${full_name}`,
+    tekst: phone || null,
+    url: `/admin/clients/${contactId}`,
+    dedupe_key: `treiding:${contactId}:${new Date().toISOString().slice(0, 10)}`,
+  });
 
   return NextResponse.json({ ok: true });
 }

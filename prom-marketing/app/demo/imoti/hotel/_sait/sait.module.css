@@ -93,3 +93,4 @@
     color:var(--zlatoT); text-decoration:none; font-weight:600}
   [data-hotel] .heroTekst {padding:40px 40px 60px}
 }
+@media (max-width:380px) {[data-hotel] .rezForma .pole {font-size:13px} [data-hotel] .rezForma {gap:8px} [data-hotel] .rezForma .pole input {padding:8px 6px; font-size:15px}}

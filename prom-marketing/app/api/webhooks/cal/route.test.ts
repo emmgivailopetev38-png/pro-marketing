@@ -54,6 +54,9 @@ vi.mock("@/lib/supabase/service", () => ({
 const cancelled = vi.hoisted(() => ({ handle: vi.fn(async () => {}) }));
 vi.mock("@/lib/team/cancelled", () => ({ handleCancelledBooking: cancelled.handle }));
 
+const puls = vi.hoisted(() => ({ zapishi: vi.fn(async () => ({ id: "s1", dublirano: false, prateni: 0 })) }));
+vi.mock("@/lib/puls/zapis", () => ({ zapishiPuls: puls.zapishi }));
+
 vi.mock("@/lib/meta/conversions-api", () => ({
   isCapiConfigured: () => false,
   sendCapiEvent: vi.fn().mockResolvedValue({ ok: true }),
@@ -236,6 +239,10 @@ describe("POST /api/webhooks/cal", () => {
     expect(upsertMock).not.toHaveBeenCalled();
     expect(insertMock).toHaveBeenCalledOnce();
     expect(String(insertMock.mock.calls[0][0].error)).toMatch(/^held:/);
+    // Пулс научава веднага, без да чака синхрона.
+    expect(puls.zapishi).toHaveBeenCalledWith(
+      expect.objectContaining({ tema: "sreshta", vazhnost: "vazhno", dedupe_key: "sreshta:zapisana:888123456:2026-06-01T10:00" })
+    );
   });
 });
 
@@ -328,6 +335,9 @@ describe("отмяна и преместване през Cal.com (01.10.2026)",
     expect(patch.scheduled_at).toBe("2026-06-01T10:00:00.000Z");
     expect(patch.status).toBe("accepted");
     expect(patch.raw_payload.source).toBe("ekip");
+    expect(puls.zapishi).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tema: "sreshta", vazhnost: "normalno", dedupe_key: "sreshta:premestena:888123456:2026-06-01T10:00" })
+    );
     expect(patch.raw_payload.notes).toBe("Записа: Димитър");
     expect(cancelled.handle).not.toHaveBeenCalled();
   });

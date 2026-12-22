@@ -8,7 +8,7 @@ import { demoNaKontakt, vitrinaNaKontakt, type DemoKontakt } from "./demo-kontak
 
 /* ============================================================================
    VerticalDemo — конфигуруем демо-двигател за един бранш (темплейт на живо).
-   Ползва се от деветте страници /demo/<бранш>; имената им идват от ./verticals.
+   Ползва се от десетте страници /demo/<бранш>; имената им идват от ./verticals.
    Самостоятелно, нула връзки към CRM. Тема (--d-*) идва от app/demo/layout.
    ========================================================================== */
 
@@ -400,7 +400,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
         {kontakt ? (
           <a className="vd-back" href={vitrinaNaKontakt(kontakt)}>← Видео отзиви</a>
         ) : (
-          <a className="vd-back" href="/model">← Модел</a>
+          <a className="vd-back" href="/demo">← Всички демота</a>
         )}
         <div className="vd-brand"><span className="vd-dot" />ProMarketing OS</div>
         <div className="vd-clock"><LiveClock /></div>
@@ -535,14 +535,14 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
 
         {kontakt ? (
           <div className="vd-cta-row">
-            <a className="vd-cta" href={`tel:${kontakt.tel}`}>📞 Обадете се на {kontakt.ime} · {kontakt.telefon}</a>
+            <a className="vd-cta" href={`tel:${kontakt.tel}`}><span>📞 Обадете се на {kontakt.ime} · <span style={{ whiteSpace: "nowrap" }}>{kontakt.telefon}</span></span></a>
             {kontakt.viber && <a className="vd-cta vd-cta-ghost" href={kontakt.viber}>💬 Пишете във Viber</a>}
             <a className="vd-cta vd-cta-ghost" href={vitrinaNaKontakt(kontakt)}>▶ Видео отзиви от клиенти</a>
           </div>
         ) : (
           <div className="vd-cta-row">
             <a className="vd-cta" href="/booking" target="_blank" rel="noreferrer">Запазете внедряване →</a>
-            <a className="vd-cta vd-cta-ghost" href="/model">← Обратно към модела</a>
+            <a className="vd-cta vd-cta-ghost" href="/demo">← Всички демота</a>
           </div>
         )}
       </main>
@@ -582,7 +582,7 @@ const CSS = `
 }
 
 .vd-switch{position:sticky;top:52px;z-index:19;display:flex;align-items:center;gap:12px;padding:10px 22px;border-bottom:1px solid var(--d-line);background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.7));backdrop-filter:blur(12px);}
-.vd-switch-l{flex:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--d-faint);font-family:var(--d-mono),monospace;}
+.vd-switch-l{flex:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--d-faint);font-family:var(--d-mono),monospace;}
 .vd-switch-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
 .vd-switch-row::-webkit-scrollbar{display:none;}
 .vd-pill{flex:none;padding:7px 15px;border:1px solid var(--d-line);border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;color:var(--d-dim);text-decoration:none;white-space:nowrap;transition:all .18s ease;background:var(--vd-tint);}
@@ -603,7 +603,7 @@ const CSS = `
 .vd-clock{font-family:var(--d-mono);font-size:12.5px;color:var(--ac-ink);flex:1;text-align:right;white-space:nowrap;}
 
 .vd-main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:56px 26px 88px;}
-.vd-eyebrow{font-family:var(--d-mono);font-size:10.5px;font-weight:500;letter-spacing:.18em;color:var(--ac-ink);opacity:.85;margin-bottom:18px;}
+.vd-eyebrow{font-family:var(--d-mono);font-size:12px;font-weight:500;letter-spacing:.18em;color:var(--ac-ink);opacity:.85;margin-bottom:18px;}
 .vd-h1{font-family:var(--d-display);font-weight:800;font-size:clamp(30px,5.2vw,54px);line-height:1.06;letter-spacing:-.028em;margin:0;}
 .vd-grad{background:linear-gradient(100deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 .vd-sub{color:var(--d-dim);font-size:clamp(14.5px,1.6vw,17px);line-height:1.68;max-width:582px;margin:20px 0 0;}
@@ -616,13 +616,13 @@ const CSS = `
 .vd-kpi::before{content:'';position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:.85;}
 .vd-kpi:hover{box-shadow:var(--sh-2);transform:translateY(-2px);}
 .vd-kpi-v{font-family:var(--d-display);font-weight:800;font-size:21px;color:var(--ac-ink);line-height:1;}
-.vd-kpi-l{font-size:11.5px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
+.vd-kpi-l{font-size:12px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
 
 .vd-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;}
 .vd-card{border:1px solid var(--d-line);border-radius:var(--r-lg);background:rgba(255,255,255,.9);padding:24px;box-shadow:var(--sh-2);backdrop-filter:blur(8px);}
 .vd-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
 .vd-card-t{font-family:var(--d-display);font-weight:700;font-size:15.5px;letter-spacing:-.012em;}
-.vd-live{display:flex;align-items:center;gap:6px;font-family:var(--d-mono);font-size:10.5px;color:var(--d-emerald);text-transform:uppercase;letter-spacing:1px;}
+.vd-live{display:flex;align-items:center;gap:6px;font-family:var(--d-mono);font-size:12px;color:var(--d-emerald);text-transform:uppercase;letter-spacing:1px;}
 .vd-pulse{width:7px;height:7px;border-radius:50%;background:var(--d-emerald);box-shadow:0 0 10px var(--d-emerald);animation:vdp 1.8s infinite;}
 
 .vd-autos{display:flex;flex-direction:column;gap:8px;}
@@ -631,7 +631,7 @@ const CSS = `
 .vd-auto-ico{flex:none;width:40px;height:40px;border-radius:var(--r-sm);border:1px solid var(--d-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ac-ink);}
 .vd-auto-main{flex:1;min-width:0;display:flex;flex-direction:column;}
 .vd-auto-name{font-size:13.5px;font-weight:600;}
-.vd-auto-desc{font-size:11.5px;color:var(--d-dim);margin-top:2px;}
+.vd-auto-desc{font-size:12px;color:var(--d-dim);margin-top:2px;}
 .vd-auto-sw{flex:none;width:38px;height:21px;border-radius:20px;background:rgba(14,30,56,.16);position:relative;transition:.2s;}
 .vd-auto-sw.is-on{background:var(--ac);}
 .vd-knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s;}
@@ -644,8 +644,8 @@ const CSS = `
 .vd-feed::-webkit-scrollbar-thumb:hover{background:rgba(14,30,56,.32);}
 .vd-empty{color:var(--d-faint);font-size:12.5px;padding:16px 4px;line-height:1.5;}
 .vd-feed-row{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:9px;background:var(--vd-tint);border:1px solid var(--d-line);}
-.vd-feed-t{font-family:var(--d-mono);font-size:10px;color:var(--d-faint);}
-.vd-feed-n{font-size:11.5px;font-weight:700;color:var(--ac-ink);}
+.vd-feed-t{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);}
+.vd-feed-n{font-size:12px;font-weight:700;color:var(--ac-ink);}
 .vd-feed-x{font-size:12.5px;color:var(--d-dim);line-height:1.4;}
 
 .vd-studio{margin-top:16px;}
@@ -659,7 +659,7 @@ const CSS = `
 .vd-btn:disabled{opacity:.6;cursor:not-allowed;}
 
 .vd-orders{margin-top:16px;border-top:1px solid var(--d-line);padding-top:13px;}
-.vd-orders-h{font-family:var(--d-mono);font-size:10.5px;letter-spacing:1.5px;color:var(--d-faint);text-transform:uppercase;margin-bottom:9px;}
+.vd-orders-h{font-family:var(--d-mono);font-size:12px;letter-spacing:1.5px;color:var(--d-faint);text-transform:uppercase;margin-bottom:9px;}
 .vd-order{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--vd-tint);border:1px solid var(--d-line);margin-bottom:6px;font-size:12.5px;}
 .vd-order-i{color:var(--d-dim);}
 .vd-order-s{font-family:var(--d-mono);color:var(--d-gold);font-weight:700;}
@@ -668,18 +668,18 @@ const CSS = `
 .vd-content-card{border:1px solid var(--d-line);border-radius:12px;background:#ffffff;overflow:hidden;}
 .vd-cc-thumb{height:74px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 30%,transparent),color-mix(in srgb,var(--ac2) 18%,transparent));}
 .vd-cc-body{padding:10px 12px 6px;}
-.vd-cc-kind{font-family:var(--d-mono);font-size:10px;color:var(--ac-ink);text-transform:uppercase;letter-spacing:1px;}
+.vd-cc-kind{font-family:var(--d-mono);font-size:12px;color:var(--ac-ink);text-transform:uppercase;letter-spacing:1px;}
 .vd-cc-title{font-size:13px;font-weight:600;margin-top:3px;}
-.vd-cc-btn{margin:0 12px 12px;padding:7px;width:calc(100% - 24px);border-radius:8px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--ac-ink);font-size:11.5px;font-weight:600;}
+.vd-cc-btn{margin:0 12px 12px;padding:7px;width:calc(100% - 24px);border-radius:8px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--ac-ink);font-size:12px;font-weight:600;}
 .vd-cc-btn.is-pub{border-color:var(--d-emerald);color:var(--d-emerald);background:rgba(52,211,153,.1);}
 
 .vd-board{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
 .vd-col{border:1px solid var(--d-line);border-radius:var(--r-md);background:rgba(252,253,255,.85);padding:14px;min-height:200px;box-shadow:inset 0 1px 2px rgba(16,32,58,.02);}
 .vd-col-h{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;}
-.vd-col-h span{font-family:var(--d-mono);font-size:11px;color:var(--d-faint);}
+.vd-col-h span{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);}
 .vd-col-b{display:flex;flex-direction:column;gap:8px;}
 .vd-lead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:9px;border:1px solid var(--d-line);background:var(--d-panel-solid);font-size:12.5px;}
-.vd-lead-b{font-size:11px;color:var(--d-dim);background:none;border:1px solid var(--d-line);border-radius:7px;padding:4px 7px;transition:.16s;}
+.vd-lead-b{font-size:12px;color:var(--d-dim);background:none;border:1px solid var(--d-line);border-radius:7px;padding:4px 7px;transition:.16s;}
 .vd-lead-b:hover{color:var(--ac-ink);border-color:var(--ac);}
 .vd-won{color:var(--d-emerald);}
 
@@ -690,7 +690,7 @@ const CSS = `
 
 .vd-boot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#ffffff;}
 .vd-boot-logo{font-family:var(--d-display);font-weight:800;font-size:28px;}
-.vd-boot-text{font-family:var(--d-mono);font-size:11.5px;color:var(--d-faint);letter-spacing:1px;}
+.vd-boot-text{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);letter-spacing:1px;}
 .vd-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 22px;border-radius:12px;border:1px solid var(--ac);background:rgba(255,255,255,.97);color:var(--d-text);font-size:13.5px;font-weight:600;}
 
 @keyframes vdp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
@@ -701,5 +701,16 @@ const CSS = `
   .vd-studio-grid{grid-template-columns:1fr;}
   .vd-cards{grid-template-columns:1fr 1fr;}
   .vd-board{grid-template-columns:1fr 1fr;}
+  .vd-kpi:last-child:nth-child(odd){grid-column:1 / -1;}
+}
+/* 22.12.2026: на телефон колоните излизаха с 23px вдясно от картата (бутонът „напред“ не се свива) */
+.vd-col,.vd-lead > span{min-width:0;}
+.vd-lead > span{overflow-wrap:anywhere;}
+@media(max-width:560px){
+  .vd-board{grid-template-columns:minmax(0,1fr);}
+  .vd-col{min-height:0;}
+  .vd-card{padding:18px 16px;}
+  .vd-lead-b,.vd-cc-btn,.vd-btn{min-height:44px;}
+  .vd-lead-b{padding:4px 12px;}
 }
 `;

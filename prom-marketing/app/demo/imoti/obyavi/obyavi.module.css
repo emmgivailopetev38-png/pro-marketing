@@ -1737,3 +1737,8 @@
   text-decoration: none;
 }
 .nazad:hover { text-decoration: underline; }
+
+/* 22.12.2026: на 360px „Нова сграда“ излизаше от превключвателя */
+@media (max-width: 380px) {
+  .prevk button { padding: 0 6px; font-size: 15px; white-space: normal; line-height: 1.2; }
+}

@@ -42,6 +42,7 @@ export type KartonViewer = { kind: "owner" } | { kind: "member"; pari: boolean }
  *  · meta_lead — лийд формите в Meta; konsultacia/programa — Meta реклама → нашата страница;
  *  · booking_site/cal_booking — записал се сам за среща от сайта;
  *  · ekip_ruchno/cold_call — вписан от екипа или от студеното му звънене;
+ *  · afiliat — препоръчан от афилиейт в профила му /afiliat (22.12.2026); afiliat_test не е;
  *  · uebinar…/webinar — записванията от рекламите за уебинара.
  * Картон с друг източник все пак е на екипа само по изключенията в za-ekipa-rules.ts.
  */
@@ -53,6 +54,7 @@ export const IZTOCHNICI_ZA_EKIPA: readonly string[] = [
   "cal_booking",
   "ekip_ruchno",
   "cold_call",
+  "afiliat",
   "webinar",
 ];
 const ZA_EKIPA_SET: ReadonlySet<string> = new Set(IZTOCHNICI_ZA_EKIPA);
@@ -113,6 +115,7 @@ export function izhodNaSreshta(status: string, at: string, now: Date): { label: 
 }
 
 const TIP: Record<string, string> = {
+  afiliat: "🤝 Афилиейт",
   call: "📞 Обаждане",
   note: "📝 Бележка",
   meeting: "🤝 Среща",

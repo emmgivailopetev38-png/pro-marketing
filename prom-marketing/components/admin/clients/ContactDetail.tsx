@@ -370,7 +370,7 @@ export function ContactDetail({
               value={
                 contact.source?.startsWith("uebinar")
                   ? `${LEAD_OFFERS.uebinar.label} (${contact.source})`
-                  : izvorEtiket(contact.source) ?? contact.source
+                  : contact.source === "afiliat" ? "🤝 Афилиейт" : contact.source === "afiliat_test" ? "🧪 Афилиейт (проба)" : izvorEtiket(contact.source) ?? contact.source
               }
             />
             {contact.source_ref && <Row label="Reference" value={contact.source_ref} mono />}

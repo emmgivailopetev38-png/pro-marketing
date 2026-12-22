@@ -34,7 +34,7 @@ export interface PartnerDemoZayavka extends ZayavkaObshto {
 const T = "partner_demo_zayavki";
 const COLS = `${OBSHTI_COLS}, partner_id, lead_id`;
 const LEAD_COLS = "id, company, person, phone, email, city, industry, need, status, next_step_at, deal_value_eur, created_at, updated_at";
-const adminBtn = (partnerId: string) => ({ buttons: [{ text: "🤝 Партньорът", url: `${SITE}/admin/partnyori/${partnerId}` }] });
+const adminBtn = (partnerId: string) => ({ buttons: [{ text: "🤝 Партньорът", url: `${SITE}/admin/partnyori/${partnerId}` }], puls: { tema: "prodazhba", vazhnost: "normalno" } as const });
 
 type R<T = null> = { ok: true; data: T } | { ok: false; error: string };
 

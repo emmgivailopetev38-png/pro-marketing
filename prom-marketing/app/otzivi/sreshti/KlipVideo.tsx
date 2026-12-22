@@ -45,12 +45,14 @@ export function KlipVideo({ src, korica, opis, eager = false }: { src: string; k
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
+          {/* 22.12.2026: долу, под надписа на обложката. В средата кръгът закриваше текста и лицето. */}
           <span
             aria-hidden
-            className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-2xl"
-            style={{ background: "rgba(0,0,0,0.55)", color: "#fff", border: "2px solid rgba(255,255,255,0.85)" }}
+            className="absolute bottom-[2.5%] left-1/2 flex aspect-square w-[clamp(40px,16%,68px)] -translate-x-1/2 items-center justify-center rounded-full bg-white shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)]"
           >
-            ▶
+            <svg viewBox="0 0 24 24" className="ml-[6%] w-[46%]" fill="#17693a">
+              <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
+            </svg>
           </span>
         </button>
       )}

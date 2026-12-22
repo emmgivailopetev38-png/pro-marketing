@@ -38,6 +38,59 @@ const TEXT = {
   },
 } as const;
 
+/** Видът: тъмният е на /na-zhivo/razgovor, светлият (зелената гама) на /booking от 22.12.2026. */
+const VID = {
+  tamen: {
+    gotovo: "px-4 py-14 text-center md:px-10",
+    gotovoH: "mt-4 font-display text-2xl font-bold",
+    mut: "text-[#a5b0c8]",
+    ink: "text-[#f5f7ff]",
+    link: "text-cyan-300 underline",
+    prazno: "px-4 py-14 text-center text-[#a5b0c8]",
+    obvivka: "px-2 py-4 md:px-6 md:py-6",
+    stapka: "text-sm text-[#a5b0c8]",
+    dni: "-mx-1 flex gap-2 overflow-x-auto px-1 pb-2",
+    den: "flex min-w-[84px] shrink-0 flex-col items-center rounded-xl border px-4 py-3 transition",
+    denOn: "border-cyan-300 bg-cyan-300 text-[#030308]",
+    denOff: "border-cyan-500/20 text-[#f5f7ff] hover:border-cyan-300/60",
+    denSed: "text-xs uppercase",
+    denData: "text-lg font-bold",
+    chas: "rounded-lg border px-3 py-3 text-base font-semibold transition",
+    chasOn: "border-cyan-300 bg-cyan-300 text-[#030308]",
+    chasOff: "border-cyan-500/25 text-cyan-200 hover:border-cyan-300",
+    forma: "mt-6 grid gap-3 rounded-xl border border-cyan-500/15 bg-[#030308]/60 p-4 md:grid-cols-2",
+    izbrano: "md:col-span-2 text-sm text-[#f5f7ff]",
+    pole: "rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]",
+    greshka: "text-sm text-red-300",
+    buton:
+      "md:col-span-2 rounded-full bg-cyan-300 px-6 py-3.5 text-lg font-bold text-[#030308] transition hover:bg-cyan-200 disabled:opacity-60",
+  },
+  svetal: {
+    gotovo: "px-4 py-14 text-center md:px-10",
+    gotovoH: "mt-4 text-[26px] font-extrabold leading-tight text-[var(--pm-ink)]",
+    mut: "text-[17px] text-[var(--pm-mut)]",
+    ink: "text-[var(--pm-ink)]",
+    link: "pm-link",
+    prazno: "mx-auto flex max-w-xl flex-1 flex-col items-center justify-center px-5 py-12 text-center text-[19px] font-semibold leading-normal text-[var(--pm-ink)]",
+    obvivka: "px-4 py-5 md:px-7 md:py-7",
+    stapka: "text-[17px] font-bold text-[var(--pm-ink)]",
+    dni: "-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-3 pt-1 md:flex-wrap md:overflow-visible",
+    den: "flex min-h-[72px] min-w-[84px] shrink-0 flex-col items-center justify-center rounded-[10px] border-[1.5px] px-4 py-2.5 transition-colors",
+    denOn: "border-[var(--pm-g)] bg-[var(--pm-g)] text-white",
+    denOff: "border-[var(--pm-line)] bg-white text-[var(--pm-ink)] hover:border-[var(--pm-g)]",
+    denSed: "text-[13px] font-semibold uppercase tracking-[0.06em]",
+    denData: "text-[20px] font-extrabold leading-tight tabular-nums",
+    chas: "min-h-[50px] rounded-[10px] border-[1.5px] px-2 py-2.5 text-[17px] font-bold tabular-nums transition-colors",
+    chasOn: "border-[var(--pm-g)] bg-[var(--pm-g)] text-white",
+    chasOff: "border-[var(--pm-line)] bg-white text-[var(--pm-g)] hover:border-[var(--pm-g)] hover:bg-[var(--pm-soft)]",
+    forma: "mt-7 grid gap-3.5 rounded-[14px] border border-[var(--pm-line)] bg-[var(--pm-soft)] p-4 md:grid-cols-2 md:p-6",
+    izbrano: "md:col-span-2 text-[16.5px] leading-normal text-[var(--pm-mut)] [&_strong]:text-[var(--pm-ink)] [&_strong]:first-letter:uppercase",
+    pole: "w-full min-w-0",
+    greshka: "text-[16px] font-semibold text-[var(--pm-red-d)]",
+    buton: "pm-btn md:col-span-2 disabled:opacity-60",
+  },
+} as const;
+
 /**
  * Единият календар на /razgovor (Стефчо, 29.11: „нека автоматично им избира
  * оператор, не те да си избират“ + „само за 72 ч напред“). Показва общите
@@ -51,14 +104,21 @@ export function RazgovorPicker({
   closers,
   host,
   ti = false,
+  svetla = false,
+  prazno,
 }: {
   closers: PickerCloser[];
   /** Официалното име на консултацията. Без него — „с <консултанта> от екипа“. */
   host?: string;
   /** „ти“ вместо „Вие“ */
   ti?: boolean;
+  /** светлият вид за страниците в зелената гама (PM_KLAS) */
+  svetla?: boolean;
+  /** какво стои под „часовете се изчерпаха“ (телефонът и имейлът на /booking) */
+  prazno?: React.ReactNode;
 }) {
   const t = ti ? TEXT.ti : TEXT.vie;
+  const v = svetla ? VID.svetal : VID.tamen;
   // час → консултантите, при които е свободен
   const bySlot = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -84,16 +144,16 @@ export function RazgovorPicker({
 
   if (done) {
     return (
-      <div className="px-4 py-14 text-center md:px-10">
+      <div className={v.gotovo}>
         <p className="text-5xl">✅</p>
-        <h3 className="mt-4 font-display text-2xl font-bold">{t.done}</h3>
-        <p className="mt-3 text-[#a5b0c8]">
-          Разговорът е <strong className="text-[#f5f7ff]">{done.when}</strong> (българско време), 60 минути, с {host ?? `${done.who} от екипа`}.
+        <h3 className={v.gotovoH}>{t.done}</h3>
+        <p className={`mt-3 ${v.mut}`}>
+          Разговорът е <strong className={v.ink}>{done.when}</strong> (българско време), 60 минути, с {host ?? `${done.who} от екипа`}.
         </p>
-        <p className="mt-2 text-[#a5b0c8]">{t.invite}</p>
+        <p className={`mt-2 ${v.mut}`}>{t.invite}</p>
         {done.meetUrl ? (
           <p className="mt-4">
-            <a href={done.meetUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline">
+            <a href={done.meetUrl} target="_blank" rel="noopener noreferrer" className={v.link}>
               Линк за срещата (Google Meet)
             </a>
           </p>
@@ -103,7 +163,12 @@ export function RazgovorPicker({
   }
 
   if (!days.length) {
-    return <div className="px-4 py-14 text-center text-[#a5b0c8]">{t.empty}</div>;
+    return (
+      <div className={v.prazno}>
+        {t.empty}
+        {prazno}
+      </div>
+    );
   }
 
   const daySlots = (days.find(([d]) => d === day)?.[1] ?? []).filter((s) => !taken.has(s));
@@ -168,9 +233,9 @@ export function RazgovorPicker({
   }
 
   return (
-    <div className="px-2 py-4 md:px-6 md:py-6">
-      <p className="mb-3 text-sm text-[#a5b0c8]">{t.day}</p>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+    <div className={v.obvivka}>
+      <p className={`mb-3 ${v.stapka}`}>{t.day}</p>
+      <div className={v.dni}>
         {days.map(([d]) => {
           const { wd, dm } = fmtDay(d);
           const on = d === day;
@@ -183,12 +248,11 @@ export function RazgovorPicker({
                 setSlot(null);
                 setError(null);
               }}
-              className={`flex min-w-[84px] shrink-0 flex-col items-center rounded-xl border px-4 py-3 transition ${
-                on ? "border-cyan-300 bg-cyan-300 text-[#030308]" : "border-cyan-500/20 text-[#f5f7ff] hover:border-cyan-300/60"
-              }`}
+              aria-pressed={on}
+              className={`${v.den} ${on ? v.denOn : v.denOff}`}
             >
-              <span className="text-xs uppercase">{wd}</span>
-              <span className="text-lg font-bold">{dm}</span>
+              <span className={v.denSed}>{wd}</span>
+              <span className={v.denData}>{dm}</span>
             </button>
           );
         })}
@@ -196,7 +260,7 @@ export function RazgovorPicker({
 
       {day ? (
         <>
-          <p className="mb-3 mt-5 text-sm text-[#a5b0c8] first-letter:uppercase">2 · {longDay(day)} — {t.hour}</p>
+          <p className={`mb-3 mt-5 ${v.stapka} first-letter:uppercase`}>2 · {longDay(day)} — {t.hour}</p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {daySlots.map((s) => (
               <button
@@ -206,41 +270,40 @@ export function RazgovorPicker({
                   setSlot(s);
                   setError(null);
                 }}
-                className={`rounded-lg border px-3 py-3 text-base font-semibold transition ${
-                  s === slot ? "border-cyan-300 bg-cyan-300 text-[#030308]" : "border-cyan-500/25 text-cyan-200 hover:border-cyan-300"
-                }`}
+                aria-pressed={s === slot}
+                className={`${v.chas} ${s === slot ? v.chasOn : v.chasOff}`}
               >
                 {s.slice(11, 16)}
               </button>
             ))}
-            {!daySlots.length ? <p className="col-span-3 text-sm text-[#a5b0c8]">Няма свободни часове този ден.</p> : null}
+            {!daySlots.length ? <p className={`col-span-3 text-sm ${v.mut}`}>Няма свободни часове този ден.</p> : null}
           </div>
         </>
       ) : null}
 
       {slot ? (
-        <form onSubmit={submit} className="mt-6 grid gap-3 rounded-xl border border-cyan-500/15 bg-[#030308]/60 p-4 md:grid-cols-2">
-          <p className="md:col-span-2 text-sm text-[#f5f7ff]">
+        <form onSubmit={submit} className={v.forma}>
+          <p className={v.izbrano}>
             <strong>
               {longDay(slot.slice(0, 10))}, {slot.slice(11, 16)}
             </strong>{" "}
             · 60 минути · {host ? `с ${host} · ` : ""}онлайн (Google Meet)
           </p>
-          <input name="name" required minLength={2} placeholder="Име и фамилия *" autoComplete="name" className="rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]" />
-          <input name="phone" type="tel" required minLength={6} placeholder="Телефон *" autoComplete="tel" className="rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]" />
-          <input name="email" type="email" required placeholder="Имейл *" autoComplete="email" className="md:col-span-2 rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]" />
+          <input name="name" required minLength={2} placeholder="Име и фамилия *" aria-label="Име и фамилия" autoComplete="name" className={v.pole} />
+          <input name="phone" type="tel" required minLength={6} placeholder="Телефон *" aria-label="Телефон" autoComplete="tel" className={v.pole} />
+          <input name="email" type="email" required placeholder="Имейл *" aria-label="Имейл" autoComplete="email" className={`md:col-span-2 ${v.pole}`} />
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
-          {error ? <p className="md:col-span-2 text-sm text-red-300">{error}</p> : null}
+          {error ? <p role="alert" className={`md:col-span-2 ${v.greshka}`}>{error}</p> : null}
           <button
             type="submit"
             disabled={busy}
-            className="md:col-span-2 rounded-full bg-cyan-300 px-6 py-3.5 text-lg font-bold text-[#030308] transition hover:bg-cyan-200 disabled:opacity-60"
+            className={v.buton}
           >
             {busy ? "Записвам…" : t.submit}
           </button>
         </form>
       ) : error ? (
-        <p className="mt-4 text-sm text-red-300">{error}</p>
+        <p role="alert" className={`mt-4 ${v.greshka}`}>{error}</p>
       ) : null}
     </div>
   );

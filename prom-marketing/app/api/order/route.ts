@@ -1,9 +1,11 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { confirmationAllowed, isOwnOrigin, safeForMail } from "@/lib/security/form-guard";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +143,19 @@ ${note ? `<p>Бележка: ${escapeHtml(note)}</p>` : ""}
       text: `НОВА ПОРЪЧКА: ${service}\n${full_name} / ${phone} / ${email}${note ? `\nБележка: ${note}` : ""}\nCRM: ${SITE}/admin/clients/${contactId}`,
     }).catch(() => {});
   }
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
+
+  // „Пулс“ — приложението на собственика (не хвърля).
+  await zapishiPuls({
+    tema: "prodazhba",
+    vazhnost: "vazhno",
+    zaglavie: `Нова поръчка от сайта: ${service} · ${full_name}`,
+    tekst: [phone, note ? `Бележка: ${note}` : null].filter(Boolean).join("\n") || null,
+    url: `/admin/clients/${contactId}`,
+    dedupe_key: `porachka:${contactId}:${new Date().toISOString().slice(0, 10)}:${service}`.slice(0, 200),
+  });
 
   return NextResponse.json({ ok: true });
 }
