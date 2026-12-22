@@ -54,7 +54,7 @@
 .kartaTyalo { padding: 18px 18px 22px; min-width: 0; }
 .nomer { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--a); }
 .kartaIme {
-  margin: 6px 0 0;
+  margin: 12px 0 0;
   font-family: var(--d-display), var(--d-body), sans-serif;
   font-size: 24px;
   line-height: 1.15;

@@ -69,7 +69,7 @@ export function StickyMobileCTA() {
               track("cta_clicked", { location: "mobile_sticky", target: "booking" });
               void openBookingPopup();
             }}
-            className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#e3122a] px-4 py-3 text-[15px] font-extrabold text-white hover:bg-[#b90d20]"
+            className="pm-lepkav-buton flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#e3122a] px-4 py-3 text-[15px] font-extrabold text-white hover:bg-[#b90d20]"
           >
             Безплатен разговор
             <span aria-hidden>→</span>

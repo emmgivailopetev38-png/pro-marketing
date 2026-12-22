@@ -5,6 +5,8 @@ import { upsertBooking, updateBooking } from "@/lib/crm/repository";
 import { clampLimit, parseOffset, parseCsv, listBookings } from "@/lib/crm/list-read";
 import { createServiceClient } from "@/lib/supabase/service";
 import { handleCancelledBooking } from "@/lib/team/cancelled";
+import { sreshtaPremestena, sreshtaZapisana } from "@/lib/puls/sreshti";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { handleNoShowBooking } from "@/lib/team/noshow";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +87,21 @@ export async function POST(request: Request) {
   if (result.error) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
   }
+  // Само новите бъдещи срещи: синхронът на календара вписва и минали, и вече известени.
+  const b = parsed.data;
+  const at = Date.parse(b.scheduled_at);
+  if (result.created && at > Date.now() && !["cancelled", "rejected"].includes(b.status ?? "")) {
+    await zapishiPuls(
+      sreshtaZapisana({
+        ime: b.attendee_name,
+        email: b.attendee_email,
+        phone: b.attendee_phone,
+        iso: new Date(at).toISOString(),
+        biznes: b.business,
+        otkade: "Влезе от календара",
+      })
+    );
+  }
   return NextResponse.json({ ok: true, id: result.id, created: result.created });
 }
 
@@ -107,6 +124,7 @@ export async function PATCH(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid payload", issues: parsed.error.issues }, { status: 400 });
   }
+  const predi = parsed.data.scheduled_at ? await procheti(parsed.data.id) : null;
   const result = await updateBooking(parsed.data);
   if (result.error === "booking not found") {
     return NextResponse.json({ ok: false, error: result.error }, { status: 404 });
@@ -115,6 +133,20 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
   }
   const { id, ...fields } = parsed.data;
+  // Преместена е само ако часът наистина се е сменил — синхронът праща и същия час.
+  const nov = Date.parse(parsed.data.scheduled_at ?? "");
+  if (predi && !parsed.data.status?.match(/cancelled|rejected/) && nov > Date.now() && nov !== Date.parse(predi.scheduled_at)) {
+    await zapishiPuls(
+      sreshtaPremestena({
+        ime: predi.attendee_name ?? "Без име",
+        email: predi.attendee_email,
+        phone: predi.attendee_phone,
+        iso: new Date(nov).toISOString(),
+        otIso: predi.scheduled_at,
+        koy: "През CRM-а",
+      })
+    );
+  }
   // Отмяна = същата последица като през Cal.com: екипът получава картона и
   // известие, за да звънне и да премести срещата.
   if (parsed.data.status === "cancelled") {
@@ -125,6 +157,27 @@ export async function PATCH(request: Request) {
     await handleNoShowBooking({ bookingId: id, by: "проверката на срещите" });
   }
   return NextResponse.json({ ok: true, id, updated: Object.keys(fields) });
+}
+
+interface RedSreshta {
+  attendee_name: string | null;
+  attendee_email: string | null;
+  attendee_phone: string | null;
+  scheduled_at: string;
+}
+
+/** Срещата преди промяната; null при грешка — преместването пак минава. */
+async function procheti(bookingId: string): Promise<RedSreshta | null> {
+  try {
+    const { data } = await createServiceClient()
+      .from("bookings")
+      .select("attendee_name, attendee_email, attendee_phone, scheduled_at")
+      .eq("id", bookingId)
+      .maybeSingle();
+    return data as RedSreshta | null;
+  } catch {
+    return null;
+  }
 }
 
 /**

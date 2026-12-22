@@ -1,0 +1,149 @@
+/* „Пулс“ — съдържанието на четирите екрана. */
+
+/* Днес: мониторът — кардиограмата и числата са един уред */
+.puls-monitor { background: var(--pano); border-radius: 22px; overflow: hidden; }
+.puls-linia { padding: 18px 0 14px; background: linear-gradient(rgb(34 211 238 / 0.07) 1px, transparent 1px) 0 0 / 100% 25px, linear-gradient(90deg, rgb(34 211 238 / 0.07) 1px, transparent 1px) 0 0 / 25px 100%; }
+.puls-linia-ekran { position: relative; height: 104px; margin-right: 22px; }
+.puls-linia-ekran svg { width: 100%; height: 100%; display: block; overflow: visible; animation: puls-pishe 1.3s cubic-bezier(0.3, 0.1, 0.3, 1); }
+@keyframes puls-pishe { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+.puls-linia i { position: absolute; border-radius: 50%; }
+.puls-linia-vazhno { top: -5px; width: 9px; height: 9px; margin-left: -4.5px; background: var(--zle); }
+.puls-linia-sega { right: -5px; top: calc(72% - 5px); width: 10px; height: 10px; background: var(--cian); }
+.puls-linia-sega::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--cian); animation: puls-tupti 1.6s ease-out infinite; }
+@keyframes puls-tupti { from { opacity: 0.7; } 70%, to { opacity: 0; transform: scale(3.2); } }
+.puls-linia figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 8px 16px 0; color: var(--tih); }
+.puls-chisla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding-top: 1px; background: var(--liniya); }
+.puls-chislo { display: flex; flex-direction: column; min-width: 0; padding: 15px 14px 14px 16px; background: var(--pano); text-align: left; line-height: 1.3; }
+.puls-chislo:is(a, button):active { background: var(--pano-2); }
+.puls-chislo-etiket { font-weight: 500; }
+.puls-chislo-red { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+.puls-chislo strong { font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 29px; letter-spacing: -0.03em; white-space: nowrap; }
+.puls-chislo strong[data-dalgo="da"] { font-size: 21px; }
+.puls-chislo strong[data-dalgo="mnogo"] { font-size: 17px; }
+.puls-chislo-pod { color: var(--tih); font-size: 15px; }
+.puls-strelka { flex: none; color: var(--tih); }
+.puls-strelka svg { width: 19px; height: 19px; stroke-width: 2.8; }
+.puls-strelka[data-dobre="da"] { color: var(--dobre); }
+.puls-strelka[data-dobre="ne"] { color: var(--zle); }
+
+/* Редът от лентата */
+.puls-red { display: grid; grid-template-rows: 1fr; position: relative; }
+.puls-red + .puls-red::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--liniya); }
+.puls-red-vatre { min-height: 0; min-width: 0; overflow: hidden; border-radius: 14px; }
+.puls-red-buton { display: flex; gap: 12px; width: 100%; min-height: 64px; padding: 13px 0; text-align: left; }
+.puls-znak { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 21px; line-height: 1; background: color-mix(in srgb, var(--tema) 17%, var(--fon)); }
+.puls-red-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.puls-red-gore { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1.35; }
+.puls-red-tema { color: var(--tema); font-weight: 600; }
+.puls-red-gore time { margin-left: auto; color: var(--tih); font-variant-numeric: tabular-nums; }
+.puls-vazhno { padding: 0 8px; border-radius: 7px; background: #4a1220; color: #ffb3bf; font-weight: 600; }
+.puls-red-zaglavie { font-size: 17px; line-height: 1.35; color: #d3deed; overflow-wrap: anywhere; }
+.puls-red[data-neprocheteno] .puls-red-zaglavie { color: var(--tekst); font-weight: 600; }
+.puls-tochka { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--cian); vertical-align: 1px; }
+.puls-red-opis { color: var(--tih); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow-wrap: anywhere; }
+.puls-red[data-razganat] .puls-red-opis { display: block; color: #d3deed; font-size: 17px; line-height: 1.5; margin-top: 4px; white-space: pre-line; }
+.puls-red-otvori { padding: 0 0 16px 56px; color: var(--tih); animation: puls-pokazva 0.2s ease-out; }
+@keyframes puls-pokazva { from { opacity: 0; } }
+.puls-red[data-nov] { animation: puls-vliza 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.puls-red[data-nov] .puls-red-vatre { animation: puls-svetva 2.2s ease-out; }
+@keyframes puls-vliza { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes puls-svetva { from { background: rgb(34 211 238 / 0.2); } }
+
+.puls-vnimanie { padding: 16px 16px 6px; border-radius: 22px; background: #1f0d15; }
+.puls-vnimanie .puls-red + .puls-red::before { background: #43202c; }
+.puls-vnimanie h2 { color: #ffb3bf; }
+.puls-vnimanie .puls-vazhno { display: none; }
+.puls-posledno .puls-tih-buton { margin-top: 4px; padding-left: 0; }
+
+/* Лента */
+.puls-chipove {
+  position: sticky; top: var(--gore-h); z-index: 20;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--stranichno)) 10px; padding: 8px var(--stranichno) 10px;
+  background: var(--fon); overscroll-behavior-x: contain;
+}
+.puls-chipove::-webkit-scrollbar { display: none; }
+.puls-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border-radius: 22px; background: var(--pano-2); font-weight: 500; white-space: nowrap; }
+.puls-chip b { color: var(--cian); font-variant-numeric: tabular-nums; }
+.puls-chip[aria-pressed="true"] { background: var(--cian); color: #04222a; font-weight: 700; }
+.puls-chip[aria-pressed="true"] b { color: inherit; }
+.puls-dni { min-width: 0; }
+.puls-dni section + section { margin-top: 24px; }
+.puls-dni h2 { padding-bottom: 4px; }
+.puls-dni .puls-red { scroll-margin-top: 130px; }
+.puls-oshte { width: 100%; margin-top: 18px; }
+
+/* Бизнесът */
+.puls-oblasti { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.puls-oblast { --svetlina: var(--tih); display: flex; flex-direction: column; border-radius: 20px; background: var(--pano); overflow: hidden; }
+.puls-oblast[data-s="ok"] { --svetlina: var(--dobre); }
+.puls-oblast[data-s="vnimanie"] { --svetlina: var(--zhalto); background: #1a160a; }
+.puls-oblast[data-s="problem"] { --svetlina: var(--zle); background: #1f0d15; }
+.puls-oblast-buton { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 6px; text-align: left; }
+.puls-oblast-gore { display: flex; align-items: center; gap: 12px; }
+.puls-oblast-ime { flex: 1; font-size: 17px; font-weight: 600; }
+.puls-sastoyanie { display: inline-flex; align-items: center; gap: 8px; color: var(--svetlina); font-weight: 600; font-size: 15px; }
+.puls-sastoyanie::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+.puls-oblast-chislo { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.puls-oblast-posledno { color: var(--tih); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.puls-oblast-dolu { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 6px; }
+.puls-oblast-dolu :is(a, button) { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--tih); font-weight: 500; }
+.puls-oblast-dolu svg { width: 16px; height: 16px; }
+.puls-novi { color: var(--cian); font-weight: 600; }
+
+/* Настройки */
+.puls-blok { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; padding: 18px 16px; border-radius: 22px; background: var(--pano); }
+.puls-blok > p { color: var(--tih); max-width: 62ch; }
+.puls-blok h3 { margin-top: 8px; }
+.puls-otgovor:empty { display: none; }
+.puls-blok > .puls-otgovor { color: var(--tekst); }
+.puls-butoni:empty { display: none; }
+.puls-zapazeno { color: var(--dobre) !important; font-weight: 600; }
+.puls-stapki { display: grid; gap: 8px; padding-left: 22px; list-style: decimal; color: #d3deed; }
+.puls-stapki li::marker { color: var(--cian); font-weight: 700; }
+.puls-qr { width: 196px; border-radius: 14px; overflow: hidden; background: #fff; }
+.puls-qr svg { display: block; width: 100%; height: auto; }
+.puls-temi { width: 100%; }
+.puls-temi li + li { border-top: 1px solid var(--liniya); }
+.puls-temi li > label, .puls-temi li:not(:has(label)) { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.puls-temi li > :is(label > span, span):not(.puls-znak), .puls-temi label > span:not(.puls-znak) { flex: 1; min-width: 0; }
+.puls-temi b, .puls-ustroistva b { display: block; font-weight: 600; font-size: 17px; }
+.puls-temi small, .puls-ustroistva small { display: block; font-size: 15px; line-height: 1.4; color: var(--tih); }
+.puls input[role="switch"] { flex: none; appearance: none; position: relative; width: 54px; height: 32px; border-radius: 16px; background: #3a4a62; transition: background 0.18s; }
+.puls input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+.puls input[role="switch"]:checked { background: #0891b2; }
+.puls input[role="switch"]:checked::after { transform: translateX(22px); }
+.puls-chasove { display: flex; gap: 18px; }
+.puls-chasove label { display: flex; align-items: center; gap: 9px; }
+.puls-chasove select { min-height: 46px; padding: 0 12px; border-radius: 12px; background: var(--pano-2); color: var(--tekst); font-size: 17px; font-variant-numeric: tabular-nums; }
+.puls-ustroistva { width: 100%; }
+.puls-ustroistva li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; }
+
+/* Поканата: единственото светло петно в демото */
+.puls-pokana { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 20px; border-radius: 22px; background: #0b3a46; }
+.puls-pokana h2 { font-size: 21px; line-height: 1.3; }
+.puls-pokana p { font-size: 17px; color: #d5f3f9; }
+.puls-pokana .puls-buton { min-height: 54px; padding: 10px 30px; font-size: 18px; }
+.puls-pokana .puls-podpis { font-size: 16px; color: #a9dbe6; margin-top: auto; }
+
+@media (min-width: 900px) {
+  .puls-chisla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .puls-chislo strong { font-size: 30px; }
+  .puls-linia-ekran { height: 136px; }
+  .puls-red-buton { border-radius: 14px; }
+  .puls-red-buton:hover .puls-red-zaglavie, .puls-oblast-buton:hover .puls-oblast-chislo { color: var(--cian); }
+  .puls-oblast-dolu :is(a, button):hover { color: var(--cian); }
+  .puls-lenta { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 44px; align-items: start; }
+  .puls-chipove { order: 2; top: calc(var(--gore-h) + 24px); flex-direction: column; gap: 2px; margin: 0; padding: 0; overflow: visible; }
+  .puls-chip { justify-content: flex-start; border-radius: 13px; background: none; }
+  .puls-chip:hover { background: var(--pano); }
+  .puls-chip b { margin-left: auto; }
+  .puls-oblasti { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .puls-oblast:last-child { grid-column: span 2; }
+  .puls-blok { padding: 24px; }
+  .puls-pokana { padding: 30px; }
+  .puls-pokana h2 { font-size: 24px; }
+}
+@media (min-width: 1240px) {
+  .puls-oblasti { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

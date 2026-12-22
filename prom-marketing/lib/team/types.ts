@@ -254,6 +254,8 @@ export interface QueueLead {
   created_at: string;
   notes: string | null;
   ad_name: string | null;
+  /** „🤝 Афилиейт · Име, град“: кой го е препоръчал (22.12.2026) */
+  afiliat?: string | null;
   form_answers: FormAnswer[];
   attempts: number;
   last_attempt: LastAttempt | null;

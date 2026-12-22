@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { AuditLanding } from "@/components/audit/AuditLanding";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
 import { withSocial } from "@/lib/seo/social";
@@ -18,7 +21,8 @@ export const metadata: Metadata = withSocial({
 
 export default function AutomationAuditPage() {
   return (
-    <>
+    <div data-v2 className={PM_KLAS}>
+      <NavbarV2 light />
       <AuditLanding />
       <ConversionSeoBlock
         path="/automation-audit"
@@ -42,6 +46,7 @@ export default function AutomationAuditPage() {
           { q: "Одитът задължава ли ме с нещо?", a: "Не. Няма договор, няма условие и няма следващо обаждане, ако не поискаш." },
         ]}
       />
-    </>
+      <FooterV2 light />
+    </div>
   );
 }

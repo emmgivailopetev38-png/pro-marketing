@@ -21,7 +21,14 @@ function firmaRed(l: PartnerLead): string {
 
 export function tgIskane(p: PartnerRow, l: PartnerLead, kind: "demo_request" | "meeting_request", note: string) {
   const head = kind === "demo_request" ? "🎬 иска ДЕМО за фирма" : "📅 иска СРЕЩА с теб за фирма";
-  return sendTelegram(`🤝 <b>${escapeHtml(p.full_name)}</b> ${head}:\n${firmaRed(l)}${note ? `\n\n💬 ${escapeHtml(note.slice(0, 600))}` : ""}`, btn(p));
+  return sendTelegram(`🤝 <b>${escapeHtml(p.full_name)}</b> ${head}:\n${firmaRed(l)}${note ? `\n\n💬 ${escapeHtml(note.slice(0, 600))}` : ""}`, {
+    ...btn(p),
+    puls: {
+      tema: kind === "demo_request" ? "prodazhba" : "sreshta",
+      vazhnost: "vazhno",
+      zaglavie: `🤝 ${p.full_name} ${kind === "demo_request" ? "иска демо" : "иска среща с теб"} · ${l.company}`.slice(0, 200),
+    },
+  });
 }
 
 export function tgPlashtane(p: PartnerRow, l: PartnerLead, d: PlashtaneIskane) {
@@ -36,9 +43,9 @@ export function tgPlashtane(p: PartnerRow, l: PartnerLead, d: PlashtaneIskane) {
     `Цена: <b>${escapeHtml(evro(d.suma))}</b> без ДДС · първата проформа 50 % = ${escapeHtml(evro(Math.round(d.suma * 50) / 100))}`,
   ];
   if (d.note) redove.push(`💬 ${escapeHtml(d.note.slice(0, 600))}`);
-  return sendTelegram(redove.join("\n"), btn(p));
+  return sendTelegram(redove.join("\n"), { ...btn(p), puls: { tema: "pari", vazhnost: "vazhno", zaglavie: `💳 ${p.full_name} иска ${PLASHTANE_VID[d.vid]} · ${d.firma}`.slice(0, 200) } });
 }
 
 export function tgSaobshtenie(p: PartnerRow, body: string) {
-  return sendTelegram(`✉️ <b>${escapeHtml(p.full_name)}</b> ти пише:\n<i>${escapeHtml(body.slice(0, 1500))}</i>`, btn(p));
+  return sendTelegram(`✉️ <b>${escapeHtml(p.full_name)}</b> ти пише:\n<i>${escapeHtml(body.slice(0, 1500))}</i>`, { ...btn(p), puls: { tema: "ekip", vazhnost: "vazhno" } });
 }

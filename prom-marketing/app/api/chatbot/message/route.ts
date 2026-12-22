@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { chatRequestSchema, chatReplySchema } from "@/lib/chatbot/types";
 import { callChatProvider, type ProviderMessage } from "@/lib/chatbot/providers";
 import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
@@ -219,6 +220,8 @@ export async function POST(request: Request) {
       },
     }).catch(() => null);
     promoted = res?.contact_id ?? null;
+    // Дошъл ли е през линк на афилиейт (/r/<код>).
+    await zakachiOtLink(promoted);
   }
 
   await supabase

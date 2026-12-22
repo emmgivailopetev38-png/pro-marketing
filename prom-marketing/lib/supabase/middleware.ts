@@ -3,10 +3,11 @@ import { ADMIN_COOKIE, readSession } from "@/lib/admin/session";
 import { isDemoAdminPath } from "@/lib/admin/demo-paths";
 
 /**
- * Две затворени зони с една бисквитка:
+ * Три затворени зони с една бисквитка:
  *   /admin — само собственикът (общата парола). Човек от екипа, който попадне
  *            тук, отива в своята зона, не на страницата за вход.
  *   /ekip  — екипът и собственикът (той също може да звъни от телефона).
+ *   /puls  — приложението на собственика; отворени са само демото и манифестът.
  * Страниците за вход и двата auth API-я са отворени.
  */
 export async function updateSession(request: NextRequest) {
@@ -26,6 +27,23 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url);
     }
     return NextResponse.next({ request });
+  }
+
+  if (path === "/puls" || path.startsWith("/puls/")) {
+    const otvoren = path === "/puls/demo" || path.startsWith("/puls/demo/") || path === "/puls/manifest.webmanifest";
+    const session = otvoren ? null : readSession(token);
+    if (otvoren || session?.kind === "owner") return NextResponse.next({ request });
+    if (session) {
+      url.pathname = "/ekip";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    // С търсенето: известието отваря /puls?s=<id> и след входа пак стига до събитието.
+    const next = `${path}${url.search}`;
+    url.pathname = "/admin/login";
+    url.search = "";
+    url.searchParams.set("next", next);
+    return NextResponse.redirect(url);
   }
 
   const isAdminRoute = path.startsWith("/admin");

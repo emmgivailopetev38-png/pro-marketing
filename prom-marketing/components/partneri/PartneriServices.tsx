@@ -33,48 +33,26 @@ const SERVICES = [
 
 export function PartneriServices() {
   return (
-    <section
-      className="relative border-y border-[var(--color-border-default)] py-28 md:py-36"
-      style={{ background: "var(--color-bg-deep)" }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at 80% 30%, rgba(129,140,248,0.06) 0%, transparent 55%)",
-        }}
-      />
+    <section className="v2-section">
+      <div className="v2-wrap">
+        <div className="v2-head">
+          <span className="v2-eyebrow">02 · Какво изпълняваме за теб</span>
+          <h2 className="v2-title-plain">
+            Шест направления —<br />
+            <span className="v2-grad">един партньор</span>.
+          </h2>
+          <p className="v2-sub">
+            Всяка услуга може да върви самостоятелно или като пакет. Обхватът и цената
+            обсъждаме в discovery call-а — според това какво иска твоят клиент.
+          </p>
+        </div>
 
-      <div className="relative mx-auto max-w-5xl px-6 md:px-12">
-        <p className="mb-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-accent-violet)]">
-          02 · Какво изпълняваме за теб
-        </p>
-
-        <h2 className="font-[family-name:var(--font-editorial)] text-[clamp(36px,7vw,72px)] font-extrabold leading-[1.0]">
-          Шест направления —<br />
-          <span style={{ color: "var(--color-accent-cyan)" }}>един партньор</span>.
-        </h2>
-
-        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-[var(--color-text-secondary)]">
-          Всяка услуга може да върви самостоятелно или като пакет. Обхватът и цената
-          обсъждаме в discovery call-а — според това какво иска твоят клиент.
-        </p>
-
-        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="vc-r2 lg:!grid-cols-3">
           {SERVICES.map((s) => (
-            <div
-              key={s.title}
-              className="rounded-sm border border-[var(--color-border-default)] p-7 transition-colors hover:border-[var(--color-border-bright)]"
-              style={{ background: "rgba(13,18,33,0.6)" }}
-            >
-              <span className="text-3xl" aria-hidden>{s.icon}</span>
-              <h3 className="mt-4 font-[family-name:var(--font-editorial)] text-xl font-bold text-[var(--color-text-primary)]">
-                {s.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                {s.body}
-              </p>
+            <div key={s.title} className="v2-card vc-karta">
+              <span className="vc-ikona" aria-hidden>{s.icon}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
             </div>
           ))}
         </div>

@@ -17,9 +17,9 @@ const marker = (contact_id: string, occurred_at: string, metadata: Record<string
 
 describe("чии са лийдовете (17.12.2026)", () => {
   it("филтърът за базата пуска само източниците на екипа + изключенията", () => {
-    expect(orZaEkipa(new Set())).toBe("source.in.(meta_lead,konsultacia,programa,booking_site,cal_booking,ekip_ruchno,cold_call,webinar),source.like.uebinar*");
+    expect(orZaEkipa(new Set())).toBe("source.in.(meta_lead,konsultacia,programa,booking_site,cal_booking,ekip_ruchno,cold_call,afiliat,webinar),source.like.uebinar*");
     expect(orZaEkipa(new Set(["a", "b"]))).toBe(
-      "source.in.(meta_lead,konsultacia,programa,booking_site,cal_booking,ekip_ruchno,cold_call,webinar),source.like.uebinar*,id.in.(a,b)"
+      "source.in.(meta_lead,konsultacia,programa,booking_site,cal_booking,ekip_ruchno,cold_call,afiliat,webinar),source.like.uebinar*,id.in.(a,b)"
     );
   });
 
