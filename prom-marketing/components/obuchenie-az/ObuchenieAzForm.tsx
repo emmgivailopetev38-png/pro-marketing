@@ -175,7 +175,7 @@ export function ObuchenieAzForm() {
         {status === "sending" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Phone className="h-5 w-5" aria-hidden />}
         {status === "sending" ? "Изпращаме…" : "Звъннете ми"}
       </button>
-      <p className="text-center text-xs text-[var(--v2-faint)]">Звъним до минути в делник 10:00–18:00 · 0877 399 963</p>
+      <p className="text-center text-xs text-[var(--v2-faint)]">Звъним до минути в делник 10:00–18:00 · <span className="whitespace-nowrap">0877 399 963</span></p>
     </form>
   );
 }

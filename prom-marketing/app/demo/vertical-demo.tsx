@@ -8,7 +8,7 @@ import { demoNaKontakt, vitrinaNaKontakt, type DemoKontakt } from "./demo-kontak
 
 /* ============================================================================
    VerticalDemo — конфигуруем демо-двигател за един бранш (темплейт на живо).
-   Ползва се от деветте страници /demo/<бранш>; имената им идват от ./verticals.
+   Ползва се от десетте страници /demo/<бранш>; имената им идват от ./verticals.
    Самостоятелно, нула връзки към CRM. Тема (--d-*) идва от app/demo/layout.
    ========================================================================== */
 
@@ -400,7 +400,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
         {kontakt ? (
           <a className="vd-back" href={vitrinaNaKontakt(kontakt)}>← Видео отзиви</a>
         ) : (
-          <a className="vd-back" href="/model">← Модел</a>
+          <a className="vd-back" href="/demo">← Всички демота</a>
         )}
         <div className="vd-brand"><span className="vd-dot" />ProMarketing OS</div>
         <div className="vd-clock"><LiveClock /></div>
@@ -542,7 +542,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
         ) : (
           <div className="vd-cta-row">
             <a className="vd-cta" href="/booking" target="_blank" rel="noreferrer">Запазете внедряване →</a>
-            <a className="vd-cta vd-cta-ghost" href="/model">← Обратно към модела</a>
+            <a className="vd-cta vd-cta-ghost" href="/demo">← Всички демота</a>
           </div>
         )}
       </main>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { AVTO_OBSHTO, CRM } from "@/lib/site/rezultati";
 import { AICore } from "./AICore";
 
 const EASE: [number, number, number, number] = [0.2, 0.7, 0.2, 1];
@@ -97,17 +98,19 @@ export default function PlanPage() {
         <div className="pl-stats">
           <motion.div className="pl-stat" {...rise(reduced, 0)}>
             <div className="pl-statn">
-              до +<CountUp to={37} reduced={reduced} />%
+              <CountUp to={AVTO_OBSHTO} reduced={reduced} />
             </div>
-            <div className="pl-statl">повече продажби</div>
+            <div className="pl-statl">автоматизации и AI агента работят при нас</div>
           </motion.div>
           <motion.div className="pl-stat" {...rise(reduced, 0.08)}>
             <div className="pl-statn">24/7</div>
             <div className="pl-statl">работа без почивка</div>
           </motion.div>
           <motion.div className="pl-stat" {...rise(reduced, 0.16)}>
-            <div className="pl-statn">0</div>
-            <div className="pl-statl">изпуснати клиенти</div>
+            <div className="pl-statn">
+              <CountUp to={CRM.klienti} reduced={reduced} />
+            </div>
+            <div className="pl-statl">клиента досега</div>
           </motion.div>
           <motion.div className="pl-stat" {...rise(reduced, 0.24)}>
             <div className="pl-statn">∞</div>

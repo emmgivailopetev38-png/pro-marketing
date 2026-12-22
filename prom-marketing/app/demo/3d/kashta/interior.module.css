@@ -77,7 +77,7 @@
 .meniuZa {font-size:13px; color:var(--sm); white-space:nowrap}
 .ekran {padding:18px 14px 20px; position:relative}
 .ekranZ {display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px}
-.ekranZ span {font-size:15px; font-weight:600; color:var(--sm); letter-spacing:0}
+.ekranZ span {font-family:var(--d-body), system-ui, sans-serif; font-size:16px; font-weight:500; line-height:1.5; color:var(--sm); letter-spacing:0}
 .ekranUvod {color:var(--g2); margin:6px 0 16px; max-width:44em}
 .agentRed {margin-top:10px; padding:9px 12px; border-radius:8px; background:var(--as); font-size:16px; color:var(--g)}
 .agentRed span {font-weight:800; color:var(--at)}

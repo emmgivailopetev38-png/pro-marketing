@@ -726,6 +726,15 @@
 }
 .pm-zeleno .pm-usl-glava .v2-head { margin-bottom: 0 !important; }
 .pm-zeleno .pm-usl-glava .pm-usl-protses { margin: 0; width: 100%; max-width: none; }
+@media (max-width: 479px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 210px; --sk: 0.84; --rz: 14deg; --s3-dy: 32px; }
+}
+@media (max-width: 379px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 200px; --sk: 0.74; }
+}
+@media (min-width: 480px) and (max-width: 1023px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 250px; --sk: 1.12; --s3-dy: 38px; }
+}
 @media (min-width: 1024px) {
   .pm-zeleno .pm-usl-glava { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
   .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 280px; --sk: 1.16; --s3-dy: 40px; }

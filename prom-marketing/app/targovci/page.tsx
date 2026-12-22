@@ -440,7 +440,7 @@ export default function TargovciPage() {
                 Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
               </h2>
               <p className="v2-sub">
-                Пиши ни във Viber на {TARGOVCI_TEL_DISPLAY}. Пращаме ти материалите и демотата и тръгваш към първата фирма.
+                Пиши ни във Viber на <span className="whitespace-nowrap">{TARGOVCI_TEL_DISPLAY}</span>. Пращаме ти материалите и демотата и тръгваш към първата фирма.
               </p>
               <Prizivi center />
               <p className="pb-izt mt-2">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>

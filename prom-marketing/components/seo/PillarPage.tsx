@@ -72,16 +72,13 @@ export function PillarPage({
      останалите се редуват бяло и светлозелено, като на началната. */
   const stapki = sections.findIndex((s) => s.steps?.length);
   const tamna = stapki >= 0 ? stapki : 1;
-  let meko = true; // героят е светлозелен
-  const fon = (tamno = false) => {
-    if (tamno) return "pm-tamno";
-    meko = !meko;
-    return meko ? "pmA-meko" : "";
-  };
-  const fonove = sections.map((_, i) => fon(i === tamna));
-  const fonVaprosi = fon();
-  const fonSvarzano = fon();
-  const fonPriziv = fon();
+  // героят е светлозелен, затова първата светла секция след него е бяла
+  const fon = (nomer: number) => (nomer % 2 === 1 ? "pmA-meko" : "");
+  const fonove = sections.map((_, i) => (i === tamna ? "pm-tamno" : fon(i > tamna ? i - 1 : i)));
+  const svetli = sections.length - (tamna < sections.length ? 1 : 0);
+  const fonVaprosi = fon(svetli);
+  const fonSvarzano = fon(svetli + 1);
+  const fonPriziv = fon(svetli + 2);
 
   return (
     <div data-v2 className={PM_KLAS}>

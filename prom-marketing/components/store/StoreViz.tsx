@@ -89,7 +89,7 @@ export function DashboardViz() {
   return (
     <div className="v2-card h-full p-5 md:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className="text-[14.5px] font-bold text-[var(--pm-mut)]">Твоят дашборд · седмица по седмица</span>
+        <span className="text-[14.5px] font-bold text-[var(--pm-mut)]">Примерен дашборд · седмица по седмица</span>
         <span className="shrink-0 text-[14.5px] font-bold text-[var(--pm-g)]">↑ на автопилот</span>
       </div>
       <div className="flex h-[128px] items-end gap-2 border-b border-[var(--pm-line)]">
