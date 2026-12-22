@@ -66,67 +66,89 @@ export function znakTex() {
   return kanvaTex(c);
 }
 
-/** Човешки силует с една линия — като рисунките по матовото фолио. */
-function siluet(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, m: number, zhena: boolean) {
+type Tochki = [number, number][];
+
+/** Плавна линия през точките (в сантиметри, y нагоре). */
+function kriva(ctx: CanvasRenderingContext2D, t: Tochki) {
+  ctx.moveTo(t[0][0], -t[0][1]);
+  for (let i = 0; i < t.length - 1; i++) {
+    const [a, b, c, d] = [t[Math.max(0, i - 1)], t[i], t[i + 1], t[Math.min(t.length - 1, i + 2)]];
+    ctx.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, -(b[1] + (c[1] - a[1]) / 6), c[0] - (d[0] - b[0]) / 6, -(c[1] - (d[1] - b[1]) / 6), c[0], -c[1]);
+  }
+}
+
+/** Контурите по фолиото: двама в разговор, човек с папка, човек с чаша. Прекъснати линии, както са изрязани. */
+const HORA: Tochki[][] = [
+  [
+    [[-3, 152], [-8, 156], [-10, 164], [-7, 173], [1, 176], [8, 172], [9, 163], [6, 155], [4, 151], [6, 147]],
+    [[-3, 152], [-5, 147], [-15, 143], [-21, 137], [-24, 122], [-26, 106], [-20, 97], [-8, 101], [5, 107]],
+    [[6, 147], [16, 143], [22, 136], [25, 120], [24, 104], [21, 92], [18, 86]],
+    [[-18, 126], [-16, 108]],
+    [[-19, 96], [-19, 82], [-16, 60], [-15, 36], [-15, 10], [-20, 3], [-8, 2], [-6, 30], [-1, 74]],
+    [[17, 88], [16, 60], [14, 34], [14, 10], [22, 3], [8, 2], [5, 34], [1, 74]],
+  ],
+  [
+    [[-2, 146], [-9, 144], [-11, 154], [-9, 165], [0, 169], [8, 165], [9, 154], [8, 144], [3, 146]],
+    [[-3, 145], [-13, 140], [-18, 132], [-20, 118], [-16, 106], [-2, 103], [10, 108]],
+    [[4, 145], [13, 140], [18, 131], [19, 117], [13, 108]],
+    [[8, 128], [25, 124], [22, 104], [6, 108], [8, 128]],
+    [[-13, 105], [-16, 90], [-15, 74], [-12, 62], [11, 62], [15, 76], [14, 92], [12, 103]],
+    [[-9, 61], [-8, 34], [-7, 8], [-12, 2], [-3, 2], [-2, 34], [0, 60]],
+    [[8, 61], [8, 34], [6, 8], [11, 2], [3, 2], [2, 34]],
+  ],
+];
+
+function siluet(ctx: CanvasRenderingContext2D, x: number, y: number, pxCm: number, m: number, koi: number) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale((m * h) / 100, h / 100);
+  ctx.scale(m * pxCm, pxCm);
   ctx.beginPath();
-  ctx.ellipse(0, -93, 4.6, 6, 0, 0, 6.3);
-  ctx.moveTo(-3, -87);
-  ctx.bezierCurveTo(-5, -83, -12, -83, -13, -77);
-  ctx.bezierCurveTo(-15, -68, -14, -60, -8, -56);
-  ctx.lineTo(4, -60);
-  ctx.moveTo(-8, -72);
-  ctx.lineTo(-8, -48);
-  if (zhena) {
-    ctx.bezierCurveTo(-12, -42, -12, -34, -9, -27);
-    ctx.lineTo(9, -27);
-    ctx.bezierCurveTo(12, -34, 11, -44, 8, -50);
-    ctx.moveTo(-6, -27);
-    ctx.lineTo(-5, 0);
-    ctx.moveTo(5, -27);
-    ctx.lineTo(4, 0);
-  } else {
-    ctx.lineTo(-9, 0);
-    ctx.lineTo(-2, 0);
-    ctx.lineTo(0, -42);
-    ctx.lineTo(4, 0);
-    ctx.lineTo(10, 0);
-    ctx.lineTo(8, -48);
-  }
-  ctx.lineTo(8, -72);
-  ctx.moveTo(3, -87);
-  ctx.bezierCurveTo(5, -83, 12, -83, 13, -77);
-  ctx.bezierCurveTo(16, -66, 14, -58, 6, -62);
-  ctx.lineTo(-3, -66);
+  for (const l of HORA[koi]) kriva(ctx, l);
   ctx.restore();
   ctx.stroke();
 }
 
-/** Фолиото: 4 стъклени панела (5 m × 2,6 m). Алфа = матираното; линиите са прозрачни. */
+/** Горният и долният ръб на матираното (m) — над и под него стъклото е чисто, както на снимките. */
+const MATIRANO = { dolu: 0.27, gore: 1.96 };
+
+/** Фолиото: 4 стъклени панела (5 m × 2,62 m). Алфа = матираното; линиите са изрязани в него. */
 export function folio(w: number) {
   const { c, ctx } = platno(w, w / 2);
   const m = w / 5;
-  const y = (v: number) => (2.6 - v) * m * (w / 2 / (2.6 * m));
-  ctx.fillStyle = "rgba(203,212,205,0.84)";
-  ctx.fillRect(0, y(2.02), w, y(0) - y(2.02));
-  // стъклото над фолиото носи съвсем лек зелен тон
-  ctx.fillStyle = "rgba(190,205,198,0.10)";
-  ctx.fillRect(0, 0, w, y(2.02));
+  const my = w / 2 / 2.62;
+  const y = (v: number) => (2.62 - v) * my;
+  const { dolu, gore } = MATIRANO;
+  // матираното разсейва светлината: горе е по-светло, към пода потъмнява
+  const g = ctx.createLinearGradient(0, y(gore), 0, y(dolu));
+  g.addColorStop(0, "rgba(206,212,203,0.93)");
+  g.addColorStop(0.55, "rgba(188,196,185,0.9)");
+  g.addColorStop(1, "rgba(158,163,150,0.86)");
+  ctx.fillStyle = g;
+  // всеки панел е отделно парче: до ръба на стъклото остават по 4 мм чисто
+  for (let i = 0; i < 4; i++) ctx.fillRect((i * w) / 4 + m * 0.004, y(gore), w / 4 - m * 0.008, y(dolu) - y(gore));
+  // през него бледо прозират вратите и стената отзад
+  ctx.save();
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.filter = `blur(${Math.round(w / 45)}px)`;
+  ctx.fillStyle = "rgba(92,84,72,0.30)";
+  for (const x of [0.75, 3.9]) ctx.fillRect(x * m, y(1.75), 0.62 * m, 1.6 * my);
+  ctx.fillStyle = "rgba(236,232,220,0.34)";
+  for (const x of [1.9, 4.75]) ctx.fillRect(x * m, y(1.7), 0.5 * m, 0.9 * my);
+  ctx.restore();
   ctx.globalCompositeOperation = "destination-out";
   ctx.strokeStyle = "rgba(0,0,0,0.95)";
-  ctx.lineWidth = w / 480;
-  for (const [x, h, o, zh] of [
-    [0.35, 1.62, 1, true],
-    [0.92, 1.74, -1, false],
-    [4.05, 1.7, 1, false],
-    [4.6, 1.6, -1, true],
+  ctx.lineWidth = w / 620;
+  ctx.lineCap = "round";
+  for (const [x, o, koi] of [
+    [0.36, 1, 0],
+    [0.86, -1, 1],
+    [4.1, 1, 1],
+    [4.62, -1, 0],
   ] as const)
-    siluet(ctx, x * m, y(0.12), h * (w / 2 / 2.6), o * 1, zh);
+    siluet(ctx, x * m, y(0.12), my / 100, o, koi);
   ctx.globalCompositeOperation = "source-over";
-  znak(ctx, 2.14 * m, y(1.52), 0.13 * m, "rgba(40,44,46,0.9)");
-  znak(ctx, 2.86 * m, y(1.52), 0.13 * m, "rgba(248,250,248,0.95)");
+  znak(ctx, 2.14 * m, y(1.5), 0.12 * m, "rgba(40,44,46,0.92)");
+  znak(ctx, 2.86 * m, y(1.5), 0.12 * m, "rgba(244,246,242,0.96)");
   const t = kanvaTex(c);
   t.wrapS = THREE.RepeatWrapping;
   return t;

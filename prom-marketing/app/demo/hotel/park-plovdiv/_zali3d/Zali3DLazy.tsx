@@ -1,12 +1,12 @@
 "use client";
 
-/* three.js и сцената идват в отделен чънк (ssr: false). Докато се тегли — снимката
-   на залата в същата кутия, за да няма скок. Без WebGL или при грешка остава снимката. */
+/* three.js и сцената идват в отделен чънк (ssr: false). Докато се тегли — кадър от
+   3D модела в същата кутия, за да няма скок. Без WebGL или при грешка остава той. */
 
 import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore } from "react";
 import type { Zali3DVatreProps } from "./Zali3D";
-import { ZALI, type Zali3DProps } from "./tipove";
+import { PODREDBI, ZALI, type Zali3DProps } from "./tipove";
 import st from "./zali3d.module.css";
 
 const nishto = () => () => {};
@@ -33,8 +33,8 @@ export function Zali3DLazy(props: Zali3DProps) {
   return (
     <div className={kl}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={z.snimki[props.podredba]} alt={`Зала ${z.ime}`} className={st.poster} />
-      {greshka || !ima ? <p className={st.belezhka}>3D не се зареди на това устройство, ето снимка на залата</p> : <Zali3D {...props} onGreshka={() => setGreshka(true)} />}
+      <img src={z.kadri[props.podredba]} alt={`3D модел на зала ${z.ime}, подредба ${PODREDBI[props.podredba].ime}`} className={st.poster} />
+      {greshka || !ima ? <p className={st.belezhka}>3D не се зареди на това устройство, ето кадър от 3D модела на залата</p> : <Zali3D {...props} onGreshka={() => setGreshka(true)} />}
     </div>
   );
 }

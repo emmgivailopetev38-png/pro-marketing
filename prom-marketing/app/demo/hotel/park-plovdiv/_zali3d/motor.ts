@@ -4,9 +4,11 @@
 
 import * as THREE from "three";
 import { Markeri } from "./detail/markeri";
+import { naPoda, podgotviKadar } from "./detail/podgotovka";
 import { Risuvach } from "./detail/risuvach";
 import { Vhod } from "./detail/vhod";
-import { Zalata } from "./detail/zalata";
+import { platnoZa, Stroezh } from "./detail/stroezh";
+import type { Zalata } from "./detail/zalata";
 import { Kamera, type Gledka } from "./kamera";
 import type { Ekstri, PodredbaKey, ZalaKey } from "./tipove";
 
@@ -36,6 +38,9 @@ export class Motor {
   private mark = new Markeri();
   private vh: Vhod;
   private z: Zalata | null = null;
+  /** залата, която се строи в момента (на части), и последното искано състояние */
+  private nova: Stroezh | null = null;
+  private iska: Sastoyanie | null = null;
   private raf = 0;
   private predishno = 0;
   private mrtav = false;
@@ -54,7 +59,6 @@ export class Motor {
   private namaleno: boolean;
   private ro: ResizeObserver;
   private io: IntersectionObserver;
-  private lach = new THREE.Raycaster();
 
   constructor(
     private holder: HTMLElement,
@@ -71,13 +75,7 @@ export class Motor {
     r.setPixelRatio(this.dpr);
     r.debug.checkShaderErrors = process.env.NODE_ENV !== "production" && !window.location.search.includes("merene");
     r.outputColorSpace = THREE.SRGBColorSpace;
-    const c = r.domElement;
-    c.className = klas;
-    c.style.touchAction = "pan-y";
-    c.tabIndex = 0;
-    c.setAttribute("role", "application");
-    c.setAttribute("aria-label", "3D разходка в конферентната зала. Плъзни, за да се огледаш, докосни пода, за да отидеш там. Със стрелките също става.");
-    holder.appendChild(c);
+    const c = platnoZa(r, holder, klas);
     const rect = holder.getBoundingClientRect();
     this.w = Math.max(1, Math.round(rect.width));
     this.h = Math.max(1, Math.round(rect.height));
@@ -123,7 +121,16 @@ export class Motor {
 
   zadai(s: Sastoyanie) {
     if (this.mrtav) return;
-    if (!this.z || this.z.key !== s.zala) this.postroiZala(s.zala);
+    this.iska = s;
+    if (this.z?.key !== s.zala) {
+      if (this.nova?.key !== s.zala) this.pochni(s.zala);
+      return;
+    }
+    if (this.nova) this.otkazhi();
+    this.naredi(s);
+  }
+
+  private naredi(s: Sastoyanie) {
     const z = this.z!;
     z.zadai(s.podredba, s.gosti, s.ekstri);
     this.mark.zadai(z.tochki);
@@ -164,6 +171,13 @@ export class Motor {
     this.poiskai();
   }
 
+  /** Само за проверката: довършва строежа и картите наведнъж. */
+  async dovarshi() {
+    while (this.nova) await new Promise((r) => setTimeout(r, 10));
+    this.z?.karti(1e5);
+    this.poiskai();
+  }
+
   /** Само за проверката: спря ли рисуването. */
   get spokoen() {
     return this.raf === 0;
@@ -177,33 +191,40 @@ export class Motor {
     return pat;
   }
 
-  private postroiZala(key: ZalaKey) {
+  /** Започва строежа на залата. Дотогава се вижда картинката ѝ под платното. */
+  private pochni(key: ZalaKey) {
+    this.otkazhi();
+    this.nova = new Stroezh(key, this.r, this.telefon, this.namaleno);
+    this.r.domElement.style.opacity = "0";
+    this.planirai();
+  }
+
+  private otkazhi() {
+    this.nova?.osvobodi();
+    this.nova = null;
+    if (this.z) this.r.domElement.style.opacity = "1";
+  }
+
+  private smeni(z: Zalata) {
     const stara = this.z;
-    const z = new Zalata(key, { fino: !this.telefon }, this.namaleno, Math.min(this.telefon ? 4 : 8, this.r.capabilities.getMaxAnisotropy()));
+    this.nova = null;
     stara?.koren.removeFromParent();
     this.z = z;
-    this.scena.add(z.koren);
-    this.kam.zadaiZala(key);
-    this.ris.zadaiZala(z.o, z.sv, [z.mat.pod, z.mat.podKrem, z.mat.moket]);
+    this.kam.zadaiZala(z.key);
+    this.ris.zadaiZala(z.o, z.sv, z.podove);
     z.sg.etiket.visible = false;
     this.mark.mesh.visible = false;
     this.ris.sreda(z.o.cx, 1.45, z.o.d * 0.5);
     // чак сега: общите шейдъри остават компилирани
     stara?.osvobodi();
+    this.naredi(this.iska!);
+    this.r.domElement.style.opacity = "1";
   }
 
   // ───────── разходката ─────────
 
-  private naPoda(x: number, y: number) {
-    this.lach.setFromCamera(new THREE.Vector2(x, y), this.cam);
-    const { origin: o, direction: d } = this.lach.ray;
-    if (d.y > -0.02) return null;
-    const t = -o.y / d.y;
-    return { x: o.x + d.x * t, z: o.z + d.z * t };
-  }
-
   private dokosni(x: number, y: number) {
-    const p = this.naPoda(x, y);
+    const p = naPoda(this.cam, x, y);
     const z = this.z;
     if (!p || !z || this.kam.vlizame) return;
     const { sh, d } = z.o;
@@ -219,7 +240,7 @@ export class Motor {
   }
 
   private nad(x: number, y: number) {
-    const p = this.kam.dolu && x < 5 ? this.naPoda(x, y) : null;
+    const p = this.kam.dolu && x < 5 ? naPoda(this.cam, x, y) : null;
     const i = p ? this.mark.do(p) : -1;
     if (!this.mark.oznachi(i)) return;
     this.r.domElement.style.cursor = i >= 0 ? "pointer" : "";
@@ -255,21 +276,31 @@ export class Motor {
 
   private kadar = (t: number) => {
     this.raf = 0;
-    if (this.mrtav || !this.z) return;
+    if (this.mrtav) return;
+    if (this.nova) {
+      this.predishno = 0;
+      const z = this.nova.stapka(this.scena, this.ris, !this.z);
+      if (!z) return this.planirai();
+      this.smeni(z);
+    }
+    if (!this.z) return;
     const dt = this.predishno ? Math.min(0.1, (t - this.predishno) / 1000) : 1 / 60;
     const parvi = !this.predishno;
     this.predishno = t;
     const k = this.kam.obnovi(dt);
     this.mebeliDvizhat = this.z.meb.obnovi(dt);
     if (!this.mebeliDvizhat && !this.pechen) this.pechen = !this.ris.pechi(dt);
+    // картите на материалите: повече, докато стоим пред вратата, по-малко, докато вървим
+    const smyata = this.z.mat.chakat.length > 0;
+    if (smyata && this.z.karti(k.oshte && !this.kam.predVratata ? 6 : 12)) this.mrasno = true;
     let oshte = true;
     if (k.oshte || this.mebeliDvizhat || !this.pechen || this.mrasno) {
       this.mrasno = false;
       this.tiho = 0;
       this.podgotvi();
       this.ris.dvizhenie();
-      this.sledi(parvi ? 0 : dt);
-    } else {
+      this.sledi(parvi || smyata ? 0 : dt);
+    } else if (!smyata) {
       this.tiho += dt;
       if (this.tiho >= POKOY) oshte = this.ris.pokoy(this.telefon ? 1 : 3);
     }
@@ -289,18 +320,7 @@ export class Motor {
   }
 
   private podgotvi() {
-    const z = this.z!;
-    const { kam } = this;
-    z.sg.krilaL.rotation.y = -kam.vrata;
-    z.sg.krilaD.rotation.y = kam.vrata;
-    z.sg.tavan.visible = z.ex.proektorTelo.visible = kam.tavanVidim;
-    for (const x of z.navan) x.visible = kam.tavanVidim;
-    z.sg.etiket.visible = kam.gledka === "otgore" && !kam.tavanVidim;
-    // отпред, между екрана и проектора, лъчът само пречи
-    z.ex.lach.visible = kam.poza.p.z > z.ex.pz;
-    this.mark.mesh.visible = kam.dolu && !kam.vlizame;
-    if (this.mark.mesh.visible) this.mark.naredi(kam.poza.p);
-    kam.aplicirai();
+    podgotviKadar(this.z!, this.kam, this.mark);
   }
 
   private prerazmeri() {
@@ -335,6 +355,7 @@ export class Motor {
     this.io.disconnect();
     this.vh.osvobodi();
     this.r.domElement.removeEventListener("webglcontextlost", this.izguben);
+    this.otkazhi();
     this.z?.osvobodi();
     this.z = null;
     this.mark.osvobodi();

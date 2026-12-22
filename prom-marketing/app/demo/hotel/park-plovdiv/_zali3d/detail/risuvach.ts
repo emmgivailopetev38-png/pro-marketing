@@ -7,34 +7,14 @@
 import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { pasKraj, pasRazmaz, pasSmes } from "./pasove";
-
-export interface Svetlina {
-  /** силата на тавана върху пода */
-  tavan: number;
-  cvyat: string;
-  /** отразеното нагоре към тавана */
-  otdolu: string;
-  /** дневната светлина: посока към източника, сила, цвят, дял от кадрите */
-  den: { p: [number, number, number]; sila: number; cvyat: string; dyal: number };
-  sreda: number;
-  ekspozicia: number;
-}
-
-const halton = (i: number, b: number) => {
-  let f = 1;
-  let r = 0;
-  while (i > 0) {
-    f /= b;
-    r += f * (i % b);
-    i = Math.floor(i / b);
-  }
-  return r;
-};
+import { halton, type Svetlina } from "./svetlina";
 
 export class Risuvach {
   readonly svetlini = new THREE.Group();
   private kl = new THREE.DirectionalLight("#fff", 0);
   private den = new THREE.DirectionalLight("#fff", 0);
+  /** акцентът върху екрана и катедрата */
+  private aktsent = new THREE.SpotLight("#ffe9cf", 7, 0, 0.62, 0.9, 2);
   private kupol = new THREE.HemisphereLight("#fff", "#000", 1);
   private sv: Svetlina | null = null;
   private cvTavan = new THREE.Color();
@@ -90,7 +70,7 @@ export class Risuvach {
     s.radius = 1.5;
     s.bias = -0.0006;
     s.normalBias = 0.012;
-    this.svetlini.add(this.kl, this.kl.target, this.den, this.den.target, this.kupol);
+    this.svetlini.add(this.kl, this.kl.target, this.den, this.den.target, this.kupol, this.aktsent, this.aktsent.target);
     this.podSv.castShadow = true;
     this.podSv.shadow = s;
     this.podMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#fff", blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false }));
@@ -102,6 +82,8 @@ export class Risuvach {
     this.sv = sv;
     this.cvTavan.set(sv.cvyat);
     this.cel.set(o.cx, 0.7, o.d / 2);
+    this.aktsent.position.set(o.cx - 0.4, 3.1, 2.9);
+    this.aktsent.target.position.set(o.cx - 0.9, 1.05, 0.3);
     for (const l of [this.kl, this.den, this.podSv]) l.target.position.copy(this.cel);
     const R = Math.hypot(o.sh, o.d) / 2 + 0.6;
     const c = this.kl.shadow.camera;
@@ -133,10 +115,6 @@ export class Risuvach {
     p.updateProjectionMatrix();
     this.r.shadowMap.needsUpdate = true;
     this.podove = podove;
-    for (const m of podove) {
-      m.aoMap = this.rtPod.texture;
-      m.aoMapIntensity = 0;
-    }
     this.osnovna();
   }
 
@@ -226,6 +204,26 @@ export class Risuvach {
     return true;
   }
 
+  /** Компилира шейдърите предварително, със същите цел и среда, с които после се рисува. */
+  podgotviShaderi(koren: THREE.Object3D, podove: THREE.MeshStandardMaterial[]): Set<THREE.Material> {
+    const { r, scena, cam } = this;
+    if (!scena.environment) {
+      // празна среда със същия размер — за да не се компилира всичко втори път със среда
+      const pm = new THREE.PMREMGenerator(r);
+      this.env = pm.fromScene(new THREE.Scene(), 0, 0.1, 1, { size: this.telefon ? 128 : 256 });
+      scena.environment = this.env.texture;
+      pm.dispose();
+    }
+    for (const m of podove) {
+      m.aoMap = this.rtPod.texture;
+      m.aoMapIntensity = 0;
+    }
+    r.setRenderTarget(this.rtD);
+    const m = r.compile(koren, cam, scena);
+    r.setRenderTarget(null);
+    return m;
+  }
+
   // ───────── отраженията и отскокът от самата зала ─────────
 
   /** Снима залата в куб (два отскока) и я слага за среда. */
@@ -235,7 +233,6 @@ export class Risuvach {
     kub.position.set(x, y, z);
     const pm = new THREE.PMREMGenerator(this.r);
     this.osnovna();
-    this.scena.environment = null;
     for (let i = 0; i < 2; i++) {
       kub.update(this.r, this.scena);
       const n = pm.fromCubemap(rt.texture);

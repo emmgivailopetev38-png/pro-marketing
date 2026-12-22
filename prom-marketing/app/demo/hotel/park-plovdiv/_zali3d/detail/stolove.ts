@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { cil, kut, mesti, skos, slei, traba, vazglavka, type Kach, type T3 } from "./forma";
+import { tapicirana } from "./tapiceria";
 
 type G = THREE.BufferGeometry;
 
@@ -37,29 +38,52 @@ function stolGolyama(k: Kach) {
   return { plat: slei(plat), met: slei(met) };
 }
 
+/** Сивият стол от снимките: Т-образен шев на облегалката, възглавница за врата, шев по средата
+    на седалката и по предния ръб, кант наоколо, рамка-шейна с тапи и плъзгачи. */
 function stolMalka(k: Kach) {
-  const n = k.fino ? 7 : 4;
   const rad = k.fino ? 7 : 5;
-  const plat: G[] = [];
   const met: G[] = [];
-  const S = 0.24;
-  // седалката: две възглавници и челен валик — между тях личи шевът
-  for (const s of [-1, 1]) plat.push(mesti(vazglavka(S, 0.105, 0.37, n, n, 0, 0.42, 0.05), (s * S) / 2, 0.45, 0.015));
-  plat.push(mesti(vazglavka(0.482, 0.105, 0.115, n + 2, 5, 0, 0.45, 0.1), 0, 0.446, -0.205));
-  plat.push(kut(0.45, 0.03, 0.42, 0, 0.415, -0.01));
-  // облегалката: две долни и горна възглавница, леко назад
-  for (const s of [-1, 1]) plat.push(oblegalka(S, 0.3, 0.1, n, n, 0, 0.17, (s * S) / 2, 0.63, 0.222));
-  plat.push(oblegalka(0.485, 0.2, 0.115, n + 2, n, 0.012, 0.2, 0, 0.862, 0.262, 0.13));
-  plat.push(oblegalka(0.462, 0.46, 0.03, n, 4, 0, 0.18, 0, 0.72, 0.268));
-  // рамката-шейна: два извити пръта отстрани
-  for (const s of [-1, 1]) {
-    const x = s * 0.215;
-    const pr: T3[] = [[x * 0.86, 0.405, -0.17], [x, 0.0085, -0.235], [x, 0.0085, 0.235], [x * 0.86, 0.405, 0.13]];
-    met.push(traba(pr, 0.0075, rad, 0.05));
-    met.push(traba([[x * 0.8, 0.405, 0.16], [x * 0.78, 0.5, 0.205], [x * 0.78, 0.62, 0.235]], 0.0075, rad, 0.05));
+  const PR = -0.52; // предният шев на седалката
+  const sedalka = tapicirana(
+    {
+      w: 0.495, d: 0.475, gore: 0.06, dolu: 0.042, agli: 0.1, r: 0.075, su: [0], sv: [PR],
+      shev: (u, v, g) => (g ? Math.min(Math.abs(v - PR) * 0.237, v > PR ? Math.abs(u) * 0.247 : 1) : 1),
+      // предницата пада надолу, средата е леко хлътнала от сядане
+      forma: (u, v, g) => -0.026 * Math.max(0, (-v - 0.45) / 0.55) ** 2 - (g ? 0.007 * (1 - u * u) * (1 - v * v) : 0) + 0.006 * u * u,
+    },
+    k,
+  );
+  for (const g of sedalka) mesti(g, 0, 0.452, 0.0);
+  // Т-шевът: хоризонталният се огъва надолу към средата
+  const T = (u: number) => 0.3 + 0.13 * u * u;
+  const oblegalo = tapicirana(
+    {
+      w: 0.475, d: 0.55, gore: 0.052, dolu: 0.03, agli: 0.14, r: 0.11, su: [0], sv: [0.3, 0.36, 0.42],
+      shev: (u, v, g) => (g ? Math.min(Math.abs(v - T(u)) * 0.27, v < T(u) ? Math.abs(u) * 0.237 : 1) : Math.abs(v - 0.36) * 0.27),
+      // обгръща гърба; горе — издута възглавница за врата
+      forma: (u, v, g) => 0.026 * u * u + (g ? 0.017 * Math.exp(-(((v - 0.68) / 0.24) ** 2)) * (1 - u ** 6) + 0.008 * Math.exp(-(((v + 0.35) / 0.35) ** 2)) : 0) - 0.02 * Math.max(0, v) ** 2,
+      shirina: (v) => 1 - 0.07 * Math.max(0, v) ** 2 - 0.05 * Math.max(0, -v) ** 2,
+    },
+    k,
+  );
+  for (const g of oblegalo) {
+    g.rotateX(-Math.PI / 2);
+    g.rotateX(0.2);
+    mesti(g, 0, 0.745, 0.232);
   }
-  met.push(traba([[-0.19, 0.402, -0.16], [0.19, 0.402, -0.16]], 0.0075, rad, 0), traba([[-0.19, 0.402, 0.13], [0.19, 0.402, 0.13]], 0.0075, rad, 0));
-  return { plat: slei(plat), met: slei(met) };
+  // рамката-шейна: два извити пръта отстрани, напречници, планки под седалката
+  for (const s of [-1, 1]) {
+    const x = s * 0.222;
+    const pr: T3[] = [[x * 0.84, 0.412, -0.15], [x, 0.0125, -0.235], [x, 0.0125, 0.245], [x * 0.84, 0.412, 0.14]];
+    met.push(traba(pr, 0.0078, rad, 0.055));
+    met.push(traba([[x * 0.84, 0.405, 0.1], [x * 0.84, 0.405, 0.2], [x * 0.8, 0.52, 0.226]], 0.0078, rad, 0.05));
+    met.push(kut(0.045, 0.004, 0.07, x * 0.84, 0.414, -0.13), kut(0.045, 0.004, 0.07, x * 0.84, 0.414, 0.12));
+    // плъзгачите под шейната и тапите в краищата
+    for (const z of [-0.16, 0.17]) met.push(skos(0.021, 0.013, 0.036, x, 0.0066, z, 0.003));
+    met.push(mesti(new THREE.SphereGeometry(0.0084, rad + 1, 4), x * 0.8, 0.52, 0.226));
+  }
+  met.push(traba([[-0.186, 0.405, -0.15], [0.186, 0.405, -0.15]], 0.0078, rad, 0), traba([[-0.186, 0.405, 0.14], [0.186, 0.405, 0.14]], 0.0078, rad, 0));
+  return { plat: slei([...sedalka, ...oblegalo]), met: slei(met) };
 }
 
 export const stol = (golyama: boolean, k: Kach) => (golyama ? stolGolyama(k) : stolMalka(k));

@@ -6,24 +6,24 @@ import { ZALI, type Ekstri, type PodredbaKey, type ZalaKey } from "../tipove";
 import { postroiEkstri, PREZIDIUM, type EkstriGrupi } from "./ekstri";
 import type { Kach } from "./forma";
 import { KRAGLA_R, mestaKragli } from "./kafe";
-import { napraviMat, osvobodiMat, type MatD } from "./mat";
+import { napraviMat, osvobodiMat, podove, type MatD } from "./mat";
 import { Mebeli } from "./mebeli";
 import { Pod, prepyatstviya, tochki, type Prep, type XZ } from "./pat";
-import type { Svetlina } from "./risuvach";
+import type { Svetlina } from "./svetlina";
 import { postroiSgrada, type Sgrada } from "./sgrada";
 
 /** Топли лунички и LED в голямата; дневна от прозорците в малката. */
 const SVETLINA: Record<"golyama" | "malka", Svetlina> = {
-  golyama: { tavan: 2.9, cvyat: "#fff3e4", otdolu: "#aaa59d", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 2 },
-  malka: { tavan: 2.2, cvyat: "#fff1e0", otdolu: "#aeaaa4", den: { p: [-1, 0.5, 0.12], sila: 2.4, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 2 },
+  golyama: { tavan: 2.9, cvyat: "#fff3e4", otdolu: "#aaa59d", den: { p: [1, 0.42, 0.1], sila: 0.55, cvyat: "#f1f3f6", dyal: 0.2 }, sreda: 0.62, ekspozicia: 2.25 },
+  malka: { tavan: 2.2, cvyat: "#fff1e0", otdolu: "#aeaaa4", den: { p: [-1, 0.5, 0.12], sila: 2.4, cvyat: "#eaf1fb", dyal: 0.34 }, sreda: 0.62, ekspozicia: 2.25 },
 };
 
 export class Zalata {
   readonly koren = new THREE.Group();
   readonly mat: MatD;
-  readonly sg: Sgrada;
-  readonly ex: EkstriGrupi;
-  readonly meb: Mebeli;
+  sg!: Sgrada;
+  ex!: EkstriGrupi;
+  meb!: Mebeli;
   readonly sv: Svetlina;
   readonly o: ReturnType<typeof oborudvane>;
   /** гледката зад прозорците — отгоре се скрива */
@@ -35,8 +35,8 @@ export class Zalata {
 
   constructor(
     readonly key: ZalaKey,
-    k: Kach,
-    bezAnimacia: boolean,
+    private k: Kach,
+    private bezAnimacia: boolean,
     anizotropiya: number,
   ) {
     const o = (this.o = oborudvane(key));
@@ -44,16 +44,24 @@ export class Zalata {
     this.mat = napraviMat(o.golyama, ZALI[key].ime, k);
     for (const m of Object.values(this.mat))
       if (m instanceof THREE.Material) for (const t of Object.values(m)) if (t instanceof THREE.Texture) t.anisotropy = anizotropiya;
+    this.pod = new Pod(o.sh, o.d, []);
+  }
+
+  /** Строежът на части — между тях браузърът диша. */
+  *stroi(): Generator<void, void> {
+    const { key, k } = this;
     this.sg = postroiSgrada(key, this.mat, k);
+    this.koren.add(this.sg.grupa);
+    yield;
     this.ex = postroiEkstri(key, this.mat, k, this.koren);
-    this.meb = new Mebeli(key, this.mat, k, bezAnimacia);
-    this.koren.add(this.sg.grupa, this.meb.grupa);
+    yield;
+    this.meb = new Mebeli(key, this.mat, k, this.bezAnimacia);
+    this.koren.add(this.meb.grupa);
     // таванът и лампите не хвърлят сянка: светлината идва от тях
     for (const g of [this.sg.tavan, this.ex.proektorTelo]) g.traverse((x) => (x.castShadow = false));
     this.sg.grupa.traverse((x) => {
       if (x instanceof THREE.Mesh && x.material === this.mat.navan) this.navan.push(x);
     });
-    this.pod = new Pod(o.sh, o.d, []);
   }
 
   zadai(podredba: PodredbaKey, gosti: number, ekstri: Ekstri) {
@@ -90,9 +98,27 @@ export class Zalata {
     this.red = m ? { x: m.x, z: m.z + 0.04 } : null;
   }
 
+  /** Смята пълните карти до `ms` милисекунди. Връща дали някоя е сменена; chakat е празен, когато няма повече. */
+  karti(ms: number) {
+    const { chakat } = this.mat;
+    const kray = performance.now() + ms;
+    let nova = false;
+    while (chakat.length && performance.now() < kray) {
+      const r = chakat[0].rabota;
+      if (r && !r.next().done) continue;
+      chakat.shift();
+      nova = true;
+    }
+    return nova;
+  }
+
+  get podove() {
+    return podove(this.mat);
+  }
+
   osvobodi() {
     this.koren.removeFromParent();
-    this.meb.osvobodi();
+    this.meb?.osvobodi();
     this.koren.traverse((x) => {
       if (x instanceof THREE.Mesh) x.geometry.dispose();
     });

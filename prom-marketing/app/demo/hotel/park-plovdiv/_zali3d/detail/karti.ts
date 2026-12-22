@@ -1,17 +1,8 @@
 /* Процедурни PBR карти: от една функция „пиксел → цвят, височина, грапавост“ излизат
    цветът, нормалната карта и картата на грапавостта. Без файлове за теглене. */
 
-import * as THREE from "three";
 import { rng } from "../teksturi";
-
-export interface Karti {
-  map: THREE.DataTexture;
-  normalMap: THREE.DataTexture;
-  roughnessMap: THREE.DataTexture;
-}
-
-/** o = [r, g, b (0–255 sRGB), височина 0–1, грапавост 0–1] */
-type Piksel = (u: number, v: number, o: Float32Array) => void;
+import { karti, type Karti } from "./smyatane";
 
 const N = 256;
 const TAB = (() => {
@@ -39,53 +30,6 @@ export function shum(x: number, y: number) {
 }
 
 export const fbm = (x: number, y: number) => shum(x, y) * 0.55 + shum(x * 2.1 + 7, y * 2.1 + 3) * 0.3 + shum(x * 4.3 + 1, y * 4.3 + 9) * 0.15;
-
-function tex(d: Uint8Array<ArrayBuffer>, w: number, h: number, srgb: boolean) {
-  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.needsUpdate = true;
-  return t;
-}
-
-/** sila = колко „дълбок“ е релефът (наклон при пълна разлика между два пиксела). */
-export function karti(w: number, h: number, sila: number, fn: Piksel): Karti {
-  const cv = new Uint8Array(w * h * 4);
-  const gr = new Uint8Array(w * h * 4);
-  const nm = new Uint8Array(w * h * 4);
-  const vis = new Float32Array(w * h);
-  const o = new Float32Array(5);
-  for (let y = 0, i = 0; y < h; y++)
-    for (let x = 0; x < w; x++, i++) {
-      fn((x + 0.5) / w, (y + 0.5) / h, o);
-      const j = i * 4;
-      for (let c = 0; c < 3; c++) cv[j + c] = Math.max(0, Math.min(255, o[c]));
-      cv[j + 3] = 255;
-      vis[i] = o[3];
-      gr[j] = gr[j + 2] = 0;
-      gr[j + 1] = Math.max(0, Math.min(255, o[4] * 255));
-      gr[j + 3] = 255;
-    }
-  for (let y = 0, i = 0; y < h; y++) {
-    const g = ((y + h - 1) % h) * w;
-    const d = ((y + 1) % h) * w;
-    for (let x = 0; x < w; x++, i++) {
-      const dx = (vis[y * w + ((x + w - 1) % w)] - vis[y * w + ((x + 1) % w)]) * sila;
-      const dy = (vis[g + x] - vis[d + x]) * sila;
-      const k = 1 / Math.sqrt(dx * dx + dy * dy + 1);
-      const j = i * 4;
-      nm[j] = (dx * k * 0.5 + 0.5) * 255;
-      nm[j + 1] = (dy * k * 0.5 + 0.5) * 255;
-      nm[j + 2] = (k * 0.5 + 0.5) * 255;
-      nm[j + 3] = 255;
-    }
-  }
-  return { map: tex(cv, w, h, true), normalMap: tex(nm, w, h, false), roughnessMap: tex(gr, w, h, false) };
-}
 
 export const razbij = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -4,14 +4,13 @@
 import type { oborudvane } from "../podredbi";
 import { kasa, kontakt, korniz, lamperia, pervaz, reshetka, shifer, VIS } from "./chasti";
 import { cil, kut, mesti, ravnina, skos, strug, traba } from "./forma";
+import { GREDA, LED } from "./golyamaMerki";
 import type { Kup } from "./kup";
 import { datchik, ledLiniya, lunichka } from "./svetlinni";
 
 type Ob = ReturnType<typeof oborudvane>;
 
 const STAKLO_H = 2.62;
-/** широчина и долна граница на окачената част вляво */
-const GREDA = { sh: 1.7, y: 2.84 };
 
 export function golyama(k: Kup, tav: Kup, o: Ob) {
   const { sh, d, cx } = o;
@@ -74,14 +73,17 @@ export function golyama(k: Kup, tav: Kup, o: Ob) {
       // гледано отвътре фолиото се чете отляво надясно
       for (let j = 0; j < uv.count; j++) uv.setX(j, ((i % 4) + uv.getX(j)) / 4);
       k.bez("folio", f);
-      k.bez("staklo", ravnina(st - 0.006, STAKLO_H, [x, STAKLO_H / 2, -0.006], "z+"));
+      k.bez("stakloStena", ravnina(st - 0.006, STAKLO_H, [x, STAKLO_H / 2, -0.006], "z+"));
     }
     for (let i = 0; i <= n; i++) {
       const x = i * st;
       k.d("stomana", skos(0.16, 0.05, 0.034, Math.min(d - 0.08, Math.max(0.08, x)), STAKLO_H - 0.035, 0, 0.004));
       k.d("stomana", skos(0.12, 0.045, 0.034, Math.min(d - 0.06, Math.max(0.06, x)), 0.045, 0, 0.004));
-      k.bez("chernMetal", kut(0.004, STAKLO_H - 0.1, 0.01, x, STAKLO_H / 2, 0));
+      // полираният ръб на две съседни стъкла
+      k.bez("rabStaklo", kut(0.0055, STAKLO_H - 0.03, 0.0105, x, STAKLO_H / 2, 0));
     }
+    // алуминиевите профили: горе и на пода
+    k.d("alum", skos(d, 0.036, 0.042, d / 2, STAKLO_H - 0.002, 0, 0.003), skos(d, 0.022, 0.036, d / 2, 0.011, 0, 0.003));
     // двойната стъклена врата: дървени дръжки със стоманени краища
     const vx = st * (Math.round(d / 2 / st / 4) * 4 + 2);
     for (const s of [-1, 1])
@@ -102,8 +104,10 @@ export function golyama(k: Kup, tav: Kup, o: Ob) {
     });
     // коридорът отвъд
     const K = 2.3;
-    k.bez("fPod", ravnina(d, K, [d / 2, 0.001, -K / 2 - 0.02], "y+"));
-    k.bez("stena", ravnina(d, 3, [d / 2, 1.5, -K], "z+"));
+    k.bez("koridorPod", ravnina(d, K, [d / 2, 0.001, -K / 2 - 0.02], "y+"));
+    k.bez("koridor", ravnina(d, 3, [d / 2, 1.5, -K], "z+"));
+    // двата му края
+    k.bez("koridor", ravnina(K, 3, [0.02, 1.5, -K / 2], "x+"), ravnina(K, 3, [d - 0.02, 1.5, -K / 2], "x-"));
     k.bez("ivica", ravnina(d, 1.1, [d / 2, 2.45, -K + 0.01], "z+", false));
     tav.stena("dyasno", sh, d, () => tav.bez("tavan", ravnina(d, K, [d / 2, 3, -K / 2 - 0.1], "y-")));
     for (let x = 1.9; x < d; x += 3.4) {
@@ -151,8 +155,7 @@ export function golyama(k: Kup, tav: Kup, o: Ob) {
   iv.rotateX(Math.PI / 2);
   iv.rotateY(-Math.PI / 2);
   tav.bez("ivica", mesti(iv, GREDA.sh + 0.75, VIS - 0.004, d / 2));
-  const poleX = sh - GREDA.sh;
-  for (let z = 1.7; z < d - 0.6; z += 2.25) for (const u of [0.26, 0.74]) ledLiniya(tav, GREDA.sh + poleX * u, z, poleX * 0.36, VIS);
+  for (let { z0: z } = LED; z < LED.z1; z += LED.st) for (const x of LED.x) ledLiniya(tav, x, z, LED.pol * 2, VIS);
   for (let z = 1.1; z < d; z += 2) lunichka(tav, GREDA.sh / 2, z, GREDA.y);
   for (let x = GREDA.sh + 0.42; x < sh; x += 1.43) lunichka(tav, x, 0.32, VIS);
   datchik(tav, cx + 0.8, 4.9, VIS);

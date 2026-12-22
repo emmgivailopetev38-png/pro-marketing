@@ -31,7 +31,7 @@ const kopie = (a: Poza): Poza => ({ p: a.p.clone(), yaw: a.yaw, pitch: a.pitch, 
 
 /** Вертикален ъгъл на зрение за нормален хоризонтален (като обектив 24–28 mm). */
 function fovZa(aspekt: number) {
-  const hor = (aspekt < 1 ? 60 : 73) * (Math.PI / 180);
+  const hor = (aspekt < 1 ? 53 : 73) * (Math.PI / 180);
   const v = 2 * Math.atan(Math.tan(hor / 2) / aspekt) * (180 / Math.PI);
   return Math.min(74, Math.max(44, v));
 }
@@ -64,6 +64,11 @@ export class Kamera {
     return this.vhodT >= 0;
   }
 
+  /** Още стоим пред затворената врата. */
+  get predVratata() {
+    return this.vlizame && this.vhodT < VHOD.vrataOt;
+  }
+
   get tavanVidim() {
     return this.poza.p.y < VISOCHINA - 0.05;
   }
@@ -85,7 +90,7 @@ export class Kamera {
       const y = o.golyama ? 10.8 : 7.6;
       const z = o.d + 0.6;
       const f = Math.max(fov, this.aspekt < 1 ? 74 : 50);
-      return { p: new THREE.Vector3(o.cx, y, z), yaw: 0, pitch: -Math.atan2(y, z - o.d * 0.42), fov: f };
+      return { p: new THREE.Vector3(o.cx, y, z), yaw: 0, pitch: -Math.atan2(y, z - o.d * (this.aspekt < 1 ? 0.54 : 0.42)), fov: f };
     }
     if (g === "tribuna") {
       const t = o.tribuna;
