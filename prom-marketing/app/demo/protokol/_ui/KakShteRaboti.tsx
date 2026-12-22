@@ -49,7 +49,9 @@ export function KakShteRaboti({ firma, kontakt }: { firma: Firma; kontakt?: Demo
         {kontakt ? (
           <>
             <a className={`${st.btn} ${st.btnShirok}`} href={`tel:${kontakt.tel}`}>
-              📞 Обадете се на {kontakt.ime} · {kontakt.telefon}
+              <span>
+                📞 Обадете се на {kontakt.ime} · <span className="whitespace-nowrap">{kontakt.telefon}</span>
+              </span>
             </a>
             {kontakt.viber && (
               <a className={`${st.btn} ${st.btnShirok}`} href={kontakt.viber} style={{ marginTop: 10 }}>
