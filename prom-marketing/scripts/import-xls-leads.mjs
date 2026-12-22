@@ -5,7 +5,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const TOKEN = "d57f2e068ec50e6ebccc5e98dbf9a9189a2fbaa238b22354036250334a57872e";
+const TOKEN = process.env.INTERNAL_SEND_TOKEN;
+if (!TOKEN) {
+  console.error("Липсва INTERNAL_SEND_TOKEN. Пусни: INTERNAL_SEND_TOKEN=… node scripts/import-xls-leads.mjs");
+  process.exit(1);
+}
 const HOST = "https://promarketing.pw";
 
 const FILES = [
