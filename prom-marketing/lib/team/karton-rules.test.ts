@@ -106,6 +106,7 @@ describe("изходите и етикетите", () => {
     expect(izhodNaObazhdane({ type: "call", metadata: { outcome: "nov_kod" } })).toBe("nov_kod");
     expect(izhodNaObazhdane({ type: "note", metadata: { outcome: "no_answer" } })).toBeNull();
     expect(tipEtiket("demo_sent")).toBe("📤 Демото пратено");
+    expect(tipEtiket("client_message")).toBe("💬 Клиентът написа");
     expect(tipEtiket("nyakakav")).toBe("• nyakakav");
     expect(etapLabel("won")).toBe("клиент");
     expect(etapLabel("nov")).toBe("nov");

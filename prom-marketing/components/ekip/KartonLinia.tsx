@@ -1,6 +1,7 @@
 import { izhodNaObazhdane, izhodNaSreshta, linkNaAkt, poDni, tekstNaAkt, tipEtiket, type KartonAkt, type KartonSreshta, type VremeRed } from "@/lib/team/karton-rules";
 import type { NoteViewer } from "@/lib/team/sreshta-belezhki";
 import { MeetingNotes } from "./MeetingNotes";
+import { PokazhiVsichko } from "./PokazhiVsichko";
 import { bukvalRed } from "@/lib/team/bukval-rules";
 import { ekBadge } from "./ui";
 
@@ -22,7 +23,11 @@ function Akt({ a }: { a: KartonAkt }) {
         {a.by && <span className="text-[11px] text-[var(--color-text-tertiary)]">· {a.by}</span>}
       </p>
       {zaglavie && <p className="mt-0.5 break-words text-sm text-[var(--color-text-secondary)]">{zaglavie}</p>}
-      {tekst && tekst !== zaglavie && <p className="mt-1 whitespace-pre-line break-words text-xs text-[var(--color-text-secondary)] line-clamp-6">{tekst}</p>}
+      {tekst && tekst !== zaglavie && (
+        <div className="mt-1">
+          <PokazhiVsichko text={tekst} lines={6} className="text-xs text-[var(--color-text-secondary)]" />
+        </div>
+      )}
       {link && (
         <a href={link} target="_blank" rel="noreferrer" className="mt-1 inline-block break-all text-xs text-[var(--color-accent-cyan)] underline">
           🔗 {link.length > 70 ? `${link.slice(0, 70)}…` : link}
