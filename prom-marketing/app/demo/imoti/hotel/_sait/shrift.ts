@@ -8,4 +8,5 @@ export const serif = Playfair_Display({
   weight: ["500", "600", "700"],
   variable: "--f-serif",
   display: "swap",
+  preload: false, // виж бележката в ../shriftove.ts
 });
