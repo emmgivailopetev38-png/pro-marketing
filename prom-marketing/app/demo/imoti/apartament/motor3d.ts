@@ -208,6 +208,7 @@ export class Motor {
       grupi: [this.sgradaG, ...[...this.mebeli.values()].map((e) => e.g)],
       promyana,
     });
+    this.kam.zadaiModel(this.arh.tochki());
     if (promyana) {
       this.r.shadowMap.needsUpdate = true;
       this.poiskai();

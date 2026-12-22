@@ -17,6 +17,7 @@ import { noviUniformi, zakachi, type ArhUniformi } from "./shejdar";
 import { chastiNa, type AProekt, type Lampa, type Pravo } from "./tipove";
 import { srednoNaStaite, vhodNaObema } from "./sglobka";
 import { Otrazheniya } from "./otrazheniya";
+import { ograda } from "./ramka";
 import { kupolNebe, nasochi, slantse, studienPod, terenMrezha } from "./studio";
 
 export type ArhOpcii = {
@@ -274,6 +275,11 @@ export class Arhitekt {
   }
 
   // ───────── режимът и кадърът ─────────
+
+  // Точките, които ограждат целия макет: основата, стените и дърветата.
+  tochki(): THREE.Vector3[] {
+    return this.opis && this.teren ? ograda(this.teren.zona, granici(this.opis.p), this.opis.H, this.teren.darveta) : [];
+  }
 
   tavan(da: boolean) {
     if (this.zatvoren === da) return;

@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { APARTAMENT, GLEDNI_TOCHKI, STAI_BUTONI, type StaiaBtn } from "./danni";
 import type { Scena3DRezhim } from "./tipove";
 import type { Zona } from "./sgrada3d";
+import { ramkirai } from "@/lib/arh3d/ramka";
 import { filmKadar } from "@/lib/arh3d/film";
 import { dalzhina, kamStaiata, patDo, poPatya, type Tochka } from "@/lib/arh3d/pat";
 
@@ -128,6 +129,7 @@ export class Kamera {
   private drzhi = new Set<Posoka>();
   private posledna: StaiaBtn | null = null;
   private pipnato = false;
+  private model: THREE.Vector3[] = [];
 
   constructor(
     public kam: THREE.PerspectiveCamera,
@@ -142,6 +144,13 @@ export class Kamera {
   }
 
   // ───────── настройки отвън ─────────
+
+  // Макетът вече е построен: на изправен екран се отдалечаваме, докато влезе цял.
+  zadaiModel(t: THREE.Vector3[]) {
+    const parvi = this.model.length === 0;
+    this.model = t;
+    if (parvi) this.novAspekt(this.aspekt);
+  }
 
   novAspekt(a: number) {
     this.aspekt = a;
@@ -395,6 +404,11 @@ export class Kamera {
   }
 
   orbitaObshta(aspekt = this.aspekt): Orbita {
+    if (aspekt < 1.05 && this.model.length) {
+      const { cel, r } = ramkirai(this.model, -0.24, 0.6, FOV_OTGORE, aspekt, 0.05);
+      if (aspekt === this.aspekt) this.rMax = r * 1.5;
+      return { cel, theta: -0.24, phi: 0.6, r };
+    }
     const a = APARTAMENT;
     const cel = new THREE.Vector3((a.x0 + a.x1) / 2 - 0.1, 0.3, (a.y0 + a.y1) / 2 + 0.35);
     const R = 0.5 * Math.hypot(a.x1 - a.x0, a.y1 - a.y0) + 0.3;

@@ -322,3 +322,19 @@
   .scena[data-slug="hotel"] .podskazka { top: 74px; left: 10px; right: auto; }
   .scena[data-slug="magazin"] .podskazka { display: none; }
 }
+/* на телефон макетът отгоре заема цялата ширина: + и − слизат под него */
+@media (max-width: 767px) {
+  .scena[data-slug="kashta"] .zum,
+  .scena[data-slug="apartament"] .zum {
+    top: auto;
+    bottom: 12px;
+    transform: none;
+    grid-auto-flow: column;
+  }
+  .scena[data-slug="kashta"] .podskazka,
+  .scena[data-slug="apartament"] .podskazka {
+    left: 12px;
+    right: auto;
+    bottom: 18px;
+  }
+}

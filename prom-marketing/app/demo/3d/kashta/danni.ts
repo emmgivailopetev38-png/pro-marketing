@@ -400,5 +400,5 @@ export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [nu
   kuhnya: { poz: [X(4.55), Y(7.8)], gleda: [X(8.3), Y(7.75)] },
   spalnya1: { poz: [X(4.4), Y(2.7)], gleda: [X(2.4), Y(0.8)] },
   spalnya2: { poz: [X(5.5), Y(2.7)], gleda: [X(7.6), Y(0.8)] },
-  banya: { poz: [X(7.98), Y(5.02)], gleda: [X(6.72), Y(4.02)] },
+  banya: { poz: [X(7.92), Y(5.45)], gleda: [X(7.86), Y(3.9)] },
 };
