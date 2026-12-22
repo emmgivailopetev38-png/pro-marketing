@@ -397,23 +397,8 @@ export const STAI_BUTONI: { id: StaiaBtn; ime: string }[] = [
 // Точки в плана (x, y) за разходката: къде стои човекът и накъде гледа.
 export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [number, number] }> = {
   dnevna: { poz: [X(5.2), Y(7.2)], gleda: [X(1.0), Y(8.6)] },
-  kuhnya: { poz: [X(3.6), Y(7.05)], gleda: [X(8.0), Y(8.3)] },
+  kuhnya: { poz: [X(4.55), Y(7.8)], gleda: [X(8.3), Y(7.75)] },
   spalnya1: { poz: [X(4.4), Y(2.7)], gleda: [X(2.4), Y(0.8)] },
   spalnya2: { poz: [X(5.5), Y(2.7)], gleda: [X(7.6), Y(0.8)] },
-  banya: { poz: [X(6.42), Y(4.55)], gleda: [X(8.1), Y(5.7)] },
+  banya: { poz: [X(7.92), Y(5.45)], gleda: [X(7.86), Y(3.9)] },
 };
-
-// Пътят на видео разходката: дневната → коридора → спалня 2 → банята,
-// през вратите, без да минава през стени.
-export const VIDEO_PAT: { poz: [number, number]; gleda: [number, number] }[] = [
-  { poz: [X(6.2), Y(7.2)], gleda: [X(1.0), Y(8.5)] },
-  { poz: [X(4.6), Y(7.0)], gleda: [X(8.0), Y(8.3)] },
-  { poz: [X(3.9), Y(6.4)], gleda: [X(3.9), Y(5.0)] },
-  { poz: [X(3.9), Y(4.95)], gleda: [X(5.4), Y(4.4)] },
-  { poz: [X(5.0), Y(4.5)], gleda: [X(5.48), Y(3.0)] },
-  { poz: [X(5.48), Y(3.3)], gleda: [X(7.4), Y(1.2)] },
-  { poz: [X(6.2), Y(2.6)], gleda: [X(7.6), Y(0.6)] },
-  { poz: [X(5.48), Y(3.2)], gleda: [X(5.6), Y(4.6)] },
-  { poz: [X(5.5), Y(4.55)], gleda: [X(6.8), Y(4.55)] },
-  { poz: [X(6.45), Y(4.55)], gleda: [X(8.1), Y(5.8)] },
-];

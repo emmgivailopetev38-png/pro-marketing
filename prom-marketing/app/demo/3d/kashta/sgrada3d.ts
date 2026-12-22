@@ -3,12 +3,12 @@
 // первази по пода, завеси, подове, тавани, меки сенки в ъглите и зоната,
 // в която разходката може да се движи. Само чисти функции.
 
-import { TAVAN, VERANDA, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
+import { TAVAN, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
 import type { Proekt, ProektStaia, Stena, StenaOtvor } from "./tipove";
 import { kutiyaS, prizma, sbor, type Sbori, type V3 } from "./geometria";
 import type { MatId } from "./materiali3d";
 
-export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[] };
+export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[]; mebeli?: Pravoagalnik[] };
 export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona };
 
 const H = TAVAN;
@@ -43,14 +43,6 @@ export function postroiSgrada(p: Proekt): Sgrada {
   const plaktni: Pravoagalnik[] = [];
   for (const w of p.steni) stena(steni, w, p, plaktni);
   podove(steni, tavan, p);
-  // верандата по чертежа: площадка малко под пода
-  const v = VERANDA.r;
-  kutiyaS(steni, [v.x0, -0.04, v.y0], [v.x1, -0.004, v.y1], "kapak");
-  // земята около къщата (за изгледа отгоре)
-  const cx = (Math.min(...p.stai.map((s) => s.r.x0)) + Math.max(...p.stai.map((s) => s.r.x1))) / 2;
-  const cz = (Math.min(...p.stai.map((s) => s.r.y0)) + Math.max(...p.stai.map((s) => s.r.y1))) / 2;
-  const R = 30;
-  sbor(steni, "zemya").quad([cx - R, -0.012, cz - R], [cx + R, -0.012, cz - R], [cx + R, -0.012, cz + R], [cx - R, -0.012, cz + R], [0, 1, 0]);
   const stai = p.stai.flatMap((s) => (s.chasti.length ? s.chasti : [s.r]));
   return { steni, tavan, zona: { stai, plaktni } };
 }
@@ -106,7 +98,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
   for (const pc of parcheta) {
     lice(w.lice.minus, akc === "minus", pc.s0, pc.s1, pc.y0, pc.y1, c0, N(0, 0, -1));
     lice(w.lice.plus, akc === "plus", pc.s0, pc.s1, pc.y0, pc.y1, c1, N(0, 0, 1));
-    const gornoMat: MatId = pc.y1 >= H - E ? "kapak" : "boyaStena";
+    const gornoMat: MatId = pc.y1 >= H - E ? "poshe" : "boyaStena";
     sbor(s, gornoMat).quad(P(pc.s0, pc.y1, c0), P(pc.s1, pc.y1, c0), P(pc.s1, pc.y1, c1), P(pc.s0, pc.y1, c1), [0, 1, 0]);
     if (pc.y0 > E) sbor(s, "boyaStena").quad(P(pc.s0, pc.y0, c0), P(pc.s1, pc.y0, c0), P(pc.s1, pc.y0, c1), P(pc.s0, pc.y0, c1), [0, -1, 0]);
     sbor(s, "boyaStena").quad(P(pc.s0, pc.y0, c0), P(pc.s0, pc.y1, c0), P(pc.s0, pc.y1, c1), P(pc.s0, pc.y0, c1), N(-1, 0, 0));
@@ -128,7 +120,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
     const cf = strana === "minus" ? c0 : c1;
     const cv = strana === "minus" ? c0 - 0.013 : c1 + 0.013;
     const dupki = otv.filter((o) => o.sil < 0.01).map((o): Interval => [o.ot - 0.075, o.do + 0.075]);
-    for (const [i0, i1] of bez([[Math.max(a0, e0), Math.min(a1, e1)]], dupki)) kutiya(i0, i1, 0, 0.065, cf, cv, "pervaz");
+    for (const [i0, i1] of bez([[Math.max(a0, e0), Math.min(a1, e1)]], dupki)) kutiya(i0, i1, 0, 0.08, cf, cv, "pervaz");
   }
 
   for (const o of otv) {

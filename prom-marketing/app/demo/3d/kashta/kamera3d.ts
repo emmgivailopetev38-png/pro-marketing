@@ -1,24 +1,30 @@
 // Камерата: „отгоре“ (орбита около къщата без покрив), „разходка“
-// (на 1,65 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
+// (на 1,60 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
 // стаите (~1,2 s), преливане през бяло, когато между двете точки има стена,
-// видео разходката по VIDEO_PAT (Catmull-Rom, ~22 s) и намалено движение.
+// видео разходката стая по стая (lib/arh3d/film, ~22 s) и намалено движение.
 
 import * as THREE from "three";
-import { KASHTA, GLEDNI_TOCHKI, VIDEO_PAT, type StaiaBtn } from "./danni";
+import { KASHTA, GLEDNI_TOCHKI, STAI_BUTONI, type StaiaBtn } from "./danni";
 import type { Scena3DRezhim } from "./tipove";
 import type { Zona } from "./sgrada3d";
+import { ramkirai } from "@/lib/arh3d/ramka";
+import { filmKadar } from "@/lib/arh3d/film";
+import { dalzhina, kamStaiata, patDo, poPatya, type Tochka } from "@/lib/arh3d/pat";
 
-export const OCHI = 1.65;
+export const OCHI = 1.6;
 const T_POLET = 1.2;
 const T_VIDEO = 22;
+const FILM = STAI_BUTONI.map((b) => GLEDNI_TOCHKI[b.id]);
 const T_PRELIV = 1.0;
 const R_TYALO = 0.2;
 export const FOV_OTGORE = 38;
+// камерата гледа водоравно, а кадърът се мести надолу: стените остават отвесни
+const IZMESTVANE = 0.1;
 
 type Orbita = { cel: THREE.Vector3; theta: number; phi: number; r: number };
 type Hod = { x: number; y: number; yaw: number; pitch: number };
 export type Posoka = "lyavo" | "dyasno" | "napred" | "nazad";
-export type Poza = { p: THREE.Vector3; q: THREE.Quaternion; fov: number; tavan: boolean };
+export type Poza = { p: THREE.Vector3; q: THREE.Quaternion; fov: number; tavan: boolean; izm: number };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -37,6 +43,8 @@ export function hodimo(z: Zona, x: number, y: number): boolean {
   const R = R_TYALO;
   if (!vStaia(z, x - R, y) || !vStaia(z, x + R, y) || !vStaia(z, x, y - R) || !vStaia(z, x, y + R)) return false;
   for (const w of z.plaktni) if (x > w.x0 - R && x < w.x1 + R && y > w.y0 - R && y < w.y1 + R) return false;
+  const M = 0.1;
+  for (const w of z.mebeli ?? []) if (x > w.x0 - M && x < w.x1 + M && y > w.y0 - M && y < w.y1 + M) return false;
   return true;
 }
 
@@ -74,6 +82,15 @@ export function vidimo(z: Zona, ax: number, ay: number, bx: number, by: number):
   return true;
 }
 
+export function izmesti(k: THREE.PerspectiveCamera, izm: number) {
+  k.userData.izm = izm;
+  const a = k.aspect;
+  if (izm) k.setViewOffset(1000 * a, 1000, 0, izm * 1000, 1000 * a, 1000);
+  else k.clearViewOffset();
+  k.aspect = a;
+  k.updateProjectionMatrix();
+}
+
 // ───────── позите ─────────
 
 function pozaOrbita(o: Orbita): { p: THREE.Vector3; q: THREE.Quaternion } {
@@ -88,7 +105,7 @@ function pozaHod(h: Hod): { p: THREE.Vector3; q: THREE.Quaternion } {
 }
 
 function hodOtTochki(poz: [number, number], gleda: [number, number]): Hod {
-  return { x: poz[0], y: poz[1], yaw: Math.atan2(-(gleda[0] - poz[0]), -(gleda[1] - poz[1])), pitch: -0.06 };
+  return { x: poz[0], y: poz[1], yaw: Math.atan2(-(gleda[0] - poz[0]), -(gleda[1] - poz[1])), pitch: 0 };
 }
 
 export class Kamera {
@@ -104,16 +121,15 @@ export class Kamera {
   private hod: Hod = hodOtTochki(GLEDNI_TOCHKI.dnevna.poz, GLEDNI_TOCHKI.dnevna.gleda);
   private hodCel = { yaw: this.hod.yaw, pitch: this.hod.pitch };
   private zum = 1;
-  private polet: { t: number; f: (u: number) => void; krai: () => void } | null = null;
+  private polet: { t: number; T?: number; f: (u: number) => void; krai: () => void } | null = null;
   private preliv: { t: number; skok: (() => void) | null } | null = null;
-  private video: { s: "varvi" | "pauza"; t: number; dir: THREE.Vector3 | null } | null = null;
+  private video: { s: "varvi" | "pauza"; t: number } | null = null;
   private videoSvarshi = false;
   private zhelano: "spryano" | "varvi" | "pauza" = "spryano";
   private drzhi = new Set<Posoka>();
   private posledna: StaiaBtn | null = null;
   private pipnato = false;
-  private pat: THREE.CatmullRomCurve3;
-  private gled: THREE.CatmullRomCurve3;
+  private model: THREE.Vector3[] = [];
 
   constructor(
     public kam: THREE.PerspectiveCamera,
@@ -124,25 +140,22 @@ export class Kamera {
     this.aspekt = aspekt;
     this.orb = this.orbitaObshta();
     this.orbCel = klon(this.orb);
-    this.pat = new THREE.CatmullRomCurve3(
-      VIDEO_PAT.map((t) => new THREE.Vector3(t.poz[0], OCHI, t.poz[1])),
-      false,
-      "centripetal",
-    );
-    this.gled = new THREE.CatmullRomCurve3(
-      VIDEO_PAT.map((t) => new THREE.Vector3(t.gleda[0], OCHI - 0.12, t.gleda[1])),
-      false,
-      "centripetal",
-    );
     this.otOrbita(this.orb);
   }
 
   // ───────── настройки отвън ─────────
 
+  // Макетът вече е построен: на изправен екран се отдалечаваме, докато влезе цял.
+  zadaiModel(t: THREE.Vector3[]) {
+    const parvi = this.model.length === 0;
+    this.model = t;
+    if (parvi) this.novAspekt(this.aspekt);
+  }
+
   novAspekt(a: number) {
     this.aspekt = a;
     this.kam.aspect = a;
-    this.kam.updateProjectionMatrix();
+    izmesti(this.kam, this.kam.userData.izm ?? 0);
     if (this.rezhim === "otgore" && !this.pipnato && !this.polet && !this.video) {
       this.orb = this.orbitaObshta();
       this.orbCel = klon(this.orb);
@@ -199,7 +212,7 @@ export class Kamera {
     // ако междувременно е спряно или на пауза, преливането го зачита
     const start = () => {
       if (this.zhelano === "spryano") return;
-      this.video = { s: this.zhelano === "pauza" ? "pauza" : "varvi", t: 0, dir: null };
+      this.video = { s: this.zhelano === "pauza" ? "pauza" : "varvi", t: 0 };
       this.tavan = true;
     };
     if (!animirai || this.namaleno) start();
@@ -251,11 +264,11 @@ export class Kamera {
   pozaZaSnimka(kade: StaiaBtn | "otgore", aspekt: number): Poza {
     if (kade === "otgore") {
       const { p, q } = pozaOrbita(this.orbitaObshta(aspekt));
-      return { p, q, fov: FOV_OTGORE, tavan: false };
+      return { p, q, fov: FOV_OTGORE, tavan: false, izm: 0 };
     }
     const t = GLEDNI_TOCHKI[kade];
     const { p, q } = pozaHod(hodOtTochki(t.poz, t.gleda));
-    return { p, q, fov: this.fovHod(aspekt, 1), tavan: true };
+    return { p, q, fov: this.fovHod(aspekt, 1), tavan: true, izm: IZMESTVANE };
   }
 
   // ───────── кадърът ─────────
@@ -285,7 +298,7 @@ export class Kamera {
         v.t += dt;
         akt = true;
       }
-      this.videoKadar(dt);
+      this.videoKadar();
       if (v.t >= T_VIDEO) {
         this.video = null;
         this.videoSvarshi = true;
@@ -298,7 +311,7 @@ export class Kamera {
     if (this.polet) {
       const p = this.polet;
       p.t += dt;
-      const u = Math.min(1, p.t / T_POLET);
+      const u = Math.min(1, p.t / (p.T ?? T_POLET));
       p.f(ease(u));
       if (u >= 1) {
         this.polet = null;
@@ -378,24 +391,29 @@ export class Kamera {
     const { p, q } = pozaHod(h);
     this.kam.position.copy(p);
     this.kam.quaternion.copy(q);
-    this.zadaiFov(this.fovHod());
+    this.zadaiFov(this.fovHod(), 0.05, IZMESTVANE);
   }
 
-  private zadaiFov(f: number, blizo = 0.05) {
-    if (Math.abs(this.kam.fov - f) > 1e-4 || this.kam.aspect !== this.aspekt || Math.abs(this.kam.near - blizo) > 0.01) {
+  private zadaiFov(f: number, blizo = 0.05, izm = 0) {
+    if (Math.abs(this.kam.fov - f) > 1e-4 || this.kam.userData.izm !== izm || this.kam.aspect !== this.aspekt || Math.abs(this.kam.near - blizo) > 0.01) {
       this.kam.fov = f;
       this.kam.near = blizo;
       this.kam.aspect = this.aspekt;
-      this.kam.updateProjectionMatrix();
+      izmesti(this.kam, izm);
     }
   }
 
   orbitaObshta(aspekt = this.aspekt): Orbita {
+    if (aspekt < 1.05 && this.model.length) {
+      const { cel, r } = ramkirai(this.model, -0.24, 0.6, FOV_OTGORE, aspekt, 0.05);
+      if (aspekt === this.aspekt) this.rMax = r * 1.5;
+      return { cel, theta: -0.24, phi: 0.6, r };
+    }
     const a = KASHTA;
-    const cel = new THREE.Vector3((a.x0 + a.x1) / 2, 0.4, (a.y0 + a.y1) / 2);
+    const cel = new THREE.Vector3((a.x0 + a.x1) / 2 - 0.1, 0.3, (a.y0 + a.y1) / 2 + 0.75);
     const R = 0.5 * Math.hypot(a.x1 - a.x0, a.y1 - a.y0) + 0.3;
     const tv = Math.tan((FOV_OTGORE * Math.PI) / 360);
-    const r = (R / Math.min(tv, tv * aspekt)) * (aspekt < 1.05 ? 0.97 : 0.8);
+    const r = (R / Math.min(tv, tv * aspekt)) * (aspekt < 1.05 ? 1.05 : 0.95);
     if (aspekt === this.aspekt) this.rMax = r * 1.7;
     return { cel, theta: -0.36, phi: 0.78, r };
   }
@@ -452,6 +470,8 @@ export class Kamera {
     const p0 = this.kam.position.clone();
     const q0 = this.kam.quaternion.clone();
     const f0 = this.kam.fov;
+    const i0: number = this.kam.userData.izm ?? 0;
+    const i1 = tip === "nadolu" ? IZMESTVANE : 0;
     this.polet = {
       t: 0,
       f: (u) => {
@@ -459,7 +479,7 @@ export class Kamera {
         const uv = tip === "nadolu" ? u * u : 1 - (1 - u) * (1 - u);
         this.kam.position.set(lerp(p0.x, p1.x, uh), lerp(p0.y, p1.y, uv), lerp(p0.z, p1.z, uh));
         this.kam.quaternion.slerpQuaternions(q0, q1, u);
-        this.zadaiFov(lerp(f0, fov1, u));
+        this.zadaiFov(lerp(f0, fov1, u), 0.05, lerp(i0, i1, u));
       },
       krai,
     };
@@ -485,6 +505,47 @@ export class Kamera {
     };
   }
 
+  // Допряна точка на пода: човекът отива дотам покрай мебелите и през вратите.
+  otidi(x: number, y: number): boolean {
+    if (this.rezhim !== "razhodka" || this.blokirano()) return false;
+    const h0 = { ...this.hod };
+    const pat = patDo((a, b) => hodimo(this.zona, a, b), [h0.x, h0.y], [x, y]);
+    if (!pat || dalzhina(pat) < 0.15) return false;
+    this.pipnato = true;
+    const [kx, ky] = pat[pat.length - 1];
+    if (this.namaleno) {
+      this.postaviHod({ ...h0, x: kx, y: ky, yaw: kamStaiata((a, b) => hodimo({ ...this.zona, mebeli: [] }, a, b), kx, ky, h0.yaw) });
+      return true;
+    }
+    const L = dalzhina(pat);
+    // посоката на последните крачки решава накъде гледа накрая
+    const bez = { ...this.zona, mebeli: [] };
+    const predKraya = poPatya(pat, Math.max(0, L - 0.7));
+    const posledna = L > 1.6 ? Math.atan2(-(kx - predKraya[0]), -(ky - predKraya[1])) : h0.yaw;
+    const krayYaw = kamStaiata((a, b) => hodimo(bez, a, b), kx, ky, posledna);
+    let yaw = h0.yaw;
+    let predi = 0;
+    this.polet = {
+      t: 0,
+      T: clamp(L / 1.7, 0.7, 7),
+      f: (u) => {
+        const s = u * L;
+        const p = poPatya(pat, s);
+        const n: Tochka = poPatya(pat, Math.min(L, s + 0.7));
+        const dx = n[0] - p[0];
+        const dy = n[1] - p[1];
+        // при къса крачка погледът остава, накъдето си гледал
+        if (L > 1.6 && s < L - 1.4 && Math.hypot(dx, dy) > 0.12) yaw += kasoUgal(Math.atan2(-dx, -dy) - yaw) * Math.min(1, (s - predi) * 2.2);
+        const ostava = Math.min(1.4, L * 0.6);
+        if (s > L - ostava) yaw += kasoUgal(krayYaw - yaw) * Math.min(1, (s - predi) / Math.max(0.02, L - predi));
+        predi = s;
+        this.otHod({ x: p[0], y: p[1], yaw, pitch: h0.pitch * (1 - u) });
+      },
+      krai: () => this.postaviHod({ x: kx, y: ky, yaw: krayYaw, pitch: 0 }),
+    };
+    return true;
+  }
+
   // Преливане през топло бяло: скок в средата и леко влизане напред.
   private prelivDo(h: Hod) {
     this.preliv = {
@@ -497,32 +558,21 @@ export class Kamera {
     };
   }
 
-  private videoKadar(dt: number) {
+  private videoKadar() {
     const v = this.video;
     if (!v) return;
-    const N = VIDEO_PAT.length;
     if (this.namaleno) {
-      const i = Math.min(N - 1, Math.floor(v.t / (T_VIDEO / N)));
-      const t = VIDEO_PAT[i];
-      this.otHod(hodOtTochki(t.poz, t.gleda));
+      const i = Math.min(FILM.length - 1, Math.floor(v.t / (T_VIDEO / FILM.length)));
+      this.otHod(hodOtTochki(FILM[i].poz, FILM[i].gleda));
       return;
     }
-    const x = clamp(v.t / T_VIDEO, 0, 1);
-    const u = 0.75 * x + 0.25 * (0.5 - 0.5 * Math.cos(Math.PI * x));
-    const p = this.pat.getPointAt(u, new THREE.Vector3());
-    const g = this.gled.getPointAt(u, new THREE.Vector3());
-    const dir = g.sub(p);
-    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1);
-    dir.normalize();
-    if (!v.dir) v.dir = dir.clone();
-    else v.dir.lerp(dir, 1 - Math.exp(-dt * 2.2)).normalize();
-    this.kam.position.copy(p);
-    this.kam.up.copy(UP);
-    this.kam.lookAt(p.clone().add(v.dir));
-    this.zadaiFov(this.fovHod());
+    const k = filmKadar(FILM, v.t, T_VIDEO);
+    this.otHod(hodOtTochki([k.x, k.y], [k.gx, k.gy]));
+    if (!this.preliv) this.prelivAlfa = k.alfa;
   }
 
   private slezVideo(anim: boolean) {
+    this.prelivAlfa = 0;
     if (this.rezhim === "razhodka") {
       const e = new THREE.Euler().setFromQuaternion(this.kam.quaternion, "YXZ");
       this.tavan = true;
