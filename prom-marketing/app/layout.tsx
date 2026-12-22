@@ -31,7 +31,7 @@ const interTight = Inter_Tight({
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
-  preload: false, // моноширинният е за дребни етикети под първия екран
+  preload: false, // на началната не е в първия екран; на /en и SEO страниците етикетът над h1 сменя шрифта за миг
   variable: "--font-mono",
   weight: ["400", "600"],
 });
