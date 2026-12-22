@@ -82,6 +82,18 @@ $$;
 revoke all on function public.afiliat_klik(uuid) from public, anon, authenticated;
 grant execute on function public.afiliat_klik(uuid) to service_role;
 
+-- Грешна парола: броячът расте с една атомарна заявка (едновременни опити не се губят).
+-- Стигне ли p_max, броячът се нулира и входът спира за p_min минути.
+create or replace function public.afiliat_greshen_vhod(p_id uuid, p_max int, p_min int) returns void
+language sql security definer set search_path = '' as $$
+  update public.afiliati
+     set vhod_blok_do = case when vhod_greshni + 1 >= p_max then now() + make_interval(mins => p_min) else vhod_blok_do end,
+         vhod_greshni = case when vhod_greshni + 1 >= p_max then 0 else vhod_greshni + 1 end
+   where id = p_id;
+$$;
+revoke all on function public.afiliat_greshen_vhod(uuid, int, int) from public, anon, authenticated;
+grant execute on function public.afiliat_greshen_vhod(uuid, int, int) to service_role;
+
 drop trigger if exists afiliati_set_updated_at on public.afiliati;
 create trigger afiliati_set_updated_at
   before update on public.afiliati

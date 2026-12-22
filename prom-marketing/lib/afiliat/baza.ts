@@ -66,11 +66,11 @@ export function vhodatESpryan(a: Pick<Afiliat, "vhod_blok_do">): boolean {
 }
 
 /** Грешна парола: броячът е в базата, за да важи на всички инстанции. Никога не хвърля. */
-export async function otbelezhiGreshenVhod(a: Pick<Afiliat, "id" | "vhod_greshni">): Promise<void> {
-  const n = (a.vhod_greshni ?? 0) + 1;
-  const patch = n >= MAX_GRESHNI_VHODA ? { vhod_greshni: 0, vhod_blok_do: new Date(Date.now() + VHOD_BLOK_MIN * 60_000).toISOString() } : { vhod_greshni: n };
+export async function otbelezhiGreshenVhod(a: Pick<Afiliat, "id">): Promise<void> {
   try {
-    await createServiceClient().from("afiliati").update(patch).eq("id", a.id);
+    // Една атомарна заявка: едновременни грешни опити се броят всичките.
+    const { error } = await createServiceClient().rpc("afiliat_greshen_vhod", { p_id: a.id, p_max: MAX_GRESHNI_VHODA, p_min: VHOD_BLOK_MIN });
+    if (error) console.error("[afiliat] броячът на входа:", error.message);
   } catch (e) {
     console.error("[afiliat] броячът на входа:", e);
   }
