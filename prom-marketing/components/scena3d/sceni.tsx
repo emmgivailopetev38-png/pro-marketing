@@ -5,6 +5,10 @@
 import { chat, crm, glas, poshta, softuer } from "./maket/maketi-a";
 import { filtar, integracii, marketing, sadarjanie, sait } from "./maket/maketi-b";
 import { ekspert, niva, obratno, protses, vapros } from "./maket/maketi-v";
+import { klienti, otziv, smetka, video } from "./maket/maketi-g";
+import { mrezhi, obuchenie, partnyor, uspeh, vaucher } from "./maket/maketi-d";
+import { kameri, lichnost, narachnik, sreshta } from "./maket/maketi-e";
+import { borsa, podarak, spisak } from "./maket/maketi-j";
 import type { Scena } from "./sceni-tip";
 
 export type Vid3D =
@@ -22,7 +26,24 @@ export type Vid3D =
   | "ekspert"
   | "vapros"
   | "obratno"
-  | "niva";
+  | "niva"
+  /* секциите и страниците (22.12.2026, втора част) */
+  | "otziv"
+  | "video"
+  | "smetka"
+  | "klienti"
+  | "mrezhi"
+  | "uspeh"
+  | "obuchenie"
+  | "vaucher"
+  | "partnyor"
+  | "sreshta"
+  | "narachnik"
+  | "kameri"
+  | "lichnost"
+  | "podarak"
+  | "borsa"
+  | "spisak";
 
 export const SCENI: Record<Vid3D, Scena> = {
   chat,
@@ -40,4 +61,20 @@ export const SCENI: Record<Vid3D, Scena> = {
   vapros,
   obratno,
   niva,
+  otziv,
+  video,
+  smetka,
+  klienti,
+  mrezhi,
+  uspeh,
+  obuchenie,
+  vaucher,
+  partnyor,
+  sreshta,
+  narachnik,
+  kameri,
+  lichnost,
+  podarak,
+  borsa,
+  spisak,
 };
