@@ -156,7 +156,11 @@ export class Pokoy {
     this.podgotvi(k);
     const { r, slance } = this;
     if (!this.comp || !this.acc || !this.gtao) return;
-    k.setViewOffset(this.W, this.H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, this.W, this.H);
+    const izm: number = k.userData.izm ?? 0;
+    const asp = k.aspect;
+    k.setViewOffset(this.W, this.H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5 + izm * this.H, this.W, this.H);
+    k.aspect = asp;
+    k.updateProjectionMatrix();
     this.shum(i);
     // слънцето е диск: краят на сянката омеква с разстоянието
     const p0 = slance.position.clone();
@@ -174,7 +178,10 @@ export class Pokoy {
     const ton = r.toneMapping;
     r.toneMapping = THREE.NoToneMapping;
     this.comp.render(0);
-    k.clearViewOffset();
+    if (izm) k.setViewOffset(1000 * asp, 1000, 0, izm * 1000, 1000 * asp, 1000);
+    else k.clearViewOffset();
+    k.aspect = asp;
+    k.updateProjectionMatrix();
     slance.position.copy(p0);
     const ac = r.autoClear;
     r.autoClear = false;

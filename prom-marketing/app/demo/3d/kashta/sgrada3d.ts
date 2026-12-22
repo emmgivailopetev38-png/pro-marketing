@@ -8,7 +8,7 @@ import type { Proekt, ProektStaia, Stena, StenaOtvor } from "./tipove";
 import { kutiyaS, prizma, sbor, type Sbori, type V3 } from "./geometria";
 import type { MatId } from "./materiali3d";
 
-export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[] };
+export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[]; mebeli?: Pravoagalnik[] };
 export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona };
 
 const H = TAVAN;

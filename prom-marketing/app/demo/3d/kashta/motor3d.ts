@@ -11,7 +11,7 @@ import { TAVAN, VERANDA, type StaiaBtn } from "./danni";
 import type { Mebel, Proekt, Scena3DRezhim } from "./tipove";
 import { Razmeri } from "./etiketi3d";
 import { Sbor, type Sbori } from "./geometria";
-import { Kamera, FOV_OTGORE, type Posoka } from "./kamera3d";
+import { Kamera, FOV_OTGORE, type Posoka, izmesti } from "./kamera3d";
 import { Materiali, cvyatNaVid, type MatId } from "./materiali3d";
 import { geometriiNaMebel, otpechatak, type MebelCtx } from "./mebeli3d";
 import { postroiSgrada } from "./sgrada3d";
@@ -117,6 +117,7 @@ export class Motor {
     this.vhod = new Vhod(c, {
       vlachi: (dx, dy) => this.kam.vlachi(dx, dy, this.cssH),
       zumirai: (k) => this.kam.zumirai(k),
+      pipna: (x, y) => this.pipna(x, y),
       drzhi: (p, on) => this.drzhi(p, on),
       pusniVsichko: () => this.kam.pusniVsichko(),
       poiskai: () => this.poiskai(),
@@ -188,6 +189,7 @@ export class Motor {
       this.mebeli.delete(id);
       promyana = true;
     }
+    this.kam.zona.mebeli = p.mebeli.filter((m) => m.vid !== "kilim" && m.vid !== "lampaVisyashta" && m.z < 0.9 && m.z + m.v > 0.2).map(otpechatak);
     if (promyana) sleyPoMaterial(this.mebeliG, this.sletiG);
     const kSenki = JSON.stringify(p.mebeli.map((m) => [m.vid, m.x, m.y, m.sh, m.d, m.z, m.lice]));
     if (kSenki !== this.kluchSenki) {
@@ -242,6 +244,15 @@ export class Motor {
     window.setTimeout(() => this.drzhi(p, false), p === "napred" || p === "nazad" ? 420 : 260);
   }
 
+  // Допир по пода при разходка: отиваш там. Стена или мебел отпред не води никъде.
+  private pipna(x: number, y: number) {
+    if (this.kam.rezhim !== "razhodka") return;
+    const l = new THREE.Raycaster();
+    l.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), this.kamera);
+    const u = l.intersectObjects([this.sgradaG, this.sletiG], true)[0];
+    if (u && u.point.y < 0.06 && this.kam.otidi(u.point.x, u.point.z)) this.poiskai();
+  }
+
   // ───────── снимките ─────────
 
   snimka(): string | null {
@@ -266,6 +277,7 @@ export class Motor {
       const k = new THREE.PerspectiveCamera(poza.fov, W / H, 0.05, 120);
       k.position.copy(poza.p);
       k.quaternion.copy(poza.q);
+      izmesti(k, poza.izm);
       k.updateMatrixWorld();
       this.postaviTavan(poza.tavan);
       r.setPixelRatio(1);

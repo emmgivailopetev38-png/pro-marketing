@@ -23,6 +23,7 @@ import {
 } from "./kuhnya3d";
 import type { MatId } from "./materiali3d";
 import { hesh, rng } from "./teksturi";
+import { tapits, vazglavnitsa } from "@/lib/arh3d/myaki";
 
 export type { MebelCtx } from "./kuhnya3d";
 
@@ -39,21 +40,21 @@ function leglo(m: Mebel): Chast[] {
   ch.push({ g: kutiya(sh - 0.2, 0.07, d - 0.24, 0, 0, 0.03, 0), mat: "cherno" });
   ch.push({ g: kutiya(sh, 0.24, d - 0.07, 0, 0.07, 0.035, 0.012, 2), mat: ramka });
   ch.push({ g: kutiya(sh + 0.04, tabla - 0.07, 0.07, 0, 0.07, zb + 0.035, 0.014, 2), mat: ramka });
-  ch.push({ g: kutiya(sh - 0.05, 0.21, d - 0.13, 0, 0.3, 0.035, 0.04, 3), mat: "matrak" });
+  ch.push({ g: tapits(sh - 0.05, 0.21, d - 0.13, 0, 0.3, 0.035, { r: 0.045, lice: 0.006 }), mat: "matrak" });
   const Ld = d - 0.13 - 0.52;
   const zKrak = d / 2 - 0.03 + 0.02;
-  ch.push({ g: kutiya(sh + 0.01, 0.1, Ld, 0, 0.44, zKrak - Ld / 2, 0.045, 4), mat: tekstil });
-  ch.push({ g: kutiya(sh + 0.012, 0.075, 0.26, 0, 0.47, zKrak - Ld + 0.13, 0.036, 3), mat: tekstil });
+  ch.push({ g: tapits(sh + 0.012, 0.2, Ld, 0, 0.342, zKrak - Ld / 2, { r: 0.05, ganki: 0.009, seme: 1, seg: 26 }), mat: tekstil });
+  ch.push({ g: tapits(sh + 0.022, 0.1, 0.28, 0, 0.466, zKrak - Ld + 0.13, { r: 0.045, gore: 0.006, ganki: 0.006, seme: 4, seg: 20 }), mat: tekstil });
   const n = sh >= 1.2 ? 2 : 1;
   const pw = n === 2 ? Math.min(0.66, (sh - 0.14) / 2) : Math.min(0.62, sh - 0.2);
   for (let i = 0; i < n; i++) {
     const x = n === 2 ? (i === 0 ? -1 : 1) * (pw / 2 + 0.03) : 0;
     const zv = zb + 0.09;
-    ch.push({ g: zavarti(kutiya(pw, 0.13, 0.42, x, 0.5, zv + 0.21, 0.06, 4), "x", 0.3, [x, 0.5, zv + 0.42]), mat: "matrak" });
+    ch.push({ g: zavarti(vazglavnitsa(pw, 0.46, 0.19, x, 0.5, zv + 0.12, i + 1), "x", -1.02, [x, 0.5, zv + 0.12]).translate(0, 0.055, 0.1), mat: "matrak" });
     const kw = Math.min(0.46, pw * 0.78);
     const zk = zb + 0.36;
-    const k = zavarti(kutiya(kw, 0.44, 0.13, 0, 0.5, zk, 0.06, 4), "x", -0.36, [0, 0.5, zk - 0.065]);
-    ch.push({ g: zavarti(k, "y", n === 2 ? (i === 0 ? 0.08 : -0.08) : 0).translate(x, 0, 0), mat: "vazglavnici" });
+    const k = zavarti(vazglavnitsa(kw, kw, 0.18, 0, 0.545, zk + 0.06, i + 5), "x", -0.42, [0, 0.545, zk]);
+    ch.push({ g: zavarti(k, "y", n === 2 ? (i === 0 ? 0.14 : -0.09) : 0).translate(x, 0, 0), mat: "vazglavnici" });
   }
   return ch;
 }
@@ -98,21 +99,28 @@ function divan(m: Mebel): Chast[] {
   const zb = -d / 2;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) ch.push({ g: cilindar(0.018, 0.08, sx * (sh / 2 - 0.09), 0, sz * (d / 2 - 0.09), 12), mat: krak });
   ch.push({ g: kutiya(sh - 0.02, 0.22, d - 0.02, 0, 0.08, 0, 0.03, 2), mat: m.mat });
-  for (const s of [-1, 1]) ch.push({ g: kutiya(armW, 0.55, d, s * (sh / 2 - armW / 2), 0.08, 0, 0.06, 4), mat: m.mat });
+  for (const s of [-1, 1]) ch.push({ g: tapits(armW, 0.55, d, s * (sh / 2 - armW / 2), 0.08, 0, { r: 0.055, gore: 0.006, lice: 0.006 }), mat: m.mat });
   const wi = sh - 2 * armW;
   ch.push({ g: kutiya(wi + 0.01, 0.5, backD, 0, 0.3, zb + backD / 2, 0.05, 3), mat: m.mat });
   const n = wi > 1.5 ? 3 : 2;
   const cw = wi / n;
   for (let i = 0; i < n; i++) {
     const x = -wi / 2 + cw * (i + 0.5);
-    ch.push({ g: kutiya(cw - 0.012, 0.15, d - backD - 0.01, x, 0.3, (backD + 0.01) / 2, 0.06, 4), mat: m.mat });
+    ch.push({ g: tapits(cw - 0.01, 0.155, d - backD - 0.005, x, 0.3, (backD + 0.015) / 2, { r: 0.045, gore: 0.02, hlat: 0.018, lice: 0.008, ganki: 0.004, seme: i * 2, seg: 16 }), mat: m.mat });
     const zg = zb + backD + 0.02;
-    ch.push({ g: zavarti(kutiya(cw - 0.014, 0.42, 0.17, x, 0.44, zg + 0.085, 0.075, 4), "x", -0.17, [x, 0.44, zg]), mat: m.mat });
+    ch.push({ g: zavarti(tapits(cw - 0.012, 0.43, 0.17, x, 0.44, zg + 0.085, { r: 0.06, gore: 0.008, lice: 0.022, seme: i, seg: 14 }), "x", -0.17, [x, 0.44, zg]), mat: m.mat });
+  }
+  // кант: тънък шев по предния горен ръб на всяка седалка
+  for (let i = 0; i < n; i++) {
+    const x = -wi / 2 + cw * (i + 0.5);
+    const h = cw / 2 - 0.05;
+    const zk = d / 2 - 0.004;
+    ch.push({ g: tuba([[x - h, 0.44, zk], [x, 0.443, zk + 0.004], [x + h, 0.44, zk]], 0.0045, 10), mat: m.mat });
   }
   const zp = zb + backD + 0.2;
   for (const s of [-1, 1]) {
     const x = s * (wi / 2 - 0.25);
-    const g = zavarti(kutiya(0.44, 0.42, 0.13, x, 0.44, zp, 0.065, 4), "x", -0.32, [x, 0.44, zp - 0.065]);
+    const g = zavarti(vazglavnitsa(0.45, 0.45, 0.19, x, 0.45, zp + 0.03, s + 3), "x", -0.34, [x, 0.45, zp - 0.03]);
     ch.push({ g: zavarti(g, "y", s * 0.22, [x, 0.44, zp]), mat: "vazglavnici" });
   }
   return ch;

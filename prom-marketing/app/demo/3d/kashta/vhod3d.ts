@@ -17,6 +17,7 @@ const KLAVISHI: Record<string, Posoka> = {
 export type VhodCel = {
   vlachi: (dx: number, dy: number) => void;
   zumirai: (k: number) => boolean;
+  pipna: (x: number, y: number) => void; // кратък допир без влачене, 0..1 от платното
   drzhi: (p: Posoka, on: boolean) => void;
   pusniVsichko: () => void;
   poiskai: () => void;
@@ -26,6 +27,7 @@ export type VhodCel = {
 export class Vhod {
   private tochki = new Map<number, { x: number; y: number }>();
   private shtipka = 0;
+  private dopir: { x: number; y: number; t: number } | null = null;
   private otkachi: (() => void)[] = [];
 
   constructor(c: HTMLCanvasElement, cel: VhodCel) {
@@ -47,6 +49,7 @@ export class Vhod {
       }
       this.tochki.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.tochki.size === 2) this.shtipka = razst();
+      this.dopir = this.tochki.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
       cel.poiskai();
     });
     sluzhi("pointermove", (e) => {
@@ -67,7 +70,15 @@ export class Vhod {
       if (this.tochki.size < 2) this.shtipka = 0;
       cel.poiskai();
     };
-    sluzhi("pointerup", pusni);
+    sluzhi("pointerup", (e) => {
+      const q = this.dopir;
+      this.dopir = null;
+      if (q && e.timeStamp - q.t < 350 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 8) {
+        const r = c.getBoundingClientRect();
+        cel.pipna((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      }
+      pusni(e);
+    });
     sluzhi("pointercancel", pusni);
     sluzhi("lostpointercapture", pusni);
     sluzhi(
