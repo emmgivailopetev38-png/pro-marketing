@@ -1,11 +1,12 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { ednakvi, klyuchZaPodpis, klyuchoveZaOtpisvane } from "./link-keys";
 import { SITE } from "./sequence-layout";
 
 /**
  * Линкът „спри писмата" в подписа на автоматичните имейли.
  *
- * Подписва се, за да не може всеки с чужд uuid да отписва хора наред. Ключът е
- * `INTERNAL_SEND_TOKEN` — същият, с който се пази `/api/email/send`.
+ * Подписва се, за да не може всеки с чужд uuid да отписва хора наред. Ключовете
+ * са в `link-keys.ts` — отделени от API токена, за да може той да се сменя.
  *
  * Защо изобщо го има: автоматичните писма вече не спират при разговор, тоест
  * един човек може да получи десет. Без изход насреща частта от тях, която се
@@ -13,20 +14,21 @@ import { SITE } from "./sequence-layout";
  * на CRM-а, включително офертите. Един клик е по-евтин от една жалба.
  */
 
-function secret(): string | null {
-  return process.env.INTERNAL_SEND_TOKEN || process.env.CRON_SECRET || null;
+/** Старата верига: с нея са подписани писмата отпреди `EMAIL_LINK_SECRET`. */
+const staraVeriga = () => process.env.INTERNAL_SEND_TOKEN || process.env.CRON_SECRET || null;
+
+function sign(key: string, text: string): string {
+  return createHmac("sha256", key).update(text).digest("base64url").slice(0, 22);
 }
 
 export function unsubscribeToken(contactId: string): string | null {
-  const key = secret();
-  if (!key) return null;
-  return createHmac("sha256", key).update(contactId).digest("base64url").slice(0, 22);
+  const key = klyuchZaPodpis(staraVeriga());
+  return key ? sign(key, contactId) : null;
 }
 
+/** Приема и старите ключове — линкът за отписване във вече пратено писмо трябва да работи. */
 export function verifyUnsubscribeToken(contactId: string, token: string): boolean {
-  const expected = unsubscribeToken(contactId);
-  if (!expected || !token || expected.length !== token.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  return klyuchoveZaOtpisvane(staraVeriga()).some((key) => ednakvi(sign(key, contactId), token));
 }
 
 /** Пълният адрес за подписа. `undefined`, ако ключът липсва — по-добре без линк, отколкото със счупен. */
@@ -44,15 +46,14 @@ export function unsubscribeUrl(contactId: string): string | undefined {
 const CONSENT_PURPOSE = "saglasie:";
 
 export function consentToken(contactId: string): string | null {
-  const key = secret();
-  if (!key) return null;
-  return createHmac("sha256", key).update(`${CONSENT_PURPOSE}${contactId}`).digest("base64url").slice(0, 22);
+  const key = klyuchZaPodpis(staraVeriga());
+  return key ? sign(key, `${CONSENT_PURPOSE}${contactId}`) : null;
 }
 
+/** Само текущият ключ: с изтеклия (`EMAIL_LINK_SECRET_OLD`) не бива да се подправя съгласие. */
 export function verifyConsentToken(contactId: string, token: string): boolean {
   const expected = consentToken(contactId);
-  if (!expected || !token || expected.length !== token.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  return !!expected && ednakvi(expected, token);
 }
 
 /** Адресът „Да, пращай ми“. `undefined` без ключ — тогава писмото тръгва без линка. */
