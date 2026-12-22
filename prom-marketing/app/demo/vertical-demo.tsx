@@ -535,7 +535,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
 
         {kontakt ? (
           <div className="vd-cta-row">
-            <a className="vd-cta" href={`tel:${kontakt.tel}`}>📞 Обадете се на {kontakt.ime} · {kontakt.telefon}</a>
+            <a className="vd-cta" href={`tel:${kontakt.tel}`}><span>📞 Обадете се на {kontakt.ime} · <span style={{ whiteSpace: "nowrap" }}>{kontakt.telefon}</span></span></a>
             {kontakt.viber && <a className="vd-cta vd-cta-ghost" href={kontakt.viber}>💬 Пишете във Viber</a>}
             <a className="vd-cta vd-cta-ghost" href={vitrinaNaKontakt(kontakt)}>▶ Видео отзиви от клиенти</a>
           </div>
