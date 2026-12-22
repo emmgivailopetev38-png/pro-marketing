@@ -78,25 +78,31 @@ export interface NewLeadForTeam {
 export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
   // Собственикът научава винаги — и когато писмото до екипа не тръгва. Върви успоредно
   // с писмото, не преди него (zapishiPuls не хвърля), и се изчаква накрая.
-  const puls = zapishiPuls({
-    tema: "zapitvane",
-    vazhnost: "vazhno",
-    zaglavie: `Нов лийд: ${lead.fullName?.trim() || lead.email || lead.phone || "без име"} · ${lead.sourceLabel}`.slice(0, 200),
-    tekst:
-      [
-        lead.phone ? `📞 ${lead.phone}` : null,
-        lead.offerLabel ?? (lead.produkt ? PRODUKT_INFO[lead.produkt].label : null),
-        lead.campaignName ? `Кампания: ${lead.campaignName}` : null,
-        lead.adName ? `Реклама: ${lead.adName}` : null,
-        ...decodeFormAnswers(lead.fieldData).map((a) => `${a.question}: ${a.answer}`),
-        ...(lead.extra ?? []).filter((e) => e.value?.trim()).map((e) => `${e.label}: ${e.value}`),
-      ]
-        .filter(Boolean)
-        .join("\n")
-        .slice(0, 2000) || null,
-    url: `/admin/clients/${lead.contactId}`,
-    dedupe_key: `liid:${lead.contactId}:${denSofia()}`,
-  });
+  const puls = (async () => {
+    try {
+      await zapishiPuls({
+        tema: "zapitvane",
+        vazhnost: "vazhno",
+        zaglavie: `Нов лийд: ${lead.fullName?.trim() || lead.email || lead.phone || "без име"} · ${lead.sourceLabel}`.slice(0, 200),
+        tekst:
+          [
+            lead.phone ? `📞 ${lead.phone}` : null,
+            lead.offerLabel ?? (lead.produkt ? PRODUKT_INFO[lead.produkt].label : null),
+            lead.campaignName ? `Кампания: ${lead.campaignName}` : null,
+            lead.adName ? `Реклама: ${lead.adName}` : null,
+            ...decodeFormAnswers(lead.fieldData).map((a) => `${a.question}: ${a.answer}`),
+            ...(lead.extra ?? []).filter((e) => e.value?.trim()).map((e) => `${e.label}: ${e.value}`),
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000) || null,
+        url: `/admin/clients/${lead.contactId}`,
+        dedupe_key: `liid:${lead.contactId}:${denSofia()}`,
+      });
+    } catch {
+      // Пулс е страничен: и при неочаквани данни писмото до екипа тръгва.
+    }
+  })();
   try {
     await pismoDoEkipa(lead);
   } finally {
