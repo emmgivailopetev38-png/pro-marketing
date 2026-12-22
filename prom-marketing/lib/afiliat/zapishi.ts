@@ -90,6 +90,8 @@ export async function zapishiKlient(a: Afiliat, d: NovKlient): Promise<ZapisRezu
   if (!r || !eAfiliatLiid(r.source) || r.source_ref !== a.id || Date.parse(r.created_at) < t0 - 10_000) return dublikat(contactId);
 
   const { error: kErr } = await sb.from("afiliat_klienti").insert({ ...red, contact_id: contactId, sastoyanie: "priet" });
+  // 23505 = двойно подаване: първата заявка вече е записала препоръката и е известила екипа.
+  if (kErr?.code === "23505") return { ok: true, sastoyanie: "priet" };
   if (kErr) console.error("[afiliat] препоръката не се записа, картонът е", contactId, kErr.message);
 
   const koi = [a.full_name, a.city, a.phone].filter(Boolean).join(" · ");

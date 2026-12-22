@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { registriraiSe, smeniParola, vlezVProfila, zapishi } from "@/app/afiliat/actions";
+import { MIN_PAROLA } from "@/lib/afiliat/rules";
 import { Izprati, Otmetka, POLE, Pole, Rezultat } from "./poleta";
 
 const FORMA = "flex max-w-[560px] flex-col gap-4";
@@ -17,7 +18,7 @@ export function Registracia() {
       <Pole ime="telefon" etiket="Телефон" required type="tel" inputMode="tel" defaultValue={p.telefon} autoComplete="tel" placeholder="0888 123 456" pomosht="С него влизаш в профила." />
       <Pole ime="grad" etiket="Град" required defaultValue={p.grad} autoComplete="address-level2" maxLength={60} pomosht="За да знае екипът ни откъде идва клиентът." />
       <Pole ime="imeil" etiket="Имейл (по желание)" type="email" defaultValue={p.imeil} autoComplete="email" />
-      <Pole ime="parola" etiket="Парола" required type="password" minLength={6} autoComplete="new-password" pomosht="Поне 6 знака." />
+      <Pole ime="parola" etiket="Парола" required type="password" minLength={MIN_PAROLA} autoComplete="new-password" pomosht={`Поне ${MIN_PAROLA} знака.`} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <Otmetka ime="uslovia">
         Приемам{" "}
@@ -79,7 +80,7 @@ export function ParolaForma() {
   return (
     <form action={act} className={FORMA}>
       <Pole ime="stara" etiket="Сегашната парола" required type="password" autoComplete="current-password" />
-      <Pole ime="nova" etiket="Новата парола" required type="password" minLength={6} autoComplete="new-password" pomosht="Поне 6 знака." />
+      <Pole ime="nova" etiket="Новата парола" required type="password" minLength={MIN_PAROLA} autoComplete="new-password" pomosht={`Поне ${MIN_PAROLA} знака.`} />
       <Rezultat s={s} />
       <Izprati>Смени паролата</Izprati>
     </form>

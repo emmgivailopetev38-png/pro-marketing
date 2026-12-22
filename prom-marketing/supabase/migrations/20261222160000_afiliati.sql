@@ -14,6 +14,9 @@ create table if not exists public.afiliati (
   notes text null,
   uslovia_at timestamptz null,
   last_seen_at timestamptz null,
+  -- грешни пароли подред и докога входът е спрян (лимитът важи на всички инстанции)
+  vhod_greshni integer not null default 0,
+  vhod_blok_do timestamptz null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

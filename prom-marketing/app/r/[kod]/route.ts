@@ -2,7 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { linkPoKod } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
 import { REF_COOKIE, REF_MAX_AGE } from "@/lib/afiliat/zakachi";
-import { eBot } from "@/lib/site/chastni-patishta";
+import { eRobot } from "@/lib/afiliat/rules";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   // Само страница от списъка: стар или сменен път води към началната, никога навън.
   const res = kam(celPoPat(n.link.cel)?.path ?? "/");
-  if (eBot(request.headers.get("user-agent"))) return res;
+  if (eRobot(request.headers.get("user-agent"))) return res;
   res.cookies.set(REF_COOKIE, n.link.kod, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: REF_MAX_AGE });
   after(async () => {
     const { error } = await createServiceClient().rpc("afiliat_klik", { p_link: n.link.id });

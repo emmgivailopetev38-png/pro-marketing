@@ -5,7 +5,10 @@ import { DNI_ZAKRILA, komisiona, procentZaSdelka } from "@/lib/site/targovci";
 
 export const DDS = 0.2;
 export const MAX_ZAPISI_NA_DEN = 30;
-export const MIN_PAROLA = 6;
+export const MIN_PAROLA = 8;
+/** Толкова грешни пароли подред спират входа за VHOD_BLOK_MIN минути (броячът е в базата). */
+export const MAX_GRESHNI_VHODA = 10;
+export const VHOD_BLOK_MIN = 15;
 const KOD_RE = /^[a-z0-9]{6,10}$/;
 /** Без l/1, 0/o: кодът се диктува и преписва. */
 const KOD_AZBUKA = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -48,6 +51,8 @@ export interface SdelkaVhod {
   baza_eur: number | null;
   procent: number | null;
   deal_value_eur: number | null;
+  /** докога клиентът е на афилиейта (YYYY-MM-DD) */
+  zakrila_do?: string | null;
 }
 
 export interface Komisiona {
@@ -56,6 +61,14 @@ export interface Komisiona {
   procent: number;
   /** null = сумата се уточнява */
   suma: number | null;
+  /** спечелен след 90-те дни: Ивайло решава и вписва базата на ръка */
+  sledZakrila?: boolean;
+}
+
+/** Спечелен ли е след срока на закрилата? Ръчната база значи, че Ивайло вече е решил. */
+export function sledZakrilata(s: Pick<SdelkaVhod, "baza_eur" | "spechelen_na" | "zakrila_do">): boolean {
+  if (s.baza_eur != null || !s.zakrila_do || !s.spechelen_na) return false;
+  return s.spechelen_na.slice(0, 10) > s.zakrila_do;
 }
 
 /** Комисионната за всяка затворена сделка на един афилиейт, номерирани по дата на спечелване. */
@@ -68,7 +81,9 @@ export function komisioni(sdelki: readonly SdelkaVhod[]): Map<string, Komisiona>
     const nomer = i + 1;
     const procent = s.procent ?? procentZaSdelka(nomer);
     const baza = bazaZaKomisiona(s);
-    out.set(s.id, { nomer, baza, procent, suma: baza == null ? null : komisiona(baza, procent) });
+    // Условията: клиентът е на афилиейта 90 дни. По-късна сделка не се начислява сама.
+    if (sledZakrilata(s)) out.set(s.id, { nomer, baza, procent, suma: null, sledZakrila: true });
+    else out.set(s.id, { nomer, baza, procent, suma: baza == null ? null : komisiona(baza, procent) });
   });
   return out;
 }
@@ -223,4 +238,16 @@ export function vidimiDanni(k: {
 }
 
 export const REDAT_ZA_PARITE =
-  "Комисионната е 10 % от сумата без ДДС (12 % от 5-ата ти затворена сделка) и се изплаща, след като клиентът плати.";
+  "Комисионната е 10 % от сумата без ДДС (12 % от 5-ата ти затворена сделка) и се изплаща, след като клиентът плати. Плати ли на части, получаваш я на части.";
+
+/**
+ * Робот или предварителен преглед на линк (Viber, WhatsApp, Messenger…), който не бива да
+ * брои клик и да взима бисквитка. По-тесен от eBot: вградените браузъри на LinkedIn,
+ * Pinterest, Slack, Discord и Skype са хора и трябва да получат бисквитката.
+ */
+const ROBOT_RE = /bot|crawl|spider|preview|facebookexternalhit|facebot|whatsapp|embedly|vkshare|google-?(inspection|read-aloud)|headless|curl|wget|python-requests|node-fetch|axios/i;
+
+export function eRobot(userAgent: string | null | undefined): boolean {
+  if (!userAgent) return true;
+  return ROBOT_RE.test(userAgent);
+}

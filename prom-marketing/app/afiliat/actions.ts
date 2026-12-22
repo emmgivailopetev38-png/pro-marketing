@@ -6,11 +6,11 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
 import { hashPassword, verifyPassword } from "@/lib/team/password";
 import { clientIp } from "@/lib/uebinar/capi";
-import { afiliatPoTelefon, izlez, linkoveNa, sazdaiLink, segashen, vlez } from "@/lib/afiliat/baza";
+import { afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
 import { imeOk, imeilOk, pole, telefon, type Sastoyanie } from "@/lib/afiliat/forma";
 import { nadLimit, nulirai } from "@/lib/afiliat/limiti";
-import { MIN_PAROLA, govoriliNa } from "@/lib/afiliat/rules";
+import { MIN_PAROLA, VHOD_BLOK_MIN, govoriliNa } from "@/lib/afiliat/rules";
 import { tgNovAfiliat } from "@/lib/afiliat/saobshtenia";
 import { zapishiKlient } from "@/lib/afiliat/zapishi";
 
@@ -69,19 +69,24 @@ export async function vlezVProfila(_: Sastoyanie | null, fd: FormData): Promise<
   const t = telefon(poleta.telefon);
   if (!t) return { greshka: "Телефонът не изглежда верен. Напиши го като 0888 123 456.", poleta };
   const klyuch = `vhod:${t.key}:${await ip()}`;
-  if (nadLimit(klyuch, 8, 15 * MIN) || nadLimit(`vhod:${t.key}`, 40, 60 * MIN)) return { greshka: "Твърде много опити. Пробвай пак след 15 минути.", poleta };
+  const mnogo: Sastoyanie = { greshka: `Твърде много опити. Пробвай пак след ${VHOD_BLOK_MIN} минути.`, poleta };
+  if (nadLimit(klyuch, 8, 15 * MIN)) return mnogo;
   let a;
   try {
     a = await afiliatPoTelefon(t.key);
   } catch {
     return { greshka: PAK, poleta };
   }
+  // Броячът в базата важи на всички инстанции: много грешни пароли подред спират входа за малко.
+  if (a && vhodatESpryan(a)) return mnogo;
   if (!a || !verifyPassword(String(fd.get("parola") ?? "").slice(0, 200), a.password_hash)) {
+    if (a) await otbelezhiGreshenVhod(a);
     await new Promise((r) => setTimeout(r, 500));
     return { greshka: "Грешен телефон или парола.", poleta };
   }
   if (!a.enabled) return { greshka: "Профилът ти е спрян. Пиши на Ивайло във Viber.", poleta };
   nulirai(klyuch);
+  await nuliraiGreshniVhodove(a);
   await vlez(a);
   redirect("/afiliat");
 }

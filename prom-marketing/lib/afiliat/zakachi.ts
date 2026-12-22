@@ -26,6 +26,8 @@ export async function zakachiOtLink(contactId: string | null | undefined): Promi
     const n = await linkPoKod(kod);
     if (!n) return;
     const { link, afiliat } = n;
+    // Пробен профил: линкът му само брои кликове, не закача истински картони.
+    if (afiliat.test) return;
     const sb = createServiceClient();
     const [{ data: k }, { data: zapisi, error }] = await Promise.all([
       sb.from("contacts").select("id, full_name, phone, company, source, created_at").eq("id", contactId).maybeSingle(),

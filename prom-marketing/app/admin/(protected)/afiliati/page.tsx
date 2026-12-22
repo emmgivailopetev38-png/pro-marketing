@@ -35,7 +35,7 @@ function KlientRedove({ klienti }: { klienti: KlientPalen[] }) {
           {k.belezhka ? <p className="whitespace-pre-line text-xs text-[var(--color-text-secondary)]">{k.belezhka}</p> : null}
           <p className="text-xs text-[var(--color-text-tertiary)]">
             В картона: {k.deal_value_eur == null ? "без сума" : `${evro(k.deal_value_eur)} с ДДС`}
-            {k.komisiona ? ` · сделка № ${k.komisiona.nomer} · база ${k.komisiona.baza == null ? "няма" : `${evro(k.komisiona.baza)} без ДДС`} · комисионна ${k.komisiona.suma == null ? "се уточнява" : evro(k.komisiona.suma)}` : ""}
+            {k.komisiona ? ` · сделка № ${k.komisiona.nomer} · база ${k.komisiona.baza == null ? "няма" : `${evro(k.komisiona.baza)} без ДДС`} · комисионна ${k.komisiona.suma == null ? (k.komisiona.sledZakrila ? "чака теб: спечелен след 90-те дни (впиши база или 0)" : "се уточнява") : evro(k.komisiona.suma)}` : ""}
             {k.zakrila_do ? ` · закрила до ${k.zakrila_do.split("-").reverse().join(".")}` : ""}
           </p>
           {k.sastoyanie === "dublikat" ? <Priznai id={k.id} /> : <Korekcia id={k.id} baza={k.baza_eur} procent={k.procent} />}

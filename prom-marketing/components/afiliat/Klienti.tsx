@@ -45,7 +45,7 @@ export function KlientKarta({ k, link }: { k: KlientEkran; link?: string | null 
       <p className="mt-3 text-[16px] font-semibold">{k.statusTekst}</p>
       {kom ? (
         <p className="mt-1 text-[15.5px] font-bold" style={{ color: "var(--v2-mint)" }}>
-          {kom.suma == null ? "Комисионна: сумата се уточнява" : `Сделка ${evro(kom.baza ?? 0)} без ДДС · твоите ${evro(kom.suma)} (${String(Math.round(kom.procent * 1000) / 10).replace(".", ",")} %)`}
+          {kom.suma == null ? (kom.sledZakrila ? "Затворен след 90-те дни. Ивайло ще прегледа комисионната." : "Комисионна: сумата се уточнява") : `Сделка ${evro(kom.baza ?? 0)} без ДДС · твоите ${evro(kom.suma)} (${String(Math.round(kom.procent * 1000) / 10).replace(".", ",")} %)`}
         </p>
       ) : null}
       {k.belezhka ? <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-[var(--v2-muted)]">{k.belezhka}</p> : null}

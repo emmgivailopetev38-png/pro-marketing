@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { toE164 } from "@/lib/cal/create-booking";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { escapeHtml } from "@/lib/email/escape";
@@ -135,6 +136,8 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[voice/public/callback] lead хвърли", err);
   }
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Никога не хвърля.
+  await zakachiOtLink(contactId);
 
   // Същите тавани като при бутона: това обаждане също харчи минути.
   const seat = await openVoiceSession({ email: d.email, phone: to, ip: clientIp(request), contactId, channel: "obratno" });

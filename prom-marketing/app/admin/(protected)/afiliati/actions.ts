@@ -103,6 +103,6 @@ export async function novaParola(_: Otgovor | null, fd: FormData): Promise<Otgov
   const id = pole(fd, "id", 40);
   if (!ID.test(id)) return PAK;
   const parola = generatePassword(8);
-  const { error } = await createServiceClient().from("afiliati").update({ password_hash: hashPassword(parola) }).eq("id", id);
+  const { error } = await createServiceClient().from("afiliati").update({ password_hash: hashPassword(parola), vhod_greshni: 0, vhod_blok_do: null }).eq("id", id);
   return error ? PAK : { ok: true, tekst: `Новата парола: ${parola} (показва се само сега)` };
 }

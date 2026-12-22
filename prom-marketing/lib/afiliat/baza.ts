@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServiceClient } from "@/lib/supabase/service";
-import { kodOtBaitove, validenKod } from "./rules";
+import { MAX_GRESHNI_VHODA, VHOD_BLOK_MIN, kodOtBaitove, validenKod } from "./rules";
 import { AFILIAT_COOKIE, AFILIAT_MAX_AGE, izdaiToken, podpisatVazhi, razcheti } from "./session";
 
 /* Профилите и линковете на афилиейтите: четене, запис и кой е влязъл. */
@@ -20,6 +20,8 @@ export interface Afiliat {
   test: boolean;
   notes: string | null;
   last_seen_at: string | null;
+  vhod_greshni: number;
+  vhod_blok_do: string | null;
   created_at: string;
 }
 
@@ -33,7 +35,7 @@ export interface Link {
   created_at: string;
 }
 
-const COLS = "id, full_name, phone, phone_key, email, city, password_hash, enabled, test, notes, last_seen_at, created_at";
+const COLS = "id, full_name, phone, phone_key, email, city, password_hash, enabled, test, notes, last_seen_at, vhod_greshni, vhod_blok_do, created_at";
 const LINK_COLS = "id, afiliat_id, kod, cel, etiket, clicks, created_at";
 
 export async function afiliatPoId(id: string): Promise<Afiliat | null> {
@@ -57,6 +59,32 @@ export const segashen = cache(async (): Promise<Afiliat | null> => {
   if (staro) await createServiceClient().from("afiliati").update({ last_seen_at: new Date().toISOString() }).eq("id", a.id);
   return a;
 });
+
+/** Спрян ли е входът заради много грешни пароли подред. */
+export function vhodatESpryan(a: Pick<Afiliat, "vhod_blok_do">): boolean {
+  return !!a.vhod_blok_do && Date.parse(a.vhod_blok_do) > Date.now();
+}
+
+/** Грешна парола: броячът е в базата, за да важи на всички инстанции. Никога не хвърля. */
+export async function otbelezhiGreshenVhod(a: Pick<Afiliat, "id" | "vhod_greshni">): Promise<void> {
+  const n = (a.vhod_greshni ?? 0) + 1;
+  const patch = n >= MAX_GRESHNI_VHODA ? { vhod_greshni: 0, vhod_blok_do: new Date(Date.now() + VHOD_BLOK_MIN * 60_000).toISOString() } : { vhod_greshni: n };
+  try {
+    await createServiceClient().from("afiliati").update(patch).eq("id", a.id);
+  } catch (e) {
+    console.error("[afiliat] броячът на входа:", e);
+  }
+}
+
+/** Верен вход: броячът се нулира. Никога не хвърля. */
+export async function nuliraiGreshniVhodove(a: Pick<Afiliat, "id" | "vhod_greshni" | "vhod_blok_do">): Promise<void> {
+  if (!a.vhod_greshni && !a.vhod_blok_do) return;
+  try {
+    await createServiceClient().from("afiliati").update({ vhod_greshni: 0, vhod_blok_do: null }).eq("id", a.id);
+  } catch (e) {
+    console.error("[afiliat] броячът на входа:", e);
+  }
+}
 
 export async function vlez(a: Pick<Afiliat, "id" | "password_hash">): Promise<void> {
   (await cookies()).set(AFILIAT_COOKIE, izdaiToken(a.id, a.password_hash), {

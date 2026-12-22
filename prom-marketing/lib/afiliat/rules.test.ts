@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  bazaZaKomisiona, govoriliNa, kodOtBaitove, komisioni, kratkoIme, reshiLink, smetkaNa, statusNa, statusTekst,
+  bazaZaKomisiona, eRobot, govoriliNa, kodOtBaitove, komisioni, kratkoIme, reshiLink, sledZakrilata, smetkaNa, statusNa, statusTekst,
   validenKod, vidimiDanni, zakrilaDo, type SdelkaVhod,
 } from "./rules";
 
@@ -109,5 +109,42 @@ describe("датите", () => {
     expect(govoriliNa("2026-12-20", now)).toBe("2026-12-20");
     expect(govoriliNa("2027-01-20", now)).toBe("2026-12-23");
     expect(govoriliNa("глупост", now)).toBe("2026-12-23");
+  });
+});
+
+describe("закрилата 90 дни в сметката", () => {
+  const vhod = (x: Partial<SdelkaVhod>) => s("1", { baza_eur: null, deal_value_eur: 1800, spechelen_na: "2026-06-01T10:00:00Z", ...x });
+  it("спечелен след срока: сумата се уточнява и не влиза в „За изплащане“", () => {
+    const k = komisioni([vhod({ zakrila_do: "2026-04-01" })]);
+    expect(k.get("1")).toMatchObject({ nomer: 1, suma: null, sledZakrila: true });
+    expect(smetkaNa(k.values(), [])).toMatchObject({ nachisleno: 0, zaIzplashtane: 0, utochnyavat: 1 });
+  });
+  it("спечелен в срока (и в последния му ден) се начислява", () => {
+    expect(komisioni([vhod({ zakrila_do: "2026-06-01" })]).get("1")?.suma).toBe(150);
+    expect(komisioni([vhod({ zakrila_do: null })]).get("1")?.suma).toBe(150);
+  });
+  it("ръчната база значи, че Ивайло е решил", () => {
+    expect(sledZakrilata({ baza_eur: 1000, spechelen_na: "2026-06-01T10:00:00Z", zakrila_do: "2026-04-01" })).toBe(false);
+    expect(komisioni([vhod({ zakrila_do: "2026-04-01", baza_eur: 1000 })]).get("1")?.suma).toBe(100);
+    expect(komisioni([vhod({ zakrila_do: "2026-04-01", baza_eur: 0 })]).get("1")?.suma).toBe(0);
+  });
+});
+
+describe("роботи и хора пред /r/<код>", () => {
+  it("прегледите на линкове и роботите не взимат бисквитка", () => {
+    for (const ua of [null, "", "facebookexternalhit/1.1", "WhatsApp/2.23.20 A", "TelegramBot (like TwitterBot)", "LinkedInBot/1.0", "Slackbot-LinkExpanding 1.0", "Mozilla/5.0 (compatible; Discordbot/2.0)", "SkypeUriPreview Preview/0.5", "Pinterest/0.2 (+https://www.pinterest.com/bot.html)", "curl/8.4.0"]) {
+      expect(eRobot(ua)).toBe(true);
+    }
+  });
+  it("вградените браузъри на приложенията са хора", () => {
+    for (const ua of [
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.29.1",
+      "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/440.0.0.0;]",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 310.0.0.0",
+      "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 [Pinterest/Android]",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    ]) {
+      expect(eRobot(ua)).toBe(false);
+    }
   });
 });
