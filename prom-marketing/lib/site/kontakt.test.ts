@@ -18,7 +18,6 @@ const SAIT = [
   "components/landing/v2/RoiCalculatorV2.tsx",
   "components/landing/v2/ConversionFloats.tsx",
   "app/booking/page.tsx",
-  "app/otzivi/page.tsx",
   "components/audit/AuditLanding.tsx",
   "components/pitch/ClosingCTA.tsx",
   "app/api/chatbot/message/route.ts",
@@ -63,6 +62,14 @@ describe("телефонът на сайта", () => {
     }
   });
 
+  it("/otzivi взима номера от общото меню и футър, без свой вписан номер", () => {
+    const src = readFileSync(path.join(ROOT, "app/otzivi/page.tsx"), "utf8");
+    expect(src).toMatch(/<NavbarV2 light \/>/);
+    expect(src).toMatch(/<FooterV2 light \/>/);
+    expect(src).not.toMatch(IVAILO);
+    expect(src).not.toMatch(SEZER);
+  });
+
   it("плаващият бутон е Viber, не WhatsApp", () => {
     const src = readFileSync(path.join(ROOT, "components/landing/v2/ConversionFloats.tsx"), "utf8");
     expect(src).toMatch(/SAIT_VIBER/);
@@ -82,8 +89,8 @@ describe("телефонът на сайта", () => {
   it("⛔ /targovci, /en и /ivailo-petev подават номера на Ивайло на общата навигация и футъра", () => {
     for (const f of ["app/targovci/page.tsx", "app/en/page.tsx", "app/ivailo-petev/page.tsx"]) {
       const src = readFileSync(path.join(ROOT, f), "utf8");
-      expect(src, f).toMatch(/<NavbarV2 tel=\{IVAILO_KONTAKT\} \/>/);
-      expect(src, f).toMatch(/<FooterV2 tel=\{IVAILO_KONTAKT\} \/>/);
+      expect(src, f).toMatch(/<NavbarV2 tel=\{IVAILO_KONTAKT\} light \/>/);
+      expect(src, f).toMatch(/<FooterV2 tel=\{IVAILO_KONTAKT\} light \/>/);
       expect(src, f).not.toMatch(SEZER);
     }
     expect(IVAILO_KONTAKT.href).toBe("tel:+359877399963");

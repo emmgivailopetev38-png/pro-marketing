@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MessageCircle, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 interface Message {
@@ -179,7 +180,7 @@ export function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         className="fixed bottom-[88px] right-5 z-[60] md:bottom-5 flex h-14 w-14 items-center justify-center rounded-full border border-[#0f4d2a] bg-[#17693a] text-2xl text-white transition hover:bg-[#0f4d2a]"
       >
-        {open ? "×" : "💬"}
+        {open ? <X aria-hidden className="h-6 w-6" /> : <MessageCircle aria-hidden className="h-6 w-6" />}
       </button>
 
       <AnimatePresence>

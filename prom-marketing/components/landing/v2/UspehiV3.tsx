@@ -4,8 +4,9 @@
    Данните са в lib/site/uspehi.ts. Сървърен компонент; видеото е клиентско.
 --------------------------------------------------------------------------- */
 
+import Image from "next/image";
 import Link from "next/link";
-import { CHISLA, VIDEA, redChisla } from "@/lib/site/uspehi";
+import { CHISLA, GALERIA, VIDEA, redChisla } from "@/lib/site/uspehi";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { ZhivoChislo } from "@/components/landing/v2/zhivo/ZhivoChislo";
 
@@ -25,6 +26,7 @@ export function ChislaRed() {
 
 export function UspehiV3() {
   const dve = VIDEA.filter((v) => v.format === "4x5");
+  const kadar = GALERIA.find((s) => s.src.includes("gradina-kostyum")) ?? GALERIA[0];
   return (
     <section id="uspehi" className="v2-section" style={{ paddingBlock: "clamp(48px, 7vw, 96px)" }}>
       {/* 20.12.2026 — бавна зелена аврора на тъмния фон (app/v2/zhivo.css) */}
@@ -38,17 +40,17 @@ export function UspehiV3() {
 
         <ChislaRed />
 
-        <div className="mx-auto mt-8 grid max-w-[900px] gap-5 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {dve.map((v) => (
             <VideoKarta key={v.slug} v={v} kade="nachalo" />
           ))}
-        </div>
-
-        <p className="mt-7 text-sm">
-          <Link href="/uspehi" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
-            Всички успехи, видеа и галерия →
+          <Link href="/uspehi" className="pm-uspehi-vsichki sm:col-span-2 lg:col-span-1">
+            <Image src={kadar.src} alt={kadar.alt} fill sizes="(max-width: 1023px) 100vw, 350px" className="object-cover" />
+            <span className="pm-uspehi-vsichki-tekst">
+              Всички успехи, видеа и галерия <span aria-hidden>→</span>
+            </span>
           </Link>
-        </p>
+        </div>
       </div>
     </section>
   );

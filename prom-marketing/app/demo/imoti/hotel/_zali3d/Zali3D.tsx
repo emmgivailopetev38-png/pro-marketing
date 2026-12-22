@@ -9,7 +9,8 @@ import { Motor } from "./motor";
 import type { Zali3DProps } from "./tipove";
 import st from "./zali3d.module.css";
 
-export type Zali3DVatreProps = Zali3DProps & { onGreshka?: () => void };
+/** vednaga: първото показване е направо вътре в залата, без влизането през вратата */
+export type Zali3DVatreProps = Zali3DProps & { onGreshka?: () => void; vednaga?: boolean };
 
 const GLEDKI: { g: Gledka; ime: string }[] = [
   { g: "otzad", ime: "Отзад" },
@@ -49,7 +50,7 @@ export default function Zali3D(props: Zali3DVatreProps) {
       );
       const p = cb.current;
       m.zadai({ zala: p.zala, podredba: p.podredba, gosti: p.gosti, ekstri: p.ekstri });
-      m.vlez();
+      m.vlez(p.vednaga);
     } catch {
       cb.current.onGreshka?.();
       return;

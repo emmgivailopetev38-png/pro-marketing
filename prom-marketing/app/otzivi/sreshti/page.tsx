@@ -30,20 +30,22 @@ export default async function OtziviSreshtiPage() {
   return (
     <Shell>
       <Glava title="Какво казват хората на среща с нас">
-        <nav className="mt-5 flex flex-wrap gap-2" aria-label="Групи">
+        <nav className="pb-hapove mt-8" aria-label="Групи">
           {grupi.map(({ grupa, klipove }) => (
-            <a key={grupa.kluch} href={`#g-${grupa.kluch}`} className="v2-btn" style={{ minHeight: 0, padding: "8px 14px", fontSize: 13 }}>
+            <a key={grupa.kluch} href={`#g-${grupa.kluch}`} className="pb-hap">
               {grupa.ime.split(" · ")[0]} · {klipove.length}
             </a>
           ))}
         </nav>
       </Glava>
       {grupi.map(({ grupa, klipove }, gi) => (
-        <section key={grupa.kluch} id={`g-${grupa.kluch}`} className="v2-section" style={{ paddingBlock: "clamp(20px, 4vw, 40px)", scrollMarginTop: 16 }}>
+        <section key={grupa.kluch} id={`g-${grupa.kluch}`} className={`v2-section ${gi % 2 ? "pm-meko" : ""}`}>
           <div className="v2-wrap">
-            <h2 className="v2-title-plain mb-4" style={{ fontSize: "clamp(1.3rem, 3.5vw, 2rem)" }}>
-              {grupa.ime} <span style={{ color: "var(--v2-faint)", fontWeight: 500 }}>· {klipove.length}</span>
-            </h2>
+            <div className="v2-head pb-shirok">
+              <h2 className="v2-title-plain">
+                {grupa.ime.replaceAll(" · ", "\u00a0· ")} <span style={{ color: "var(--v2-cyan)" }}>· {klipove.length}</span>
+              </h2>
+            </div>
             <Mreja klipove={klipove} eagerPurvi={gi === 0 ? 2 : 0} />
           </div>
         </section>

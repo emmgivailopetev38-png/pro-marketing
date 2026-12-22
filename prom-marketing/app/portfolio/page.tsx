@@ -13,7 +13,7 @@
    (скрийншотите), lib/site/otzivi-sreshti.json (клиповете от срещите).
    ⛔ Без имена, телефони и лица на клиенти. Всяко число с източник и дата. */
 
-import "../v2/v2-design.css";
+import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -50,10 +50,10 @@ const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((
 
 const BOOKING = "/booking?utm_source=site&utm_medium=portfolio";
 
-const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации, които работят всеки ден. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
+const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
 
 export const metadata: Metadata = {
-  title: "Портфолио и резултати · гледания, запитвания, автоматизации, отзиви",
+  title: "Портфолио: видео отзиви, казуси и резултати",
   description: OPISANIE,
   alternates: { canonical: "/portfolio" },
   openGraph: {
@@ -115,44 +115,40 @@ const CSS = `
 .pf-marquee:hover .pf-marquee-track{animation-play-state:paused}
 @keyframes pf-skrol{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){.pf-marquee-track{animation:none;flex-wrap:wrap;width:auto}}
-.pf-big{font-family:var(--v2-font-title);font-weight:800;letter-spacing:-0.03em;line-height:0.95}
-.pf-snap{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.pf-snap>*{scroll-snap-align:start}
-.pf-bar{height:10px;border-radius:999px;background:var(--v2-grad-accent)}
-.pf-line{position:relative}
-.pf-line::before{content:"";position:absolute;left:83px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,var(--v2-cyan),var(--v2-violet) 70%,transparent)}
-@media (max-width:520px){.pf-line::before{left:71px}}
-.pf-dot{position:absolute;left:79px;top:9px;width:9px;height:9px;border-radius:999px;background:var(--v2-cyan);box-shadow:0 0 12px var(--v2-glow-cyan)}
-@media (max-width:520px){.pf-dot{left:67px}}
-.pf-dot.crm{background:var(--v2-violet-2);box-shadow:0 0 12px var(--v2-glow-violet)}
-.pf-dot.agent{background:var(--v2-mint);box-shadow:0 0 12px rgba(52,211,153,.55)}
-.pf-masonry{columns:1;column-gap:16px}
-@media (min-width:640px){.pf-masonry{columns:2}}
-@media (min-width:1024px){.pf-masonry{columns:3}}
-.pf-masonry>*{break-inside:avoid;margin-bottom:16px}
+.pf-dumi{columns:1;column-gap:16px}
+@media (min-width:640px){.pf-dumi{columns:2}.pf-dumi>*{break-inside:avoid;margin-bottom:16px}}
+@media (min-width:1024px){.pf-dumi{columns:3}}
+@media (max-width:639.98px){.pf-dumi{columns:auto;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:88%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--pm-line) transparent}.pf-dumi>*{scroll-snap-align:start}}
+@media (min-width:768px){.pf-3d{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.pf-3d>a:last-child:nth-child(odd){grid-column:1/-1}}
+.pf-bar{height:10px;border-radius:999px;background:var(--pm-g)}
 `;
 
 const Glava = ({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode }) => (
-  <div className="v2-head" style={{ marginBottom: "clamp(22px, 3.5vw, 36px)" }}>
+  <div className="v2-head">
     <p className="v2-eyebrow">{eyebrow}</p>
-    <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.65rem, 4.2vw, 2.7rem)", lineHeight: 1.08 }}>{title}</h2>
-    {sub && <p className="max-w-[64ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{sub}</p>}
+    <h2 className="v2-title-plain">{title}</h2>
+    {sub && <p className="v2-sub">{sub}</p>}
   </div>
 );
 
-const ZNACHKI: Record<Iztochnik, { t: string; c: string; b: string }> = {
-  nashi: { t: "📊 измерено от нас", c: "var(--v2-mint)", b: "rgba(52,211,153,.45)" },
-  klient: { t: "💬 по думите на клиента", c: "var(--v2-violet-2)", b: "rgba(167,139,250,.45)" },
-  skriinshot: { t: "📸 скрийншот на клиента", c: "var(--v2-cyan-2)", b: "rgba(103,232,249,.45)" },
+const ZNACHKI: Record<Iztochnik, string> = {
+  nashi: "📊 измерено от нас",
+  klient: "💬 по думите на клиента",
+  skriinshot: "📸 скрийншот на клиента",
 };
 
-const Znachka = ({ ot }: { ot: Iztochnik }) => (
-  <span
-    className="v2-mono inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] uppercase tracking-[0.12em]"
-    style={{ border: `1px solid ${ZNACHKI[ot].b}`, color: ZNACHKI[ot].c }}
-  >
-    {ZNACHKI[ot].t}
-  </span>
+const Znachka = ({ ot, hap = false }: { ot: Iztochnik; hap?: boolean }) => (
+  <span className={`pb-znachka ${hap ? "e-hap" : ""}`}>{ZNACHKI[ot]}</span>
+);
+
+/** Число + какво е + (по желание) уточнение. */
+const Pokazatel = ({ etiket, chislo, pod, tekst }: { etiket?: string; chislo: React.ReactNode; pod: string; tekst: string }) => (
+  <div className="v2-card flex flex-col gap-2.5">
+    {etiket && <span className="pb-etiket">{etiket}</span>}
+    {chislo}
+    <span className="pb-pod">{pod}</span>
+    <span className="pb-tekst">{tekst}</span>
+  </div>
 );
 
 export default function PortfolioPage() {
@@ -162,22 +158,22 @@ export default function PortfolioPage() {
   const maxMreja = Math.max(1, ...ORGANICHNI.po.map((p) => p.gledania));
 
   return (
-    <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
+    <div data-v2 className={`${PM_KLAS} pb`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <NavbarV2 />
-      <main data-v2 style={{ paddingTop: 90 }}>
+      <NavbarV2 light />
+      <main data-v2>
         {/* ── 1. Числата ─────────────────────────────────────────────────── */}
-        <section className="v2-section" style={{ paddingBlock: "clamp(36px, 5.5vw, 72px) clamp(20px, 3vw, 36px)" }}>
+        <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
             <p className="v2-eyebrow">Портфолио · резултати · към {REZ_KAM}</p>
-            <h1 className="v2-title mt-4" style={{ fontSize: "clamp(2.1rem, 6.2vw, 4.4rem)", lineHeight: 1.02 }}>
+            <h1 className="pm-hero-h1">
               <span className="v2-grad">{bgChislo(REKLAMI.gledania3s)}</span> гледания на видеата ни в рекламите.
             </h1>
-            <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+            <p className="pm-hero-sub">
               Отгоре {bgChislo(REKLAMI.zapitvania)} запитвания, {CRM.klienti} клиента и {AVTO_OBSHTO} автоматизации, които работят и докато спим.
               До всяко число пише откъде е и към коя дата. Клиентите разказват сами, на видео.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="pm-cta-row mt-8">
               <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
                 Избери час · 60 минути <span className="v2-arrow">→</span>
               </Link>
@@ -188,39 +184,34 @@ export default function PortfolioPage() {
 
             <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {chisla.map((c) => (
-                <div key={c.tekst} className="v2-card flex flex-col gap-1.5 p-4 sm:p-5">
-                  <Broyach do={c.do} pokaz={c.pokaz} className="v2-grad pf-big whitespace-nowrap text-[clamp(1.2rem,2.7vw,2.05rem)]" />
-                  <span className="text-[13.5px] font-semibold leading-snug sm:text-[14px]" style={{ color: "var(--v2-ink)" }}>{c.tekst}</span>
-                  <span className="v2-mono mt-auto pt-1 text-[10px] uppercase tracking-[0.13em]" style={{ color: "var(--v2-faint)" }}>{c.iztochnik}</span>
+                <div key={c.tekst} className="v2-card flex flex-col gap-2">
+                  <Broyach do={c.do} pokaz={c.pokaz} className="pb-chislo e-l whitespace-nowrap" />
+                  <span className="pb-pod">{c.tekst}</span>
+                  <span className="pb-izt mt-auto pt-1">{c.iztochnik}</span>
                 </div>
               ))}
             </div>
-            <p className="v2-mono mt-4 text-[11px] leading-relaxed" style={{ color: "var(--v2-faint)" }}>
+            <p className="pb-izt mt-5 max-w-[90ch]">
               Meta Ads, нашият CRM и статистиката на профилите · проверено на {REZ_KAM} · доларите по курса на ЕЦБ · в клиентските акаунти броим само времето, откакто ги водим · как броим е най-долу
             </p>
 
-            <nav className="-mx-4 mt-8 overflow-x-auto px-4" aria-label="На тази страница">
-              <div className="flex w-max gap-2">
-                {NAVIGACIA.map(([href, t]) => (
-                  <a key={href} href={href} className="v2-btn" style={{ minHeight: 0, padding: "8px 15px", fontSize: 13.5 }}>
-                    {t}
-                  </a>
-                ))}
-              </div>
+            <nav className="pb-hapove mt-8" aria-label="На тази страница">
+              {NAVIGACIA.map(([href, tekst]) => (
+                <a key={href} href={href} className="pb-hap">
+                  {tekst}
+                </a>
+              ))}
             </nav>
           </div>
-        </section>
 
-        {/* Сферите */}
-        <section aria-label="Сферите на клиентите ни" className="pb-4">
-          <div className="pf-marquee">
+          {/* Сферите */}
+          <div role="group" aria-label="Сферите на клиентите ни" className="pf-marquee mt-10">
             <div className="pf-marquee-track py-2">
               {[...SFERI, ...SFERI].map((s, i) => (
                 <span
                   key={`${s}-${i}`}
                   aria-hidden={i >= SFERI.length}
-                  className="v2-mono whitespace-nowrap rounded-full px-4 py-2 text-[12.5px]"
-                  style={{ border: "1px solid var(--v2-line)", color: "var(--v2-muted)", background: "var(--v2-glass)" }}
+                  className="pb-hap e-stat whitespace-nowrap"
                 >
                   {s}
                 </span>
@@ -230,33 +221,33 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 2. Клиентите на видео ──────────────────────────────────────── */}
-        <section id="klientite" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="klientite" className="v2-section">
           <div className="v2-wrap">
             <Glava
               eyebrow="📍 Реални кадри · със звук"
               title={<>Клиентите разказват <span className="v2-grad">с техните думи</span></>}
               sub="Натисни ▶ и чуй. Числото над всяко видео е това, което клиентът казва в него. Където сме мерили ние, пише го в казусите по-долу."
             />
-            <div className="pf-snap -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            <div className="pb-red e-4 e-ednakvi">
               {VIDEO_OTZIVI.map(({ k, chislo, pod }) => (
-                <article key={k.id} className="v2-card flex w-[78vw] max-w-[320px] shrink-0 flex-col gap-3 p-3 sm:p-4 lg:w-auto lg:max-w-none" style={{ transform: "none" }}>
+                <article key={k.id} className="v2-card flex flex-col gap-3.5" style={{ padding: 16 }}>
                   <div>
-                    <p className="v2-grad pf-big text-[clamp(1.7rem,3.4vw,2.3rem)]">{chislo}</p>
-                    <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--v2-ink)" }}>{pod}</p>
+                    <p className="pb-chislo e-m whitespace-nowrap">{chislo}</p>
+                    <p className="pb-pod mt-1.5">{pod}</p>
                   </div>
                   <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "9 / 16", background: "#000" }}>
                     <video controls playsInline preload="none" poster={k.poster} className="h-full w-full object-cover" aria-label={`Видео отзив: ${k.who}, ${k.role}`}>
                       <source src={k.video} type="video/mp4" />
                     </video>
                   </div>
-                  <p className="text-[14.5px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{k.quote}“</p>
-                  <p className="mt-auto text-[12.5px] leading-snug" style={{ color: "var(--v2-muted)" }}>
+                  <p className="text-[16.5px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{k.quote}“</p>
+                  <p className="mt-auto text-[14.5px] leading-snug" style={{ color: "var(--v2-muted)" }}>
                     {k.who} · {k.role} · {k.len}
                   </p>
                 </article>
               ))}
             </div>
-            <p className="mt-6 text-[14px]" style={{ color: "var(--v2-muted)" }}>
+            <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Пълните истории и какво направихме за всеки:{" "}
               <Link href="/otzivi" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
                 видео отзивите
@@ -267,7 +258,7 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 3. Гледанията ──────────────────────────────────────────────── */}
-        <section id="gledania" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="gledania" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
               eyebrow="Гледания"
@@ -275,49 +266,49 @@ export default function PortfolioPage() {
               sub="Рекламите са платени, профилите не са. Показваме и двете отделно, за да е ясно кое откъде идва."
             />
 
-            <div className="grid gap-4 lg:grid-cols-3">
-              <div className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-cyan)" }}>Рекламите в Meta</span>
-                <Broyach do={REKLAMI.pokazvania} pokaz={mln(REKLAMI.pokazvania)} className="v2-grad pf-big whitespace-nowrap text-[clamp(1.7rem,3.6vw,2.9rem)]" />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>показвания на рекламите</span>
-                <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Колко пъти рекламата е излязла на нечий екран.</span>
-              </div>
-              <div className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-cyan)" }}>Рекламите в Meta</span>
-                <Broyach do={REKLAMI.gledania3s} pokaz={mln(REKLAMI.gledania3s)} className="v2-grad pf-big whitespace-nowrap text-[clamp(1.7rem,3.6vw,2.9rem)]" />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>гледания на видеата над 3 секунди</span>
-                <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Човекът е спрял да скролва и е гледал.</span>
-              </div>
-              <div className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-cyan)" }}>Рекламите в Meta</span>
-                <Broyach do={REKLAMI.thruplay} className="v2-grad pf-big whitespace-nowrap text-[clamp(1.7rem,3.6vw,2.9rem)]" />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>гледания докрай или поне 15 секунди</span>
-                <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Това са хората, които са чули цялото послание.</span>
-              </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              <Pokazatel
+                etiket="Рекламите в Meta"
+                chislo={<Broyach do={REKLAMI.pokazvania} pokaz={mln(REKLAMI.pokazvania)} className="pb-chislo e-xl whitespace-nowrap" />}
+                pod="показвания на рекламите"
+                tekst="Колко пъти рекламата е излязла на нечий екран."
+              />
+              <Pokazatel
+                etiket="Рекламите в Meta"
+                chislo={<Broyach do={REKLAMI.gledania3s} pokaz={mln(REKLAMI.gledania3s)} className="pb-chislo e-xl whitespace-nowrap" />}
+                pod="гледания на видеата над 3 секунди"
+                tekst="Човекът е спрял да скролва и е гледал."
+              />
+              <Pokazatel
+                etiket="Рекламите в Meta"
+                chislo={<Broyach do={REKLAMI.thruplay} className="pb-chislo e-xl whitespace-nowrap" />}
+                pod="гледания докрай или поне 15 секунди"
+                tekst="Това са хората, които са чули цялото послание."
+              />
             </div>
 
             {ORGANICHNI.obshto > 0 && (
-              <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.35fr]">
-                <div className="v2-card flex flex-col gap-4 p-5 sm:p-6">
+              <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_1.35fr]">
+                <div className="v2-card flex min-w-0 flex-col gap-6">
                   <div>
-                    <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-mint)" }}>Профилите ни · без платена реклама</span>
+                    <span className="pb-etiket">Профилите ни · без платена реклама</span>
                     <div className="mt-2">
                       <Broyach
                         do={ORGANICHNI.obshto}
                         pokaz={ORGANICHNI.obshto >= 1_000_000 ? mln(ORGANICHNI.obshto) : undefined}
-                        className="v2-grad pf-big whitespace-nowrap text-[clamp(1.7rem,3.6vw,2.9rem)]"
+                        className="pb-chislo e-xl whitespace-nowrap"
                       />
                     </div>
-                    <p className="mt-1 text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>
+                    <p className="pb-pod mt-2">
                       гледания на {bgChislo(ORGANICHNI.posta)} публикации в 4 профила
                     </p>
                   </div>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-1 flex-col justify-around gap-4">
                     {ORGANICHNI.po.map((p) => (
                       <div key={p.mreja}>
-                        <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+                        <div className="flex items-baseline justify-between gap-3 text-[16px]">
                           <span style={{ color: "var(--v2-ink)" }}>{p.mreja}</span>
-                          <span className="v2-mono" style={{ color: "var(--v2-muted)" }}>{bgChislo(p.gledania)}</span>
+                          <span className="font-semibold tabular-nums" style={{ color: "var(--v2-ink)" }}>{bgChislo(p.gledania)}</span>
                         </div>
                         <div className="mt-1.5 h-[10px] w-full rounded-full" style={{ background: "var(--v2-glass-2)" }}>
                           <div className="pf-bar" style={{ width: `${Math.max(2, (p.gledania / maxMreja) * 100)}%` }} />
@@ -325,22 +316,22 @@ export default function PortfolioPage() {
                       </div>
                     ))}
                   </div>
-                  <p className="mt-auto text-[12.5px] leading-relaxed" style={{ color: "var(--v2-faint)" }}>
+                  <p className="pb-izt">
                     Пускаме ги по график, до 4 на ден. Повечето са AI уроци и истински моменти от срещи, където събеседникът е скрит.
                   </p>
                 </div>
-                <div className="v2-card flex flex-col gap-3 p-5 sm:p-6">
-                  <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-mint)" }}>Най-гледаните ни видеа</span>
-                  <ol className="flex flex-col gap-2.5">
+                <div className="v2-card flex min-w-0 flex-col gap-3">
+                  <span className="pb-etiket">Най-гледаните ни видеа</span>
+                  <ol className="flex flex-1 flex-col justify-between gap-1">
                     {ORGANICHNI.top.map((t, i) => (
                       <li key={t.url}>
-                        <a href={t.url} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-[var(--v2-glass-2)]">
-                          <span className="v2-mono w-6 shrink-0 pt-0.5 text-[12px]" style={{ color: "var(--v2-faint)" }}>{String(i + 1).padStart(2, "0")}</span>
+                        <a href={t.url} target="_blank" rel="noopener noreferrer" className="group -mx-2 flex items-start gap-3 rounded-xl p-2 transition hover:bg-[var(--v2-glass-2)]">
+                          <span className="w-6 shrink-0 pt-0.5 text-[13.5px] tabular-nums" style={{ color: "var(--v2-faint)" }}>{String(i + 1).padStart(2, "0")}</span>
                           <span className="min-w-0 flex-1">
-                            <span className="line-clamp-2 text-[14px] leading-snug" style={{ color: "var(--v2-ink)" }}>{t.tekst}</span>
-                            <span className="v2-mono mt-0.5 block text-[11px]" style={{ color: "var(--v2-faint)" }}>{t.mreja} · {t.data} ↗</span>
+                            <span className="block text-[16px] leading-snug" style={{ color: "var(--v2-ink)" }}>{t.tekst}</span>
+                            <span className="pb-izt mt-0.5 block">{t.mreja} · {t.data} ↗</span>
                           </span>
-                          <span className="v2-grad pf-big shrink-0 text-[clamp(1.05rem,2.4vw,1.35rem)]">{bgChislo(t.gledania)}</span>
+                          <span className="pb-chislo e-s shrink-0">{bgChislo(t.gledania)}</span>
                         </a>
                       </li>
                     ))}
@@ -349,19 +340,19 @@ export default function PortfolioPage() {
               </div>
             )}
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-violet-2)" }}>Клиент · строител на къщи</span>
-                <p className="pf-big text-[clamp(1.8rem,4.2vw,2.7rem)]" style={{ color: "var(--v2-ink)" }}>
-                  20 хил. <span style={{ color: "var(--v2-faint)" }}>→</span> <span className="v2-grad">≈ 700 хил.</span>
+            <div className="mt-5 grid gap-5 md:grid-cols-2">
+              <div className="v2-card flex flex-col gap-2.5">
+                <span className="pb-etiket">Клиент · строител на къщи</span>
+                <p className="pb-chislo e-l">
+                  20 хил. <span aria-hidden style={{ color: "var(--v2-faint)" }}>→</span> ≈ 700 хил.
                 </p>
-                <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>гледания: преди за няколко месеца, сега за един месец</span>
+                <span className="pb-pod">гледания: преди за няколко месеца, сега за един месец</span>
                 <span className="mt-1"><Znachka ot="klient" /></span>
               </div>
-              <div className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                <span className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-violet-2)" }}>Клиент · терапевт, менторската програма</span>
-                <p className="v2-grad pf-big text-[clamp(1.8rem,4.2vw,2.7rem)]">278 000</p>
-                <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>гледания на един клип във Facebook, направен с AI, без платена реклама</span>
+              <div className="v2-card flex flex-col gap-2.5">
+                <span className="pb-etiket">Клиент · терапевт, менторската програма</span>
+                <p className="pb-chislo e-l">278 000</p>
+                <span className="pb-pod">гледания на един клип във Facebook, направен с AI, без платена реклама</span>
                 <span className="mt-1"><Znachka ot="skriinshot" /></span>
               </div>
             </div>
@@ -369,38 +360,38 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 4. Казусите ────────────────────────────────────────────────── */}
-        <section id="kazusi" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="kazusi" className="v2-section">
           <div className="v2-wrap">
             <Glava
               eyebrow="Казуси"
               title={<>Какво имаше, какво построихме, <span className="v2-grad">какво стана</span></>}
-              sub={<>Всяко число има значка: <Znachka ot="nashi" /> е от нашите данни, <Znachka ot="klient" /> е казано от клиента на видео, <Znachka ot="skriinshot" /> е от негов скрийншот. Където не сме мерили, го пише.</>}
+              sub={<>Всяко число има значка: <Znachka ot="nashi" hap /> е от нашите данни, <Znachka ot="klient" hap /> е казано от клиента на видео, <Znachka ot="skriinshot" hap /> е от негов скрийншот. Където не сме мерили, го пише.</>}
             />
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="pb-dve">
               {KAZUSI.map((z, i) => (
-                <article key={z.id} id={`kazus-${z.id}`} className={`v2-card flex flex-col gap-4 p-5 sm:p-7 ${KAZUSI.length % 2 === 1 && i === KAZUSI.length - 1 ? "lg:col-span-2" : ""}`} style={{ transform: "none", scrollMarginTop: 80 }}>
-                  <p className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-cyan)" }}>{z.koi}</p>
-                  <dl className="grid gap-3 text-[14.5px] leading-relaxed">
+                <article key={z.id} id={`kazus-${z.id}`} className="v2-card flex flex-col gap-5" style={{ scrollMarginTop: 96 }}>
+                  <h3 className="text-[clamp(20px,1vw+14px,25px)] leading-tight" style={{ color: "var(--v2-ink)" }}>{z.koi}</h3>
+                  <dl className="grid gap-4 text-[16.5px] leading-relaxed">
                     <div>
-                      <dt className="v2-mono text-[10.5px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-faint)" }}>Преди</dt>
-                      <dd style={{ color: "var(--v2-muted)" }}>{z.problem}</dd>
+                      <dt className="pb-etiket e-tih">Преди</dt>
+                      <dd className="mt-1" style={{ color: "var(--v2-muted)" }}>{z.problem}</dd>
                     </div>
                     <div>
-                      <dt className="v2-mono text-[10.5px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-faint)" }}>Какво построихме</dt>
-                      <dd style={{ color: "var(--v2-ink)" }}>{z.napravihme}</dd>
+                      <dt className="pb-etiket e-tih">Какво построихме</dt>
+                      <dd className="mt-1" style={{ color: "var(--v2-ink)" }}>{z.napravihme}</dd>
                     </div>
                   </dl>
-                  <div className={`grid grid-cols-2 gap-3 ${KAZUSI.length % 2 === 1 && i === KAZUSI.length - 1 ? "lg:grid-cols-4" : ""}`}>
+                  <div className={`mt-auto grid grid-cols-2 gap-3 ${KAZUSI.length % 2 === 1 && i === KAZUSI.length - 1 ? "lg:grid-cols-4" : ""}`}>
                     {z.rezultati.map((r) => (
-                      <div key={r.tekst} className="flex flex-col gap-1 rounded-xl p-3" style={{ background: "var(--v2-glass-2)", border: "1px solid var(--v2-line)" }}>
-                        <span className={`v2-grad pf-big ${r.chislo.length > 9 ? "text-[clamp(1.05rem,2.2vw,1.3rem)]" : "text-[clamp(1.3rem,3vw,1.75rem)]"}`}>{r.chislo}</span>
-                        <span className="text-[12.5px] leading-snug" style={{ color: "var(--v2-ink)" }}>{r.tekst}</span>
-                        <span className="mt-auto pt-1"><Znachka ot={r.ot} /></span>
+                      <div key={r.tekst} className="pb-vutre flex min-w-0 flex-col gap-1.5">
+                        <span className={`pb-chislo ${r.chislo.length > 9 ? "e-s" : "e-m"}`}>{r.chislo}</span>
+                        <span className="text-[15px] leading-snug" style={{ color: "var(--v2-ink)" }}>{r.tekst}</span>
+                        <span className="mt-auto pt-1 leading-snug"><Znachka ot={r.ot} /></span>
                       </div>
                     ))}
                   </div>
                   {(z.chesten || z.otziv) && (
-                    <p className="mt-auto text-[12.5px] leading-relaxed" style={{ color: "var(--v2-faint)" }}>
+                    <p className="text-[14.5px] leading-relaxed" style={{ color: "var(--v2-faint)" }}>
                       {z.chesten}
                       {z.otziv && (
                         <>
@@ -419,77 +410,77 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 5. Автоматизациите ─────────────────────────────────────────── */}
-        <section id="avtomatizacii" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="avtomatizacii" className="v2-section pm-tamno">
           <div className="v2-wrap">
             <Glava
               eyebrow="Автоматизации · на живо"
               title={<>{AVTO_OBSHTO} автоматизации работят всеки ден. <span className="v2-grad">Ето едно тяхно денонощие.</span></>}
               sub={`${AVTOMATIZACII.zadachi} AI задачи по график, ${AVTOMATIZACII.procesi} автоматични процеса в CRM-а и ${AVTOMATIZACII.agenti} AI асистента в Telegram. Това са истинските часове от нашата фирма, само без имената на клиентите.`}
             />
-            <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-              <ol className="pf-line v2-card flex flex-col gap-4 p-5 sm:p-7">
-                {DENONOSHTIE.map((s, i) => (
-                  <li key={`${s.chas}-${i}`} className="relative grid grid-cols-[64px_1fr] items-start gap-6 sm:grid-cols-[76px_1fr]">
-                    <span className="v2-mono pt-0.5 text-right text-[12.5px] font-semibold" style={{ color: s.tip === "agent" ? "var(--v2-mint)" : s.tip === "crm" ? "var(--v2-violet-2)" : "var(--v2-cyan)" }}>
-                      {s.chas}
-                    </span>
-                    <span className={`pf-dot ${s.tip === "zadacha" ? "" : s.tip}`} aria-hidden />
-                    <span className="text-[14.5px] leading-relaxed" style={{ color: "var(--v2-ink)" }}>{s.kakvo}</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="flex flex-col gap-4">
-                <div className="v2-card flex flex-col gap-1.5 p-5 sm:p-6">
-                  <Broyach do={CRM.avtoSabitia} className="v2-grad pf-big text-[clamp(2rem,4.6vw,3rem)]" />
-                  <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>автоматични действия в CRM-а от 20 август</span>
-                  <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Напомняния, обаждания, оферти, имейли и отчети, без човек да натиска.</span>
-                </div>
-                <div className="v2-card flex flex-col gap-1.5 p-5 sm:p-6">
-                  <Broyach do={CRM.zapisiOtAI} className="v2-grad pf-big text-[clamp(2rem,4.6vw,3rem)]" />
-                  <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>записа в картоните на клиентите, направени от AI</span>
-                  <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Кой какво е казал, какво сме обещали и кога е следващата стъпка.</span>
-                </div>
-                <div className="v2-card flex flex-col gap-1.5 p-5 sm:p-6">
-                  <Broyach do={CRM.videaZaOdobrenie} className="v2-grad pf-big text-[clamp(2rem,4.6vw,3rem)]" />
-                  <span className="text-[14px] font-semibold" style={{ color: "var(--v2-ink)" }}>видеа пратени на клиенти за одобрение с един клик</span>
-                  <span className="text-[13px]" style={{ color: "var(--v2-muted)" }}>Клиентът гледа от телефона, одобрява, видеото излиза само по график.</span>
-                </div>
-                <p className="v2-mono text-[11px] leading-relaxed" style={{ color: "var(--v2-faint)" }}>
-                  🟦 AI задача · 🟪 процес в CRM-а · 🟩 AI асистент · данни от CRM-а и графика на задачите, {REZ_KAM}
-                </p>
-              </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              <Pokazatel
+                chislo={<Broyach do={CRM.avtoSabitia} className="pb-chislo e-xl" />}
+                pod="автоматични действия в CRM-а от 20 август"
+                tekst="Напомняния, обаждания, оферти, имейли и отчети, без човек да натиска."
+              />
+              <Pokazatel
+                chislo={<Broyach do={CRM.zapisiOtAI} className="pb-chislo e-xl" />}
+                pod="записа в картоните на клиентите, направени от AI"
+                tekst="Кой какво е казал, какво сме обещали и кога е следващата стъпка."
+              />
+              <Pokazatel
+                chislo={<Broyach do={CRM.videaZaOdobrenie} className="pb-chislo e-xl" />}
+                pod="видеа пратени на клиенти за одобрение с един клик"
+                tekst="Клиентът гледа от телефона, одобрява, видеото излиза само по график."
+              />
             </div>
+            {/* 22.12.2026: списъкът е в две колони на цял ред; до три карти оставаше половин празна колона. */}
+            <ol className="pb-den v2-card mt-5">
+              {DENONOSHTIE.map((s, i) => (
+                <li key={`${s.chas}-${i}`}>
+                  <span className="pb-chas">{s.chas}</span>
+                  <span className={`pb-tochka ${s.tip === "zadacha" ? "" : s.tip}`} aria-hidden />
+                  <span>{s.kakvo.replaceAll("CRM-а", "CRM\u2011а")}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="pb-legenda">
+              <span><i className="pb-tochka" aria-hidden /> AI задача</span>
+              <span><i className="pb-tochka crm" aria-hidden /> процес в CRM-а</span>
+              <span><i className="pb-tochka agent" aria-hidden /> AI асистент</span>
+              <span>данни от CRM-а и графика на задачите, {REZ_KAM}</span>
+            </p>
           </div>
         </section>
 
         {/* ── 6. Системите ───────────────────────────────────────────────── */}
-        <section id="sistemi" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="sistemi" className="v2-section">
           <div className="v2-wrap">
             <Glava
               eyebrow="Системите"
               title={<>Системите, които строим, <span className="v2-grad">вече работят при нас</span></>}
               sub="Първо ги пускаме в нашата фирма, после при клиентите. Числото под всяка е колко е свършила досега."
             />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {SISTEMI_RABOTQT.map((s) => (
-                <div key={s.ime} className="v2-card flex flex-col gap-2 p-5 sm:p-6">
-                  <span className="text-[17px] font-bold" style={{ color: "var(--v2-ink)" }}>{s.ime}</span>
-                  <span className="text-[14px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{s.kakvo}</span>
+                <div key={s.ime} className="v2-card flex flex-col gap-2.5">
+                  <h3 className="text-[20px]" style={{ color: "var(--v2-ink)" }}>{s.ime}</h3>
+                  <span className="pb-tekst">{s.kakvo}</span>
                   {s.chislo && (
-                    <span className="v2-mono mt-auto pt-2 text-[12px] font-semibold" style={{ color: "var(--v2-cyan)" }}>{s.chislo}</span>
+                    <span className="mt-auto pt-2 text-[15px] font-semibold" style={{ color: "var(--v2-cyan)" }}>{s.chislo}</span>
                   )}
                 </div>
               ))}
             </div>
 
-            <h3 className="mt-12 text-[clamp(1.2rem,2.6vw,1.55rem)] font-bold" style={{ color: "var(--v2-ink)" }}>Как изглеждат в действие, със звук</h3>
-            <p className="mt-1 max-w-[62ch] text-[14.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+            <h3 className="pm-h3 mt-16">Как изглеждат в действие, със звук</h3>
+            <p className="pb-tekst mt-2 max-w-[62ch]">
               AI звъни на ново запитване, командният център на фирмата и пълен отчет с глас. Гласовете с AI са обозначени в самото видео.
             </p>
-            <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="pb-red e-ravni mt-7">
               {vDeistvie.map((v) => <VideoKarta key={v.slug} v={v} kade="portfolio" />)}
             </div>
-            <p className="mt-6 text-[14px]" style={{ color: "var(--v2-muted)" }}>
+            <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Пробвай сам:{" "}
               <Link href="/demo" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
                 живите демота
@@ -504,49 +495,43 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 6б. 3D демотата (анонимни, lib/site/demota3d.ts) ───────────── */}
-        <section id="3d" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="3d" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
               eyebrow="3D демота · пробвай сам"
               title={<>Влез вътре и разгледай. <span className="v2-grad">Демотата ни в 3D.</span></>}
               sub="Правим ги за конкретни фирми. Тук са анонимни копия с примерни данни, без имената на клиентите. Работят от телефона."
             />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="pf-3d grid gap-5">
               {DEMOTA_3D.map((d) => (
                 <Link
                   key={d.slug}
                   href={d.href}
-                  className="pf-3d v2-card group flex flex-col overflow-hidden !p-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1"
+                  className="v2-card group flex flex-col" style={{ padding: 0 }}
                 >
-                  <div className="relative aspect-[8/5] w-full overflow-hidden" style={{ background: "var(--v2-bg-2)" }}>
+                  <div className="relative aspect-[8/5] w-full overflow-hidden" style={{ background: "var(--pm-soft)" }}>
                     <Image
                       src={d.korica}
                       alt={`${d.ime}: кадър от демото`}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 570px"
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                    <span className="v2-mono absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
-                      3D · примерни данни
-                    </span>
                   </div>
-                  <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
-                    <span className="v2-mono text-[11.5px] uppercase tracking-wider" style={{ color: "var(--v2-faint)" }}>
-                      За {d.zaKogo}
+                  <div className="flex flex-1 flex-col gap-2.5 p-5 sm:p-7">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <span className="pm-h3">{d.ime}</span>
+                      <span className="pb-znachka e-hap">3D · примерни данни</span>
                     </span>
-                    <span className="text-[18px] font-bold" style={{ color: "var(--v2-ink)" }}>{d.ime}</span>
-                    <span className="text-[14.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{d.kakvo}</span>
-                    {d.ai && (
-                      <span className="text-[12.5px]" style={{ color: "var(--v2-faint)" }}>🤖 {d.ai}</span>
-                    )}
-                    <span className="mt-auto inline-flex min-h-[44px] items-center gap-1.5 pt-2 text-[15px] font-semibold" style={{ color: "var(--v2-cyan)" }}>
-                      Влез в демото <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
-                    </span>
+                    <span className="text-[15px] font-semibold leading-snug" style={{ color: "var(--v2-cyan)" }}>За {d.zaKogo}</span>
+                    <span className="pb-tekst">{d.kakvo}</span>
+                    {d.ai && <span className="pb-izt">🤖 {d.ai}</span>}
+                    <span className="mt-auto pt-2"><span className="pm-link">Влез в демото <span aria-hidden className="ml-1.5 transition-transform group-hover:translate-x-1">→</span></span></span>
                   </div>
                 </Link>
               ))}
             </div>
-            <p className="mt-6 text-[14px]" style={{ color: "var(--v2-muted)" }}>
+            <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Искаш такова за твоята фирма?{" "}
               <Link href={BOOKING} className="inline-flex min-h-[44px] items-center text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
                 Запази безплатен разговор
@@ -557,46 +542,51 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 7. Думите на хората ────────────────────────────────────────── */}
-        <section id="dumi" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="dumi" className="v2-section">
           <div className="v2-wrap">
             <Glava
               eyebrow={`Отзиви · ${OTZIVI.length} съобщения + ${dumi.length} момента от срещи`}
               title={<>Какво ни пишат и казват, <span className="v2-grad">дума по дума</span></>}
               sub="Съобщенията са истински скрийншоти, без имената. Цитатите са от записи на срещи: на видеото е Ивайло, човекът е без име и лице, гласът му е променен."
             />
-            <div className="pf-masonry">
+            {/* 22.12.2026: думите се четат като текст; снимката на съобщението е доказателството под тях. */}
+            <div className="pm-otzs-grid">
               {OTZIVI.map((o) => (
-                <figure key={o.id} className="v2-card overflow-hidden p-3" style={{ transform: "none" }}>
+                <figure key={o.id} className="pm-otzs">
+                  <blockquote className="pm-otzs-q">„{o.text}“</blockquote>
                   <Image
                     src={o.snimka.src}
                     width={o.snimka.width}
                     height={o.snimka.height}
-                    alt={o.text}
+                    alt={`Оригиналното съобщение от клиента (${o.kanal})`}
                     loading="lazy"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                    className="h-auto w-full rounded-lg"
+                    sizes="(max-width: 899px) 92vw, 540px"
+                    className="pm-otzs-img"
                   />
-                  <figcaption className="v2-mono mt-2 text-[11px]" style={{ color: "var(--v2-faint)" }}>
-                    {o.etiket} · {o.kanal} · {o.data}
+                  <figcaption className="pm-otzs-who">
+                    <span>{o.etiket}</span>
+                    <span className="pm-otzs-kanal">{o.kanal} · {o.data}</span>
                   </figcaption>
                 </figure>
               ))}
+            </div>
+            <div className="pf-dumi mt-5">
               {dumi.map((k) => (
-                <Link key={k.id} href={patKlip(k.id)} className="v2-card group flex gap-3 p-4 transition" style={{ transform: "none" }}>
-                  <span className="relative block h-[96px] w-[54px] shrink-0 overflow-hidden rounded-lg" style={{ background: "#000" }}>
-                    <Image src={patKorica(k.id)} alt="" fill loading="lazy" sizes="54px" className="object-cover" />
-                    <span className="absolute inset-0 flex items-center justify-center text-[16px] text-white/90">▶</span>
+                <Link key={k.id} href={patKlip(k.id)} className="v2-card flex items-center gap-4" style={{ padding: 16 }}>
+                  <span className="relative block h-[128px] w-[72px] shrink-0 overflow-hidden rounded-lg" style={{ background: "var(--pm-dark)" }}>
+                    <Image src={patKorica(k.id)} alt="" fill loading="lazy" sizes="72px" className="object-cover" />
+                    <span aria-hidden className="pb-play absolute bottom-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full pl-0.5 text-[11px]">▶</span>
                   </span>
-                  <span className="flex min-w-0 flex-col gap-1.5">
-                    <span className="text-[14.5px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{citat(k)}“</span>
-                    <span className="v2-mono text-[10.5px] uppercase tracking-[0.12em]" style={{ color: k.vid === "otziv" ? "var(--v2-mint)" : "var(--v2-violet-2)" }}>
+                  <span className="flex min-w-0 flex-col gap-2">
+                    <span className="text-[16px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{citat(k)}“</span>
+                    <span className="pb-izt">
                       {k.vid === "otziv" ? "⭐ клиент" : "😮 на среща"} · {k.etiket}
                     </span>
                   </span>
                 </Link>
               ))}
             </div>
-            <p className="mt-4 text-[14px]" style={{ color: "var(--v2-muted)" }}>
+            <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Всички {SRESHTI_KLIPOVE.length} клипа от срещите, по групи:{" "}
               <Link href="/otzivi/sreshti" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
                 отзиви от срещите
@@ -607,7 +597,7 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 8. Цялата работа ───────────────────────────────────────────── */}
-        <section id="rabota" className="v2-section" style={{ paddingBlock: "clamp(44px, 6vw, 88px)", scrollMarginTop: 80 }}>
+        <section id="rabota" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
               eyebrow={`Работата · ${VIDEA.length} видеа · ${SISTEMI.length} екрана`}
@@ -619,11 +609,11 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 9. Как броим ───────────────────────────────────────────────── */}
-        <section id="kak-broim" className="v2-section" style={{ paddingBlock: "clamp(36px, 5vw, 64px)", scrollMarginTop: 80 }}>
+        <section id="kak-broim" className="v2-section" style={{ paddingBottom: 0 }}>
           <div className="v2-wrap">
-            <div className="v2-card p-5 sm:p-7" style={{ transform: "none" }}>
-              <p className="v2-eyebrow">Как броим</p>
-              <ul className="mt-4 grid gap-2.5 text-[13.5px] leading-relaxed sm:grid-cols-2" style={{ color: "var(--v2-muted)" }}>
+            <div className="v2-card">
+              <h2 className="pm-h3">Как броим</h2>
+              <ul className="mt-5 grid gap-x-10 gap-y-4 text-[15px] leading-relaxed md:grid-cols-2" style={{ color: "var(--v2-muted)" }}>
                 <li>• Рекламите: Meta Ads Manager, сбор от {REKLAMI.akaunti} рекламни акаунта, нашите и на клиенти. В клиентските броим само времето, откакто ги водим. Бюджетът е долна граница.</li>
                 <li>• Доларите са в евро по курса на ЕЦБ от 17.12.2026. Нищо не е закръглено нагоре: при 30 367 € пише „30 000+ €“.</li>
                 <li>• Гледания над 3 секунди и „докрай или поне 15 секунди“ (ThruPlay) са метриките на Meta. Показване е всяко излизане на рекламата на екран.</li>
@@ -636,18 +626,18 @@ export default function PortfolioPage() {
         </section>
 
         {/* ── 10. Призивът ───────────────────────────────────────────────── */}
-        <section id="krai" className="v2-section" style={{ paddingBlock: "clamp(48px, 7vw, 96px)" }}>
+        <section id="krai" className="v2-section">
           <div className="v2-wrap">
-            <div className="v2-card flex flex-col items-start gap-5 p-7 sm:p-10" style={{ transform: "none" }}>
+            <div className="pm-tamno pb-panel">
               <p className="v2-eyebrow">Следващата стъпка</p>
-              <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.8vw, 2.5rem)" }}>Искаш същите числа в твоята фирма?</h2>
-              <p className="max-w-[58ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+              <h2 className="v2-title-plain">Искаш същите числа в твоята фирма?</h2>
+              <p className="v2-sub">
                 60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
               </p>
               <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
                 Избери час <span className="v2-arrow">→</span>
               </Link>
-              <p className="text-[13px]" style={{ color: "var(--v2-faint)" }}>
+              <p className="text-[14.5px]" style={{ color: "var(--v2-faint)" }}>
                 Резултатите зависят от фирмата и от работата с нас. Не обещаваме числа, показваме какво вече сме направили.
               </p>
             </div>
@@ -655,7 +645,7 @@ export default function PortfolioPage() {
         </section>
       </main>
       <LepkavButon href={BOOKING} skriiNad="krai" />
-      <FooterV2 />
+      <FooterV2 light />
     </div>
   );
 }

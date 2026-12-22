@@ -15,37 +15,31 @@ export function RobotSilhouette({ id = "rs", className }: { id?: string; classNa
       aria-label="Силует на хуманоиден робот — скоро"
     >
       <defs>
-        <radialGradient id={g("back")} cx="50%" cy="42%" r="55%">
-          <stop offset="0" stopColor="#22d3ee" stopOpacity="0.34" />
-          <stop offset="0.45" stopColor="#7c3aed" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#04060d" stopOpacity="0" />
+        <radialGradient id={g("back")} cx="50%" cy="38%" r="58%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={g("body")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f1830" />
-          <stop offset="1" stopColor="#04060d" />
+        {/* 22.12.2026: зелената гама на сайта; светлината идва отгоре вляво */}
+        <linearGradient id={g("body")} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stopColor="#3f9a63" />
+          <stop offset="0.45" stopColor="#1b6a3d" />
+          <stop offset="1" stopColor="#0f3b22" />
         </linearGradient>
         <linearGradient id={g("rim")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#22d3ee" stopOpacity="0.9" />
-          <stop offset="0.5" stopColor="#22d3ee" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#a78bfa" stopOpacity="0.8" />
+          <stop offset="0" stopColor="#cdeccf" />
+          <stop offset="0.5" stopColor="#cdeccf" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#cdeccf" stopOpacity="0.7" />
         </linearGradient>
         <linearGradient id={g("visor")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0891b2" />
-          <stop offset="0.5" stopColor="#67e8f9" />
-          <stop offset="1" stopColor="#7c3aed" />
+          <stop offset="0" stopColor="#2e9e5b" />
+          <stop offset="0.5" stopColor="#cdeccf" />
+          <stop offset="1" stopColor="#2e9e5b" />
         </linearGradient>
         <linearGradient id={g("scan")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#67e8f9" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#67e8f9" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#67e8f9" stopOpacity="0" />
+          <stop offset="0" stopColor="#cdeccf" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#cdeccf" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#cdeccf" stopOpacity="0" />
         </linearGradient>
-        <filter id={g("glow")} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
         <clipPath id={g("shape")}>
           <path d={HEAD} />
           <rect x="140" y="178" width="40" height="40" rx="6" />
@@ -55,31 +49,37 @@ export function RobotSilhouette({ id = "rs", className }: { id?: string; classNa
 
       <rect width="320" height="400" fill={`url(#${g("back")})`} />
 
-      {/* Тялото: тъмно, с контражур по ръба */}
+      {/* Тялото: шия, торс, глава */}
       <g fill={`url(#${g("body")})`} stroke={`url(#${g("rim")})`} strokeWidth="1.6">
+        <rect x="140" y="178" width="40" height="40" rx="6" fill="#0f3b22" />
         <path d={TORSO} />
-        <rect x="140" y="178" width="40" height="40" rx="6" />
+        <rect x="84" y="98" width="14" height="40" rx="7" />
+        <rect x="222" y="98" width="14" height="40" rx="7" />
         <path d={HEAD} />
       </g>
 
-      {/* Детайли — едва видими, колкото да се усети машина */}
-      <g fill="none" stroke="#22d3ee" strokeOpacity="0.18" strokeWidth="1">
+      {/* Отблясък по главата и раменете: дава обем */}
+      <path d="M112 74c10-15 28-23 48-23" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="6" strokeLinecap="round" />
+      <path d="M52 268c6-9 16-15 30-21" fill="none" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" />
+
+      {/* Детайли: ставите на шията, гръдната плоча, раменете */}
+      <g fill="none" stroke="#cdeccf" strokeOpacity="0.5" strokeWidth="1.5">
         <path d="M144 192h32M144 202h32" />
-        <path d="M96 268c20 18 40 26 64 26s44-8 64-26" />
-        <path d="M118 330h84M160 300v100" />
-        <path d="M112 84c14-18 30-26 48-26s34 8 48 26" />
+        <path d="M104 262c16 12 34 18 56 18s40-6 56-18l-8 78c-14 10-30 15-48 15s-34-5-48-15z" />
+        <path d="M80 258c-8 40-10 84-10 142M240 258c8 40 10 84 10 142" />
+        <path d="M146 160h28" strokeLinecap="round" strokeWidth="3" />
       </g>
 
       {/* Визьорът и „погледът", който обикаля */}
-      <rect x="110" y="104" width="100" height="24" rx="12" fill="#03050b" />
-      <rect x="114" y="108" width="92" height="16" rx="8" fill={`url(#${g("visor")})`} opacity="0.85" filter={`url(#${g("glow")})`} />
+      <rect x="106" y="100" width="108" height="32" rx="16" fill="#0a2817" />
+      <rect x="113" y="107" width="94" height="18" rx="9" fill={`url(#${g("visor")})`} />
       <g className="rs-eye">
-        <circle cx="132" cy="116" r="5" fill="#ecfeff" filter={`url(#${g("glow")})`} />
+        <circle cx="132" cy="116" r="6.5" fill="#ffffff" />
       </g>
 
       {/* Ядрото в гърдите — пулсира */}
-      <circle className="rs-core" cx="160" cy="318" r="9" fill="#22d3ee" filter={`url(#${g("glow")})`} />
-      <circle cx="160" cy="318" r="18" fill="none" stroke="#22d3ee" strokeOpacity="0.35" />
+      <circle cx="160" cy="318" r="19" fill="#0a2817" stroke="#cdeccf" strokeOpacity="0.7" strokeWidth="1.5" />
+      <circle className="rs-core" cx="160" cy="318" r="10" fill="#cdeccf" />
 
       {/* Сканиращата линия минава само по силуета */}
       <g clipPath={`url(#${g("shape")})`}>

@@ -56,6 +56,7 @@
 @media (min-width:760px) {
   [data-hotel] .glava {grid-template-columns:.9fr 1.1fr; gap:28px}
   [data-hotel] .menu {grid-template-columns:1fr 1fr; column-gap:40px}
+  [data-hotel] .menu > p {grid-column:1 / -1}
   [data-hotel] .grupa:nth-child(3) {grid-row:span 2}
   [data-hotel] .yastie {grid-template-columns:1fr auto auto; grid-template-areas:"ime cena btn"}
   [data-hotel] .restorant {padding:56px 32px 44px}

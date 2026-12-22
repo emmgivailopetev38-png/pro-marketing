@@ -11,20 +11,11 @@ export function BookingEmbed({ calLink, guests }: { calLink?: string; guests?: s
     (async () => {
       const cal = await getCalApi({ namespace: "booking-inline" });
       cal("ui", {
-        theme: "dark",
+        theme: "light",
+        // 22.12.2026: календарът е в зелената гама на сайта
         cssVarsPerTheme: {
-          light: {
-            "cal-brand": "#06b6d4",
-            "cal-bg-emphasis": "#0a0a1f",
-            "cal-bg": "#030308",
-            "cal-text": "#f5f7ff",
-          },
-          dark: {
-            "cal-brand": "#06b6d4",
-            "cal-bg-emphasis": "#0a0a1f",
-            "cal-bg": "#030308",
-            "cal-text": "#f5f7ff",
-          },
+          light: { "cal-brand": "#17693a", "cal-brand-emphasis": "#0f4d2a", "cal-brand-text": "#ffffff", "cal-text": "#3f3b38", "cal-text-emphasis": "#1c1917" },
+          dark: { "cal-brand": "#17693a" },
         },
         hideEventTypeDetails: false,
       });
@@ -52,7 +43,7 @@ export function BookingEmbed({ calLink, guests }: { calLink?: string; guests?: s
       // „guests" предпопълва полето Add guests — така клоузърът получава
       // поканата с Meet линка в момента на записването, не чак когато мине
       // календарната задача. Човекът може да го махне, тогава §18 го добавя.
-      config={{ layout: "month_view", theme: "dark", ...(guests?.length ? { guests } : {}) }}
+      config={{ layout: "month_view", theme: "light", ...(guests?.length ? { guests } : {}) }}
     />
   );
 }

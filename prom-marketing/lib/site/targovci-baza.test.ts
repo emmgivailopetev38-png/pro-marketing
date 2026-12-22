@@ -35,7 +35,7 @@ describe("/targovci · всичко за работата", () => {
     for (const q of VAPROSI_KLIENT) expect(Object.keys(KAT_KLIENT), q.v).toContain(q.kat);
     const v = VAPROSI_TI.map((q) => q.v);
     expect(new Set(v).size).toBe(v.length);
-    expect(VAPROSI_TI.length).toBeGreaterThanOrEqual(15);
+    expect(VAPROSI_TI.length).toBeGreaterThanOrEqual(21);
     expect(VAPROSI_KLIENT.length).toBeGreaterThanOrEqual(30);
   });
 

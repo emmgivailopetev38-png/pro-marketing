@@ -244,7 +244,9 @@ export async function runFollowupQueue(args: { now?: Date; force?: boolean; max?
 
   const failed = dialed.filter((d) => !d.ok);
   if (failed.length) {
-    await sendTelegram(`⚠️ Ели (фолоуъп) не можа да набере ${failed.length}: ${failed.map((f) => (f.error ?? "").slice(0, 120).replace(/</g, "&lt;")).join(" · ")}`);
+    await sendTelegram(`⚠️ Ели (фолоуъп) не можа да набере ${failed.length}: ${failed.map((f) => (f.error ?? "").slice(0, 120).replace(/</g, "&lt;")).join(" · ")}`, {
+      puls: { tema: "sistema", vazhnost: "normalno" },
+    });
   }
   return { ok: true, state: "ran", ...base, pending: pending.length - due.length, today: today + dialed.filter((d) => d.ok).length, dialed };
 }

@@ -14,6 +14,7 @@
  *     към човека НЯМА (Ели звъни веднага; общото писмо е за друга услуга).
  * Защита: скрито поле (honeypot) + лек таван на заявките от един IP.
  */
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -204,6 +205,9 @@ export async function POST(request: Request) {
     },
   });
   if (actErr) console.error("[leads/obuchenie-az] activity insert", actErr.message);
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   const origin = new URL(request.url).origin;
   const userAgent = request.headers.get("user-agent");

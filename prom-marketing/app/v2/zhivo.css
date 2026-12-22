@@ -421,7 +421,7 @@
 /* ---- Калкулаторът: 3D кубчетата ---------------------------------------- */
 .pm-zeleno .pm-kub-kutiya {
   position: relative;
-  height: 200px;
+  height: 168px;
   margin-top: 22px;
   display: grid;
   place-items: center;
@@ -692,3 +692,201 @@
 }
 .pm-zeleno .pm-kontakt-3d { margin-top: 18px; max-width: 360px; }
 .pm-zeleno .pm-kontakt-3d.s3 { --s3-v: 170px; --sk: 0.78; }
+
+/* =====================================================================
+   22.12.2026 · ПРЕГЛЕД СЕКЦИЯ ПО СЕКЦИЯ (Ивайло: „всяка една секция“)
+   Само подредба, въздух и четимост. Текстовете и сцените са същите.
+   ===================================================================== */
+
+/* Героят: надзаглавието диша, второто изречение е на един ред от 1280 px */
+.pm-zeleno .pm-hero-tekst > .pm-pill { margin-bottom: 18px; }
+.pm-zeleno .pm-hero-h1 mark { margin-left: -2px; }
+.pm-zeleno .pm-chip-del { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+@media (min-width: 1280px) {
+  .pm-zeleno .pm-hero-grid { grid-template-columns: minmax(0, 1fr) 400px; column-gap: 32px; }
+  .pm-zeleno .pm-hero-grid .pm-hero-h1 { font-size: 44px; }
+}
+@media (min-width: 1440px) {
+  .pm-zeleno .pm-hero-grid .pm-hero-h1 { font-size: 50px; }
+}
+@media (max-width: 479px) {
+  .pm-zeleno .pm-hero-tekst > .pm-pill { margin-bottom: 12px !important; font-size: 11px !important; letter-spacing: 0.045em !important; }
+}
+
+/* Подчертаното начало на ред стои точно под горния ред */
+.pm-zeleno h2 br + .v2-grad { margin-left: -2px; }
+.pm-zeleno :is(#uspehi, #kontakti, footer, .pm-tamno) .v2-grad { padding-inline: 0; margin-left: 0; }
+
+/* Услугите: заглавието и пътят в 3D са един до друг */
+.pm-zeleno .pm-usl-glava {
+  display: grid;
+  align-items: center;
+  gap: 8px clamp(24px, 4vw, 56px);
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.pm-zeleno .pm-usl-glava .v2-head { margin-bottom: 0 !important; }
+.pm-zeleno .pm-usl-glava .pm-usl-protses { margin: 0; width: 100%; max-width: none; }
+@media (max-width: 479px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 210px; --sk: 0.84; --rz: 14deg; --s3-dy: 32px; }
+}
+@media (max-width: 379px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 200px; --sk: 0.74; }
+}
+@media (min-width: 480px) and (max-width: 1023px) {
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 250px; --sk: 1.12; --s3-dy: 38px; }
+}
+@media (min-width: 1024px) {
+  .pm-zeleno .pm-usl-glava { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 280px; --sk: 1.16; --s3-dy: 40px; }
+}
+
+/* Десетте услуги: 2-3-3-2 на компютър, 2×5 на таблет и телефон. Без самотна последна карта. */
+@media (min-width: 640px) {
+  .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pm-zeleno .pm-usl-grid > * { grid-column: span 2; }
+  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) { grid-column: span 3; }
+  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) .pm-usl-scena { --s3-v: 300px; --sk: 1.2; }
+}
+@media (max-width: 639px) {
+  .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pm-zeleno .pm-usl { padding: 0 12px 14px; gap: 8px; }
+  .pm-zeleno .pm-usl-3d .pm-usl-scena { margin: 0 -12px 2px; --s3-v: 148px; --sk: 0.6; --s3-dy: 24px; }
+  .pm-zeleno .pm-usl-red { align-items: flex-start; }
+  .pm-zeleno .pm-usl-3d .pm-usl-ikona { display: none; }
+  .pm-zeleno .pm-usl h3 { font-size: 15.5px; line-height: 1.22; letter-spacing: -0.015em; }
+  .pm-zeleno .pm-usl-3d p { font-size: 14px; line-height: 1.45; }
+}
+@media (max-width: 339px) {
+  .pm-zeleno .pm-usl-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Резултатите: третата колона води към всички успехи */
+.pm-zeleno .pm-uspehi-vsichki {
+  position: relative;
+  display: block;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(205, 236, 207, 0.24);
+}
+.pm-zeleno .pm-uspehi-vsichki img { object-position: 50% 28%; transition: transform 0.7s var(--pm-ease); }
+.pm-zeleno .pm-uspehi-vsichki:hover img { transform: scale(1.035); }
+.pm-zeleno .pm-uspehi-vsichki::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 61, 36, 0) 42%, rgba(18, 61, 36, 0.92) 100%);
+}
+.pm-zeleno .pm-uspehi-vsichki-tekst {
+  position: absolute;
+  inset: auto 20px 20px;
+  z-index: 1;
+  font-family: var(--pm-font);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+/* Експертът: четирите числа в един ред, отдолу експертиза и връзка */
+.pm-zeleno .pm-ekspert-chisla { margin-top: clamp(28px, 3vw, 44px); }
+.pm-zeleno .pm-ekspert-dolu { display: grid; gap: 32px clamp(24px, 4vw, 64px); margin-top: clamp(32px, 3.4vw, 48px); }
+.pm-zeleno .pm-ekspert-kontakt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 16px; }
+.pm-zeleno .pm-ekspert-kontakt > .v2-btn { margin-bottom: 12px; }
+@media (min-width: 900px) {
+  .pm-zeleno .pm-ekspert-dolu { grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; }
+  .pm-zeleno .pm-ekspert-kontakt {
+    height: 100%;
+    justify-content: center;
+    padding: 28px 32px;
+    border: 1px solid var(--pm-line);
+    border-radius: 14px;
+    background: var(--pm-soft);
+  }
+}
+@media (max-width: 639px) {
+  .pm-zeleno .pm-ekspert-kontakt > .v2-btn { width: 100%; justify-content: center; }
+}
+
+/* Полетата с иконка или единица: рамката е само на обвивката (тук селекторът е по-силен
+   от общото правило за input, което досега рисуваше втора рамка вътре) */
+.pm-zeleno div[class*="focus-within"][class*="items-center"] > input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.pm-zeleno .pm-pole-chislo > input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  border: 0 !important;
+  background: transparent !important;
+}
+.pm-zeleno .pm-pole-chislo {
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--pm-line) !important;
+  border-radius: 10px;
+  background: #ffffff !important;
+}
+.pm-zeleno .pm-pole-chislo:focus-within { border-color: var(--pm-g) !important; box-shadow: 0 0 0 2px var(--pm-mark); }
+.pm-zeleno .pm-pole-chislo > input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  min-height: 44px;
+  padding: 0 !important;
+  outline: none !important;
+  font-size: 19px !important;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.pm-zeleno .pm-pole-chislo > input::-webkit-outer-spin-button,
+.pm-zeleno .pm-pole-chislo > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Въпросите */
+@media (min-width: 768px) {
+  .pm-zeleno .pm-faq-glava .v2-head { margin-bottom: 0 !important; }
+}
+
+/* Лепкавият бутон на телефона говори със същия шрифт като сайта */
+/* „Ново · за магазини“: въздух между етикета и заглавието под него */
+.pm-zeleno .pm-nova .pm-pill + h3 { margin-top: 16px; }
+/* Долната лента на телефона: бутонът е със същия шрифт като големия в героя */
+.v2-scope.pm-zeleno button.pm-lepkav-buton { font-family: var(--pm-font); }
+/* Калкулаторът: двата плъзгача са в свои панели и запълват картата, без празни ивици помежду им */
+.pm-zeleno .pm-plazgach {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  border: 1px solid var(--pm-line);
+  border-radius: 12px;
+  background: #fbfdfb;
+}
+@media (max-width: 479px) { .pm-zeleno .pm-plazgach { padding: 16px 14px 18px; } }
+/* Стрелките на въпросите са в зеленото на сайта (бяха бледолилави от старата тема) */
+.pm-zeleno #faq button > svg { width: 20px; height: 20px; color: var(--pm-g); }
+/* Лаптоп/таблет 1024–1279: двата бутона в героя са на един ред */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pm-zeleno .pm-hero-grid .pm-cta-row :is(.pm-btn, .pm-btn-sec) { padding-inline: 18px; font-size: 16px; }
+}
+
+/* Най-дребният текст за четене е 12 px (надписите вътре в 3D сцените са рисунка и не се пипат) */
+.pm-zeleno :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]):not([aria-hidden] *) { font-size: 12px; }
+
+/* Телефон: големите бутони са на един ред, иконите на мрежите също, въпросите тръгват по-рано */
+@media (max-width: 479px) {
+  .pm-zeleno .v2-btn.is-lg { padding-inline: 14px; font-size: 16px; }
+  .pm-zeleno .pm-futar-buton { width: 100%; justify-content: center; font-size: 15.5px !important; text-align: center; }
+  .pm-zeleno .pm-futar-buton .v2-arrow { display: none; }
+  .pm-zeleno .pm-usl h3 { font-size: 15px; letter-spacing: -0.02em; }
+}
+@media (max-width: 767px) {
+  .pm-zeleno .pm-faq-glava { gap: 0; }
+  .pm-zeleno .pm-faq-glava + * { margin-top: 12px; }
+}
+/* Кулата на експерта: ъгълът на плочата не се реже от долния ръб */
+.pm-zeleno .pm-ekspert-scena.s3 { --s3-dy: 32px; }
+/* Ниските сцени (табло, склад, поща) стоят в средата на картата, а не на дъното */
+.pm-zeleno .pm-usl-3d .pm-usl-scena:is([data-s3="crm"], [data-s3="integracii"]) { --s3-dy: 18px; }
+.pm-zeleno .pm-usl-3d .pm-usl-scena[data-s3="poshta"] { --s3-dy: 30px; }
+@media (max-width: 767px) {
+  .pm-zeleno .pm-usl-3d .pm-usl-scena:is([data-s3="crm"], [data-s3="integracii"]) { --s3-dy: 6px; }
+  .pm-zeleno .pm-usl-3d .pm-usl-scena[data-s3="poshta"] { --s3-dy: 14px; }
+}

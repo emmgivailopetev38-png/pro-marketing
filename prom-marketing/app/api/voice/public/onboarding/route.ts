@@ -115,7 +115,9 @@ ${filled.map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#6b7772;ve
 </div>`;
     await Promise.all([
       sendEmail({ to, subject: head, html, text: `${head}\n${text}\n\n${crm}` }),
-      sendTelegram(`${esc(head)}\n${esc(text)}\n<a href="${crm}">Картонът</a>`),
+      sendTelegram(`${esc(head)}\n${esc(text)}\n<a href="${crm}">Картонът</a>`, {
+        puls: { tema: "prodazhba", vazhnost: "normalno", url: contactId ? `/admin/clients/${contactId}` : "/admin" },
+      }),
     ]).catch((e) => console.error("[voice/public/onboarding] notify", e));
   });
 

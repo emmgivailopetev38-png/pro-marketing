@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import {
   calBookingSchema,
   extractPhone,
@@ -16,6 +17,8 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { sendCapiEvent, isCapiConfigured } from "@/lib/meta/conversions-api";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { eRuchenKontakt } from "@/lib/team/ruchen-liid";
+import { sreshtaPremestena, sreshtaZapisana } from "@/lib/puls/sreshti";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { handleCancelledBooking } from "@/lib/team/cancelled";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +88,7 @@ export async function POST(request: Request) {
   // Meta за всяка резервация, а това чака решение на Ивайло. Срещите през сайта
   // влизат в CRM-а от синхрона на календара. Отмяната и преместването минават —
   // от тях зависят напомнянията към хората. Пуска се с CAL_PROCESS_CREATED=1.
+  // Пулс научава веднага и когато записът чака синхрона (ключът човек + час пази от повторение).
   if (triggerEvent === "BOOKING_CREATED" && createdHeld()) {
     await supabase.from("cal_webhook_log").insert({
       event_type: triggerEvent,
@@ -92,6 +96,7 @@ export async function POST(request: Request) {
       signature_valid: true,
       error: "held:BOOKING_CREATED — срещата влиза от синхрона на календара; CAPI чака решение",
     });
+    await zapishiPuls(calZapisana(payload));
     return NextResponse.json({ ok: true, held: true });
   }
 
@@ -249,7 +254,36 @@ export async function POST(request: Request) {
     }
   }
 
+  // „Пулс“ — последно, след Meta (не хвърля).
+  if (triggerEvent === "BOOKING_CREATED") await zapishiPuls(calZapisana(payload));
+  if (triggerEvent === "BOOKING_RESCHEDULED") {
+    await zapishiPuls(
+      sreshtaPremestena({
+        ime: row.attendee_name,
+        email: row.attendee_email,
+        phone: row.attendee_phone,
+        iso: row.scheduled_at,
+        otIso: change?.fromIso ?? payload.rescheduleStartTime ?? null,
+        koy: "През Cal.com",
+        url: kontakt?.contact_id ? `/admin/clients/${kontakt.contact_id}` : null,
+        izvor: "cal",
+      })
+    );
+  }
+
   return NextResponse.json({ ok: true });
+}
+
+function calZapisana(payload: z.infer<typeof calBookingSchema>["payload"]) {
+  return sreshtaZapisana({
+    ime: payload.attendees[0]?.name ?? "Без име",
+    email: payload.attendees[0]?.email,
+    phone: extractPhone(payload),
+    iso: new Date(payload.startTime).toISOString(),
+    biznes: extractString(payload, "business"),
+    otkade: "През Cal.com",
+    izvor: "cal",
+  });
 }
 
 function safeParse(s: string): unknown {

@@ -32,12 +32,14 @@ export type { MebelCtx } from "./kuhnya3d";
 function leglo(m: Mebel): Chast[] {
   const ch: Chast[] = [];
   const { sh, d } = m;
-  const tekstil: MatId = m.mat2 ?? "zavivka";
+  // mat = завивката, mat2 = рамката и таблата (бяха разменени: завивката излизаше дървена, 22.12.2026)
+  const tekstil: MatId = m.mat;
+  const ramka: MatId = m.mat2 ?? "dekor";
   const tabla = m.v > 0.6 ? Math.min(1.25, m.v) : 1.0;
   const zb = -d / 2;
   ch.push({ g: kutiya(sh - 0.2, 0.07, d - 0.24, 0, 0, 0.03, 0), mat: "cherno" });
-  ch.push({ g: kutiya(sh, 0.24, d - 0.07, 0, 0.07, 0.035, 0.012, 2), mat: m.mat });
-  ch.push({ g: kutiya(sh + 0.04, tabla - 0.07, 0.07, 0, 0.07, zb + 0.035, 0.014, 2), mat: m.mat });
+  ch.push({ g: kutiya(sh, 0.24, d - 0.07, 0, 0.07, 0.035, 0.012, 2), mat: ramka });
+  ch.push({ g: kutiya(sh + 0.04, tabla - 0.07, 0.07, 0, 0.07, zb + 0.035, 0.014, 2), mat: ramka });
   ch.push({ g: kutiya(sh - 0.05, 0.21, d - 0.13, 0, 0.3, 0.035, 0.04, 3), mat: "matrak" });
   const Ld = d - 0.13 - 0.52;
   const zKrak = d / 2 - 0.03 + 0.02;

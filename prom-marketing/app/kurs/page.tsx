@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Clock3, GraduationCap, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { Check, Clock3, ShieldCheck } from "lucide-react";
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { OFFERS } from "@/lib/webinar/config";
 
@@ -66,113 +70,112 @@ export default function KursPage() {
   return (
     <>
       <PageSchema path="/kurs" name="30-дневен курс за AI продажбена машина" description="Курс за собственици: как се строи система, която води клиенти и ги затваря." crumb="Курс" />
-    <main className="min-h-screen bg-[var(--color-bg-void)] text-white">
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(90vw 70vh at 30% 10%, rgba(34,211,238,0.14), transparent 60%), radial-gradient(80vw 60vh at 85% 80%, rgba(124,58,237,0.16), transparent 60%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-4xl px-6 pb-16 pt-24 text-center md:pt-28">
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/30 bg-[rgba(34,211,238,0.06)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-300">
-            <GraduationCap className="h-3.5 w-3.5" /> 30-дневен курс · на български
-          </span>
-          <h1 className="mt-6 text-[clamp(32px,5vw,56px)] font-bold leading-[1.08] tracking-tight">
-            {c.name}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300">{c.tagline}</p>
-          <p className="mx-auto mt-3 max-w-2xl text-[15px] text-slate-400">
-            Същата система, която внедряваме на клиенти — разглобена на стъпки, с всички шаблони,
-            за да я изградиш сам за 30 дни.
-          </p>
-          <div className="mt-9 flex flex-col items-center gap-4">
-            <CheckoutButton product="course">Запиши се</CheckoutButton>
-            <p className="flex items-center gap-2 text-sm text-slate-500">
-              <ShieldCheck className="h-4 w-4" /> 14-дневна гаранция: не ти хареса — връщаме парите.
-            </p>
-          </div>
-        </div>
-      </section>
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 light />
+        <main data-v2>
+          {/* HERO */}
+          <section className="v2-section vc-geroy vc-meko">
+            <div className="v2-wrap vc-dva">
+              <div>
+                <span className="v2-eyebrow">30-дневен курс · на български</span>
+                <h1 className="pm-hero-h1">{c.name}</h1>
+                <p className="pm-hero-sub font-semibold !text-[var(--pm-ink)]">{c.tagline}</p>
+                <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-[var(--pm-mut)]">
+                  Същата система, която внедряваме на клиенти — разглобена на стъпки, с всички шаблони,
+                  за да я изградиш сам за 30 дни.
+                </p>
+                <div className="mt-8">
+                  <CheckoutButton product="course">Запиши се</CheckoutButton>
+                  <p className="mt-4 flex items-start gap-2.5 text-[16px] leading-snug text-[var(--pm-ink)]">
+                    <ShieldCheck className="h-5 w-5 shrink-0 text-[var(--pm-g)]" aria-hidden /> 14-дневна гаранция: не ти хареса — връщаме парите.
+                  </p>
+                </div>
+              </div>
+              {/* 22.12.2026 — това, което се строи в курса: реклама → фуния → клиенти */}
+              <Scena3D vid="marketing" razmer="golyama" className="vc-scena" />
+            </div>
+          </section>
 
-      {/* МОДУЛИ */}
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="text-center text-3xl font-bold md:text-4xl">30 дни · 4 модула · 1 работеща система</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {MODULES.map((mod) => (
-            <div key={mod.n} className="rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-7 transition hover:border-cyan-400/35">
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-cyan-300">{mod.n}</p>
-              <h3 className="mt-2 text-lg font-bold">{mod.title}</h3>
-              <ul className="mt-4 space-y-2.5">
-                {mod.points.map((p) => (
-                  <li key={p} className="flex items-start gap-2.5 text-[15px] text-slate-300">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-cyan-300" />
-                    {p}
-                  </li>
+          {/* МОДУЛИ */}
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <div className="v2-head">
+                <h2 className="v2-title-plain">
+                  30 дни · 4 модула · <span className="v2-grad"><span className="whitespace-nowrap">1 работеща</span> система</span>
+                </h2>
+              </div>
+              <div className="vc-r2">
+                {MODULES.map((mod) => (
+                  <div key={mod.n} className="v2-card vc-karta">
+                    <p className="vc-etiket !mt-0">{mod.n}</p>
+                    <h3 className="!text-[22px]">{mod.title}</h3>
+                    <ul className="vc-spisak">
+                      {mod.points.map((p) => (
+                        <li key={p}>
+                          <Check aria-hidden />
+                          <span>{p}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      {/* КАКВО ВКЛЮЧВА + ЦЕНА */}
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <div className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-8">
-            <h2 className="text-2xl font-bold">Какво получаваш</h2>
-            <ul className="mt-5 space-y-3">
-              {INCLUDED.map((i) => (
-                <li key={i} className="flex items-start gap-3 text-[15px] text-slate-300">
-                  <Sparkles className="mt-0.5 h-4.5 w-4.5 shrink-0 text-violet-300" style={{ height: 18, width: 18 }} />
-                  {i}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex flex-col justify-between rounded-3xl border border-cyan-400/30 bg-[linear-gradient(160deg,rgba(34,211,238,0.1),rgba(124,58,237,0.08))] p-8 shadow-[0_0_80px_-24px_rgba(34,211,238,0.5)]">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-cyan-300">Достъп</p>
-              <p className="mt-2 text-sm text-slate-400">
-                Еднократно · достъп завинаги.
-              </p>
-              <p className="mt-4 flex items-center gap-2 text-sm text-slate-400">
-                <Clock3 className="h-4 w-4 text-cyan-300" /> Една спестена оперативна седмица покрива курса.
-              </p>
+          {/* КАКВО ВКЛЮЧВА + ДОСТЪП */}
+          <section className="v2-section vc-meko">
+            <div className="v2-wrap grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+              <div className="v2-card vc-karta">
+                <h2 className="v2-title-plain !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">Какво получаваш</h2>
+                <ul className="vc-spisak !mt-6">
+                  {INCLUDED.map((i) => (
+                    <li key={i}>
+                      <Check aria-hidden />
+                      <span>{i}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pm-tamno flex flex-col justify-between gap-8 rounded-[14px] p-[clamp(22px,2vw+12px,36px)]">
+                <div>
+                  <p className="vc-etiket">Достъп</p>
+                  <p className="text-[clamp(22px,1.2vw+15px,28px)] font-extrabold leading-tight text-[var(--v2-ink)]">
+                    Еднократно · достъп завинаги.
+                  </p>
+                  <p className="mt-4 flex items-start gap-2.5 text-[17px] leading-normal text-[var(--v2-muted)]">
+                    <Clock3 className="mt-[3px] h-5 w-5 shrink-0 text-[var(--v2-cyan)]" aria-hidden /> Една спестена оперативна седмица покрива курса.
+                  </p>
+                </div>
+                <CheckoutButton product="course">Купи курса</CheckoutButton>
+              </div>
             </div>
-            <div className="mt-8">
-              <CheckoutButton product="course">Купи курса</CheckoutButton>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* СЛЕДВАЩО СТЪПАЛО */}
-      <section className="mx-auto max-w-4xl px-6 py-16">
-        <div className="rounded-3xl border border-violet-400/25 bg-[rgba(124,58,237,0.08)] p-8 text-center md:p-10">
-          <Zap className="mx-auto h-8 w-8 text-violet-300" />
-          <h2 className="mt-4 text-2xl font-bold">Искаш да не си сам в изграждането?</h2>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] text-slate-300">
-            „{m.name}” — {m.tagline} Купилите курса получават кредит и доплащат само разликата.
-          </p>
-          <Link
-            href="/mentor"
-            className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-violet-300/50 px-7 py-3.5 font-semibold text-violet-200 transition hover:bg-violet-400/10"
-          >
-            Виж програмата →
-          </Link>
-        </div>
-        <p className="mt-10 text-center text-xs text-slate-600">
-          ProMarketing · promarketing.pw ·{" "}
-          <Link href="/usloviya-kursove" className="underline underline-offset-2">Условия за курсове</Link> ·{" "}
-          <Link href="/terms" className="underline underline-offset-2">Общи условия</Link> ·{" "}
-          <Link href="/privacy" className="underline underline-offset-2">Поверителност</Link>
-        </p>
-      </section>
-    </main>
+          {/* СЛЕДВАЩО СТЪПАЛО */}
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <div className="v2-card vc-dva p-[clamp(22px,3vw,44px)]">
+                <div>
+                  <h2 className="v2-title-plain !mt-0">Искаш да не си сам в изграждането?</h2>
+                  <p className="v2-sub mt-4">
+                    „{m.name}” — {m.tagline} Купилите курса получават кредит и доплащат само разликата.
+                  </p>
+                  <Link href="/mentor" className="pm-btn-sec mt-7 !min-h-[56px] max-[559px]:w-full">
+                    Виж програмата →
+                  </Link>
+                </div>
+                <Scena3D vid="ekspert" razmer="karta" />
+              </div>
+              <p className="vc-malki mt-8 text-center">
+                ProMarketing · promarketing.pw · <Link href="/usloviya-kursove">Условия за курсове</Link> ·{" "}
+                <Link href="/terms">Общи условия</Link> · <Link href="/privacy">Поверителност</Link>
+              </p>
+            </div>
+          </section>
+        </main>
+        <FooterV2 light />
+      </div>
     </>
   );
 }

@@ -11,15 +11,18 @@ import { baseGraph, graph, localBusinessSchema } from "@/lib/seo/schema";
 import { ALL_KEYWORDS, ORG, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
+/* subsets = кои файлове се зареждат предварително. Сайтът е на български: стигат
+   latin + cyrillic. Разширените (latin-ext 115 + 88 KB, cyrillic-ext) остават в CSS-а
+   и се теглят само ако страница наистина има такава буква. */
 const unbounded = Unbounded({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin", "cyrillic"],
   display: "swap",
   variable: "--font-display",
   weight: ["500", "700", "800"],
 });
 
 const interTight = Inter_Tight({
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  subsets: ["latin", "cyrillic"],
   display: "swap",
   variable: "--font-body",
   weight: ["400", "500", "600", "700"],
@@ -28,6 +31,7 @@ const interTight = Inter_Tight({
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
+  preload: false, // на началната не е в първия екран; на /en и SEO страниците етикетът над h1 сменя шрифта за миг
   variable: "--font-mono",
   weight: ["400", "600"],
 });

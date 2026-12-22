@@ -137,7 +137,7 @@ export function personSchema(): Json {
   };
 }
 
-/** Сайтът + вътрешното търсене (дава sitelinks searchbox). */
+/** Сайтът. Без SearchAction: вътрешна търсачка няма. */
 export function webSiteSchema(): Json {
   return {
     "@type": "WebSite",
@@ -146,11 +146,6 @@ export function webSiteSchema(): Json {
     name: ORG.name,
     inLanguage: "bg-BG",
     publisher: { "@id": ORG_ID },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/?q={search_term_string}` },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 

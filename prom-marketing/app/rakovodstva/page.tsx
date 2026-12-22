@@ -1,8 +1,9 @@
+import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@/app/v2/v2-design.css";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/seo/schema";
 import { GUIDES } from "@/lib/seo/guides";
@@ -58,72 +59,60 @@ export default function Page() {
         )}
       />
 
-      <div data-v2 className="v2-scope">
-        <NavbarV2 />
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 light />
 
-        <main data-v2 id="top">
-          <section className="v2-section relative overflow-hidden pt-32">
-            <div aria-hidden className="v2-grid pointer-events-none absolute inset-0 -z-[1]" />
+        <main data-v2 id="top" className="pmA">
+          <section className="v2-section pmA-geroy pmA-meko">
+            <div className="v2-wrap pmA-dva is-geroy">
+              <div>
+                <nav aria-label="Трохи" className="pmA-trohi">
+                  <Link href="/">Начало</Link>
+                  <span aria-hidden>/</span>
+                  <span>Ръководства</span>
+                </nav>
+                <span className="v2-eyebrow">РЪКОВОДСТВА</span>
+                <h1 className="pm-hero-h1">
+                  Как се прави <span className="v2-grad">AI автоматизация</span>, без общи приказки
+                </h1>
+                <p className="pm-hero-sub">
+                  Всяко ръководство тук е писано така, че да свърши работа и на човек, който няма
+                  да работи с нас. Има числа, срокове и раздел за това къде решението не работи.
+                  Тази част обикновено липсва другаде, а е най-полезната.
+                </p>
+              </div>
+              <Scena3D vid="sadarjanie" razmer="golyama" className="pmA-panel" />
+            </div>
+          </section>
+
+          <section className="v2-section">
             <div className="v2-wrap">
-              <nav aria-label="Трохи" className="v2-mono mb-6 text-[12px]">
-                <Link href="/" className="text-[var(--v2-muted)] hover:text-[var(--v2-cyan)]">
-                  Начало
-                </Link>
-                <span className="mx-2 text-[var(--v2-faint)]">/</span>
-                <span className="text-[var(--v2-cyan)]">Ръководства</span>
-              </nav>
-
-              <span className="v2-eyebrow">РЪКОВОДСТВА</span>
-              <h1 className="v2-title-plain mt-4 max-w-3xl text-[clamp(30px,5vw,52px)] leading-[1.1]">
-                Как се прави <span className="v2-grad">AI автоматизация</span> — без общи приказки
-              </h1>
-              <p className="mt-7 max-w-2xl text-[16px] leading-[1.75] text-[var(--v2-muted)] md:text-[17px]">
-                Всяко ръководство тук е писано така, че да свърши работа и на човек, който няма
-                да работи с нас. Има числа, срокове и раздел за това къде решението не работи —
-                тази част обикновено липсва другаде, а е най-полезната.
-              </p>
-
-              <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <h2 className="sr-only">Всички ръководства</h2>
+              <div className="pmA-mreja k3 !mt-0">
                 {GUIDES.map((g) => (
-                  <Link
-                    key={g.slug}
-                    href={`/rakovodstva/${g.slug}`}
-                    className="v2-card group flex flex-col p-6 transition hover:border-[var(--v2-cyan)]"
-                  >
-                    <span className="v2-mono text-[11px] uppercase tracking-[0.18em] text-[var(--v2-cyan)]">
-                      {g.readMinutes} мин. четене
-                    </span>
-                    <h2
-                      className="mt-3 text-[19px] font-bold leading-snug text-[var(--v2-ink)]"
-                      style={{ fontFamily: "var(--v2-font-display)" }}
-                    >
-                      {g.title}
-                    </h2>
-                    <p className="mt-3 flex-1 text-[15px] leading-[1.65] text-[var(--v2-muted)]">
-                      {g.description}
-                    </p>
-                    <span className="v2-mono mt-5 text-[12px] text-[var(--v2-cyan)]">Чети →</span>
+                  <Link key={g.slug} href={`/rakovodstva/${g.slug}`} className="v2-card pmA-karta">
+                    <p className="pmA-etiket">{g.readMinutes} мин. четене</p>
+                    <h3>{g.title}</h3>
+                    <p>{g.description}</p>
+                    <span className="pmA-vizh">Чети →</span>
                   </Link>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="v2-section relative overflow-hidden">
-            <div aria-hidden className="v2-aurora pointer-events-none absolute inset-0" />
-            <div className="v2-wrap relative max-w-3xl text-center">
-              <h2 className="v2-title-plain text-[clamp(24px,3.6vw,38px)]">
-                Прочете и сега какво
-              </h2>
-              <p className="mt-5 text-[16px] leading-[1.75] text-[var(--v2-muted)]">
+          <section className="v2-section pmA-meko">
+            <div className="v2-wrap text-center">
+              <h2 className="v2-title-plain">Прочете и сега какво</h2>
+              <p className="pmA-tekst mx-auto">
                 Ако нещо от прочетеното описва твоя бизнес, 60 минути разговор стигат да се
                 разбере откъде да се тръгне. Списъкът с процесите остава при теб така или иначе.
               </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <Link href="/booking" className="v2-btn v2-btn-primary">
+              <div className="pmA-butoni is-sreda">
+                <Link href="/booking" className="pm-btn">
                   Запази безплатна консултация
                 </Link>
-                <Link href="/ai-avtomatizacia" className="v2-btn">
+                <Link href="/ai-avtomatizacia" className="pm-btn-sec">
                   Виж услугите
                 </Link>
               </div>
@@ -131,7 +120,7 @@ export default function Page() {
           </section>
         </main>
 
-        <FooterV2 />
+        <FooterV2 light />
       </div>
     </>
   );

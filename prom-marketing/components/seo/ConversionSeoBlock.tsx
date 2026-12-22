@@ -3,6 +3,7 @@ import "@/app/v2/v2-design.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
+import { nb } from "@/lib/site/tipografia";
 
 /* =====================================================================
    Сървърен блок за страниците-конверсия (/booking, /automation-audit).
@@ -61,9 +62,9 @@ export function ConversionSeoBlock({
       >
         <div className="v2-wrap" style={{ maxWidth: 820 }}>
           <h2 className="v2-title-plain" style={{ fontSize: "clamp(22px,3.4vw,34px)", lineHeight: 1.15 }}>
-            {h2}
+            {nb(h2)}
           </h2>
-          <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: "var(--v2-muted)" }}>{intro}</p>
+          <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: "var(--v2-muted)" }}>{nb(intro)}</p>
 
           <ol style={{ marginTop: 30, display: "grid", gap: 14 }}>
             {steps.map((s, i) => (
@@ -90,9 +91,9 @@ export function ConversionSeoBlock({
                   <h3
                     style={{ fontSize: 16, fontWeight: 700, color: "var(--v2-ink)", fontFamily: "var(--v2-font-display)" }}
                   >
-                    {s.name}
+                    {nb(s.name)}
                   </h3>
-                  <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: "var(--v2-muted)" }}>{s.text}</p>
+                  <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: "var(--v2-muted)" }}>{nb(s.text)}</p>
                 </div>
               </li>
             ))}
@@ -103,11 +104,11 @@ export function ConversionSeoBlock({
           </h2>
           <div style={{ marginTop: 20, display: "grid", gap: 10 }}>
             {faq.map((f) => (
-              <details key={f.q} className="v2-card" style={{ padding: 18 }}>
+              <details key={f.q} className="v2-card pm-vapros" style={{ padding: 18 }}>
                 <summary style={{ cursor: "pointer", fontSize: 16, fontWeight: 600, color: "var(--v2-ink)" }}>
-                  {f.q}
+                  {nb(f.q)}
                 </summary>
-                <p style={{ marginTop: 12, fontSize: 15, lineHeight: 1.75, color: "var(--v2-muted)" }}>{f.a}</p>
+                <p style={{ marginTop: 12, fontSize: 15, lineHeight: 1.75, color: "var(--v2-muted)" }}>{nb(f.a)}</p>
               </details>
             ))}
           </div>

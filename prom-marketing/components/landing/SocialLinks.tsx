@@ -46,10 +46,10 @@ export function SocialLinks({ skin = "v2" }: { skin?: Skin }) {
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
     <nav
       aria-label="Социални мрежи — Ивайло Петев"
-      className="flex flex-wrap items-center gap-x-5 gap-y-3"
+      className="flex w-full flex-wrap items-center gap-x-5 gap-y-3 sm:w-auto"
     >
       <span className={s.label}>Последвай ме</span>
-      <ul className="flex flex-wrap items-center gap-2.5">
+      <ul className="flex w-full items-center justify-between sm:w-auto sm:flex-wrap sm:justify-start sm:gap-2.5">
         {SOCIAL_PROFILES.map((p) => {
           const { Icon, color } = BRANDS[p.brand];
           return (
