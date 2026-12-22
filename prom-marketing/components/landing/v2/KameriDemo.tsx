@@ -7,7 +7,7 @@
    Клиповете са без звук: muted, playsInline, preload="none", тръгват с натискане
    и се въртят в цикъл. Надписът „РЕАЛЕН КАДЪР“ и подписът са вътре в самите клипове. */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 
@@ -26,6 +26,25 @@ export type KameriVideo = {
 function Klip({ v }: { v: KameriVideo }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  /* Корицата (150–190 KB) се тегли чак когато клипът наближи екрана. Иначе трите корици
+     тръгват с първото зареждане на началната, а блокът е далеч под първия екран.
+     Скритият вариант (телефон/компютър) не се пресича никога и корицата му не се тегли. */
+  const [blizo, setBlizo] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (zapisi) => {
+        if (zapisi.some((z) => z.isIntersecting)) {
+          setBlizo(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const vertical = v.format === "9x16";
   const vidimo = v.vidimo === "telefon" ? "sm:hidden" : v.vidimo === "kompyutar" ? "hidden sm:block" : "";
 
@@ -46,7 +65,7 @@ function Klip({ v }: { v: KameriVideo }) {
         <video
           ref={ref}
           className="block h-full w-full object-cover"
-          poster={v.poster}
+          poster={blizo ? v.poster : undefined}
           preload="none"
           muted
           loop
