@@ -27,7 +27,7 @@ export function otgovor(id: VaprosId, pregledani: readonly string[]): Otgovor {
     return {
       redove: [
         `На базара минаха ${broi(i.minali)} души. Пред щанда спряха ${broi(i.spreli)}, а бележките са ${broi(i.belejki)}.`,
-        `Най-много хора имаше от ${intervalTekst(s.chas)}: ${broi(s.minali)} минали.`,
+        `Най-силният час е ${intervalTekst(s.chas)}: ${broi(s.minali)} минали.`,
       ],
     };
   }
@@ -59,7 +59,7 @@ export function otgovor(id: VaprosId, pregledani: readonly string[]): Otgovor {
   const v = vtoriChovek();
   return {
     redove: [
-      `${v.obekt.ime}, от ${intervalTekst(v.ot, 2)}.`,
+      `${v.obekt.ime}, ${intervalTekst(v.ot, 2)}.`,
       `В тези 2 часа спряха ${broi(v.spreli)} души, а бележките са ${broi(v.belejki)}. Опашката стигна до ${v.opashka}.`,
       "Това е от един ден. С повече данни ще ти отговоря и по дни от седмицата.",
     ],

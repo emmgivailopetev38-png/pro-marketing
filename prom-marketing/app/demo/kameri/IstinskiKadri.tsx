@@ -63,7 +63,7 @@ export function IstinskiKadri() {
             <Video key={v.src} v={v} />
           ))}
         </div>
-        <p className={k.proizhod}>🤖 Реален кадър от магазин (стоково видео, Pexels). AI анализът е наш.</p>
+        <p className={k.proizhod}>📍 Реален кадър от магазин (стоково видео, Pexels). Записът е обработен предварително. 🤖 AI анализът е наш.</p>
       </div>
     </section>
   );

@@ -21,7 +21,7 @@ export function EkranKasi({ d }: { d: Den }) {
   const z = zapisi.find((x) => x.id === izbran) ?? zapisi[0];
   const kasa = o.kameri.find((x) => x.vid === "kasa") ?? o.kameri[0];
   const pregledan = (x: Zapis) => Boolean(x.sabitie && d.pregledani.includes(x.sabitie));
-  const obyasnenie = z.vid === "belejka" ? "Бележката и кадърът съвпадат." : z.vid === "storno" ? "Сторно в 16:47. Клиентът от 16:42 вече го няма." : "Чекмеджето е отворено, а бележка няма.";
+  const obyasnenie = z.vid === "belejka" ? "Бележката и кадърът съвпадат." : z.vid === "storno" ? "Бележката е сторнирана. Клиентът от 16:42 вече го няма." : "Чекмеджето е отворено, а бележка няма.";
 
   return (
     <div className={k.kasi}>
@@ -74,7 +74,7 @@ export function EkranKasi({ d }: { d: Den }) {
 
         <div className={k.lenta}>
           <p className={k.lentaGlava}>
-            Касов апарат
+            Касов софтуер
             <small>
               {zapisi.length} от записите за деня
             </small>

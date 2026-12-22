@@ -157,8 +157,18 @@ export function JivaKamera(p: ZaKamera) {
       width={SHIR}
       height={VIS}
       className={`${st.kadar} ${mozhe ? st.kadarVlachi : ""}`}
-      role="img"
-      aria-label={`Рисувана симулация: ${p.obekt.ime}, камера „${p.kamera.ime}“. AI огражда хората и ги брои.`}
+      role={mozhe ? "slider" : "img"}
+      tabIndex={mozhe ? 0 : undefined}
+      aria-valuemin={mozhe ? LINIA_MIN : undefined}
+      aria-valuemax={mozhe ? LINIA_MAX : undefined}
+      aria-valuenow={mozhe ? p.liniaX : undefined}
+      onKeyDown={(e) => {
+        const posoka = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+        if (!mozhe || !posoka) return;
+        e.preventDefault();
+        p.premesti(Math.min(LINIA_MAX, Math.max(LINIA_MIN, p.liniaX + posoka * 10)));
+      }}
+      aria-label={`${mozhe ? "Линия на броене, мести се със стрелките. " : ""}Рисувана симулация: ${p.obekt.ime}, камера „${p.kamera.ime}“. AI огражда хората и ги брои.`}
       onPointerDown={(e) => {
         if (!mozhe || Math.abs(kadeX(e) - p.liniaX) > 30) return;
         vlachi.current = true;

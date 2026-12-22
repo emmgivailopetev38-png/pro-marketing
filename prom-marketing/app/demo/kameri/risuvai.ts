@@ -257,7 +257,7 @@ export function risuvai(c: C, s: Stan, r: Risunka, fon?: CanvasImageSource) {
     c.fillRect(0, 0, SHIR, VIS);
   }
   if (r.bezVrazka && !r.mini) {
-    nadpis(c, "11:15 без връзка", 128, 88, "#e6e9f5", r.shrift, "#111a3d", 13);
+    nadpis(c, "11:15 без интернет", 128, 88, "#e6e9f5", r.shrift, "#111a3d", 13);
     nadpis(c, "записът се пази в обекта", 104, 112, LAMPA, r.shrift, "#111a3d", 13);
   }
 }

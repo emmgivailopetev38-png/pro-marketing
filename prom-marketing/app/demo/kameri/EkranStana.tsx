@@ -20,12 +20,12 @@ export function EkranStana({ d }: { d: Den }) {
     if (x.vid === "proveri" && !d.pregledani.includes(x.id)) return { t: "провери", ok: false };
     return { t: "наред е ✓", ok: true };
   };
-  const chakat = sab.filter((x) => !status(x).ok).length;
+  const chakat = d.ostavat;
 
   return (
     <div className={s.stana}>
       <p className={s.obobshtenie} aria-live="polite">
-        <b>{sab.length} събития за деня.</b> {chakat === 0 ? "Всичко е прегледано ✓" : `${chakat} ${chakat === 1 ? "чака" : "чакат"} теб.`}
+        <b>{sab.length} събития за деня.</b> {chakat === 0 ? "Записите са прегледани ✓" : `${chakat} ${chakat === 1 ? "чака" : "чакат"} теб.`}{d.popraven ? "" : " Има и 1 грешка на AI за поправяне."}
       </p>
       <ol className={s.spisak}>
         {sab.map((x) => {

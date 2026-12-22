@@ -67,7 +67,7 @@ export function EkranOtchet({ d }: { d: Den }) {
           <b>Най-силният час</b> {intervalTekst(sil.chas)}, {broi(sil.minali)} минали на трите обекта.
         </li>
         <li>
-          <b>За утре</b> Сложи втори човек на базара от {intervalTekst(vt.ot, 2)}. Днес тогава спряха {broi(vt.spreli)} души, а бележките са {broi(vt.belejki)}.
+          <b>За утре</b> Сложи втори човек ({vt.obekt.kratko}, {intervalTekst(vt.ot, 2)}). Днес тогава спряха {broi(vt.spreli)} души, а бележките са {broi(vt.belejki)}.
         </li>
         <li>
           <b>За проверка</b>{" "}
