@@ -17,6 +17,16 @@ describe("частни пътища", () => {
     expect(eChastenPat("/t/kamelia/demo/hotel")).toBe(true);
     expect(eChastenPat("/t/kamelia/ab12cd")).toBe(true);
   });
+  it("профилите на афилиейтите са частни (клиенти и пари на екрана)", () => {
+    expect(eChastenPat("/afiliat")).toBe(true);
+    expect(eChastenPat("/afiliat/klienti")).toBe(true);
+    expect(eChastenPat("/afiliati")).toBe(false);
+  });
+  it("„Пулс“ и демото му са без тракери", () => {
+    expect(eChastenPat("/puls")).toBe(true);
+    expect(eChastenPat("/puls/demo")).toBe(true);
+    expect(eChastenPat("/pulsar")).toBe(false);
+  });
   it("публичните не са", () => {
     expect(eChastenPat("/")).toBe(false);
     expect(eChastenPat("/team")).toBe(false);

@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { updateBooking } from "@/lib/crm/repository";
 import { sameInstant } from "@/lib/crm/booking-status";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { sreshtaPremestena } from "@/lib/puls/sreshti";
 import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive, isTeamMeeting, type CalMeeting } from "./kalendar-rules";
 import { canBookLate, fitsGrafikOrLate, freeSlots, grafikMessage, lateSlots, type Grafik } from "./grafik-rules";
@@ -193,7 +194,10 @@ export async function moveMeeting(actor: TeamActor, bookingId: string, local: st
       ]
         .filter(Boolean)
         .join("\n"),
-      { buttons: [{ text: "Календарът на екипа", url: `${SITE}/ekip/kalendar` }] }
+      {
+        buttons: [{ text: "Календарът на екипа", url: `${SITE}/ekip/kalendar` }],
+        puls: sreshtaPremestena({ ime: m.name, email: m.email, phone: m.phone, iso, otIso: oldIso, koy: `Премести я ${actor.name}${closer ? ` · води ${closer.name}` : ""}` }),
+      }
     ).catch(() => false);
   }
 

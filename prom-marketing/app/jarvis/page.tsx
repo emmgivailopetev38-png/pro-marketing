@@ -1,4 +1,4 @@
-import "../v2/v2-design.css";
+import { PM_KLAS } from "@/app/v2/pm";
 import dynamic from "next/dynamic";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { JarvisExperience } from "@/components/jarvis/JarvisExperience";
@@ -9,12 +9,12 @@ const FooterV2 = dynamic(() =>
 
 export default function JarvisPage() {
   return (
-    <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
-      <NavbarV2 />
-      <main data-v2 style={{ paddingTop: 90 }}>
+    <div data-v2 className={`${PM_KLAS} pb`}>
+      <NavbarV2 light />
+      <main data-v2>
         <JarvisExperience />
       </main>
-      <FooterV2 />
+      <FooterV2 light />
     </div>
   );
 }

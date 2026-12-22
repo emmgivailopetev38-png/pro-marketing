@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// 22.12.2026: шрифтовете на темата (app/v2/shrift.ts) съществуват само в компилацията на Next
+vi.mock("next/font/google", () => {
+  const shrift = () => ({ variable: "", className: "" });
+  return { Montserrat: shrift, Commissioner: shrift };
+});
 vi.mock("next/navigation", () => ({ usePathname: () => "/otzivi" }));
 import OtziviPage from "./page";
 

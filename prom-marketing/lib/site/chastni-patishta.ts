@@ -1,9 +1,10 @@
 /* Частните страници (15.12.2026): порталът на партньора /partnyor/<token> (таен ключ)
-   и страниците му за клиенти /t/<slug> (витрина и демота: изолация от екипа). На тях не тръгва нито един тракер (Meta
+   и страниците му за клиенти /t/<slug> (витрина и демота: изолация от екипа), и профилите на афилиейтите /afiliat (клиенти и пари). На тях не тръгва нито един тракер (Meta
    Pixel, Google tag, PostHog, Vercel Analytics) — иначе ключът и всичко на
-   екрана отиват в чужди табла, които вижда и екипът. */
+   екрана отиват в чужди табла, които вижда и екипът. От 22.12.2026 и „Пулс“
+   (/puls, заедно с демото) — приложението на собственика. */
 
-export const CHASTNI_PREFIKSI = ["/partnyor", "/t"] as const;
+export const CHASTNI_PREFIKSI = ["/partnyor", "/t", "/afiliat", "/puls"] as const;
 
 export function eChastenPat(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

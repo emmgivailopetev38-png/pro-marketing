@@ -135,7 +135,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ key
       `🎬 <b>${escapeHtml(headline)}</b>${nth > 1 ? ` (промяна №${nth})` : ""}\n${escapeHtml(review.title)}\n\n${escapeHtml(
         summaryText(summary, general)
       )}`,
-      review.contact_id ? { buttons: [{ text: "👤 Картонът", url: `${SITE}/admin/clients/${review.contact_id}` }] } : undefined
+      {
+        ...(review.contact_id ? { buttons: [{ text: "👤 Картонът", url: `${SITE}/admin/clients/${review.contact_id}` }] } : {}),
+        puls: { tema: "prodazhba", vazhnost: "vazhno" },
+      }
     );
 
     // 3. CRM

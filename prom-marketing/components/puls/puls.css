@@ -1,0 +1,129 @@
+/* „Пулс“ — рамката на приложението. Всичко е под .puls, за да не тече към сайта. */
+body:has(.puls) { background: #05070d; overscroll-behavior-y: none; }
+/* Лентата за бисквитки (ако излезе) стъпва над долното меню. */
+:root:has(.puls) { --pm-sticky-cta-h: calc(68px + env(safe-area-inset-bottom)); }
+
+.puls {
+  --fon: #05070d;
+  --pano: #0c121d;
+  --pano-2: #141d2c;
+  --liniya: #1f2b3e;
+  --tekst: #eef4fc;
+  --tih: #a5b4ca;
+  --cian: #22d3ee;
+  --dobre: #4ade80;
+  --zle: #fb7f8f;
+  --zhalto: #fcd34d;
+  --menu-h: 68px;
+  --gore-h: env(safe-area-inset-top);
+  --stranichno: 16px;
+  min-height: 100dvh;
+  background: var(--fon);
+  color: var(--tekst);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.puls[data-rezhim="demo"] { --gore-h: calc(env(safe-area-inset-top) + 34px); }
+.puls h1, .puls h2 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+.puls h1 { font-size: 24px; line-height: 1.2; font-weight: 700; }
+.puls h2 { font-size: 18px; line-height: 1.3; font-weight: 700; }
+.puls h3 { font-family: inherit; font-size: 17px; font-weight: 700; letter-spacing: 0; margin-top: 20px; }
+.puls button, .puls select, .puls input[type="checkbox"], .puls label:has(input) { cursor: pointer; }
+.puls button { user-select: none; -webkit-user-select: none; }
+.puls button:disabled { cursor: default; opacity: 0.65; }
+.puls :focus-visible { outline: 2px solid var(--cian); outline-offset: 2px; border-radius: 10px; }
+.puls-skrit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Горе: мястото под часовника на телефона + лентата на демото */
+.puls-gore { position: sticky; top: 0; z-index: 30; height: var(--gore-h); padding-top: env(safe-area-inset-top); background: var(--fon); }
+.puls-demo-lenta { height: 34px; display: grid; place-items: center; background: #2b2207; color: var(--zhalto); font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+.puls-ekran {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px calc(var(--stranichno) + env(safe-area-inset-right)) calc(var(--menu-h) + 32px + env(safe-area-inset-bottom)) calc(var(--stranichno) + env(safe-area-inset-left));
+}
+
+/* Долното меню (телефон) */
+.puls-menu {
+  position: fixed; inset: auto 0 0 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--menu-h) + env(safe-area-inset-bottom));
+  padding: 0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left));
+  background: rgb(9 14 23 / 0.985);
+  border-top: 1px solid var(--liniya);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.puls-marka { display: none; }
+.puls-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.2; color: var(--tih); }
+.puls-tab svg { width: 25px; height: 25px; stroke-width: 1.9; }
+.puls-tab[aria-current] { color: var(--cian); font-weight: 600; }
+.puls-tab:active .puls-tab-ikona { transform: scale(0.9); }
+.puls-tab-ikona { position: relative; display: grid; transition: transform 0.12s; }
+.puls-broi { position: absolute; left: 16px; top: -7px; min-width: 22px; height: 21px; padding: 0 5px; border-radius: 11px; background: #e11d48; color: #fff; font-size: 15px; font-weight: 700; line-height: 21px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Заглавието на екрана */
+.puls-glava { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-bottom: 16px; }
+.puls-glava p { color: var(--tih); margin-top: 3px; }
+.puls-obnovi { display: grid; place-items: center; flex: none; min-height: 44px; min-width: 44px; padding: 0 4px; color: var(--tih); font-variant-numeric: tabular-nums; }
+.puls-obnovi svg { width: 22px; height: 22px; }
+.puls-obnovi[data-varti] svg { animation: puls-varti 0.8s linear infinite; }
+@keyframes puls-varti { to { transform: rotate(1turn); } }
+
+/* Бутони */
+.puls-buton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; padding: 10px 20px; border-radius: 14px;
+  background: var(--pano-2); color: var(--tekst); font-weight: 600; text-align: center;
+}
+.puls-buton svg { width: 20px; height: 20px; flex: none; }
+.puls-buton:active { filter: brightness(1.25); }
+.puls-buton-glaven { background: var(--cian); color: #04222a; font-weight: 700; }
+.puls-buton-glaven:active { filter: brightness(0.9); }
+.puls-tih-buton { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 4px; color: var(--cian); font-weight: 600; text-align: left; }
+.puls-tih-buton svg { width: 20px; height: 20px; }
+.puls-tih-buton:disabled { color: var(--tih); opacity: 1; }
+.puls-butoni { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+
+/* Съобщението долу */
+.puls-saobshtenie { position: fixed; z-index: 50; left: 16px; right: 16px; bottom: calc(var(--menu-h) + 14px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; }
+.puls-saobshtenie p { max-width: 460px; padding: 12px 18px; border-radius: 14px; background: #e7f3fb; color: #0a1420; font-weight: 600; box-shadow: 0 10px 40px rgb(0 0 0 / 0.55); animation: puls-izliza 0.2s ease-out; }
+@keyframes puls-izliza { from { opacity: 0; transform: translateY(10px); } }
+
+.puls-greshka { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #2b2207; color: var(--zhalto); }
+.puls-prazno { padding: 18px 0; color: var(--tih); }
+.puls-prazno .puls-buton { margin-top: 14px; }
+
+.puls-dve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.puls-dve > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
+.puls-nakraya { margin-top: 28px; }
+
+@media (min-width: 900px) {
+  :root:has(.puls) { --pm-sticky-cta-h: 0px; }
+  .puls { --stranichno: 36px; --menu-w: 232px; padding-left: var(--menu-w); }
+  .puls-gore { margin-left: calc(-1 * var(--menu-w)); z-index: 45; }
+  .puls-ekran { padding-top: 32px; padding-bottom: 48px; }
+  .puls h1 { font-size: 32px; }
+  .puls h2 { font-size: 20px; }
+  .puls-menu {
+    inset: var(--gore-h) auto 0 0; width: var(--menu-w); height: auto;
+    display: flex; flex-direction: column; gap: 4px; padding: 26px 14px;
+    border-top: 0; border-right: 1px solid var(--liniya); background: #080c15;
+  }
+  .puls-marka { display: flex; align-items: center; gap: 12px; padding: 0 12px 22px; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 21px; }
+  .puls-marka svg { width: 42px; fill: none; stroke: var(--cian); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+  .puls-tab { flex-direction: row; position: relative; justify-content: flex-start; gap: 14px; min-height: 50px; padding: 0 14px; border-radius: 13px; font-size: 17px; }
+  .puls-tab:has(.puls-broi) .puls-tab-ikona { position: static; }
+  .puls-menu .puls-broi { left: auto; right: 14px; top: auto; }
+  .puls-tab:hover { background: var(--pano); color: var(--tekst); }
+  .puls-tab[aria-current] { background: var(--pano-2); color: var(--cian); }
+  .puls-glava { margin-bottom: 24px; }
+  .puls-dve { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .puls-dve > div { gap: 32px; }
+  .puls-nakraya { margin-top: 40px; }
+  .puls-saobshtenie { left: var(--menu-w); bottom: 26px; }
+  .puls-buton:hover { filter: brightness(1.12); }
+}

@@ -62,6 +62,8 @@ const SOURCE_LABEL: Record<string, string> = {
   manual: "Ръчно",
   akademia: "Академията",
   ekip_ruchno: "➕ На ръка от екипа",
+  afiliat: "🤝 Афилиейт",
+  afiliat_test: "🧪 Афилиейт (проба)",
 };
 
 function splitBusiness(b: string | null): { option: string; detail: string } {
@@ -222,7 +224,7 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
             </p>
           )}
           <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">
-            {SOURCE_LABEL[lead.source] ?? izvorOpisanie(lead.source) ?? lead.source}
+            {lead.afiliat ?? SOURCE_LABEL[lead.source] ?? izvorOpisanie(lead.source) ?? lead.source}
             {lead.ad_name ? ` · ${lead.ad_name}` : ""} · {ago(lead.relead_at ?? lead.created_at, true)}
           </p>
         </div>

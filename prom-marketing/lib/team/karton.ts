@@ -1,4 +1,5 @@
 import "server-only";
+import { afiliatEtiketi } from "./afiliat-izvori";
 import { createServiceClient } from "@/lib/supabase/service";
 import { loadProduktAktivnosti } from "@/lib/leads/produkt-db";
 import { produktZaLiid, signaliOtAktivnosti, type Produkt } from "@/lib/leads/produkt";
@@ -254,6 +255,7 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     zatvoren = pari ? z : { ...z, suma: null, depozit: null, ostatak: null };
   }
 
+  const afiliati = await afiliatEtiketi(sb, [k]);
   const adRow = (ad.data ?? null) as { campaign_name: string | null; ad_name: string | null; form_name: string | null } | null;
   return {
     id: k.id,
@@ -264,7 +266,7 @@ export async function loadKarton(id: string, viewer: KartonViewer, limit: number
     business: k.business,
     stage: k.stage,
     produkt: produktZaLiid({ source: k.source, company: k.company, business: k.business, ...signaliOtAktivnosti(produktAkt.get(id) ?? []) }),
-    source: sourceLabel(k.source, adRow ? { campaign: adRow.campaign_name, ad: adRow.ad_name, form: adRow.form_name } : null, k.source_ref),
+    source: sourceLabel(k.source, adRow ? { campaign: adRow.campaign_name, ad: adRow.ad_name, form: adRow.form_name } : null, k.source_ref, k.source_ref ? afiliati.get(k.source_ref) : null),
     sourceRaw: k.source,
     createdAt: k.created_at,
     owner: owner?.full_name ?? null,

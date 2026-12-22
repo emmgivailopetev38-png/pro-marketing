@@ -13,15 +13,15 @@ export default function PrivacyPage() {
   return (
     <>
       <PageSchema path="/privacy" name="Политика за поверителност" description="Как ProMarketing събира, използва и защитава лични данни." crumb="Поверителност" />
-    <article className="prose prose-invert max-w-none">
-      <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl">
+    <article>
+      <h1>
         Политика за поверителност
       </h1>
-      <p className="mt-3 text-sm text-[var(--color-text-tertiary)]">
+      <p>
         В сила от {updatedAt}
       </p>
 
-      <p className="mt-6 text-[var(--color-text-secondary)]">
+      <p>
         Настоящата Политика за поверителност урежда обработването на лични данни от{" "}
         <strong>ProMarketing LTD</strong> („ние", „нас", „Администратора") във връзка с
         използването на уебсайта{" "}
@@ -33,15 +33,15 @@ export default function PrivacyPage() {
         (ЗЕТ).
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">1. Идентификация на администратора</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>1. Идентификация на администратора</h2>
+      <p>
         Администратор на личните данни е:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>
           <strong>ProMarketing LTD</strong>
         </li>
-        <li>Седалище и адрес на управление: гр. София, България</li>
+        <li>Седалище и адрес на управление: гр. Русе 7000, ул. „Цар Асен I“ № 31, България</li>
         <li>
           Електронна поща за връзка:{" "}
           <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">
@@ -51,9 +51,9 @@ export default function PrivacyPage() {
         <li>Телефон: +359 877 399 963</li>
       </ul>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">2. Какви лични данни събираме</h2>
-      <p className="text-[var(--color-text-secondary)]">Чрез формите и услугите на сайта можем да обработваме:</p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <h2>2. Какви лични данни събираме</h2>
+      <p>Чрез формите и услугите на сайта можем да обработваме:</p>
+      <ul>
         <li>Идентификационни данни: име, фамилия;</li>
         <li>Данни за контакт: имейл адрес, телефонен номер;</li>
         <li>Данни за фирмата: наименование на компанията, бранш/дейност;</li>
@@ -70,8 +70,8 @@ export default function PrivacyPage() {
         <li>Cookies и подобни технологии (вж. раздел „Бисквитки").</li>
       </ul>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">2а. Разговори с гласовия AI асистент</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>2а. Разговори с гласовия AI асистент</h2>
+      <p>
         На сайта и на демонстрационния телефонен номер отговаря AI асистент („Коста“). Той се
         представя като изкуствен интелект в началото на всеки разговор и съобщава, че разговорът се
         записва. Разговорите се записват (аудио и транскрипт) и се обобщават автоматично, за да може
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
         асистента. Основанието е преддоговорни отношения (чл. 6, ал. 1, б. „б“ GDPR) и законен
         интерес (б. „е“) за качество и сигурност на услугата.
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>Асистентът не иска и не записва ЕГН, номера на карти, банкови сметки или пароли.</li>
         <li>
           Плащане не се извършва по телефона — при желание за услуга асистентът изпраща линк за
@@ -96,9 +96,9 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">3. Цели и правни основания за обработка</h2>
-      <p className="text-[var(--color-text-secondary)]">Обработваме личните Ви данни на следните основания:</p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <h2>3. Цели и правни основания за обработка</h2>
+      <p>Обработваме личните Ви данни на следните основания:</p>
+      <ul>
         <li>
           <strong>Изпълнение на договор или преддоговорни отношения (чл. 6, ал. 1, б. „б" GDPR)</strong>{" "}
           — за да отговорим на запитване, изпратим оферта, проведем консултация или предоставим
@@ -118,8 +118,8 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">4. Срокове на съхранение</h2>
-      <ul className="text-[var(--color-text-secondary)]">
+      <h2>4. Срокове на съхранение</h2>
+      <ul>
         <li>Данни от запитвания и формуляри: до 24 месеца от последния контакт;</li>
         <li>Данни от резервирани срещи: до 36 месеца от приключване на проекта;</li>
         <li>Аудиозаписи и транскрипти от гласовия асистент при доставчика: до 6 месеца;</li>
@@ -127,16 +127,16 @@ export default function PrivacyPage() {
         <li>Маркетингови комуникации: до оттегляне на съгласието Ви;</li>
         <li>Технически логове и cookies: до 12 месеца.</li>
       </ul>
-      <p className="text-[var(--color-text-secondary)]">
+      <p>
         След изтичане на сроковете данните се изтриват или анонимизират.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">5. Получатели и обработващи лични данни</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>5. Получатели и обработващи лични данни</h2>
+      <p>
         За доставянето на услугите използваме доверени технически партньори, които действат като
         обработващи лични данни от името на ProMarketing LTD:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>
           <strong>Vercel Inc.</strong> (САЩ) — хостинг на сайта;
         </li>
@@ -172,17 +172,17 @@ export default function PrivacyPage() {
           <strong>Google LLC</strong> (Ирландия / САЩ) — шрифтове и евентуално Google Ads.
         </li>
       </ul>
-      <p className="text-[var(--color-text-secondary)]">
+      <p>
         Всички доставчици имат подписани Data Processing Agreements (DPA) с подходящи гаранции
         за защита на данните. Прехвърлянията към САЩ се осъществяват на база Standard
         Contractual Clauses (SCC) и/или EU-US Data Privacy Framework.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">6. Бисквитки (Cookies)</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>6. Бисквитки (Cookies)</h2>
+      <p>
         Сайтът използва следните типове бисквитки:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>
           <strong>Необходими (задължителни)</strong> — за функциониране на сайта, сесии и сигурност.
           Не изискват съгласие.
@@ -196,7 +196,7 @@ export default function PrivacyPage() {
           таргетиране на реклами. Изискват вашето съгласие.
         </li>
       </ul>
-      <p className="text-[var(--color-text-secondary)]">
+      <p>
         Можете да управлявате или оттеглите съгласието си по всяко време чрез настройките на
         браузъра или като ни пишете на{" "}
         <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">
@@ -205,11 +205,11 @@ export default function PrivacyPage() {
         .
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">7. Вашите права по GDPR</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>7. Вашите права по GDPR</h2>
+      <p>
         Като субект на лични данни имате следните права:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>
           <strong>Право на достъп</strong> (чл. 15) — да получите потвърждение и копие на
           обработваните за Вас данни;
@@ -237,7 +237,7 @@ export default function PrivacyPage() {
           законосъобразността на обработката преди оттеглянето.
         </li>
       </ul>
-      <p className="text-[var(--color-text-secondary)]">
+      <p>
         За упражняване на правата си се свържете с нас на{" "}
         <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">
           emmgivailopetev38@gmail.com
@@ -245,12 +245,12 @@ export default function PrivacyPage() {
         . Ще отговорим в срок до 30 дни.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">8. Право на жалба</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>8. Право на жалба</h2>
+      <p>
         Ако смятате, че правата Ви са нарушени, имате право да подадете жалба до{" "}
         <strong>Комисия за защита на личните данни (КЗЛД)</strong>:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>Адрес: гр. София 1592, бул. „Проф. Цветан Лазаров" № 2</li>
         <li>
           Уебсайт:{" "}
@@ -271,25 +271,25 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">9. Сигурност на данните</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>9. Сигурност на данните</h2>
+      <p>
         Прилагаме подходящи технически и организационни мерки за защита на личните данни —
         криптиране при пренос (TLS), сигурно съхранение, ограничен достъп с двуфакторно
         автентициране, регулярни одити на сигурността.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">10. Промени в политиката</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>10. Промени в политиката</h2>
+      <p>
         Тази Политика може да бъде актуализирана периодично. Съществени промени се публикуват на
         тази страница и при необходимост уведомяваме засегнатите лица по имейл. Препоръчваме да
         проверявате тази страница регулярно.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">11. Контакт</h2>
-      <p className="text-[var(--color-text-secondary)]">
+      <h2>11. Контакт</h2>
+      <p>
         За всякакви въпроси относно обработката на лични данни или упражняване на правата си:
       </p>
-      <ul className="text-[var(--color-text-secondary)]">
+      <ul>
         <li>
           Имейл:{" "}
           <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">

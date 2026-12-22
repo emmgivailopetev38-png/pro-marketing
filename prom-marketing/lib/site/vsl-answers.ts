@@ -7,6 +7,7 @@ import { notifyMessage } from "@/lib/team/notify";
 import { buildTelegramPayload, isTelegramConfigured } from "@/lib/notifications/telegram";
 import { sendEmail } from "@/lib/email/resend";
 import { ownerEmail } from "@/lib/team/notify";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { escapeHtml } from "@/lib/text/escape";
 import { SELLERS } from "@/lib/oferti/katalog";
 import { answersText, type VslContent } from "@/lib/site/vsl";
@@ -91,6 +92,8 @@ export async function deliverVslAnswers(args: {
       `<b>${escapeHtml(title)}</b>\n${escapeHtml(body.length > 3500 ? `${body.slice(0, 3499)}…` : body)}`,
       link ? { text: "Отвори картона", url: link } : undefined
     );
+    // telegramToOwner не минава през sendTelegram → в Пулс се записва оттук.
+    await zapishiPuls({ tema: "zapitvane", vazhnost: "normalno", zaglavie: title.slice(0, 200), tekst: body.slice(0, 2000), url: contact ? `/admin/clients/${contact.id}` : "/admin/new-leads" });
     // Telegram отказа и няма картон → иначе отговорите се губят: писмо до Ивайло.
     if (!sent && !contact) {
       const r = await sendEmail({

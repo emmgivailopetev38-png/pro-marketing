@@ -213,6 +213,8 @@ function sourceLabel(s: string): string {
     email: "✉️ Имейл",
     manual: "✋ Ръчно",
     ekip_ruchno: "➕ На ръка (екипът)",
+    afiliat: "🤝 Афилиейт",
+    afiliat_test: "🧪 Афилиейт (проба)",
   };
   return map[s] ?? izvorEtiket(s) ?? s;
 }

@@ -50,6 +50,8 @@ const SOURCE_PALETTE: Record<string, { label: string; color: string }> = {
   email: { label: "Имейл", color: "#8ea3c4" },
   manual: { label: "Ръчно", color: "#e5c069" },
   ekip_ruchno: { label: "Ръчно · екипът", color: "#9b8ec9" },
+  afiliat: { label: "🤝 Афилиейт", color: "#35c08c" },
+  afiliat_test: { label: "🧪 Афилиейт (проба)", color: "#64748b" },
   oferta: { label: "Оферта линк", color: "#c98e5a" },
   presentation: { label: "Презентация", color: "#e08a3c" },
 };

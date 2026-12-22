@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Lock, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-export function LoginForm({ initialError }: { initialError?: string }) {
+export function LoginForm({ initialError, next = "/admin" }: { initialError?: string; next?: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +24,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       });
       const json = await res.json();
       if (res.ok && json.ok) {
-        router.push("/admin");
+        router.push(next);
         router.refresh();
       } else {
         setError(json?.error ?? "Грешна парола");

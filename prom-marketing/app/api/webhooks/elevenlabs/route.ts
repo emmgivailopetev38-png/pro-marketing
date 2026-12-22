@@ -245,7 +245,9 @@ async function applyOutboundPromise(contactId: string, out: OutboundInfo, ev: Po
       created_by: "eli_auto",
       metadata: { kind: "do_not_call", conversation_id: ev.conversationId, outcome: out.outcome },
     });
-    await sendTelegram(`🚫 <b>${esc(who)}</b> каза на Ели да не го търсим — отбелязан „не се интересува“.\n<a href="${crm}">Картонът</a>`);
+    await sendTelegram(`🚫 <b>${esc(who)}</b> каза на Ели да не го търсим — отбелязан „не се интересува“.\n<a href="${crm}">Картонът</a>`, {
+      puls: { tema: "zapitvane", vazhnost: "normalno", url: `/admin/clients/${contactId}`, dedupe_key: `netarsi:${ev.conversationId}` },
+    });
     return;
   }
 
@@ -267,7 +269,8 @@ async function applyOutboundPromise(contactId: string, out: OutboundInfo, ev: Po
     metadata: { kind: "callback_promise", when_said: out.callbackWhen, at: at.toISOString(), understood, conversation_id: ev.conversationId },
   });
   await sendTelegram(
-    `📞 <b>${esc(who)}</b> иска да му се звънне: „${esc(said)}“ → <b>${esc(speakDate(at))}</b>. Ели обеща — в списъка за звънене.\n<a href="${crm}">Картонът</a>`
+    `📞 <b>${esc(who)}</b> иска да му се звънне: „${esc(said)}“ → <b>${esc(speakDate(at))}</b>. Ели обеща — в списъка за звънене.\n<a href="${crm}">Картонът</a>`,
+    { puls: { tema: "zapitvane", vazhnost: "vazhno", url: `/admin/clients/${contactId}`, dedupe_key: `obeshtano:${ev.conversationId}` } }
   );
 }
 
@@ -347,13 +350,24 @@ ${excerpt.map((l) => `${l.role === "agent" ? "Агент" : "Клиент"}: ${l
         ? `📲 <b>${esc(who)}</b> звъня на 0876 · ${c.minutes} мин${ev.booked ? " · ✅ записа си час" : inbound.obadiSe ? " · 📞 <b>обади му се</b>" : ""}${
             inbound.povod ? `\n📝 ${esc(inbound.povod)}` : ""
           }${inbound.koga ? `\n🕐 ${esc(inbound.koga)}` : ""}\n☎️ ${esc(c.phone ?? "номерът не дойде")}\n<a href="${crm}">Картонът</a>`
-        : `🎙️ <b>${esc(who)}</b> говори с агента ${where} · ${c.minutes} мин${ev.booked ? " · ✅ записа си час" : ""}\n${esc(ev.summary ?? "без резюме")}\n<a href="${crm}">Картонът</a>`
+        : `🎙️ <b>${esc(who)}</b> говори с агента ${where} · ${c.minutes} мин${ev.booked ? " · ✅ записа си час" : ""}\n${esc(ev.summary ?? "без резюме")}\n<a href="${crm}">Картонът</a>`,
+      {
+        puls: {
+          tema: "zapitvane",
+          // Записаният час вече е дошъл като своя среща — тук шумно е само „обади му се“.
+          vazhnost: inbound?.obadiSe && !ev.booked ? "vazhno" : "normalno",
+          url: c.contactId ? `/admin/clients/${c.contactId}` : "/admin",
+          dedupe_key: `razgovor:${ev.conversationId}`,
+        },
+      }
     ),
   ]);
   if (mail.error) {
     // Разговорът вече е в картона; тук само казваме, че писмото не е стигнало.
     console.error("[webhooks/elevenlabs] имейлът не тръгна", mail.error);
-    await sendTelegram(`⚠️ Имейлът за разговора с ${esc(who)} не тръгна: ${esc(mail.error)}. Разговорът е в картона: ${crm}`);
+    await sendTelegram(`⚠️ Имейлът за разговора с ${esc(who)} не тръгна: ${esc(mail.error)}. Разговорът е в картона: ${crm}`, {
+      puls: { tema: "sistema", vazhnost: "normalno", url: c.contactId ? `/admin/clients/${c.contactId}` : "/admin" },
+    });
   }
 }
 

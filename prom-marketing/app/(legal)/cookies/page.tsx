@@ -16,7 +16,7 @@ export const metadata = {
   alternates: { canonical: abs("/cookies") },
 };
 
-const updatedAt = "27 август 2026 г.";
+const updatedAt = "22 декември 2026 г.";
 
 const COOKIES = [
   {
@@ -37,19 +37,30 @@ const COOKIES = [
       "Брои посещения и показва кои страници се четат. Данните се обобщават — не служат за разпознаване на конкретен човек.",
     life: "До 12 месеца",
   },
+  {
+    name: "pm_ref (препоръка)",
+    purpose:
+      "Слага се само ако отвориш сайта през линк на наш партньор (promarketing.pw/r/…). Помни кой те е препоръчал, за да му платим комисионната, ако станеш клиент. Пази само кода на линка.",
+    life: "До 90 дни",
+  },
+  {
+    name: "pm_afiliat (вход за партньори)",
+    purpose: "Слага се само при вход в профила на партньор (promarketing.pw/afiliat) и го държи влязъл.",
+    life: "До 60 дни",
+  },
 ];
 
 export default function CookiesPage() {
   return (
     <>
       <PageSchema path="/cookies" name="Политика за бисквитките" description="Какви бисквитки използва promarketing.pw и как се управляват." crumb="Бисквитки" />
-    <article className="prose prose-invert max-w-none">
-      <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl">
+    <article>
+      <h1>
         Политика за бисквитките
       </h1>
-      <p className="mt-3 text-sm text-[var(--color-text-tertiary)]">В сила от {updatedAt}</p>
+      <p>В сила от {updatedAt}</p>
 
-      <p className="mt-6 text-[var(--color-text-secondary)]">
+      <p>
         Бисквитките са малки текстови файлове, които сайтът оставя в браузъра ти. Тук е описано
         точно какви използва <strong>{ORG.legalName}</strong> на {" "}
         <a className="text-[var(--color-accent-cyan)]" href="https://promarketing.pw">
@@ -58,48 +69,48 @@ export default function CookiesPage() {
         , за какво служат и как да ги изключиш.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">Какви бисквитки използваме</h2>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <h2>Какви бисквитки използваме</h2>
+      <div className="pmA-tablica">
+        <table>
           <thead>
-            <tr className="border-b border-[var(--color-border-default)]">
-              <th className="py-3 pr-4 font-semibold">Вид</th>
-              <th className="py-3 pr-4 font-semibold">За какво служи</th>
-              <th className="py-3 font-semibold">Срок</th>
+            <tr>
+              <th scope="col">Вид</th>
+              <th scope="col">За какво служи</th>
+              <th scope="col">Срок</th>
             </tr>
           </thead>
           <tbody>
             {COOKIES.map((c) => (
-              <tr key={c.name} className="border-b border-[var(--color-border-default)]/50">
-                <td className="py-3 pr-4 align-top font-medium">{c.name}</td>
-                <td className="py-3 pr-4 align-top text-[var(--color-text-secondary)]">{c.purpose}</td>
-                <td className="py-3 align-top text-[var(--color-text-tertiary)]">{c.life}</td>
+              <tr key={c.name}>
+                <td data-et="Вид">{c.name}</td>
+                <td data-et="За какво служи">{c.purpose}</td>
+                <td data-et="Срок">{c.life}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">Как да ги управляваш</h2>
-      <p className="mt-4 text-[var(--color-text-secondary)]">
+      <h2>Как да ги управляваш</h2>
+      <p>
         Всеки браузър позволява бисквитките да се изтрият или да се блокират — обикновено в
         „Настройки → Поверителност". Изключиш ли рекламните и аналитичните, сайтът продължава да
         работи напълно нормално; спира само отчитането на това откъде си дошъл.
       </p>
-      <p className="mt-4 text-[var(--color-text-secondary)]">
+      <p>
         Отказ от проследяването на Meta е достъпен и в настройките за реклами на самия Facebook
         акаунт, независимо от нашия сайт.
       </p>
 
-      <h2 className="mt-10 font-display text-2xl font-bold">Въпроси</h2>
-      <p className="mt-4 text-[var(--color-text-secondary)]">
+      <h2>Въпроси</h2>
+      <p>
         Пиши ни на{" "}
         <a className="text-[var(--color-accent-cyan)]" href={`mailto:${ORG.email}`}>
           {ORG.email}
         </a>{" "}
         или се обади на {ORG.phoneDisplay}. Отговаряме в рамките на работния ден.
       </p>
-      <p className="mt-8 text-sm text-[var(--color-text-tertiary)]">
+      <p>
         {ORG.legalName} · ЕИК {ORG.taxId} · ДДС {ORG.vatId} · {ORG.city}, България
       </p>
     </article>
