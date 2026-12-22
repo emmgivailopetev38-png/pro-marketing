@@ -52,7 +52,7 @@ export default function SreshtaPage() {
               </a>
             </div>
             {/* Телефон: календарът е пръв, макетът слиза под него. */}
-            <Panel3D vid="sreshta" className="is-samo-tel mt-8" />
+            <Panel3D vid="sreshta" className="is-samo-tel !mt-8" />
           </div>
         </section>
       </main>

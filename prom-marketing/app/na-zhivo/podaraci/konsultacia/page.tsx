@@ -28,7 +28,7 @@ export default async function Page() {
         <div className="mt-8 rounded-2xl border border-amber-500/20 bg-[#0a0a1f]/60 p-2 md:p-4">
           <TombolaPicker days={days} />
         </div>
-        <Panel3D vid="sreshta" ton="tamno" className="mt-8" />
+        <Panel3D vid="sreshta" ton="tamno" className="!my-8" />
         <p className="mt-6 text-center text-sm text-[#5a6480]">Правим заедно твоя план за първия клиент. Нищо не се продава на тази среща.</p>
       </div>
     </main>

@@ -46,7 +46,7 @@ export default async function RazgovorPage() {
           <RazgovorPicker closers={closers} />
         </div>
 
-        <Panel3D vid="sreshta" ton="tamno" className="mt-8" />
+        <Panel3D vid="sreshta" ton="tamno" className="!mt-8" />
 
         {otzivi.length > 0 && (
           <section className="mt-12" aria-labelledby="otzivi-zaglavie">
