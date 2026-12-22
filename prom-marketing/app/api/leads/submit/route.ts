@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -178,6 +179,9 @@ CRM: https://promarketing.pw/admin/clients/${contactId}`,
   }
 
   if (akademia) return NextResponse.json({ ok: true });
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   // Екипът, който звъни на лийдовете — с линк към опашката за звънене.
   // Първо ротацията (Димитър, Елена, Димитър…) — писмото отива само при него.

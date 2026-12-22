@@ -38,7 +38,7 @@ import {
   LogOut,
   ChevronRight,
   SunMoon,
-  type LucideIcon, Mic, Presentation, Route, Gamepad2, UserCog, PhoneCall, PhoneOutgoing, TrendingUp, ListChecks, MessagesSquare, HandCoins, BookOpen, PiggyBank, Activity, StickyNote, Landmark, Euro, Ticket} from "lucide-react";
+  type LucideIcon, Mic, Presentation, Route, Gamepad2, UserCog, PhoneCall, PhoneOutgoing, TrendingUp, ListChecks, MessagesSquare, HandCoins, Handshake, BookOpen, PiggyBank, Activity, StickyNote, Landmark, Euro, Ticket} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/landing/Logo";
 import { cn } from "@/lib/utils";
@@ -96,6 +96,7 @@ const LINK_GROUPS: LinkGroup[] = [
       { href: "/admin/expenses", label: "Разходи", icon: Calculator },
       { href: "/admin/recurring", label: "Абонаменти", icon: Repeat },
       { href: "/admin/komisioni", label: "Комисионни", icon: HandCoins },
+      { href: "/admin/afiliati", label: "Афилиейти", icon: Handshake },
       { href: "/admin/lichni-finansi", label: "Лични финанси", icon: PiggyBank },
       { href: "/admin/gps", label: "GPS устройства", icon: Satellite },
       { href: "/admin/documents", label: "Документи", icon: FolderOpen },

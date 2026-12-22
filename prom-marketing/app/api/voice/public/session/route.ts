@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { escapeHtml } from "@/lib/email/escape";
 import { sendEmail } from "@/lib/email/resend";
@@ -139,6 +140,8 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[voice/public/session] lead хвърли", err);
   }
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Никога не хвърля.
+  await zakachiOtLink(contactId);
 
   /**
    * Известие до Ивайло — като „🔥 Нов Meta lead", но за гласовите лийдове,

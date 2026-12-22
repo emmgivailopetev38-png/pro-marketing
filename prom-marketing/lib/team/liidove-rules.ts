@@ -6,6 +6,7 @@
 import { DQ_OUTCOME, TALKED_OUTCOMES } from "./napredak-rules";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
 import { izvorOpisanie } from "@/lib/leads/produkt";
+import { AFILIAT_ETIKET, eAfiliatLiid } from "@/lib/leads/afiliat";
 import { eRuchenLiid, ruchenIzvorLabel } from "@/lib/leads/ruchen";
 import { storyText } from "./istoria-rules";
 
@@ -211,10 +212,13 @@ export function izdanieOtZapisvaniya(
 export function sourceLabel(
   source: string | null | undefined,
   ad: { campaign?: string | null; ad?: string | null; form?: string | null } | null,
-  ref?: string | null
+  ref?: string | null,
+  /** готовият етикет „🤝 Афилиейт · Име, град“ (afiliatEtiketi) */
+  afiliat?: string | null
 ): string {
   const s = (source ?? "").trim();
   if (eRuchenLiid(s)) return ruchenIzvorLabel(ref);
+  if (eAfiliatLiid(s)) return afiliat ?? AFILIAT_ETIKET;
   if (s === "meta_lead") {
     const name = (ad?.ad || ad?.campaign || ad?.form || "").trim();
     return name ? `Meta · ${name}` : "Meta реклама";

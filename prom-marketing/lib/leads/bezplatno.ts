@@ -1,4 +1,4 @@
-import { eRuchenLiid } from "./ruchen";
+import { bezAvtomatiki } from "./afiliat";
 
 /**
  * 16.12.2026 (оперативка): лийдовете, които във формата са отбелязали, че търсят
@@ -38,12 +38,12 @@ export interface BezplatnoKontekst {
 
 /**
  * Да не се звъни ли за продажба на този човек? Изключенията (тогава се звъни):
- * вече има среща, етапът е след contacted, вписан на ръка от екипа, или Ивайло/
+ * вече има среща, етапът е след contacted, вписан на ръка от екипа или от афилиейт, или Ивайло/
  * мениджърът изрично го е дал на някого.
  */
 export function neSeZvaniZaProdazhba(k: BezplatnoKontekst): boolean {
   if (!k.bezplatno) return false;
-  if (eRuchenLiid(k.source)) return false;
+  if (bezAvtomatiki(k.source)) return false;
   if (k.stage && !RANNI_ETAPI.has(k.stage)) return false;
   if (k.imaSreshta) return false;
   if (k.dadenRachno) return false;

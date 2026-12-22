@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -141,6 +142,9 @@ ${note ? `<p>Бележка: ${escapeHtml(note)}</p>` : ""}
       text: `НОВА ПОРЪЧКА: ${service}\n${full_name} / ${phone} / ${email}${note ? `\nБележка: ${note}` : ""}\nCRM: ${SITE}/admin/clients/${contactId}`,
     }).catch(() => {});
   }
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   return NextResponse.json({ ok: true });
 }

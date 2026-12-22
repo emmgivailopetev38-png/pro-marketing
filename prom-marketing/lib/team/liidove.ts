@@ -1,4 +1,5 @@
 import "server-only";
+import { afiliatEtiketi } from "./afiliat-izvori";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { IZDANIYA, activeZvaneneEdition, predstoyashtoIzdanie } from "@/lib/uebinar/izdaniya";
@@ -261,6 +262,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
     if (e) byEmail.set(e, [...(byEmail.get(e) ?? []), ref]);
   }
 
+  const afiliati = await afiliatEtiketi(sb, contacts.rows);
   const all: LeadRow[] = contacts.rows.map((c) => {
     const k = phoneKey9(c.phone);
     const e = (c.email ?? "").trim().toLowerCase();
@@ -284,7 +286,7 @@ export async function loadLeads(args: { status?: string | null; q?: string | nul
       email: c.email,
       company: c.company,
       business: c.business,
-      source: sourceLabel(c.source, ad, c.source_ref),
+      source: sourceLabel(c.source, ad, c.source_ref, c.source_ref ? afiliati.get(c.source_ref) : null),
       uebinar: isUebinarSource(c.source) || moiRegs.length > 0,
       izdanie: iz.posledno,
       izdaniya: iz.izdaniya,

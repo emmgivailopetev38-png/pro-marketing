@@ -18,6 +18,8 @@ const SOURCE_LABEL: Record<string, string> = {
   manual: "Ръчно",
   website_form: "Сайт",
   akademia: "Академия",
+  afiliat: "🤝 Афилиейт",
+  afiliat_test: "🧪 Афилиейт (проба)",
 };
 
 // Pipeline-prioritized stage order (closest to deal first).

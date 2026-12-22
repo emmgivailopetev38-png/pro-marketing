@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { izlezOtProfila } from "@/app/afiliat/actions";
+import { ParolaForma } from "@/components/afiliat/Formi";
+import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
+import { samoVlyazal } from "@/lib/afiliat/moyat";
+import { TARGOVCI_TEL_DISPLAY, TARGOVCI_VIBER } from "@/lib/site/targovci";
+
+const A = "font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4";
+
+export default async function ProfilPage() {
+  const a = await samoVlyazal();
+  return (
+    <>
+      <Glava title="👤 Профил" />
+      <Karta>
+        <p className="text-[18px] font-bold">{a.full_name}</p>
+        <p className="mt-1 text-[15px] text-[var(--v2-muted)]">{[a.city, a.phone, a.email].filter(Boolean).join(" · ")}</p>
+        <p className="mt-3 text-[14.5px] text-[var(--v2-muted)]">
+          За промяна пиши на{" "}
+          <a href={TARGOVCI_VIBER} className={A}>
+            Ивайло във Viber, {TARGOVCI_TEL_DISPLAY}
+          </a>
+          .{" "}
+          <Link href="/afiliat/uslovia" className={A}>
+            Условия на програмата
+          </Link>
+        </p>
+      </Karta>
+      <Podzaglavie>Смяна на паролата</Podzaglavie>
+      <ParolaForma />
+      <form action={izlezOtProfila} className="mt-10">
+        <button type="submit" className="v2-btn">
+          Изход
+        </button>
+      </form>
+    </>
+  );
+}
