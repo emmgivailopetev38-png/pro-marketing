@@ -34,6 +34,7 @@ export function Zali3DLazy(props: Zali3DProps) {
     <div className={kl}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={z.kadri[props.podredba]} alt={`3D модел на зала ${z.ime}, подредба ${PODREDBI[props.podredba].ime}`} className={st.poster} />
+      <span className={st.shema}>Схема по снимките, не точен план</span>
       {greshka || !ima ? <p className={st.belezhka}>3D не се зареди на това устройство, ето кадър от 3D модела на залата</p> : <Zali3D {...props} onGreshka={() => setGreshka(true)} />}
     </div>
   );

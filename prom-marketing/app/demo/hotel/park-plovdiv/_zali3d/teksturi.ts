@@ -93,7 +93,7 @@ export function tabela(ime: string) {
 }
 
 /** Примерният слайд на проектора. */
-export function slaid(ime: string) {
+export function slaid(ime: string, hotel: string) {
   const { c, ctx } = platno(1024, 732);
   const g = ctx.createLinearGradient(0, 0, 1024, 732);
   g.addColorStop(0, "#1f3a33");
@@ -109,11 +109,10 @@ export function slaid(ime: string) {
   ctx.fillRect(412, 440, 200, 4);
   ctx.fillStyle = "#e6d7b8";
   ctx.font = '400 44px "Helvetica Neue", Arial, sans-serif';
-  ctx.fillText(`Зала ${ime} · Парк Хотел Пловдив`, 512, 530);
+  ctx.fillText(`Зала ${ime} · ${hotel}`, 512, 530);
   return tekstura(c, false);
 }
 
-/** Вертикален преход за тъмнината в ъгъла под/до стената. */
 /** Малък надпис (напр. „Екран“), без разтягане: връща и съотношението. */
 export function nadpis(tekst: string, cvyat = "#5b4a3a") {
   const { c, ctx } = platno(512, 112);

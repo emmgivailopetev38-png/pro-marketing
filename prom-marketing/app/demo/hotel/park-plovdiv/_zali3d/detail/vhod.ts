@@ -9,7 +9,6 @@ export interface VhodCb {
   /** мишката е над платното (null — излезе) */
   nad: (x: number, y: number) => void;
   klavish: (k: "lyavo" | "dyasno" | "napred" | "nazad") => void;
-  nachalo: () => void;
 }
 
 const KL: Record<string, "lyavo" | "dyasno" | "napred" | "nazad"> = { ArrowLeft: "lyavo", ArrowRight: "dyasno", ArrowUp: "napred", ArrowDown: "nazad" };
@@ -55,7 +54,6 @@ export class Vhod {
       tochki.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.natisk = tochki.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
       if (tochki.size === 2) this.shtipka = this.razst();
-      cb.nachalo();
     });
     sluzhi("pointermove", (e) => {
       const p = tochki.get(e.pointerId);
@@ -79,7 +77,6 @@ export class Vhod {
       if (tochki.size < 2) this.shtipka = 0;
       if (e.type === "pointerup" && this.natisk && e.timeStamp - this.natisk.t < 450) cb.dokosni(...this.ndc(e));
       this.natisk = null;
-      cb.nachalo();
     };
     sluzhi("pointerup", pusni);
     sluzhi("pointercancel", pusni);

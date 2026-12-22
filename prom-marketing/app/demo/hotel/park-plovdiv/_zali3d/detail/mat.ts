@@ -49,6 +49,12 @@ function stakleno(sreda: number, rab: number, p: Std) {
 /** Сметнатите карти се пазят: връщането в другата зала е почти мигновено. На телефон — не, заради паметта. */
 const KESH = new Map<string, Karti>();
 
+/** При напускане на страницата: картите заемат над 100 MB. Живите материали държат свои копия. */
+export function izchistiKesh() {
+  for (const q of KESH.values()) for (const t of [q.map, q.normalMap, q.roughnessMap]) t.dispose();
+  KESH.clear();
+}
+
 export function napraviMat(golyama: boolean, ime: string, k: Kach) {
   /** картите, които още се смятат — в реда, в който се виждат при влизане */
   const chakat: { kl: string; q: Karti }[] = [];
@@ -79,7 +85,7 @@ export function napraviMat(golyama: boolean, ime: string, k: Kach) {
   const lenK = pazi("lenK", () => plat(S, 44, "#f4f1ea", 0.08, 9, 0.6));
   const nd = nadpis("Екран");
   const zlatoZnak = Z.znakTex();
-  const slaidT = slaid(ime);
+  const slaidT = slaid(ime, MARKA.hotel);
   slaidT.anisotropy = 8;
 
   // първо фоайето (там започва входът), после стените и подът на залата

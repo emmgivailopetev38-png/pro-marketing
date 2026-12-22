@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { Markeri } from "./detail/markeri";
+import { izchistiKesh } from "./detail/mat";
 import { naPoda, podgotviKadar } from "./detail/podgotovka";
 import { Risuvach } from "./detail/risuvach";
 import { Vhod } from "./detail/vhod";
@@ -71,56 +72,69 @@ export class Motor {
     // хвърля, ако няма WebGL — компонентът го хваща и показва снимката
     this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     const r = this.r;
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 1.75);
-    r.setPixelRatio(this.dpr);
-    r.debug.checkShaderErrors = process.env.NODE_ENV !== "production" && !window.location.search.includes("merene");
-    r.outputColorSpace = THREE.SRGBColorSpace;
-    const c = platnoZa(r, holder, klas);
-    const rect = holder.getBoundingClientRect();
-    this.w = Math.max(1, Math.round(rect.width));
-    this.h = Math.max(1, Math.round(rect.height));
-    r.setSize(this.w, this.h, false);
+    try {
+      this.dpr = Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 1.75);
+      r.setPixelRatio(this.dpr);
+      r.debug.checkShaderErrors = process.env.NODE_ENV !== "production" && !window.location.search.includes("merene");
+      r.outputColorSpace = THREE.SRGBColorSpace;
+      const c = platnoZa(r, holder, klas);
+      const rect = holder.getBoundingClientRect();
+      this.w = Math.max(1, Math.round(rect.width));
+      this.h = Math.max(1, Math.round(rect.height));
+      r.setSize(this.w, this.h, false);
 
-    this.cam = new THREE.PerspectiveCamera(55, this.w / this.h, 0.06, 60);
-    this.kam = new Kamera(this.cam, this.w / this.h, this.namaleno, zala);
-    this.scena.background = new THREE.Color("#d9d2c6");
-    this.ris = new Risuvach(r, this.scena, this.cam, this.telefon);
-    this.ris.razmer(Math.round(this.w * this.dpr), Math.round(this.h * this.dpr));
-    this.scena.add(this.ris.svetlini, this.mark.mesh);
+      this.cam = new THREE.PerspectiveCamera(55, this.w / this.h, 0.06, 60);
+      this.kam = new Kamera(this.cam, this.w / this.h, this.namaleno, zala);
+      this.scena.background = new THREE.Color("#d9d2c6");
+      this.ris = new Risuvach(r, this.scena, this.cam, this.telefon);
+      this.ris.razmer(Math.round(this.w * this.dpr), Math.round(this.h * this.dpr));
+      this.scena.add(this.ris.svetlini, this.mark.mesh);
 
-    this.vh = new Vhod(c, {
-      vlachi: (dx, dy) => {
-        this.kam.vlachi(dx, dy, this.h);
-        this.poiskai();
-      },
-      zumirai: (k) => {
-        const da = this.kam.zumirai(k);
-        if (da) this.poiskai();
-        return da;
-      },
-      dokosni: (x, y) => this.dokosni(x, y),
-      nad: (x, y) => this.nad(x, y),
-      klavish: (k) => this.klavish(k),
-      nachalo: () => undefined,
-    });
-    c.addEventListener("webglcontextlost", this.izguben);
-    this.ro = new ResizeObserver(() => this.prerazmeri());
-    this.ro.observe(holder);
-    this.io = new IntersectionObserver((e) => {
-      this.vidimo = e.some((x) => x.isIntersecting);
-      if (this.vidimo && this.chaka) {
-        this.chaka = false;
-        this.planirai();
-      }
-    });
-    this.io.observe(holder);
-    if (window.location.search.includes("zali3dtest")) (window as unknown as { __zali3d?: Motor }).__zali3d = this;
+      this.vh = new Vhod(c, {
+        vlachi: (dx, dy) => {
+          this.kam.vlachi(dx, dy, this.h);
+          this.poiskai();
+        },
+        zumirai: (k) => {
+          const da = this.kam.zumirai(k);
+          if (da) this.poiskai();
+          return da;
+        },
+        dokosni: (x, y) => this.dokosni(x, y),
+        nad: (x, y) => this.nad(x, y),
+        klavish: (k) => this.klavish(k),
+      });
+      c.addEventListener("webglcontextlost", this.izguben);
+      this.ro = new ResizeObserver(() => this.prerazmeri());
+      this.ro.observe(holder);
+      this.io = new IntersectionObserver((e) => {
+        this.vidimo = e.some((x) => x.isIntersecting);
+        if (this.vidimo && this.chaka) {
+          this.chaka = false;
+          this.planirai();
+        }
+      });
+      this.io.observe(holder);
+      if (window.location.search.includes("zali3dtest")) void import("./detail/proverka").then((p) => p.vkluchiProverka(this));
+    } catch (e) {
+      // рендерерът вече държи контекст — връщаме го, преди грешката да стигне до компонента
+      this.unishtozhi();
+      throw e;
+    }
   }
 
   // ───────── пропсовете ─────────
 
   zadai(s: Sastoyanie) {
     if (this.mrtav) return;
+    try {
+      this.prilozhi(s);
+    } catch (e) {
+      this.padna(e);
+    }
+  }
+
+  private prilozhi(s: Sastoyanie) {
     this.iska = s;
     if (this.z?.key !== s.zala) {
       if (this.nova?.key !== s.zala) this.pochni(s.zala);
@@ -154,33 +168,6 @@ export class Motor {
     const p = this.kam.pozaZa(g).p;
     this.kam.kam(g, this.patDo(p.x, p.z));
     this.poiskai();
-  }
-
-  /** Само за проверката: прескача влизането до t секунди. */
-  skokVhod(t: number) {
-    this.kam.vlez();
-    this.kam.obnovi(t);
-    this.poiskai();
-  }
-
-  /** Само за проверката: камерата на точно място. */
-  postavi(x: number, y: number, z: number, yaw: number, pitch: number, fov: number) {
-    this.kam.gledka = null;
-    this.kam.poza.p.set(x, y, z);
-    Object.assign(this.kam.poza, { yaw, pitch, fov });
-    this.poiskai();
-  }
-
-  /** Само за проверката: довършва строежа и картите наведнъж. */
-  async dovarshi() {
-    while (this.nova) await new Promise((r) => setTimeout(r, 10));
-    this.z?.karti(1e5);
-    this.poiskai();
-  }
-
-  /** Само за проверката: спря ли рисуването. */
-  get spokoen() {
-    return this.raf === 0;
   }
 
   private patDo(x: number, z: number) {
@@ -277,6 +264,14 @@ export class Motor {
   private kadar = (t: number) => {
     this.raf = 0;
     if (this.mrtav) return;
+    try {
+      this.stapka(t);
+    } catch (e) {
+      this.padna(e);
+    }
+  };
+
+  private stapka(t: number) {
     if (this.nova) {
       this.predishno = 0;
       const z = this.nova.stapka(this.scena, this.ris, !this.z);
@@ -307,7 +302,7 @@ export class Motor {
     if (k.vlyazohme) this.cb.gotovo();
     if (oshte) this.planirai();
     else this.predishno = 0;
-  };
+  }
 
   /** Бавно устройство: бързият кадър става с по-малко пиксели (в покой пак е пълен). */
   private sledi(dt: number) {
@@ -340,26 +335,34 @@ export class Motor {
 
   private izguben = (e: Event) => {
     e.preventDefault();
+    this.padna();
+  };
+
+  /** Нещо се счупи: спираме и оставяме компонента да покаже резервния кадър (той ни и освобождава). */
+  private padna(e?: unknown) {
     if (this.mrtav) return;
+    if (e) console.error("3D залата спря:", e);
     this.mrtav = true;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.cb.greshka();
-  };
+  }
 
+  /** Освобождава всичко; работи и при недостроен мотор (грешка в конструктора). */
   unishtozhi() {
     this.mrtav = true;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.ro.disconnect();
-    this.io.disconnect();
-    this.vh.osvobodi();
+    this.ro?.disconnect();
+    this.io?.disconnect();
+    this.vh?.osvobodi();
     this.r.domElement.removeEventListener("webglcontextlost", this.izguben);
     this.otkazhi();
     this.z?.osvobodi();
     this.z = null;
+    izchistiKesh();
     this.mark.osvobodi();
-    this.ris.osvobodi();
+    this.ris?.osvobodi();
     this.r.dispose();
     this.r.forceContextLoss();
     this.r.domElement.remove();
