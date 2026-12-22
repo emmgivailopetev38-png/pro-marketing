@@ -39,6 +39,7 @@ export function DemoDiorama({ tema, ton = "svetlo", kade = "vinagi", className }
   const platno = useRef<HTMLDivElement>(null);
   const nadpisi = useRef<HTMLDivElement>(null);
   const dv = useRef<Dvigatel | null>(null);
+  const golemina = useRef<HTMLButtonElement>(null);
   const [sast, setSast] = useState<"kadar" | "zhivo" | "rezerven">("kadar");
   const [golyam, setGolyam] = useState(false);
   const [izgled, setIzgled] = useState<Izgled>("obsht");
@@ -52,7 +53,8 @@ export function DemoDiorama({ tema, ton = "svetlo", kade = "vinagi", className }
       dv.current = null;
       tragnal = false;
       nad.replaceChildren();
-      if (!otkazan) setSast("kadar");
+      // бутоните изчезват заедно с 3D-то: целият екран се затваря, за да не остане страницата заключена
+      if (!otkazan) { setGolyam(false); setSast("kadar"); }
     };
     const az = { spri };
     const tragni = async () => {
@@ -106,6 +108,8 @@ export function DemoDiorama({ tema, ton = "svetlo", kade = "vinagi", className }
     document.documentElement.style.overflow = "hidden";
     const kl = (e: KeyboardEvent) => { if (e.key === "Escape") setGolyam(false); };
     addEventListener("keydown", kl);
+    const kopche = golemina.current; // един и същ бутон: „Затвори“, после пак „Разгледай“
+    kopche?.focus({ preventScroll: true });
     return () => {
       removeEventListener("keydown", kl);
       document.documentElement.style.overflow = pred;
@@ -113,14 +117,15 @@ export function DemoDiorama({ tema, ton = "svetlo", kade = "vinagi", className }
       dv.current?.svoboden(false);
       dv.current?.izgled("obsht");
       setIzgled("obsht");
+      kopche?.focus({ preventScroll: true });
     };
   }, [golyam]);
 
   return (
-    <figure className={`${st.ramka} ${st[kade]} ${st[ton]}${className ? ` ${className}` : ""}`} data-diorama={tema} data-sastoyanie={sast} aria-label={o.alt}>
+    <figure className={`${st.ramka} ${st[kade]} ${st[ton]}${className ? ` ${className}` : ""}`} data-diorama={tema} data-sastoyanie={sast}>
       <div ref={scena} popover="manual" className={`${st.scena}${golyam ? ` ${st.golyam}` : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- готов кадър с прозрачен фон, вече оптимизиран */}
-        <img className={st.kadar} src={`/demo-3d/${tema}.webp`} alt={o.alt} width={1200} height={900} loading="lazy" decoding="async" />
+        <img className={st.kadar} src={`/demo-3d/${tema}.webp`} alt={o.alt} width={1200} height={900} loading="eager" fetchPriority="high" decoding="async" />
         <div ref={platno} className={st.platno} />
         <div ref={nadpisi} className={st.nadpisi} aria-hidden="true" />
         {sast === "zhivo" ? (
@@ -130,7 +135,7 @@ export function DemoDiorama({ tema, ton = "svetlo", kade = "vinagi", className }
                 {ime}
               </button>
             )) : null}
-            <button type="button" className={`${st.kopche} ${st.golemina}`} aria-expanded={golyam} onClick={() => setGolyam((v) => !v)}>
+            <button ref={golemina} type="button" className={`${st.kopche} ${st.golemina}`} aria-expanded={golyam} onClick={() => setGolyam((v) => !v)}>
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
                 <path d={golyam ? "M3 3l10 10M13 3L3 13" : "M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9"} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

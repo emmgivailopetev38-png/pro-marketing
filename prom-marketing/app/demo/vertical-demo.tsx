@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRANDS, type BrandKey } from "@/components/brands";
 import { VERTICALS, VERTICAL_ORDER, type Vertical } from "./verticals";
@@ -311,6 +312,8 @@ const CRM_STAGES = ["Нов", "Контакт", "Оферта", "Сделка"];
 
 export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontakt?: DemoKontakt }) {
   const cfg = CONFIGS[vertical];
+  // шаблонът се рисува чак след хидратирането (mounted), затова кадърът се заявява още в HTML-а
+  preload(`/demo-3d/${TEMA_BRANSH[vertical]}.webp`, { as: "image", fetchPriority: "high" });
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [running, setRunning] = useState<Set<string>>(() => new Set(cfg.autos.slice(0, 3).map((a) => a.key)));

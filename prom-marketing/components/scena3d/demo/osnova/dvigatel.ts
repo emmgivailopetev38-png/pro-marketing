@@ -74,7 +74,7 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
   sl.position.copy(sreda3).add(new THREE.Vector3(-0.34, 1.12, 0.82).multiplyScalar(R * 1.7));
   sl.target.position.copy(sreda3);
   sl.castShadow = true;
-  sl.shadow.mapSize.set(telefon ? 1536 : 2048, telefon ? 1536 : 2048);
+  sl.shadow.mapSize.set(telefon ? 1024 : 2048, telefon ? 1024 : 2048);
   Object.assign(sl.shadow.camera, { left: -R * 1.12, right: R * 1.12, top: R * 1.12, bottom: -R * 1.12, near: 0.1, far: R * 4.2 });
   sl.shadow.radius = 3.2;
   sl.shadow.bias = -0.00035;
@@ -116,6 +116,13 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
       .replace("gl_FragColor = texture2D( tDiffuse, vUv );", "gl_FragColor = texture2D( tDiffuse, vUv ); float alfa = gl_FragColor.a; gl_FragColor.rgb /= max( alfa, 0.004 );")
       .replace(/\}\s*$/, "gl_FragColor.rgb *= alfa; }");
     comp.addPass(kray);
+  }
+  // composer.dispose() не чисти пасовете: GTAO и крайният пас държат свои текстури и материали
+  function chistiComp() {
+    if (!comp) return;
+    for (const p of comp.passes) p.dispose();
+    comp.dispose();
+    comp = null;
   }
 
   const vagli: THREE.Vector3[] = [];
@@ -211,7 +218,7 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
       bavni = dt > 0.036 ? bavni + 1 : Math.max(0, bavni - 0.5);
       if (bavni > 24) {
         bavni = 0;
-        if (comp) { comp.dispose(); comp = null; mat.yarkostEkran(1); } else if (dpr > 1.25) dpr = Math.max(1.25, dpr - 0.4);
+        if (comp) { chistiComp(); mat.yarkostEkran(1); } else if (dpr > 1.25) dpr = Math.max(1.25, dpr - 0.4);
         r.setPixelRatio(dpr);
         merki();
       }
@@ -290,10 +297,15 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
       ro.disconnect();
       document.removeEventListener("visibilitychange", skrit);
       el.removeEventListener("webglcontextlost", zaguben);
+      el.removeEventListener("pointerdown", dolu);
+      el.removeEventListener("pointermove", mesti);
+      el.removeEventListener("pointerup", gore2);
+      el.removeEventListener("pointercancel", gore2);
+      el.removeEventListener("wheel", kolelo);
       sc.traverse((x) => { if (x instanceof THREE.Mesh) x.geometry.dispose(); });
       (zemya.material as THREE.Material).dispose();
       syanka.dispose();
-      comp?.dispose();
+      chistiComp();
       mat.osvobodi();
       sreda.dispose();
       pm.dispose();
