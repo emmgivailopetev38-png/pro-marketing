@@ -176,13 +176,8 @@ export class Kamera {
       return;
     }
     const anim = animirai && !this.namaleno;
-    // прекъснат полет: тръгваме от мястото, където камерата е СЕГА, не от старта му
-    if (this.polet && this.rezhim === "razhodka") {
-      this.postaviHod(this.hodOtKamera());
-      this.tavan = true;
-    }
-    this.polet = null;
     if (this.rezhim === "otgore") {
+      this.polet = null;
       const o = this.orbitaStaia(staia);
       if (!anim) this.postaviOrbita(o);
       else this.letiOrbita(o);
@@ -190,12 +185,31 @@ export class Kamera {
     }
     const t = GLEDNI_TOCHKI[staia];
     const h = hodOtTochki(t.poz, t.gleda);
-    this.vrataU = 1;
     this.vlyazal = true;
-    this.zum = 1;
-    if (!anim) this.postaviHod(h);
-    else if (vidimo(this.zona, this.hod.x, this.hod.y, h.x, h.y)) this.letiHod(h);
-    else this.prelivDo(h);
+    // докато камерата още слиза отвисоко, не се лети през покрива: направо преливане
+    const visoko = this.kam.position.y > 2.6;
+    // прекъснат полет ниско: тръгваме от мястото, където камерата е СЕГА, не от старта му
+    if (this.polet && !visoko) this.postaviHod(this.hodOtKamera());
+    if (!anim) {
+      this.polet = null;
+      this.vrataU = 1;
+      this.tavan = true;
+      this.zum = 1;
+      this.postaviHod(h);
+    } else if (!visoko && this.tavan && vidimo(this.zona, this.hod.x, this.hod.y, h.x, h.y)) {
+      this.polet = null;
+      this.vrataU = 1;
+      this.zum = 1;
+      this.letiHod(h);
+    } else {
+      // текущият полет (слизане, вход) продължава, докато екранът се покрие;
+      // таванът и входната врата се сменят в скока, под покрития екран
+      this.prelivDo(h, () => {
+        this.tavan = true;
+        this.vrataU = 1;
+        this.zum = 1;
+      });
+    }
   }
 
   zadaiVideo(v: "spryano" | "varvi" | "pauza", animirai: boolean) {
@@ -642,10 +656,11 @@ export class Kamera {
   }
 
   // Преливане през топло бяло: скок в средата и леко влизане напред.
-  private prelivDo(h: Hod) {
+  private prelivDo(h: Hod, podPokrito?: () => void) {
     this.preliv = {
       t: 0,
       skok: () => {
+        podPokrito?.();
         const nazad = { ...h, x: h.x + Math.sin(h.yaw) * 0.45, y: h.y + Math.cos(h.yaw) * 0.45 };
         this.postaviHod(hodimo(this.zona, nazad.x, nazad.y) ? nazad : h);
         this.letiHod(h);

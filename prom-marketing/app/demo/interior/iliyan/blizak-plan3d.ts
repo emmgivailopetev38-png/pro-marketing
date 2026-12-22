@@ -39,6 +39,13 @@ const IME: Record<MebelVid, string> = {
   kamina: "Камина",
 };
 
+// Материали, с които предметът е нарисуван, но които са данни на ДРУГ продукт
+// (смесителят е на мивката: не е бутонът на тоалетната, нито душ системата).
+const CHUZHDI: Partial<Record<MebelVid, MatKlyuch[]>> = {
+  toaletna: ["metalSmesitel"],
+  dush: ["metalSmesitel"],
+};
+
 const OREH = new Set<MebelVid>(["trapezMasa", "holnaMasa", "noshtnoShkafche", "stol"]);
 
 // Кои материали се виждат по мебела (освен mat и mat2).
@@ -54,13 +61,14 @@ const OSHTE: Partial<Record<MebelVid, MatKlyuch[]>> = {
 };
 
 export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialInfo>>, stilId: StilId): BlizakEtiket | null {
-  if (m.vid === "rastenie" || m.vid === "kupichki" || m.vid === "lampaVisyashta") return null;
+  // без свои данни няма етикет (бойлерът е нарисуван в „керамика“, но не е санитария)
+  if (m.vid === "rastenie" || m.vid === "kupichki" || m.vid === "lampaVisyashta" || m.vid === "boiler") return null;
   const st = STILOVE[stilId];
   const redove: BlizakEtiket["redove"] = [];
   const vidyani = new Set<string>();
   const dobavi = (k: MatKlyuch | undefined) => {
     const info = k ? mat[k] : undefined;
-    if (!k || !info || vidyani.has(info.ime)) return;
+    if (!k || !info || vidyani.has(info.ime) || CHUZHDI[m.vid]?.includes(k)) return;
     vidyani.add(info.ime);
     let ime = info.ime;
     let rolya = ROLI[k] ?? "Материал";
@@ -68,7 +76,8 @@ export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialI
       rolya = "Дръжка";
       ime = `${st.drazhkaIme.split(",")[0]} · ${info.ime}`;
     } else if ((k === "frontDolen" || k === "frontGoren") && m.vid !== "garderob") ime = `${st.frontIme} · ${info.ime}`;
-    redove.push({ rolya, ime, marka: info.marka });
+    // марката на тоалетната не се пише на мивката
+    redove.push({ rolya, ime, marka: k === "keramika" && m.vid !== "toaletna" ? undefined : info.marka });
   };
   // в „Топла класика“ масите, шкафчетата и столовете са нарисувани в тъмен орех (по рендерите)
   const oreh = stilId === "klasika" && OREH.has(m.vid);
