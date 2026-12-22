@@ -1,0 +1,25 @@
+/* Мястото на диорамата в страниците на демотата. Самата рамка е в diorama.module.css.
+   Повтореният клас надделява над общите „.koren figure {margin:0}“ на страниците. */
+.podH1.podH1.podH1 { margin: 16px 0 18px; }
+.vPanel.vPanel.vPanel { margin: 0 0 14px; }
+
+/* Втората колона: диорамата над картата, която страницата вече има. */
+.kolona { display: grid; gap: 18px; min-width: 0; align-content: center; justify-items: center; }
+.kolona > * { min-width: 0; }
+
+/* Когато втората колона е висока, текстът започва горе, до диорамата. */
+@media (min-width: 960px) {
+  .gore { align-self: start; padding-top: 34px; }
+}
+
+/* Страница с една колона: на компютър диорамата е вдясно, текстът я обтича. */
+.plava.plava.plava { float: right; width: min(46%, 470px); margin: 6px 0 24px 36px; }
+
+/* Над приложение на цял екран: само малко въздух отстрани. */
+.nadPrilozhenie.nadPrilozhenie.nadPrilozhenie { width: auto; margin: 12px 14px; }
+
+/* Край на обтичането: следващият раздел започва под диорамата. */
+.sled { clear: both; }
+
+/* Макет на телефон под диорамата: трябва му изрична ширина, иначе се свива до нула. */
+.podTelefon { width: 224px; }

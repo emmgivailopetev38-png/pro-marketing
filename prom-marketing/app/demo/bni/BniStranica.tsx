@@ -1,6 +1,9 @@
 import Image from "next/image";
 import st from "./bni.module.css";
 import type { Chovek, OtzivId, Uau } from "./hora";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
+import { TEMA_BNI } from "@/components/scena3d/demo/raztvorki";
 
 const TEL = "+359877399963";
 const TEL_TEKST = "0877 399 963";
@@ -74,17 +77,21 @@ export function BniStranica({ c }: { c: Chovek }) {
       <style>{"html,body{background:#f6f5f2;color-scheme:light}"}</style>
       <header className={st.hero}>
         <div className={`${st.obvivka} ${st.heroRed}`}>
-          <div className={st.heroTekst}>
+          <div className={`${st.heroTekst} ${dk.gore}`}>
             <p className={st.nad}>
               За {c.ime} · {c.firma} · {c.bransh}
             </p>
             <h1 className={st.h1}>{c.h1}</h1>
+            <DemoDiorama tema={TEMA_BNI[c.slug] ?? "b2b"} ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.pod}>{c.pod}</p>
             <a href="#idei" className={`${st.btn} ${st.btnGlaven}`}>
               ▼ Вижте 4-те идеи
             </a>
           </div>
-          <Telefon uau={c.uau} />
+          <div className={dk.kolona}>
+            <DemoDiorama tema={TEMA_BNI[c.slug] ?? "b2b"} ton="svetlo" kade="desktop" />
+            <Telefon uau={c.uau} />
+          </div>
         </div>
       </header>
 

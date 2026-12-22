@@ -9,6 +9,8 @@ import { Chuhme, Dokazatelstva, DolnaLenta, IVAYLO, KakSeUchi, MiniOtchet, Nakra
 import { Krai } from "./Krai";
 import st from "./ina.module.css";
 import ss from "./sistema.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Демото за Ина: един неин работен ден с AI на компютъра. Цялото състояние е тук.
    Екраните след първия се зареждат мързеливо. Всички числа идват от danni.ts. */
@@ -131,6 +133,7 @@ export function InaDemo() {
               <h1 className={st.h1}>
                 Документите се въвеждат сами. <span className={st.h1Akcent}>Ти само ги проверяваш.</span>
               </h1>
+              <DemoDiorama tema="schetovodstvo" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>Чухме се в петък. Ето как ще изглежда един твой ден с AI на компютъра.</p>
               <a href="#sistema" onClick={kamSutrinta} className={st.btnGlaven}>
                 {PLAY} Пусни сутринта
@@ -140,8 +143,11 @@ export function InaDemo() {
                 <b>Следващата стъпка:</b> пипни го на спокойствие и ми кажи кое ти хареса най-много.
               </p>
             </div>
-            <div className={st.heroVizia}>
+            <div className={dk.kolona}>
+              <DemoDiorama tema="schetovodstvo" ton="svetlo" kade="desktop" />
+              <div className={st.heroVizia}>
               <MiniOtchet />
+            </div>
             </div>
           </div>
         </header>

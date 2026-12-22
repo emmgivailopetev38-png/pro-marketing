@@ -2,6 +2,8 @@
 
 import { OTCHET, SALONI } from "./danni";
 import ss from "./sekcii.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Началото: над заглавието за кого е, H1, един бутон към уау-то и
    билет с готовия резултат (сутрешният отчет, примерни числа от danni). */
@@ -15,6 +17,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
         <h1 className={ss.h1}>
           GRIT <span>работи</span> и докато режеш
         </h1>
+        <DemoDiorama tema="barber" ton="tamno" kade="telefon" className={dk.podH1} />
         <p className={ss.podzagl}>Целият барбършоп в една система с AI.</p>
         <p className={ss.uvod}>
           Говорихме за обучение по AI. Ето какво може да прави AI в самия GRIT. Всичко е примерно, но с твоите услуги и майстори.
@@ -24,7 +27,9 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
         </button>
         <p className={ss.sledvashta}>Следващата стъпка: 60 минути с Ивайло, за да решим какво пускаме първо.</p>
       </div>
-      <aside className={ss.bilet} aria-label="Готовият резултат: сутрешният отчет">
+      <div className={dk.kolona}>
+        <DemoDiorama tema="barber" ton="tamno" kade="desktop" />
+        <aside className={ss.bilet} aria-label="Готовият резултат: сутрешният отчет">
         <p className={ss.biletGlava}>
           <span>📊 Сутрин в 8:00</span>
           <em>▶ Симулация</em>
@@ -50,6 +55,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
         </dl>
         <p className={ss.biletKraj}>Готово за деня ✓</p>
       </aside>
+      </div>
     </header>
   );
 }

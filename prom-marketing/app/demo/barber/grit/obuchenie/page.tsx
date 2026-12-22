@@ -5,6 +5,8 @@ import { Probvai } from "./Probvai";
 import { Mozhesh } from "./Mozhesh";
 import { Poluchavash, Vaprosi, Krai } from "./Dolu";
 import st from "./obuchenie.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /**
  * Демо Б за GRIT Barber Studio: „Обучението по AI · 2 месеца“.
@@ -42,8 +44,10 @@ export default function ObuchenieGritPage() {
       <main>
         <section className={st.uvod}>
           <div className={st.obvivka}>
+            <DemoDiorama tema="obuchenie" ton="tamno" kade="desktop" className={dk.plava} />
             <p className={st.nad}>За собственика на GRIT Barber Studio · обучение по AI</p>
             <h1 className={`${st.disp} ${st.h1}`}>След 2 месеца AI работи за GRIT, <em>а ти знаеш как.</em></h1>
+            <DemoDiorama tema="obuchenie" ton="tamno" kade="telefon" className={dk.podH1} />
             <p className={st.podh1}>Говорихме за обучение по AI. Ето какво учиш всяка седмица и какво излиза готово в GRIT към края ѝ.</p>
 
             <div className={st.cena}>

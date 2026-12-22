@@ -7,6 +7,8 @@ import { Sekcia, kam } from "./obshti";
 import { Otchet } from "./Otchet";
 import { Primer } from "./Primer";
 import { Krai, Podpis, Poema, Promyana, Uchi, Vaprosi } from "./Sekcii";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Анонимното демо „AI рецепция“ за примерен хотел. Без жив разговор: примерният разговор
    в 23:40 (текст, без звук) и отчетът в 8:00, който се смята от превключвателите. */
@@ -36,11 +38,13 @@ export function RecepciaDemo() {
               · хотел
             </p>
             <h1 className={st.h1}>Всеки, който звъни на хотела, получава отговор. Денем и нощем.</h1>
+            <DemoDiorama tema="recepcia" ton="tamno" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               Виж как AI рецепцията вдига в 23:40, докато рецепцията е заета. Хотелът и разговорът са примерни.
             </p>
           </div>
           <div id="razgovor" className={st.heroPanel}>
+            <DemoDiorama tema="recepcia" ton="tamno" kade="desktop" className={dk.vPanel} />
             <button type="button" className={`${st.btn} ${st.btnMesing} ${st.btnGolyam}`} onClick={pokaziPrimer}>
               ▶ Пример: обаждане в 23:40
             </button>

@@ -1,10 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRANDS, type BrandKey } from "@/components/brands";
 import { VERTICALS, VERTICAL_ORDER, type Vertical } from "./verticals";
 import { demoNaKontakt, vitrinaNaKontakt, type DemoKontakt } from "./demo-kontakt";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
+import { TEMA_BRANSH } from "@/components/scena3d/demo/raztvorki";
 
 /* ============================================================================
    VerticalDemo — конфигуруем демо-двигател за един бранш (темплейт на живо).
@@ -308,6 +312,8 @@ const CRM_STAGES = ["Нов", "Контакт", "Оферта", "Сделка"];
 
 export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontakt?: DemoKontakt }) {
   const cfg = CONFIGS[vertical];
+  // шаблонът се рисува чак след хидратирането (mounted), затова кадърът се заявява още в HTML-а
+  preload(`/demo-3d/${TEMA_BRANSH[vertical]}.webp`, { as: "image", fetchPriority: "high" });
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [running, setRunning] = useState<Set<string>>(() => new Set(cfg.autos.slice(0, 3).map((a) => a.key)));
@@ -420,16 +426,19 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
       </nav>
 
       <main className="vd-main">
+        <DemoDiorama tema={TEMA_BRANSH[vertical]} kade="desktop" className={dk.plava} />
         <div className="vd-eyebrow">{cfg.eyebrow}</div>
         {/* h2: единственият H1 на страницата идва от сървърната секция
             под демото (vertical-seo.tsx). */}
         <h2 className="vd-h1">{cfg.headline} <span className="vd-grad">{cfg.headlineAccent}</span></h2>
+        <DemoDiorama tema={TEMA_BRANSH[vertical]} kade="telefon" className={dk.podH1} />
         <p className="vd-sub">{cfg.sub}</p>
         <div className="vd-brands">
           {cfg.brands.map((k) => { const b = BRANDS[k]; const Icon = b.Icon; return (
             <span className="vd-brand-chip" key={k} title={b.name} style={{ "--bc": b.color } as React.CSSProperties}><Icon /></span>
           ); })}
         </div>
+        <div className={dk.sled} />
 
         <div className="vd-kpis">
           {cfg.kpis.map((k, i) => (

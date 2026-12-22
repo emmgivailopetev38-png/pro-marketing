@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import st from "./obyavi.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Анонимно демо за собственик на сгради и апартаменти. Обявите, групите, хората и цените са примерни.
    „[твоят телефон]“ е нарочно място за телефона. */
@@ -240,6 +242,7 @@ export function ObyaviDemo() {
             <div>
               <p className={st.nadzaglavie}>За собственик на сгради и апартаменти</p>
               <h1 className={st.h1}>30 обяви на ден във Facebook групите, без човек да седи по час над тях</h1>
+              <DemoDiorama tema="obyavi" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>
                 Ето как изглежда при собственик като теб: Claude взима обявите ти от imot.bg или от сайта ти, качва ги в
                 10–15 групи, подновява ги през ден и отговаря на първите въпроси. Сериозните купувачи звънят директно на теб.
@@ -250,7 +253,9 @@ export function ObyaviDemo() {
                 </a>
               </div>
             </div>
-            <aside className={st.sreshta} aria-label="Примерни данни">
+            <div className={dk.kolona}>
+              <DemoDiorama tema="obyavi" ton="svetlo" kade="desktop" />
+              <aside className={st.sreshta} aria-label="Примерни данни">
               <span className={st.sreshtaIkona} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="26" height="26">
                   <rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -263,6 +268,7 @@ export function ObyaviDemo() {
                 <p className={st.sreshtaLink}>в системата влизат твоите</p>
               </div>
             </aside>
+            </div>
           </div>
         </header>
 

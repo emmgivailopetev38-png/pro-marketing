@@ -10,6 +10,9 @@ import { Telefon } from "./Telefon";
 import { Uau } from "./Uau";
 import { Vaprosi } from "./Vaprosi";
 import st from "./stil";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
+import { TEMA_FIRMA } from "@/components/scena3d/demo/raztvorki";
 
 /* Генералното демо: една рамка, три лица. Личният вид идва със фирма от
    lib/demo-firma/firmi.ts (името е само оттам). Общият вид има превключвател. */
@@ -58,10 +61,11 @@ export function FirmaDemo({ firma, link }: { firma: FirmaZaDemo; link: string })
       </div>
 
       <section className={st.nachalo} aria-labelledby="h1">
-        <div className={st.nachaloTekst}>
+        <div className={`${st.nachaloTekst} ${dk.gore}`}>
           <h1 id="h1" className={st.h1}>
             {ime} · така изглежда сутринта Ви с AI
           </h1>
+          <DemoDiorama tema={TEMA_FIRMA[bransh]} ton="svetlo" kade="telefon" className={dk.podH1} />
           <p className={st.podred}>{firma ? `${lice.vid} · ${firma.grad}` : `${lice.vid} · пример`}</p>
 
           {!firma && (
@@ -90,12 +94,15 @@ export function FirmaDemo({ firma, link }: { firma: FirmaZaDemo; link: string })
           </a>
           <p className={st.belezhka}>{lice.kanalOtchet}</p>
         </div>
-        <Telefon
+        <div className={dk.kolona}>
+          <DemoDiorama tema={TEMA_FIRMA[bransh]} ton="svetlo" kade="desktop" />
+          <Telefon
           key={bransh}
           firma={ime}
           datum={dnesIstinska ? datum(dnesIstinska) : null}
           redove={lice.otchet(s, dnes)}
         />
+        </div>
       </section>
 
       <div key={bransh} className={st.stapki}>
