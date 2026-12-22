@@ -12,9 +12,10 @@ import st from "./zali3d.module.css";
 export type Zali3DVatreProps = Zali3DProps & { onGreshka?: () => void };
 
 const GLEDKI: { g: Gledka; ime: string }[] = [
-  { g: "otzad", ime: "Отзад" },
+  { g: "otzad", ime: "От вратата" },
+  { g: "red", ime: "Последен ред" },
+  { g: "tribuna", ime: "От сцената" },
   { g: "otgore", ime: "Отгоре" },
-  { g: "tribuna", ime: "От трибуната" },
 ];
 
 export default function Zali3D(props: Zali3DVatreProps) {
@@ -24,7 +25,7 @@ export default function Zali3D(props: Zali3DVatreProps) {
   const cb = useRef(props);
   const posledenVlez = useRef(vlez);
   const [vatre, setVatre] = useState(false);
-  const [gledka, setGledka] = useState<Gledka>("otzad");
+  const [gledka, setGledka] = useState<Gledka | null>("otzad");
 
   useEffect(() => {
     cb.current = props;
@@ -44,8 +45,10 @@ export default function Zali3D(props: Zali3DVatreProps) {
             cb.current.onGotovo?.();
           },
           greshka: () => cb.current.onGreshka?.(),
+          svoboden: () => setGledka(null),
         },
         st.kanava,
+        cb.current.zala,
       );
       const p = cb.current;
       m.zadai({ zala: p.zala, podredba: p.podredba, gosti: p.gosti, ekstri: p.ekstri });
