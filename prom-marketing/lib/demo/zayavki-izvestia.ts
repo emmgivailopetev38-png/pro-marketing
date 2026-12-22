@@ -22,6 +22,7 @@ export function izvestiNovaZayavka(a: { kontaktIme: string; contactId: string; p
   const kakvo = a.vid === "popravka" ? "поправки по демото" : "демо";
   return sendTelegram(`🎁 <b>${escapeHtml(a.poruchal)}</b> поръча ${kakvo} за <b>${escapeHtml(a.kontaktIme)}</b>\n<i>${escapeHtml(zad)}</i>`, {
     buttons: [{ text: "Картонът", url: kartonUrl(a.contactId) }],
+    puls: { tema: "prodazhba", vazhnost: "normalno" },
   });
 }
 
@@ -49,6 +50,7 @@ export async function izvestiGotovo(a: { red: DemoZayavka; kontaktIme: string; u
   redove.push("", "Като го пратиш, натисни „📤 Пратих демото“ в картона.");
   const ok = await doTargoveca(red, redove.join("\n"));
   await sendTelegram(`🎁 Готово демо за <b>${escapeHtml(a.kontaktIme)}</b> (поръча ${escapeHtml(red.poruchal_ime)}) · ${escapeHtml(a.url)}`, {
+    puls: { tema: "prodazhba", vazhnost: "normalno" },
     buttons: [{ text: "Картонът", url: kartonUrl(red.contact_id) }],
   }).catch(() => false);
   return ok;
@@ -59,6 +61,7 @@ export async function izvestiProblem(a: { red: DemoZayavka; kontaktIme: string }
   const body = `⚠️ Демото за ${a.kontaktIme} чака още малко от теб: ${red.belezhka ?? ""}\nДопиши в картона → „🎁 Демо“: ${kartonUrl(red.contact_id)}`;
   const ok = await doTargoveca(red, body);
   await sendTelegram(`⚠️ Демото за <b>${escapeHtml(a.kontaktIme)}</b> чака ${escapeHtml(red.poruchal_ime)}: ${escapeHtml(red.belezhka ?? "")}`, {
+    puls: { tema: "prodazhba", vazhnost: "normalno" },
     buttons: [{ text: "Картонът", url: kartonUrl(red.contact_id) }],
   }).catch(() => false);
   return ok;

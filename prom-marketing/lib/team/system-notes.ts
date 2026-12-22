@@ -150,7 +150,7 @@ export async function createNote(input: NewNote): Promise<{ id: string | null; e
       escapeHtml(clip(text, 600)),
       page ? `Екран: ${escapeHtml(page)}` : null,
     ].filter(Boolean) as string[];
-    await sendTelegram(lines.join("\n"), { buttons: [{ text: "Бележките", url: `${SITE}/admin/belezhki` }] }).catch(() => false);
+    await sendTelegram(lines.join("\n"), { buttons: [{ text: "Бележките", url: `${SITE}/admin/belezhki` }], puls: { tema: "sistema", vazhnost: "normalno" } }).catch(() => false);
   }
   return { id: data.id as string, error: null };
 }

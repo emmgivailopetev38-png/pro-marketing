@@ -7,6 +7,8 @@ import { sendWelcomeEmail } from "@/lib/email/welcome";
 import { escapeHtml } from "@/lib/email/escape";
 import { safeForMail } from "@/lib/security/form-guard";
 import { notifyTeamNewLead } from "@/lib/team/notify";
+import { denSofia } from "@/lib/puls/rules";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { routeNewLead } from "@/lib/team/routing";
 import { phoneVariants } from "@/lib/contacts/repository";
 import { AKADEMIA_SOURCE, isAkademiaMessage } from "@/lib/team/ivailo-rules";
@@ -178,7 +180,18 @@ CRM: https://promarketing.pw/admin/clients/${contactId}`,
     console.error("[leads/submit] no admin recipient configured (ALLOWED_ADMIN_EMAILS / EMAIL_REPLY_TO)");
   }
 
-  if (akademia) return NextResponse.json({ ok: true });
+  if (akademia) {
+    // Екипът не научава за Академията (notifyTeamNewLead е долу), Ивайло — да.
+    await zapishiPuls({
+      tema: "zapitvane",
+      vazhnost: "vazhno",
+      zaglavie: `🎓 Заявка от Академията: ${full_name}`.slice(0, 200),
+      tekst: [`📞 ${phone}`, company_activity, message].filter(Boolean).join("\n").slice(0, 2000),
+      url: `/admin/clients/${contactId}`,
+      dedupe_key: `liid:${contactId}:${denSofia()}`,
+    });
+    return NextResponse.json({ ok: true });
+  }
 
   // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
   await zakachiOtLink(contactId);

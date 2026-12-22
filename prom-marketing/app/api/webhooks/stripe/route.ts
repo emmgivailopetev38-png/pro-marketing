@@ -7,6 +7,7 @@ import { escapeHtml } from "@/lib/email/escape";
 import { CHECKOUT_PRODUCTS, isCheckoutProductId } from "@/lib/stripe/products";
 import { findPayLinkOffer } from "@/lib/stripe/pay-link-offer";
 import { setOfferStatus } from "@/lib/crm/repository";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { contactFromTeamRef } from "@/lib/stripe/team-links";
 
 export const dynamic = "force-dynamic";
@@ -160,6 +161,17 @@ ${contactId ? `<p><a href="https://promarketing.pw/admin/clients/${contactId}">�
       text: `${fullName} (${email}) плати ${amountEur} ${currency} за ${productName}.`,
     }).catch(() => {});
   }
+
+  // „Пулс“ — последно, след писмото (не хвърля).
+  await zapishiPuls({
+    tema: "pari",
+    vazhnost: "vazhno",
+    zaglavie: `Плащане: ${amountEur.toLocaleString("bg-BG", { maximumFractionDigits: 2 })} ${currency === "EUR" ? "€" : currency} · ${productName}`.slice(0, 200),
+    tekst: `${fullName}${email ? ` · ${email}` : ""}${viaVoice ? "\nЗатворено от гласовия агент" : ""}`.slice(0, 2000),
+    url: contactId ? `/admin/clients/${contactId}` : "/admin/pari",
+    izvor: "stripe",
+    dedupe_key: `stripe:${session.id}`,
+  });
 
   return NextResponse.json({ ok: true });
 }

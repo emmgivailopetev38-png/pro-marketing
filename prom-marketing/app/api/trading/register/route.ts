@@ -6,6 +6,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { confirmationAllowed, isOwnOrigin, safeForMail } from "@/lib/security/form-guard";
 import { TRADING, TRADING_DISCLAIMER } from "@/lib/trading/config";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -142,6 +143,16 @@ ${TRADING_DISCLAIMER}`,
       text: `ТРЕЙДИНГ лийд: ${full_name} / ${phone} / ${email}\nЗвънни до 24ч. CRM: ${SITE}/admin/clients/${contactId}`,
     }).catch(() => {});
   }
+
+  // „Пулс“ — приложението на собственика (не хвърля).
+  await zapishiPuls({
+    tema: "zapitvane",
+    vazhnost: "normalno",
+    zaglavie: `Трейдинг лийд: ${full_name}`,
+    tekst: phone || null,
+    url: `/admin/clients/${contactId}`,
+    dedupe_key: `treiding:${contactId}:${new Date().toISOString().slice(0, 10)}`,
+  });
 
   return NextResponse.json({ ok: true });
 }
