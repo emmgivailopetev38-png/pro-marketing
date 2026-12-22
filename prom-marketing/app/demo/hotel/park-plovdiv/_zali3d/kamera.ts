@@ -100,8 +100,8 @@ export class Kamera {
           r = Math.max(r, Math.abs(q.dot(dyasno)) / (th * 0.92) - dal, Math.abs(q.dot(gore)) / (tv * 0.86) - dal);
         }
     // леко нагоре в кадъра: долу са бутоните
-    cel.addScaledVector(gore, -tv * r * 0.09);
-    return { p: cel.addScaledVector(pos, r * k * 1.03), yaw: a, pitch: -v, fov };
+    cel.addScaledVector(gore, -tv * r * 0.07);
+    return { p: cel.addScaledVector(pos, r * k * 1.08), yaw: a, pitch: -v, fov };
   }
 
   pozaZa(g: Gledka): Poza {

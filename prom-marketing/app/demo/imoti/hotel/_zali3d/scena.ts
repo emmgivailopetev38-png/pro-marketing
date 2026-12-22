@@ -1,10 +1,17 @@
-/* Сградата: залата (стени, под, таван, лампи, екран, трибуна), фоайето с табелата
-   и двукрилата врата. Всичко нискополигонално, с матови материали. */
+/* Сградата: сглобява пода с огледалото, подиума, стените, тавана, екрана, трибуната
+   и фоайето. Светлината по големите повърхности е изпечена (svetlina.ts). */
 
 import * as THREE from "three";
-import { cilindar, kutiya, slei, svetUV } from "./geom";
+import { Relef } from "./forma";
+import { postroiFoaye } from "./foaye";
+import { kutiya, slei, svetUV } from "./geom";
 import type { Materiali } from "./materiali";
+import { Ogledalo } from "./otrazhenie";
 import { oborudvane, VISOCHINA as H } from "./podredbi";
+import { podium, prozorci, STENA } from "./razmeri";
+import { postroiSteni, type Stena } from "./steni";
+import { izpechi, sasSvetlina, svyatZala, uvSvetlina, type Pravo } from "./svetlina";
+import { postroiTavan } from "./tavan";
 import type { ZalaKey } from "./tipove";
 import * as T from "./teksturi";
 
@@ -16,205 +23,217 @@ export interface Sgrada {
   ekran: THREE.Mesh;
   /** рамката/светлото поле, където пада проекторът */
   ekranRazmer: { sh: number; h: number; dolu: number };
+  steni: Stena[];
+  foaye: THREE.Group;
+  /** коридорът зад стъклото или гледката през прозорците */
+  zad: THREE.Group;
+  /** плочата под залата и сянката ѝ, за макета отвън */
+  osnova: THREE.Group;
 }
-
-const STENA = 0.2;
-const FOAYE = 7;
 
 function ms(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], ro = 0) {
   const x = new THREE.Mesh(g, m);
   x.renderOrder = ro;
+  x.receiveShadow = true;
   return x;
 }
 
-/** Равнина с нормала n (единичен вектор по ос), център c, размер w × h, UV в метри. */
-function ploskost(w: number, h: number, c: [number, number, number], n: "x+" | "x-" | "z+" | "z-" | "y+" | "y-") {
-  const g = new THREE.PlaneGeometry(w, h);
-  if (n === "x+") g.rotateY(Math.PI / 2);
-  if (n === "x-") g.rotateY(-Math.PI / 2);
-  if (n === "z-") g.rotateY(Math.PI);
-  if (n === "y+") g.rotateX(-Math.PI / 2);
-  if (n === "y-") g.rotateX(Math.PI / 2);
-  g.translate(...c);
-  return svetUV(g);
-}
-
 /** Мека сянка (квадрат с радиален преход) на пода. */
-export function senkaKvadrat(m: Materiali, x: number, z: number, w: number, d: number, y = 0.014) {
+export function senkaKvadrat(m: Materiali, x: number, z: number, w: number, d: number, y = 0.009) {
   const g = new THREE.PlaneGeometry(w, d);
   g.rotateX(-Math.PI / 2);
   g.translate(x, y, z);
-  return ms(g, m.senka, 1);
+  const s = new THREE.Mesh(g, m.senka);
+  s.renderOrder = 1;
+  s.userData.bezAO = true;
+  return s;
+}
+
+function podParche(x0: number, x1: number, z0: number, z1: number, y = 0) {
+  const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
+  g.rotateX(-Math.PI / 2);
+  g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  return svetUV(g);
 }
 
 export function postroiSgrada(zala: ZalaKey, m: Materiali): Sgrada {
   const o = oborudvane(zala);
-  const { d, sh, cx } = o;
-  const evropa = o.golyama;
+  const { d, sh, cx, golyama } = o;
   const grupa = new THREE.Group();
-  const tavan = new THREE.Group();
-  const dobavi = (x: THREE.Object3D) => grupa.add(x);
+  const dobavi = <X extends THREE.Object3D>(x: X) => {
+    grupa.add(x);
+    return x;
+  };
+  const sv = svyatZala(zala);
+  const telefon = typeof window !== "undefined" && Math.min(window.screen.width, window.screen.height) < 700;
 
-  // ── подът, килимът, таванът ──
-  dobavi(ms(ploskost(sh, d, [sh / 2, 0, d / 2], "y+"), m.pod));
-  if (evropa) dobavi(ms(ploskost(sh - 1.2, d - 3.2, [sh / 2, 0.006, (d - 3.2) / 2 + 1.7], "y+"), m.kilim));
-  tavan.add(ms(ploskost(sh, d, [sh / 2, H, d / 2], "y-"), m.tavan));
-
-  // ── стените ──
-  dobavi(ms(ploskost(sh, H, [sh / 2, H / 2, 0], "z+"), m.lamperia));
-  if (evropa) {
-    dobavi(ms(ploskost(d, H, [0, H / 2, d / 2], "x+"), m.lamperia));
-    const st = new THREE.PlaneGeometry(d, H);
-    st.rotateY(-Math.PI / 2);
-    st.translate(sh, H / 2, d / 2);
-    m.staklo.map!.repeat.set(d / 1.25, 1);
-    dobavi(ms(st, m.staklo));
-    // климатиците над стъклото, като на снимките
-    const kl: THREE.BufferGeometry[] = [];
-    for (let z = 2; z < d - 1; z += 3.2) kl.push(kutiya(0.22, 0.28, 0.95, sh - 0.11, H - 0.3, z));
-    dobavi(ms(slei(kl), m.klimatik));
-  } else {
-    dobavi(ms(ploskost(d, H, [0, H / 2, d / 2], "x+"), m.lamperia));
-    dobavi(ms(ploskost(d, H, [sh, H / 2, d / 2], "x-"), m.sivPanel));
-    // прозорците със завесите на лявата стена — слънчевата зала
-    const ramki: THREE.BufferGeometry[] = [];
-    const zavesi: THREE.BufferGeometry[] = [];
-    for (const z of [1.7, 4.0, 6.3]) {
-      dobavi(ms(ploskost(1.3, 2.5, [0.015, 1.6, z], "x+"), m.prozorec));
-      ramki.push(kutiya(0.06, 2.6, 0.06, 0.03, 1.6, z - 0.68), kutiya(0.06, 2.6, 0.06, 0.03, 1.6, z + 0.68), kutiya(0.06, 0.06, 1.42, 0.03, 0.32, z), kutiya(0.06, 0.06, 1.42, 0.03, 2.88, z), kutiya(0.05, 2.5, 0.04, 0.03, 1.6, z));
-      zavesi.push(kutiya(0.1, 2.95, 0.42, 0.13, 1.52, z - 0.86), kutiya(0.1, 2.95, 0.42, 0.13, 1.52, z + 0.86));
-    }
-    ramki.push(kutiya(0.04, 0.04, d - 0.4, 0.2, 3.04, d / 2));
-    dobavi(ms(slei(ramki), m.ramkaProzorec));
-    const zg = slei(zavesi);
-    dobavi(ms(zg, m.zavesa));
-  }
-
-  // задната стена с отвора за вратата (вътре — ламперия, отвън — стената на фоайето)
-  const vm = [m.lamperia, m.lamperia, m.lamperia, m.lamperia, m.fStena, m.lamperia];
+  // ── подът: полиран, с огледало ──
+  const ogl = new Ogledalo(0, telefon ? 0.4 : 0.5, H - 0.1);
+  dobavi(ogl.spusak);
+  const pravo: Pravo = { o: [0, 0, 0], u: [sh, 0, 0], v: [0, 0, d], n: [0, 1, 0] };
+  const lm = izpechi(pravo, sv, 0.12);
+  const pod = (g: THREE.BufferGeometry, mt: THREE.MeshStandardMaterial, sila: number, mat: number) => {
+    const s = sasSvetlina(mt, lm);
+    const x = dobavi(ms(uvSvetlina(g, pravo), sila ? ogl.polirai(s, sila, mat) : s));
+    if (sila) ogl.pod.push(x);
+  };
   const vx0 = o.vrata.x0;
   const vx1 = o.vrata.x1;
-  const zW = d + STENA / 2;
-  for (const g of [kutiya(vx0, H, STENA, vx0 / 2, H / 2, zW), kutiya(sh - vx1, H, STENA, (sh + vx1) / 2, H / 2, zW), kutiya(vx1 - vx0, H - o.vrata.h, STENA, cx, (H + o.vrata.h) / 2, zW)]) dobavi(ms(svetUV(g), vm));
-
-  // тъмна лента в ъгъла под/стена — вместо скъпо AO
-  const aoH = 0.32;
-  dobavi(ms(ploskost(sh, aoH, [sh / 2, aoH / 2, 0.01], "z+"), m.ao, 1));
-  dobavi(ms(ploskost(d, aoH, [0.01, aoH / 2, d / 2], "x+"), m.ao, 1));
-  dobavi(ms(ploskost(d, aoH, [sh - 0.01, aoH / 2, d / 2], "x-"), m.ao, 1));
-  for (const [x0, x1] of [
-    [0, vx0],
-    [vx1, sh],
-  ])
-    dobavi(ms(ploskost(x1 - x0, aoH, [(x0 + x1) / 2, aoH / 2, d - 0.01], "z-"), m.ao, 1));
-
-  // ── лампите ──
-  const lampi: THREE.BufferGeometry[] = [];
-  if (evropa) {
-    for (let z = 1.6; z < d - 0.5; z += 2.3) for (const x of [sh * 0.27, sh * 0.73]) lampi.push(kutiya(3.1, 0.025, 0.07, x, H - 0.012, z));
+  if (golyama) {
+    // тъмен камък, с широко светло поле в средата
+    const kr = 1.2;
+    const f0 = 1.8;
+    const f1 = d - 1.2;
+    pod(slei([podParche(0, sh, 0, f0), podParche(0, sh, f1, d), podParche(0, kr, f0, f1), podParche(sh - kr, sh, f0, f1)]), m.pod, 1.15, 2.6);
+    pod(podParche(kr, sh - kr, f0, f1), m.podSvetal, 1.0, 2.9);
+    const lin: THREE.BufferGeometry[] = [];
+    for (const x of [kr, sh - kr]) lin.push(podParche(x - 0.012, x + 0.012, f0, f1, 0.0012));
+    for (const z of [f0, f1]) lin.push(podParche(kr, sh - kr, z - 0.012, z + 0.012, 0.0012));
+    dobavi(ms(slei(lin), m.mesing));
   } else {
-    for (const z of [1.8, 4.0, 6.2]) for (const x of [sh * 0.3, sh * 0.7]) lampi.push(cilindar(0.24, 0.03, x, H - 0.015, z, 20));
+    // паркет „рибена кост“ и мокет под местата
+    const kr = 0.62;
+    const f0 = 1.45;
+    const f1 = d - 1.0;
+    pod(slei([podParche(0, sh, 0, f0), podParche(0, sh, f1, d), podParche(0, kr, f0, f1), podParche(sh - kr, sh, f0, f1)]), m.pod, 0.95, 3.4);
+    pod(podParche(kr, sh - kr, f0, f1), m.kilim, 0, 0);
+    const lin: THREE.BufferGeometry[] = [];
+    for (const x of [kr, sh - kr]) lin.push(podParche(x - 0.014, x + 0.014, f0, f1, 0.0012));
+    for (const z of [f0, f1]) lin.push(podParche(kr, sh - kr, z - 0.014, z + 0.014, 0.0012));
+    dobavi(ms(slei(lin), m.mesing));
   }
-  tavan.add(ms(slei(lampi), m.led));
+  dobavi(ms(podParche(vx0, vx1, d, d + STENA), m.fPod));
 
-  // ── екранът ──
+  // ── подиумът ──
+  const p = podium(zala);
+  if (p) {
+    const vr: Pravo = { ...pravo, o: [0, p.h, 0] };
+    dobavi(ms(uvSvetlina(podParche(p.x0, p.x1, 0, p.d, p.h), vr), sasSvetlina(m.podium, lm)));
+    dobavi(ms(new Relef().plocha(p.x0, p.x1, 0, p.h - 0.03, 0, p.d - 0.02, { leg: true, k: 0.8 }).gotovo(), m.pervaz));
+    dobavi(ms(kutiya(p.x1 - p.x0, 0.03, 0.035, cx, p.h - 0.0145, p.d - 0.0125), m.aluminii));
+    dobavi(ms(kutiya(p.x1 - p.x0 - 0.1, 0.008, 0.006, cx, p.h - 0.04, p.d - 0.014), m.led));
+    const s = new THREE.PlaneGeometry(sh, 0.3);
+    s.rotateX(-Math.PI / 2);
+    s.translate(cx, 0.008, p.d + 0.14);
+    const uv = s.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+    const sm = ms(s, m.ao, 1);
+    sm.userData.bezAO = true;
+    dobavi(sm);
+  }
+
+  // ── стените и таванът ──
+  const { steni, zad } = postroiSteni(zala, m, sv);
+  for (const s of steni) grupa.add(s.grupa, s.nisko);
+  grupa.add(zad);
+  const tavan = postroiTavan(zala, m, sv);
+  grupa.add(tavan);
+
+  // ── екранът: рамка, платно, касета на щората; плюс светла лента зад него ──
   const e = o.ekran;
   const ey = e.dolu + e.h / 2;
-  if (evropa) {
-    dobavi(ms(kutiya(e.sh + 0.1, e.h + 0.1, 0.03, cx, ey, 0.015), m.ramkaEkran));
-  } else {
-    dobavi(ms(kutiya(3.1, 2.0, 0.03, cx, ey, 0.015), m.tablo));
-    dobavi(ms(kutiya(e.sh + 0.14, 0.09, 0.09, cx, e.dolu + e.h + 0.05, 0.06), m.byalo));
-  }
-  const ekran = ms(ploskost(e.sh, e.h, [cx, ey, 0.034], "z+"), m.ekran);
-  ekran.geometry.setAttribute("uv", new THREE.PlaneGeometry(1, 1).attributes.uv.clone());
-  dobavi(ekran);
+  const pred = steni[0].grupa;
+  const r = 0.05;
+  const z0 = 0.05;
+  if (!golyama) pred.add(ms(new Relef().plocha(cx - 1.6, cx + 1.6, 0.62, 2.62, 0.02, 0.055, { fas: 0.006 }).gotovo(), m.tabloPanel));
+  pred.add(
+    ms(
+      slei([
+        kutiya(e.sh + 2 * r, r, 0.045, cx, e.dolu - r / 2, z0 + 0.02),
+        kutiya(e.sh + 2 * r, r, 0.045, cx, e.dolu + e.h + r / 2, z0 + 0.02),
+        kutiya(r, e.h, 0.045, cx - e.sh / 2 - r / 2, ey, z0 + 0.02),
+        kutiya(r, e.h, 0.045, cx + e.sh / 2 + r / 2, ey, z0 + 0.02),
+      ]),
+      m.ramkaEkran,
+    ),
+  );
+  if (!golyama) pred.add(ms(slei([kutiya(e.sh + 0.26, 0.1, 0.1, cx, e.dolu + e.h + 0.09, z0 + 0.06), kutiya(e.sh + 0.1, 0.022, 0.03, cx, e.dolu - 0.03, z0 + 0.05)]), m.byalo));
+  const eg = new THREE.PlaneGeometry(e.sh, e.h);
+  eg.translate(cx, ey, z0 + 0.024);
+  const ekran = ms(eg, m.ekran);
+  pred.add(ekran);
   const nd = T.nadpis("Екран");
-  const nm = new THREE.MeshBasicMaterial({ map: nd.t, transparent: true, depthWrite: false });
-  const nh = evropa ? 0.13 : 0.1;
-  const etiket = ms(new THREE.PlaneGeometry(nh * nd.aspekt, nh), nm, 2);
-  etiket.position.set(cx + e.sh / 2 - (nh * nd.aspekt) / 2, e.dolu - nh * 0.9, 0.05);
-  dobavi(etiket);
+  const nh = golyama ? 0.13 : 0.1;
+  const etiket = ms(new THREE.PlaneGeometry(nh * nd.aspekt, nh), new THREE.MeshBasicMaterial({ map: nd.t, transparent: true, depthWrite: false }), 2);
+  etiket.position.set(cx + e.sh / 2 - (nh * nd.aspekt) / 2, e.dolu - r - nh * 0.75, 0.085);
+  etiket.userData.bezAO = true;
+  pred.add(etiket);
 
-  // ── трибуната (корона отпред) ──
+  // ── трибуната: цокъл, корпус с пиластри, наклонен плот с борд, знак отпред ──
   const t = o.tribuna;
-  const tm = [m.tribuna, m.tribuna, m.tribuna, m.tribuna, m.tribunaLice, m.tribuna];
-  const tt = kutiya(t.sh, 1.08, t.d, t.x, 0.54, t.z);
-  dobavi(ms(tt, tm));
-  dobavi(ms(kutiya(t.sh + 0.06, 0.04, t.d + 0.04, t.x, 1.11, t.z - 0.01, 0, -0.18), m.tribuna));
-  dobavi(senkaKvadrat(m, t.x, t.z, t.sh + 0.35, t.d + 0.35));
+  const y = p ? p.h : 0;
+  const tr = new THREE.Group();
+  tr.position.set(t.x, y, t.z);
+  tr.add(ms(slei([kutiya(t.sh + 0.03, 0.07, t.d + 0.02, 0, 0.035, 0), kutiya(t.sh - 0.05, 0.98, t.d - 0.06, 0, 0.56, 0), kutiya(0.05, 0.98, t.d, -t.sh / 2 + 0.025, 0.56, 0), kutiya(0.05, 0.98, t.d, t.sh / 2 - 0.025, 0.56, 0), kutiya(t.sh + 0.06, 0.035, t.d + 0.08, 0, 1.085, -0.005, 0, -0.16), kutiya(t.sh + 0.06, 0.05, 0.022, 0, 1.075, -t.d / 2 - 0.035, 0, -0.16)].map((g) => svetUV(g))), m.tribuna));
+  const lice = new THREE.PlaneGeometry(t.sh - 0.1, 0.94);
+  lice.translate(0, 0.56, t.d / 2 - 0.028);
+  tr.add(ms(lice, m.tribunaLice), ms(kutiya(t.sh + 0.034, 0.012, t.d + 0.024, 0, 0.076, 0), m.mesing));
+  tr.traverse((x) => (x.castShadow = true));
+  grupa.add(tr, senkaKvadrat(m, t.x, t.z, t.sh + 0.4, t.d + 0.4, y + 0.004));
 
   // ── фоайето ──
-  const fw = Math.min(sh, 7);
-  const fx0 = cx - fw / 2;
-  const fz0 = d + STENA;
-  const fh = 3.0;
-  dobavi(ms(ploskost(fw, FOAYE, [cx, 0, fz0 + FOAYE / 2], "y+"), m.fPod));
-  dobavi(ms(ploskost(fw, FOAYE, [cx, fh, fz0 + FOAYE / 2], "y-"), m.fTavan));
-  dobavi(ms(ploskost(FOAYE, fh, [fx0, fh / 2, fz0 + FOAYE / 2], "x+"), m.fStena));
-  dobavi(ms(ploskost(FOAYE, fh, [fx0 + fw, fh / 2, fz0 + FOAYE / 2], "x-"), m.fStena));
-  dobavi(ms(ploskost(fw, fh, [cx, fh / 2, fz0 + FOAYE], "z-"), m.fStena));
-  dobavi(ms(ploskost(FOAYE, aoH, [fx0 + 0.01, aoH / 2, fz0 + FOAYE / 2], "x+"), m.ao, 1));
-  dobavi(ms(ploskost(FOAYE, aoH, [fx0 + fw - 0.01, aoH / 2, fz0 + FOAYE / 2], "x-"), m.ao, 1));
-  const fl: THREE.BufferGeometry[] = [];
-  for (const z of [fz0 + 1.4, fz0 + 3.6, fz0 + 5.8]) for (const x of [cx - 1.6, cx + 1.6]) fl.push(cilindar(0.09, 0.02, x, fh - 0.01, z, 16));
-  dobavi(ms(slei(fl), m.led));
-  // портал около вратата и табелата над нея
-  const port: THREE.BufferGeometry[] = [];
-  port.push(kutiya(0.12, o.vrata.h + 0.12, 0.05, vx0 - 0.06, (o.vrata.h + 0.12) / 2, fz0 + 0.025));
-  port.push(kutiya(0.12, o.vrata.h + 0.12, 0.05, vx1 + 0.06, (o.vrata.h + 0.12) / 2, fz0 + 0.025));
-  port.push(kutiya(vx1 - vx0 + 0.36, 0.12, 0.05, cx, o.vrata.h + 0.06, fz0 + 0.025));
-  dobavi(ms(slei(port), m.vrata));
-  const tw = 1.3;
-  const tabela = ms(new THREE.PlaneGeometry(tw, tw / (1024 / 300)), m.tabela);
-  tabela.position.set(cx, o.vrata.h + 0.39, fz0 + 0.03);
-  dobavi(tabela);
-  dobavi(ms(kutiya(tw + 0.04, tw / (1024 / 300) + 0.04, 0.02, cx, o.vrata.h + 0.39, fz0 + 0.005), m.zlato));
-  // саксия с растение до вратата
-  dobavi(ms(cilindar(0.2, 0.5, cx - 1.55, 0.25, fz0 + 0.45, 16, 0.24), m.saksiya));
-  const lista = new THREE.IcosahedronGeometry(0.42, 1);
-  lista.scale(1, 1.5, 1);
-  lista.translate(cx - 1.55, 1.05, fz0 + 0.45);
-  dobavi(ms(lista, m.lista));
-  dobavi(senkaKvadrat(m, cx - 1.55, fz0 + 0.45, 0.8, 0.8));
+  const f = postroiFoaye(zala, m, (x, z, w, l) => senkaKvadrat(m, x, z, w, l));
+  grupa.add(f.grupa);
+  // на телефон фоайето не се рисува втори път в отражението
+  if (telefon) ogl.pod.push(f.grupa);
 
-  // ── двукрилата врата (отваря се навън, към фоайето) ──
-  const krilo = (strana: -1 | 1) => {
-    const g = new THREE.Group();
-    g.position.set(strana < 0 ? vx0 : vx1, 0, fz0 - 0.03);
-    const w = (vx1 - vx0) / 2 - 0.01;
-    const sx = -strana;
-    g.add(ms(svetUV(kutiya(w, o.vrata.h - 0.01, 0.045, (sx * w) / 2, (o.vrata.h - 0.01) / 2, 0)), m.vrata));
-    g.add(ms(slei([cilindar(0.014, 0.7, sx * (w - 0.1), 1.05, 0.06, 8), cilindar(0.014, 0.7, sx * (w - 0.1), 1.05, -0.06, 8), kutiya(0.02, 0.02, 0.12, sx * (w - 0.1), 1.3, 0), kutiya(0.02, 0.02, 0.12, sx * (w - 0.1), 0.8, 0)]), m.stomana));
-    dobavi(g);
-    return g;
-  };
-  const krilaL = krilo(-1);
-  const krilaD = krilo(1);
+  // ── плочата за макета отвън ──
+  const osnova = new THREE.Group();
+  osnova.add(ms(kutiya(sh + 2 * STENA, 0.22, d + 2 * STENA, cx, -0.115, d / 2), m.razrez));
+  const sg = new THREE.PlaneGeometry(sh + 5, d + 5);
+  sg.rotateX(-Math.PI / 2);
+  sg.translate(cx + 0.5, -0.235, d / 2 + 0.5);
+  osnova.add(new THREE.Mesh(sg, m.senkaMaket));
+  osnova.visible = false;
+  grupa.add(osnova);
 
-  grupa.add(tavan);
-  return { grupa, tavan, krilaL, krilaD, ekran, ekranRazmer: e };
+  return { grupa, tavan, krilaL: f.krilaL, krilaD: f.krilaD, ekran, ekranRazmer: e, steni, foaye: f.grupa, zad, osnova };
 }
 
-/** Светлините: топли като на снимките; в Балкан — и дневна светлина от прозорците. */
-export function svetlini(zala: ZalaKey) {
+/** Светлините за мебелите. Стените и подът са изпечени; тези дават форма и сенки на
+    столовете. sasSenki — двигателят рисува карта на сенките (слънцето влиза само тогава). */
+export function svetlini(zala: ZalaKey, sasSenki = false, karta = 2048) {
   const o = oborudvane(zala);
   const g = new THREE.Group();
-  g.add(new THREE.HemisphereLight("#fff3e2", "#8a6b4f", zala === "evropa" ? 1.25 : 1.15));
-  const gl = new THREE.DirectionalLight("#ffe7c7", 1.25);
-  gl.position.set(o.cx + 2, 6, o.d * 0.7);
-  gl.target.position.set(o.cx, 0, o.d * 0.35);
+  const senka = (l: THREE.DirectionalLight, razm: number) => {
+    if (!sasSenki) return;
+    l.castShadow = true;
+    l.shadow.mapSize.set(karta, karta);
+    const c = l.shadow.camera;
+    const R = Math.hypot(o.sh, o.d) / 2 + 0.6;
+    c.left = c.bottom = -R;
+    c.right = c.top = R;
+    c.near = 0.5;
+    c.far = 30;
+    l.shadow.bias = -0.0004;
+    l.shadow.normalBias = 0.018;
+    l.shadow.radius = razm;
+  };
+  g.add(new THREE.HemisphereLight("#fff4e6", "#7d6552", sasSenki ? 0.28 : 0.75));
+  const gl = new THREE.DirectionalLight("#ffe9cf", o.golyama ? 1.15 : 0.8);
+  gl.position.set(o.cx + 2.6, 10, o.d / 2 + 2.2);
+  gl.target.position.set(o.cx, 0, o.d / 2);
+  senka(gl, 7);
   g.add(gl, gl.target);
-  if (zala === "balkan") {
-    const den = new THREE.DirectionalLight("#f4f7ff", 1.1);
-    den.position.set(-4, 3.5, o.d / 2);
-    den.target.position.set(o.sh, 0.5, o.d / 2);
+  if (prozorci(zala).length) {
+    const den = new THREE.DirectionalLight("#fff1dc", sasSenki ? 3.4 : 0.55);
+    den.position.set(-8, 7.2, o.d / 2 + 4.6);
+    den.target.position.set(o.sh * 0.42, 0, o.d / 2);
+    senka(den, 2.5);
     g.add(den, den.target);
-  } else {
-    const st = new THREE.DirectionalLight("#eef2f4", 0.45);
-    st.position.set(o.sh + 4, 3, o.d / 2);
-    st.target.position.set(0, 0.5, o.d / 2);
-    g.add(st, st.target);
+    // над стената слънцето не влиза: невидим борд, който само хвърля сянка
+    const bord = new THREE.Mesh(new THREE.PlaneGeometry(o.d + 12, 12), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+    bord.rotation.y = Math.PI / 2;
+    bord.position.set(-0.1, H + 6, o.d / 2);
+    bord.castShadow = true;
+    bord.userData.bezAO = true;
+    g.add(bord);
+    for (const z of [-3.1, o.d + 3.1]) {
+      const k = bord.clone();
+      k.geometry = new THREE.PlaneGeometry(6.1, 8);
+      k.position.set(-0.1, 2, z);
+      g.add(k);
+    }
   }
   return g;
 }

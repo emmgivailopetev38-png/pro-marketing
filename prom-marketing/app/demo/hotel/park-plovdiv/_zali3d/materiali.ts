@@ -13,6 +13,15 @@ type Std = THREE.MeshStandardMaterialParameters;
 const mat = (p: Std) => new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, ...p });
 const v = (p: Std) => mat({ vertexColors: true, ...p });
 
+/** Каквото е зад стъклата, се вижда само отвътре: погледнато отгоре, би стърчало край залата. */
+function samoOtvatre<M extends THREE.Material>(m: M): M {
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", "void main() {\n  if ( cameraPosition.y > 3.4 ) discard;");
+  };
+  m.customProgramCacheKey = () => "samo-otvatre";
+  return m;
+}
+
 /** Текстура с повторение: колко метра покрива едно повторение. */
 function mashtab(t: THREE.Texture, u: number, w = u) {
   t.repeat.set(1 / u, 1 / w);
@@ -64,10 +73,10 @@ export function napraviMateriali(zala: ZalaKey, ime: string) {
     // ── стъкло, прозорци, завеси ──
     staklo: mat({ color: "#dfe9ea", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false }),
     matirano: mat({ color: "#dfe6e4", roughness: 0.55, transparent: true, opacity: 0.74, depthWrite: false, side: THREE.DoubleSide }),
-    koridor: new THREE.MeshBasicMaterial({ map: K.koridor(), color: "#b9b2a8" }),
-    koridorPod: new THREE.MeshBasicMaterial({ color: "#5c4a3b" }),
-    koridorTavan: new THREE.MeshBasicMaterial({ color: "#a89c8c" }),
-    gledka: new THREE.MeshBasicMaterial({ map: K.gledka(41), color: new THREE.Color(1.9, 1.9, 1.85) }),
+    koridor: samoOtvatre(new THREE.MeshBasicMaterial({ map: K.koridor(), color: "#b9b2a8" })),
+    koridorPod: samoOtvatre(new THREE.MeshBasicMaterial({ color: "#5c4a3b" })),
+    koridorTavan: samoOtvatre(new THREE.MeshBasicMaterial({ color: "#a89c8c" })),
+    gledka: samoOtvatre(new THREE.MeshBasicMaterial({ map: K.gledka(41), color: new THREE.Color(1.9, 1.9, 1.85) })),
     ramkaProzorec: mat({ color: "#e9e7e2", roughness: 0.42 }),
     zavesa: v({ map: plat, color: "#77757c", roughness: 0.96, side: THREE.DoubleSide }),
     tyul: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.25, 1.24, 1.2), transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }),
