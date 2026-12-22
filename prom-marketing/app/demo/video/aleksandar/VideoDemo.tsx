@@ -435,7 +435,7 @@ export function VideoDemo() {
 
             <div className={dk.kolona}>
               <DemoDiorama tema="video" ton="svetlo" kade="desktop" />
-              <div className={st.heroVizia} aria-hidden="true">
+              <div className={`${st.heroVizia} ${dk.podTelefon}`} aria-hidden="true">
               <Telefon razmer="golyam" relsa>
                 <span className={st.kuka}>{KUKA}</span>
                 <Muzika svir />

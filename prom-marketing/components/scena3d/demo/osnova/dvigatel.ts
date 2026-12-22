@@ -34,7 +34,11 @@ const RAD = Math.PI / 180;
 
 export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => HTMLElement[], o: { spokoyno: boolean; gotovo(): void; zaguben(): void }): Dvigatel {
   const telefon = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
-  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+  // контекстът се иска ръчно: без WebGL остава тихо готовият кадър, без грешка в конзолата
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true, stencil: false, powerPreference: "high-performance" });
+  if (!context) throw new Error("няма WebGL");
+  const r = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: "high-performance" });
   let dpr = Math.min(Math.max(devicePixelRatio || 1, telefon ? 1 : 1.5), telefon ? 1.5 : 2);
   r.setPixelRatio(dpr);
   r.setClearColor(0, 0);
@@ -106,7 +110,12 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
     ao.updateGtaoMaterial({ radius: Math.max(0.22, R * 0.075), distanceExponent: 1.4, thickness: 1, scale: 1.5, samples: 24, distanceFallOff: 1, screenSpaceRadius: false });
     ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 10, radiusExponent: 1.2, rings: 3, samples: 24 });
     comp.addPass(ao);
-    comp.addPass(new OutputPass());
+    const kray = new OutputPass();
+    // прозрачен фон: тонирането иска чист цвят, иначе по ръба на макета остава бяла назъбена нишка
+    kray.material.fragmentShader = kray.material.fragmentShader
+      .replace("gl_FragColor = texture2D( tDiffuse, vUv );", "gl_FragColor = texture2D( tDiffuse, vUv ); float alfa = gl_FragColor.a; gl_FragColor.rgb /= max( alfa, 0.004 );")
+      .replace(/\}\s*$/, "gl_FragColor.rgb *= alfa; }");
+    comp.addPass(kray);
   }
 
   const vagli: THREE.Vector3[] = [];
@@ -170,7 +179,7 @@ export function pusni(kutia: HTMLElement, tema: Tema, etiketi: (e: Etiket[]) => 
     const red = mesta.map((_, i) => i).sort((a, b) => mesta[b].y - mesta[a].y);
     for (let a = 1; a < red.length; a++) for (let b = 0; b < a; b++) {
       const A = mesta[red[a]], B = mesta[red[b]];
-      const dx = (shirEt[red[a]][0] + shirEt[red[b]][0]) / 2 + 5, dy = shirEt[red[b]][1] - 8;
+      const dx = (shirEt[red[a]][0] + shirEt[red[b]][0]) / 2 + 5, dy = shirEt[red[b]][1] + 2;
       if (Math.abs(A.x - B.x) < dx && Math.abs(A.y - B.y) < dy) A.y = B.y - dy;
     }
     elEt.forEach((x, i) => { x.style.transform = `translate(${(mesta[i].x - shirEt[i][0] / 2).toFixed(1)}px,${(mesta[i].y - shirEt[i][1]).toFixed(1)}px)`; });
