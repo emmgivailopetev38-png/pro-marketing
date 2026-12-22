@@ -283,7 +283,9 @@
 @keyframes mkLyulka { from { rotate: -3deg; } to { rotate: 4deg; } }
 
 /* Без панел сянката не се реже на ръба на кутията */
-.s3-mk:is(.s3--lenta, .s3--malka, .s3--karta) { overflow: visible; }
+.s3-mk:is(.s3--lenta, .s3--malka, .s3--karta) { overflow: visible; contain: layout; content-visibility: visible; }
+/* На дребна карта етикетът расте наляво, за да не опре в десния ръб */
+.s3-mk:not([data-s3="ekspert"]) .mk-et-m { transform-origin: 88% 100%; }
 @media (min-width: 768px) {
   .s3-mk.s3--lenta { min-height: 270px; }
 }
