@@ -1,24 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
 import Vitrina3D from "@/app/demo/3d/magazin/Vitrina3D";
 import type { ScenaVitrinaProps } from "./tipove";
 import st from "../demota3d.module.css";
 
-/* Хладилната витрина на примерния магазин. Сцената няма сигнал „готово“, затова корицата
-   се скрива след два кадъра от монтирането. */
+/* Хладилната витрина на примерния магазин. Корицата се скрива след първия нарисуван кадър. */
 const nishto = () => {};
 
-export default function MagazinScena({ onGotovo }: ScenaVitrinaProps) {
-  useEffect(() => {
-    let a = requestAnimationFrame(() => {
-      a = requestAnimationFrame(() => onGotovo());
-    });
-    return () => cancelAnimationFrame(a);
-  }, [onGotovo]);
+export default function MagazinScena({ onGotovo, onGreshka }: ScenaVitrinaProps) {
   return (
     <div className={st.magazin}>
-      <Vitrina3D onIzberi={nishto} />
+      <Vitrina3D onIzberi={nishto} onGotovo={onGotovo} onGreshka={onGreshka} />
     </div>
   );
 }

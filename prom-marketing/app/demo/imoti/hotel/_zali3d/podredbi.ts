@@ -204,7 +204,7 @@ export function vidimiMesta(zala: ZalaKey, podredba: PodredbaKey, gosti: number)
   return Math.max(0, Math.min(kap, Math.floor(Number.isFinite(gosti) ? gosti : 0)));
 }
 
-/** Гърбът на най-задното заето място (z в метри): зад него застава камерата „Отзад“. */
+/** Гърбът на най-задното заето място (z в метри): зад него застава камерата „От входа“. */
 export function krainaRed(zala: ZalaKey, podredba: PodredbaKey, gosti: number): number {
   const zaeti = podredi(zala, podredba).mesta.slice(0, Math.max(1, vidimiMesta(zala, podredba, gosti)));
   return Math.max(...zaeti.map((m) => m.z)) + STOL / 2;
