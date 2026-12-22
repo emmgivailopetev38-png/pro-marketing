@@ -1,0 +1,133 @@
+/* =====================================================================
+   Собствените движения на отделните сцени. Крайният кадър е основният
+   стил; всичко се движи с translate/scale/opacity (без преначертаване).
+   ===================================================================== */
+.mk-pulsira { animation: mkPulsira 2.8s ease-in-out infinite; }
+.mk-i1 { animation-delay: 0.45s; }
+.mk-i2 { animation-delay: 0.9s; }
+.mk-i3 { animation-delay: 1.35s; }
+@keyframes mkPulsira { 0%, 40%, 100% { translate: 0 0 0; } 15% { translate: 0 0 5px; } }
+.mk-dishi { animation: mkDishi 3.4s ease-in-out infinite alternate; }
+@keyframes mkDishi { from { translate: 0 0 0; } to { translate: 0 0 5px; } }
+
+/* глас: звъни (0–26 %) → говори → записан ден (60 %) */
+.mk-razg-a > * { opacity: 0; animation: mkRazgA var(--T) infinite; }
+.mk-razg-b > * { animation: mkRazgB var(--T) infinite; }
+@keyframes mkRazgA { 0%, 24% { opacity: 1; } 29%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes mkRazgB { 0%, 24% { opacity: 0; } 29%, 98% { opacity: 1; } 100% { opacity: 0; } }
+.mk-vali i { animation: mkVali 0.8s ease-in-out calc(var(--i) * -0.17s) infinite alternate; }
+@keyframes mkVali { from { scale: 1 0.35; } to { scale: 1 1; } }
+.mk-zvani { animation: mkZvani var(--T) infinite; }
+.mk-zvani-k { animation-name: mkZvaniK; }
+@keyframes mkZvani { 0%, 25%, 100% { translate: 0 0; } 2%, 7%, 14%, 19% { translate: 1.4px 0; } 4.5%, 9.5%, 16.5%, 21.5% { translate: -1.4px 0; } 11% { translate: 0 0; } }
+@keyframes mkZvaniK { 0%, 58%, 84%, 100% { translate: 0 0; } 60%, 65%, 72%, 77% { translate: 1.4px 0; } 62.5%, 67.5%, 74.5%, 79.5% { translate: -1.4px 0; } 69% { translate: 0 0; } }
+.mk-krag { position: absolute; width: 0; height: 0; transform: translateZ(0.8px); }
+.mk-krag::before, .mk-krag::after { content: ""; position: absolute; inset: -62px; border-radius: 50%; border: 1.4px solid var(--a1); opacity: 0; animation: mkKrag var(--T) ease-out infinite; }
+.mk-krag::after { animation-delay: 0.5s; }
+@keyframes mkKrag { 0% { opacity: 0.85; scale: 0.4; } 17%, 100% { opacity: 0; scale: 1.05; } }
+.mk-krag-k::before, .mk-krag-k::after { animation-name: mkKragK; }
+@keyframes mkKragK { 0%, 58% { opacity: 0; scale: 0.4; } 59% { opacity: 0.85; } 75%, 100% { opacity: 0; scale: 1.05; } }
+.mk-glasval { animation: mkGlasval var(--T) calc(var(--i) * 0.05s) ease-in-out infinite; }
+@keyframes mkGlasval { 0%, 26% { scale: 1 1 0.08; } 32%, 46%, 60%, 74%, 96% { scale: 1 1 1; } 39%, 53%, 67% { scale: 1 1 0.42; } 100% { scale: 1 1 0.08; } }
+.mk-den-5 { animation: mkDen var(--T) infinite; }
+.mk-den-5 .mk-ik { animation: mkDenC var(--T) infinite; }
+@keyframes mkDen { 0%, 56% { scale: 1; filter: grayscale(1) opacity(0.35); animation-timing-function: var(--e); } 63%, 97% { scale: 1.18; filter: none; } 100% { scale: 1; filter: grayscale(1) opacity(0.35); } }
+@keyframes mkDenC { 0%, 57% { opacity: 0; } 62%, 97% { opacity: 1; } 100% { opacity: 0; } }
+
+/* CRM: Ново → Оферта → Клиент; сянката остава на таблото */
+.mk-crm-hod { animation: mkCrm var(--T) infinite; }
+.mk-crm-s { animation: mkCrmS var(--T) infinite; }
+@keyframes mkCrm {
+  0%, 12% { translate: -140px 0 0; scale: 1; animation-timing-function: ease-in-out; }
+  21% { translate: -105px 0 24px; animation-timing-function: ease-in-out; }
+  30%, 38% { translate: -70px 0 0; animation-timing-function: ease-in-out; }
+  47% { translate: -35px 0 24px; animation-timing-function: ease-in-out; }
+  56%, 97% { translate: 0 0 0; scale: 1; animation-timing-function: ease-in; }
+  98.5% { translate: 0 0 0; scale: 0; }
+  98.6% { translate: -140px 0 0; scale: 0; }
+  100% { translate: -140px 0 0; scale: 1; }
+}
+@keyframes mkCrmS {
+  0%, 12% { translate: -140px 0; opacity: 1; animation-timing-function: ease-in-out; }
+  21% { translate: -98px 0; opacity: 0.55; animation-timing-function: ease-in-out; }
+  30%, 38% { translate: -70px 0; opacity: 1; animation-timing-function: ease-in-out; }
+  47% { translate: -28px 0; opacity: 0.55; animation-timing-function: ease-in-out; }
+  56%, 97% { translate: 0 0; opacity: 1; }
+  98.5% { translate: 0 0; opacity: 0; }
+  98.6% { translate: -140px 0; opacity: 0; }
+  100% { translate: -140px 0; opacity: 1; }
+}
+
+/* поща: пликът и SMS-ът излизат от машината и пътуват до телефона */
+.mk-pat-plik { animation: mkPatPlik 5s infinite both; }
+.mk-pp-1 { translate: 8px 0 0; }
+.mk-pp-2 { translate: 56px 0 0; }
+.mk-pp-2 { animation-delay: -2.5s; }
+@keyframes mkPatPlik {
+  0%, 3% { translate: -36px 0 0; scale: 0; }
+  9% { translate: -30px 0 0; scale: 1; animation-timing-function: linear; }
+  84% { translate: 66px 0 0; scale: 1; animation-timing-function: ease-in; }
+  100% { translate: 100px -14px 34px; scale: 0; }
+}
+
+/* фунията */
+.mk-pada { animation: mkPada 3.4s calc(var(--i) * 0.8s) infinite both; }
+@keyframes mkPada { 0% { translate: 0 0 46px; scale: 0; } 14% { translate: 0 0 34px; scale: 1; animation-timing-function: ease-in; } 48% { translate: 0 0 0; scale: 1; } 78%, 100% { translate: 0 0 -26px; scale: 0.4; } }
+
+/* маркетинг */
+.mk-rast { animation: mkRast var(--T) calc(var(--i) * 0.12s) infinite both; }
+@keyframes mkRast { 0%, 26% { scale: 1 1 0.06; animation-timing-function: var(--e); } 52%, 97% { scale: 1 1 1; } 100% { scale: 1 1 0.06; } }
+.mk-varvi { translate: calc(var(--i) * 34px) 0 0; animation: mkVarvi 6.4s calc(var(--i) * -1.6s) linear infinite; }
+@keyframes mkVarvi { 0% { translate: -4px 0 0; scale: 0; } 6% { scale: 1; } 94% { scale: 1; } 100% { translate: 150px 0 0; scale: 0; } }
+
+/* сайт и форма: полетата се попълват → картонът лети */
+.mk-vh-1::after { animation: mkVh1 var(--T) infinite; }
+.mk-vh-2::after { animation: mkVh2 var(--T) infinite; }
+@keyframes mkVh1 { 0%, 4% { scale: 0 1; } 13%, 97% { scale: 1 1; } 100% { scale: 0 1; } }
+@keyframes mkVh2 { 0%, 14% { scale: 0 1; } 24%, 97% { scale: 1 1; } 100% { scale: 0 1; } }
+.mk-buton { animation: mkButon var(--T) infinite; }
+@keyframes mkButon { 0%, 27%, 34%, 100% { scale: 1; } 30% { scale: 0.93; } }
+.mk-leti { animation: mkLeti var(--T) infinite both; }
+@keyframes mkLeti {
+  0%, 30% { translate: -96px 12px -16px; scale: 0; animation-timing-function: var(--e); }
+  38% { translate: -86px 14px 10px; scale: 1; animation-timing-function: ease-in-out; }
+  58%, 97% { translate: 0 0 0; scale: 1; }
+  100% { translate: 0 0 0; scale: 0; }
+}
+.mk-leti-k { scale: 0; animation-name: mkLetiK; }
+@keyframes mkLetiK {
+  0%, 30% { translate: -80px -10px 0; scale: 0; animation-timing-function: var(--e); }
+  38% { translate: -70px 0 14px; scale: 1; animation-timing-function: ease-in-out; }
+  52% { translate: 6px 0 8px; scale: 1; }
+  58%, 100% { translate: 34px -10px 10px; scale: 0; }
+}
+
+/* процесът */
+.mk-paket { animation: mkPaket var(--T) infinite both; }
+@keyframes mkPaket {
+  0% { translate: -296px 0 0; scale: 0; }
+  5%, 9% { translate: -296px 0 0; scale: 1; animation-timing-function: ease-in-out; }
+  22%, 29% { translate: -212px 0 0; animation-timing-function: ease-in-out; }
+  40%, 45% { translate: -106px 0 0; animation-timing-function: ease-in-out; }
+  56%, 97% { translate: 0 0 0; scale: 1; }
+  100% { translate: 0 0 0; scale: 0; }
+}
+
+/* нивата: човекът се качва по стълбите */
+.mk-kachva { animation: mkKachva var(--T) infinite; }
+@keyframes mkKachva {
+  0%, 8% { translate: -142px -4px -52px; animation-timing-function: ease-in-out; }
+  20% { translate: -118px -10px -52px; animation-timing-function: linear; }
+  30%, 38% { translate: -88px -10px -26px; animation-timing-function: ease-in-out; }
+  46% { translate: -44px -10px -26px; animation-timing-function: linear; }
+  58% { translate: -20px -10px 0; animation-timing-function: ease-in-out; }
+  66%, 96% { translate: 0 0 0; scale: 1; }
+  98% { translate: 0 0 0; scale: 0; }
+  98.1% { translate: -142px -4px -52px; scale: 0; }
+  100% { translate: -142px -4px -52px; scale: 1; }
+}
+
+/* 3D частите не ползват общото люлеене на телефона от старата основа */
+@media (prefers-reduced-motion: reduce) {
+  .s3-mk .mk-masa { rotate: 0deg; }
+}

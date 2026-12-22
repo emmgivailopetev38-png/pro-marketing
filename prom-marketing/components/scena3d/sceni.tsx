@@ -1,8 +1,10 @@
 /* =====================================================================
-   Всички сцени по име. Част А (услугите) и Б (процеси и страници).
+   Всички сцени по име. От 22.12.2026 са архитектурни макети (maket/).
+   Предишните (sceni-a.tsx, sceni-b.tsx) вече не се показват.
    ===================================================================== */
-import { chat, crm, filtar, glas, integracii, poshta, softuer } from "./sceni-a";
-import { ekspert, marketing, niva, obratno, protses, sadarjanie, sait, vapros } from "./sceni-b";
+import { chat, crm, glas, poshta, softuer } from "./maket/maketi-a";
+import { filtar, integracii, marketing, sadarjanie, sait } from "./maket/maketi-b";
+import { ekspert, niva, obratno, protses, vapros } from "./maket/maketi-v";
 import type { Scena } from "./sceni-tip";
 
 export type Vid3D =
