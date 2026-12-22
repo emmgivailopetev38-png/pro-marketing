@@ -9,20 +9,21 @@ import type { Mebel } from "./tipove";
 import { cilindar, kutiya, zavarti, type Chast } from "./geometria";
 import type { MatId } from "./materiali3d";
 import { stil } from "./stil3d";
+import { plamaci } from "./ogan3d";
 
 // ───────── диван ─────────
 
 export function divanDetaili(ch: Chast[], m: Mebel) {
   const { sh, d } = m;
   const armW = 0.17;
-  const backD = 0.24;
-  const wi = sh - 2 * armW;
+    const wi = sh - 2 * armW;
   const n = wi > 1.5 ? 3 : 2;
   const cw = wi / n;
   // кантът: тънка ивица по средата на всяка седалка и по подлакътниците
   for (let i = 0; i < n; i++) {
     const x = -wi / 2 + cw * (i + 0.5);
-    ch.push({ g: kutiya(cw - 0.006, 0.007, d - backD - 0.004, x, 0.372, (backD + 0.01) / 2, 0.0035, 1), mat: m.mat });
+    // кантът по предния ръб на седалката
+    ch.push({ g: zavarti(cilindar(0.006, cw - 0.03, 0, -(cw - 0.03) / 2, 0, 8), "z", Math.PI / 2, [0, 0, 0]).translate(x, 0.374, d / 2 - 0.012), mat: m.mat });
   }
   for (const s of [-1, 1]) ch.push({ g: kutiya(armW + 0.006, 0.007, d + 0.006, s * (sh / 2 - armW / 2), 0.5, 0, 0.0035, 1), mat: m.mat });
   // цокълна рамка под седалката + конусни дървени крачета
@@ -142,7 +143,7 @@ export function kamina(m: Mebel): Chast[] {
   };
   const KU = 0.72; // коминното тяло нагоре е по-тясно
   ch.push({ g: tri(1, 0, m.v), mat: "oblicovka" });
-  ch.push({ g: tri(KU, m.v, TAVAN - m.v - 0.002), mat: "fasada" });
+  ch.push({ g: tri(KU, m.v, TAVAN - m.v - 0.002), mat: "boyaStena" });
   // огнището: каменна рамка, която излиза пред лицето, тъмна вътрешност, цепеници, жар и огън
   const ow = 0.68;
   const oh = 0.46;
@@ -174,15 +175,13 @@ export function kamina(m: Mebel): Chast[] {
     [0.125, 0.12, 0.074, 0.03],
     [0.19, 0.13, 0.055, 0.04],
   ] as const) {
-    const g = new THREE.ConeGeometry(r, h, 9, 3, true);
-    const pp = g.getAttribute("position");
-    for (let i = 0; i < pp.count; i++) {
-      const t = (pp.getY(i) + h / 2) / h;
-      pp.setX(i, pp.getX(i) + Math.sin(t * 3 + x * 40) * 0.012 * t);
-    }
-    g.scale(1, 1, 0.5);
-    g.translate(x, oy + 0.1 + h / 2, z);
-    D(g, "plamak");
+    // жарта под пламъка: малки светещи буци между цепениците
+    D(kutiya(r * 1.3, r * 0.7, r, x, oy + 0.035, z + 0.02, r * 0.3, 2), "zhar");
+    void h;
+  }
+  for (const g of plamaci(ow * 0.7, oy + 0.05, 0.06)) {
+    zavarti(g, "y", -Math.PI / 4);
+    ch.push({ g, mat: "plamak", svoiUv: true });
   }
   // гредата (полицата) над огнището
   D(kutiya(1.62, 0.07, 0.22, 0, m.v, 0.1, 0.008), "vrata");

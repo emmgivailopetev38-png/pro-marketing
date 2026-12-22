@@ -78,6 +78,7 @@ export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialI
 
 // Повърхност от сградата (плочки, стена, врата): само материалът ѝ.
 export function etiketZaPovarhnost(k: string, mat: Partial<Record<MatKlyuch, MaterialInfo>>): BlizakEtiket | null {
+  if (k === "fasada") return { zaglavie: "Фасада", redove: [{ rolya: "Материал", ime: "Дървена обшивка, хоризонтална дъска 14 см (примерно)" }] };
   const info = mat[k as MatKlyuch];
   const rolya = ROLI[k];
   if (!info || !rolya) return null;

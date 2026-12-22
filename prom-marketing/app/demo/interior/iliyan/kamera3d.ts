@@ -11,7 +11,7 @@ import type { Zona } from "./sgrada3d";
 export const OCHI = 1.6;
 const R_MEBEL = 0.1;
 const T_POLET = 1.2;
-const T_VIDEO = 30;
+const T_VIDEO = 36;
 const T_PRELIV = 1.0;
 const R_TYALO = 0.2;
 export const FOV_OTGORE = 38;
@@ -520,7 +520,7 @@ export class Kamera {
       this.tavan = true;
       return this.postaviHod(kraj);
     }
-    const start = hodOtTochki([-0.7, 4.64], [3, 4.64]);
+    const start = hodOtTochki([-2.5, 4.52], [3, 4.64]);
     start.pitch = 0;
     const dy = kasoUgal(kraj.yaw - start.yaw);
     this.vrataU = 0;
@@ -531,10 +531,10 @@ export class Kamera {
         this.postaviHod(start);
         this.polet = {
           t: 0,
-          trae: 5.4,
+          trae: 6.4,
           f: (u) => {
-            this.vrataU = clamp(u / 0.4, 0, 1);
-            const w = clamp((u - 0.22) / 0.78, 0, 1);
+            this.vrataU = clamp((u - 0.12) / 0.38, 0, 1);
+            const w = clamp((u - 0.14) / 0.86, 0, 1);
             const z = clamp((u - 0.62) / 0.38, 0, 1);
             this.otHod({ x: lerp(start.x, kraj.x, w), y: lerp(start.y, kraj.y, w), yaw: start.yaw + dy * z * z, pitch: lerp(start.pitch, kraj.pitch, z) });
           },
@@ -564,17 +564,17 @@ export class Kamera {
     const dx = t.x - h0.x;
     const dz = t.z - h0.y;
     const l = Math.hypot(dx, dz) || 1;
-    const cel = Math.max(0, l - 1.0);
+    const cel = Math.max(0, l - 0.85);
     let s = 0;
     while (s + 0.05 <= cel && hodimo(this.zona, h0.x + (dx / l) * (s + 0.05), h0.y + (dz / l) * (s + 0.05))) s += 0.05;
     const x = h0.x + (dx / l) * s;
     const y = h0.y + (dz / l) * s;
-    const vis = clamp(lerp(OCHI, t.y + 0.35, 0.65), 0.8, OCHI);
+    const vis = clamp(lerp(OCHI, t.y + 0.3, 0.8), 0.7, OCHI);
     const ost = Math.hypot(t.x - x, t.z - y) || 1;
     const h: Hod = { x, y, yaw: Math.atan2(-(t.x - x), -(t.z - y)), pitch: clamp(Math.atan2(t.y - vis, ost), -1, 0.6), vis };
     this.pipnato = true;
     if (!this.prediBlizak) this.prediBlizak = { ...h0, yaw: this.hodCel.yaw, pitch: this.hodCel.pitch, vis: undefined };
-    this.letiHod(h, clamp(ost / 1.9, 0.5, 0.8));
+    this.letiHod(h, clamp(ost / 1.25, 0.72, 0.9));
     return true;
   }
 
@@ -617,8 +617,8 @@ export class Kamera {
     }
     const x = clamp(v.t / T_VIDEO, 0, 1);
     const u = 0.75 * x + 0.25 * (0.5 - 0.5 * Math.cos(Math.PI * x));
-    const p = this.pat.getPointAt(u, new THREE.Vector3());
-    const g = this.gled.getPointAt(u, new THREE.Vector3());
+    const p = this.pat.getPoint(u, new THREE.Vector3()); // по точки, не по дължина: позицията и погледът вървят заедно
+    const g = this.gled.getPoint(u, new THREE.Vector3());
     const dir = g.sub(p);
     if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1);
     dir.normalize();

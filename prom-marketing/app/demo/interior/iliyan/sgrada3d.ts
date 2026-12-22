@@ -80,7 +80,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[], ekstra: E
 
   const lice = (staia: StaiaId | null, akcent: boolean, s0: number, s1: number, y0: number, y1: number, c: number, n: V3) => {
     const pasi: [number, number, MatId, V3][] = [];
-    if (!staia) pasi.push([y0, y1, "fasada", [0, 0, 0]]);
+    if (!staia) pasi.push([y0, y1, w.vid === "vanshna" ? "fasada" : "boyaStena", [0, 0, 0]]);
     else if (akcent) pasi.push([y0, y1, "akcent", P(a0, 0, 0)]);
     else if (sPlochki(staia)) {
       if (y0 < VISOCHINA_PLOCHKI) pasi.push([y0, Math.min(y1, VISOCHINA_PLOCHKI), "plochkiStena", oBanya]);

@@ -184,6 +184,18 @@ function klyuch(d: Detaili, x: number, y: number, z: number, nx: number, nz: num
   kb(d.steni, x - (nz ? b : 0) + nx * 0.009, y - b, z - (nx ? b : 0) + nz * 0.009, x + (nz ? b : 0) + nx * 0.012, y + b, z + (nx ? b : 0) + nz * 0.012, "ramka", 0.002);
 }
 
+// Контакт (шуко): плочка с кръгло гнездо.
+function kontakt(d: Detaili, x: number, y: number, z: number, nx: number, nz: number) {
+  const a = 0.041;
+  kb(d.steni, x - (nz ? a : 0), y - a, z - (nx ? a : 0), x + (nz ? a : 0) + nx * 0.009, y + a, z + (nx ? a : 0) + nz * 0.009, "pervaz", 0.003);
+  const g = new THREE.CylinderGeometry(0.02, 0.02, 0.004, 20);
+  if (nx) g.rotateZ(Math.PI / 2);
+  else g.rotateX(Math.PI / 2);
+  g.translate(x + nx * 0.0085, y, z + nz * 0.0085);
+  svetovniUv(g);
+  d.steni.push({ g, mat: "ramka", svoiUv: true });
+}
+
 const sreda = (r: Pravoagalnik): [number, number] => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
 
 export function postroiDetaili(p: Proekt): Detaili {
@@ -241,6 +253,15 @@ export function postroiDetaili(p: Proekt): Detaili {
       spot(d, cx, cz, id === "banya" ? 1.5 : 1.2);
     }
   }
+  // контакти над кухненския плот (на стената зад долния ред)
+  const red = p.mebeli.filter((m) => m.id.startsWith("kuhnya-s"));
+  if (red.length) {
+    const zf = Math.min(...red.map((m) => m.y - m.d / 2));
+    const xa = Math.min(...red.map((m) => m.x - m.sh / 2));
+    const xb = Math.max(...red.map((m) => m.x + m.sh / 2));
+    kontakt(d, xa + 0.32, 1.14, zf + 0.012, 0, 1);
+    kontakt(d, xb - 0.32, 1.14, zf + 0.012, 0, 1);
+  }
   // ключ до всяка врата (откъм бравата), на 1,05 м
   for (const w of p.steni) {
     for (const o of w.otvori) {
@@ -248,11 +269,23 @@ export function postroiDetaili(p: Proekt): Detaili {
       const info = p.otvori.find((x) => x.id === o.id);
       const a = info?.panta === "krai" ? o.ot - 0.19 : o.do + 0.19;
       if (w.os === "h") {
-        if (w.lice.minus) klyuch(d, a, 1.05, w.r.y0, 0, -1);
-        if (w.lice.plus) klyuch(d, a, 1.05, w.r.y1, 0, 1);
+        if (w.lice.minus) {
+          klyuch(d, a, 1.05, w.r.y0, 0, -1);
+          kontakt(d, a, 0.3, w.r.y0, 0, -1);
+        }
+        if (w.lice.plus) {
+          klyuch(d, a, 1.05, w.r.y1, 0, 1);
+          kontakt(d, a, 0.3, w.r.y1, 0, 1);
+        }
       } else {
-        if (w.lice.minus) klyuch(d, w.r.x0, 1.05, a, -1, 0);
-        if (w.lice.plus) klyuch(d, w.r.x1, 1.05, a, 1, 0);
+        if (w.lice.minus) {
+          klyuch(d, w.r.x0, 1.05, a, -1, 0);
+          kontakt(d, w.r.x0, 0.3, a, -1, 0);
+        }
+        if (w.lice.plus) {
+          klyuch(d, w.r.x1, 1.05, a, 1, 0);
+          kontakt(d, w.r.x1, 0.3, a, 1, 0);
+        }
       }
     }
   }

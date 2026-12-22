@@ -65,7 +65,13 @@ function chelo(ch: Chast[], mat: MatId, a: number, b: number, y0: number, h: num
   ch.push({ g: kutiya(R, h, F, b - R / 2, y0, zLice - F / 2, 0.002), mat });
   ch.push({ g: kutiya(w - 2 * R + 0.002, R, F, cx, y0, zLice - F / 2, 0.002), mat });
   ch.push({ g: kutiya(w - 2 * R + 0.002, R, F, cx, y0 + h - R, zLice - F / 2, 0.002), mat });
-  ch.push({ g: kutiya(w - 2 * R + 0.004, h - 2 * R + 0.004, F - 0.007, cx, y0 + R - 0.002, zLice - F / 2 - 0.0035, 0), mat });
+  // плочата е 11 мм навътре; по вътрешния ръб на рамката върви тънка фаска (профилът на фрезенката)
+  ch.push({ g: kutiya(w - 2 * R + 0.004, h - 2 * R + 0.004, F - 0.011, cx, y0 + R - 0.002, zLice - F / 2 - 0.0055, 0), mat });
+  const fs = 0.007;
+  ch.push({ g: kutiya(fs, h - 2 * R, F - 0.005, a + R + fs / 2, y0 + R, zLice - F / 2 - 0.0025, 0.003), mat });
+  ch.push({ g: kutiya(fs, h - 2 * R, F - 0.005, b - R - fs / 2, y0 + R, zLice - F / 2 - 0.0025, 0.003), mat });
+  ch.push({ g: kutiya(w - 2 * R, fs, F - 0.005, cx, y0 + R, zLice - F / 2 - 0.0025, 0.003), mat });
+  ch.push({ g: kutiya(w - 2 * R, fs, F - 0.005, cx, y0 + h - R - fs, zLice - F / 2 - 0.0025, 0.003), mat });
 }
 
 export type Drazhki = "gore" | "dolu" | "sreda" | "niama";

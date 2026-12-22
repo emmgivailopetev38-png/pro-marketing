@@ -4,6 +4,7 @@
 // Картите присъстват винаги (неутрална, когато няма шарка), за да не се
 // прекомпилират шейдърите при всяка смяна. Всичко е матово: без гланц и сияние.
 
+import { petnoTekstura, plamakTekstura } from "./ogan3d";
 import * as THREE from "three";
 import { TAVAN, type Vid } from "./danni";
 import type { MatKlyuch, MaterialInfo } from "./tipove";
@@ -51,6 +52,9 @@ export type Dop =
   | "oblicovka" // каменната облицовка на камината
   | "tyul" // тънкото перде
   | "deking"
+  | "iztrivalka"
+  | "petno"
+  | "pateka"
   | "tapiceria" // тапицерията на таблата и столовете
   | "svesht"
   | "tochka"; // „ела тук“ на пода
@@ -169,9 +173,10 @@ export class Materiali {
       mat.metalness = 0;
       if (k === "divan") {
         const f = mat as THREE.MeshPhysicalMaterial;
-        f.roughness = kozha ? 0.5 : mat.roughness;
+        f.roughness = kozha ? 0.74 : mat.roughness;
         f.sheen = kozha ? 0 : 0.6;
-        f.clearcoat = kozha ? 0.12 : 0;
+        f.clearcoat = 0;
+        if (kozha) f.normalScale.set(1.25, 1.25);
         f.clearcoatRoughness = 0.55;
         f.needsUpdate = true;
       }
@@ -233,7 +238,7 @@ export class Materiali {
 
   private dopalnitelni() {
     const d = (id: Dop, m: THREE.Material) => this.m.set(id, m);
-    d("fasada", this.sKarta("obshto", { color: "#e6e1d8", roughness: 0.95 }));
+
     d("kapak", new THREE.MeshStandardMaterial({ color: "#cdc6bb", roughness: 0.95 }));
     d("ramka", new THREE.MeshStandardMaterial({ color: "#f3f2ef", roughness: 0.55 }));
     d("pervaz", new THREE.MeshStandardMaterial({ color: "#f1efea", roughness: 0.6 }));
@@ -252,15 +257,17 @@ export class Materiali {
     d("krushka", new THREE.MeshStandardMaterial({ color: "#fbf3e4", emissive: "#ffd9a6", emissiveIntensity: 7, roughness: 0.6 }));
     d("abazhur", this.sKarta("tkan", { color: "#efe6d6", roughness: 0.95, side: THREE.DoubleSide, emissive: "#ffcf96", emissiveIntensity: 0.55 }, 0.8));
     d("led", new THREE.MeshStandardMaterial({ color: "#fff1dc", emissive: "#ffd6a0", emissiveIntensity: 2.2, roughness: 0.7 }));
-    d("plamak", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff8a2a").multiplyScalar(1.7), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    d("zhar", new THREE.MeshStandardMaterial({ color: "#2a1a12", emissive: "#ff5a1e", emissiveIntensity: 0.9, roughness: 1 }));
+    const pl = plamakTekstura();
+    this.postoyanni.push(pl);
+    d("plamak", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.5), map: pl, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    d("zhar", new THREE.MeshStandardMaterial({ color: "#2a1a12", emissive: "#ff5a1e", emissiveIntensity: 2.2, roughness: 1 }));
     const si = siyanieTekstura();
     const tr = treva();
     const fn = fon();
     const tc = tochkaTekstura();
     this.postoyanni.push(si, tr, fn, tc);
     d("siyanie", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.85), map: si, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    d("treva", new THREE.MeshStandardMaterial({ color: "#8f9c80", map: tr, roughness: 1 }));
+    d("treva", new THREE.MeshStandardMaterial({ color: "#5b6b45", map: tr, roughness: 1 }));
     d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(1.55), map: fn, side: THREE.BackSide, fog: false }));
     for (const i of [1, 2, 3] as const) {
       const kt2 = kartina(i);
@@ -273,6 +280,15 @@ export class Materiali {
     d("tyul", this.sKarta("tkan", { color: "#fbf8f2", roughness: 1, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false }, 0.4));
     const dk = zayavka({ tip: "parket", svetlo: "#9a7a58", osnova: "#84674a", tamno: "#5d4733", daskaSh: 0.14, daskaD: 2.4, grub: 0.85 }, "obshto", TAVAN);
     const dkk = this.tx.vzemi(dk.kluch, dk.napravi);
+    // фасадата: дървена обшивка на хоризонтални дъски (ширината е примерна)
+    const fs = zayavka({ tip: "parket", svetlo: "#cdb692", osnova: "#bba27c", tamno: "#8e7655", daskaSh: 0.14, daskaD: 3.2, grub: 0.8 }, "obshto", TAVAN);
+    const fsk = this.tx.vzemi(fs.kluch, fs.napravi);
+    d("fasada", new THREE.MeshStandardMaterial({ color: "#ffffff", map: fsk.map, normalMap: fsk.norm, roughnessMap: fsk.grub, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.9 }));
+    const pt = petnoTekstura();
+    this.postoyanni.push(pt);
+    d("petno", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.7), map: pt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    d("pateka", this.sKarta("obshto", { color: "#8f887c", roughness: 0.95 }, 1));
+    d("iztrivalka", this.sKarta("kilim", { color: "#5d4a35", roughness: 1 }, 1));
     d("deking", new THREE.MeshStandardMaterial({ color: "#ffffff", map: dkk.map, normalMap: dkk.norm, roughnessMap: dkk.grub, roughness: 0.95 }));
     d("tapiceria", this.sKarta("tkan", { color: "#ddd2c0", roughness: 0.96 }, 0.9));
     d("svesht", new THREE.MeshStandardMaterial({ color: "#f3ead8", roughness: 0.6, emissive: "#ffb878", emissiveIntensity: 0.25 }));

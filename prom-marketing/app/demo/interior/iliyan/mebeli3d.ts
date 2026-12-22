@@ -22,6 +22,7 @@ import {
   type MebelCtx,
 } from "./kuhnya3d";
 import type { MatId } from "./materiali3d";
+import { sedalkaMeka, vazglavnicaMeka } from "./meki3d";
 import { divanDetaili, divanKraka, kamina, legloDetaili, pendeliStaklo, stolTapiciran, tablaKanali } from "./mebeli-klasa3d";
 import { stil } from "./stil3d";
 import { hesh, rng } from "./teksturi";
@@ -63,7 +64,8 @@ function leglo(m: Mebel): Chast[] {
   return ch;
 }
 
-function noshtnoShkafche(m: Mebel): Chast[] {
+function noshtnoShkafche(m0: Mebel): Chast[] {
+  const m: Mebel = stil().profili ? { ...m0, mat: "vrata" } : m0;
   const ch: Chast[] = [];
   const { sh, d, v } = m;
   ch.push({ g: kutiya(sh - 0.06, 0.05, d - 0.08, 0, 0, -0.01, 0), mat: "cherno" });
@@ -111,15 +113,19 @@ function divan(m: Mebel): Chast[] {
   const cw = wi / n;
   for (let i = 0; i < n; i++) {
     const x = -wi / 2 + cw * (i + 0.5);
-    ch.push({ g: kutiya(cw - 0.012, 0.15, d - backD - 0.01, x, 0.3, (backD + 0.01) / 2, 0.06, 4), mat: m.mat });
+    ch.push({ g: sedalkaMeka(cw - 0.01, 0.16, d - backD - 0.008, x, 0.295, (backD + 0.01) / 2), mat: m.mat, svoiUv: true });
     const zg = zb + backD + 0.02;
     ch.push({ g: zavarti(kutiya(cw - 0.014, 0.42, 0.17, x, 0.44, zg + 0.085, 0.075, 4), "x", -0.17, [x, 0.44, zg]), mat: m.mat });
   }
   const zp = zb + backD + 0.2;
   for (const s of [-1, 1]) {
-    const x = s * (wi / 2 - 0.25);
-    const g = zavarti(kutiya(0.44, 0.42, 0.13, x, 0.44, zp, 0.065, 4), "x", -0.32, [x, 0.44, zp - 0.065]);
-    ch.push({ g: zavarti(g, "y", s * 0.22, [x, 0.44, zp]), mat: "vazglavnici" });
+    // пухкава възглавница, подпряна на облегалката, на една педя от подлакътника
+    const x = s * (wi / 2 - 0.3);
+    const g = vazglavnicaMeka(0.42, 0.4, 0.15);
+    g.rotateX(-0.3);
+    g.rotateY(-s * 0.2);
+    g.translate(x, 0.66, zp + 0.01);
+    ch.push({ g, mat: "vazglavnici", svoiUv: true });
   }
   return ch;
 }
@@ -199,6 +205,7 @@ function trapezMasa(m: Mebel): Chast[] {
 
 function stol(m: Mebel): Chast[] {
   if (stil().profili && m.v <= 0.95) return stolTapiciran(m);
+  if (stil().profili && m.mat !== "vrata") return stol({ ...m, mat: "vrata", mat2: "metalMebeli" });
   const ch: Chast[] = [];
   const { sh, d } = m;
   const krak: MatId = m.mat2 ?? "metalMebeli";

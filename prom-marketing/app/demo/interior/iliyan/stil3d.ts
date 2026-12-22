@@ -38,8 +38,8 @@ const m = (ime: string, vid: Vid): MaterialInfo => ({ ime, vid });
 
 const KLASIKA: Partial<Record<MatKlyuch, MaterialInfo>> = {
   pod: m("Под с вид на дъб, топъл кафяв, дъска 19 × 138 см", { tip: "parket", svetlo: "#8e6a48", osnova: "#735136", tamno: "#4c3422", daskaSh: 0.19, daskaD: 1.38, grub: 0.5 }),
-  podBanya: m("Гранитогрес 60 × 60 см, пясъчен", { tip: "plochka", cvyat: "#cdb28e", cvyat2: "#c1a47e", fuga: "#8d7a61", sh: 0.6, v: 0.6, grub: 0.45 }),
-  plochkiStena: m("Фаянс 40 × 120 см, топло сиво-бял, фуга 2 мм", { tip: "plochka", cvyat: "#e0dcd4", cvyat2: "#d6d1c8", fuga: "#9d978d", sh: 1.2, v: 0.4, grub: 0.4 }),
+  podBanya: m("Гранитогрес 60 × 60 см, пясъчен", { tip: "plochka", cvyat: "#cdb28e", cvyat2: "#c1a47e", fuga: "#8d7a61", sh: 0.6, v: 0.6, grub: 0.66 }),
+  plochkiStena: m("Фаянс 40 × 120 см, топло сиво-бял, фуга 2 мм", { tip: "plochka", cvyat: "#e0dcd4", cvyat2: "#d6d1c8", fuga: "#9d978d", sh: 1.2, v: 0.4, grub: 0.68 }),
   boyaStena: m("Боя, топло кремаво, мат", { tip: "boya", cvyat: "#eee4d5" }),
   boyaTavan: m("Боя за таван, бяла, мат", { tip: "boya", cvyat: "#f7f3ec" }),
   akcent: m("Боя, кашмир, мат", { tip: "boya", cvyat: "#e6dac8" }),

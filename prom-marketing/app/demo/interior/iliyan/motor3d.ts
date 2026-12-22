@@ -20,6 +20,7 @@ import { materialiZaStil, zadaiStil, type StilId } from "./stil3d";
 import { Svetlini, type Iztochnik } from "./svetlini3d";
 import { Teksturi } from "./teksturi";
 import { postroiOkolnost, postroiVeranda } from "./vanshno3d";
+import { postroiVhodOtvan } from "./vhod-vanshno3d";
 import { Vhod, jpeg } from "./vhod3d";
 
 // Светлината: ниско следобедно слънце през прозорците + топлите лампи. Кривата
@@ -127,7 +128,7 @@ export class Motor {
     pmrem.dispose();
     this.scena.environment = this.env.texture;
     // огледалото и металите отразяват по-силно от останалото (средата вътре е приглушена)
-    for (const [id, sila] of [["ogledalo", 3.2], ["metalMebeli", 2], ["metalSmesitel", 2], ["inox", 1.8]] as const) {
+    for (const [id, sila] of [["ogledalo", 1.25], ["metalMebeli", 2], ["metalSmesitel", 2], ["inox", 1.8]] as const) {
       const mt = this.mat.vzemi(id) as THREE.MeshStandardMaterial;
       mt.envMap = this.env.texture;
       mt.envMapIntensity = sila;
@@ -145,7 +146,7 @@ export class Motor {
     this.okolnostG.visible = false;
     this.tochkiG.visible = false;
     this.scena.add(this.sgradaG, this.tavanG, this.mebeliG, this.senkiG, this.okolnostG, this.verandaG, this.tochkiG, this.vrataG, this.razmeri.grupa);
-    dobaviChasti(this.okolnostG, postroiOkolnost(), this.mat);
+    dobaviChasti(this.okolnostG, [...postroiOkolnost(), ...postroiVhodOtvan()], this.mat);
     dobaviChasti(this.verandaG, postroiVeranda(), this.mat);
 
     this.vhod = new Vhod(c, {
@@ -422,6 +423,8 @@ export class Motor {
     this.razmeri.mashtab(this.cssH, this.kamera.fov);
     const vatre = this.tavanG.visible;
     this.okolnostG.visible = vatre;
+    // светлата „маса“ под макета е само за изгледа отгоре; вътре има поляна
+    for (const o of this.sgradaG.children) if (o.userData.mat === "zemya") o.visible = !vatre;
     this.tochkiG.visible = this.kam.vHod;
     this.svet.rezhim(vatre);
     this.svet.podredi(this.kamera.position, !vatre);
@@ -439,6 +442,11 @@ export class Motor {
     if (this.mrtav) return;
     this.podgotvi();
     const t0 = this.gotovo ? 0 : performance.now();
+    // огънят трепти само докато има движение; в покой е застинал кадър
+    const tr = barzo ? performance.now() / 1000 : 0;
+    const sila = barzo ? 0.86 + 0.1 * Math.sin(tr * 17) + 0.06 * Math.sin(tr * 41 + 1) : 1;
+    (this.mat.vzemi("plamak") as THREE.MeshBasicMaterial).color.setScalar(1.7 * sila);
+    (this.mat.vzemi("zhar") as THREE.MeshStandardMaterial).emissiveIntensity = 2.2 * sila;
     if (barzo) this.kach.dvizhenie(this.kamera);
     else this.kach.natrupai(this.kamera, this.kach.nivo.naKadar);
     if (!this.gotovo && this.kluchSgrada) {
