@@ -1,0 +1,31 @@
+import { after, NextResponse, type NextRequest } from "next/server";
+import { linkPoKod } from "@/lib/afiliat/baza";
+import { celPoPat } from "@/lib/afiliat/celi";
+import { REF_COOKIE, REF_MAX_AGE } from "@/lib/afiliat/zakachi";
+import { eBot } from "@/lib/site/chastni-patishta";
+import { createServiceClient } from "@/lib/supabase/service";
+
+export const dynamic = "force-dynamic";
+
+/** Линкът на афилиейта: promarketing.pw/r/<код> → страницата, с бисквитка за 90 дни. */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ kod: string }> }) {
+  const { kod } = await params;
+  const n = await linkPoKod(kod.toLowerCase()).catch(() => null);
+  const kam = (path: string) => {
+    const r = NextResponse.redirect(new URL(path, request.nextUrl.origin), 302);
+    r.headers.set("X-Robots-Tag", "noindex, nofollow");
+    r.headers.set("Cache-Control", "no-store");
+    return r;
+  };
+  if (!n) return kam("/");
+
+  // Само страница от списъка: стар или сменен път води към началната, никога навън.
+  const res = kam(celPoPat(n.link.cel)?.path ?? "/");
+  if (eBot(request.headers.get("user-agent"))) return res;
+  res.cookies.set(REF_COOKIE, n.link.kod, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: REF_MAX_AGE });
+  after(async () => {
+    const { error } = await createServiceClient().rpc("afiliat_klik", { p_link: n.link.id });
+    if (error) console.error("[afiliat] кликът:", error.message);
+  });
+  return res;
+}

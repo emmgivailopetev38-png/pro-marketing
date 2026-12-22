@@ -114,10 +114,12 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   escalated: "Върнат на Ивайло · 7 дни без отговор",
   system_note: "Бележка за системата",
   ekip_ruchno: "Добавен на ръка от екипа",
+  afiliat: "Препоръчан от афилиейт",
 };
 
 export const ACTIVITY_ICON: Record<string, string> = {
   ekip_ruchno: "➕",
+  afiliat: "🤝",
   team_assigned: "🤝",
   escalated: "⏫",
   viber_sent: "💜",

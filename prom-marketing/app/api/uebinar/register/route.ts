@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -152,6 +153,9 @@ export async function POST(request: Request) {
     varianta: d.varianta ?? null,
   };
   // Записването е общо с бутона на екипа „🎓 Прати на уебинара“ (lib/uebinar/zapisvane.ts).
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
+
   // Вече е записан за същото обучение (28.11.2026): връща се от Viber, страницата е
   // заредена наново и той пуска формата пак — един човек го направи 3 пъти за 7 минути.
   // Не е ново записване: без второ действие, без втори „нов лийд“ към екипа и без второ

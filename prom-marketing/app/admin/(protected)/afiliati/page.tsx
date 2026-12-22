@@ -1,0 +1,133 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Dvizhenie, Korekcia, NovaParola, Prevklyuchi, Priznai } from "@/components/afiliat/AdminFormi";
+import { requireAdmin } from "@/lib/admin/require-admin";
+import { PRAZEN, zarediPregled, type KlientPalen, type Pregled } from "@/lib/afiliat/pregled";
+import { dataSofia, dnesSofia } from "@/lib/afiliat/rules";
+import { evro } from "@/lib/site/targovci";
+import { allRows } from "@/lib/supabase/all-rows";
+import { createServiceClient } from "@/lib/supabase/service";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Афилиейти", robots: { index: false, follow: false } };
+
+type Red = { id: string; full_name: string; phone: string; email: string | null; city: string | null; enabled: boolean; test: boolean; last_seen_at: string | null; created_at: string };
+
+function KlientRedove({ klienti }: { klienti: KlientPalen[] }) {
+  if (!klienti.length) return <p className="text-sm text-[var(--color-text-tertiary)]">Още няма препоръки.</p>;
+  return (
+    <ul className="divide-y divide-white/10">
+      {klienti.map((k) => (
+        <li key={k.id} className="flex flex-col gap-2 py-3">
+          <p className="text-sm">
+            <b>{k.person}</b>
+            {[k.company, k.phone, k.city].filter(Boolean).map((x) => ` · ${x}`)} · {k.kak === "link" ? "през линк" : "записан"} {dataSofia(k.created_at)} · {k.statusTekst}
+            {k.contact_id ? (
+              <>
+                {" · "}
+                <Link href={`/admin/clients/${k.contact_id}`} className="text-[var(--color-accent-cyan)] underline">
+                  картонът
+                </Link>
+              </>
+            ) : null}
+          </p>
+          {k.belezhka ? <p className="whitespace-pre-line text-xs text-[var(--color-text-secondary)]">{k.belezhka}</p> : null}
+          <p className="text-xs text-[var(--color-text-tertiary)]">
+            В картона: {k.deal_value_eur == null ? "без сума" : `${evro(k.deal_value_eur)} с ДДС`}
+            {k.komisiona ? ` · сделка № ${k.komisiona.nomer} · база ${k.komisiona.baza == null ? "няма" : `${evro(k.komisiona.baza)} без ДДС`} · комисионна ${k.komisiona.suma == null ? "се уточнява" : evro(k.komisiona.suma)}` : ""}
+            {k.zakrila_do ? ` · закрила до ${k.zakrila_do.split("-").reverse().join(".")}` : ""}
+          </p>
+          {k.sastoyanie === "dublikat" ? <Priznai id={k.id} /> : <Korekcia id={k.id} baza={k.baza_eur} procent={k.procent} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AfiliatRed({ a, p, dnes }: { a: Red; p: Pregled; dnes: string }) {
+  const zatvoreni = p.klienti.filter((k) => k.status === "zatvoren").length;
+  const chakat = p.klienti.filter((k) => k.sastoyanie === "dublikat").length;
+  return (
+    <details className="cc-panel p-4">
+      <summary className="cursor-pointer">
+        <span className="font-semibold">
+          {a.test ? "🧪 " : ""}
+          {a.full_name}
+        </span>
+        <span className="text-sm text-[var(--color-text-secondary)]">
+          {" "}
+          · {a.city ?? "без град"} · {a.phone}
+          {a.enabled ? "" : " · ⏸ спрян"}
+        </span>
+        <span className="mt-1 block text-sm">
+          Записани {p.klienti.length} · затворени {zatvoreni} · начислено {evro(p.smetka.nachisleno)} · изплатено {evro(p.smetka.izplateno)} · <b className="text-amber-300">за изплащане {evro(p.smetka.zaIzplashtane)}</b>
+          {chakat ? ` · ⏳ ${chakat} за преглед` : ""} · последно тук {a.last_seen_at ? dataSofia(a.last_seen_at) : "никога"}
+        </span>
+      </summary>
+      <div className="mt-4 flex flex-col gap-4">
+        <KlientRedove klienti={p.klienti} />
+        {p.dvizhenia.length ? (
+          <ul className="text-xs text-[var(--color-text-secondary)]">
+            {p.dvizhenia.map((d) => (
+              <li key={d.id}>
+                {d.na_data.split("-").reverse().join(".")} · {d.vid === "izplashtane" ? "изплатено" : "начислено"} {evro(d.suma_eur)}
+                {d.belezhka ? ` · ${d.belezhka}` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <Dvizhenie id={a.id} vid="izplashtane" dnes={dnes} />
+        <Dvizhenie id={a.id} vid="nachislenie" dnes={dnes} />
+        <div className="flex flex-wrap gap-2">
+          <Prevklyuchi id={a.id} kakvo="enabled" sega={a.enabled} />
+          <Prevklyuchi id={a.id} kakvo="test" sega={a.test} />
+          <NovaParola id={a.id} />
+        </div>
+        {a.email ? <p className="text-xs text-[var(--color-text-tertiary)]">Имейл: {a.email}</p> : null}
+      </div>
+    </details>
+  );
+}
+
+/** /admin/afiliati: кой какво е довел, колко му дължим и изплащанията. Само за Ивайло. */
+export default async function AfiliatiPage() {
+  try {
+    await requireAdmin();
+  } catch {
+    notFound();
+  }
+  const sb = createServiceClient();
+  const [r, pregled] = await Promise.all([
+    allRows<Red>((from, to) => sb.from("afiliati").select("id, full_name, phone, email, city, enabled, test, last_seen_at, created_at").order("created_at", { ascending: false }).order("id").range(from, to)),
+    zarediPregled(null).catch((e) => {
+      console.error("[admin/afiliati]", e);
+      return null;
+    }),
+  ]);
+  const redove = r.rows.map((a) => ({ a, p: pregled?.get(a.id) ?? PRAZEN })).sort((x, y) => Number(x.a.test) - Number(y.a.test));
+  const zaIzplashtane = redove.filter((x) => !x.a.test).reduce((s, x) => s + x.p.smetka.zaIzplashtane, 0);
+  const dnes = dnesSofia();
+  return (
+    <div className="cc-content space-y-4">
+      <header>
+        <p className="hud">Пари</p>
+        <h1 className="cc-title">🤝 Афилиейти</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          Страницата им е{" "}
+          <Link href="/afiliat" className="text-[var(--color-accent-cyan)] underline">
+            promarketing.pw/afiliat
+          </Link>
+          . Сумата в картона е с ДДС, комисионната се смята без ДДС. Общо за изплащане: <b>{evro(zaIzplashtane)}</b>
+        </p>
+      </header>
+      {r.error || !pregled ? (
+        <p className="cc-panel p-4 text-sm text-rose-300">Данните не се заредиха. Ако миграцията 20261222160000_afiliati.sql още не е пусната, таблиците ги няма.</p>
+      ) : redove.length === 0 ? (
+        <p className="cc-panel p-4 text-sm">Още няма афилиейти.</p>
+      ) : (
+        redove.map(({ a, p }) => <AfiliatRed key={a.id} a={a} p={p} dnes={dnes} />)
+      )}
+    </div>
+  );
+}

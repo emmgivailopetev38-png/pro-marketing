@@ -160,6 +160,18 @@ export default function TargovciPage() {
           </div>
         </section>
 
+        {/* Афилиейт програмата (22.12.2026) */}
+        <div className="v2-wrap">
+          <div className="v2-card v2-glow is-always flex flex-wrap items-center justify-between gap-4 p-5" style={{ transform: "none" }}>
+            <p className="min-w-0 flex-1 basis-[260px] text-[16.5px] font-bold leading-snug text-[var(--v2-ink)]">
+              🤝 Афилиейт програма: запиши клиент или пусни своя линк, 10 % от всяка сделка
+            </p>
+            <Link href="/afiliat" className="v2-btn v2-btn-primary">
+              Към програмата
+            </Link>
+          </div>
+        </div>
+
         {/* Кои са твоите клиенти */}
         <Sekcia
           id="za-kogo"

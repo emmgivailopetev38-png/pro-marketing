@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -94,6 +95,9 @@ export async function POST(request: Request) {
     created_by: "website",
     metadata: { full_name, email, phone, funnel: "trading" },
   });
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   // Книгата към лийда.
   // Към непознат адрес: веднъж на денонощие, с таван на час и без връзки от заявката.

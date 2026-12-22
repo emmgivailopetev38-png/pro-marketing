@@ -1,3 +1,4 @@
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -94,6 +95,9 @@ export async function POST(request: Request) {
     created_by: "website",
     metadata: { full_name, email, phone, webinar: WEBINAR.title },
   });
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   // Потвърждение + подарък към участника.
   const dateLine = webinarDateLabel()

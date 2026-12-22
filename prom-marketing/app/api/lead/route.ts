@@ -15,6 +15,7 @@
  *     който браузърът праща с fbq('track','Lead') — Meta го брои веднъж.
  * Защита: скрито поле + лек таван на заявките от един IP.
  */
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -223,6 +224,9 @@ export async function POST(request: Request) {
     .single();
   if (actErr) console.error("[api/lead] activity insert", actErr.message);
   const activityId = (act as { id: string } | null)?.id ?? null;
+
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
 
   const cookie = request.headers.get("cookie");
   const userAgent = request.headers.get("user-agent");
