@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE } from "@/lib/admin/session";
+import { otgovorMnogoOpiti, vhodSpryan, vhodUspeshen } from "@/lib/security/vhod-limit";
 import { setMemberSessionCookie } from "@/lib/team/session-cookie";
 import { verifyPassword } from "@/lib/team/password";
 import { findMemberForLogin, touchLogin } from "@/lib/team/repository";
+import { clientIp } from "@/lib/uebinar/capi";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,10 @@ export async function POST(request: Request) {
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");
 
+  const ip = clientIp(request.headers.get("x-forwarded-for"), request.headers.get("x-real-ip")) ?? "bez-ip";
+  const akaunt = email.slice(0, 200);
+  if (vhodSpryan("ekip", akaunt, ip)) return otgovorMnogoOpiti();
+
   const member = email && password ? await findMemberForLogin(email) : null;
   const ok = !!member && verifyPassword(password, member.password_hash);
   if (!ok || !member) {
@@ -29,6 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Грешен имейл или парола" }, { status: 401 });
   }
 
+  vhodUspeshen("ekip", akaunt, ip);
   await touchLogin(member.id).catch(() => {});
   return setMemberSessionCookie(NextResponse.json({ ok: true, name: member.full_name, role: member.role }), member.id);
 }

@@ -20,7 +20,7 @@ export function ShareGate({ token, name }: { token: string; name: string }) {
       if (res.ok) {
         router.refresh();
       } else {
-        setError("Кодът не съвпада. Провери го в съобщението от Ивайло.");
+        setError(res.greshka ?? "Кодът не съвпада. Провери го в съобщението от Ивайло.");
       }
     });
   }

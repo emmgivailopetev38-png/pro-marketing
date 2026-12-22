@@ -2,7 +2,11 @@
 // Качва финалната Golden Key презентация v2 (с 3 нива + месечни разходи + документи модул)
 // в архива на Росен Костадинов.
 
-const TOKEN = "d57f2e068ec50e6ebccc5e98dbf9a9189a2fbaa238b22354036250334a57872e";
+const TOKEN = process.env.INTERNAL_SEND_TOKEN;
+if (!TOKEN) {
+  console.error("Липсва INTERNAL_SEND_TOKEN. Пусни: INTERNAL_SEND_TOKEN=… node scripts/upload-golden-key-final.mjs");
+  process.exit(1);
+}
 const HOST = "https://promarketing.pw";
 const ROSEN_ID = "c273d183-93d6-4a06-98fb-13fe851fc9fc";
 

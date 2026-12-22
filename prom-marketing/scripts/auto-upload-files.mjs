@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // За всеки клиент с готов PDF — авто-качва PDF-а в неговия архив.
 
-const TOKEN = "d57f2e068ec50e6ebccc5e98dbf9a9189a2fbaa238b22354036250334a57872e";
+const TOKEN = process.env.INTERNAL_SEND_TOKEN;
+if (!TOKEN) {
+  console.error("Липсва INTERNAL_SEND_TOKEN. Пусни: INTERNAL_SEND_TOKEN=… node scripts/auto-upload-files.mjs");
+  process.exit(1);
+}
 const HOST = "https://promarketing.pw";
 
 async function uploadPdfFromUrl({ contactId, pdfUrl, filename, category, description }) {
