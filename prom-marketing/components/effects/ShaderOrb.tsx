@@ -17,18 +17,16 @@ function Sphere() {
   });
   return (
     <mesh ref={ref}>
-      <icosahedronGeometry args={[1.4, 4]} />
+      <sphereGeometry args={[1.4, 96, 64]} />
       <meshPhysicalMaterial
         color="#0e7490"
-        roughness={0.15}
-        metalness={0.85}
-        clearcoat={1}
-        clearcoatRoughness={0.1}
-        iridescence={1}
+        roughness={0.42}
+        metalness={0.1}
+        iridescence={0.45}
         iridescenceIOR={1.6}
         iridescenceThicknessRange={[100, 800]}
         emissive="#7c3aed"
-        emissiveIntensity={0.25}
+        emissiveIntensity={0.12}
       />
     </mesh>
   );
@@ -39,8 +37,8 @@ function Sphere() {
  *
  * До 05.09.2026 вървеше на пълен DPR (2× на Retina), с MSAA и без спирачка
  * извън кадър — вторият WebGL контекст в героя, който тежеше повече от
- * самото ядро, а стои на 40% непрозрачност отстрани. DPR таван 1.5, без
- * antialias (материалът е гладък, ръбът не се вижда при тази прозрачност),
+ * самото ядро, а стои на 40% непрозрачност отстрани. DPR таван 1.5, с
+ * antialias (22.12.2026: ръбът на сферата беше назъбен),
  * render loop-ът спи, когато героят е скролнат.
  */
 export function ShaderOrb() {
@@ -61,13 +59,14 @@ export function ShaderOrb() {
     <div ref={wrap} className="absolute inset-0">
       <Canvas
         camera={{ position: [0, 0, 4], fov: 45 }}
-        gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={[1, 1.5]}
         frameloop={inView ? "always" : "never"}
       >
-        <ambientLight intensity={0.4} />
-        <pointLight position={[3, 3, 3]} intensity={1.4} color="#06b6d4" />
-        <pointLight position={[-3, -2, 2]} intensity={1.2} color="#7c3aed" />
+        <hemisphereLight args={["#bfe9ff", "#150a33", 0.7]} />
+        <directionalLight position={[-3, 4, 4]} intensity={2.2} />
+        <pointLight position={[3, 1, 2]} intensity={6} color="#06b6d4" />
+        <pointLight position={[-3, -2, 2]} intensity={9} color="#7c3aed" />
         <Sphere />
       </Canvas>
     </div>

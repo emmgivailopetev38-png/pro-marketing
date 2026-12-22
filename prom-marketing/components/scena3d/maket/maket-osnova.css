@@ -1,0 +1,289 @@
+/* =====================================================================
+   Архитектурният макет: проекция, светлина, материали, тела (22.12.2026).
+   Проекцията е една за всички сцени. Мащабът се смята сам от размера на
+   кутията (container units), затова нищо не прелива и не се реже.
+   Слънцето е отпред-отляво-отгоре: горните лица са най-светли, предните
+   са в полусветлина, десните са в сянка; сенките падат надясно и назад.
+   ===================================================================== */
+.s3.s3-mk {
+  --mrx: 58deg;
+  --mrz: 21deg;
+  --T: 7s;
+  --e: cubic-bezier(0.3, 0.7, 0.2, 1);
+  container-type: size;
+  perspective: 2600px;
+  perspective-origin: 50% 40%;
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+.mk-kamera {
+  --fit: var(--sk, 1);
+  --lab: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate(calc(var(--mx) * var(--fit) * 1px), calc(var(--my) * var(--fit) * 1px))
+    scale3d(var(--fit), var(--fit), var(--fit)) rotateX(var(--mrx)) rotateZ(var(--mrz));
+}
+/* колко пъти макетът (fw × fh) влиза в кутията; работи без JavaScript */
+@supports (width: calc(1px * tan(atan2(1cqw, 1px)))) {
+  .mk-kamera {
+    --fit: min(tan(atan2(100cqw, calc(var(--fw) * 1px))), tan(atan2(100cqh, calc(var(--fh) * 1px))), 2.2);
+    /* на малка сцена етикетите се уголемяват, за да се четат */
+    --lab: clamp(1, 1.12 / var(--fit), 1.55);
+  }
+}
+.mk-masa {
+  position: absolute;
+  left: calc(var(--pw) * -0.5px);
+  top: calc(var(--pd) * -0.5px);
+  width: calc(var(--pw) * 1px);
+  height: calc(var(--pd) * 1px);
+  transform-style: preserve-3d;
+  rotate: calc(var(--zh-x, 0) * 7deg);
+  transition: rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  :hover > .s3-mk .mk-masa { rotate: calc(5deg + var(--zh-x, 0) * 6deg); }
+}
+
+/* ---- масата --------------------------------------------------------- */
+.mk-masa b, .mk-masa i, .mk-masa u { font-style: normal; text-decoration: none; }
+.mk-zem {
+  position: absolute;
+  inset: 4px -30px -4px 16px;
+  border-radius: 40px;
+  background: var(--zem);
+  filter: blur(16px);
+  transform: translateZ(-16px);
+}
+.mk-osnova > .mk-sl { box-shadow: none; }
+.mk-osnova > .mk-sl-gore {
+  background:
+    linear-gradient(var(--mreja) 1px, transparent 1px) 0 -1px / 100% 14px,
+    linear-gradient(90deg, var(--mreja) 1px, transparent 1px) -1px 0 / 14px 100%,
+    linear-gradient(128deg, var(--masa1), var(--masa2));
+  box-shadow: inset 0 0 0 1px var(--masa-r), inset 0 0 0 5px var(--masa1), inset 0 0 0 5.8px var(--mreja2);
+}
+
+/* ---- групи и тела --------------------------------------------------- */
+.mk-g { position: absolute; display: block; width: 0; height: 0; transform-style: preserve-3d; transform-origin: 0 0 0; }
+.mk-k, .mk-p { position: absolute; display: block; transform-style: preserve-3d; transform-origin: 50% 50% 0; }
+.mk-k > b { position: absolute; display: block; }
+.mk-k1 {
+  inset: 0;
+  background: linear-gradient(128deg, color-mix(in srgb, var(--f1) 86%, #fff), var(--f1) 62%);
+  box-shadow: inset 0 0 0 0.8px var(--fas);
+  transform: translateZ(var(--h));
+}
+/* предното лице: горе е слънцето, долу е затъмнението от основата */
+.mk-k2 {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: var(--h);
+  background: linear-gradient(180deg, var(--f2), color-mix(in srgb, var(--f2) 74%, var(--f3)) max(calc(100% - 7px), 45%), color-mix(in srgb, var(--f3) 86%, #000));
+  box-shadow: inset 0 0.9px 0 var(--fas);
+  transform-origin: 0 0;
+  transform: translateZ(var(--h)) rotateX(-90deg);
+}
+.mk-k3 {
+  left: 100%;
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--f3) 74%, #000), var(--f3) min(8px, 50%), color-mix(in srgb, var(--f3) 90%, var(--f2)));
+  box-shadow: inset -0.7px 0 0 var(--fas3);
+  transform-origin: 0 0;
+  transform: rotateY(-90deg);
+}
+.mk-sl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--r);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--f2) 88%, var(--f3)) calc(100% - var(--r) - 1px), var(--f3) calc(100% - 1px));
+}
+.mk-sl-gore {
+  background: linear-gradient(128deg, color-mix(in srgb, var(--f1) 84%, #fff), var(--f1) 62%);
+  box-shadow: inset 0 0 0 0.8px var(--fas);
+}
+.mk-pan { position: absolute; display: block; transform-style: preserve-3d; transform-origin: 50% 100%; }
+.mk-reb {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--f1) calc(var(--r) * 0.7), var(--f3) calc(var(--r) * 1.3));
+}
+.mk-lice {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--r); /* без overflow: hidden, иначе текстът вътре се размазва */
+  color: var(--ink);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--f1) 55%, var(--f2)), var(--f2) 120%);
+  box-shadow: inset 0 0 0 0.8px var(--fas);
+}
+/* Лицето не се сплесква: иначе браузърът го рисува в мащаб 1 и текстът се размазва */
+.mk-lice, .mk-ekran, .mk-ekran-sh, .mk-tablo, .mk-sait, .mk-forma, .mk-razg, .mk-kal-dni { transform-style: preserve-3d; }
+.mk-n > .mk-lice { background: linear-gradient(165deg, var(--karta1), var(--karta2)); box-shadow: inset 0 0 0 0.8px var(--ryb); }
+.mk-a > .mk-lice, .mk-d > .mk-lice, .mk-r > .mk-lice { color: #ffffff; }
+
+.mk-n > .mk-k1, .mk-n:not(.mk-osnova) > .mk-sl-gore { box-shadow: inset 0 0 0 0.8px var(--ryb); }
+
+.mk-cil-dolu, .mk-cil-gore, .mk-cil-tyalo { position: absolute; display: block; }
+.mk-cil-dolu, .mk-cil-tyalo { background: linear-gradient(90deg, color-mix(in srgb, var(--f2) 80%, var(--f1)), color-mix(in srgb, var(--f1) 70%, var(--f2)) 28%, var(--f2) 55%, var(--f3)); }
+.mk-cil-dolu { border-radius: 50%; transform: rotateZ(calc(-1 * var(--mrz))); }
+.mk-cil-tyalo { transform-origin: 50% 100%; transform: rotateZ(calc(-1 * var(--mrz))) rotateX(-90deg); }
+.mk-cil-gore { border-radius: 50%; background: linear-gradient(128deg, color-mix(in srgb, var(--f1) 80%, #fff), var(--f1)); box-shadow: inset 0 0 0 0.9px var(--fas); }
+.mk-sfera {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 27%, rgba(255, 255, 255, 0.92) 0 5%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 78% 86%, color-mix(in srgb, var(--f1) 45%, transparent), transparent 26%),
+    radial-gradient(circle at 36% 30%, var(--f1) 0 18%, var(--f2) 52%, var(--f3) 82%);
+  transform: rotateZ(calc(-1 * var(--mrz))) rotateX(calc(-1 * var(--mrx)));
+}
+.mk-pion-osn { position: absolute; display: block; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(90deg, var(--f1), var(--f3)); transform: translateZ(0.6px); box-shadow: 0 0 0 0.6px var(--f3); }
+.mk-pion-tyalo {
+  position: absolute;
+  display: block;
+  left: -5.5px;
+  top: -17px;
+  width: 11px;
+  height: 17px;
+  clip-path: polygon(34% 0, 66% 0, 78% 45%, 100% 88%, 86% 100%, 14% 100%, 0 88%, 22% 45%);
+  background: linear-gradient(90deg, var(--f1), var(--f1) 30%, var(--f2) 58%, var(--f3));
+  transform-origin: 50% 100%;
+  transform: rotateZ(calc(-1 * var(--mrz))) rotateX(-90deg);
+}
+.mk-pion-glava { left: -5px; top: -5px; width: 10px; height: 10px; transform: translateZ(20px) rotateZ(calc(-1 * var(--mrz))) rotateX(calc(-1 * var(--mrx))); }
+
+/* ---- сенките: един слой, една посока; събират се без двойно тъмно ---- */
+.mk-senki { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 14px; opacity: var(--sn-o); transform: translateZ(0.3px); }
+.mk-senki > i { position: absolute; display: block; }
+.mk-senki b { position: absolute; inset: 0; display: block; filter: blur(var(--bl)); background: none; }
+.mk-senki > i { filter: blur(var(--bl)); }
+.mk-senki b { filter: none; background: linear-gradient(62deg, var(--sn) 30%, color-mix(in srgb, var(--sn) 38%, transparent) 100%); }
+.mk-senki u { position: absolute; display: block; border-radius: 3px; box-shadow: 0 0 5px 2px var(--sn); background: var(--sn); }
+
+/* ---- пътеките: улей с пулс светлина ---------------------------------- */
+.mk-pat { position: absolute; display: block; overflow: hidden; border-radius: 3px; background: var(--uley); box-shadow: inset 0.8px 0.8px 1.4px var(--uley-s), 0.6px 0.6px 0 var(--uley-f); }
+.mk-pat::after { content: ""; position: absolute; border-radius: 3px; animation: var(--T) cubic-bezier(0.45, 0, 0.55, 1) calc(var(--i, 0) * 0.45s) infinite both; animation-duration: 2.8s; }
+.mk-pat-x::after { inset: 0; background: linear-gradient(90deg, transparent, var(--f-puls)) 0 0 / 22px 100% no-repeat; animation-name: mkPulsX; }
+.mk-pat-y::after { inset: 0; background: linear-gradient(180deg, transparent, var(--f-puls)) 0 0 / 100% 22px no-repeat; animation-name: mkPulsY; }
+.mk-pat-ob { rotate: 180deg; }
+@keyframes mkPulsX { 0% { translate: -24px 0; } 80%, 100% { translate: 100% 0; } }
+@keyframes mkPulsY { 0% { translate: 0 -24px; } 80%, 100% { translate: 0 100%; } }
+
+/* ---- етикети ---------------------------------------------------------- */
+.mk-linia { position: absolute; left: -0.5px; display: block; width: 1px; background: var(--linia); transform-origin: 50% 100%; transform: rotateZ(calc(-1 * var(--mrz))) rotateX(-90deg); }
+.mk-et {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 0;
+  height: 0;
+  transform: translateZ(var(--z)) rotateZ(calc(-1 * var(--mrz))) rotateX(calc(-1 * var(--mrx))) translateZ(90px);
+}
+.mk-et-m { flex: none; display: block; transform: scale(var(--lab)); transform-origin: 50% 100%; }
+.mk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px 5px 7px;
+  border-radius: 6px;
+  font-size: 10.6px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--et-ink);
+  background: var(--et1);
+  box-shadow: 0 0 0 0.8px var(--et-rab), 0 1px 1px rgba(0, 0, 0, 0.08), 0 8px 16px -7px var(--et-s);
+}
+.mk-chip-ai { color: var(--et-ai-ink); background: var(--et-ai); }
+.mk-chip-ok .mk-ik { color: #ffffff; background: var(--a2); border-radius: 50%; padding: 2px; }
+.mk-chip-red .mk-ik { color: #e3122a; }
+
+/* ---- материали ------------------------------------------------------- */
+.mk-n { --f1: var(--n1); --f2: var(--n2); --f3: var(--n3); }
+.mk-a { --f1: var(--a1); --f2: var(--a2); --f3: var(--a3); }
+.mk-m { --f1: var(--m1); --f2: var(--m2); --f3: var(--m3); }
+.mk-d { --f1: var(--d1); --f2: var(--d2); --f3: var(--d3); }
+.mk-s { --f1: var(--s1); --f2: var(--s2); --f3: var(--s3); }
+.mk-r { --f1: #f0394e; --f2: #e3122a; --f3: #9c0a1b; }
+.mk-gl { --f1: rgba(205, 236, 207, 0.5); --f2: rgba(166, 214, 172, 0.42); --f3: rgba(46, 158, 91, 0.4); }
+
+.s3-mk.s3-ton-zeleno {
+  --n1: #fbfdfb; --n2: #dfeae2; --n3: #adc3b4;
+  --a1: #3aad69; --a2: #17693a; --a3: #0d4526;
+  --m1: #d3efd6; --m2: #a9d6b0; --m3: #78b386;
+  --d1: #2b6343; --d2: #123d24; --d3: #082314;
+  --s1: #eef2f0; --s2: #b9c5be; --s3: #86958c;
+  --masa1: #f8fbf9; --masa2: #dfebe2; --masa-r: rgba(255, 255, 255, 0.9); --mreja: rgba(23, 105, 58, 0.075); --mreja2: rgba(23, 105, 58, 0.2);
+  --zem: rgba(13, 61, 34, 0.3); --sn: #0f3a22; --sn-o: 0.46;
+  --fas: rgba(255, 255, 255, 0.75); --fas3: rgba(255, 255, 255, 0.35);
+  --karta1: #ffffff; --karta2: #f1f7f2; --ryb: rgba(18, 61, 36, 0.12); --ink: #123d24; --bled: #5d7a68; --red: #bcd1c2; --red2: #a3bfac;
+  --uley: #cfe2d4; --uley-s: rgba(13, 61, 34, 0.3); --uley-f: #ffffff; --f-puls: #17693a;
+  --linia: rgba(18, 61, 36, 0.55); --et1: #ffffff; --et-ink: #123d24; --et-rab: rgba(18, 61, 36, 0.16); --et-s: rgba(13, 61, 34, 0.5);
+  --et-ai: linear-gradient(135deg, #1d7a45, #0d3a20); --et-ai-ink: #ffffff; --ekr1: #fbfdfb; --ekr2: #eaf3ec;
+}
+.s3-mk.s3-ton-noshtno {
+  --n1: #ffffff; --n2: #dcebe0; --n3: #9dbda8;
+  --a1: #57c884; --a2: #2a8f54; --a3: #175c35;
+  --m1: #d3efd6; --m2: #9fd0a8; --m3: #68a578;
+  --d1: #2f7550; --d2: #14492b; --d3: #06180e;
+  --s1: #dfe9e3; --s2: #a3b5aa; --s3: #6b7f73;
+  --masa1: #2a6a46; --masa2: #1a4e31; --masa-r: rgba(205, 236, 207, 0.3); --mreja: rgba(205, 236, 207, 0.08); --mreja2: rgba(205, 236, 207, 0.24);
+  --zem: rgba(0, 0, 0, 0.45); --sn: #041209; --sn-o: 0.5;
+  --fas: rgba(255, 255, 255, 0.4); --fas3: rgba(255, 255, 255, 0.2);
+  --karta1: #ffffff; --karta2: #eaf4ec; --ryb: rgba(18, 61, 36, 0.15); --ink: #123d24; --bled: #5d7a68; --red: #b7cdbd; --red2: #9cb9a5;
+  --uley: #0f3a22; --uley-s: rgba(0, 0, 0, 0.55); --uley-f: rgba(205, 236, 207, 0.22); --f-puls: #a6e3b6;
+  --linia: rgba(205, 236, 207, 0.7); --et1: #f4fbf5; --et-ink: #123d24; --et-rab: transparent; --et-s: rgba(0, 0, 0, 0.7);
+  --et-ai: linear-gradient(135deg, #57c884, #1d7a45); --et-ai-ink: #ffffff; --ekr1: #fbfdfb; --ekr2: #e6f1e8;
+}
+.s3-mk.s3-ton-tamno {
+  --n1: #5b6d9c; --n2: #36456f; --n3: #1d2747;
+  --a1: #4fe0f5; --a2: #0e93b0; --a3: #085a70;
+  --m1: #b9a5ff; --m2: #7a52e0; --m3: #472a99;
+  --d1: #33446f; --d2: #17213f; --d3: #080d1c;
+  --s1: #8492b5; --s2: #4c5a80; --s3: #2a3455;
+  --masa1: #1d2a4c; --masa2: #111a33; --masa-r: rgba(150, 185, 255, 0.25); --mreja: rgba(120, 170, 255, 0.07); --mreja2: rgba(34, 211, 238, 0.28);
+  --zem: rgba(0, 0, 0, 0.7); --sn: #010309; --sn-o: 0.62;
+  --fas: rgba(190, 215, 255, 0.32); --fas3: rgba(190, 215, 255, 0.14);
+  --karta1: #223058; --karta2: #182242; --ryb: rgba(150, 185, 255, 0.28); --ink: #e8f2ff; --bled: #93a5cc; --red: #33436f; --red2: #4d619a;
+  --uley: #0a1125; --uley-s: rgba(0, 0, 0, 0.7); --uley-f: rgba(150, 185, 255, 0.2); --f-puls: #22d3ee;
+  --linia: rgba(165, 243, 252, 0.6); --et1: #0e1730; --et-ink: #dff8ff; --et-rab: rgba(34, 211, 238, 0.45); --et-s: rgba(0, 0, 0, 0.9);
+  --et-ai: linear-gradient(135deg, #22d3ee, #7c3aed); --et-ai-ink: #ffffff; --ekr1: #1b274a; --ekr2: #111a35;
+}
+
+/* водеща линия от етажа до името му */
+.mk-vodesht { position: absolute; display: block; height: 1.4px; background: var(--linia); }
+.mk-vodesht::before { content: ""; position: absolute; left: -2px; top: -1.6px; width: 4.6px; height: 4.6px; border-radius: 50%; background: var(--a2); }
+.mk-chip.mk-tesen { padding-block: 3.5px; }
+
+.s3-ton-noshtno .mk-osnova { --f2: #3f8c62; --f3: #17452b; }
+.s3-ton-tamno :is(.mk-tel, .mk-monitor) { background: linear-gradient(140deg, #5a6a99, #060a16 65%); }
+
+/* телефон: ниските сцени стават по-високи, за да се четат; масата леко се люлее */
+@media (max-width: 767px) {
+  .s3-mk:is(.s3--lenta, .s3--malka) { min-height: 240px; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .s3-mk .mk-masa { animation: mkLyulka 11s ease-in-out infinite alternate; }
+}
+@keyframes mkLyulka { from { rotate: -3deg; } to { rotate: 4deg; } }
+
+/* Без панел сянката не се реже на ръба на кутията */
+.s3-mk:is(.s3--lenta, .s3--malka, .s3--karta) { overflow: visible; }
+@media (min-width: 768px) {
+  .s3-mk.s3--lenta { min-height: 270px; }
+}
