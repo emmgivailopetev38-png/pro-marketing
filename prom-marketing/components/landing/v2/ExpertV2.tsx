@@ -205,7 +205,7 @@ export function ExpertV2() {
                   className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
                 >
                   <Phone className="h-4 w-4" />
-                  Екипът: {SAIT_TEL_INTL}
+                  {SAIT_TEL_INTL}
                 </a>
                 <span className="inline-flex items-center gap-2 text-[var(--v2-faint)]">
                   <MapPin className="h-4 w-4" />
