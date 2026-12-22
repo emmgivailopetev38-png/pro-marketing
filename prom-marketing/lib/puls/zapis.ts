@@ -13,6 +13,28 @@ export interface RezultatZapis {
 
 const NISHTO: RezultatZapis = { id: null, dublirano: false, prateni: 0 };
 
+function drugiKlyuchove(danni: Record<string, unknown> | undefined): string[] {
+  const k = danni?.klyuchove;
+  return Array.isArray(k) ? k.filter((x): x is string => typeof x === "string" && x.length > 0).slice(0, 4) : [];
+}
+
+/** Има ли вече събитие с някой от тези ключове (последните 30 дни). При грешка → не, записът продължава. */
+async function vecheIma(klyuchove: string[]): Promise<boolean> {
+  try {
+    const sb = createServiceClient();
+    const ot = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data } = await sb.from("puls_sabitia").select("id").in("dedupe_key", klyuchove).gte("created_at", ot).limit(1);
+    if (data?.length) return true;
+    for (const k of klyuchove) {
+      const { data: d } = await sb.from("puls_sabitia").select("id").contains("danni", { klyuchove: [k] }).gte("created_at", ot).limit(1);
+      if (d?.length) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Записва събитие в лентата и праща известие, ако важността, темата и часът го
  * позволяват. НИКОГА не хвърля — бизнес операцията не пада заради Пулс.
@@ -26,6 +48,9 @@ export async function zapishiPuls(s: NovoSabitie): Promise<RezultatZapis> {
       return NISHTO;
     }
     const x = v.s;
+    // Същата среща може да дойде с друг ключ (телефон срещу имейл) — едно събитие, едно известие.
+    const klyuchove = drugiKlyuchove(x.danni);
+    if (klyuchove.length > 0 && (await vecheIma(klyuchove))) return { id: null, dublirano: true, prateni: 0 };
     const red = {
       tema: x.tema,
       vazhnost: x.vazhnost ?? "normalno",

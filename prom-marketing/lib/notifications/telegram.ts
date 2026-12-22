@@ -83,6 +83,8 @@ async function pratiTelegram(text: string, opts?: TelegramOpts): Promise<boolean
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(buildTelegramPayload(text, opts)),
+      // Вече се чака навсякъде — бавен Telegram не бива да държи заявката.
+      signal: AbortSignal.timeout(4000),
     });
     return res.ok;
   } catch {
@@ -115,7 +117,7 @@ export const tgNotify = {
     ),
   paymentMatched: (amount: string, invoiceNo: string) =>
     sendTelegram(`💰 Засечено плащане <b>${escapeHtml(amount)}</b> ↔ фактура ${escapeHtml(invoiceNo)} — закрита автоматично.`, {
-      puls: { tema: "pari", vazhnost: "vazhno", url: "/admin/pari" },
+      puls: { tema: "pari", vazhnost: "vazhno", url: "/admin/pari", dedupe_key: `faktura-platena:${invoiceNo}`.slice(0, 200) },
     }),
   reviewNeeded: (title: string) =>
     sendTelegram(`🔍 Чака те решение: ${escapeHtml(title)}`, {

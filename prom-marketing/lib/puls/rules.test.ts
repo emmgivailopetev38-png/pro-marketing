@@ -146,3 +146,26 @@ describe("klyuchSreshta", () => {
     expect(klyuchSreshta("zapisana", { ...p, name: "Иван" })).not.toBe(klyuchSreshta("zapisana", { ...p, name: "Петър" }));
   });
 });
+
+describe("klyuchoveSreshta", () => {
+  const iso = "2026-12-23T12:00:00.000Z";
+  it("дава ключ по телефон и по имейл за една и съща среща", async () => {
+    const { klyuchoveSreshta, klyuchSreshta } = await import("./rules");
+    const k = klyuchoveSreshta("zapisana", { phone: "+359 877 399 963", email: "Ivan@Example.com", name: "Иван", iso });
+    expect(k).toContain(klyuchSreshta("zapisana", { phone: "0877399963", iso }));
+    expect(k).toContain(klyuchSreshta("zapisana", { email: "ivan@example.com", iso }));
+    expect(new Set(k).size).toBe(k.length);
+  });
+  it("само с имейл съвпада с един от ключовете на записа с телефон + имейл", async () => {
+    const { klyuchoveSreshta } = await import("./rules");
+    const pulen = klyuchoveSreshta("zapisana", { phone: "0877399963", email: "ivan@example.com", name: "Иван", iso });
+    const samoImeil = klyuchoveSreshta("zapisana", { email: "ivan@example.com", name: "Иван Петров", iso });
+    expect(samoImeil.some((x) => pulen.includes(x))).toBe(true);
+  });
+  it("без телефон и имейл остава само ключът по име", async () => {
+    const { klyuchoveSreshta } = await import("./rules");
+    const k = klyuchoveSreshta("zapisana", { name: "Иван", email: "bez-imeil@promarketing.pw", iso });
+    expect(k).toHaveLength(1);
+    expect(k[0]).not.toContain(":?:");
+  });
+});

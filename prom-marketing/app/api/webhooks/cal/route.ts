@@ -214,22 +214,6 @@ export async function POST(request: Request) {
     });
   }
 
-  if (triggerEvent === "BOOKING_CREATED") await zapishiPuls(calZapisana(payload));
-  if (triggerEvent === "BOOKING_RESCHEDULED") {
-    await zapishiPuls(
-      sreshtaPremestena({
-        ime: row.attendee_name,
-        email: row.attendee_email,
-        phone: row.attendee_phone,
-        iso: row.scheduled_at,
-        otIso: change?.fromIso ?? payload.rescheduleStartTime ?? null,
-        koy: "През Cal.com",
-        url: kontakt?.contact_id ? `/admin/clients/${kontakt.contact_id}` : null,
-        izvor: "cal",
-      })
-    );
-  }
-
   // Mirror the conversion to Meta's Conversions API for accurate ad attribution.
   // Only fire on the first creation, not on reschedules/cancellations.
   // Вписаният на ръка от екипа („➕ Нов лийд“) не е от реклама — към Meta не отива нищо.
@@ -268,6 +252,23 @@ export async function POST(request: Request) {
         custom_data,
       });
     }
+  }
+
+  // „Пулс“ — последно, след Meta (не хвърля).
+  if (triggerEvent === "BOOKING_CREATED") await zapishiPuls(calZapisana(payload));
+  if (triggerEvent === "BOOKING_RESCHEDULED") {
+    await zapishiPuls(
+      sreshtaPremestena({
+        ime: row.attendee_name,
+        email: row.attendee_email,
+        phone: row.attendee_phone,
+        iso: row.scheduled_at,
+        otIso: change?.fromIso ?? payload.rescheduleStartTime ?? null,
+        koy: "През Cal.com",
+        url: kontakt?.contact_id ? `/admin/clients/${kontakt.contact_id}` : null,
+        izvor: "cal",
+      })
+    );
   }
 
   return NextResponse.json({ ok: true });

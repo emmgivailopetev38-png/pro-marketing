@@ -76,8 +76,9 @@ export interface NewLeadForTeam {
  * където те нямат вход. Никога не хвърля — известието е странично.
  */
 export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
-  // Собственикът научава винаги — и когато писмото до екипа не тръгва (правилата долу).
-  await zapishiPuls({
+  // Собственикът научава винаги — и когато писмото до екипа не тръгва. Върви успоредно
+  // с писмото, не преди него (zapishiPuls не хвърля), и се изчаква накрая.
+  const puls = zapishiPuls({
     tema: "zapitvane",
     vazhnost: "vazhno",
     zaglavie: `Нов лийд: ${lead.fullName?.trim() || lead.email || lead.phone || "без име"} · ${lead.sourceLabel}`.slice(0, 200),
@@ -96,6 +97,14 @@ export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
     url: `/admin/clients/${lead.contactId}`,
     dedupe_key: `liid:${lead.contactId}:${denSofia()}`,
   });
+  try {
+    await pismoDoEkipa(lead);
+  } finally {
+    await puls;
+  }
+}
+
+async function pismoDoEkipa(lead: NewLeadForTeam): Promise<void> {
   // Човек на Ивайло (Академията, говорил с него, среща в календара му) не е
   // „нов човек за звънене“, дори да е попълнил формата пак (правило от 06.10.2026).
   if (await ivailoClaimFor(lead.contactId, { now: new Date() })) return;

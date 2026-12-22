@@ -1,6 +1,6 @@
 /** Събитията „записана“ и „преместена“ среща — един вид отвсякъде (Cal, синхрон, глас, екип). */
 import { fmtSofia } from "@/lib/team/time";
-import { klyuchSreshta } from "./rules";
+import { klyuchSreshta, klyuchoveSreshta } from "./rules";
 import type { NovoSabitie, PulsVazhnost } from "./types";
 
 interface Koi {
@@ -24,6 +24,7 @@ export function sreshtaZapisana(a: Koi & { biznes?: string | null; otkade: strin
     url: a.url ?? "/ekip/kalendar",
     izvor: a.izvor ?? "crm",
     dedupe_key: klyuchSreshta("zapisana", { email: a.email, phone: a.phone, name: a.ime, iso: a.iso }),
+    danni: { klyuchove: klyuchoveSreshta("zapisana", { email: a.email, phone: a.phone, name: a.ime, iso: a.iso }) },
   };
 }
 
@@ -36,5 +37,6 @@ export function sreshtaPremestena(a: Koi & { otIso?: string | null; koy: string 
     url: a.url ?? "/ekip/kalendar",
     izvor: a.izvor ?? "crm",
     dedupe_key: klyuchSreshta("premestena", { email: a.email, phone: a.phone, name: a.ime, iso: a.iso }),
+    danni: { klyuchove: klyuchoveSreshta("premestena", { email: a.email, phone: a.phone, name: a.ime, iso: a.iso }) },
   };
 }

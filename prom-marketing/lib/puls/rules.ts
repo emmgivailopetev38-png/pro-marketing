@@ -180,3 +180,18 @@ export function klyuchSreshta(
   const kogato = Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16) : a.iso;
   return skasi(`sreshta:${vid}:${koi}:${kogato}`, 200);
 }
+
+/**
+ * Всички ключове, по които същата среща може да дойде: Cal дава телефон и имейл,
+ * синхронът на календара често само имейл. Пазят се в `danni.klyuchove` и
+ * zapishiPuls ги сверява, за да няма второ известие за една среща.
+ */
+export function klyuchoveSreshta(
+  vid: "zapisana" | "otmenena" | "premestena",
+  a: { email?: string | null; phone?: string | null; name?: string | null; iso: string }
+): string[] {
+  const samo = [klyuchSreshta(vid, { phone: a.phone, iso: a.iso }), klyuchSreshta(vid, { email: a.email, iso: a.iso })].filter(
+    (k) => !k.includes(":?:")
+  );
+  return [...new Set([klyuchSreshta(vid, a), ...samo])];
+}

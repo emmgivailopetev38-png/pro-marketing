@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   dnevnik: [] as unknown[][],
   send: vi.fn(),
   hvarli: false,
+  sashto: [] as { id: string }[],
 }));
 
 vi.mock("web-push", () => ({ setVapidDetails: vi.fn(), sendNotification: h.send }));
@@ -21,6 +22,8 @@ vi.mock("@/lib/supabase/service", () => ({
           return { select: () => ({ single: async () => (h.insertErr ? { data: null, error: h.insertErr } : { data: { id: "s1" }, error: null }) }) };
         },
         select: () => ({
+          in: () => ({ gte: () => ({ limit: async () => ({ data: [], error: null }) }) }),
+          contains: () => ({ gte: () => ({ limit: async () => ({ data: h.sashto, error: null }) }) }),
           eq: () => ({ maybeSingle: async () => ({ data: h.nastroiki, error: null }) }),
           is: async () => ({ count: 4, error: null }),
           then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: h.abon, error: null }).then(ok),
@@ -37,7 +40,7 @@ import { zapishiPuls } from "./zapis";
 const ab = (id: string) => ({ id, endpoint: `https://push.example/${id}`, p256dh: "p", auth: "a", greshki: 1 });
 
 beforeEach(() => {
-  Object.assign(h, { insertErr: null, abon: [ab("u1")], nastroiki: null, dnevnik: [], hvarli: false });
+  Object.assign(h, { insertErr: null, abon: [ab("u1")], nastroiki: null, dnevnik: [], hvarli: false, sashto: [] });
   h.send.mockReset().mockResolvedValue({});
   process.env.VAPID_PUBLIC_KEY = "pub";
   process.env.VAPID_PRIVATE_KEY = "priv";
@@ -47,6 +50,19 @@ beforeEach(() => {
 const vazhno = { tema: "pari", vazhnost: "vazhno", zaglavie: "Плащане", dedupe_key: "k" } as const;
 
 describe("zapishiPuls", () => {
+  it("същата среща с друг ключ (имейл вместо телефон) не влиза и не известява втори път", async () => {
+    h.sashto = [{ id: "staro" }];
+    const r = await zapishiPuls({ tema: "sreshta", vazhnost: "vazhno", zaglavie: "Записана среща", dedupe_key: "sreshta:zapisana:ivan@example.com:2026-12-23T12:00", danni: { klyuchove: ["sreshta:zapisana:ivan@example.com:2026-12-23T12:00"] } });
+    expect(r).toEqual({ id: null, dublirano: true, prateni: 0 });
+    expect(h.dnevnik.some((d) => d[1] === "insert")).toBe(false);
+    expect(h.send).not.toHaveBeenCalled();
+  });
+
+  it("среща без съвпадение по ключовете се записва", async () => {
+    const r = await zapishiPuls({ tema: "sreshta", vazhnost: "vazhno", zaglavie: "Записана среща", dedupe_key: "k1", danni: { klyuchove: ["k1", "k2"] } });
+    expect(r).toMatchObject({ id: "s1", dublirano: false });
+  });
+
   it("записва и праща с висока спешност", async () => {
     expect(await zapishiPuls(vazhno)).toEqual({ id: "s1", dublirano: false, prateni: 1 });
     const [, telo, opts] = h.send.mock.calls[0];
