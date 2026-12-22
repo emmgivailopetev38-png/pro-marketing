@@ -6,6 +6,8 @@ import { NACHALO, STAPKI, evro, poIztochnik, type Sastoyanie } from "./danni";
 import { Rama, type Deistvie } from "./Rama";
 import { Chuhme, Nakratko, Promyana, Vrazva } from "./SekciiA";
 import { Krai, Podpis, Posle, Vaprosi } from "./SekciiB";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 type Cyalo = { s: Sastoyanie; run: number };
 
@@ -67,6 +69,7 @@ export function MinchoDemo() {
           <div>
             <p className={st.nadzaglavie}>За Минчо · Фитнес добавки бг · онлайн магазин</p>
             <h1 className={st.h1}>В понеделник в 8:00 виждаш кое ти носи поръчките</h1>
+            <DemoDiorama tema="magazin" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Теодор Стоев се видяхте на 11.12. Ето какво ще виждаш за магазина си: едно табло показва откъде дойде всяка поръчка и
               колко се върна от рекламата. SEO текстовете и видеата за продуктите ги подготвя асистентът, ти само одобряваш.
@@ -78,7 +81,9 @@ export function MinchoDemo() {
             </div>
             <p className={st.sledvashta}>Следващата стъпка: втори разговор с Теодор Стоев, на който решавате откъде таблото да чете данните.</p>
           </div>
-          <div className={st.heroKarta} aria-hidden>
+          <div className={dk.kolona}>
+            <DemoDiorama tema="magazin" ton="svetlo" kade="desktop" />
+            <div className={st.heroKarta} aria-hidden>
             <div className={st.heroIzvestie}>📊 Седмицата е сметната · 8:00</div>
             {iz.map((x) => (
               <span key={x.id} className={st.miniRed} data-iz={x.id}>
@@ -91,6 +96,7 @@ export function MinchoDemo() {
             ))}
             <p className={st.heroFb}>📣 {iz.find((x) => x.id === "fb")!.izrechenie}</p>
             <small className={st.heroPrimerno}>примерни числа</small>
+          </div>
           </div>
         </div>
       </header>

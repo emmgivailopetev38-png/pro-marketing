@@ -8,6 +8,8 @@ import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema
 import { VERTICALS, VERTICAL_ORDER } from "./verticals";
 import { ORG } from "@/lib/seo/site";
 import st from "./hub.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* =====================================================================
    Хъбът на живото демо.
@@ -93,12 +95,15 @@ export default function Page() {
         <main data-v2>
           <section className={st.geroy}>
             <div className="v2-wrap">
+              <DemoDiorama tema="b2b" kade="desktop" className={dk.plava} />
               <nav aria-label="Трохи" className={st.trohi}>
                 <Link href="/">Начало</Link>
                 <i>/</i>
                 <span>Живо демо</span>
               </nav>
               <h1 className="pm-hero-h1">Живо демо на AI система за бизнес</h1>
+              <DemoDiorama tema="b2b" kade="telefon" className={dk.podH1} />
+              <div className={dk.sled} />
             </div>
           </section>
 

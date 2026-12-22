@@ -1,6 +1,8 @@
 import { postove, snimka } from "./danni";
 import { Kadar } from "./Snimki";
 import st from "./erik.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Началото: крайният резултат, бутонът към уау-то и „Това чухме от теб“. */
 
@@ -36,6 +38,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
           <div>
             <p className={st.zaKogo}>За Ерик · рекламна агенция и ремонти</p>
             <h1 className={st.h1}>Пускаш снимките от обекта и седмицата ти във Facebook е подредена</h1>
+            <DemoDiorama tema="remont" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Теодор Стоев се чухте в понеделник. Ето как ще изглежда при теб: един маркетинг асистент за агенцията и за ремонтите. Подрежда постовете с твоите снимки, отговаря на съобщенията, готви рекламата и в понеделник ти казва какво е станало.
             </p>
@@ -46,7 +49,9 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
               <b>Следващата стъпка:</b> петък, 18.12, в 12:00, с Теодор Стоев и колежката ти.
             </p>
           </div>
-          <figure className={st.mini} aria-label="Пример за подредена седмица">
+          <div className={dk.kolona}>
+            <DemoDiorama tema="remont" ton="svetlo" kade="desktop" />
+            <figure className={st.mini} aria-label="Пример за подредена седмица">
             <div className={st.registar} aria-hidden="true" />
             <p className={st.miniZ}>
               <b>Ремонти · седмицата 16–20.12</b>
@@ -62,6 +67,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
             </ul>
             <figcaption className={st.miniPodpis}>3 поста и 2 сторита от една папка · примерни снимки · 🤖 AI текст, одобрен от теб</figcaption>
           </figure>
+          </div>
         </div>
       </header>
 

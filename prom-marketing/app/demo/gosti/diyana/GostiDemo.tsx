@@ -7,6 +7,8 @@ import { Rama } from "./Rama";
 import { maloDvizhenie, type Deistvie } from "./obshti";
 import { Chuhme, Nakratko, Promyana, Vrazva } from "./SekciiA";
 import { Krai, Podpis, Posle, Vaprosi } from "./SekciiB";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 type Cyalo = { s: Sastoyanie; run: number };
 
@@ -64,6 +66,7 @@ export function GostiDemo() {
           <div>
             <p className={st.nadzaglavie}>За Дияна · двата апартамента под наем в Кабакум</p>
             <h1 className={st.h1}>Гостите получават отговор по всяко време. Ти разбираш само за важното.</h1>
+            <DemoDiorama tema="gosti" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Георги Мандаджиев се чухте в понеделник, 14.12. Ето как ще изглежда при теб: гостът пише по всяко време, на своя
               език. AI асистентът отговаря с указанията за твоя апартамент. Когато трябваш ти, получаваш едно
@@ -78,7 +81,9 @@ export function GostiDemo() {
               Следващата стъпка: в четвъртък, 17.12, в 19:00 разглеждаме демото заедно с Георги Мандаджиев.
             </p>
           </div>
-          <div className={st.heroKarta} aria-hidden>
+          <div className={dk.kolona}>
+            <DemoDiorama tema="gosti" ton="svetlo" kade="desktop" />
+            <div className={st.heroKarta} aria-hidden>
             <div className={st.heroGlava}>21:52 · 🇩🇪 Йонас · Ап. 1 · примерно</div>
             <div className={st.mehGost}>
               <p className={st.mehTekst}>Die Kochplatte geht nicht an.</p>
@@ -91,6 +96,7 @@ export function GostiDemo() {
               <p className={st.mehTekst}>21:58 · Funktioniert, danke! 👍</p>
             </div>
             <div className={st.heroGotovo}>✓ Решено без теб</div>
+          </div>
           </div>
         </div>
       </header>

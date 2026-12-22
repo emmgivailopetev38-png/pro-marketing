@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import st from "./imoti.module.css";
 import { withSocial } from "@/lib/seo/social";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /**
  * Витрината с анонимните демота за собственик на сгради, апартаменти и хотел.
@@ -129,11 +131,14 @@ export default function ImotiVitrina() {
       <style>{"html,body{background:#f6f5f2;color-scheme:light}"}</style>
       <header className={st.hero}>
         <div className={st.obvivka}>
+          <DemoDiorama tema="kvartal" kade="desktop" className={dk.plava} />
           <p className={st.nad}>За собственик на сгради, апартаменти и хотел</p>
           <h1 className={st.h1}>Купувачът вижда апартамента си обзаведен, преди да подпише. Хотелът вдига телефона и в 23:40.</h1>
+          <DemoDiorama tema="kvartal" kade="telefon" className={dk.podH1} />
           <p className={st.pod}>
             4 демота с примерни данни. Отваряш ги от телефона и минаваш през тях като купувач или като собственик.
           </p>
+          <div className={dk.sled} />
         </div>
       </header>
 

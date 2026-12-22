@@ -9,6 +9,8 @@ import { PostSekcia } from "./Post";
 import { SaitSekcia } from "./Sait";
 import { AiSekcia, KlientiSekcia, ReklamiSekcia, SaobshteniaSekcia, UchimSekcia, VaprosiSekcia } from "./Sekcii";
 import st from "./svilen.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Страницата „какво получаваш“ за Свилен (Езера и градини – СЕД), след офертата във Viber.
    Едно състояние за превключвателя „Езера и градини / Подвижни стени“ (офертата, сайтът, цените)
@@ -94,9 +96,10 @@ export function SvilenProgram() {
         {/* 1. Начало */}
         <header className={st.hero}>
           <div className={`${st.obvivka} ${st.heroMrezha}`}>
-            <div>
+            <div className={dk.gore}>
               <p className={st.nadzaglavie}>За Свилен · Езера и градини – СЕД · Русе</p>
               <h1 className={st.h1}>Оферта от едно гласово и сайт, който хората разбират за 5 секунди</h1>
+              <DemoDiorama tema="gradina" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>
                 Свиленчо, говорихме днес по телефона. Ето нагледно какво получаваш и какво казват хората, за които вече го правим.
               </p>
@@ -107,8 +110,11 @@ export function SvilenProgram() {
                 {PLAY} Виж офертата от гласово
               </a>
             </div>
-            <div className={st.heroMini} aria-hidden="true">
+            <div className={dk.kolona}>
+              <DemoDiorama tema="gradina" ton="svetlo" kade="desktop" />
+              <div className={st.heroMini} aria-hidden="true">
               <MiniOferta dejnost={dejnost} />
+            </div>
             </div>
           </div>
           <nav className={st.kotvi} aria-label="Разделите на страницата">

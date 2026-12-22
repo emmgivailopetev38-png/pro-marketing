@@ -1,4 +1,6 @@
 import st from "./leven.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Началото: крайният резултат, бутонът към уау-то и „Това чухме от теб“. */
 
@@ -50,6 +52,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
             <p className={st.zaKogo}>За Левен · почистване и подредба на офиси и кухни</p>
             <Stolove />
             <h1 className={st.h1}>2 изречения след обекта и публикацията ти в LinkedIn е готова</h1>
+            <DemoDiorama tema="ofis" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Георги Мандаджиев се чухте в петък. Ето как ще изглежда при теб: казваш какво си направил на обекта, системата го пише като публикация с твоя поглед за детайла, а ти я одобряваш от телефона.
             </p>
@@ -60,7 +63,9 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
               <b>Следващата стъпка:</b> във вторник, 15.12, в 17:00 разглеждаме демото заедно с Георги Мандаджиев.
             </p>
           </div>
-          <figure className={st.mini} aria-label="Пример за готова публикация">
+          <div className={dk.kolona}>
+            <DemoDiorama tema="ofis" ton="svetlo" kade="desktop" />
+            <figure className={st.mini} aria-label="Пример за готова публикация">
             <div className={st.miniGlava}>
               <span className={st.miniAvatar} aria-hidden="true">
                 Л
@@ -76,6 +81,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
             </p>
             <figcaption className={st.miniPodpis}>примерна публикация · 🤖 AI текст, одобрен от теб</figcaption>
           </figure>
+          </div>
         </div>
       </header>
 
