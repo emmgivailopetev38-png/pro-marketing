@@ -74,7 +74,7 @@ export async function taskAction(_prev: EkipActionResult | null, formData: FormD
         // Човекът си сложи задача сам — Ивайло я вижда в /admin/zadachi и получава един ред.
         await sendTelegram(
           `📝 <b>${actor.name} си добави задача</b>\n${title}\n📅 до ${dueDate}`,
-          { buttons: [{ text: "Задачите на екипа", url: `${SITE}/admin/zadachi` }] }
+          { buttons: [{ text: "Задачите на екипа", url: `${SITE}/admin/zadachi` }], puls: { tema: "ekip", vazhnost: "normalno" } }
         ).catch(() => false);
       }
       if (!isSelf) {

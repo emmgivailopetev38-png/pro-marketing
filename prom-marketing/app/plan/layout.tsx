@@ -1,25 +1,8 @@
 import type { Metadata } from "next";
-import { Unbounded, Manrope, JetBrains_Mono } from "next/font/google";
-
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { PageSchema } from "@/components/seo/PageSchema";
-const display = Unbounded({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-  variable: "--pl-display",
-});
-const body = Manrope({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "700", "800"],
-  display: "swap",
-  variable: "--pl-body",
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["500", "700"],
-  display: "swap",
-  variable: "--pl-mono",
-});
 
 export const metadata: Metadata = {
   alternates: { canonical: "/plan" },
@@ -37,18 +20,11 @@ export default function PlanLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <PageSchema path="/plan" name="План и фази за AI платформа" description="Фази, пакети и поддръжка — как изглежда пътят от първия процес до свързана система." crumb="План и фази" />
-    <div
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
-      style={
-        {
-          background: "#04060c",
-          color: "#e8eef7",
-          minHeight: "100vh",
-        } as React.CSSProperties
-      }
-    >
-      {children}
-    </div>
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 light />
+        {children}
+        <FooterV2 light />
+      </div>
     </>
   );
 }

@@ -29,7 +29,8 @@ export function LepkavButon({ href, skriiNad }: { href: string; skriiNad: string
     <div
       className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:hidden"
       style={{
-        background: "linear-gradient(180deg, transparent, rgba(4,6,13,0.92) 38%)",
+        background: "#ffffff",
+        borderTop: "1px solid var(--pm-line)",
         transform: vidim ? "translateY(0)" : "translateY(110%)",
         transition: "transform 0.35s var(--v2-ease)",
       }}

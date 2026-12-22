@@ -53,40 +53,40 @@ export default async function OtziviSreshtiKlipPage({ params }: Params) {
   return (
     <Shell>
       <Glava title={k.etiket} />
-      <section className="v2-section" style={{ paddingBlock: "clamp(12px, 3vw, 32px)" }}>
-        <div className="v2-wrap grid gap-6 md:grid-cols-[380px_1fr] md:gap-10">
+      <section className="v2-section">
+        <div className="v2-wrap grid items-center gap-8 md:grid-cols-[380px_1fr] md:gap-16">
           <div className="mx-auto w-full max-w-[380px]">
             <KlipVideo src={patVideo(k.id)} korica={patKorica(k.id)} opis={`${VID_LABEL[k.vid]}: ${k.etiket}`} eager />
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <p className="v2-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--v2-mint)" }}>
+          <div className="flex min-w-0 flex-col gap-5">
+            <p className="text-[16px] font-semibold" style={{ color: "var(--v2-mint)" }}>
               {VID_LABEL[k.vid]} · {vreme(k.sek)}
             </p>
             <blockquote
-              className="border-l-2 pl-4 text-[clamp(1.15rem,2.4vw,1.45rem)] font-semibold leading-snug"
+              className="border-l-[3px] pl-5 text-[clamp(22px,1.8vw+14px,36px)] font-semibold leading-snug"
               style={{ borderColor: "var(--v2-cyan)", color: "var(--v2-ink)" }}
             >
               „{kuka(k)}“
             </blockquote>
-            {g && <p className="text-[14px]" style={{ color: "var(--v2-muted)" }}>{g.ime}</p>}
+            {g && <p className="text-[16px]" style={{ color: "var(--v2-muted)" }}>{g.ime}</p>}
           </div>
         </div>
       </section>
       <Zapishi />
       {oshte.length > 0 && (
-        <section className="v2-section" style={{ paddingBlock: "clamp(20px, 4vw, 40px)" }}>
+        <section className="v2-section pm-meko">
           <div className="v2-wrap">
-            <h2 className="v2-title-plain mb-4" style={{ fontSize: "clamp(1.3rem, 3.5vw, 2rem)" }}>
-              Виж и останалите
-            </h2>
+            <div className="v2-head">
+              <h2 className="v2-title-plain">Виж и останалите</h2>
+            </div>
             <Mreja klipove={oshte} />
-            <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+            <p className="mt-10 flex flex-wrap gap-x-8 gap-y-2">
               {g && (
-                <Link href={patGrupa(g.kluch)} style={{ color: "var(--v2-cyan)" }} className="font-semibold underline-offset-2 hover:underline">
+                <Link href={patGrupa(g.kluch)} className="pm-link">
                   Цялата група · {klipoveNaGrupa(g.kluch, nalichni).length} →
                 </Link>
               )}
-              <Link href={PAT_VSICHKI} style={{ color: "var(--v2-cyan)" }} className="font-semibold underline-offset-2 hover:underline">
+              <Link href={PAT_VSICHKI} className="pm-link">
                 Всички {nalichni.length} клипа →
               </Link>
             </p>

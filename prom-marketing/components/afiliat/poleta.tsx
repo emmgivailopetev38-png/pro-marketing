@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import type { Sastoyanie } from "@/lib/afiliat/forma";
 
 export const POLE =
-  "w-full rounded-xl border border-[var(--v2-line)] bg-[rgba(255,255,255,0.04)] px-4 py-3.5 text-[16px] text-[var(--v2-ink)] outline-none placeholder:text-[var(--v2-faint)] focus:border-[var(--v2-cyan-2)]";
+  "w-full rounded-xl border border-[var(--v2-line)] bg-white px-4 py-3.5 text-[16px] text-[var(--v2-ink)] outline-none placeholder:text-[var(--v2-faint)] focus:border-[var(--v2-cyan-2)]";
 
 export function Pole({ ime, etiket, pomosht, children, ...p }: { ime: string; etiket: string; pomosht?: string; children?: React.ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -40,7 +40,7 @@ export function Izprati({ children }: { children: React.ReactNode }) {
 export function Rezultat({ s }: { s: Sastoyanie | null }) {
   if (!s?.greshka && !s?.saobshtenie) return null;
   return (
-    <p role={s.greshka ? "alert" : "status"} className="rounded-xl border px-4 py-3 text-[15px] font-semibold leading-snug" style={{ borderColor: s.greshka ? "#fb7185" : "var(--v2-mint)", color: s.greshka ? "#fda4af" : "var(--v2-mint)" }}>
+    <p role={s.greshka ? "alert" : "status"} className="rounded-xl border px-4 py-3 text-[15px] font-semibold leading-snug" style={{ borderColor: s.greshka ? "var(--pm-red)" : "var(--v2-mint)", color: s.greshka ? "var(--pm-red)" : "var(--v2-mint)" }}>
       {s.greshka ?? s.saobshtenie}
     </p>
   );

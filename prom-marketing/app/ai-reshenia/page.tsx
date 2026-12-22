@@ -7,7 +7,6 @@ import {
   Headphones,
   LineChart,
   Megaphone,
-  MonitorPlay,
   Rocket,
   ShieldCheck,
   ShoppingBag,
@@ -16,6 +15,9 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { AgentChatViz, DashboardViz, LevelsViz } from "@/components/store/StoreViz";
@@ -50,28 +52,24 @@ const LEVELS = [
     lvl: "Ниво 1",
     name: "CRM Основата",
     desc: "CRM ядро, контакти, AI лийд капта от сайта и Meta. Достъпът, с който всичко започва.",
-    color: "cyan",
   },
   {
     icon: Rocket,
     lvl: "Ниво 2",
     name: "CRM + AI Автопилот",
     desc: "AI агенти за чат и имейл, автоматичен follow-up, оферти, напомняния — продажбите тръгват сами.",
-    color: "violet",
   },
   {
     icon: Megaphone,
     lvl: "Ниво 3",
     name: "CRM + Реклами и Мащаб",
     desc: "Управление на реклами, аналитика, AI отчети и оптимизация — пълният команден център.",
-    color: "amber",
   },
   {
     icon: Wrench,
     lvl: "Всичко",
     name: "Уебсайт + CRM + Реклами + Цялата автоматизация",
     desc: "Трите нива заедно + уебсайтът — от първата реклама до автоматичната продажба.",
-    color: "emerald",
     featured: true,
   },
 ];
@@ -122,24 +120,17 @@ const SUPPORT = [
   { name: "Поддръжка L", desc: "M + управление на рекламите + тримесечна стратегия." },
 ];
 
-const COLOR_MAP: Record<string, { border: string; text: string; bg: string }> = {
-  cyan: { border: "border-cyan-400/35", text: "text-cyan-300", bg: "rgba(34,211,238,0.08)" },
-  violet: { border: "border-violet-400/35", text: "text-violet-300", bg: "rgba(124,58,237,0.09)" },
-  amber: { border: "border-amber-400/35", text: "text-amber-300", bg: "rgba(251,191,36,0.08)" },
-  emerald: { border: "border-emerald-400/40", text: "text-emerald-300", bg: "rgba(52,211,153,0.09)" },
-};
-
 function CategoryHead({ n, title, sub, scena }: { n: string; title: string; sub: string; scena?: Vid3D }) {
   return (
     <SectionReveal>
-      <div className={scena ? "mb-7 pm3d-kat" : "mb-7"}>
+      <div className={scena ? "mb-9 pm3d-kat" : "mb-9"}>
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">{n}</p>
-          <h2 className="mt-2 text-2xl font-bold md:text-3xl">{title}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">{sub}</p>
+          <p className="v2-eyebrow">{n}</p>
+          <h2 className="v2-title-plain">{title}</h2>
+          <p className="v2-sub mt-4">{sub}</p>
         </div>
         {/* 20.12.2026 — 3D сцена на категорията (components/scena3d) */}
-        {scena ? <Scena3D vid={scena} razmer="karta" ton="tamno" /> : null}
+        {scena ? <Scena3D vid={scena} razmer="karta" /> : null}
       </div>
     </SectionReveal>
   );
@@ -152,255 +143,233 @@ export default function MagazinPage() {
   return (
     <>
       <PageSchema path="/ai-reshenia" name="AI решения за бизнес — системи, агенти и обучения" description="AI чат и гласови агенти, CRM системи на нива, пакети сайт + CRM + реклами, обучения и абонаментна поддръжка." crumb="AI решения" />
-    <main className="min-h-screen bg-[var(--color-bg-void)] text-white">
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(90vw 60vh at 20% 10%, rgba(34,211,238,0.13), transparent 60%), radial-gradient(80vw 60vh at 85% 75%, rgba(124,58,237,0.15), transparent 60%), radial-gradient(60vw 40vh at 50% 100%, rgba(52,211,153,0.07), transparent 60%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-4xl px-6 pb-14 pt-24 text-center">
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/30 bg-[rgba(34,211,238,0.06)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-300">
-            <Sparkles className="h-3.5 w-3.5" /> AI решенията на ProMarketing
-          </span>
-          <h1 className="mt-6 text-[clamp(32px,5vw,54px)] font-bold leading-[1.08] tracking-tight">
-            Агенти, обучения и системи —
-            <br />
-            <span className="text-cyan-300">избери своето ниво.</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] text-slate-400">
-            Учиш се сам, работиш с ментор — или ние строим вместо теб. Директна покупка със
-            Stripe за обученията; системите тръгват от безплатен 60-минутен разговор.
-          </p>
-          {/* 20.12.2026 — 3D: трите нива (учиш се, с ментор, ние строим) като стъпала */}
-          <Scena3D vid="niva" razmer="golyama" ton="tamno" className="mx-auto mt-6 max-w-xl" />
-        </div>
-      </section>
-
-      {/* ① ОБУЧЕНИЯ */}
-      <section className="mx-auto max-w-6xl px-6 py-10">
-        <CategoryHead
-          n="① Обучения · директна покупка"
-          scena="softuer"
-          title="Научи се да строиш агенти и системи"
-          sub="Започваш веднага след плащане. 14-дневна гаранция „връщане на парите” за курсовете."
-        />
-        <div className="grid gap-6 lg:grid-cols-3">
-
-          <SectionReveal delay={80}>
-            <div className="flex h-full flex-col rounded-3xl border border-cyan-400/30 bg-[linear-gradient(160deg,rgba(34,211,238,0.09),rgba(124,58,237,0.05))] p-7">
-              <GraduationCap className="h-8 w-8 text-cyan-300" />
-              <h3 className="mt-4 text-xl font-bold">{c.name}</h3>
-              <p className="mt-2 flex-1 text-[15px] text-slate-300">
-                30-дневен курс: оферта, фуния, реклами, AI агенти, автоматични продажби — с всички
-                наши шаблони и живи Q&A сесии.
-              </p>
-              <p className="mb-5 mt-1 text-xs text-slate-500">Еднократно · достъп завинаги</p>
-              <CheckoutButton product="course">Купи курса →</CheckoutButton>
-            </div>
-          </SectionReveal>
-
-          <SectionReveal delay={160}>
-            <div className="flex h-full flex-col rounded-3xl border border-violet-400/30 bg-[linear-gradient(160deg,rgba(124,58,237,0.1),rgba(34,211,238,0.04))] p-7">
-              <Sparkles className="h-8 w-8 text-violet-300" />
-              <h3 className="mt-4 text-xl font-bold">{m.name}</h3>
-              <p className="mt-2 flex-1 text-[15px] text-slate-300">
-                {m.tagline} Изграждаме твоята AI система за клиенти заедно — до резултат.
-              </p>
-              <p className="mb-5 mt-1 text-xs text-slate-500">
-                4 месеца · 16 сесии
-              </p>
-              <CheckoutButton product="mentorship">Запази мястото си →</CheckoutButton>
-            </div>
-          </SectionReveal>
-        </div>
-      </section>
-
-      {/* ② AI АГЕНТИ */}
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <CategoryHead
-          n="② AI Агенти · внедряваме или те учим"
-          scena="chat"
-          title="Работници, които не спят"
-          sub="Чат, глас и трейдинг — агентът поема повтарящата се работа. Обхвата уточняваме заедно, според обема."
-        />
-        <SectionReveal>
-          <div className="mb-8 grid gap-5 md:grid-cols-2">
-            <AgentChatViz />
-            <DashboardViz />
-          </div>
-        </SectionReveal>
-        <div className="grid gap-6 lg:grid-cols-3">
-          {AGENTS.map((a, i) => (
-            <SectionReveal key={a.name} delay={i * 80}>
-              <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-7 transition hover:border-violet-400/35">
-                <a.icon className="h-8 w-8 text-violet-300" />
-                <h3 className="mt-4 text-lg font-bold">{a.name}</h3>
-                <p className="mt-2 flex-1 text-[15px] text-slate-300">{a.desc}</p>
-                <div className="mt-4 space-y-2.5">
-                  {"buy" in a && a.buy ? (
-                    <CheckoutButton product={a.buy}>Запази мястото си →</CheckoutButton>
-                  ) : (
-                    <>
-                      <OrderDialog service={a.name} />
-                      <Link
-                        href="/booking"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-violet-300/50 hover:text-violet-200"
-                      >
-                        Или първо разговор →
-                      </Link>
-                    </>
-                  )}
-                </div>
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 light />
+        <main data-v2>
+          {/* HERO */}
+          <section className="v2-section vc-geroy vc-meko">
+            <div className="v2-wrap vc-dva">
+              <div>
+                <span className="v2-eyebrow">AI решенията на ProMarketing</span>
+                <h1 className="pm-hero-h1">
+                  Агенти, обучения и системи — <span className="v2-grad">избери своето ниво.</span>
+                </h1>
+                <p className="pm-hero-sub">
+                  Учиш се сам, работиш с ментор — или ние строим вместо теб. Директна покупка със
+                  Stripe за обученията; системите тръгват от безплатен{" "}
+                  <span className="whitespace-nowrap">60-минутен</span> разговор.
+                </p>
               </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </section>
+              {/* 20.12.2026 — 3D: трите нива (учиш се, с ментор, ние строим) като стъпала */}
+              <Scena3D vid="niva" razmer="golyama" className="vc-scena" />
+            </div>
+          </section>
 
-      {/* ③ СИСТЕМИ НА НИВА */}
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <CategoryHead
-          n="③ Системи · CRM достъпи на нива"
-          scena="crm"
-          title="Ние строим — ти управляваш"
-          sub="Всяко ниво надгражда предишното. Започваш откъдето ти трябва; детайлите са на /plan."
-        />
-        <SectionReveal>
-          <div className="mb-8 max-w-2xl">
-            <LevelsViz />
-          </div>
-        </SectionReveal>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {LEVELS.map((l, i) => {
-            const cm = COLOR_MAP[l.color];
-            return (
-              <SectionReveal key={l.name} delay={i * 70}>
-                <div
-                  className={`relative flex h-full items-start gap-5 overflow-hidden rounded-3xl border ${cm.border} p-6 transition hover:brightness-110 ${l.featured ? "md:col-span-1" : ""}`}
-                  style={{ background: cm.bg }}
-                >
-                  {l.featured && (
-                    <span className="absolute right-4 top-4 rounded-full bg-[linear-gradient(135deg,#34d399,#22d3ee)] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#062018]">
-                      Най-изгодно
-                    </span>
-                  )}
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${cm.border} bg-black/30`}>
-                    <l.icon className={`h-5.5 w-5.5 ${cm.text}`} style={{ height: 22, width: 22 }} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className={`font-mono text-[10px] uppercase tracking-[0.24em] ${cm.text}`}>{l.lvl}</p>
-                    <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="break-words pr-2 font-bold text-white sm:pr-16">{l.name}</h3>
-                    </div>
-                    <p className="mt-1.5 text-sm text-slate-300">{l.desc}</p>
-                    <div className="mt-4">
-                      <OrderDialog
-                        service={`${l.lvl} · ${l.name}`}
-                        buttonLabel="Поръчай нивото"
-                        className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-2.5 text-sm font-bold text-white transition hover:border-cyan-400/50 hover:bg-cyan-400/10"
-                      />
+          {/* ① ОБУЧЕНИЯ */}
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <CategoryHead
+                n="① Обучения · директна покупка"
+                scena="softuer"
+                title="Научи се да строиш агенти и системи"
+                sub="Започваш веднага след плащане. 14-дневна гаранция „връщане на парите” за курсовете."
+              />
+              <div className="vc-r2">
+                <SectionReveal delay={80}>
+                  <div className="v2-card vc-karta">
+                    <span className="vc-ikona"><GraduationCap aria-hidden /></span>
+                    <h3 className="!text-[22px]">{c.name}</h3>
+                    <p>
+                      30-дневен курс: оферта, фуния, реклами, AI агенти, автоматични продажби — с всички
+                      наши шаблони и живи Q&A сесии.
+                    </p>
+                    <p className="font-bold !text-[var(--pm-g)]">Еднократно · достъп завинаги</p>
+                    <div className="mt-auto pt-6">
+                      <CheckoutButton product="course">Купи курса →</CheckoutButton>
                     </div>
                   </div>
+                </SectionReveal>
+
+                <SectionReveal delay={160}>
+                  <div className="v2-card vc-karta">
+                    <span className="vc-ikona"><Sparkles aria-hidden /></span>
+                    <h3 className="!text-[22px]">{m.name}</h3>
+                    <p>{m.tagline} Изграждаме твоята AI система за клиенти заедно — до резултат.</p>
+                    <p className="font-bold !text-[var(--pm-g)]">4 месеца · 16 сесии</p>
+                    <div className="mt-auto pt-6">
+                      <CheckoutButton product="mentorship">Запази мястото си →</CheckoutButton>
+                    </div>
+                  </div>
+                </SectionReveal>
+              </div>
+            </div>
+          </section>
+
+          {/* ② AI АГЕНТИ */}
+          <section className="v2-section vc-meko">
+            <div className="v2-wrap">
+              <CategoryHead
+                n="② AI Агенти · внедряваме или те учим"
+                scena="chat"
+                title="Работници, които не спят"
+                sub="Чат, глас и трейдинг — агентът поема повтарящата се работа. Обхвата уточняваме заедно, според обема."
+              />
+              <SectionReveal>
+                <div className="vc-r2 mb-5">
+                  <AgentChatViz />
+                  <DashboardViz />
                 </div>
               </SectionReveal>
-            );
-          })}
-        </div>
-        <SectionReveal delay={120}>
-          <div className="mt-6 rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-5 text-center text-sm text-slate-400">
-            Искаш само <strong className="text-white">уебсайт + CRM</strong> без рекламите?{" "}
-            Кажи го на <strong className="text-cyan-300">безплатния разговор</strong> — правим и само това.
-          </div>
-        </SectionReveal>
-      </section>
-
-      {/* ④ ПАКЕТИ ПО БИЗНЕС + ДЕМО */}
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <CategoryHead
-          n="④ Пакети по бизнес · виж живото демо"
-          scena="integracii"
-          title="Готови машини за твоя бранш"
-          sub="Кликни демото — виждаш системата, която ще получиш, още преди да сме говорили."
-        />
-        <div className="grid gap-6 lg:grid-cols-3">
-          {VERTICALS.map((v, i) => (
-            <SectionReveal key={v.name} delay={i * 80}>
-              <div className="flex h-full flex-col rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-7 transition hover:border-cyan-400/35">
-                <v.icon className="h-8 w-8 text-cyan-300" />
-                <h3 className="mt-4 text-lg font-bold">{v.name}</h3>
-                <p className="mt-2 flex-1 text-[15px] text-slate-300">{v.desc}</p>
-                <div className="mt-5 flex flex-col gap-2.5">
-                  <Link
-                    href={v.demo}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-accent-cyan)] px-6 py-3.5 font-bold text-[var(--color-bg-void)] shadow-[0_0_36px_rgba(34,211,238,0.35)] transition hover:shadow-[0_0_60px_rgba(34,211,238,0.6)]"
-                  >
-                    Виж живото демо →
-                  </Link>
-                  <OrderDialog
-                    service={v.name}
-                    buttonLabel="Поръчай пакета"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300"
-                  />
-                </div>
+              <div className="vc-r3">
+                {AGENTS.map((a, i) => (
+                  <SectionReveal key={a.name} delay={i * 80}>
+                    <div className="v2-card vc-karta">
+                      <span className="vc-ikona"><a.icon aria-hidden /></span>
+                      <h3>{a.name}</h3>
+                      <p>{a.desc}</p>
+                      <div className="vc-dolu">
+                        {"buy" in a && a.buy ? (
+                          <CheckoutButton product={a.buy}>Запази мястото си →</CheckoutButton>
+                        ) : (
+                          <>
+                            <OrderDialog service={a.name} />
+                            <Link href="/booking" className="pm-btn-sec">
+                              Или първо разговор →
+                            </Link>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </SectionReveal>
+                ))}
               </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </section>
+            </div>
+          </section>
 
-      {/* АБОНАМЕНТИ */}
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <CategoryHead
-          n="⑤ Абонаменти"
-          scena="marketing"
-          title="Системата жива — всеки месец"
-          sub="След изграждането: поддръжка, нови автоматизации и управление на рекламите."
-        />
-        <div className="grid gap-5 md:grid-cols-3">
-          {SUPPORT.map((s, i) => (
-            <SectionReveal key={s.name} delay={i * 70}>
-              <div className="h-full rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6 text-center transition hover:border-emerald-400/35">
-                <h3 className="font-bold text-white">{s.name}</h3>
-                <p className="mt-2 text-sm text-slate-400">{s.desc}</p>
+          {/* ③ СИСТЕМИ НА НИВА */}
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <CategoryHead
+                n="③ Системи · CRM достъпи на нива"
+                scena="crm"
+                title="Ние строим — ти управляваш"
+                sub="Всяко ниво надгражда предишното. Започваш откъдето ти трябва; детайлите са на /plan."
+              />
+              <SectionReveal className="mb-5">
+                <LevelsViz />
+              </SectionReveal>
+              <div className="vc-r2">
+                {LEVELS.map((l, i) => (
+                  <SectionReveal key={l.name} delay={i * 70}>
+                    <div className={`v2-card vc-karta sm:!flex-row sm:gap-5 ${l.featured ? "!border-2 !border-[var(--pm-g)]" : ""}`}>
+                      <span className="vc-ikona"><l.icon aria-hidden /></span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <p className="vc-etiket !mt-0 flex flex-wrap items-center justify-between gap-2">
+                          {l.lvl}
+                          {l.featured && (
+                            <span className="rounded-lg bg-[var(--pm-mark)] px-2.5 py-1 text-[13px] text-[var(--pm-g-d)]">Най-изгодно</span>
+                          )}
+                        </p>
+                        <h3>{l.name}</h3>
+                        <p>{l.desc}</p>
+                        <div className="mt-auto pt-5">
+                          <OrderDialog
+                            service={`${l.lvl} · ${l.name}`}
+                            buttonLabel="Поръчай нивото"
+                            className="pm-btn-sec cursor-pointer max-[559px]:w-full"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </SectionReveal>
+                ))}
               </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </section>
+              <SectionReveal delay={120}>
+                <p className="mt-5 rounded-[14px] border border-[var(--pm-line)] bg-[var(--pm-soft)] px-6 py-5 text-center text-[17px] leading-relaxed text-[var(--pm-mut)]">
+                  Искаш само <strong className="text-[var(--pm-ink)]">уебсайт + CRM</strong> без рекламите?{" "}
+                  Кажи го на <strong className="text-[var(--pm-g)]">безплатния разговор</strong> — правим и само това.
+                </p>
+              </SectionReveal>
+            </div>
+          </section>
 
-      {/* ФИНАЛ */}
-      <section className="mx-auto max-w-3xl px-6 pb-20 pt-8 text-center">
-        <SectionReveal>
-          <div className="rounded-[28px] border border-cyan-400/25 bg-[rgba(7,14,16,0.8)] p-8">
-            <h2 className="text-2xl font-bold">Не си сигурен кое ниво е за теб?</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-              60 минути разговор — казваме ти честно откъде да започнеш (често отговорът е
-              безплатното обучение).
-            </p>
-            <Link
-              href="/booking"
-              className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-[var(--color-accent-cyan)] px-8 py-4 font-bold text-[var(--color-bg-void)] shadow-[0_0_44px_rgba(34,211,238,0.4)] transition hover:shadow-[0_0_70px_rgba(34,211,238,0.65)]"
-            >
-              <Calendar className="h-5 w-5" /> Запази 60-мин разговор
-            </Link>
-          </div>
-        </SectionReveal>
-        <p className="mt-8 flex items-center justify-center gap-2 text-sm text-slate-400">
-          <ShieldCheck className="h-4.5 w-4.5 text-emerald-300" style={{ height: 18, width: 18 }} />
-          Плащане със Stripe · 14-дневна гаранция за курсовете · фактура за всяка покупка
-        </p>
-        <p className="mt-4 text-xs text-slate-600">
-          <Link href="/usloviya-kursove" className="underline underline-offset-2">Условия за курсове</Link> ·{" "}
-          <Link href="/terms" className="underline underline-offset-2">Общи условия</Link> ·{" "}
-          <Link href="/privacy" className="underline underline-offset-2">Поверителност</Link>
-        </p>
-      </section>
-    </main>
+          {/* ④ ПАКЕТИ ПО БИЗНЕС + ДЕМО */}
+          <section className="v2-section vc-meko">
+            <div className="v2-wrap">
+              <CategoryHead
+                n="④ Пакети по бизнес · виж живото демо"
+                scena="integracii"
+                title="Готови машини за твоя бранш"
+                sub="Кликни демото — виждаш системата, която ще получиш, още преди да сме говорили."
+              />
+              <div className="vc-r3">
+                {VERTICALS.map((v, i) => (
+                  <SectionReveal key={v.name} delay={i * 80}>
+                    <div className="v2-card vc-karta">
+                      <span className="vc-ikona"><v.icon aria-hidden /></span>
+                      <h3>{v.name}</h3>
+                      <p>{v.desc}</p>
+                      <div className="vc-dolu">
+                        <Link href={v.demo} className="pm-btn">
+                          Виж живото демо →
+                        </Link>
+                        <OrderDialog service={v.name} buttonLabel="Поръчай пакета" className="pm-btn-sec cursor-pointer" />
+                      </div>
+                    </div>
+                  </SectionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* АБОНАМЕНТИ */}
+          <section className="v2-section">
+            <div className="v2-wrap">
+              <CategoryHead
+                n="⑤ Абонаменти"
+                scena="marketing"
+                title="Системата жива — всеки месец"
+                sub="След изграждането: поддръжка, нови автоматизации и управление на рекламите."
+              />
+              <div className="vc-r3">
+                {SUPPORT.map((s, i) => (
+                  <SectionReveal key={s.name} delay={i * 70}>
+                    <div className="v2-card vc-karta">
+                      <h3>{s.name}</h3>
+                      <p>{s.desc}</p>
+                    </div>
+                  </SectionReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ФИНАЛ */}
+          <section className="v2-section pm-tamno">
+            <div className="v2-wrap text-center">
+              <SectionReveal>
+                <h2 className="v2-title-plain !mt-0">Не си сигурен кое ниво е за теб?</h2>
+                <p className="v2-sub mx-auto mt-4">
+                  60 минути разговор — казваме ти честно откъде да започнеш (често отговорът е
+                  безплатното обучение).
+                </p>
+                <Link href="/booking" className="pm-btn mt-8">
+                  <Calendar className="h-5 w-5" aria-hidden /> Запази 60-мин разговор
+                </Link>
+              </SectionReveal>
+              <p className="mt-9 text-[16px] leading-relaxed text-[var(--v2-muted)]">
+                <ShieldCheck className="mr-2 inline-block h-5 w-5 align-[-4px] text-[var(--v2-cyan)]" aria-hidden />
+                Плащане със Stripe · 14-дневна гаранция за курсовете · фактура за всяка покупка
+              </p>
+              <p className="vc-malki mt-3">
+                <Link href="/usloviya-kursove">Условия за курсове</Link> · <Link href="/terms">Общи условия</Link> ·{" "}
+                <Link href="/privacy">Поверителност</Link>
+              </p>
+            </div>
+          </section>
+        </main>
+        <FooterV2 light />
+      </div>
     </>
   );
 }

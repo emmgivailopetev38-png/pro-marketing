@@ -82,10 +82,12 @@ ${mode === "manual" && detail ? `<p style="margin:12px 0 0;color:#6b7772;font-si
       ? `📞 Коста звъни на <b>${d.name.replace(/</g, "&lt;")}</b> · ${to}${d.business ? ` · ${d.business.replace(/</g, "&lt;")}` : ""}\n<a href="${crm}">Картонът</a>`
       : `☎️ <b>ЗВЪННИ МУ</b> — ${d.name.replace(/</g, "&lt;")} · ${to} иска обаждане от Коста (${why}), а набирането не тръгна${detail ? `: ${detail.replace(/</g, "&lt;")}` : ""}\n<a href="${crm}">Картонът</a>`;
 
-  const [mail] = await Promise.all([sendEmail({ to: owner, subject, html, text }), sendTelegram(tg)]);
+  const [mail] = await Promise.all([sendEmail({ to: owner, subject, html, text }), sendTelegram(tg, { puls: { tema: "zapitvane", vazhnost: "vazhno", url: contactId ? `/admin/clients/${contactId}` : "/admin" } })]);
   if (mail.error) {
     console.error("[voice/public/callback] имейлът не тръгна", mail.error);
-    await sendTelegram(`⚠️ Имейлът за обаждането на ${d.name.replace(/</g, "&lt;")} не тръгна: ${mail.error.replace(/</g, "&lt;")}`);
+    await sendTelegram(`⚠️ Имейлът за обаждането на ${d.name.replace(/</g, "&lt;")} не тръгна: ${mail.error.replace(/</g, "&lt;")}`, {
+      puls: { tema: "sistema", vazhnost: "normalno" },
+    });
   }
 }
 

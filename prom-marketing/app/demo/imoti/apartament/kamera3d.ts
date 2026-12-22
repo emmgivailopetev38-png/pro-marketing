@@ -370,7 +370,8 @@ export class Kamera {
     const { p, q } = pozaOrbita(o);
     this.kam.position.copy(p);
     this.kam.quaternion.copy(q);
-    this.zadaiFov(FOV_OTGORE);
+    // отдалеч близката равнина отива напред: дълбочината стига и тънките фуги не трептят
+    this.zadaiFov(FOV_OTGORE, clamp(o.r * 0.1, 0.05, 1.5));
   }
 
   private otHod(h: Hod) {
@@ -380,9 +381,10 @@ export class Kamera {
     this.zadaiFov(this.fovHod());
   }
 
-  private zadaiFov(f: number) {
-    if (Math.abs(this.kam.fov - f) > 1e-4 || this.kam.aspect !== this.aspekt) {
+  private zadaiFov(f: number, blizo = 0.05) {
+    if (Math.abs(this.kam.fov - f) > 1e-4 || this.kam.aspect !== this.aspekt || Math.abs(this.kam.near - blizo) > 0.01) {
       this.kam.fov = f;
+      this.kam.near = blizo;
       this.kam.aspect = this.aspekt;
       this.kam.updateProjectionMatrix();
     }

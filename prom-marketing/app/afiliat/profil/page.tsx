@@ -18,7 +18,7 @@ export default async function ProfilPage() {
         <p className="mt-3 text-[14.5px] text-[var(--v2-muted)]">
           За промяна пиши на{" "}
           <a href={TARGOVCI_VIBER} className={A}>
-            Ивайло във Viber, {TARGOVCI_TEL_DISPLAY}
+            Ивайло във Viber, <span className="whitespace-nowrap">{TARGOVCI_TEL_DISPLAY}</span>
           </a>
           .{" "}
           <Link href="/afiliat/uslovia" className={A}>

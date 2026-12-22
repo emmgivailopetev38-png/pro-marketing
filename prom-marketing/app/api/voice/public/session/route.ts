@@ -6,6 +6,7 @@ import { escapeHtml } from "@/lib/email/escape";
 import { sendEmail } from "@/lib/email/resend";
 import { isCapiConfigured, sendCapiEvent } from "@/lib/meta/conversions-api";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { denSofia } from "@/lib/puls/rules";
 import { checkAgentCredits, CREDITS_SPOKEN } from "@/lib/voice/credits";
 import { checkVoiceBudget, isPublicVoiceEnabled, VOICE_WEB_ACTIVITY } from "@/lib/voice/public-auth";
 import { isOutboundConfigured } from "@/lib/voice/outbound";
@@ -70,7 +71,13 @@ ${d.page ? `<tr><td style="padding:3px 12px 3px 0;color:#6b7772">Страниц�
 </div>`;
   const text = `Гласов лийд ${from}\nИме: ${d.name}\nТелефон: ${d.phone}\nИмейл: ${d.email}${d.business ? `\nДейност: ${d.business}` : ""}${d.page ? `\nСтраница: ${d.page}` : ""}\n\nCRM: ${crm}`;
   const tg = `🎙️ <b>${d.name.replace(/</g, "&lt;")}</b> отвори гласовия агент ${from}\n☎️ ${d.phone}${d.business ? `\n🏢 ${d.business.replace(/</g, "&lt;")}` : ""}\n<a href="${crm}">Картонът</a>`;
-  const [mail] = await Promise.all([sendEmail({ to, subject, html, text }), sendTelegram(tg)]);
+  const [mail] = await Promise.all([
+    sendEmail({ to, subject, html, text }),
+    sendTelegram(tg, {
+      // Същият ключ като в notifyTeamNewLead — едно събитие на човек на ден.
+      puls: { tema: "zapitvane", vazhnost: "vazhno", url: contactId ? `/admin/clients/${contactId}` : "/admin", dedupe_key: contactId ? `liid:${contactId}:${denSofia()}` : null },
+    }),
+  ]);
   if (mail.error) {
     /**
      * Четири лийда от рекламата (04–07.09.2026) останаха без имейл, а Ивайло
@@ -78,7 +85,9 @@ ${d.page ? `<tr><td style="padding:3px 12px 3px 0;color:#6b7772">Страниц�
      * поне Telegram казва, че е мълчал, и с кого.
      */
     console.error("[voice/public/session] имейлът не тръгна", mail.error);
-    await sendTelegram(`⚠️ Имейлът за гласовия лийд ${d.name.replace(/</g, "&lt;")} (${d.phone}) не тръгна: ${mail.error.replace(/</g, "&lt;")}`);
+    await sendTelegram(`⚠️ Имейлът за гласовия лийд ${d.name.replace(/</g, "&lt;")} (${d.phone}) не тръгна: ${mail.error.replace(/</g, "&lt;")}`, {
+      puls: { tema: "sistema", vazhnost: "normalno" },
+    });
   }
 }
 
@@ -206,7 +215,8 @@ export async function POST(request: Request) {
   if (credits.state === "out") {
     if (credits.freshOutage) {
       const alert = sendTelegram(
-        "⚠️ <b>Гласовият агент мълчи</b> — свършиха кредитите в ElevenLabs. Хората от сайта отиват към календара, докато не добавиш кредити.\n<a href=\"https://elevenlabs.io/app/subscription\">ElevenLabs → Subscription</a>"
+        "⚠️ <b>Гласовият агент мълчи</b> — свършиха кредитите в ElevenLabs. Хората от сайта отиват към календара, докато не добавиш кредити.\n<a href=\"https://elevenlabs.io/app/subscription\">ElevenLabs → Subscription</a>",
+        { puls: { tema: "sistema", vazhnost: "vazhno" } }
       ).catch((e) => console.error("[voice/public/session] credits alert", e));
       after(async () => {
         await alert;

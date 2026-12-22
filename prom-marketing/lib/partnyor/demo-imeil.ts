@@ -85,6 +85,7 @@ export async function pratiPartnerDemoImeil(p: PartnerRow, id: string, tema: unk
   if (finalen !== g.red.saobshtenie_klient) await sb.from("partner_demo_zayavki").update({ saobshtenie_klient: finalen }).eq("id", g.red.id);
   await sendTelegram(`📧 <b>${escapeHtml(p.full_name)}</b> прати демото на <b>${escapeHtml(lead.company)}</b> · ${escapeHtml(g.url)}`, {
     buttons: [{ text: "🤝 Партньорът", url: `${SITE}/admin/partnyori/${p.id}` }],
+    puls: { tema: "prodazhba", vazhnost: "normalno" },
   }).catch(() => false);
   return { ok: true, data: { to: v.to } };
 }

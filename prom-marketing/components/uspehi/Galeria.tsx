@@ -30,7 +30,7 @@ export function Galeria({ snimki }: { snimki: Snimka[] }) {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Филтър на галерията">
+      <div className="pb-hapove mb-8" role="tablist" aria-label="Филтър на галерията">
         {KAT.filter((c) => c.k === "vsichki" || imaKat.has(c.k)).map((c) => (
           <button
             key={c.k}
@@ -38,25 +38,21 @@ export function Galeria({ snimki }: { snimki: Snimka[] }) {
             role="tab"
             aria-selected={kat === c.k}
             onClick={() => setKat(c.k)}
-            className="v2-mono rounded-full px-4 py-2 text-[12px] uppercase tracking-[0.14em] transition"
-            style={{
-              border: "1px solid var(--v2-line)",
-              background: kat === c.k ? "var(--v2-cyan)" : "var(--v2-glass)",
-              color: kat === c.k ? "#04121a" : "var(--v2-muted)",
-            }}
+            className="pb-hap"
           >
             {c.t}
           </button>
         ))}
       </div>
 
-      <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5">
-        {vidimi.map((s) => (
-          <figure key={s.src} className="v2-card break-inside-avoid overflow-hidden p-0" style={{ padding: 0 }}>
+      <div className="pb-galeria">
+        {/* 22.12.2026: изправените и легналите кадри са в отделни редове, иначе колоните свършват на различна височина */}
+        {[...vidimi].sort((a, b) => Number(a.width > a.height) - Number(b.width > b.height)).map((s) => (
+          <figure key={s.src} className={`v2-card ${s.width > s.height ? "e-legnala" : ""}`} style={{ padding: 0 }}>
             <button type="button" onClick={() => setOtvorena(s)} className="block w-full" aria-label={`Увеличи: ${s.etiket}`}>
               <Image src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" className="h-auto w-full transition duration-500 hover:scale-[1.02]" />
             </button>
-            <figcaption className="border-t px-4 py-3 text-sm font-semibold" style={{ borderColor: "var(--v2-line)", color: "var(--v2-ink)" }}>
+            <figcaption className="border-t px-4 py-3 text-[15.5px] font-semibold leading-snug" style={{ borderColor: "var(--v2-line)", color: "var(--v2-ink)" }}>
               {s.etiket}
             </figcaption>
           </figure>
@@ -70,9 +66,9 @@ export function Galeria({ snimki }: { snimki: Snimka[] }) {
           aria-label={otvorena.etiket}
           onClick={() => setOtvorena(null)}
           className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-          style={{ background: "rgba(2,4,10,0.92)", backdropFilter: "blur(6px)" }}
+          style={{ background: "rgba(18,61,36,0.96)" }}
         >
-          <button type="button" aria-label="Затвори" className="absolute right-4 top-4 rounded-full p-2" style={{ background: "rgba(255,255,255,0.08)", color: "#fff" }}>
+          <button type="button" aria-label="Затвори" className="absolute right-4 top-4 rounded-full p-2.5" style={{ background: "#ffffff", color: "var(--pm-g)" }}>
             <X className="h-6 w-6" />
           </button>
           <figure className="flex max-h-full max-w-5xl flex-col items-center gap-3">

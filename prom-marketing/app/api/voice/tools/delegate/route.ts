@@ -68,8 +68,9 @@ export async function POST(request: Request) {
 
     // Известието е потвърждение НА ЗАПИСА, не на изпълнението. Формулировката
     // е нарочно такава: иначе Ивайло чете „Хермес прави X" и смята, че е готово.
-    void sendTelegram(
-      `🎙 По телефона: <b>предадено на Хермес</b>\n${escapeHtml(task)}${about ? `\n(за ${escapeHtml(about)})` : ""}\n\nЧака го на опашката.`
+    await sendTelegram(
+      `🎙 По телефона: <b>предадено на Хермес</b>\n${escapeHtml(task)}${about ? `\n(за ${escapeHtml(about)})` : ""}\n\nЧака го на опашката.`,
+      { puls: { tema: "sistema", vazhnost: "tiho" } }
     );
 
     return NextResponse.json({

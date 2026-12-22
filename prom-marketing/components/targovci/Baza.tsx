@@ -13,6 +13,11 @@ function normal(s: string): string {
   return s.toLocaleLowerCase("bg").replace(/[„“"'.,!?:;()]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/** Телефонът в отговора не се чупи на два реда (копираният текст остава с обикновени интервали). */
+function telNaEdinRed(s: string): string {
+  return s.replace(/\b(\d{4}) (\d{3}) (\d{3})\b/g, "$1\u00a0$2\u00a0$3");
+}
+
 /** Грубо корен на думата, за да намира „месечно“ в „на месец“ и „месечни“. */
 function koren(w: string): string {
   return w.length >= 5 ? w.slice(0, Math.max(4, w.length - 3)) : w;
@@ -35,7 +40,7 @@ function Kopirai({ text }: { text: string }) {
     setTimeout(() => setOk(false), 1800);
   }
   return (
-    <button type="button" onClick={kopirai} className="v2-btn mt-3" style={{ padding: "8px 14px", fontSize: 13.5 }}>
+    <button type="button" onClick={kopirai} className="v2-btn mt-3" style={{ padding: "10px 18px", fontSize: 15 }}>
       {ok ? "✅ Копирано, прати го във Viber" : "📋 Копирай отговора"}
     </button>
   );
@@ -72,15 +77,8 @@ export function Baza({
     setKat("all");
   }
 
-  const chip = (on: boolean) =>
-    `rounded-full border px-3.5 py-1.5 text-[13.5px] font-semibold transition-colors ${
-      on
-        ? "border-[var(--v2-cyan-2)] bg-[var(--v2-cyan-2)] text-[var(--v2-void)]"
-        : "border-[var(--v2-line)] text-[var(--v2-muted)] hover:text-[var(--v2-ink)]"
-    }`;
-
   return (
-    <div className="mx-auto grid max-w-[920px] gap-5">
+    <div className="grid gap-5">
       <div className="grid grid-cols-2 gap-3">
         {(
           [
@@ -93,7 +91,7 @@ export function Baza({
             type="button"
             onClick={() => smeni(r)}
             aria-pressed={rejim === r}
-            className="v2-card flex flex-col items-start gap-1 p-4 text-left sm:p-5"
+            className="v2-card flex flex-col items-start gap-1 text-left"
             style={{
               borderColor: rejim === r ? "var(--v2-cyan-2)" : undefined,
               boxShadow: rejim === r ? "0 0 0 1px var(--v2-cyan-2) inset" : undefined,
@@ -101,7 +99,7 @@ export function Baza({
             }}
           >
             <span className="text-[17px] font-bold text-[var(--v2-ink)] sm:text-[19px]">{ime}</span>
-            <span className="text-[13px] leading-snug text-[var(--v2-muted)]">{pod}</span>
+            <span className="text-[15px] leading-snug text-[var(--v2-muted)]">{pod}</span>
           </button>
         ))}
       </div>
@@ -115,41 +113,41 @@ export function Baza({
         className="w-full rounded-xl border border-[var(--v2-line)] bg-[var(--v2-glass-2)] px-4 py-3 text-[15px] text-[var(--v2-ink)] outline-none placeholder:text-[var(--v2-faint)] focus:border-[var(--v2-cyan-2)]"
       />
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={kat === "all"} className={chip(kat === "all")} onClick={() => setKat("all")}>
+      <div className="pb-hapove">
+        <button type="button" aria-pressed={kat === "all"} className="pb-hap" onClick={() => setKat("all")}>
           Всички
         </button>
         {Object.entries(kategorii).map(([k, ime]) => (
-          <button key={k} type="button" aria-pressed={kat === k} className={chip(kat === k)} onClick={() => setKat(k)}>
+          <button key={k} type="button" aria-pressed={kat === k} className="pb-hap" onClick={() => setKat(k)}>
             {ime}
           </button>
         ))}
       </div>
 
       {rejim === "klient" && (
-        <p className="text-[13.5px] leading-relaxed text-[var(--v2-muted)]">
+        <p className="text-[15.5px] leading-relaxed text-[var(--v2-muted)]">
           Отговорите са на „Вие“, кратки, за да ги пратиш на собственика във Viber. Признаваш честно, не спориш и завършваш
           с лека следваща стъпка: видео отзив или демо с Ивайло.
         </p>
       )}
 
-      <div className="grid gap-3">
+      <div className="pb-vaprosi">
         {vidimi.map((r) => (
-          <details key={`${rejim}-${r.v}`} className="v2-card group p-5" style={{ transform: "none" }}>
-            <summary className="flex cursor-pointer list-none items-start gap-2 text-[15.5px] font-bold leading-snug text-[var(--v2-ink)]">
+          <details key={`${rejim}-${r.v}`} className="v2-card group" style={{ transform: "none" }}>
+            <summary className="flex cursor-pointer list-none items-start gap-3 py-1 text-[17px] font-bold leading-snug text-[var(--v2-ink)]">
               <span className="text-[var(--v2-cyan-2)] group-open:hidden">+</span>
               <span className="hidden text-[var(--v2-cyan-2)] group-open:inline">−</span>
               <span className="flex-1">{rejim === "klient" ? `„${r.v}“` : r.v}</span>
             </summary>
-            <p className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{r.o}</p>
+            <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-[var(--v2-muted)]">{telNaEdinRed(r.o)}</p>
             {r.koi && (
-              <p className="v2-mono mt-3 text-[11px] uppercase tracking-[0.14em] text-[var(--v2-faint)]">Питал го: {r.koi}</p>
+              <p className="pb-izt mt-3">Питал го: {r.koi}</p>
             )}
             {rejim === "klient" && <Kopirai text={r.o} />}
           </details>
         ))}
         {vidimi.length === 0 && (
-          <p className="v2-card p-5 text-[14.5px] text-[var(--v2-muted)]">
+          <p className="v2-card text-[16px] text-[var(--v2-muted)]">
             Няма такъв въпрос още. Пиши ни във Viber и ще го добавим с отговора.
           </p>
         )}

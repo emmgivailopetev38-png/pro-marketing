@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { syncAllSources } from "@/lib/leads/import";
 import { sendEmail } from "@/lib/email/resend";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -24,6 +25,16 @@ export async function GET(request: Request) {
 
   // Only ping admin when something actually arrived
   if (newCount > 0) {
+    // „Пулс“ — приложението на собственика (не хвърля). Лийдове, които webhook-ът е изпуснал.
+    await zapishiPuls({
+      tema: "zapitvane",
+      vazhnost: "vazhno",
+      zaglavie: `${newCount} ${newCount === 1 ? "нов лийд" : "нови лийда"} от Meta (часовият синхрон)`,
+      tekst: result.newLeads.slice(0, 10).map((l) => l.full_name ?? "(без име)").join(", ") || null,
+      url: "/admin/new-leads",
+      dedupe_key: `sinhron:${new Date().toISOString().slice(0, 13)}`,
+    });
+
     const adminTo = (process.env.ALLOWED_ADMIN_EMAILS ?? "")
       .split(",").map((s) => s.trim()).filter(Boolean)[0];
 

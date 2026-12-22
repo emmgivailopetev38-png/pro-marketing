@@ -80,10 +80,10 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           </div>
 
           <div className="relative z-[1] flex flex-col items-start gap-4 md:items-end md:justify-center">
-            <p className="v2-mono text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
+            <p className="v2-mono text-[13px] uppercase tracking-[0.16em] text-[var(--v2-ink)]">
               Готов ли си?
             </p>
-            <Link href="/booking" className="v2-btn v2-btn-primary is-lg">
+            <Link href="/booking" className="v2-btn v2-btn-primary is-lg pm-futar-buton">
               Запази безплатна консултация
               <span className="v2-arrow" aria-hidden>→</span>
             </Link>
@@ -92,8 +92,8 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
         {/* Middle row — 4 columns. Втората колона „Услуги" (текст без връзки,
             повтаряше първата) е свалена на 04.10.2026. */}
-        <div className="mb-12 grid gap-10 border-y border-[var(--v2-line)] py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
+        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 border-y border-[var(--v2-line)] py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10">
+          <div className="col-span-2 md:col-span-1">
             <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
               Контакт
             </h4>
@@ -186,6 +186,11 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 </a>
               </li>
               <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/robot">
+                  Робот-работник
+                </a>
+              </li>
+              <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/narachnik">
                   AI наръчник (PDF)
                 </a>
@@ -203,11 +208,11 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
               Правни
             </h4>
-            <ul className="space-y-2 text-sm">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:block md:space-y-2">
               <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/privacy">
                   Поверителност

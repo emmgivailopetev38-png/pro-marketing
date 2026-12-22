@@ -149,19 +149,21 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
   return (
     <section id="services" className="v2-section">
       <div className="v2-wrap">
-        <div className="v2-head">
-          <span className="v2-eyebrow">Услуги</span>
-          <h2 className="v2-title" lang="bg">
-            {nb("Какво поема AI във фирмата ти")}
-          </h2>
-          <p className="v2-sub">
-            От готови чат агенти до <strong className="font-semibold text-[var(--pm-ink)]">собствен AI CRM</strong> и
-            софтуер по поръчка. Правим точно това, което трябва на бизнеса ти.
-          </p>
-        </div>
+        <div className="pm-usl-glava">
+          <div className="v2-head">
+            <span className="v2-eyebrow">Услуги</span>
+            <h2 className="v2-title" lang="bg">
+              {nb("Какво поема AI във фирмата ти")}
+            </h2>
+            <p className="v2-sub">
+              От готови чат агенти до <strong className="font-semibold text-[var(--pm-ink)]">собствен AI CRM</strong> и
+              софтуер по поръчка. Правим точно това, което трябва на бизнеса ти.
+            </p>
+          </div>
 
-        {/* 20.12.2026 — целият път в 3D: запитване → AI агент → CRM → записана среща */}
-        <Scena3D vid="protses" razmer="lenta" className="pm-usl-protses" />
+          {/* 20.12.2026 — целият път в 3D: запитване → AI агент → CRM → записана среща */}
+          <Scena3D vid="protses" razmer="lenta" className="pm-usl-protses" />
+        </div>
 
         {/* Новата услуга: AI за камерите и касата */}
         <article id="kameri" className="pm-nova scroll-mt-24" aria-labelledby="kameri-title">
