@@ -1,0 +1,163 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createServiceClient } from "@/lib/supabase/service";
+import { hashPassword, verifyPassword } from "@/lib/team/password";
+import { clientIp } from "@/lib/uebinar/capi";
+import { afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
+import { celPoPat } from "@/lib/afiliat/celi";
+import { imeOk, imeilOk, pole, telefon, type Sastoyanie } from "@/lib/afiliat/forma";
+import { nadLimit, nulirai } from "@/lib/afiliat/limiti";
+import { MIN_PAROLA, VHOD_BLOK_MIN, govoriliNa } from "@/lib/afiliat/rules";
+import { tgNovAfiliat } from "@/lib/afiliat/saobshtenia";
+import { zapishiKlient } from "@/lib/afiliat/zapishi";
+
+const MIN = 60_000;
+const PAK = "Нещо не мина. Опитай пак след малко.";
+const IZTEKAL = "Входът ти е изтекъл. Влез пак.";
+const MAX_LINKOVE = 100;
+
+async function ip(): Promise<string> {
+  const h = await headers();
+  return clientIp(h.get("x-forwarded-for"), h.get("x-real-ip")) ?? "bez-ip";
+}
+
+export async function registriraiSe(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const poleta = { ime: pole(fd, "ime", 120), telefon: pole(fd, "telefon", 30), grad: pole(fd, "grad", 60), imeil: pole(fd, "imeil", 160) };
+  const parola = String(fd.get("parola") ?? "");
+  const greshka = (g: string): Sastoyanie => ({ greshka: g, poleta });
+  if (pole(fd, "website", 200)) return greshka(PAK); // капанът за ботове
+  if (!imeOk(poleta.ime)) return greshka("Напиши името и фамилията си.");
+  const t = telefon(poleta.telefon);
+  if (!t) return greshka("Телефонът не изглежда верен. Напиши го като 0888 123 456.");
+  if (!imeOk(poleta.grad)) return greshka("Напиши от кой град си.");
+  if (poleta.imeil && !imeilOk(poleta.imeil)) return greshka("Имейлът не изглежда верен. Може и да го оставиш празен.");
+  if (parola.length < MIN_PAROLA || parola.length > 200) return greshka(`Паролата трябва да е поне ${MIN_PAROLA} знака.`);
+  if (fd.get("uslovia") !== "on") return greshka("Отметни, че приемаш условията на програмата.");
+  if (nadLimit(`reg:${await ip()}`, 5, 60 * MIN)) return greshka("Твърде много опити. Пробвай пак след час.");
+
+  const { data, error } = await createServiceClient()
+    .from("afiliati")
+    .insert({
+      full_name: poleta.ime,
+      phone: t.phone,
+      phone_key: t.key,
+      email: poleta.imeil || null,
+      city: poleta.grad,
+      password_hash: hashPassword(parola),
+      uslovia_at: new Date().toISOString(),
+      last_seen_at: new Date().toISOString(),
+    })
+    .select("id, password_hash")
+    .single();
+  if (error?.code === "23505") return greshka("С този телефон вече има профил. Влез с паролата си.");
+  if (error || !data) {
+    console.error("[afiliat] регистрацията:", error?.message);
+    return greshka(PAK);
+  }
+  const a = data as { id: string; password_hash: string };
+  await sazdaiLink(a.id, "/", "Моят линк");
+  await vlez(a);
+  await tgNovAfiliat({ full_name: poleta.ime, city: poleta.grad, phone: t.phone });
+  redirect("/afiliat");
+}
+
+export async function vlezVProfila(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const poleta = { telefon: pole(fd, "telefon", 30) };
+  const t = telefon(poleta.telefon);
+  if (!t) return { greshka: "Телефонът не изглежда верен. Напиши го като 0888 123 456.", poleta };
+  const klyuch = `vhod:${t.key}:${await ip()}`;
+  const mnogo: Sastoyanie = { greshka: `Твърде много опити. Пробвай пак след ${VHOD_BLOK_MIN} минути.`, poleta };
+  if (nadLimit(klyuch, 8, 15 * MIN)) return mnogo;
+  let a;
+  try {
+    a = await afiliatPoTelefon(t.key);
+  } catch {
+    return { greshka: PAK, poleta };
+  }
+  // Броячът в базата важи на всички инстанции: много грешни пароли подред спират входа за малко.
+  if (a && vhodatESpryan(a)) return mnogo;
+  if (!a || !verifyPassword(String(fd.get("parola") ?? "").slice(0, 200), a.password_hash)) {
+    if (a) await otbelezhiGreshenVhod(a);
+    await new Promise((r) => setTimeout(r, 500));
+    return { greshka: "Грешен телефон или парола.", poleta };
+  }
+  if (!a.enabled) return { greshka: "Профилът ти е спрян. Пиши на Ивайло във Viber.", poleta };
+  nulirai(klyuch);
+  await nuliraiGreshniVhodove(a);
+  await vlez(a);
+  redirect("/afiliat");
+}
+
+export async function izlezOtProfila(): Promise<void> {
+  await izlez();
+  redirect("/afiliat");
+}
+
+export async function zapishi(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const poleta = {
+    ime: pole(fd, "ime", 120),
+    telefon: pole(fd, "telefon", 30),
+    firma: pole(fd, "firma", 120),
+    grad: pole(fd, "grad", 60),
+    deynost: pole(fd, "deynost", 160),
+    belezhka: pole(fd, "belezhka", 2000),
+    koga: pole(fd, "koga", 10),
+  };
+  const greshka = (g: string): Sastoyanie => ({ greshka: g, poleta });
+  const a = await segashen();
+  if (!a) return greshka(IZTEKAL);
+  if (!imeOk(poleta.ime)) return greshka("Напиши името на клиента.");
+  const t = telefon(poleta.telefon);
+  if (!t) return greshka("Телефонът не изглежда верен. Напиши го като 0888 123 456.");
+  if (poleta.belezhka.length < 5) return greshka("Напиши какво си говорихте и какво го интересува.");
+  if (fd.get("saglasie") !== "on") return greshka("Отметни, че човекът знае, че ще му се обадим.");
+
+  const r = await zapishiKlient(a, {
+    ime: poleta.ime,
+    telefon: t.phone,
+    phoneKey: t.key,
+    firma: poleta.firma || null,
+    grad: poleta.grad || null,
+    deynost: poleta.deynost || null,
+    belezhka: poleta.belezhka,
+    govoriliNa: govoriliNa(poleta.koga),
+  });
+  if (!r.ok) return greshka(r.greshka);
+  revalidatePath("/afiliat", "layout");
+  return r.sastoyanie === "priet"
+    ? { ok: true, saobshtenie: "Записан е. Екипът ни ще му се обади, а ти следиш статуса в „Моите клиенти“." }
+    : { ok: true, saobshtenie: "Този човек вече е при нас. Ивайло ще прегледа и ще ти пише." };
+}
+
+export async function novLink(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const a = await segashen();
+  if (!a) return { greshka: IZTEKAL };
+  const cel = celPoPat(pole(fd, "cel", 200));
+  if (!cel) return { greshka: "Избери към коя страница да води линкът." };
+  const etiket = pole(fd, "etiket", 60) || cel.ime;
+  const moi = await linkoveNa(a.id);
+  // „Вземи моя линк“ два пъти за една страница дава същия линк.
+  if (moi.some((l) => l.cel === cel.path && l.etiket === etiket)) return { ok: true, saobshtenie: "Този линк вече го имаш в „Моите линкове“." };
+  if (moi.length >= MAX_LINKOVE) return { greshka: `Имаш ${MAX_LINKOVE} линка. Ползвай някой от тях.` };
+  const l = await sazdaiLink(a.id, cel.path, etiket);
+  if (!l) return { greshka: PAK };
+  revalidatePath("/afiliat", "layout");
+  return { ok: true, saobshtenie: "Линкът е готов.", poleta: { kod: l.kod } };
+}
+
+export async function smeniParola(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const a = await segashen();
+  if (!a) return { greshka: IZTEKAL };
+  if (nadLimit(`parola:${a.id}`, 8, 15 * MIN)) return { greshka: "Твърде много опити. Пробвай пак след 15 минути." };
+  if (!verifyPassword(String(fd.get("stara") ?? "").slice(0, 200), a.password_hash)) return { greshka: "Сегашната парола не е вярна." };
+  const nova = String(fd.get("nova") ?? "");
+  if (nova.length < MIN_PAROLA || nova.length > 200) return { greshka: `Новата парола трябва да е поне ${MIN_PAROLA} знака.` };
+  const password_hash = hashPassword(nova);
+  const { error } = await createServiceClient().from("afiliati").update({ password_hash }).eq("id", a.id);
+  if (error) return { greshka: PAK };
+  await vlez({ id: a.id, password_hash });
+  return { ok: true, saobshtenie: "Паролата е сменена." };
+}

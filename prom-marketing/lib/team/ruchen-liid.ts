@@ -2,6 +2,7 @@ import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { bezAvtomatiki } from "@/lib/leads/afiliat";
 import { RUCHEN_IZVOR, eRuchenLiid, otkadeLabel } from "@/lib/leads/ruchen";
 import { listActiveMembers, listMembers } from "./repository";
 import { routeNewLead } from "./routing";
@@ -43,12 +44,12 @@ export interface Aktyor {
   memberId: string | null;
 }
 
-/** Ръчно вписан ли е картонът — за местата, където имаме само id (Cal.com уебхукът). При грешка — не. */
+/** Вписан на ръка (от екипа или от афилиейт) ли е картонът — за местата, където имаме само id (Cal.com уебхукът). При грешка — не. */
 export async function eRuchenKontakt(sb: Sb, contactId: string | null | undefined): Promise<boolean> {
   if (!contactId) return false;
   try {
     const { data } = await sb.from("contacts").select("source").eq("id", contactId).maybeSingle();
-    return eRuchenLiid((data as { source?: string | null } | null)?.source);
+    return bezAvtomatiki((data as { source?: string | null } | null)?.source);
   } catch {
     return false;
   }
