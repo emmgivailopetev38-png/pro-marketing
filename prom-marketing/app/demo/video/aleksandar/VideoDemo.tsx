@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import st from "./video.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Целият текст е от tekst-lending.md, дума по дума. Нищо не се добавя тук:
    нито числа, нито обещания. „[ден и час]“ и „[ден, час]“ са нарочно места за деня на лайва. */
@@ -402,6 +404,7 @@ export function VideoDemo() {
               <h1 className={st.h1}>
                 Видеото, което сега ти взима 30 минути монтаж, <span className={st.h1Akcent}>готово за около 5</span>
               </h1>
+              <DemoDiorama tema="video" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>
                 С Теодор Стоев се чухте в четвъртък. Ето как ще изглежда при теб: снимаш на телефона както досега, а Claude на компютъра ти реже
                 паузите, слага субтитри, кука в първите 2 секунди, музика и корица. От всеки лайв вади и по няколко къси клипа. Ти само
@@ -430,7 +433,9 @@ export function VideoDemo() {
               </p>
             </div>
 
-            <div className={st.heroVizia} aria-hidden="true">
+            <div className={dk.kolona}>
+              <DemoDiorama tema="video" ton="svetlo" kade="desktop" />
+              <div className={st.heroVizia} aria-hidden="true">
               <Telefon razmer="golyam" relsa>
                 <span className={st.kuka}>{KUKA}</span>
                 <Muzika svir />
@@ -446,6 +451,7 @@ export function VideoDemo() {
                 <Nozhica />
                 2:14 → 0:41
               </span>
+            </div>
             </div>
           </div>
         </header>

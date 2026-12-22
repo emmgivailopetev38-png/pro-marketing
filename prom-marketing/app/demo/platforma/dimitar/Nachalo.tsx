@@ -1,6 +1,8 @@
 import { NESHTA } from "./danni";
 import { Kadar } from "./Kadri";
 import st from "./dimitar.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Началото: резултатът, бутонът към уау-то, малкият колаж на готовата седмица и „Това чухме от теб“.
    Пише се така, че да е безопасно и при препращане (NDA): нищо от концепцията на платформата. */
@@ -24,6 +26,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
           <div>
             <p className={st.zaKogo}>За Димитър · платформа за настаняване</p>
             <h1 className={st.h1}>Всеки ден хотелите научават за платформата ти, на своя език</h1>
+            <DemoDiorama tema="platforma" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Георги Мандаджиев се чухте във вторник. Ето как ще изглежда при теб, с примерни данни и без нищо от твоята
               платформа. Два AI агента: единият прави постовете и видеата, другият води рекламите.
@@ -35,7 +38,9 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
               <b>Следващата стъпка:</b> петък, 18.12, в 14:00, разглеждаме го заедно с Георги и Ивайло Петев.
             </p>
           </div>
-          <figure className={st.kolazh} aria-label="Пример за готова седмица">
+          <div className={dk.kolona}>
+            <DemoDiorama tema="platforma" ton="svetlo" kade="desktop" />
+            <figure className={st.kolazh} aria-label="Пример за готова седмица">
             <p className={st.kolazhZ}>
               <b>Седмицата · 3 поста и 2 видеа</b>
               <span className={st.kolazhGotovo}>готово ✓</span>
@@ -60,6 +65,7 @@ export function Nachalo({ pusni }: { pusni: () => void }) {
             </p>
             <figcaption className={st.kolazhPodpis}>Примерни места и кадри · 🤖 AI видео и текст, одобрени от теб</figcaption>
           </figure>
+          </div>
         </div>
       </header>
 

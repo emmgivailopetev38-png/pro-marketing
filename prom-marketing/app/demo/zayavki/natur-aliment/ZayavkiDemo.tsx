@@ -35,6 +35,8 @@ import { Dokazatelstva, Smetka } from "./Sekcii";
 import { EKRANI, type EkranId, type Sistema } from "./tipove";
 import { useRazgovor } from "./useRazgovor";
 import st from "./zayavki.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Демото за Велизар (Натур Алимент), v2: системата, която получава, пусната за един работен ден.
    Цялото състояние е тук; екраните само четат и викат действията. Всички числа идват от danni.ts. */
@@ -367,7 +369,7 @@ export function ZayavkiDemo() {
         {/* 1. Начало */}
         <header className={st.hero}>
           <div className={`${st.obvivka} ${st.heroMrezha}`}>
-            <div>
+            <div className={dk.gore}>
               <p className={st.nadzaglavie}>
                 <ZelenaTochka />
                 За Велизар · Натур Алимент · производство и разнос на месо
@@ -376,6 +378,7 @@ export function ZayavkiDemo() {
                 AI агент, който всяка сутрин звъни на клиентите ти{" "}
                 <span className={st.h1Akcent}>и взима заявките им</span>
               </h1>
+              <DemoDiorama tema="zayavki" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>
                 С Теодор Стоев се чухте в четвъртък. Досега си чувал агент за
                 недвижими имоти и агент на център за гуми. Този тук говори за
@@ -414,7 +417,9 @@ export function ZayavkiDemo() {
               </p>
             </div>
 
-            <div className={st.heroVizia} aria-hidden="true">
+            <div className={dk.kolona}>
+              <DemoDiorama tema="zayavki" ton="svetlo" kade="desktop" />
+              <div className={st.heroVizia} aria-hidden="true">
               <div className={st.heroTel}>
                 <div className={st.heroEkran}>
                   <p className={st.heroKoi}>Натур Алимент → Грил „Центъра“</p>
@@ -435,6 +440,7 @@ export function ZayavkiDemo() {
                 </div>
               </div>
               <span className={st.stiker}>📞 → 🧾 за 1 разговор</span>
+            </div>
             </div>
           </div>
         </header>
