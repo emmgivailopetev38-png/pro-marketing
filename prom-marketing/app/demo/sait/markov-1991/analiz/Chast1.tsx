@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- снимките са оптимизирани предварително */
 import Link from "next/link";
 import st from "./analiz.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 const IMG = "/demo/markov-1991";
 const KONCEPCIA = "/demo/sait/markov-1991";
@@ -12,8 +14,10 @@ export function Gore() {
         <p className={st.lentaGore}>
           <b>ProMarketing</b> · анализ за Марков 1991 · 16.12.2026
         </p>
+        <DemoDiorama tema="mesarnica" ton="tamno" kade="desktop" className={dk.plava} />
         <img className={st.logo} src={`${IMG}/logo.webp`} alt="Логото на Марков 1991" width={420} height={294} fetchPriority="high" />
         <h1 className={st.h1}>Жоро, ето какво видяхме</h1>
+        <DemoDiorama tema="mesarnica" ton="tamno" kade="telefon" className={dk.podH1} />
         <p className={st.vavod}>
           Прегледахме сайта ви, отзивите в Google и 10 месарници в България. Хората ви обичат. Сайтът още не го показва.
         </p>

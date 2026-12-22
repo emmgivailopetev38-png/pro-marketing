@@ -7,6 +7,8 @@ import { Rama, type Deistvie } from "./Rama";
 import { Avatar } from "./Telefoni";
 import { Chuhme, Nakratko, Promyana, Vrazva } from "./SekciiA";
 import { Krai, Podpis, Posle, Vaprosi } from "./SekciiB";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 type Cyalo = { s: Sastoyanie; run: number };
 
@@ -61,6 +63,7 @@ export function FitnesDemo() {
           <div>
             <p className={st.nadzaglavie}>За собственика на fitnesdobavki.bg и фитнеса в Казанлък</p>
             <h1 className={st.h1}>Фитнесът пуска само хората, които си одобрил</h1>
+            <DemoDiorama tema="fitnes" ton="svetlo" kade="telefon" className={dk.podH1} />
             <p className={st.podzaglavie}>
               С Теодор Стоев се видяхте на 11.12. Ето как ще изглежда при теб: новият човек пуска молба със селфи от телефона,
               ти натискаш „Одобри“, той плаща с карта и влиза с QR код. Без чипове на ръка и без човек на входа.
@@ -72,7 +75,9 @@ export function FitnesDemo() {
             </div>
             <p className={st.sledvashta}>Следващата стъпка: Теодор Стоев ще ти се обади, за да видите вратите на входа.</p>
           </div>
-          <div className={st.heroKarta} aria-hidden>
+          <div className={dk.kolona}>
+            <DemoDiorama tema="fitnes" ton="svetlo" kade="desktop" />
+            <div className={st.heroKarta} aria-hidden>
             <div className={st.heroIzvestie}>🔔 Нова молба · {NOV.molbaV}</div>
             <div className={st.molbaKarta}>
               <Avatar inic={NOV.inic} golyam />
@@ -86,6 +91,7 @@ export function FitnesDemo() {
               <span className={st.kraiSvetlina} />
               <b>Вратата го пуска · {NOV.vlyazalV}</b>
             </div>
+          </div>
           </div>
         </div>
       </header>

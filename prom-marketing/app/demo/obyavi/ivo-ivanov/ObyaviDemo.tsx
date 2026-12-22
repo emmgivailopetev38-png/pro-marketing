@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import st from "./obyavi.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* Целият текст е от tekst-lending.md, дума по дума. Нищо не се добавя тук:
    нито числа, нито обещания. „[твоят телефон]“ е нарочно място за телефона. */
@@ -240,6 +242,7 @@ export function ObyaviDemo() {
             <div>
               <p className={st.nadzaglavie}>За Иво · имоти и автомобили</p>
               <h1 className={st.h1}>30 обяви на ден във Facebook групите, без човек да седи по час над тях</h1>
+              <DemoDiorama tema="obyavi" ton="svetlo" kade="telefon" className={dk.podH1} />
               <p className={st.podzaglavie}>
                 С Теодор Стоев се чухте в четвъртък. Ето как ще изглежда при теб: Claude взима обявите ти от imot.bg и mobile.bg, качва ги в
                 10–15-те групи, подновява ги през ден и отговаря на първите въпроси. Сериозните купувачи звънят директно на теб.
@@ -250,7 +253,9 @@ export function ObyaviDemo() {
                 </a>
               </div>
             </div>
-            <aside className={st.sreshta} aria-label="Следващият ни разговор">
+            <div className={dk.kolona}>
+              <DemoDiorama tema="obyavi" ton="svetlo" kade="desktop" />
+              <aside className={st.sreshta} aria-label="Следващият ни разговор">
               <span className={st.sreshtaIkona} aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="26" height="26">
                   <rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -263,6 +268,7 @@ export function ObyaviDemo() {
                 <p className={st.sreshtaLink}>същият линк в Google Meet</p>
               </div>
             </aside>
+            </div>
           </div>
         </header>
 

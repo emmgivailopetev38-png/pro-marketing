@@ -6,6 +6,8 @@ import { dopalni, vsichkoGotovo } from "./brif";
 import { Telefon, type Ekran } from "./Telefon";
 import { PRAZNI, PRIMERNI, type Otgovori } from "./vaprosi";
 import st from "./klient.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 type Pogled = "klient" | "kk";
 
@@ -60,8 +62,10 @@ export function KlientPortal({ brif }: { brif: boolean }) {
             <Telefon ekran={ekran} setEkran={setEkran} kod={kod} setKod={setKod} otg={otg} setOtg={setOtg}
               sek={sek} setSek={setSek} primerno={primerno} kamBrif={otvori} />
             <p className={st.dreben}>▶ Симулация. Отговорите живеят само в този прозорец.</p>
+            <DemoDiorama tema="apartament" kade="telefon" className={dk.podH1} />
           </div>
           <div className={st.brifKol} data-skrito={pogled === "klient" ? "1" : undefined}>
+            <DemoDiorama tema="apartament" kade="desktop" className={dk.podH1} />
             <Brif otg={otg} analiz={analiz} setAnaliz={setAnaliz} otvori={otvori} dopalneno={dopalneno} />
           </div>
         </div>

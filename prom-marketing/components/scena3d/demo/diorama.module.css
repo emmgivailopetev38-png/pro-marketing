@@ -1,0 +1,113 @@
+/* Рамката на диорамата. Височината е твърда: страницата не подскача. */
+.ramka {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  height: clamp(250px, 72vw, 296px);
+  --d3-fon: radial-gradient(120% 95% at 50% 34%, #ffffff 0%, #f1efeb 52%, #dcd8d1 100%);
+  --d3-rab: rgba(32, 38, 44, 0.1);
+  --d3-ink: #1d252c;
+  --d3-hap: rgba(255, 255, 255, 0.93);
+}
+.tamno {
+  --d3-fon: radial-gradient(120% 95% at 50% 36%, #4a5158 0%, #2b3036 50%, #15181c 100%);
+  --d3-rab: rgba(255, 255, 255, 0.14);
+}
+.scena {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--d3-ink);
+  background: var(--d3-fon);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--d3-rab), 0 18px 40px -24px rgba(10, 16, 22, 0.45);
+}
+.kadar, .platno, .nadpisi { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kadar { object-fit: contain; max-width: none; transition: opacity 0.45s ease; }
+.platno { opacity: 0; transition: opacity 0.45s ease; }
+.ramka[data-sastoyanie="zhivo"] .platno { opacity: 1; }
+.ramka[data-sastoyanie="zhivo"] .kadar { opacity: 0; }
+.nadpisi { pointer-events: none; opacity: 0; transition: opacity 0.5s ease 0.2s; }
+.ramka[data-sastoyanie="zhivo"] .nadpisi { opacity: 1; }
+
+.etiket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 8px 5px;
+  margin-top: -9px;
+  border-radius: 7px;
+  background: var(--d3-hap);
+  color: var(--d3-ink);
+  font: 680 11.5px/1.15 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(12, 18, 24, 0.18), 0 4px 10px -4px rgba(12, 18, 24, 0.3);
+  will-change: transform;
+}
+.etiket::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 9px;
+  margin-left: -0.75px;
+  background: var(--d3-hap);
+}
+
+.kopcheta { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.kopche {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--d3-hap);
+  color: var(--d3-ink);
+  font: 650 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(12, 18, 24, 0.2);
+}
+.kopche[aria-pressed="true"] { background: #1d252c; color: #fff; }
+.kopche:focus-visible { outline: 2px solid #2f7df6; outline-offset: 2px; }
+
+.golyam { position: fixed; z-index: 2147483000; width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+.golyam .etiket { font-size: 13px; padding: 6px 10px 7px; }
+.golyam .kopcheta { right: 0; left: 0; bottom: max(18px, env(safe-area-inset-bottom)); justify-content: center; }
+.golyam .kopche { min-height: 44px; padding: 0 14px; font-size: 13px; }
+.golyam .golemina { background: #1d252c; color: #fff; }
+
+@media (min-width: 960px) {
+  .ramka { height: 340px; }
+  .ramka.telefon { display: none; }
+  .etiket { font-size: 12.5px; }
+}
+@media (max-width: 959.98px) {
+  .ramka.desktop { display: none; }
+}
+@media (max-width: 420px) {
+  .etiket { font-size: 11px; padding: 3px 7px 4px; }
+  .golyam .kopcheta { gap: 5px; }
+  .golyam .kopche { padding: 0 11px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kadar, .platno, .nadpisi { transition: none; }
+}
+@media print {
+  .ramka { display: none; }
+}

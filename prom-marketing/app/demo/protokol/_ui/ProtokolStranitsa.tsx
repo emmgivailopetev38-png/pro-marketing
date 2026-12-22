@@ -6,6 +6,8 @@ import { ProtokolKlient } from "./ProtokolKlient";
 import { FirmenoLogo } from "./Znak";
 import type { DemoKontakt } from "../../demo-kontakt";
 import st from "./protokol.module.css";
+import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
+import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /**
  * Общата рамка на двете страници: цветовете на фирмата, приложението, „Как ще работи при вас“.
@@ -21,6 +23,7 @@ export function ProtokolStranitsa({ firma, kontakt }: { firma: Firma; kontakt?: 
         {firma.personalizirana ? `${firma.kratko}: протоколи за абонаментно обслужване` : "Протокол за абонаментно обслужване на пожароизвестителна система"}
       </h1>
       <div className={st.demoLenta}>Демо от ProMarketing · всичко остава на този телефон</div>
+      <DemoDiorama tema="protokol" kade="telefon" className={dk.nadPrilozhenie} />
       <div className={st.izgled}>
         <section className={st.uvod} aria-label="Накратко">
           <FirmenoLogo firma={firma} razmer={64} />
@@ -29,6 +32,7 @@ export function ProtokolStranitsa({ firma, kontakt }: { firma: Firma; kontakt?: 
             Техникът отмята проверките по EN 54-14, клиентът подписва с пръст
             {adresati.length ? " и подписаният PDF тръгва по имейл още от обекта." : " и PDF-ът е готов още на обекта."}
           </p>
+          <DemoDiorama tema="protokol" kade="desktop" className={dk.podH1} />
           <ol className={st.uvodStapki}>
             <li>
               <b>1</b>Обект и вид обслужване: 1М, 3М или ГО
