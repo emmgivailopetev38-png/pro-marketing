@@ -3,7 +3,7 @@
    Данните: lib/site/uspehi.ts (числа с дата, видеа с AI етикет, истински кадри). */
 
 import type { Vid3D } from "@/components/scena3d/Scena3D";
-import { Glava3D } from "@/components/scena3d/Glava3D";
+import { Glava3D, Panel3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -71,6 +71,7 @@ export default function UspehiPage() {
               <p className="v2-eyebrow">Видеа</p>
               <h2 className="v2-title-plain">Системата в действие</h2>
               <p className="v2-sub">Как AI отговаря на клиентите ти, звъни на новото запитване до минути и ти дава пълен отчет — с глас. Видеата с AI глас са обозначени в самото видео.</p>
+              <Panel3D vid="video" className="mt-6" />
             </div>
             <div className="pb-red">
               {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => <VideoKarta key={v.slug} v={v} kade="uspehi" />)}

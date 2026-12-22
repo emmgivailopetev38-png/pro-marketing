@@ -327,16 +327,16 @@ export default function NarachnikPage() {
               AI наръчник за <em>собственика</em>
             </h1>
             <p className="deck">{PODNASLOV}</p>
+            <div className="byline">
+              <a className="btn noprint" href={PDF_PATH} download>
+                Изтегли PDF ↓
+              </a>
+              <a className="btn ghost noprint" href={BOOKING}>
+                Безплатен разговор · 60 мин
+              </a>
+              <span>За собственици на малки и средни фирми · на прост български</span>
+            </div>
           </Glava3D>
-          <div className="byline">
-            <a className="btn noprint" href={PDF_PATH} download>
-              Изтегли PDF ↓
-            </a>
-            <a className="btn ghost noprint" href={BOOKING}>
-              Безплатен разговор · 60 мин
-            </a>
-            <span>За собственици на малки и средни фирми · на прост български</span>
-          </div>
 
           <nav className="toc" aria-label="Съдържание">
             <h2>Съдържание</h2>

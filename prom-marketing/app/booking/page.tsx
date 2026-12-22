@@ -48,7 +48,7 @@ export default async function BookingPage() {
       <main data-v2>
         <section className="v2-section vc-geroy vc-meko">
           <div className="v2-wrap">
-            <Glava3D vid="sreshta" className="is-geroy">
+            <Glava3D vid="sreshta" className="is-geroy is-samo-pk">
               <span className="v2-eyebrow">Резервация</span>
               <h1 className="pm-hero-h1 max-w-[19ch] md:max-w-[24ch]">
                 Запази <span className="v2-grad">60 мин</span> консултация с екипа на Ивайло

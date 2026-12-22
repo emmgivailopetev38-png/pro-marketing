@@ -120,8 +120,8 @@ export function KonsultaciaUebinar() {
                     </li>
                   ))}
                 </ul>
-                <h3 className="nzk-ne-zaglavie">За кого не е</h3>
               </Glava3D>
+              <h3 className="nzk-ne-zaglavie">За кого не е</h3>
               <ul className="nzk-spisak nzk-ne">
                 <li>
                   <span className="nzk-znak" aria-hidden>

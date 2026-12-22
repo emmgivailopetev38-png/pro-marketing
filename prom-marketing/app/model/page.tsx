@@ -9,7 +9,7 @@ const VID: Record<SekciaModel, Vid3D> = {
   vrazki: "integracii",
   sloeve: "niva",
   yadro: "crm",
-  dobavki: "podarak",
+  dobavki: "glas",
   sistema: "protses",
   paketi: "klienti",
   vnedryavane: "spisak",

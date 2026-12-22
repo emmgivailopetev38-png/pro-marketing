@@ -1,3 +1,4 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import {
   Bot,
   Mail,
@@ -178,6 +179,7 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
             <p className="pm-nova-note mt-4">
               Настройваме системата съобразно правилата за видеонаблюдение и лични данни (GDPR).
             </p>
+            <Panel3D vid="kameri" ton="noshtno" className="mt-6" />
           </div>
           <div>
             <ul>

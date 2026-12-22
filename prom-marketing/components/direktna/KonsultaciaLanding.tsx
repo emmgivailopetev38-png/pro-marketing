@@ -97,8 +97,8 @@ export function KonsultaciaLanding() {
                 </li>
               ))}
             </ul>
-            <h3 className="mt-7 text-sm font-semibold uppercase tracking-[0.15em] text-[#8f8f99]">За кого не е</h3>
           </Glava3D>
+          <h3 className="mt-7 text-sm font-semibold uppercase tracking-[0.15em] text-[#8f8f99]">За кого не е</h3>
           <ul className="mt-3 space-y-2.5">
             <li className="flex gap-3 text-[15px] text-[#a1a1aa]">
               <span className="text-[#f87171]">✕</span>

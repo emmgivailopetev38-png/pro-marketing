@@ -1,4 +1,4 @@
-import { Glava3D } from "@/components/scena3d/Glava3D";
+import { Glava3D, Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -29,7 +29,7 @@ export default function SreshtaPage() {
       <main data-v2>
         <section className="v2-section vc-geroy vc-meko">
           <div className="v2-wrap">
-            <Glava3D vid="sreshta" className="is-geroy">
+            <Glava3D vid="sreshta" className="is-geroy is-samo-pk">
               <span className="v2-eyebrow">Среща с Ивайло</span>
               <h1 className="pm-hero-h1">
                 Избери <span className="v2-grad">час</span>
@@ -51,6 +51,8 @@ export default function SreshtaPage() {
                 Календарът не се вижда? Отвори го директно →
               </a>
             </div>
+            {/* Телефон: календарът е пръв, макетът слиза под него. */}
+            <Panel3D vid="sreshta" className="is-samo-tel mt-8" />
           </div>
         </section>
       </main>

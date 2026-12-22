@@ -183,7 +183,7 @@ export default function ObucheniaSVaucherPage() {
 
         <section id="kontakti" className="v2-section">
           <div className="v2-wrap">
-            <Glava3D vid="obratno" className="is-krai">
+            <Glava3D vid="obratno" ton="noshtno" className="is-krai">
               <div className="grid gap-3">
                 <p className="v2-eyebrow">Контакти</p>
                 <h2 className="v2-title-plain">ПроМаркетинг ЕООД</h2>

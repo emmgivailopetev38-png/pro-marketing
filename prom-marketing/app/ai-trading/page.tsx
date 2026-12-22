@@ -21,8 +21,8 @@ export default function AiTradingPage() {
         <TradingDeck
           sceni={{
             geroy: <Panel3D vid="borsa" ton="tamno" />,
-            flot: <Panel3D vid="protses" ton="tamno" />,
-            kak: <Panel3D vid="filtar" ton="tamno" />,
+            flot: <Panel3D vid="smetka" ton="tamno" />,
+            kak: <Panel3D vid="spisak" ton="tamno" />,
             krai: <Panel3D vid="narachnik" ton="tamno" />,
           }}
         />

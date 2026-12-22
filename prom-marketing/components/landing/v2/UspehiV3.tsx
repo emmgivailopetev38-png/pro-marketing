@@ -33,7 +33,7 @@ export function UspehiV3() {
       {/* 20.12.2026 — бавна зелена аврора на тъмния фон (app/v2/zhivo.css) */}
       <div aria-hidden className="pm-zh-avrora"><span /><span /></div>
       <div className="v2-wrap">
-        <Glava3D vid="uspeh">
+        <Glava3D vid="uspeh" ton="noshtno">
           <div className="v2-head" style={{ marginBottom: "clamp(24px, 4vw, 40px)" }}>
             <p className="v2-eyebrow">Успехи</p>
             <h2 className="v2-title-plain">Резултати, които се виждат</h2>
