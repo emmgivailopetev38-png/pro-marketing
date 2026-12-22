@@ -36,11 +36,11 @@ export default async function OtziviSreshtiGrupaPage({ params }: Params) {
   return (
     <Shell>
       <Glava title={g.ime} />
-      <section className="v2-section" style={{ paddingBlock: "clamp(16px, 3vw, 32px)" }}>
+      <section className="v2-section">
         <div className="v2-wrap">
           <Mreja klipove={klipove} eagerPurvi={2} />
-          <p className="mt-8 text-[15px]">
-            <Link href={PAT_VSICHKI} style={{ color: "var(--v2-cyan)" }} className="font-semibold underline-offset-2 hover:underline">
+          <p className="mt-10">
+            <Link href={PAT_VSICHKI} className="pm-link">
               Виж всички {nalichni.length} клипа →
             </Link>
           </p>

@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { toE164 } from "@/lib/cal/create-booking";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { escapeHtml } from "@/lib/email/escape";
@@ -81,10 +82,12 @@ ${mode === "manual" && detail ? `<p style="margin:12px 0 0;color:#6b7772;font-si
       ? `📞 Коста звъни на <b>${d.name.replace(/</g, "&lt;")}</b> · ${to}${d.business ? ` · ${d.business.replace(/</g, "&lt;")}` : ""}\n<a href="${crm}">Картонът</a>`
       : `☎️ <b>ЗВЪННИ МУ</b> — ${d.name.replace(/</g, "&lt;")} · ${to} иска обаждане от Коста (${why}), а набирането не тръгна${detail ? `: ${detail.replace(/</g, "&lt;")}` : ""}\n<a href="${crm}">Картонът</a>`;
 
-  const [mail] = await Promise.all([sendEmail({ to: owner, subject, html, text }), sendTelegram(tg)]);
+  const [mail] = await Promise.all([sendEmail({ to: owner, subject, html, text }), sendTelegram(tg, { puls: { tema: "zapitvane", vazhnost: "vazhno", url: contactId ? `/admin/clients/${contactId}` : "/admin" } })]);
   if (mail.error) {
     console.error("[voice/public/callback] имейлът не тръгна", mail.error);
-    await sendTelegram(`⚠️ Имейлът за обаждането на ${d.name.replace(/</g, "&lt;")} не тръгна: ${mail.error.replace(/</g, "&lt;")}`);
+    await sendTelegram(`⚠️ Имейлът за обаждането на ${d.name.replace(/</g, "&lt;")} не тръгна: ${mail.error.replace(/</g, "&lt;")}`, {
+      puls: { tema: "sistema", vazhnost: "normalno" },
+    });
   }
 }
 
@@ -135,6 +138,8 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[voice/public/callback] lead хвърли", err);
   }
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Никога не хвърля.
+  await zakachiOtLink(contactId);
 
   // Същите тавани като при бутона: това обаждане също харчи минути.
   const seat = await openVoiceSession({ email: d.email, phone: to, ip: clientIp(request), contactId, channel: "obratno" });

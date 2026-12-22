@@ -7,7 +7,8 @@ import { B, F, K, S, Ten } from "./prim";
 import { Av, Balon, Chip, Kalendar, Kontakt, Red, Tel } from "./ui";
 import type { Scena } from "./sceni-tip";
 
-/* съдържание: от AI излизат пост, статия и видео */
+/* съдържание: от AI излизат пост, статия и видео
+   (22.12.2026: картите са по-високо над масата, иначе тя реже етикетите им наполовина) */
 export const sadarjanie: Scena = {
   pw: 210,
   pd: 170,
@@ -18,7 +19,7 @@ export const sadarjanie: Scena = {
       <S x={150} y={150} z={16} w={36} h={26}>
         <Chip c="s3-chip-ai">AI</Chip>
       </S>
-      <S x={30} y={150} z={4} w={74} h={96} c="s3-format s3-f-0" i={0}>
+      <S x={30} y={150} z={22} w={74} h={96} c="s3-format s3-f-0" i={0}>
         <span className="s3-post">
           <i className="s3-post-snimka" />
           <span className="s3-post-red">
@@ -29,7 +30,7 @@ export const sadarjanie: Scena = {
         </span>
         <Chip c="s3-chip-mal s3-chip-dolu">Пост</Chip>
       </S>
-      <S x={105} y={105} z={14} w={74} h={96} c="s3-format s3-f-1" i={1}>
+      <S x={105} y={105} z={26} w={74} h={96} c="s3-format s3-f-1" i={1}>
         <span className="s3-statiya">
           <i className="s3-statiya-zaglavie" />
           <Red d={95} />
@@ -40,7 +41,7 @@ export const sadarjanie: Scena = {
         </span>
         <Chip c="s3-chip-mal s3-chip-dolu">Статия</Chip>
       </S>
-      <S x={180} y={60} z={4} w={74} h={96} c="s3-format s3-f-2" i={2}>
+      <S x={180} y={60} z={22} w={74} h={96} c="s3-format s3-f-2" i={2}>
         <span className="s3-video">
           <i className="s3-video-play" />
           <i className="s3-video-lenta" />
@@ -59,7 +60,7 @@ export const marketing: Scena = {
   telo: (
     <>
       <Ten x={46} y={96} w={74} d={30} />
-      <S x={46} y={96} z={0} w={74} h={84} c="s3-reklama-s">
+      <S x={46} y={96} z={20} w={74} h={84} c="s3-reklama-s">
         <span className="s3-reklama">
           <i className="s3-post-snimka" />
           <Red d={85} />
@@ -269,7 +270,7 @@ export const niva: Scena = {
       {STAPALA.map((s, i) => (
         <Fragment key={s.ime}>
           <K x={s.x} y={44} w={56} d={66} h={s.h} t={s.t} />
-          <S x={s.x + 28} y={112} z={0} w={104} h={28} c={`s3-p${["05", "38", "70"][i]}`}>
+          <S x={s.x + 28} y={112} z={0} w={104} h={28} c={`s3-p${["05", "38", "70"][i]}`} st={{ "--kam": 72 }}>
             <Chip c={i === 2 ? "s3-chip-ai" : "s3-chip-mal"}>{s.ime}</Chip>
           </S>
         </Fragment>

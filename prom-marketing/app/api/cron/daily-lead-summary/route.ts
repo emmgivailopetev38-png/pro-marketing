@@ -8,6 +8,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { syncAllSources } from "@/lib/leads/import";
 import { sendEmail } from "@/lib/email/resend";
 import { buildDailyCrmReport } from "@/lib/email/daily-crm-report";
+import { denSofia } from "@/lib/puls/rules";
+import { zapishiPuls } from "@/lib/puls/zapis";
+import { loadDashboard } from "@/lib/team/dashboard";
 import { engagementSummary, loadEngagement } from "@/lib/crm/email-replies";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +64,17 @@ function automationSummary(sequence: SeqOut, warm: WarmOut): { html: string; tex
   </div>`;
   const text = `\n\n✉️ АВТОМАТИЧНИТЕ ПИСМА ТАЗИ СУТРИН\n${cold}\n${warmLine}${warmCounts ? `\n${warmCounts}` : ""}${warmList.length ? `\n${warmList.map((l) => `  ${l}`).join("\n")}` : ""}\n`;
   return { html, text };
+}
+
+/** Вчерашните числа за Пулс; null = таблото не се зареди, обзорът излиза без тях. */
+async function chislaVchera(): Promise<{ liidove: number; nabirania: number; zapisani: number } | null> {
+  try {
+    const d = await loadDashboard({ viewer: { kind: "owner" }, p: "vchera" });
+    const n = (k: string) => d.kpi.find((x) => x.key === k)?.value ?? 0;
+    return { liidove: n("liidove"), nabirania: n("nabirania"), zapisani: n("zapisani") };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -155,6 +169,26 @@ export async function GET(request: Request) {
     subject: report.subject,
     html: report.html + auto.html + engaged.html + tidySummary.html,
     text: report.text + auto.text + engaged.text + tidySummary.text,
+  });
+
+  // Пулс: числата са от таблото на екипа — същите, които се виждат в /ekip/dashboard.
+  const st = report.stats;
+  const vchera = await chislaVchera();
+  await zapishiPuls({
+    tema: "obzor",
+    vazhnost: "normalno",
+    zaglavie: `Сутрешен обзор: ${vchera ? `${vchera.liidove} нови лийда вчера, ` : ""}${st.todayBookings} срещи днес`,
+    tekst: [
+      `За звънене днес: ${st.todayFollowups} · просрочени: ${st.overdueFollowups}`,
+      vchera ? `Вчера: ${vchera.nabirania} набирания, ${vchera.zapisani} записани срещи` : null,
+      `Просрочени фактури: ${st.overdueInvoices}`,
+      emailResult.error ? "⚠️ Писмото с отчета не тръгна" : "Целият отчет е в пощата ти",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    url: "/admin",
+    izvor: "cron",
+    dedupe_key: `obzor:${denSofia()}`,
   });
 
   return NextResponse.json({

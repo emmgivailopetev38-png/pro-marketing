@@ -172,7 +172,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
     >
       <nav
         className={cn(
-          "v2-glow flex w-full max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2.5 transition-all duration-300 sm:px-4 md:px-5",
+          "v2-glow flex w-full max-w-[1240px] items-center justify-between gap-2 rounded-full xl:gap-5 px-3 py-2.5 transition-all duration-300 sm:px-4 md:px-5",
           light
             ? "border"
             : scrolled || explore
@@ -316,7 +316,8 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 за цел, която се натиска с пръст. */}
             <span className="sm:hidden">Среща</span>
             <span className="hidden sm:inline">Запази среща</span>
-            <span aria-hidden className="v2-arrow">→</span>
+            {/* на 360 px стрелката избутваше логото под бутона */}
+            <span aria-hidden className="v2-arrow max-[374px]:hidden">→</span>
           </button>
           <button
             type="button"

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Crown, Mail } from "lucide-react";
+import { Check, CheckCircle2, Crown, Mail } from "lucide-react";
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { PurchasePixel } from "@/components/webinar/PurchasePixel";
 import { OFFERS } from "@/lib/webinar/config";
@@ -24,78 +27,69 @@ export default async function KursUspehPage({
   const { stage, product, session_id } = await searchParams;
   const isMentorship = stage === "mentorship";
   const m = OFFERS.mentorship;
-  const saving = m.priceEur - m.upgradePriceEur;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg-void)] px-6 py-20 text-white">
-      <PurchasePixel product={product} sessionId={session_id} />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(80vw 60vh at 50% 15%, rgba(34,211,238,0.12), transparent 60%), radial-gradient(70vw 50vh at 85% 90%, rgba(124,58,237,0.14), transparent 60%)",
-        }}
-      />
-      <div className="relative w-full max-w-xl space-y-6">
-        <div className="rounded-[28px] border border-cyan-400/25 bg-[rgba(7,10,22,0.85)] p-8 shadow-[0_0_90px_-20px_rgba(34,211,238,0.4)] backdrop-blur-xl md:p-10">
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-9 w-9 text-cyan-300" />
-            <h1 className="text-2xl font-bold md:text-3xl">
-              {isMentorship ? "Добре дошъл в менторската програма! 🚀" : "Поздравления — вътре си! 🎉"}
-            </h1>
-          </div>
-          <p className="mt-4 flex items-start gap-3 text-[15px] text-slate-300">
-            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-cyan-300" />
-            <span>
-              Плащането е прието. До минути ще получиш имейл с достъпа и следващите стъпки
-              {isMentorship ? " — включително линк за първата ни 1-на-1 сесия." : "."}
-              {" "}Ако не го виждаш, провери „Спам/Промоции”.
-            </span>
-          </p>
-        </div>
-
-        {!isMentorship && (
-          <div className="relative overflow-hidden rounded-[28px] border border-violet-400/35 bg-[linear-gradient(150deg,rgba(124,58,237,0.16),rgba(34,211,238,0.06))] p-8 md:p-10">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full"
-              style={{ background: "radial-gradient(circle, rgba(124,58,237,0.35), transparent 70%)" }}
-            />
-            <p className="inline-flex items-center gap-2 rounded-full border border-violet-300/40 bg-[rgba(124,58,237,0.15)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-violet-200">
-              <Crown className="h-3.5 w-3.5" /> Еднократна оферта · само за купилите курса
-            </p>
-            <h2 className="mt-4 text-2xl font-bold leading-snug">
-              Ъпгрейд към „{m.name}” с кредит от курса
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
-              {m.tagline} Доплащаш само{" "}
-              <strong className="text-violet-200">разликата</strong>, защото курсът ти се
-              признава като кредит. Това условие се предлага само на тази страница.
-            </p>
-            <ul className="mt-5 space-y-2 text-[15px] text-slate-300">
-              <li>• 16 лични 1-на-1 сесии — изграждаме твоята система заедно</li>
-              <li>• Преглед на твоите реални кампании, фунии и автоматизации</li>
-              <li>• Директна връзка с ментора между сесиите</li>
-            </ul>
-            <div className="mt-7">
-              <CheckoutButton product="mentorship-upgrade">
-                Взимам ъпгрейда
-              </CheckoutButton>
+    <div data-v2 className={PM_KLAS}>
+      <NavbarV2 light />
+      <main data-v2>
+        <PurchasePixel product={product} sessionId={session_id} />
+        <section className="v2-section vc-geroy vc-meko">
+          <div className="v2-wrap grid !max-w-[820px] gap-5">
+            <div className="v2-card p-[clamp(22px,3vw,40px)]">
+              <CheckCircle2 className="h-12 w-12 text-[var(--pm-g)]" aria-hidden />
+              <h1 className="v2-title-plain !mt-4 !text-[clamp(27px,2vw+18px,40px)]">
+                {isMentorship ? "Добре дошъл в менторската програма! 🚀" : "Поздравления — вътре си! 🎉"}
+              </h1>
+              <p className="mt-5 flex items-start gap-3 text-[17px] leading-relaxed text-[var(--pm-mut)]">
+                <Mail className="mt-1 h-5 w-5 shrink-0 text-[var(--pm-g)]" aria-hidden />
+                <span>
+                  Плащането е прието. До минути ще получиш имейл с достъпа и следващите стъпки
+                  {isMentorship ? " — включително линк за първата ни 1-на-1 сесия." : "."}
+                  {" "}Ако не го виждаш, провери „Спам/Промоции”.
+                </span>
+              </p>
             </div>
-            <p className="mt-4 text-sm text-slate-500">
-              Или продължи само с курса — той е напълно самостоятелен.{" "}
-              <Link href="/mentor" className="underline underline-offset-2 hover:text-slate-300">
-                Детайли за програмата
-              </Link>
-            </p>
-          </div>
-        )}
 
-        <p className="text-center text-xs text-slate-600">
-          Въпрос? Пиши ни на promarketing.pw — отговаряме бързо.
-        </p>
-      </div>
-    </main>
+            {!isMentorship && (
+              <div className="pm-tamno rounded-[14px] p-[clamp(22px,3vw,40px)]">
+                <p className="vc-etiket flex items-start gap-2">
+                  <Crown className="mt-px h-4 w-4 shrink-0" aria-hidden /> Еднократна оферта · само за купилите курса
+                </p>
+                <h2 className="v2-title-plain !text-[clamp(24px,1.6vw+16px,34px)]">
+                  Ъпгрейд към „{m.name}” с кредит от курса
+                </h2>
+                <p className="mt-4 text-[17px] leading-relaxed text-[var(--v2-muted)]">
+                  {m.tagline} Доплащаш само{" "}
+                  <strong className="text-[var(--v2-cyan)]">разликата</strong>, защото курсът ти се
+                  признава като кредит. Това условие се предлага само на тази страница.
+                </p>
+                <ul className="vc-spisak">
+                  {[
+                    "16 лични 1-на-1 сесии — изграждаме твоята система заедно",
+                    "Преглед на твоите реални кампании, фунии и автоматизации",
+                    "Директна връзка с ментора между сесиите",
+                  ].map((t) => (
+                    <li key={t}>
+                      <Check aria-hidden />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8">
+                  <CheckoutButton product="mentorship-upgrade">Взимам ъпгрейда</CheckoutButton>
+                </div>
+                <p className="vc-malki mt-5">
+                  Или продължи само с курса — той е напълно самостоятелен.{" "}
+                  <Link href="/mentor">Детайли за програмата</Link>
+                </p>
+              </div>
+            )}
+
+            <p className="vc-malki text-center">Въпрос? Пиши ни на promarketing.pw — отговаряме бързо.</p>
+          </div>
+        </section>
+      </main>
+      <FooterV2 light />
+    </div>
   );
 }

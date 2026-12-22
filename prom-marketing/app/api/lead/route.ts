@@ -15,6 +15,7 @@
  *     който браузърът праща с fbq('track','Lead') — Meta го брои веднъж.
  * Защита: скрито поле + лек таван на заявките от един IP.
  */
+import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -30,6 +31,7 @@ import { giveToTeam } from "@/lib/team/assign";
 import { ivailoClaimFor } from "@/lib/team/ivailo";
 import { reLeadVerdict } from "@/lib/team/relead-rules";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { denSofia } from "@/lib/puls/rules";
 import { escapeHtml } from "@/lib/text/escape";
 import { PROGRAMA } from "@/lib/site/programa";
 import { emailKeyFromParam, nurtureV2 } from "@/lib/email/nurture-rules";
@@ -224,6 +226,9 @@ export async function POST(request: Request) {
   if (actErr) console.error("[api/lead] activity insert", actErr.message);
   const activityId = (act as { id: string } | null)?.id ?? null;
 
+  // Дошъл ли е през линк на афилиейт (/r/<код>). Без бисквитка излиза веднага, никога не хвърля.
+  await zakachiOtLink(contactId);
+
   const cookie = request.headers.get("cookie");
   const userAgent = request.headers.get("user-agent");
   const sourceUrl = izvor.url;
@@ -304,6 +309,8 @@ export async function POST(request: Request) {
     // 2) Telegram до Ивайло (готовата sendTelegram; без токен — тихо не минава).
     await sendTelegram(`<b>${escapeHtml(telegramRed(stranica, ime, telefon))}</b>`, {
       buttons: [{ text: "Отвори картона", url: `${SITE}/admin/clients/${contactId}` }],
+      // Същият ключ като в notifyTeamNewLead — едно събитие на човек на ден.
+      puls: { tema: "zapitvane", vazhnost: "vazhno", dedupe_key: `liid:${contactId}:${denSofia()}` },
     }).catch(() => false);
 
     // 3) Meta Lead от сървъра — същият event_id като fbq('track','Lead') в браузъра.

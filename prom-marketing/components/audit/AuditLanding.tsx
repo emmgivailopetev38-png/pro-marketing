@@ -7,7 +7,8 @@
    лийд кампаниите „само телефони”.
    ===================================================================== */
 import { useState } from "react";
-import { Check, PhoneCall, ShieldCheck, Timer } from "lucide-react";
+import { Check, PhoneCall, ShieldCheck } from "lucide-react";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
@@ -44,22 +45,19 @@ function PhoneForm({ location }: { location: string }) {
     }
   }
 
-  const input =
-    "w-full rounded-xl border border-white/10 bg-[rgba(255,255,255,0.05)] px-4 py-3.5 text-[15px] text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/60";
-
   if (state === "done") {
     return (
-      <div className="rounded-3xl border border-emerald-300/40 bg-[rgba(52,211,153,0.08)] p-7 text-center">
-        <p className="text-3xl">📞</p>
-        <h3 className="mt-3 text-xl font-bold text-white">Прието! Ще ти позвъним днес.</h3>
-        <p className="mx-auto mt-2 max-w-xs text-sm text-slate-300">
+      <div className="py-4 text-center" role="status">
+        <p className="text-4xl">📞</p>
+        <h3 className="mt-3 text-[24px] font-extrabold text-[var(--v2-ink)]">Прието! Ще ти позвъним днес.</h3>
+        <p className="mx-auto mt-3 max-w-sm text-[17px] leading-relaxed text-[var(--v2-muted)]">
           Одитът е 60 минути, по телефона или в Zoom — както ти е удобно. Междувременно:
         </p>
-        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-          <a href="/demo" className="rounded-full bg-[var(--color-accent-cyan)] px-6 py-3 font-bold text-[var(--color-bg-void)]">
+        <div className="vc-dolu !pt-6">
+          <a href="/demo" className="pm-btn">
             Виж живото демо →
           </a>
-          <a href="/booking" className="rounded-full border border-white/20 px-6 py-3 font-semibold text-slate-200">
+          <a href="/booking" className="pm-btn-sec">
             Или запази точен час
           </a>
         </div>
@@ -68,11 +66,12 @@ function PhoneForm({ location }: { location: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <input className={input} placeholder="Твоето име" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+    <form onSubmit={submit} className="grid gap-3.5">
+      <input className="w-full" placeholder="Твоето име" aria-label="Твоето име" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
       <input
-        className={input}
+        className="w-full"
         placeholder="Телефон — звъним ние, днес"
+        aria-label="Телефон"
         type="tel"
         required
         minLength={6}
@@ -80,17 +79,13 @@ function PhoneForm({ location }: { location: string }) {
         onChange={(e) => setPhone(e.target.value)}
         autoComplete="tel"
       />
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[var(--color-accent-cyan)] px-7 py-4 text-base font-bold text-[var(--color-bg-void)] shadow-[0_0_44px_rgba(34,211,238,0.4)] transition hover:shadow-[0_0_70px_rgba(34,211,238,0.65)] disabled:opacity-60"
-      >
-        <PhoneCall className="h-5 w-5" />
+      <button type="submit" disabled={state === "sending"} className="pm-btn w-full disabled:opacity-60">
+        <PhoneCall className="h-5 w-5" aria-hidden />
         {state === "sending" ? "Изпращаме…" : "Искам безплатния одит"}
       </button>
-      {state === "error" && <p className="text-sm text-rose-400">Нещо се обърка — опитай пак или звънни на {SAIT_TEL_DISPLAY}.</p>}
-      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" /> Без спам, без насрочени продажби — само одитът.
+      {state === "error" && <p role="alert" className="text-[16px] font-semibold text-[var(--v2-err)]">Нещо се обърка — опитай пак или звънни на {SAIT_TEL_DISPLAY}.</p>}
+      <p className="flex items-start justify-center gap-2 text-[15px] leading-snug text-[var(--v2-muted)]">
+        <ShieldCheck className="h-[18px] w-[18px] shrink-0 text-[var(--v2-cyan)]" aria-hidden /> Без спам, без насрочени продажби — само одитът.
       </p>
     </form>
   );
@@ -104,87 +99,85 @@ const PAINS = [
 
 export function AuditLanding() {
   return (
-    <main className="min-h-screen bg-[var(--color-bg-void)] text-white">
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(90vw 60vh at 20% 10%, rgba(34,211,238,0.12), transparent 60%), radial-gradient(80vw 60vh at 85% 85%, rgba(52,211,153,0.1), transparent 60%)",
-        }}
-      />
-
+    <main data-v2>
       {/* HERO — формата е веднага видима */}
-      <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 pb-16 pt-20 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-emerald-300/40 bg-[rgba(52,211,153,0.08)] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-emerald-300">
-            <Timer className="h-3.5 w-3.5" /> 60 минути · безплатно · без ангажимент
-          </span>
-          <h1 className="mt-5 text-[clamp(34px,5.4vw,60px)] font-bold leading-[1.06] tracking-tight">
-            Безплатен <span className="text-cyan-300">AI одит</span>:
-            <br />
-            кои процеси ти <span className="bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">губят пари?</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-slate-300 md:text-lg">
-            Не продаваме софтуер на сляпо. Първо намираме процесите, които ти ядат време и
-            клиенти — и ти казваме кои се автоматизират първи и какво ще ти върнат.
-          </p>
-          <ul className="mt-6 space-y-2.5">
-            {[
-              "Звъним ти още днес — 60 минути по телефона или в Zoom",
-              "Излизаш с конкретен план: какво, в какъв ред, какво връща",
-              "Без ангажимент — планът е твой, каквото и да решиш",
-            ].map((t) => (
-              <li key={t} className="flex items-start gap-3 text-[15px] text-slate-200">
-                <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-emerald-400/15">
-                  <Check className="h-3 w-3 text-emerald-300" />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="v2-section vc-geroy vc-meko">
+        <div className="v2-wrap grid items-center gap-9 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="min-w-0">
+            <span className="v2-eyebrow">60 минути · безплатно · без ангажимент</span>
+            <h1 className="pm-hero-h1">
+              Безплатен AI одит:
+              <br />
+              кои процеси ти <span className="v2-grad">губят пари?</span>
+            </h1>
+            <p className="pm-hero-sub">
+              Не продаваме софтуер на сляпо. Първо намираме процесите, които ти ядат време и
+              клиенти — и ти казваме кои се автоматизират първи и какво ще ти върнат.
+            </p>
+            <ul className="vc-spisak !mt-7">
+              {[
+                "Звъним ти още днес — 60 минути по телефона или в Zoom",
+                "Излизаш с конкретен план: какво, в какъв ред, какво връща",
+                "Без ангажимент — планът е твой, каквото и да решиш",
+              ].map((t) => (
+                <li key={t}>
+                  <Check aria-hidden />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <div id="kontakti" className="rounded-3xl border border-cyan-400/30 bg-[rgba(7,12,16,0.9)] p-6 shadow-[0_0_80px_-18px_rgba(34,211,238,0.5)] md:p-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300">Остави телефон — ние звъним</p>
-          <h2 className="mb-5 mt-2 text-2xl font-bold leading-snug">
-            Одитът е <span className="text-emerald-300">безплатен</span>. Загубеното време не е.
-          </h2>
-          <PhoneForm location="hero" />
+          <div id="kontakti" className="scroll-mt-28 rounded-[16px] p-[clamp(22px,2.4vw,36px)]">
+            <p className="vc-etiket">Остави телефон — ние звъним</p>
+            <h2 className="v2-title-plain !mb-6 !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">
+              Одитът е безплатен. Загубеното време не е.
+            </h2>
+            <PhoneForm location="hero" />
+          </div>
         </div>
       </section>
 
       {/* За кого */}
-      <section className="relative mx-auto max-w-6xl px-6 py-12">
-        <SectionReveal>
-          <h2 className="text-center text-3xl font-bold">Какво откриваме най-често</h2>
-        </SectionReveal>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {PAINS.map((p, i) => (
-            <SectionReveal key={p.who} delay={i * 80}>
-              <div className="h-full rounded-3xl border border-white/10 bg-[rgba(255,255,255,0.03)] p-6">
-                <h3 className="font-bold text-white">{p.who}</h3>
-                <p className="mt-2 text-sm text-slate-400">{p.what}</p>
-              </div>
-            </SectionReveal>
-          ))}
+      <section className="v2-section">
+        <div className="v2-wrap">
+          <SectionReveal className="v2-head">
+            <h2 className="v2-title-plain">
+              Какво откриваме <span className="v2-grad">най-често</span>
+            </h2>
+          </SectionReveal>
+          <div className="vc-r3">
+            {PAINS.map((p, i) => (
+              <SectionReveal key={p.who} delay={i * 80}>
+                <div className="v2-card vc-karta">
+                  <h3>{p.who}</h3>
+                  <p>{p.what}</p>
+                </div>
+              </SectionReveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Финална форма */}
-      <section className="relative mx-auto max-w-xl px-6 pb-24 pt-8">
-        <SectionReveal>
-          <div className="rounded-3xl border border-cyan-400/30 bg-[rgba(7,12,16,0.9)] p-6 md:p-8">
-            <h2 className="mb-5 text-center text-2xl font-bold">
-              Остави си телефона — <span className="text-cyan-300">звъним днес</span>
-            </h2>
-            <PhoneForm location="final" />
-          </div>
-        </SectionReveal>
-        <p className="mt-8 text-center text-xs text-slate-600">
-          ProMarketing · promarketing.pw ·{" "}
-          <a href="/privacy" className="underline underline-offset-2">Поверителност</a>
-        </p>
+      <section className="v2-section vc-meko">
+        <div className="v2-wrap">
+          <SectionReveal>
+            <div className="v2-card grid items-center gap-6 p-[clamp(20px,3vw,44px)] lg:grid-cols-2 lg:gap-12">
+              <div className="min-w-0">
+                <h2 className="v2-title-plain !mb-6 !mt-0">
+                  Остави си телефона — <span className="v2-grad">звъним днес</span>
+                </h2>
+                <PhoneForm location="final" />
+              </div>
+              {/* 22.12.2026 — оставяш телефон, ние звъним */}
+              <Scena3D vid="obratno" razmer="golyama" className="max-lg:hidden" />
+            </div>
+          </SectionReveal>
+          <p className="vc-malki mt-7 text-center">
+            ProMarketing · promarketing.pw · <a href="/privacy">Поверителност</a>
+          </p>
+        </div>
       </section>
     </main>
   );

@@ -298,6 +298,8 @@ function sourceLabel(s: string): string {
     cal_booking: "Cal.com",
     email: "Имейл",
     manual: "Ръчно",
+    afiliat: "🤝 Афилиейт",
+    afiliat_test: "🧪 Афилиейт (проба)",
   };
   return map[s] ?? izvorEtiket(s) ?? s;
 }

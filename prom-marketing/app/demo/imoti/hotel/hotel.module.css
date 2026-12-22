@@ -7,18 +7,18 @@
   min-height:100%; background:var(--hartia); color:var(--m); font-family:var(--f-tekst), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%; overflow-x:clip}
 .koren *, .koren *::before, .koren *::after {box-sizing:border-box}
-.koren p {margin:0}
-.koren h1, .koren h2, .koren h3 {margin:0; font-family:var(--f-display), "Arial Narrow", sans-serif; font-weight:600; line-height:1.1; text-wrap:balance}
+.koren :where(p) {margin:0}
+.koren :where(h1, h2, h3) {margin:0; font-family:var(--f-display), "Arial Narrow", sans-serif; font-weight:600; line-height:1.1; text-wrap:balance}
 .koren :focus-visible {outline:3px solid var(--mes); outline-offset:2px}
-.koren button {font:inherit; color:inherit}
-.koren ul, .koren ol {margin:0; padding:0; list-style:none}
+.koren :where(button) {font:inherit; color:inherit}
+.koren :where(ul, ol) {margin:0; padding:0; list-style:none}
 
 .obvivka {width:100%; max-width:1120px; margin:0 auto; padding:0 16px}
 .h1 {font-size:clamp(29px, 8vw, 54px); letter-spacing:.005em}
 .h2 {font-size:clamp(26px, 6vw, 38px); margin-bottom:20px; color:var(--gora)}
 .h2Svetal {font-size:clamp(26px, 6vw, 40px); color:var(--iv)}
 .h3 {font-size:22px; color:var(--gora); margin-bottom:12px}
-.nadSekcia {font-size:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mesTxt); margin-bottom:8px}
+.nadSekcia {font-size:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mesTxt); margin-bottom:12px}
 .sekcia {padding:44px 0}
 .sekciaSvetla {padding:44px 0; background:var(--iv); border-block:1px solid var(--l)}
 
@@ -41,7 +41,7 @@
 .heroMrezha {display:grid; gap:16px; grid-template-areas:"tekst" "panel" "sled"}
 .heroTekst {grid-area:tekst}
 .heroPanel {grid-area:panel}
-.nadzaglavie {font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#e7c77f; margin-bottom:8px}
+.nadzaglavie {font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#e7c77f; margin-bottom:12px}
 .podzaglavie {font-size:17px; color:#d6e1db; margin-top:10px; max-width:34em}
 .sledvashta {grid-area:sled; font-size:16px; color:#d6e1db; border-left:3px solid var(--mes); padding-left:12px}
 .vtoriLink {display:block; width:100%; min-height:44px; margin-top:10px; background:none; border:0; color:var(--iv); text-decoration:underline; text-underline-offset:3px; font-size:16px; font-weight:600; cursor:pointer}
@@ -167,6 +167,7 @@
 @media (min-width:900px) {
   .hero {padding:48px 0 56px}
   .heroMrezha {grid-template-columns:1.05fr 1fr; grid-template-areas:"tekst panel" "sled panel"; column-gap:48px; row-gap:20px; align-items:start}
+  .heroPanel {align-self:center}
   .sledvashta {align-self:end}
   .sekcia, .sekciaSvetla {padding:64px 0}
   .poema {grid-template-columns:1fr 1fr; column-gap:40px}

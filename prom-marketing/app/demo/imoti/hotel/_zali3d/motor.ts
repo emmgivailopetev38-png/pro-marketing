@@ -7,6 +7,7 @@ import { postroiEkstri, type EkstriGrupi } from "./ekstri";
 import { Kamera, type Gledka } from "./kamera";
 import { napraviMateriali, osvobodiMateriali, type Materiali } from "./materiali";
 import { Mebeli } from "./mebeli";
+import { krainaRed } from "./podredbi";
 import { postroiSgrada, svetlini, type Sgrada } from "./scena";
 import { ZALI, type Ekstri, type PodredbaKey, type ZalaKey } from "./tipove";
 
@@ -44,6 +45,7 @@ export class Motor {
   private vidimo = true;
   private chaka = false;
   private mebeliDvizhat = false;
+  private mikrofoni = false;
   private w = 1;
   private h = 1;
   private namaleno: boolean;
@@ -111,18 +113,19 @@ export class Motor {
     if (!this.z || this.z.key !== s.zala) this.postroiZala(s.zala);
     const z = this.z!;
     z.meb.postavi(s.podredba, s.gosti);
+    this.kam.zadaiKrai(krainaRed(s.zala, s.podredba, s.gosti));
     this.mebeliDvizhat = true;
     z.ex.proektor.visible = s.ekstri.proektor;
-    z.ex.mikrofoni.visible = s.ekstri.mikrofoni;
+    this.mikrofoni = s.ekstri.mikrofoni;
     z.ex.flipchart.visible = s.ekstri.flipchart;
     z.ex.kafe.visible = s.ekstri.kafe;
     z.sg.ekran.material = s.ekstri.proektor ? z.mat.slaid : z.mat.ekran;
     this.poiskai();
   }
 
-  vlez() {
+  vlez(vednaga = false) {
     if (this.mrtav) return;
-    this.kam.vlez();
+    this.kam.vlez(vednaga);
     this.poiskai();
   }
 
@@ -199,9 +202,13 @@ export class Motor {
     z.sg.krilaL.rotation.y = -this.kam.vrata;
     z.sg.krilaD.rotation.y = this.kam.vrata;
     z.sg.tavan.visible = this.kam.tavanVidim;
-    z.ex.proektorTelo.visible = this.kam.tavanVidim;
-    // отпред, между екрана и проектора, лъчът само пречи
-    z.ex.lach.visible = this.kam.poza.p.z > z.ex.pz;
+    const zadProektora = this.kam.poza.p.z - z.ex.pz;
+    // на метър пред камерата проекторът е само отрязана кутия на ръба на кадъра
+    z.ex.proektorTelo.visible = this.kam.tavanVidim && (zadProektora < 0 || zadProektora > 4);
+    // от трибуната микрофонът е точно пред очите и закрива залата
+    z.ex.mikrofoni.visible = this.mikrofoni && !(this.kam.gledka === "tribuna" && !this.kam.vlizame);
+    // отпред и точно до проектора лъчът само пречи (бял трапец в кадъра)
+    z.ex.lach.visible = zadProektora > 4;
     this.kam.aplicirai();
     this.r.render(this.scena, this.cam);
   }

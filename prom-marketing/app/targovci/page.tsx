@@ -11,7 +11,7 @@
    числа (lib/site/rezultati.ts) и „Всичко за работата“ с търсене
    (lib/site/targovci-vaprosi.ts + готовите отговори от lib/partnyor/otgovori.ts). */
 
-import "../v2/v2-design.css";
+import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -55,17 +55,13 @@ export const metadata: Metadata = {
   },
 };
 
-const Sekcia = ({ id, eyebrow, title, sub, children }: { id: string; eyebrow: string; title: React.ReactNode; sub?: string; children: React.ReactNode }) => (
-  <section id={id} className="v2-section" style={{ paddingBlock: "clamp(40px, 6vw, 80px)" }}>
+const Sekcia = ({ id, eyebrow, title, sub, fon = "", children }: { id: string; fon?: string; eyebrow: string; title: React.ReactNode; sub?: string; children: React.ReactNode }) => (
+  <section id={id} className={`v2-section ${fon}`}>
     <div className="v2-wrap">
-      <div className="v2-head" style={{ marginBottom: "clamp(22px, 3.5vw, 36px)" }}>
+      <div className="v2-head">
         <p className="v2-eyebrow">{eyebrow}</p>
         <h2 className="v2-title-plain">{title}</h2>
-        {sub && (
-          <p className="max-w-[62ch] text-[15px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-            {sub}
-          </p>
-        )}
+        {sub && <p className="v2-sub">{sub}</p>}
       </div>
       {children}
     </div>
@@ -113,17 +109,17 @@ const NAV: [string, string][] = [
 export default function TargovciPage() {
   const broi = broiPoVid();
   return (
-    <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
-      <NavbarV2 tel={IVAILO_KONTAKT} />
-      <main data-v2 style={{ paddingTop: 90 }}>
+    <div data-v2 className={`${PM_KLAS} pb`}>
+      <NavbarV2 tel={IVAILO_KONTAKT} light />
+      <main data-v2>
         {/* Героят */}
-        <section className="v2-section" style={{ paddingBlock: "clamp(40px, 7vw, 88px)" }}>
+        <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
             <p className="v2-eyebrow">За търговци · Пловдив и цяла България</p>
-            <h1 className="v2-title mt-3" style={{ fontSize: "clamp(2rem, 5.8vw, 3.8rem)", lineHeight: 1.05 }}>
+            <h1 className="pm-hero-h1">
               Ти намираш фирмата. <span className="v2-grad">Ние правим AI системата.</span> Ти взимаш 10 %.
             </h1>
-            <p className="mt-5 max-w-[62ch] text-[17px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+            <p className="pm-hero-sub">
               Обикаляш фирми на живо или звъниш по телефона. Продаваш им стартовия пакет: за 2 месеца правим системата на
               фирмата, слагаме AI на компютрите и обучаваме екипа. Цената е от {evro(MIN_CENA)} без ДДС. Ти получаваш 10 % от всяка
               сделка, без таван и без такса за теб.
@@ -131,12 +127,12 @@ export default function TargovciPage() {
             <div className="mt-8">
               <Prizivi />
             </div>
-            <nav aria-label="Към раздела" className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label="Към раздела" className="pb-hapove mt-6">
               {NAV.map(([href, ime]) => (
                 <a
                   key={href}
                   href={href}
-                  className="rounded-full border border-[var(--v2-line)] px-3.5 py-1.5 text-[13.5px] font-semibold text-[var(--v2-muted)] transition-colors hover:border-[var(--v2-cyan-2)] hover:text-[var(--v2-ink)]"
+                  className="pb-hap"
                 >
                   {ime}
                 </a>
@@ -149,16 +145,28 @@ export default function TargovciPage() {
                 [evro(komisiona(START.niva?.at(-1)?.suma ?? MIN_CENA)), `от един пакет за ${evro(START.niva?.at(-1)?.suma ?? MIN_CENA)}`],
                 ["0 €", "за да започнеш, никакви такси"],
               ].map(([s, t]) => (
-                <div key={t} className="v2-card flex flex-col gap-1 p-5">
-                  <span className="v2-grad text-[clamp(1.8rem,4.2vw,2.8rem)] font-extrabold leading-none tracking-tight">{s}</span>
-                  <span className="text-[14px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>
-                    {t}
+                <div key={t} className="v2-card flex flex-col gap-2">
+                  <span className="pb-chislo e-l whitespace-nowrap">{s}</span>
+                  <span className="pb-pod">
+                    {t.replace(/(\d) (?=[\d€%])/g, "$1\u00a0").replace("5-ата", "5\u2011ата")}
                   </span>
                 </div>
               ))}
             </div>
           </div>
         </section>
+
+        {/* Афилиейт програмата (22.12.2026) */}
+        <div className="v2-wrap">
+          <div className="v2-card v2-glow is-always flex flex-wrap items-center justify-between gap-4 p-5" style={{ transform: "none" }}>
+            <p className="min-w-0 flex-1 basis-[260px] text-[16.5px] font-bold leading-snug text-[var(--v2-ink)]">
+              🤝 Афилиейт програма: запиши клиент или пусни своя линк, 10 % от всяка сделка
+            </p>
+            <Link href="/afiliat" className="v2-btn v2-btn-primary">
+              Към програмата
+            </Link>
+          </div>
+        </div>
 
         {/* Кои са твоите клиенти */}
         <Sekcia
@@ -171,12 +179,11 @@ export default function TargovciPage() {
           }
           sub="Всяка малка и средна фирма, която губи часове в една и съща работа, пропуска обаждания или няма време за маркетинг. До всеки бранш пише какво ги боли и какво да им предложиш. Където има демо, го отваряш на телефона пред собственика."
         >
-          <div className="mb-5 flex flex-wrap gap-2">
+          <div className="pb-hapove mb-6">
             {(Object.keys(ZNAK) as KlientBransh["nie"][]).map((k) => (
               <span
                 key={k}
-                className="rounded-full border border-[var(--v2-line)] px-3 py-1 text-[13px] font-semibold"
-                style={{ color: ZNAK[k].cvyat }}
+                className="pb-hap e-stat"
               >
                 {ZNAK[k].tekst} · {broi[k]}
               </span>
@@ -184,32 +191,32 @@ export default function TargovciPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {KLIENTI_BRANSHOVE.map((b) => (
-              <article key={b.id} className="v2-card flex min-w-0 flex-col gap-2.5 p-5" style={{ transform: "none" }}>
+              <article key={b.id} className="v2-card flex min-w-0 flex-col gap-2.5" style={{ transform: "none" }}>
                 <div className="flex items-start gap-3">
                   <span aria-hidden className="text-[28px] leading-none">
                     {b.emoji}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-[16.5px] font-bold leading-snug text-[var(--v2-ink)]">{b.ime}</h3>
-                    <p className="v2-mono mt-1 text-[10.5px] uppercase tracking-[0.14em]" style={{ color: ZNAK[b.nie].cvyat }}>
+                    <h3 className="text-[18px] font-bold leading-snug text-[var(--v2-ink)]">{b.ime}</h3>
+                    <p className="mt-1 text-[14px] font-semibold leading-snug" style={{ color: ZNAK[b.nie].cvyat }}>
                       {ZNAK[b.nie].tekst}
                     </p>
                   </div>
                 </div>
-                <p className="text-[13px] leading-snug text-[var(--v2-faint)]">{b.primeri}</p>
-                <p className="text-[14px] leading-relaxed text-[var(--v2-muted)]">
+                <p className="text-[14.5px] leading-snug text-[var(--v2-faint)]">{b.primeri}</p>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">
                   <span className="font-semibold text-[var(--v2-ink)]">Боли ги: </span>
                   {b.boli}
                 </p>
-                <p className="text-[14px] font-semibold leading-relaxed" style={{ color: "var(--v2-mint)" }}>
+                <p className="text-[16px] font-semibold leading-relaxed" style={{ color: "var(--v2-mint)" }}>
                   → {b.predlagash}
                 </p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-line)] pt-3">
-                  <span className="v2-mono text-[11px] uppercase tracking-[0.12em] text-[var(--v2-faint)]">
+                  <span className="text-[14px] text-[var(--v2-faint)]">
                     {PAKET_IME[b.paket]} · от {evro(MIN_CENA)}
                   </span>
                   {b.demo ? (
-                    <Link href={b.demo} className="text-[13.5px] font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
+                    <Link href={b.demo} className="pm-link">
                       Отвори демото ↗
                     </Link>
                   ) : null}
@@ -222,42 +229,43 @@ export default function TargovciPage() {
         {/* Какво продаваш */}
         <Sekcia
           id="uslugi"
+          fon="pm-meko"
           eyebrow="Какво продаваш"
           title={
             <>
               Един пакет, който всяка фирма разбира. <span className="v2-grad">И какво идва после.</span>
             </>
           }
-          sub="Цените са без ДДС, така ги казваме на фирмите. Нагоре ги вдигаш ти. Под 1 500 € не продаваме. До всяка цена е колко получаваш ти."
+          sub="Цените са без ДДС, така ги казваме на фирмите. Нагоре ги вдигаш ти. Под 1 500 € не продаваме. До всяка цена е колко получаваш ти."
         >
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="pb-dve">
             {USLUGI.map((u) => (
-              <article key={u.id} className="v2-card flex min-w-0 flex-col gap-3 p-5">
-                <h3 className="text-lg font-bold text-[var(--v2-ink)]" style={{ fontFamily: "var(--v2-font-display)" }}>
-                  {u.ime}
+              <article key={u.id} className="v2-card flex min-w-0 flex-col gap-3">
+                <h3 className="pm-h3">
+                  {u.ime.replaceAll(" · ", "\u00a0· ")}
                 </h3>
-                <p className="text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{u.kakvo}</p>
-                <p className="text-[13px] leading-snug text-[var(--v2-faint)]">За кого: {u.zaKogo}</p>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">{u.kakvo}</p>
+                <p className="text-[14.5px] leading-snug text-[var(--v2-faint)]">За кого: {u.zaKogo}</p>
                 {u.srok || u.plashtane ? (
-                  <p className="text-[13.5px] leading-snug text-[var(--v2-muted)]">
-                    {[u.srok ? `Срок: ${u.srok}` : null, u.plashtane ? `Плащане: ${u.plashtane}` : null].filter(Boolean).join(" · ")}
+                  <p className="text-[15px] leading-snug text-[var(--v2-muted)]">
+                    {[u.srok ? `Срок: ${u.srok}` : null, u.plashtane ? `Плащане: ${u.plashtane}` : null].filter(Boolean).join(" · ").replace(/(\d) %/g, "$1\u00a0%")}
                   </p>
                 ) : null}
                 <div className="mt-auto flex flex-col gap-2 border-t border-[var(--v2-line)] pt-3">
                   {(u.niva ?? [{ suma: u.cena, koga: u.primer ? "по оферта" : "" }]).map((n) => (
                     <div key={n.suma}>
-                      <p className="v2-mono text-[11px] uppercase tracking-[0.12em] text-[var(--v2-faint)]">
+                      <p className="text-[14px] text-[var(--v2-faint)]">
                         {u.ot && !u.niva ? "от " : ""}
                         {evro(n.suma)}
                         {n.koga ? ` · ${n.koga}` : ""}
                       </p>
-                      <p className="text-[16px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
+                      <p className="text-[20px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
                         твоите {u.ot && !u.niva ? "от " : ""}{evro(komisiona(n.suma))}
                       </p>
                     </div>
                   ))}
                   {u.sledTova ? (
-                    <p className="text-[13px] leading-snug text-[var(--v2-faint)]">
+                    <p className="text-[14.5px] leading-snug text-[var(--v2-faint)]">
                       После: {u.sledTova} Твоите {evro(komisiona(u.mesechno))} на месец от поддръжката.
                     </p>
                   ) : null}
@@ -282,13 +290,13 @@ export default function TargovciPage() {
         </Sekcia>
 
         {/* Как работи */}
-        <Sekcia id="kak" eyebrow="Как работи" title="Пет стъпки: от вратата на фирмата до парите ти">
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Sekcia id="kak" fon="pm-meko" eyebrow="Как работи" title="Пет стъпки: от вратата на фирмата до парите ти">
+          <ol className="pb-stapki">
             {STAPKI.map((s, i) => (
-              <li key={s.zaglavie} className="v2-card flex flex-col gap-2 p-5">
-                <span className="v2-mono text-[12px] text-[var(--v2-cyan-2)]">0{i + 1}</span>
-                <p className="text-[15.5px] font-bold leading-snug text-[var(--v2-ink)]">{s.zaglavie}</p>
-                <p className="text-[14px] leading-relaxed text-[var(--v2-muted)]">{s.tekst}</p>
+              <li key={s.zaglavie} className="v2-card flex flex-col gap-2">
+                <span className="pb-chislo e-m">0{i + 1}</span>
+                <p className="text-[17px] font-bold leading-snug text-[var(--v2-ink)]">{s.zaglavie}</p>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">{s.tekst}</p>
               </li>
             ))}
           </ol>
@@ -307,18 +315,18 @@ export default function TargovciPage() {
         >
           <div className="grid gap-4 md:grid-cols-2">
             {ANALIZ.map((a, i) => (
-              <div key={a.pitai} className="v2-card flex flex-col gap-2 p-5">
-                <p className="text-[15.5px] font-bold leading-snug text-[var(--v2-ink)]">
-                  <span className="v2-mono mr-2 text-[12px] text-[var(--v2-cyan-2)]">{i + 1}.</span>„{a.pitai}“
+              <div key={a.pitai} className="v2-card flex flex-col gap-2">
+                <p className="text-[17px] font-bold leading-snug text-[var(--v2-ink)]">
+                  <span className="mr-2 text-[var(--v2-cyan-2)]">{i + 1}.</span>„{a.pitai}“
                 </p>
-                <p className="text-[14px] leading-relaxed text-[var(--v2-muted)]">Знакът: {a.znak}</p>
-                <p className="text-[14.5px] font-semibold" style={{ color: "var(--v2-mint)" }}>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">Знакът: {a.znak}</p>
+                <p className="text-[16px] font-semibold" style={{ color: "var(--v2-mint)" }}>
                   → {a.predlagash}
                 </p>
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[14.5px] leading-relaxed text-[var(--v2-muted)]">
+          <p className="mt-5 text-[16px] leading-relaxed text-[var(--v2-muted)]">
             Искаш да му покажеш как изглежда? Отвори на телефона{" "}
             <Link href="/demo" className="font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
               демото за неговия бранш
@@ -334,6 +342,7 @@ export default function TargovciPage() {
         {/* Направено при клиенти: казусите с проверени числа (lib/site/rezultati.ts) */}
         <Sekcia
           id="klienti"
+          fon="pm-meko"
           eyebrow="Доволни клиенти · истински резултати"
           title={
             <>
@@ -349,45 +358,43 @@ export default function TargovciPage() {
               [bgChislo(REKLAMI.zapitvania), "запитвания от рекламите, които пуснахме", "Meta"],
               [bgChislo(CRM.avtoObazhdania), "обаждания, направени от AI гласовия агент", "CRM"],
             ].map(([s, t2, iz]) => (
-              <div key={t2} className="v2-card flex flex-col gap-1 p-4" style={{ transform: "none" }}>
-                <span className="v2-grad text-[clamp(1.6rem,3.6vw,2.3rem)] font-extrabold leading-none tracking-tight">{s}</span>
-                <span className="text-[13.5px] font-semibold leading-snug text-[var(--v2-ink)]">{t2}</span>
-                <span className="v2-mono mt-auto pt-1 text-[10.5px] uppercase tracking-[0.14em] text-[var(--v2-faint)]">{iz}</span>
+              <div key={t2} className="v2-card flex flex-col gap-2">
+                <span className="pb-chislo e-l">{s}</span>
+                <span className="pb-pod">{t2}</span>
+                <span className="pb-izt mt-auto pt-1">{iz}</span>
               </div>
             ))}
           </div>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="pb-dve">
             {KAZUSI.map((z) => (
-              <article key={z.id} className="v2-card flex min-w-0 flex-col gap-3 p-5 sm:p-6" style={{ transform: "none" }}>
-                <p className="v2-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--v2-cyan-2)" }}>
-                  {z.koi}
-                </p>
-                <p className="text-[14px] leading-relaxed text-[var(--v2-muted)]">
+              <article key={z.id} className="v2-card flex min-w-0 flex-col gap-3" style={{ transform: "none" }}>
+                <h3 className="text-[clamp(20px,1vw+14px,25px)] leading-tight text-[var(--v2-ink)]">{z.koi}</h3>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">
                   <span className="font-semibold text-[var(--v2-faint)]">Преди: </span>
                   {z.problem}
                 </p>
-                <p className="text-[14.5px] leading-relaxed text-[var(--v2-ink)]">
+                <p className="text-[16px] leading-relaxed text-[var(--v2-ink)]">
                   <span className="font-semibold text-[var(--v2-faint)]">Построихме: </span>
                   {z.napravihme}
                 </p>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className={`mt-auto grid grid-cols-2 gap-3 ${z.id === "promarketing" ? "lg:grid-cols-4" : ""}`}>
                   {z.rezultati.map((r) => (
-                    <div key={r.tekst} className="flex flex-col gap-1 rounded-xl p-3" style={{ background: "var(--v2-glass-2)", border: "1px solid var(--v2-line)" }}>
-                      <span className="v2-grad text-[clamp(1.1rem,2.6vw,1.45rem)] font-extrabold leading-tight">{r.chislo}</span>
-                      <span className="text-[12.5px] leading-snug text-[var(--v2-ink)]">{r.tekst}</span>
-                      <span className="v2-mono mt-auto pt-1 text-[10px] uppercase tracking-[0.12em] text-[var(--v2-faint)]">{OT_TEKST[r.ot]}</span>
+                    <div key={r.tekst} className="pb-vutre flex min-w-0 flex-col gap-1.5">
+                      <span className={`pb-chislo ${r.chislo.length > 9 ? "e-s" : "e-m"}`}>{r.chislo}</span>
+                      <span className="text-[15px] leading-snug text-[var(--v2-ink)]">{r.tekst}</span>
+                      <span className="pb-izt mt-auto pt-1">{OT_TEKST[r.ot]}</span>
                     </div>
                   ))}
                 </div>
                 {z.otziv ? (
-                  <Link href={`/otzivi#${z.otziv}`} className="mt-auto text-[13.5px] font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
+                  <Link href={`/otzivi#${z.otziv}`} className="pm-link mt-auto self-start">
                     Видео отзивът на клиента ↗
                   </Link>
                 ) : null}
               </article>
             ))}
           </div>
-          <p className="mt-5 text-[14.5px] leading-relaxed text-[var(--v2-muted)]">
+          <p className="mt-5 text-[16px] leading-relaxed text-[var(--v2-muted)]">
             Всички резултати на едно място:{" "}
             <Link href="/portfolio" className="font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
               портфолиото
@@ -405,6 +412,7 @@ export default function TargovciPage() {
         {/* Какво получаваш */}
         <Sekcia
           id="poluchavash"
+          fon="pm-meko"
           eyebrow="Какво получаваш"
           title={
             <>
@@ -414,9 +422,9 @@ export default function TargovciPage() {
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {POLUCHAVASH.map((p) => (
-              <div key={p.zaglavie} className="v2-card flex flex-col gap-2 p-5">
+              <div key={p.zaglavie} className="v2-card flex flex-col gap-2">
                 <p className="text-[16px] font-bold text-[var(--v2-ink)]">{p.zaglavie}</p>
-                <p className="text-[14px] leading-relaxed text-[var(--v2-muted)]">{p.tekst}</p>
+                <p className="text-[16px] leading-relaxed text-[var(--v2-muted)]">{p.tekst}</p>
               </div>
             ))}
           </div>
@@ -437,22 +445,22 @@ export default function TargovciPage() {
         </Sekcia>
 
         {/* Призивът */}
-        <section className="v2-section" style={{ paddingBlock: "clamp(48px, 8vw, 104px)" }}>
+        <section className="v2-section">
           <div className="v2-wrap">
-            <div className="v2-card v2-glow is-always mx-auto flex max-w-[820px] flex-col items-center gap-5 p-8 text-center sm:p-12">
+            <div className="pm-tamno pb-panel e-centar">
               <h2 className="v2-title-plain">
                 Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
               </h2>
-              <p className="max-w-[56ch] text-[16px] leading-relaxed text-[var(--v2-muted)]">
-                Пиши ни във Viber на {TARGOVCI_TEL_DISPLAY}. Пращаме ти материалите и демотата и тръгваш към първата фирма.
+              <p className="v2-sub">
+                Пиши ни във Viber на <span className="whitespace-nowrap">{TARGOVCI_TEL_DISPLAY}</span>. Пращаме ти материалите и демотата и тръгваш към първата фирма.
               </p>
               <Prizivi center />
-              <p className="v2-mono mt-2 text-[11px] text-[var(--v2-faint)]">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>
+              <p className="pb-izt mt-2">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>
             </div>
           </div>
         </section>
       </main>
-      <FooterV2 tel={IVAILO_KONTAKT} />
+      <FooterV2 tel={IVAILO_KONTAKT} light />
     </div>
   );
 }

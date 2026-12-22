@@ -178,7 +178,10 @@ export default function ImotiVitrina() {
           <p className={st.kraiTekst}>Ивайло ще ти го покаже с твоите апартаменти, обяви и стаи.</p>
           <div className={st.butoni}>
             <a href={`tel:${TEL}`} className={`${st.btn} ${st.btnBjal}`}>
-              📞 Обади се на Ивайло · 0877 399 963
+              <span>
+                📞 Обади се на Ивайло <span className="hidden sm:inline">· </span>
+                <span className="whitespace-nowrap">0877 399 963</span>
+              </span>
             </a>
             <a href={SRESHTA} className={`${st.btn} ${st.btnKontur}`} target="_blank" rel="noopener noreferrer">
               📅 Запиши час за разговор

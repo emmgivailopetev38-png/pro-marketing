@@ -10,6 +10,9 @@ import { leadOwner, recipientsFor } from "./routing-rules";
 import { eZaEkipa, kartonZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { fmtSofia } from "./time";
 import { ivailoClaimFor } from "./ivailo";
+import { denSofia, klyuchSreshta } from "@/lib/puls/rules";
+import { sreshtaZapisana } from "@/lib/puls/sreshti";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
 
@@ -73,6 +76,41 @@ export interface NewLeadForTeam {
  * където те нямат вход. Никога не хвърля — известието е странично.
  */
 export async function notifyTeamNewLead(lead: NewLeadForTeam): Promise<void> {
+  // Собственикът научава винаги — и когато писмото до екипа не тръгва. Върви успоредно
+  // с писмото, не преди него (zapishiPuls не хвърля), и се изчаква накрая.
+  const puls = (async () => {
+    try {
+      await zapishiPuls({
+        tema: "zapitvane",
+        vazhnost: "vazhno",
+        zaglavie: `Нов лийд: ${lead.fullName?.trim() || lead.email || lead.phone || "без име"} · ${lead.sourceLabel}`.slice(0, 200),
+        tekst:
+          [
+            lead.phone ? `📞 ${lead.phone}` : null,
+            lead.offerLabel ?? (lead.produkt ? PRODUKT_INFO[lead.produkt].label : null),
+            lead.campaignName ? `Кампания: ${lead.campaignName}` : null,
+            lead.adName ? `Реклама: ${lead.adName}` : null,
+            ...decodeFormAnswers(lead.fieldData).map((a) => `${a.question}: ${a.answer}`),
+            ...(lead.extra ?? []).filter((e) => e.value?.trim()).map((e) => `${e.label}: ${e.value}`),
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000) || null,
+        url: `/admin/clients/${lead.contactId}`,
+        dedupe_key: `liid:${lead.contactId}:${denSofia()}`,
+      });
+    } catch {
+      // Пулс е страничен: и при неочаквани данни писмото до екипа тръгва.
+    }
+  })();
+  try {
+    await pismoDoEkipa(lead);
+  } finally {
+    await puls;
+  }
+}
+
+async function pismoDoEkipa(lead: NewLeadForTeam): Promise<void> {
   // Човек на Ивайло (Академията, говорил с него, среща в календара му) не е
   // „нов човек за звънене“, дори да е попълнил формата пак (правило от 06.10.2026).
   if (await ivailoClaimFor(lead.contactId, { now: new Date() })) return;
@@ -221,7 +259,15 @@ ${table}
 
   await Promise.all([
     teamMail,
-    sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false),
+    sendTelegram(lines.join("\n"), {
+      buttons: [{ text: "Картонът в CRM-а", url: card }],
+      puls: {
+        tema: "sreshta",
+        vazhnost: "vazhno",
+        zaglavie: `❌ Отказана среща: ${c.name.slice(0, 80)} · ${when}`,
+        dedupe_key: klyuchSreshta("otmenena", { email: c.email, phone: c.phone, name: c.name, iso: c.scheduledAtIso }),
+      },
+    }).catch(() => false),
     sendEmail({
       to: ownerEmail(),
       subject: `❌ Отказана среща · ${c.name} · ${when}`,
@@ -269,7 +315,18 @@ export async function notifyOwnerBooking(b: BookingByTeam): Promise<void> {
   ].filter(Boolean) as string[];
 
   await Promise.all([
-    sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false),
+    sendTelegram(lines.join("\n"), {
+      buttons: [{ text: "Картонът в CRM-а", url: card }],
+      puls: sreshtaZapisana({
+        ime: b.contactName,
+        email: b.email,
+        phone: b.phone,
+        iso: b.scheduledAtIso,
+        biznes: [b.business, b.note].filter(Boolean).join("\n"),
+        otkade: `Записа я: ${b.actorName}`,
+        url: `/admin/clients/${b.contactId}`,
+      }),
+    }).catch(() => false),
     b.calendarInviteSent
       ? Promise.resolve({ id: null, error: null })
       : sendEmail({
@@ -318,7 +375,10 @@ export async function notifyOwnerMeetingDropped(d: MeetingDroppedByTeam): Promis
     d.note ? `📝 ${escapeHtml(d.note)}` : null,
     `Напомнянията към него са спрени. Ако срещата стои в календара ти — махни я оттам.`,
   ].filter(Boolean) as string[];
-  await sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false);
+  await sendTelegram(lines.join("\n"), {
+    buttons: [{ text: "Картонът в CRM-а", url: card }],
+    puls: { tema: "sreshta", vazhnost: "vazhno", zaglavie: `🗓 Срещата отпада: ${d.contactName.slice(0, 80)} — не се интересува` },
+  }).catch(() => false);
 }
 
 export interface HandoffByTeam {
@@ -347,7 +407,10 @@ export async function notifyOwnerHandoff(h: HandoffByTeam): Promise<void> {
   ].filter(Boolean) as string[];
 
   await Promise.all([
-    sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false),
+    sendTelegram(lines.join("\n"), {
+      buttons: [{ text: "Картонът в CRM-а", url: card }],
+      puls: { tema: "zapitvane", vazhnost: "vazhno", zaglavie: `🤝 ${h.actorName} ти предава ${h.contactName.slice(0, 80)} — звънни до ${when}`.slice(0, 200) },
+    }).catch(() => false),
     sendEmail({
       to: ownerEmail(),
       subject: `🤝 ${h.actorName} ти предава ${h.contactName} · звънни до ${when}`,
@@ -588,6 +651,7 @@ export async function notifyMessage(args: {
     jobs.push(
       sendTelegram(`💬 <b>${escapeHtml(args.authorName)}</b> · ${escapeHtml(args.threadTitle)}\n${escapeHtml(text)}`, {
         buttons: [{ text: "Отговори в CRM-а", url: link }],
+        puls: { tema: "ekip", vazhnost: "normalno" },
       }).catch(() => false)
     );
   }
@@ -606,7 +670,7 @@ export async function notifyTaskAssigned(args: {
   if (args.assigneeKey === "owner") {
     await sendTelegram(
       `✅ <b>Нова задача от ${escapeHtml(args.byName)}</b>\n${escapeHtml(args.title)}${args.dueDate ? `\n📅 до ${escapeHtml(args.dueDate)}` : ""}${args.context ? `\n${escapeHtml(args.context)}` : ""}`,
-      { buttons: [{ text: "Задачите", url: `${SITE}/admin/zadachi` }] }
+      { buttons: [{ text: "Задачите", url: `${SITE}/admin/zadachi` }], puls: { tema: "ekip", vazhnost: "normalno" } }
     ).catch(() => false);
     return;
   }
@@ -641,7 +705,10 @@ export async function notifyPortalEvent(args: {
   const card = `${SITE}/admin/clients/${args.contactId}`;
   const text = args.text.length > 600 ? `${args.text.slice(0, 599)}…` : args.text;
   const jobs: Promise<unknown>[] = [
-    sendTelegram(`${label}\n<b>${escapeHtml(args.contactName)}</b>\n${escapeHtml(text)}`, { buttons: [{ text: "Картонът", url: card }] }).catch(() => false),
+    sendTelegram(`${label}\n<b>${escapeHtml(args.contactName)}</b>\n${escapeHtml(text)}`, {
+      buttons: [{ text: "Картонът", url: card }],
+      puls: { tema: "prodazhba", vazhnost: "vazhno", zaglavie: `${label}: ${args.contactName}`.slice(0, 200), tekst: text },
+    }).catch(() => false),
   ];
   const to = await emailsForKeys([...(args.ownerKey ? [args.ownerKey] : []), "owner"]);
   if (to.length) {
@@ -673,7 +740,7 @@ export async function notifyWon(args: {
   const card = `${SITE}/admin/clients/${args.contactId}`;
   await sendTelegram(
     `🏆 <b>${escapeHtml(args.actorName)} затвори ${escapeHtml(args.contactName)}</b>\n${escapeHtml(args.serviceType)}${args.amount != null ? ` · ${args.amount.toLocaleString("bg-BG")} €` : ""}${args.commission != null ? `\nКомисионна: ${args.commission.toLocaleString("bg-BG")} €` : ""}`,
-    { buttons: [{ text: "Картонът", url: card }] }
+    { buttons: [{ text: "Картонът", url: card }], puls: { tema: "prodazhba", vazhnost: "vazhno" } }
   ).catch(() => false);
 }
 
@@ -747,7 +814,10 @@ export async function notifyNoShowBooking(n: NoShowBooking): Promise<void> {
         : `→ Ели му звъни за нов час до минути (до 4 опита за 7 дни). Няма ли час — утре в 10:00 е в списъка на ${escapeHtml(who)}. Ако сте говорили по телефона, оправи срещата на „проведена“.`,
   ].filter(Boolean) as string[];
 
-  await sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false);
+  await sendTelegram(lines.join("\n"), {
+    buttons: [{ text: "Картонът в CRM-а", url: card }],
+    puls: { tema: "sreshta", vazhnost: "normalno", zaglavie: `🙈 Не се яви: ${n.name.slice(0, 80)} · ${when}` },
+  }).catch(() => false);
 }
 
 // ── Върнат на Ивайло след 7 дни без резултат ───────────────────────────────
@@ -784,7 +854,10 @@ export async function notifyOwnerEscalation(e: EscalationNotice): Promise<void> 
   ].filter(Boolean) as string[];
 
   await Promise.all([
-    sendTelegram(lines.join("\n"), { buttons: [{ text: "Картонът в CRM-а", url: card }] }).catch(() => false),
+    sendTelegram(lines.join("\n"), {
+      buttons: [{ text: "Картонът в CRM-а", url: card }],
+      puls: { tema: "zapitvane", vazhnost: "normalno" },
+    }).catch(() => false),
     sendEmail({
       to: ownerEmail(),
       subject: `⏫ Върнат при теб · ${e.name} · ${e.summary}`,
