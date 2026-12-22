@@ -6,7 +6,7 @@ import { IVAILO_KONTAKT, SAIT_KONTAKT, SAIT_TEL, SAIT_TEL_DISPLAY, SAIT_TEL_HREF
 
 const ROOT = path.resolve(__dirname, "../..");
 
-/** Общият сайт за посетители: тук телефонът е на сетъра (Сезер), не личният на Ивайло. */
+/** Общият сайт за посетители: номерът идва само от константите, никога твърдо вписан. */
 const SAIT = [
   "components/landing/Navbar.tsx",
   "components/landing/Footer.tsx",
@@ -27,7 +27,7 @@ const SAIT = [
   "app/ai-avtomatizacia-plovdiv/page.tsx",
 ];
 
-/** ⛔ Партньорските страници: телефонът на сайта (Сезер) никога не стига дотам. */
+/** ⛔ Партньорските страници: телефонът на сайта никога не стига дотам. */
 const PARTNYORSKI = ["app/t", "app/partnyor", "lib/partnyor", "components/partnyor"];
 
 const IVAILO = /877\s?399\s?963/;
@@ -45,19 +45,20 @@ function walk(dir: string, out: string[] = []): string[] {
 
 describe("телефонът на сайта", () => {
   it("константите са един и същ номер в различните изгледи", () => {
-    expect(SAIT_TEL).toBe("+359888803176");
-    expect(SAIT_TEL_DISPLAY).toBe("0888 803 176");
-    expect(SAIT_TEL_INTL).toBe("+359 888 803 176");
-    expect(SAIT_TEL_HREF).toBe("tel:+359888803176");
-    expect(SAIT_VIBER).toBe("viber://chat?number=%2B359888803176");
+    expect(SAIT_TEL).toBe("+359877399963");
+    expect(SAIT_TEL_DISPLAY).toBe("0877 399 963");
+    expect(SAIT_TEL_INTL).toBe("+359 877 399 963");
+    expect(SAIT_TEL_HREF).toBe("tel:+359877399963");
+    expect(SAIT_VIBER).toBe("viber://chat?number=%2B359877399963");
     expect(SAIT_TEL_DISPLAY.replace(/\s/g, "").slice(1)).toBe(SAIT_TEL.slice(4));
     expect(SAIT_TEL_INTL.replace(/\s/g, "")).toBe(SAIT_TEL);
   });
 
-  it("общият сайт не показва личния номер на Ивайло и ползва константите", () => {
+  it("общият сайт ползва константите, без твърдо вписан номер и без номера на Сезер", () => {
     for (const f of SAIT) {
       const src = readFileSync(path.join(ROOT, f), "utf8");
       expect(src, f).not.toMatch(IVAILO);
+      expect(src, f).not.toMatch(SEZER);
       expect(src, f).toMatch(/@\/lib\/site\/kontakt/);
     }
   });
