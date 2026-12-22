@@ -18,3 +18,9 @@ export function nadLimit(klyuch: string, max: number, prozorecMs: number, now = 
 export function nulirai(klyuch: string): void {
   broyach.delete(klyuch);
 }
+
+/** Връща едно броене (успешният вход не е „опит“). */
+export function varni(klyuch: string): void {
+  const r = broyach.get(klyuch);
+  if (r && r.n > 0) r.n--;
+}
