@@ -44,6 +44,7 @@ export function Scena3D({
   return (
     <div
       aria-hidden
+      data-nosnippet
       data-s3={vid}
       className={`s3 s3-mk s3--${razmer} s3-ton-${ton}${className ? ` ${className}` : ""}`}
     >
