@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { Formi } from "./formi";
 import { NASTROENIYA, type Nastroenie } from "./nastroenie";
 import { nebeTekstura, terenTekstura } from "./nebe";
-import { pusniObem, type ObemRezultat } from "./obem";
+import { Obemi } from "./obemi";
 import { Pokoy, SLOY_NADPISI } from "./pokoy";
 import { ArhMateriali, NAVAN, type Cvetove } from "./materiali";
 import { azimutNaSlanceto, postroiDetaili, staiaNa } from "./detaili";
@@ -25,7 +25,6 @@ export type ArhOpcii = {
   scena: THREE.Scene;
   telefon: boolean;
   poiskai: () => void; // нов кадър
-  gotovo: () => void; // светлината е сметната: първият кадър може да се покаже
 };
 
 export type ArhProekt = {
@@ -39,11 +38,10 @@ export type ArhProekt = {
   promyana: boolean; // сменило ли се е нещо в геометрията или материалите
 };
 
-type Obem = ObemRezultat & { srednoStaia: Map<string, number> };
-
 export class Arhitekt {
   mat = new ArhMateriali();
   uni: ArhUniformi = noviUniformi();
+  private praznaT = this.uni.uObemC.value; // стои в униформите, докато няма обем
   private slance: THREE.DirectionalLight;
   private zapalvane: THREE.HemisphereLight;
   private studio: THREE.WebGLRenderTarget;
@@ -62,22 +60,26 @@ export class Arhitekt {
   private n: Nastroenie = NASTROENIYA.A;
   private az = new THREE.Vector2(-0.6, 0.8);
   private lampi: Lampa[] = [];
-  private obemi: { otvoren: Obem | null; zatvoren: Obem | null } = { otvoren: null, zatvoren: null };
-  private spri: (() => void) | null = null;
+  private obemi: Obemi;
   private zatvoren = false;
-  private ima = false;
   private otrazheniya: Otrazheniya;
   private otrStaia = "";
   private ekspCel = 0.7;
   private ekspSega = 0;
   private mrtav = false;
   private silaCel = 0;
-  private pokazano = 0;
   private pokoyni: Pokoy;
 
   constructor(private o: ArhOpcii) {
     const { r, scena, telefon } = o;
     r.toneMapping = THREE.AgXToneMapping;
+    this.obemi = new Obemi(
+      (q) => (this.opis ? srednoNaStaite(q, this.opis.p) : new Map()),
+      () => {
+        this.prilozhiObem();
+        this.o.poiskai();
+      },
+    );
     this.pmrem = new THREE.PMREMGenerator(r);
     const soba = new RoomEnvironment();
     this.studio = this.pmrem.fromScene(soba, 0.04);
@@ -196,60 +198,23 @@ export class Arhitekt {
   private smetni() {
     const a = this.opis;
     if (!a) return;
-    this.spri?.();
-    this.spri = null;
-    const star = this.obemi;
     this.otrStaia = "";
     const obsht = vhodNaObema(a, this.detailiG);
     const slC = new THREE.Color(this.n.slance);
-    const zad = (zatvoren: boolean, krai: (r: Obem) => void) =>
-      pusniObem(
-        {
-          ...obsht,
-          zatvoren,
-          slance: this.posokaSlance(zatvoren),
-          slanceSila: zatvoren ? this.n.slanceVatre : this.n.slanceSila,
-          slanceCvyat: [slC.r, slC.g, slC.b],
-          nebe: zatvoren ? [this.n.nebe[0] * 3.2, this.n.nebe[1] * 3.2, this.n.nebe[2] * 3.2] : this.n.nebe,
-          lampi: zatvoren ? this.lampi.map((l) => ({ ...l, sila: l.sila * this.n.lampaSila })) : [],
-          lampaCvyat: this.n.lampa,
-          lachi: zatvoren ? (this.o.telefon ? 56 : 104) : this.o.telefon ? 40 : 56,
-          barzo: !this.ima,
-        },
-        (r) => krai({ ...r, srednoStaia: srednoNaStaite(r, a.p) }),
-      );
-    const smeni = (k: "otvoren" | "zatvoren", r: Obem) => {
-      const s = star[k];
-      this.obemi = { ...this.obemi, [k]: r };
-      s?.cvyat.dispose();
-      s?.posoka.dispose();
-      this.prilozhiObem();
-      this.o.poiskai();
-    };
-    // бавен телефон: къщата се показва с обикновена светлина, обемът я довършва
-    if (!this.ima && !this.pokazano) this.pokazano = window.setTimeout(() => this.pokazhi(), 1400);
-    // първо това, което се гледа в момента
-    const parvo = this.zatvoren;
-    this.spri = zad(parvo, (r) => {
-      smeni(parvo ? "zatvoren" : "otvoren", r);
-      if (!this.ima) {
-        this.ima = true;
-        this.pokazhi();
-      }
-      this.spri = zad(!parvo, (r2) => {
-        smeni(parvo ? "otvoren" : "zatvoren", r2);
-        this.spri = null;
-      });
+    this.obemi.smetni((k) => {
+      const zatvoren = k === "zatvoren";
+      return {
+        ...obsht,
+        zatvoren,
+        slance: this.posokaSlance(zatvoren),
+        slanceSila: zatvoren ? this.n.slanceVatre : this.n.slanceSila,
+        slanceCvyat: [slC.r, slC.g, slC.b],
+        nebe: zatvoren ? [this.n.nebe[0] * 3.2, this.n.nebe[1] * 3.2, this.n.nebe[2] * 3.2] : this.n.nebe,
+        lampi: zatvoren ? this.lampi.map((l) => ({ ...l, sila: l.sila * this.n.lampaSila })) : [],
+        lampaCvyat: this.n.lampa,
+        lachi: zatvoren ? (this.o.telefon ? 56 : 104) : this.o.telefon ? 40 : 56,
+      };
     });
-  }
-
-  private pokazan = false;
-  private pokazhi() {
-    window.clearTimeout(this.pokazano);
-    if (this.pokazan || this.mrtav) return;
-    this.pokazan = true;
-    if (this.silaCel) this.uni.uObemSila.value = 1;
-    this.o.gotovo();
   }
 
   private prilozhiObem() {
@@ -263,7 +228,7 @@ export class Arhitekt {
     u.uObemP.value = o.posoka;
     u.uObemMn.value.copy(o.mn);
     u.uObemR.value.copy(o.razmer);
-    // първото светване е плавно; после смяната е мигновена
+    // дотогава сцената е с обикновена светлина; обемът светва плавно върху нея
     this.silaCel = 1;
     const tz = this.opis?.kashta ? 0.33 : 0.4;
     const sl = (this.zatvoren ? this.n.slanceVatre : this.n.slanceSila) * 0.6;
@@ -287,6 +252,7 @@ export class Arhitekt {
     this.tavanG.visible = da;
     this.ekspSega = 0;
     this.svetlina();
+    this.obemi.gledam(da ? "zatvoren" : "otvoren");
     if (!da) this.studioSreda();
   }
 
@@ -310,7 +276,12 @@ export class Arhitekt {
       this.ekspCel = Math.min(7, Math.max(0.35, (this.n.celVatre * 1.15) / Math.pow(L, 0.9)));
       if (s && s.id !== this.otrStaia && this.obemi.zatvoren) {
         this.otrStaia = s.id;
+        // отраженията се снимат със светлината на обема, и когато той още светва
+        const sila = this.uni.uObemSila.value;
+        this.uni.uObemSila.value = 1;
+        this.zapalvane.intensity = 0;
         this.otrazheniya.snimai(chastiNa(s), a.H, this.obemi.zatvoren.srednoStaia.get(s.id) ?? 1, this.kupol);
+        this.uni.uObemSila.value = sila;
       }
     }
     if (!this.ekspSega || dt <= 0) this.ekspSega = this.ekspCel;
@@ -342,10 +313,11 @@ export class Arhitekt {
 
   // Камерата стои: картината се доизчиства сама.
   pokoy(k: THREE.PerspectiveCamera) {
-    if (this.ima) this.pokoyni.pochni(k);
+    if (this.zatvoren ? this.obemi.zatvoren : this.obemi.otvoren) this.pokoyni.pochni(k);
   }
 
   snimka(k: THREE.PerspectiveCamera) {
+    if (this.obemi.dovarshi()) this.predi(k, 0);
     k.layers.enable(SLOY_NADPISI);
     this.pokoyni.vednaga(k);
   }
@@ -365,14 +337,10 @@ export class Arhitekt {
 
   osvobodi() {
     this.mrtav = true;
-    window.clearTimeout(this.pokazano);
     this.pokoyni.osvobodi();
-    this.spri?.();
+    this.obemi.osvobodi();
+    this.praznaT?.dispose();
     for (const g of [this.okoloG, this.studioG, this.detailiG, this.tavanG]) this.izchisti(g);
-    for (const o of [this.obemi.otvoren, this.obemi.zatvoren]) {
-      o?.cvyat.dispose();
-      o?.posoka.dispose();
-    }
     this.mat.osvobodi();
     this.kupol.geometry.dispose();
     this.kupol.material.dispose();

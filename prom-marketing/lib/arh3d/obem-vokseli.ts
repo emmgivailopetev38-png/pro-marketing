@@ -62,13 +62,14 @@ export function* vokseli(v: ObemVhod): Generator<void, Vokseli, void> {
         }
       }
       broyach += broi;
-      if (broyach > 40000) {
+      if (broyach > 12000) {
         broyach = 0;
         yield;
       }
     }
   }
   for (let k = 0; k < N; k++) {
+    if ((k & 16383) === 16383) yield;
     if (tezh[k] > 0) for (let c = 0; c < 3; c++) alb[k * 3 + c] /= tezh[k];
     if (plat[k] > 1) plat[k] = 1;
   }
@@ -87,7 +88,7 @@ export function* vokseli(v: ObemVhod): Generator<void, Vokseli, void> {
         for (let c = 0; c < 3; c++) alb[kg * 3 + c] = v.tavan[c];
       }
     }
+    yield;
   }
-  yield;
   return { nx, ny, nz, NY, SX, SY, SZ, N, a, X0, Z0, plat, alb, vatreE };
 }

@@ -48,7 +48,7 @@ export class Motor {
   private predishno = 0;
   private mrtav = false;
   private gotovo = false;
-  private svetlo = false; // светлинният обем е сметнат
+  private pulna: number; // пикселите на екранна точка, когато нищо не мърда
   private proekt: Proekt | null = null;
   private vidimo = true;
   private chaka = false;
@@ -67,7 +67,8 @@ export class Motor {
     // хвърля, ако няма WebGL: компонентът хваща и вика onGreshka
     this.r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     const r = this.r;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 2));
+    this.pulna = Math.min(window.devicePixelRatio || 1, this.telefon ? 1.5 : 2);
+    r.setPixelRatio(this.pulna);
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true;
     // PCFSoftShadowMap е отменен в three r184; PCF с radius дава същата мекота.
@@ -105,10 +106,6 @@ export class Motor {
       scena: this.scena,
       telefon: this.telefon,
       poiskai: () => this.poiskai(),
-      gotovo: () => {
-        this.svetlo = true;
-        this.poiskai();
-      },
     });
     this.mat.zakachi((m, prosvet) => this.arh.zakachi(m, prosvet));
     this.tavanG.visible = false;
@@ -259,7 +256,10 @@ export class Motor {
   snimka(): string | null {
     if (this.mrtav) return null;
     try {
-      this.risuvai();
+      this.gastota(false);
+      this.arh.predi(this.kamera, 0);
+      this.podrediRazmeri(this.kamera, this.cssW, this.cssH);
+      this.arh.snimka(this.kamera);
       return jpeg(this.r.domElement);
     } catch {
       return null;
@@ -293,7 +293,8 @@ export class Motor {
       r.setPixelRatio(pr);
       r.setSize(this.cssW, this.cssH, false);
       this.postaviTavan(tavanBeshe);
-      this.risuvai();
+      this.arh.predi(this.kamera, 0);
+      this.poiskai();
     }
   }
 
@@ -317,19 +318,27 @@ export class Motor {
     this.postaviTavan(this.kam.tavan);
     if (this.arh.predi(this.kamera, dt)) oshte = true;
     this.preliv.style.opacity = this.kam.prelivAlfa > 0.001 ? this.kam.prelivAlfa.toFixed(3) : "0";
+    const dvizhi = oshte || this.vhod.vlachat;
+    this.gastota(dvizhi);
     this.risuvai();
-    if (oshte || this.vhod.vlachat) this.poiskai();
+    if (dvizhi) this.poiskai();
     else {
       this.predishno = 0;
       this.arh.pokoy(this.kamera);
     }
   };
 
+  // На телефон движението се рисува с по-малко пиксели; спре ли, картината е пълна.
+  private gastota(dvizhi: boolean) {
+    const g = dvizhi && this.telefon ? 1 : this.pulna;
+    if (this.r.getPixelRatio() !== g) this.r.setPixelRatio(g);
+  }
+
   private risuvai() {
     if (this.mrtav) return;
     this.podrediRazmeri(this.kamera, this.cssW, this.cssH);
     this.arh.risuvai(this.kamera);
-    if (!this.gotovo && this.kluchSgrada && this.svetlo) {
+    if (!this.gotovo && this.kluchSgrada) {
       this.gotovo = true;
       this.cb.gotovo();
     }

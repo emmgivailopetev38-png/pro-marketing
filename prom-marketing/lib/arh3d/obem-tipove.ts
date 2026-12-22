@@ -19,7 +19,6 @@ export type ObemVhod = {
   lampi: Lampa[];
   lampaCvyat: [number, number, number];
   lachi: number;
-  barzo?: boolean; // първата сметка: зад завесата „Строя…“ може да заема повече от кадъра
 };
 
 export type ObemRezultat = {

@@ -26,11 +26,13 @@ export function* kamTeksturi(v: ObemVhod, m: Kletki, sr: Float32Array, ps: Float
   const ima = new Uint8Array(br);
   const ind = (x: number, y: number, z: number) => x + y * nx + z * nx * ny;
   let sega = new Float32Array(M * 6);
-  for (let i = 0; i < M; i++)
+  for (let i = 0; i < M; i++) {
     for (let c = 0; c < 3; c++) {
       sega[i * 6 + c] = sr[i * 3 + c];
       sega[i * 6 + 3 + c] = ps[i * 9 + c] * 0.3 + ps[i * 9 + 3 + c] * 0.6 + ps[i * 9 + 6 + c] * 0.1;
     }
+    if ((i & 4095) === 4095) yield;
+  }
   for (let pas = 0; pas < 3; pas++) {
     const novo = new Float32Array(M * 6);
     for (let i = 0; i < M; i++) {
@@ -51,11 +53,12 @@ export function* kamTeksturi(v: ObemVhod, m: Kletki, sr: Float32Array, ps: Float
         for (let c = 0; c < 6; c++) novo[i * 6 + c] += sega[ii * 6 + c];
       }
       for (let c = 0; c < 6; c++) novo[i * 6 + c] /= w;
-      if ((i & 4095) === 4095) yield;
+      if ((i & 1023) === 1023) yield;
     }
     sega = novo;
   }
   for (let i = 0; i < M; i++) {
+    if ((i & 4095) === 4095) yield;
     const k = kletki[i];
     const z = Math.floor(k / SZ);
     const y = Math.floor((k - z * SZ) / SY);
@@ -69,7 +72,7 @@ export function* kamTeksturi(v: ObemVhod, m: Kletki, sr: Float32Array, ps: Float
   for (let krag = 0; krag < 6; krag++) {
     const novi: number[] = [];
     const stoin: number[] = [];
-    for (let z = 0; z < nz; z++)
+    for (let z = 0; z < nz; z++) {
       for (let y = 0; y < ny; y++)
         for (let x = 0; x < nx; x++) {
           const o = ind(x, y, z);
@@ -99,6 +102,8 @@ export function* kamTeksturi(v: ObemVhod, m: Kletki, sr: Float32Array, ps: Float
           novi.push(o);
           for (let c = 0; c < 6; c++) stoin.push(t[c] / w);
         }
+      if (z & 1) yield;
+    }
     if (!novi.length) break;
     novi.forEach((o, i) => {
       ima[o] = 1;
@@ -117,7 +122,7 @@ export function* kamTeksturi(v: ObemVhod, m: Kletki, sr: Float32Array, ps: Float
     }
     A[o * 4 + 3] = hf(ima[o] ? 1 : 0);
     B[o * 4 + 3] = hf(1);
-    if ((o & 16383) === 16383) yield;
+    if ((o & 4095) === 4095) yield;
   }
   return {
     cvyat: tekstura3(A, nx, ny, nz),

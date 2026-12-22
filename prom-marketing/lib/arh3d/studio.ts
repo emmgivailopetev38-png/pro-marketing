@@ -40,11 +40,11 @@ export function kupolNebe(u: ArhUniformi): THREE.Mesh<THREE.SphereGeometry, THRE
 export function slantse(telefon: boolean): THREE.DirectionalLight {
   const s = new THREE.DirectionalLight("#fff1dc", 3);
   s.castShadow = true;
-  const q = telefon ? 1024 : 4096;
+  const q = telefon ? 1024 : 2048;
   s.shadow.mapSize.set(q, q);
   s.shadow.bias = -0.0003;
   s.shadow.normalBias = 0.02;
-  s.shadow.radius = telefon ? 1.6 : 3.2;
+  s.shadow.radius = 1.6;
   return s;
 }
 

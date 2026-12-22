@@ -1,5 +1,5 @@
 // Камерата: „отгоре“ (орбита около къщата без покрив), „разходка“
-// (на 1,65 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
+// (на 1,60 м, влачене = оглеждане, бутони и клавиши = ходене), полети до
 // стаите (~1,2 s), преливане през бяло, когато между двете точки има стена,
 // видео разходката стая по стая (lib/arh3d/film, ~22 s) и намалено движение.
 
@@ -11,7 +11,7 @@ import { ramkirai } from "@/lib/arh3d/ramka";
 import { filmKadar } from "@/lib/arh3d/film";
 import { dalzhina, kamStaiata, patDo, poPatya, type Tochka } from "@/lib/arh3d/pat";
 
-export const OCHI = 1.65;
+export const OCHI = 1.6;
 const T_POLET = 1.2;
 const T_VIDEO = 22;
 const FILM = STAI_BUTONI.map((b) => GLEDNI_TOCHKI[b.id]);

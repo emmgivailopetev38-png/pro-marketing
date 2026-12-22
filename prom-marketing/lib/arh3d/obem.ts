@@ -43,7 +43,7 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
   const nomer = new Int32Array(N).fill(-1);
   const kletki: number[] = [];
   const sas = [SX, -SX, SY, -SY, SZ, -SZ];
-  for (let z = 0; z < nz; z++)
+  for (let z = 0; z < nz; z++) {
     for (let y = 1; y <= ny; y++)
       for (let x = 0; x < nx; x++) {
         const k = x + y * SY + z * SZ;
@@ -66,7 +66,8 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
           kletki.push(k);
         }
       }
-  yield;
+    yield;
+  }
 
   // ── лъчите ──
   const K = v.lachi;
@@ -127,7 +128,7 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
     const prag = 0.35 + 0.6 * (((h >>> 6) & 15) / 15);
     for (let j = 0; j < K; j++) udar[i * K + j] = marsh(k, x, y, z, d[j * 3], d[j * 3 + 1], d[j * 3 + 2], prag);
     ogryato[i] = marsh(k, x, y, z, sl.x, sl.y, sl.z, 0.5) === NEBE ? 1 : 0;
-    if ((i & 255) === 255) yield;
+    if ((i & 31) === 31) yield;
   }
 
   // ── осветеността: средна стойност и посока (L1) за всяка клетка ──
@@ -139,6 +140,7 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
     const ly = l.y / a + 1;
     const lz = (l.z - Z0) / a;
     for (let i = 0; i < M; i++) {
+      if ((i & 511) === 511) yield;
       const k = kletki[i];
       const z = Math.floor(k / SZ);
       const y = Math.floor((k - z * SZ) / SY);
@@ -210,11 +212,12 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
         sr[i * 3 + c] = sr[i * 3 + c] / K + pryako[i * 12 + c];
         for (let e = 0; e < 3; e++) ps[i * 9 + c * 3 + e] = ps[i * 9 + c * 3 + e] / K + pryako[i * 12 + 3 + c * 3 + e];
       }
-      if ((i & 2047) === 2047) yield;
+      if ((i & 127) === 127) yield;
     }
     if (ot === 4) break;
     // повърхностите отразяват светлината от въздуха пред тях
     for (let k = 0; k < N; k++) {
+      if ((k & 4095) === 4095) yield;
       if (plat[k] < 0.05) continue;
       let r = 0;
       const E = [0, 0, 0];
@@ -241,25 +244,64 @@ export function* smetniObem(v: ObemVhod): Generator<void, ObemRezultat, void> {
   return yield* kamTeksturi(v, { nx, ny, nz, SY, SZ, a, X0, Z0, vatreE, kletki, nomer, sas }, sr, ps);
 }
 
-// Пуска сметката на порции между кадрите. spri() я отказва.
-export function pusniObem(v: ObemVhod, krai: (r: ObemRezultat) => void): () => void {
+export type ObemRabota = {
+  spri: () => void;
+  tiho: (da: boolean) => void; // само в свободното време на браузъра
+  dovarshi: () => void; // остатъкът наведнъж
+};
+
+const PORCIYA = 10; // ms на порция: остава време за кадъра и за превъртането
+
+// Пуска сметката на порции между кадрите.
+export function pusniObem(v: ObemVhod, tiho: boolean, krai: (r: ObemRezultat) => void): ObemRabota {
   const g = smetniObem(v);
+  const svoboden = typeof window.requestIdleCallback === "function";
   let spryan = false;
-  const porciya = () => {
-    if (spryan) return;
-    const t = performance.now();
-    for (;;) {
+  let chas = 0;
+  let idle = 0;
+  const otkazhi = () => {
+    if (chas) window.clearTimeout(chas);
+    if (idle) window.cancelIdleCallback(idle);
+    chas = idle = 0;
+  };
+  const naredi = () => {
+    if (!tiho) chas = window.setTimeout(porciya, 0);
+    else if (svoboden) idle = window.requestIdleCallback(porciya, { timeout: 1000 });
+    else chas = window.setTimeout(porciya, 60);
+  };
+  const porciya = (d?: IdleDeadline) => {
+    chas = idle = 0;
+    const kray = performance.now() + (d && !d.didTimeout ? Math.min(PORCIYA, d.timeRemaining()) : PORCIYA);
+    do {
       const r = g.next();
       if (r.done) {
+        spryan = true;
         krai(r.value);
         return;
       }
-      if (performance.now() - t > (v.barzo ? 45 : 10)) break;
-    }
-    window.setTimeout(porciya, 0);
+    } while (performance.now() < kray);
+    naredi();
   };
-  window.setTimeout(porciya, 0);
-  return () => {
-    spryan = true;
+  naredi();
+  return {
+    spri: () => {
+      spryan = true;
+      otkazhi();
+    },
+    tiho: (da) => {
+      if (da === tiho || spryan) return;
+      tiho = da;
+      otkazhi();
+      naredi();
+    },
+    dovarshi: () => {
+      if (spryan) return;
+      spryan = true;
+      otkazhi();
+      for (;;) {
+        const r = g.next();
+        if (r.done) return krai(r.value);
+      }
+    },
   };
 }
