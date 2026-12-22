@@ -34,13 +34,6 @@ function tekstura(c: HTMLCanvasElement, povtor = true, cvyat = true) {
 const hex = (r: number, g: number, b: number) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
 const razbij = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
-function shum(ctx: CanvasRenderingContext2D, w: number, h: number, r: () => number, n: number, alfa: number) {
-  for (let i = 0; i < n; i++) {
-    ctx.fillStyle = r() > 0.5 ? `rgba(255,255,255,${alfa * r()})` : `rgba(0,0,0,${alfa * r()})`;
-    ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2);
-  }
-}
-
 function zlato(ctx: CanvasRenderingContext2D, y0: number, y1: number) {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   g.addColorStop(0, "#f6e3a1");
