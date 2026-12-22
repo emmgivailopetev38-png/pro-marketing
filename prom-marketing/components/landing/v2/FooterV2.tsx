@@ -186,6 +186,11 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 </a>
               </li>
               <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/robot">
+                  Робот-работник
+                </a>
+              </li>
+              <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/narachnik">
                   AI наръчник (PDF)
                 </a>

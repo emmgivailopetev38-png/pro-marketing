@@ -50,10 +50,10 @@ const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((
 
 const BOOKING = "/booking?utm_source=site&utm_medium=portfolio";
 
-const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации, които работят всеки ден. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
+const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
 
 export const metadata: Metadata = {
-  title: "Портфолио и резултати · гледания, запитвания, автоматизации, отзиви",
+  title: "Портфолио: видео отзиви, казуси и резултати",
   description: OPISANIE,
   alternates: { canonical: "/portfolio" },
   openGraph: {

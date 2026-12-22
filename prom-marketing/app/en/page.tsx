@@ -119,7 +119,7 @@ export default function Page() {
                 <div>
                   <nav aria-label="Breadcrumb" className="pmA-trohi">
                     <Link href="/" hrefLang="bg">
-                      Начало (Bulgarian)
+                      Home (in Bulgarian)
                     </Link>
                     <span aria-hidden>/</span>
                     <span>English</span>
@@ -135,7 +135,7 @@ export default function Page() {
                     <p className="pmA-etiket">In short</p>
                     <p>
                       ProMarketing builds AI agents, chatbots, voice agents and custom CRM systems for
-                      small and mid-sized businesses. We are based in {ORG.city}, Bulgaria, we work in
+                      small and mid-sized businesses. We are based in Plovdiv, Bulgaria, we work in
                       Bulgarian and English, and we start with one process that pays for itself before
                       building the next one.
                     </p>
@@ -150,7 +150,7 @@ export default function Page() {
                     </a>
                   </div>
                 </div>
-                <Scena3D vid="softuer" razmer="golyama" className="pmA-panel" />
+                <Scena3D vid="chat" razmer="golyama" className="pmA-panel" />
               </div>
               <p className="pmA-tekst mt-10">
                 Most companies do not lose customers because they are bad at what they do. They lose
@@ -209,7 +209,7 @@ export default function Page() {
                 </Link>
               </div>
               <p className="pmA-malko">
-                {ORG.city}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
+                Plovdiv, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
               </p>
             </div>
           </section>

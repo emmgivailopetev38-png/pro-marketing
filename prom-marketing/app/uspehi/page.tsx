@@ -20,7 +20,7 @@ const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((
 
 export const metadata: Metadata = {
   title: "Успехи, видеа и зад кадър",
-  description: `${CRM.sreshti} проведени срещи от 21 август и ${CRM.klienti} клиента (CRM, ${REZ_KAM}). Видеа как AI отговаря на клиенти, звъни до минути и пуска отчет всяка сутрин, и кадри зад кадър с Ивайло Петев.`,
+  description: `${CRM.sreshti} проведени срещи от 21 август и ${CRM.klienti} клиента (CRM, ${REZ_KAM}). Видеа как AI отговаря, звъни и пуска отчет, и кадри зад кадър с Ивайло Петев.`,
   alternates: { canonical: "/uspehi" },
   openGraph: { title: "Успехи, видеа и зад кадър · ProMarketing", description: "Резултати от нашия CRM, видеа от системата и кадри зад кадър.", images: ["/videa/komanden-centar.jpg"] },
 };

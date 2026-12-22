@@ -28,9 +28,9 @@ import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
 import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 
-const TITLE = "Видео отзиви · истински хора, истински резултати";
+const TITLE = "Видео отзиви · истински хора и резултати";
 const DESCRIPTION =
-  "Видео отзиви от клиенти на ProMarketing: строител, кредитен консултант, основател на B2B платформа и терапевт, която прави видеата си с AI. С техните думи и числа.";
+  "Видео отзиви от клиенти на ProMarketing: строител, кредитен консултант, основател на B2B платформа и терапевт, която прави видеата си с AI. С техните думи.";
 
 export const metadata: Metadata = {
   title: TITLE,
