@@ -6,6 +6,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/email/escape";
 import { confirmationAllowed, isOwnOrigin, safeForMail } from "@/lib/security/form-guard";
 import { WEBINAR, GIFT, GIFT2, webinarDateLabel } from "@/lib/webinar/config";
+import { zapishiPuls } from "@/lib/puls/zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -157,6 +158,16 @@ ${WEBINAR.host.name}`,
       text: `${full_name} се записа за уебинара. ${email}${phone ? ` / ${phone}` : ""}\nCRM: ${SITE}/admin/clients/${contactId}`,
     }).catch(() => {});
   }
+
+  // „Пулс“ — приложението на собственика (не хвърля). Тихо: записванията идват на вълни.
+  await zapishiPuls({
+    tema: "zapitvane",
+    vazhnost: "tiho",
+    zaglavie: `Записване за уебинара: ${full_name}`,
+    tekst: phone || null,
+    url: `/admin/clients/${contactId}`,
+    dedupe_key: `uebinar:${contactId}:${new Date().toISOString().slice(0, 10)}`,
+  });
 
   return NextResponse.json({ ok: true });
 }

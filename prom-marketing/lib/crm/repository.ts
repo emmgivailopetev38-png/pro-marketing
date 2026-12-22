@@ -462,7 +462,7 @@ export async function createManualReviewItem(input: ManualReviewInput): Promise<
     if (again) return { id: again.id, created: false, error: null };
     return { id: null, created: false, error: error?.message ?? "insert failed" };
   }
-  if (input.severity === "high") void tgNotify.reviewNeeded(input.title);
+  if (input.severity === "high") await tgNotify.reviewNeeded(input.title);
   return { id: data.id, created: true, error: null };
 }
 
@@ -574,7 +574,7 @@ export async function matchPayment(input: MatchPaymentInput): Promise<MatchPayme
         contact_id: contactId,
       })
       .eq("id", payment.id);
-    void tgNotify.paymentMatched(
+    await tgNotify.paymentMatched(
       `${payment.amount} ${(payment.currency as string) ?? "EUR"}`,
       (invoice.invoice_number as string | null) ?? invoiceId
     );
@@ -1198,7 +1198,7 @@ export async function markOfferViewed(path: string): Promise<{ marked: boolean }
     summary: `Оферта „${hit.title}" видяна (${path})`,
     idempotency_key: `offer-viewed:${hit.id}`,
   }).catch(() => {});
-  void tgNotify.offerViewed(hit.title, contactName, hit.contact_id);
+  await tgNotify.offerViewed(hit.title, contactName, hit.contact_id);
   return { marked: true };
 }
 
@@ -1382,7 +1382,7 @@ export async function setOfferStatus(args: {
         summary: `Приета оферта „${offer.title}" → проект + чернова фактура`,
         idempotency_key: `offer-accept:${args.id}`,
       }).catch(() => {});
-      void tgNotify.offerAccepted(offer.title as string, (offer.contact_id as string | null) ?? null);
+      await tgNotify.offerAccepted(offer.title as string, (offer.contact_id as string | null) ?? null);
     }
 
     // Чернова фактура (веднъж) — Ивайло/Счетоводителят само я преглежда и праща.

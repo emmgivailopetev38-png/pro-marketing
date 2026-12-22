@@ -1,11 +1,16 @@
 import { escapeHtml } from "@/lib/text/escape";
+import { otTelegram, temaOtTekst } from "@/lib/puls/rules";
+import type { NovoSabitie } from "@/lib/puls/types";
+
 // ─────────────────────────────────────────────────────────────────────────
 // Telegram мост: CRM-ът се обажда САМ на собственика при важни събития.
 //
 // Ползва СЪЩИЯ бот като Hermes (един канал за всичко). Нужни env (Vercel):
 //   TELEGRAM_BOT_TOKEN — токенът на бота (собственикът го добавя; никога в git)
 //   TELEGRAM_CHAT_ID   — chat id-то на Ивайло
-// Без тях всичко е безшумен no-op — нищо не се чупи.
+// Без тях Telegram е безшумен no-op — нищо не се чупи.
+//
+// Всяко съобщение влиза и в „Пулс“ (/puls) — и когато Telegram не е настроен.
 // ─────────────────────────────────────────────────────────────────────────
 
 export interface TelegramButton {
@@ -36,11 +41,42 @@ export function buildTelegramPayload(
   return payload;
 }
 
+export interface TelegramOpts {
+  buttons?: TelegramButton[];
+  /**
+   * Какво влиза в „Пулс“: поне темата и важността; липсващото се вади от текста.
+   * false = това съобщение не е събитие и не влиза в лентата.
+   */
+  puls?: Partial<NovoSabitie> | false;
+}
+
+/** Огледалото: Telegram съобщението като събитие в Пулс. */
+export function pulsOtTelegram(text: string, opts?: TelegramOpts): NovoSabitie | null {
+  if (opts?.puls === false) return null;
+  const osnova = otTelegram(text, opts?.buttons);
+  const podadeno = Object.fromEntries(Object.entries(opts?.puls ?? {}).filter(([, v]) => v !== undefined));
+  return { ...osnova, ...temaOtTekst(`${osnova.zaglavie}\n${osnova.tekst ?? ""}`), izvor: "telegram", ...podadeno };
+}
+
+async function vPuls(text: string, opts?: TelegramOpts): Promise<void> {
+  const s = pulsOtTelegram(text, opts);
+  if (!s) return;
+  const { zapishiPuls } = await import("@/lib/puls/zapis");
+  await zapishiPuls(s);
+}
+
 /**
- * Праща съобщение в Telegram. Никога не хвърля — нотификацията е странична
- * спрямо бизнес операцията и не бива да я проваля.
+ * Праща съобщение в Telegram и го записва в „Пулс“ — двете едновременно. Връща
+ * дали Telegram го е приел. Никога не хвърля — нотификацията е странична
+ * спрямо бизнес операцията и не бива да я проваля. Чакай я (await): Vercel
+ * убива висящите обещания след отговора.
  */
-export async function sendTelegram(text: string, opts?: { buttons?: TelegramButton[] }): Promise<boolean> {
+export async function sendTelegram(text: string, opts?: TelegramOpts): Promise<boolean> {
+  const [tg] = await Promise.allSettled([pratiTelegram(text, opts), vPuls(text, opts)]);
+  return tg.status === "fulfilled" && tg.value;
+}
+
+async function pratiTelegram(text: string, opts?: TelegramOpts): Promise<boolean> {
   if (!isTelegramConfigured()) return false;
   try {
     const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -61,7 +97,10 @@ export const tgNotify = {
   offerViewed: (title: string, contactName: string | null, contactId: string | null) =>
     sendTelegram(
       `🔥 <b>${escapeHtml(contactName ?? "Клиент")}</b> гледа офертата „${escapeHtml(title)}" В МОМЕНТА`,
-      contactId ? { buttons: [{ text: "👤 Профил", url: `${SITE}/admin/clients/${contactId}` }] } : undefined
+      {
+        ...(contactId ? { buttons: [{ text: "👤 Профил", url: `${SITE}/admin/clients/${contactId}` }] } : {}),
+        puls: { tema: "prodazhba", vazhnost: "vazhno", url: contactId ? `/admin/clients/${contactId}` : "/admin/offers" },
+      }
     ),
   offerAccepted: (title: string, contactId: string | null) =>
     sendTelegram(
@@ -71,13 +110,17 @@ export const tgNotify = {
           { text: "🏗 Проекти", url: `${SITE}/admin/projects` },
           { text: "🧾 Черновата", url: `${SITE}/admin/invoices` },
         ],
+        puls: { tema: "prodazhba", vazhnost: "vazhno", ...(contactId ? { url: `/admin/clients/${contactId}` } : {}) },
       }
     ),
   paymentMatched: (amount: string, invoiceNo: string) =>
-    sendTelegram(`💰 Засечено плащане <b>${escapeHtml(amount)}</b> ↔ фактура ${escapeHtml(invoiceNo)} — закрита автоматично.`),
+    sendTelegram(`💰 Засечено плащане <b>${escapeHtml(amount)}</b> ↔ фактура ${escapeHtml(invoiceNo)} — закрита автоматично.`, {
+      puls: { tema: "pari", vazhnost: "vazhno", url: "/admin/pari" },
+    }),
   reviewNeeded: (title: string) =>
     sendTelegram(`🔍 Чака те решение: ${escapeHtml(title)}`, {
       buttons: [{ text: "Ръчна проверка", url: `${SITE}/admin/manual-review` }],
+      puls: { tema: "sistema", vazhnost: "vazhno" },
     }),
   /** Лийд отговори на автоматично писмо — до 20.10 такъв отговор стоеше 4 дни непрочетен. */
   emailReply: (name: string, subject: string, excerpt: string, contactId: string, threadId: string | null) =>
@@ -88,12 +131,14 @@ export const tgNotify = {
           { text: "👤 Профил", url: `${SITE}/admin/clients/${contactId}` },
           ...(threadId ? [{ text: "✉️ В Gmail", url: `https://mail.google.com/mail/u/0/#all/${threadId}` }] : []),
         ],
+        puls: { tema: "imeil", vazhnost: "vazhno" },
       }
     ),
   /** Отвори демото от личния линк в писмото — веднъж на ден на човек. */
   demoViewed: (name: string, page: string, contactId: string) =>
     sendTelegram(`👀 <b>${escapeHtml(name)}</b> отвори ${escapeHtml(page)} от писмото В МОМЕНТА`, {
       buttons: [{ text: "👤 Профил", url: `${SITE}/admin/clients/${contactId}` }],
+      puls: { tema: "imeil", vazhnost: "normalno" },
     }),
 };
 

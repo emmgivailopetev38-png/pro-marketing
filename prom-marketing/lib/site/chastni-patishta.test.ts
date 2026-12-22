@@ -22,6 +22,11 @@ describe("частни пътища", () => {
     expect(eChastenPat("/afiliat/klienti")).toBe(true);
     expect(eChastenPat("/afiliati")).toBe(false);
   });
+  it("„Пулс“ и демото му са без тракери", () => {
+    expect(eChastenPat("/puls")).toBe(true);
+    expect(eChastenPat("/puls/demo")).toBe(true);
+    expect(eChastenPat("/pulsar")).toBe(false);
+  });
   it("публичните не са", () => {
     expect(eChastenPat("/")).toBe(false);
     expect(eChastenPat("/team")).toBe(false);

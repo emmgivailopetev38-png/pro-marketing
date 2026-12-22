@@ -6,6 +6,9 @@ import { parseWhen, speakDate } from "@/lib/voice/when";
 import { upsertBooking, updateBooking } from "@/lib/crm/repository";
 import { listBookings } from "@/lib/crm/list-read";
 import { cancelCalBooking, createCalBooking, isCalWriteConfigured } from "@/lib/cal/create-booking";
+import { klyuchSreshta } from "@/lib/puls/rules";
+import { sreshtaPremestena, sreshtaZapisana } from "@/lib/puls/sreshti";
+import { zapishiPuls } from "@/lib/puls/zapis";
 import { activeCloser } from "@/lib/team/closer";
 
 export const dynamic = "force-dynamic";
@@ -132,6 +135,13 @@ async function create(d: Input) {
   if (result.error) {
     console.error("[voice/booking] create", result.error);
     return NextResponse.json({ ok: false, spoken: "Не успях да запиша срещата." }, { status: 200 });
+  }
+
+  // Тихо: Ивайло сам я е продиктувал — стои в лентата, без известие.
+  if (result.created) {
+    await zapishiPuls(
+      sreshtaZapisana({ ime: name, email, phone, iso: when.date.toISOString(), biznes: d.note, otkade: "Продиктувана по телефона", vazhnost: "tiho", izvor: "glas" })
+    );
   }
 
   const extra = who.ok ? "" : " Него го няма в CRM-а, записах я само по име.";
@@ -274,6 +284,17 @@ async function moveOrCancel(d: Input) {
       }
     }
 
+    const otIso = String(booking.scheduled_at);
+    await zapishiPuls({
+      tema: "sreshta",
+      vazhnost: "tiho",
+      zaglavie: `❌ Отменена среща: ${attendee.slice(0, 80)} · ${speakDate(new Date(otIso))}`,
+      tekst: d.note ?? "Отменена по телефона",
+      url: "/ekip/kalendar",
+      izvor: "glas",
+      dedupe_key: klyuchSreshta("otmenena", { email: booking.attendee_email as string | null, phone: booking.attendee_phone as string | null, name: attendee, iso: otIso }),
+    });
+
     return NextResponse.json({
       ok: true,
       id,
@@ -300,6 +321,18 @@ async function moveOrCancel(d: Input) {
     console.error("[voice/booking] move", res.error);
     return NextResponse.json({ ok: false, spoken: "Не успях да преместя срещата." }, { status: 200 });
   }
+  await zapishiPuls(
+    sreshtaPremestena({
+      ime: attendee,
+      email: booking.attendee_email as string | null,
+      phone: booking.attendee_phone as string | null,
+      iso: when.date.toISOString(),
+      otIso: String(booking.scheduled_at),
+      koy: "Продиктувано по телефона",
+      vazhnost: "tiho",
+      izvor: "glas",
+    })
+  );
   return NextResponse.json({
     ok: true,
     id,

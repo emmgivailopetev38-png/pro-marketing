@@ -103,9 +103,12 @@ export async function POST(request: Request) {
     // severity=high; за гласовите заявки го правим винаги, защото те са по
     // определение неща, които човекът е поискал току-що и чака отговор.
     if (SEVERITY[action] !== "high") {
-      void sendTelegram(
+      await sendTelegram(
         `🎙 По телефона поиска: <b>${escapeHtml(label)}</b>${target ? ` — ${escapeHtml(target)}` : ""}\n${escapeHtml(summary)}\n\nНищо не е тръгнало.`,
-        { buttons: [{ text: "Одобри или откажи", url: `${SITE}/admin/manual-review` }] }
+        {
+          buttons: [{ text: "Одобри или откажи", url: `${SITE}/admin/manual-review` }],
+          puls: { tema: "sistema", vazhnost: "vazhno" },
+        }
       );
     }
 
