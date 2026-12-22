@@ -1,0 +1,42 @@
+/* =====================================================================
+   Движението в макетите: сцената се разказва в един цикъл (--T).
+   mk-fN  плоска част се появява (прозрачност) на N-тата стъпка;
+   mk-uN  тяло каца на масата на N-тата стъпка (без opacity, тя сплесква 3D);
+   mk-sN  сянката му идва с него. Основният стил е крайният кадър.
+   ===================================================================== */
+.mk-f1 { animation: mkF1 var(--T) infinite both; }
+.mk-u1 { animation: mkU1 var(--T) infinite both; }
+.mk-s1 { animation: mkS1 var(--T) infinite both; }
+@keyframes mkF1 { 0%, 6% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 14%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU1 { 0%, 6% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 15%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS1 { 0%, 6% { opacity: 0; animation-timing-function: ease-in; } 15%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.mk-f2 { animation: mkF2 var(--T) infinite both; }
+.mk-u2 { animation: mkU2 var(--T) infinite both; }
+.mk-s2 { animation: mkS2 var(--T) infinite both; }
+@keyframes mkF2 { 0%, 18% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 26%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU2 { 0%, 18% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 27%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS2 { 0%, 18% { opacity: 0; animation-timing-function: ease-in; } 27%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.mk-f3 { animation: mkF3 var(--T) infinite both; }
+.mk-u3 { animation: mkU3 var(--T) infinite both; }
+.mk-s3 { animation: mkS3 var(--T) infinite both; }
+@keyframes mkF3 { 0%, 32% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 40%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU3 { 0%, 32% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 41%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS3 { 0%, 32% { opacity: 0; animation-timing-function: ease-in; } 41%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.mk-f4 { animation: mkF4 var(--T) infinite both; }
+.mk-u4 { animation: mkU4 var(--T) infinite both; }
+.mk-s4 { animation: mkS4 var(--T) infinite both; }
+@keyframes mkF4 { 0%, 46% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 54%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU4 { 0%, 46% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 55%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS4 { 0%, 46% { opacity: 0; animation-timing-function: ease-in; } 55%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.mk-f5 { animation: mkF5 var(--T) infinite both; }
+.mk-u5 { animation: mkU5 var(--T) infinite both; }
+.mk-s5 { animation: mkS5 var(--T) infinite both; }
+@keyframes mkF5 { 0%, 60% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 68%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU5 { 0%, 60% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 69%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS5 { 0%, 60% { opacity: 0; animation-timing-function: ease-in; } 69%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.mk-f6 { animation: mkF6 var(--T) infinite both; }
+.mk-u6 { animation: mkU6 var(--T) infinite both; }
+.mk-s6 { animation: mkS6 var(--T) infinite both; }
+@keyframes mkF6 { 0%, 74% { opacity: 0; translate: 0 5px; scale: 0.94; animation-timing-function: var(--e); } 82%, 96% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 0; scale: 1; } }
+@keyframes mkU6 { 0%, 74% { scale: 0; translate: 0 0 46px; animation-timing-function: var(--e); } 83%, 96% { scale: 1; translate: 0 0 0; animation-timing-function: ease-in; } 100% { scale: 0; translate: 0 0 20px; } }
+@keyframes mkS6 { 0%, 74% { opacity: 0; animation-timing-function: ease-in; } 83%, 96% { opacity: 1; } 100% { opacity: 0; } }
