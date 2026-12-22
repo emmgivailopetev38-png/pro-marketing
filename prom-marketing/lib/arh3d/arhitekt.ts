@@ -17,7 +17,7 @@ import { noviUniformi, zakachi, type ArhUniformi } from "./shejdar";
 import { chastiNa, type AProekt, type Lampa, type Pravo } from "./tipove";
 import { srednoNaStaite, vhodNaObema } from "./sglobka";
 import { Otrazheniya } from "./otrazheniya";
-import { kupolNebe, slantse, studienPod } from "./studio";
+import { kupolNebe, nasochi, slantse, studienPod, terenMrezha } from "./studio";
 
 export type ArhOpcii = {
   r: THREE.WebGLRenderer;
@@ -156,12 +156,7 @@ export class Arhitekt {
       this.terenT = terenTekstura(z, t.pateka);
       this.mat.std("teren").map = this.terenT;
       this.mat.std("teren").needsUpdate = true;
-      const g = new THREE.PlaneGeometry(z.x1 - z.x0, z.y1 - z.y0);
-      g.rotateX(-Math.PI / 2);
-      g.translate((z.x0 + z.x1) / 2, NIVO_TEREN, (z.y0 + z.y1) / 2);
-      const m = new THREE.Mesh(g, this.mat.vzemi("teren"));
-      m.receiveShadow = true;
-      this.okoloG.add(m);
+      this.okoloG.add(terenMrezha(z, NIVO_TEREN, this.mat.vzemi("teren")));
     }
     if (t.darveta) {
       const m = new THREE.Mesh(t.darveta, this.mat.vzemi("koroni"));
@@ -180,19 +175,9 @@ export class Arhitekt {
     if (!this.opis) return;
     const g = granici(this.opis.p);
     const z = this.teren?.zona ?? g;
-    const c = new THREE.Vector3((z.x0 + z.x1) / 2, 0.6, (z.y0 + z.y1) / 2);
-    const s = this.slance;
-    s.color.set(this.n.slance);
-    s.intensity = this.zatvoren ? this.n.slanceVatre : this.n.slanceSila;
-    s.target.position.copy(c);
-    s.position.copy(c).addScaledVector(this.posokaSlance(this.zatvoren), 24);
-    const R = 0.5 * Math.hypot(z.x1 - z.x0, z.y1 - z.y0) + 0.6;
-    const k = s.shadow.camera;
-    k.left = k.bottom = -R;
-    k.right = k.top = R;
-    k.near = 24 - R - 2;
-    k.far = 24 + R + 4;
-    k.updateProjectionMatrix();
+    this.slance.color.set(this.n.slance);
+    this.slance.intensity = this.zatvoren ? this.n.slanceVatre : this.n.slanceSila;
+    nasochi(this.slance, z, this.posokaSlance(this.zatvoren));
     this.studioG.visible = !this.zatvoren;
     this.okoloG.visible = true;
     const km = this.kupol.material;

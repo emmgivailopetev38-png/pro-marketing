@@ -402,18 +402,3 @@ export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [nu
   spalnya2: { poz: [X(5.5), Y(2.7)], gleda: [X(7.6), Y(0.8)] },
   banya: { poz: [X(7.98), Y(5.02)], gleda: [X(6.72), Y(4.02)] },
 };
-
-// Пътят на видео разходката: дневната → коридора → спалня 2 → банята,
-// през вратите, без да минава през стени.
-export const VIDEO_PAT: { poz: [number, number]; gleda: [number, number] }[] = [
-  { poz: [X(6.2), Y(7.2)], gleda: [X(1.0), Y(8.5)] },
-  { poz: [X(4.6), Y(7.0)], gleda: [X(8.0), Y(8.3)] },
-  { poz: [X(3.9), Y(6.4)], gleda: [X(3.9), Y(5.0)] },
-  { poz: [X(3.9), Y(4.95)], gleda: [X(5.4), Y(4.4)] },
-  { poz: [X(5.0), Y(4.5)], gleda: [X(5.48), Y(3.0)] },
-  { poz: [X(5.48), Y(3.3)], gleda: [X(7.4), Y(1.2)] },
-  { poz: [X(6.2), Y(2.6)], gleda: [X(7.6), Y(0.6)] },
-  { poz: [X(5.48), Y(3.2)], gleda: [X(5.6), Y(4.6)] },
-  { poz: [X(5.5), Y(4.55)], gleda: [X(6.8), Y(4.55)] },
-  { poz: [X(6.45), Y(4.55)], gleda: [X(8.1), Y(5.8)] },
-];

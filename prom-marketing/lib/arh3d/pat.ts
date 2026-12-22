@@ -44,6 +44,8 @@ export function patDo(hodimo: (x: number, y: number) => boolean, ot: Tochka, do_
         if (i + dx < 0 || i + dx >= n || j + dy < 0 || j + dy >= n) continue;
         const q = k + dx + dy * n;
         if (ot2.has(q) || !(moje(q) || (!moje(start) && blizoDoStart(q)))) continue;
+        // по диагонал само ако и двете съседни клетки са свободни: ъгълът не се реже
+        if (dx && dy && moje(k) && !(moje(k + dx) && moje(k + dy * n))) continue;
         ot2.set(q, k);
         nova.push(q);
       }
@@ -59,7 +61,7 @@ export function patDo(hodimo: (x: number, y: number) => boolean, ot: Tochka, do_
   // опъване: права до най-далечната точка, която се стига направо
   const pravo = (a: Tochka, b: Tochka) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const m = Math.ceil(l / 0.05);
+    const m = Math.ceil(l / 0.01);
     for (let i = 1; i < m; i++) if (!hodimo(a[0] + ((b[0] - a[0]) * i) / m, a[1] + ((b[1] - a[1]) * i) / m)) return false;
     return true;
   };
@@ -85,3 +87,25 @@ export function poPatya(t: Tochka[], s: number): Tochka {
 }
 
 export const dalzhina = (t: Tochka[]) => t.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - t[i][0], q[1] - t[i][1]), 0);
+
+// Накъде да гледа човекът, щом стигне: ако пред него до 1,8 м има стена, се
+// обръща към най-дълбоката посока, но с възможно най-малък завой.
+export function kamStaiata(svobodno: (x: number, y: number) => boolean, x: number, y: number, yaw: number): number {
+  const dalbochina = (a: number) => {
+    for (let s = 0.1; s < 6; s += 0.1) if (!svobodno(x - Math.sin(a) * s, y - Math.cos(a) * s)) return s;
+    return 6;
+  };
+  if (dalbochina(yaw) > 1.8) return yaw;
+  let nai = yaw;
+  let to = -1;
+  for (let i = -11; i <= 12; i++) {
+    const a = yaw + (i * Math.PI) / 12;
+    // тесен процеп през врата не е гледка: взема се и ветрилото наоколо
+    const d = Math.min(dalbochina(a), 1.4 * dalbochina(a - 0.3), 1.4 * dalbochina(a + 0.3)) - Math.abs(i) * 0.08;
+    if (d > to) {
+      to = d;
+      nai = a;
+    }
+  }
+  return nai;
+}

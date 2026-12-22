@@ -596,21 +596,3 @@ export const GLEDNI_TOCHKI: Record<StaiaBtn, { poz: [number, number]; gleda: [nu
   detska: { poz: [3.1, 5.1], gleda: [0.6, 6.6] },
   banya: { poz: [6.72, 4.68], gleda: [8.6, 5.5] },
 };
-
-// Пътят на видео разходката: през вратите, без да минава през стени.
-export const VIDEO_PAT: { poz: [number, number]; gleda: [number, number] }[] = [
-  { poz: [5.0, 7.0], gleda: [5.0, 4.0] },
-  { poz: [4.6, 5.4], gleda: [4.3, 3.0] },
-  { poz: [4.35, 4.5], gleda: [3.8, 2.6] },
-  { poz: [4.3, 3.2], gleda: [1.0, 1.4] },
-  { poz: [3.55, 2.25], gleda: [5.3, 2.0] },
-  { poz: [4.2, 3.1], gleda: [5.2, 4.9] },
-  { poz: [4.35, 4.5], gleda: [5.9, 5.0] },
-  { poz: [5.95, 4.75], gleda: [6.2, 2.4] },
-  { poz: [6.2, 3.1], gleda: [9.0, 1.6] },
-  { poz: [5.95, 4.6], gleda: [7.2, 4.8] },
-  { poz: [6.75, 4.72], gleda: [8.6, 5.6] },
-  { poz: [5.6, 5.3], gleda: [3.0, 5.1] },
-  { poz: [3.75, 5.0], gleda: [1.0, 6.0] },
-  { poz: [2.5, 5.4], gleda: [0.3, 6.2] },
-];

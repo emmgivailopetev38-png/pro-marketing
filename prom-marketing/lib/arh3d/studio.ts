@@ -47,3 +47,29 @@ export function slantse(telefon: boolean): THREE.DirectionalLight {
   s.shadow.radius = telefon ? 1.6 : 3.2;
   return s;
 }
+
+type Zona = { x0: number; y0: number; x1: number; y1: number };
+
+// Тревата около къщата: една плоскост, която само приема сянка.
+export function terenMrezha(z: Zona, nivo: number, m: THREE.Material): THREE.Mesh {
+  const g = new THREE.PlaneGeometry(z.x1 - z.x0, z.y1 - z.y0);
+  g.rotateX(-Math.PI / 2);
+  g.translate((z.x0 + z.x1) / 2, nivo, (z.y0 + z.y1) / 2);
+  const o = new THREE.Mesh(g, m);
+  o.receiveShadow = true;
+  return o;
+}
+
+// Слънцето гледа средата на парцела, а картата на сянката го обхваща плътно.
+export function nasochi(s: THREE.DirectionalLight, z: Zona, posoka: THREE.Vector3) {
+  const c = new THREE.Vector3((z.x0 + z.x1) / 2, 0.6, (z.y0 + z.y1) / 2);
+  s.target.position.copy(c);
+  s.position.copy(c).addScaledVector(posoka, 24);
+  const R = 0.5 * Math.hypot(z.x1 - z.x0, z.y1 - z.y0) + 0.6;
+  const k = s.shadow.camera;
+  k.left = k.bottom = -R;
+  k.right = k.top = R;
+  k.near = 24 - R - 2;
+  k.far = 24 + R + 4;
+  k.updateProjectionMatrix();
+}
