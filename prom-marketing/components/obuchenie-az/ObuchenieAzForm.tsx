@@ -166,7 +166,7 @@ export function ObuchenieAzForm() {
       </label>
 
       {error && (
-        <p role="alert" className="rounded-lg px-3 py-2 text-sm" style={{ border: "1px solid rgba(239,68,68,0.35)", background: "rgba(239,68,68,0.1)", color: "#fca5a5" }}>
+        <p role="alert" className="rounded-lg px-3 py-2 text-sm" style={{ border: "1px solid var(--v2-err-line)", background: "var(--v2-err-bg)", color: "var(--v2-err)" }}>
           {error}
         </p>
       )}

@@ -56,9 +56,9 @@ export function FAQV2() {
       <div className="v2-grid pointer-events-none absolute inset-0" aria-hidden />
 
       <div className="v2-wrap">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-4xl">
           {/* Header + signature neural core */}
-          <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="pm-faq-glava relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="v2-head v2-reveal mb-0 max-w-2xl">
               <span className="v2-eyebrow">Въпроси</span>
               <h2
@@ -66,7 +66,7 @@ export function FAQV2() {
                 style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
                 lang="bg"
               >
-                Често задавани въпроси
+                {nb("Често задавани въпроси")}
               </h2>
             </div>
 

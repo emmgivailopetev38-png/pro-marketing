@@ -1,14 +1,10 @@
-import { Syne } from "next/font/google";
 import type { Metadata } from "next";
 
+import { PM_KLAS } from "@/app/v2/pm";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { PageSchema } from "@/components/seo/PageSchema";
 import { withSocial } from "@/lib/seo/social";
-const syne = Syne({
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-  variable: "--font-editorial",
-  weight: ["400", "500", "600", "700", "800"],
-});
 
 export const metadata: Metadata = withSocial({
   alternates: { canonical: "/mentor" },
@@ -28,29 +24,11 @@ export default function MentorLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <PageSchema path="/mentor" name="Менторска програма за AI системи и автоматизация" description="Индивидуално менторство за собственици, които сами строят AI системата на бизнеса си." crumb="Менторство" />
-    <div
-      className={`${syne.variable} oferta-theme min-h-screen`}
-      style={
-        {
-          "--color-bg-void": "#080612",
-          "--color-bg-deep": "#0f0a1e",
-          "--color-bg-glass": "rgba(15, 10, 30, 0.75)",
-          "--color-violet": "#8b5cf6",
-          "--color-violet-bright": "#a78bfa",
-          "--color-gold": "#facc15",
-          "--color-gold-bright": "#fde047",
-          "--color-text-primary": "#f5f3ff",
-          "--color-text-secondary": "#c4b5fd",
-          "--color-text-tertiary": "#6b5b8e",
-          "--color-border-default": "rgba(139, 92, 246, 0.14)",
-          "--color-border-bright": "rgba(139, 92, 246, 0.32)",
-          background: "#080612",
-          color: "#f5f3ff",
-        } as React.CSSProperties
-      }
-    >
-      {children}
-    </div>
+      <div data-v2 className={PM_KLAS}>
+        <NavbarV2 light />
+        {children}
+        <FooterV2 light />
+      </div>
     </>
   );
 }

@@ -25,10 +25,6 @@ function load(reduced: boolean, delay = 0) {
   };
 }
 
-function accent(c: string): React.CSSProperties {
-  return { ["--accent" as string]: c } as React.CSSProperties;
-}
-
 function CountUp({ to, reduced }: { to: number; reduced: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
@@ -55,64 +51,50 @@ export default function PlanPage() {
   const reduced = useReducedMotion();
 
   return (
-    <main className="pl-root">
-      <div className="pl-aurora" aria-hidden />
-      <div className="pl-grid" aria-hidden />
-      <div className="pl-vignette" aria-hidden />
-
-      {/* ===== TOPBAR ===== */}
-      <header className="pl-topbar">
-        <div className="pl-brand">
-          PRO<i>MARKETING</i>
-        </div>
-        <div className="pl-syspill">
-          <span className="pl-dot" /> Система · 2035
-        </div>
-      </header>
-
+    <main data-v2 className="pl-root">
       {/* ===== HERO ===== */}
-      <section className="pl-hero">
-        <div className="pl-copy">
-          <motion.div className="pl-kicker" {...load(reduced)}>
-            ◆ Премиум AI платформа
-          </motion.div>
-          <motion.h1 className="pl-h1" {...load(reduced, 0.07)}>
-            Бизнес система <span>от бъдещето</span>
-          </motion.h1>
-          <motion.div className="pl-rule" aria-hidden {...load(reduced, 0.14)} />
-          <motion.p className="pl-sub" {...load(reduced, 0.18)}>
-            Изграждаме платформата ти на 3 фази — с изкуствен интелект във всяка.
-            Премиум изпълнение, ясен план, без изненади.
-          </motion.p>
-          <motion.div className="pl-chips" {...load(reduced, 0.24)}>
-            <span>✦ AI във всяка фаза</span>
-            <span>✦ Премиум поддръжка</span>
-            <span>✦ Готово за растеж</span>
-          </motion.div>
-          <motion.div className="pl-ctarow" {...load(reduced, 0.3)}>
-            <Link className="pl-cta" href="/booking">
-              Заяви консултация →
-            </Link>
-            <a className="pl-ghost" href="#pl-build">
-              Виж плана
-            </a>
-          </motion.div>
-        </div>
+      <section className="v2-section vc-geroy vc-meko">
+        <div className="v2-wrap">
+          <div className="pl-hero">
+            <div className="pl-copy">
+              <motion.div {...load(reduced)}>
+                <span className="v2-eyebrow">Премиум AI платформа</span>
+              </motion.div>
+              <motion.h1 className="pm-hero-h1" {...load(reduced, 0.07)}>
+                Бизнес система <span className="v2-grad">от бъдещето</span>
+              </motion.h1>
+              <motion.p className="pm-hero-sub" {...load(reduced, 0.18)}>
+                Изграждаме платформата ти на 3 фази — с изкуствен интелект във всяка.
+                Премиум изпълнение, ясен план, без изненади.
+              </motion.p>
+              <motion.ul className="pl-chips" {...load(reduced, 0.24)}>
+                <li>AI във всяка фаза</li>
+                <li>Премиум поддръжка</li>
+                <li>Готово за растеж</li>
+              </motion.ul>
+              <motion.div className="vc-butoni" {...load(reduced, 0.3)}>
+                <Link className="pm-btn" href="/booking">
+                  Заяви консултация →
+                </Link>
+                <a className="pm-btn-sec" href="#pl-build">
+                  Виж плана
+                </a>
+              </motion.div>
+            </div>
 
-        <motion.div className="pl-stage" {...load(reduced, 0.18)}>
-          <AICore />
-          <div className="pl-stagetag">
-            <span className="pl-d" /> AI CORE · LIVE
+            <motion.div className="pl-stage" {...load(reduced, 0.18)}>
+              <AICore />
+              <div className="pl-stagetag">
+                <span className="pl-d" /> AI CORE · LIVE
+              </div>
+              <div className="pl-stagecap">
+                <b>AI Екип</b> · 6 агента · денонощно
+              </div>
+            </motion.div>
           </div>
-          <div className="pl-stagecap">
-            <b>AI Екип</b> · 6 агента · денонощно
-          </div>
-        </motion.div>
-      </section>
 
-      <div className="pl-wrap">
         {/* ===== STATS ===== */}
-        <section className="pl-stats">
+        <div className="pl-stats">
           <motion.div className="pl-stat" {...rise(reduced, 0)}>
             <div className="pl-statn">
               до +<CountUp to={37} reduced={reduced} />%
@@ -131,16 +113,21 @@ export default function PlanPage() {
             <div className="pl-statn">∞</div>
             <div className="pl-statl">капацитет за растеж</div>
           </motion.div>
-        </section>
+        </div>
+        </div>
+      </section>
 
         {/* ===== PHASES ===== */}
-        <motion.h2 id="pl-build" className="pl-sec" {...rise(reduced)}>
-          <b>Изработка</b> · 3 фази, всяка с 3 модула
-        </motion.h2>
-        <section className="pl-grid3">
+      <section id="pl-build" className="v2-section scroll-mt-20">
+        <div className="v2-wrap">
+        <motion.div className="v2-head" {...rise(reduced)}>
+          <h2 className="v2-title-plain">
+            <span className="v2-grad">Изработка</span> · 3 фази, всяка с 3 модула
+          </h2>
+        </motion.div>
+        <div className="vc-r3">
           <motion.article
             className="pl-card"
-            style={accent("#34e7e4")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.04)}
           >
@@ -172,7 +159,6 @@ export default function PlanPage() {
 
           <motion.article
             className="pl-card"
-            style={accent("#a78bfa")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.12)}
           >
@@ -204,7 +190,6 @@ export default function PlanPage() {
 
           <motion.article
             className="pl-card pl-gold"
-            style={accent("#e7c984")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.2)}
           >
@@ -234,16 +219,19 @@ export default function PlanPage() {
               <span className="pl-time">⏱ 1–2 седмици</span>
             </div>
           </motion.article>
-        </section>
+        </div>
+        </div>
+      </section>
 
-        {/* ===== PACKAGES ===== */}
-        <motion.div className="pl-sublabel" {...rise(reduced)}>
-          Пакети за изработка
+      {/* ===== PACKAGES ===== */}
+      <section className="v2-section vc-meko">
+        <div className="v2-wrap">
+        <motion.div className="v2-head" {...rise(reduced)}>
+          <h2 className="v2-title-plain">Пакети за изработка</h2>
         </motion.div>
-        <section className="pl-grid3">
+        <div className="vc-r3">
           <motion.article
             className="pl-card pl-pkg pl-pkg-value"
-            style={accent("#34e7e4")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.04)}
           >
@@ -306,16 +294,21 @@ export default function PlanPage() {
               <li>Dedicated инфраструктура + SLA</li>
             </ul>
           </motion.article>
-        </section>
+        </div>
+        </div>
+      </section>
 
-        {/* ===== SUPPORT ===== */}
-        <motion.h2 className="pl-sec" {...rise(reduced)}>
-          <b>Поддръжка</b> · месечен абонамент
-        </motion.h2>
-        <section className="pl-grid3">
+      {/* ===== SUPPORT ===== */}
+      <section className="v2-section">
+        <div className="v2-wrap">
+        <motion.div className="v2-head" {...rise(reduced)}>
+          <h2 className="v2-title-plain">
+            <span className="v2-grad">Поддръжка</span> · месечен абонамент
+          </h2>
+        </motion.div>
+        <div className="vc-r3">
           <motion.article
             className="pl-card pl-plan"
-            style={accent("#34e7e4")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.04)}
           >
@@ -334,7 +327,6 @@ export default function PlanPage() {
 
           <motion.article
             className="pl-card pl-plan pl-plan-pop"
-            style={accent("#a78bfa")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.12)}
           >
@@ -354,7 +346,6 @@ export default function PlanPage() {
 
           <motion.article
             className="pl-card pl-plan pl-gold"
-            style={accent("#e7c984")}
             whileHover={reduced ? undefined : { y: -6 }}
             {...rise(reduced, 0.2)}
           >
@@ -370,165 +361,89 @@ export default function PlanPage() {
               <li>приоритет · 12ч + тримесечна стратегия</li>
             </ul>
           </motion.article>
-        </section>
+        </div>
+        </div>
+      </section>
 
-        {/* ===== FOOTER ===== */}
-        <motion.footer className="pl-foot" {...rise(reduced)}>
-          <div className="pl-terms">
+      {/* ===== CLOSING ===== */}
+      <section className="v2-section pm-tamno pl-krai">
+        <motion.div className="v2-wrap pl-foot" {...rise(reduced)}>
+          <p className="pl-terms">
             ☁️ платформи <b>включени</b> · 🧭 работим <b>на фази</b> · 📅 обхватът се уговаря на{" "}
             <b>безплатната консултация</b>
-          </div>
-          <Link className="pl-cta" href="/booking">
+          </p>
+          <Link className="pm-btn" href="/booking">
             Заяви консултация →
           </Link>
-        </motion.footer>
-      </div>
+        </motion.div>
+      </section>
 
       <style>{`
-        .pl-root{font-family:var(--pl-body),system-ui,sans-serif;position:relative;overflow-x:hidden;min-height:100vh;line-height:1.5;
-          --cy:#34e7e4;--cy2:#7af5f0;--vi:#a78bfa;--vi2:#7c5cf0;--gold:#e7c984;--lime:#a3e635;
-          --ink:#eef3fb;--mut:#8ea1bd;--dim:#6c7d97;--card:rgba(255,255,255,.026);--line:rgba(255,255,255,.08)}
-        .pl-root *{box-sizing:border-box;margin:0;padding:0}
+        /* 22.12.2026: зелената гама; под 13 px няма текст */
+        .pl-hero{display:grid;gap:32px;align-items:center}
+        .pl-hero>*{min-width:0}
+        @media (min-width:1024px){.pl-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px}}
+        .pl-chips{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+        .pl-chips li{font-size:15.5px;font-weight:600;line-height:1.3;color:var(--pm-g-d);background:var(--pm-mark);padding:8px 14px;border-radius:8px}
 
-        /* ambient bg */
-        .pl-aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(40px);
-          background:radial-gradient(32% 40% at 14% 6%,rgba(52,231,228,.10),transparent 60%),
-            radial-gradient(36% 44% at 88% 10%,rgba(167,139,250,.12),transparent 60%),
-            radial-gradient(50% 50% at 50% 108%,rgba(231,201,132,.06),transparent 60%);
-          animation:pl-drift 26s ease-in-out infinite alternate}
-        @keyframes pl-drift{100%{transform:translate(-1.5%,1%) scale(1.05)}}
-        .pl-grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
-          background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);
-          background-size:60px 60px;
-          -webkit-mask-image:radial-gradient(circle at 50% 0%,#000,transparent 70%);
-          mask-image:radial-gradient(circle at 50% 0%,#000,transparent 70%)}
-        .pl-vignette{position:fixed;inset:0;z-index:0;pointer-events:none;
-          background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55))}
-
-        .pl-wrap{position:relative;z-index:2;max-width:1140px;margin:0 auto;padding:0 26px}
-
-        /* topbar */
-        .pl-topbar{position:relative;z-index:3;max-width:1140px;margin:0 auto;padding:24px 26px 0;display:flex;align-items:center;justify-content:space-between}
-        .pl-brand{font-family:var(--pl-display),sans-serif;font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--ink)}
-        .pl-brand i{font-style:normal;background:linear-gradient(110deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
-        .pl-syspill{font-family:var(--pl-mono),monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 13px;display:flex;align-items:center;gap:8px}
-        .pl-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pl-blink 2s infinite}
-        @keyframes pl-blink{50%{opacity:.35}}
-
-        /* hero */
-        .pl-hero{position:relative;z-index:2;max-width:1140px;margin:0 auto;padding:54px 26px 40px;display:grid;grid-template-columns:1.04fr .96fr;gap:30px;align-items:center;min-height:84vh}
-        .pl-kicker{font-family:var(--pl-mono),monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
-        .pl-h1{font-family:var(--pl-display),sans-serif;font-weight:800;line-height:1.0;font-size:clamp(40px,5.6vw,74px);letter-spacing:-.02em;margin:20px 0 0;color:var(--ink)}
-        .pl-h1 span{display:block;background:linear-gradient(108deg,var(--cy),var(--vi) 52%,var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(167,139,250,.28));animation:pl-shim 9s linear infinite}
-        @keyframes pl-shim{to{background-position:200% center}}
-        .pl-rule{width:64px;height:2px;margin:26px 0 0;border-radius:2px;background:linear-gradient(90deg,var(--cy),transparent)}
-        .pl-sub{max-width:460px;margin:22px 0 0;color:var(--mut);font-size:clamp(15px,1.4vw,17px);line-height:1.7}
-        .pl-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
-        .pl-chips span{font-size:12px;color:#cdd9e8;background:rgba(255,255,255,.03);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
-        .pl-ctarow{display:flex;gap:14px;align-items:center;margin-top:32px;flex-wrap:wrap}
-        .pl-cta{font-family:var(--pl-display),sans-serif;font-weight:700;font-size:14px;text-decoration:none;color:#0a0f08;background:linear-gradient(110deg,var(--cy),var(--cy2));padding:15px 28px;border-radius:13px;box-shadow:0 14px 40px rgba(52,231,228,.28);transition:transform .25s,box-shadow .25s;white-space:nowrap}
-        .pl-cta:hover{transform:translateY(-2px);box-shadow:0 18px 54px rgba(52,231,228,.45)}
-        .pl-ghost{font-size:13.5px;text-decoration:none;color:var(--ink);opacity:.8;border-bottom:1px solid var(--line);padding-bottom:3px}
-
-        /* hero 3D stage */
-        .pl-stage{position:relative;border-radius:26px;overflow:hidden;min-height:540px;height:62vh;
-          border:1px solid rgba(122,245,240,.14);
-          background:radial-gradient(60% 70% at 50% 45%,rgba(167,139,250,.08),transparent 70%),rgba(7,11,20,.45);
-          box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 40px 90px rgba(0,0,0,.55)}
+        /* 3D ядрото: тъмнозелена сцена със светлозелени линии */
+        .pl-stage{position:relative;overflow:hidden;height:clamp(340px,44vw,500px);border-radius:16px;background:var(--pm-grain),radial-gradient(70% 70% at 50% 45%,#1d5c38,var(--pm-dark) 78%)}
         .pl-canvas{position:absolute!important;inset:0}
-        .pl-stagetag{position:absolute;top:16px;left:18px;font-family:var(--pl-mono),monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy);display:flex;align-items:center;gap:8px;z-index:2}
-        .pl-d{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 12px var(--cy);animation:pl-blink 1.6s infinite}
-        .pl-stagecap{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-family:var(--pl-mono),monospace;font-size:11px;letter-spacing:.14em;color:var(--dim);z-index:2}
-        .pl-stagecap b{color:#bcccdf;font-weight:500}
+        .pl-stagetag{position:absolute;top:16px;left:18px;z-index:2;display:flex;align-items:center;gap:8px;font-family:var(--pm-display);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--pm-mark)}
+        .pl-d{width:8px;height:8px;border-radius:50%;background:var(--pm-mark);animation:pl-blink 1.6s infinite}
+        @keyframes pl-blink{50%{opacity:.35}}
+        .pl-stagecap{position:absolute;bottom:16px;left:12px;right:12px;z-index:2;text-align:center;font-size:15px;line-height:1.3;color:var(--pm-onDark-mut)}
+        .pl-stagecap b{color:#fff}
         .pl-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-        .pl-orb{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#c9fff9,var(--cy) 34%,var(--vi) 82%);box-shadow:0 0 70px rgba(52,231,228,.5),0 0 140px rgba(167,139,250,.4);animation:pl-breathe 4.5s ease-in-out infinite}
-        @keyframes pl-breathe{50%{transform:scale(1.06)}}
+        .pl-orb{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#f3f8f4,#a6d6ac 34%,#2e9e5b 82%)}
 
-        /* section heads */
-        .pl-sec{font-family:var(--pl-mono),monospace;font-weight:500;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut);margin:78px 0 22px;display:flex;align-items:center;gap:16px}
-        .pl-sec b{color:var(--ink);font-weight:700;font-family:var(--pl-display),sans-serif;letter-spacing:.04em}
-        .pl-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(122,245,240,.4),transparent)}
-        .pl-sublabel{font-family:var(--pl-mono),monospace;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin:26px 0 14px}
+        .pl-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
+        @media (min-width:900px){.pl-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+        .pl-stat{text-align:center;background:var(--pm-bg);border:1px solid var(--pm-line);border-radius:14px;padding:22px 12px}
+        .pl-statn{font-family:var(--pm-display);font-weight:800;font-size:clamp(26px,2vw + 14px,38px);line-height:1.05;letter-spacing:-.02em;color:var(--pm-g);font-variant-numeric:tabular-nums;white-space:nowrap}
+        .pl-statl{font-size:15.5px;line-height:1.35;color:var(--pm-mut);margin-top:8px}
 
-        /* stats */
-        .pl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
-        .pl-stat{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px}
-        .pl-statn{font-family:var(--pl-display),sans-serif;font-weight:800;font-size:34px;line-height:1;background:linear-gradient(120deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-        .pl-statl{font-size:12px;color:var(--mut);margin-top:9px}
-
-        /* shared cards */
-        .pl-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
-        .pl-card{position:relative;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:26px;transition:border-color .45s,box-shadow .45s;box-shadow:0 24px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.04);transform-style:preserve-3d}
-        .pl-card:hover{border-color:rgba(122,245,240,.4);box-shadow:0 34px 80px rgba(0,0,0,.5),0 0 44px rgba(52,231,228,.12)}
-        .pl-gold{border-color:rgba(231,201,132,.34)}
-        .pl-gold:hover{border-color:rgba(231,201,132,.6);box-shadow:0 34px 80px rgba(0,0,0,.5),0 0 44px rgba(231,201,132,.16)}
-        .pl-pkg-value{border-color:rgba(52,231,228,.3)}
-        .pl-ph{font-family:var(--pl-mono),monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent,var(--cy))}
-        .pl-name{font-family:var(--pl-display),sans-serif;font-weight:700;font-size:22px;margin:8px 0 4px;color:var(--ink)}
-        .pl-tag{font-size:11.5px;color:var(--mut)}
-        .pl-desc{font-size:13px;color:#c3cedd;margin:12px 0 16px;line-height:1.55}
-        .pl-mods{list-style:none}
-        .pl-mods li{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+        .pl-card{position:relative;display:flex;flex-direction:column;background:var(--pm-bg);border:1px solid var(--pm-line);border-radius:14px;padding:clamp(28px,1vw + 20px,34px) clamp(20px,1.2vw + 14px,28px) clamp(20px,1.2vw + 14px,28px);transition:border-color .2s}
+        .pl-card:hover{border-color:var(--pm-line-hover)}
+        @media (max-width:899px){.pl-root .vc-r3{gap:30px}}
+        .pl-gold,.pl-pkg-value,.pl-plan-pop{border-color:var(--pm-g)}
+        .pl-card .pl-ph{font-family:var(--pm-display);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pm-g)}
+        .pl-name{font-size:24px;font-weight:800;line-height:1.2;margin:8px 0 6px;color:var(--pm-ink)}
+        .pl-tag{font-size:15px;line-height:1.45;color:var(--pm-faint)}
+        .pl-desc{font-size:16.5px;color:var(--pm-mut);margin:14px 0 6px;line-height:1.55}
+        .pl-mods{list-style:none;margin:0 0 20px;padding:0}
+        .pl-mods li{padding:14px 0;border-bottom:1px solid var(--pm-line)}
         .pl-mods li:last-child{border:0}
-        .pl-mt{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:#eaf1f8}
-        .pl-mt::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent,var(--cy));box-shadow:0 0 9px var(--accent,var(--cy));flex:none}
-        .pl-ms{font-size:11.5px;color:var(--mut);margin-top:4px;padding-left:15px;line-height:1.5}
-        .pl-ai{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.06em;color:#06121a;background:linear-gradient(120deg,var(--cy),var(--lime));padding:2px 7px;border-radius:6px;margin-left:auto}
+        .pl-mt{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;line-height:1.3;color:var(--pm-ink)}
+        .pl-mt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pm-g);flex:none}
+        .pl-ms{font-size:15.5px;color:var(--pm-mut);margin-top:4px;padding-left:18px;line-height:1.5}
+        .pl-ai{font-family:var(--pm-display);font-style:normal;font-size:13px;font-weight:800;line-height:1;color:#fff;background:var(--pm-g);padding:5px 8px;border-radius:6px;margin-left:auto;flex:none}
         .pl-ai-l{margin-left:0}
-        .pl-meta{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
-        .pl-time{font-size:11.5px;color:var(--mut)}
-        .pl-price{font-family:var(--pl-mono),monospace;font-weight:700;font-size:25px;background:linear-gradient(120deg,#fff,var(--accent,var(--cy)));-webkit-background-clip:text;background-clip:text;color:transparent}
-        .pl-out{font-size:12px;color:var(--lime);background:rgba(163,230,53,.06);border:1px solid rgba(163,230,53,.18);border-radius:11px;padding:10px 13px;margin-top:16px}
-        .pl-flag{position:absolute;top:16px;right:16px;font-family:var(--pl-mono),monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#1a1408;background:linear-gradient(120deg,var(--gold),#f6e3b0);padding:5px 11px;border-radius:8px;box-shadow:0 0 18px rgba(231,201,132,.4)}
-        .pl-flag-cy{color:#04121a;background:var(--cy);box-shadow:0 0 18px rgba(52,231,228,.4)}
+        .pl-out{margin-top:auto;font-size:16px;font-weight:600;line-height:1.45;color:var(--pm-g-d);background:var(--pm-soft);border:1px solid var(--pm-line);border-radius:10px;padding:12px 14px}
+        .pl-meta{margin-top:14px;font-size:15.5px;font-weight:600;color:var(--pm-mut)}
 
-        /* packages */
-        /* package flags hang from the top edge as a tab — never overlap the price */
-        .pl-pkg .pl-flag{top:-1px;right:18px;border-radius:0 0 9px 9px}
-        .pl-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px}
-        .pl-top b{font-family:var(--pl-display),sans-serif;font-size:17px;color:var(--ink)}
-        .pl-pp{font-family:var(--pl-mono),monospace;font-weight:700;font-size:20px;white-space:nowrap;color:#fff}
-        .pl-pp.pl-g{background:linear-gradient(120deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-        .pl-pp-c{font-size:15px;color:var(--gold)}
-        .pl-pd{font-size:12px;color:var(--mut);margin:9px 0 12px;line-height:1.5}
-        .pl-pd em{color:var(--lime);font-style:normal;font-weight:600}
-        .pl-team{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--cy);background:rgba(52,231,228,.08);border:1px solid rgba(52,231,228,.24);border-radius:9px;padding:5px 11px;margin-bottom:12px}
-        .pl-team b{font-family:var(--pl-mono),monospace;color:#fff;font-size:13px}
-        .pl-inc{list-style:none}
-        .pl-inc li{font-size:12px;color:#cdd9e8;padding:6px 0 6px 20px;position:relative;line-height:1.45}
-        .pl-inc li::before{content:"›";position:absolute;left:2px;color:var(--gold);font-weight:700}
+        /* етикетът стъпва на горния ръб, за да са заглавията на един ред */
+        .pl-flag,.pl-pop{position:absolute;top:-15px;left:clamp(18px,1.2vw + 12px,26px);font-family:var(--pm-display);font-size:13px;font-weight:800;line-height:1.2;letter-spacing:.04em;color:var(--pm-g-d);background:var(--pm-mark);padding:7px 12px;border-radius:8px}
+        .pl-pop,.pl-flag-cy{color:#fff;background:var(--pm-g)}
+        .pl-flag{text-transform:uppercase}
+        .pl-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+        .pl-top b{font-family:var(--pm-display);font-size:22px;font-weight:800;line-height:1.2;color:var(--pm-ink)}
+        .pl-pp{font-family:var(--pm-display);font-weight:800;font-size:16px;color:var(--pm-g)}
+        .pl-pd{font-size:16.5px;color:var(--pm-mut);margin:10px 0 16px;line-height:1.55}
+        .pl-team{align-self:flex-start;font-size:15.5px;line-height:1.4;color:var(--pm-ink);background:var(--pm-soft);border:1px solid var(--pm-line);border-radius:10px;padding:8px 13px;margin-bottom:12px}
+        .pl-inc,.pl-feats{list-style:none;margin:0;padding:0}
+        .pl-inc li{position:relative;font-size:16.5px;color:var(--pm-ink);padding:8px 0 8px 22px;line-height:1.45}
+        .pl-inc li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--pm-g)}
+        .pl-pn{font-size:24px;font-weight:800;margin:0 0 8px;color:var(--pm-ink)}
+        .pl-feats li{display:flex;align-items:center;gap:10px;font-size:16.5px;line-height:1.45;color:var(--pm-ink);padding:13px 0;border-bottom:1px solid var(--pm-line)}
+        .pl-feats li:last-child{border:0;padding-bottom:0}
+        .pl-feats li b{font-family:var(--pm-display);font-size:20px;font-weight:800;color:var(--pm-g)}
 
-        /* support plans */
-        .pl-pn{font-family:var(--pl-display),sans-serif;font-weight:700;font-size:19px;color:var(--ink)}
-        .pl-pr{font-family:var(--pl-mono),monospace;font-weight:700;font-size:33px;margin:10px 0 18px;color:#fff}
-        .pl-pr small{font-size:13px;color:var(--dim);font-weight:500}
-        .pl-feats{list-style:none}
-        .pl-feats li{font-size:12.5px;color:#cdd9e8;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:9px}
-        .pl-feats li:last-child{border:0}
-        .pl-feats li b{font-family:var(--pl-mono),monospace;color:var(--accent,var(--cy));font-size:14px}
-        .pl-plan-pop{border-color:rgba(167,139,250,.42);box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 40px rgba(167,139,250,.16)}
-        .pl-pop{position:absolute;top:-1px;right:18px;font-family:var(--pl-mono),monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;background:linear-gradient(120deg,var(--vi),var(--vi2));padding:5px 12px;border-radius:0 0 9px 9px;box-shadow:0 0 16px rgba(167,139,250,.5)}
-
-        /* footer */
-        .pl-foot{margin:40px 0 90px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 28px;position:relative;overflow:hidden}
-        .pl-foot::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--gold),var(--vi),transparent);background-size:220% 100%;animation:pl-sweep 6s linear infinite}
-        @keyframes pl-sweep{to{background-position:-220% 0}}
-        .pl-terms{font-size:12.5px;color:var(--mut);line-height:1.8}
-        .pl-terms b{color:var(--ink)}
-
-        @media (max-width:980px){
-          .pl-hero{grid-template-columns:1fr;min-height:auto;padding-top:30px}
-          .pl-stage{height:60vh;min-height:440px;order:2}
-          .pl-copy{order:1}
-          .pl-sub{max-width:none}
-        }
-        @media (max-width:760px){
-          .pl-stats{grid-template-columns:1fr 1fr}
-          .pl-grid3{grid-template-columns:1fr}
-        }
-        @media (prefers-reduced-motion:reduce){
-          .pl-root *{animation:none!important}
-        }
+        .pm-vatreshna main>section.v2-section.pl-krai{padding-block:clamp(48px,5vw,76px)!important}
+        .pl-foot{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+        .pl-terms{flex:1 1 420px;font-size:18px;line-height:1.7;color:var(--v2-muted)}
+        .pl-terms b{color:var(--v2-ink)}
+        @media (max-width:559px){.pl-foot .pm-btn{width:100%}}
       `}</style>
     </main>
   );

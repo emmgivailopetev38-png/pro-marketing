@@ -150,7 +150,8 @@
   width: calc(var(--sw) * 1px);
   height: calc(var(--sh) * 1px);
   transform-origin: 50% 100%;
-  transform: translateZ(calc(var(--z, 0) * 1px)) rotateZ(calc(-1 * var(--s3-rzs))) rotateX(calc(-1 * var(--rx)));
+  /* --kam: колко напред към зрителя (за етикет, който иначе влиза зад съседен куб) */
+  transform: translateZ(calc(var(--z, 0) * 1px)) rotateZ(calc(-1 * var(--s3-rzs))) rotateX(calc(-1 * var(--rx))) translateZ(calc(var(--kam, 0) * 1px));
 }
 .s3-ten {
   border-radius: 50%;

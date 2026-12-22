@@ -15,21 +15,21 @@ export function AgentChatViz() {
     { who: "agent", text: "Разбира се. Оставете телефон и завършвам поръчката ви за 30 секунди." },
   ];
   return (
-    <div className="rounded-2xl border border-white/10 bg-[rgba(5,8,14,0.85)] p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-xs text-slate-400">AI агентът · чат на живо</span>
-        <span className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> отговор за 8 сек
+    <div className="v2-card h-full p-5 md:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span className="text-[14.5px] font-bold text-[var(--pm-mut)]">AI агентът · чат на живо</span>
+        <span className="flex shrink-0 items-center gap-1.5 text-[13.5px] font-bold text-[var(--pm-g)]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--pm-g)]" /> отговор за 8 сек
         </span>
       </div>
       <div className="space-y-2.5">
         {MSGS.map((m, i) => (
           <div
             key={i}
-            className={`sv-msg max-w-[85%] rounded-2xl px-3.5 py-2 text-[13px] leading-snug ${
+            className={`sv-msg max-w-[85%] rounded-2xl px-4 py-2.5 text-[15.5px] leading-snug ${
               m.who === "agent"
-                ? "ml-auto rounded-br-md bg-[linear-gradient(135deg,rgba(34,211,238,0.2),rgba(124,58,237,0.2))] text-slate-100"
-                : "rounded-bl-md bg-white/[0.06] text-slate-300"
+                ? "ml-auto rounded-br-md bg-[var(--pm-g)] text-white"
+                : "rounded-bl-md bg-[var(--pm-soft)] text-[var(--pm-ink)]"
             }`}
             style={{ animationDelay: `${0.3 + i * 0.7}s` }}
           >
@@ -48,27 +48,26 @@ export function AgentChatViz() {
 
 export function LevelsViz() {
   const LEVELS = [
-    { label: "Ниво 1 · CRM", color: "#22d3ee", w: "40%" },
-    { label: "Ниво 2 · + AI Автопилот", color: "#a78bfa", w: "68%" },
-    { label: "Ниво 3 · + Реклами", color: "#fbbf24", w: "86%" },
-    { label: "Всичко · + Уебсайт", color: "#34d399", w: "100%" },
+    { label: "Ниво 1 · CRM", color: "#a6d6ac", w: "40%" },
+    { label: "Ниво 2 · + AI Автопилот", color: "#5fa877", w: "68%" },
+    { label: "Ниво 3 · + Реклами", color: "#17693a", w: "86%" },
+    { label: "Всичко · + Уебсайт", color: "#0f4d2a", w: "100%" },
   ];
   return (
-    <div className="rounded-2xl border border-white/10 bg-[rgba(5,8,14,0.85)] p-5">
-      <p className="mb-4 font-mono text-xs text-slate-400">Нивата · всяко надгражда предишното</p>
+    <div className="v2-card h-full p-5 md:p-6">
+      <p className="mb-4 text-[14.5px] font-bold text-[var(--pm-mut)]">Нивата · всяко надгражда предишното</p>
       <div className="space-y-3.5">
         {LEVELS.map((l, i) => (
           <div key={l.label}>
-            <div className="mb-1 flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-slate-300">{l.label}</span>
+            <div className="mb-1.5 text-[15px]">
+              <span className="font-semibold text-[var(--pm-ink)]">{l.label}</span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.05]">
+            <div className="h-3 overflow-hidden rounded-full bg-[var(--pm-soft)]">
               <div
                 className="sv-bar h-full rounded-full"
                 style={{
                   width: l.w,
-                  background: `linear-gradient(90deg, ${l.color}66, ${l.color})`,
-                  boxShadow: `0 0 12px ${l.color}55`,
+                  background: l.color,
                   animationDelay: `${i * 0.25}s`,
                 }}
               />
@@ -88,20 +87,19 @@ export function LevelsViz() {
 export function DashboardViz() {
   const BARS = [34, 48, 42, 60, 55, 74, 68, 88];
   return (
-    <div className="rounded-2xl border border-white/10 bg-[rgba(5,8,14,0.85)] p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-xs text-slate-400">Твоят дашборд · седмица по седмица</span>
-        <span className="font-mono text-xs font-bold text-emerald-300">↑ на автопилот</span>
+    <div className="v2-card h-full p-5 md:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span className="text-[14.5px] font-bold text-[var(--pm-mut)]">Твоят дашборд · седмица по седмица</span>
+        <span className="shrink-0 text-[14.5px] font-bold text-[var(--pm-g)]">↑ на автопилот</span>
       </div>
-      <div className="flex h-[92px] items-end gap-2">
+      <div className="flex h-[128px] items-end gap-2 border-b border-[var(--pm-line)]">
         {BARS.map((h, i) => (
           <div
             key={i}
             className="sv-dash flex-1 rounded-t-md"
             style={{
               height: `${h}%`,
-              background: "linear-gradient(to top, rgba(34,211,238,0.35), rgba(52,211,153,0.9))",
-              boxShadow: "0 0 14px rgba(52,211,153,0.25)",
+              background: i === BARS.length - 1 ? "var(--pm-g)" : "#87c190",
               animationDelay: `${i * 0.1}s`,
             }}
           />
@@ -113,9 +111,9 @@ export function DashboardViz() {
           ["Отговор", "8 сек"],
           ["Ръчна работа", "−80%"],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-lg bg-white/[0.04] px-2 py-1.5">
-            <p className="font-mono text-[13px] font-bold text-white">{v}</p>
-            <p className="text-[10px] text-slate-500">{k}</p>
+          <div key={k} className="rounded-[10px] bg-[var(--pm-soft)] px-2 py-2.5">
+            <p className="text-[18px] font-extrabold leading-tight tabular-nums text-[var(--pm-ink)]">{v}</p>
+            <p className="mt-0.5 text-[13.5px] leading-tight text-[var(--pm-faint)]">{k}</p>
           </div>
         ))}
       </div>

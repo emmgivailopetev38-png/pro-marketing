@@ -18,7 +18,9 @@ function imaWebgl() {
   if (webgl !== null) return webgl;
   try {
     const c = document.createElement("canvas");
-    webgl = !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext(); // пробният контекст не остава да виси
+    webgl = !!gl;
   } catch {
     webgl = false;
   }

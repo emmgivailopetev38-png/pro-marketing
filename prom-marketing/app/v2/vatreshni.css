@@ -1,0 +1,564 @@
+/* =====================================================================
+   Вътрешните страници в зелената гама (22.12.2026). Обвивката е PM_KLAS
+   от pm.ts; всичко тук е под .pm-vatreshna, за да не пипа началната.
+   ===================================================================== */
+.pm-vatreshna { min-height: 100vh; background: var(--pm-bg); color: var(--pm-ink); }
+
+/* Лепкавата лента с бутона е само на началната: без празна ивица под футъра */
+@media (max-width: 767px) { .pm-vatreshna { padding-bottom: 0; } }
+
+/* == C: записване, среща, партньори, план, ментор, курс, AI решения, одит == */
+.pm-vatreshna main > section.v2-section.vc-geroy {
+  padding-top: clamp(124px, 6vw + 72px, 168px) !important;
+  padding-bottom: clamp(48px, 5vw, 80px) !important;
+}
+.vc-meko { background: var(--pm-soft); border-block: 1px solid var(--pm-line); }
+.vc-geroy.vc-meko { border-top: 0; }
+.vc-dva { display: grid; gap: 28px; align-items: center; }
+.vc-dva > * { min-width: 0; }
+@media (min-width: 1024px) { .vc-dva { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 40px; } }
+.vc-geroy .pm-hero-h1 { margin-top: 14px; }
+.vc-geroy .pm-hero-h1 .v2-grad { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (max-width: 400px) { .vc-geroy .pm-hero-h1 { font-size: 31px; } }
+.vc-butoni { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.vc-butoni .pm-btn-sec { min-height: 56px; }
+@media (max-width: 559px) { .vc-butoni > * { width: 100%; } }
+.vc-pod { margin-top: 20px; font-size: 15px; color: var(--v2-faint); }
+
+.vc-r2, .vc-r3, .vc-r4 { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.vc-r2 > *, .vc-r3 > *, .vc-r4 > * { min-width: 0; }
+@media (min-width: 768px) {
+  .vc-r2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* нечетна последна карта заема целия ред, вместо да виси сама */
+  .vc-r2 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) { .vc-r3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.vc-r4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .vc-r4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.pm-vatreshna .vc-karta { display: flex; flex-direction: column; height: 100%; padding: clamp(20px, 1.2vw + 14px, 28px); }
+.vc-karta h3 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--v2-ink); }
+.vc-karta p { margin: 10px 0 0; font-size: 16.5px; line-height: 1.6; color: var(--v2-muted); }
+.vc-karta .vc-etiket, .vc-etiket { margin: 0 0 10px; font-family: var(--pm-display); font-size: 13px; font-weight: 800; line-height: 1.35; letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-cyan); }
+.vc-ikona { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 10px; background: var(--v2-glass-2); border: 1px solid var(--v2-line); color: var(--v2-cyan); font-size: 22px; line-height: 1; }
+.vc-ikona svg { width: 22px; height: 22px; }
+.vc-dolu { margin-top: auto; padding-top: 22px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.vc-dolu .pm-btn, .vc-dolu .pm-btn-sec { width: 100%; }
+.pm-vatreshna .vc-usloviya { margin-top: 14px; font-size: 13.5px; line-height: 1.55; color: var(--v2-faint); }
+.vc-usloviya a, .vc-malki a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.vc-malki { font-size: 14px; line-height: 1.9; color: var(--v2-faint); }
+
+.vc-spisak { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.vc-spisak > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; font-size: 16.5px; line-height: 1.55; color: var(--v2-ink); }
+.vc-spisak > li > svg { width: 20px; height: 20px; margin-top: 3px; color: var(--v2-cyan); }
+
+.vc-vapros { padding: 0 !important; }
+.vc-vapros > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 22px; cursor: pointer; list-style: none; font-family: var(--pm-display); font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--v2-ink); }
+.vc-vapros > summary::-webkit-details-marker { display: none; }
+.vc-vapros > summary > span { flex: none; font-size: 26px; line-height: 1; color: var(--v2-cyan); transition: transform 0.2s var(--pm-ease); }
+.vc-vapros[open] > summary > span { transform: rotate(45deg); }
+.vc-vapros > p { padding: 0 22px 22px; font-size: 16.5px; line-height: 1.65; color: var(--v2-muted); }
+
+/* 3D сцената в героя стои в бял „прозорец“: без отрязана сянка върху светлозеленото */
+.vc-scena.s3 { --s3-dy: 26px; border: 1px solid var(--pm-line); border-radius: 16px; background: radial-gradient(110% 90% at 50% 25%, #ffffff 0%, #f8fcf9 100%); }
+.vc-scena[data-s3="marketing"] { --s3-dy: 40px; }
+.vc-scena[data-s3="niva"] { --s3-dy: -14px; }
+/* малката сцена до заглавие (без панел): масата се побира цяла, не се реже долу */
+.pm-vatreshna .s3--karta:not(.pmA-panel, .vc-scena) { --sk: 0.92; --s3-dy: 22px; }
+/* „Реклама“ се потапяше в масата */
+.pm-vatreshna [data-s3="marketing"] .s3-chip-dolu { bottom: 4px; }
+@media (min-width: 1024px) { .vc-scena.s3--golyama { --s3-v: 420px; } }
+
+/* /booking: календарът и колоната до него */
+.vc-kal { display: grid; gap: 20px; }
+.vc-kal > * { min-width: 0; }
+@media (min-width: 1024px) { .vc-kal { grid-template-columns: minmax(0, 1fr) 340px; } }
+.vc-kal-shapka { display: flex; align-items: center; gap: 16px; padding: 18px clamp(16px, 2.4vw, 28px); border-bottom: 1px solid var(--pm-line); }
+.vc-stranich { display: grid; gap: 12px; }
+/* Cal.com слага на своя документ color-scheme: dark; щом рамката е светла, браузърът я подлага с черно */
+.pm-vatreshna .vc-cal iframe { color-scheme: dark !important; }
+.vc-vrazka { font-weight: 700; color: var(--pm-g); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--pm-line); text-underline-offset: 4px; }
+.vc-vrazka:hover { text-decoration-color: var(--pm-g); }
+@media (min-width: 640px) and (max-width: 1023px) { .vc-stranich { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* три тесни карти: бутонът остава на един ред */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .pm-vatreshna .vc-r3 .pm-btn, .pm-vatreshna .vc-r3 .pm-btn-sec { padding-inline: 8px; font-size: 15px; white-space: nowrap; }
+}
+/* == край C == */
+
+/* == A: стълбовете, ръководствата, /en, /ivailo-petev, правните, обученията == */
+/* #top в zeleno.css е за героя на началната; тук е целият main, затова ивиците се редуват сами */
+.pm-vatreshna main#top.pmA { background: var(--pm-bg); border: 0; }
+.pmA-meko { background: var(--pm-soft); border-block: 1px solid var(--pm-line); }
+.pm-vatreshna main > section.v2-section.pmA-geroy {
+  padding-top: clamp(112px, 5vw + 68px, 144px) !important;
+  padding-bottom: clamp(48px, 5vw, 80px) !important;
+  border-top: 0;
+}
+.pmA-geroy .pm-hero-h1 { margin-top: 14px; }
+.pmA .v2-grad { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pmA-geroy.is-dalgo .pm-hero-h1 { font-size: clamp(30px, 2.2vw + 16px, 47px); line-height: 1.1; }
+@media (max-width: 400px) { .pmA-geroy .pm-hero-h1 { font-size: 31px; } }
+.pmA-trohi { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 14px; font-size: 14px; color: var(--v2-faint); }
+.pmA-trohi a { display: inline-flex; align-items: center; min-height: 44px; color: var(--v2-muted); text-decoration: underline; text-decoration-color: var(--pm-line); text-underline-offset: 4px; }
+.pmA-trohi a:hover { color: var(--v2-cyan); }
+
+.pmA-dva { display: grid; gap: 28px; }
+.pmA-dva > * { min-width: 0; }
+@media (min-width: 1024px) {
+  .pmA-dva { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .pmA-dva.is-geroy { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); gap: 44px; }
+  .is-geroy .pmA-butoni > * { padding-inline: 18px; font-size: 16px; }
+  .pmA-dva.is-gore { align-items: start; }
+  .pmA-dva.is-vaprosi { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+}
+
+/* 3D сцените: в панел, за да не се режат на ръб */
+.pmA-panel { margin: 0; border: 1px solid var(--v2-line); border-radius: 16px; background: radial-gradient(75% 80% at 50% 45%, var(--pm-mark), transparent 75%), var(--pm-soft); }
+.pmA-meko .pmA-panel { background: radial-gradient(75% 80% at 50% 45%, var(--pm-mark), transparent 75%), var(--pm-bg); }
+.pm-tamno .pmA-panel { background: radial-gradient(75% 80% at 50% 45%, rgba(205, 236, 207, 0.16), transparent 75%), rgba(255, 255, 255, 0.04); }
+.pmA-panel.s3--lenta { margin-top: 36px; }
+.pmA-dva > .pmA-panel.s3 { margin-top: 0; }
+.pmA-panel.s3 { --s3-dy: 24px; }
+.pmA-panel.s3[data-s3="niva"] { --s3-dy: -14px; }
+.pmA-panel.s3[data-s3="glas"] { --s3-dy: 34px; }
+@media (min-width: 1024px) {
+  .pmA-panel.s3 { --s3-v: 330px; --sk: 1.4; --s3-dy: 14px; }
+  .pmA-panel.s3--golyama { --s3-v: 430px; --sk: 1.42; --s3-dy: 18px; }
+  .pmA-panel.s3--lenta { --s3-v: 330px; --sk: 1.32; --s3-dy: 20px; }
+  .pmA-dva .pmA-panel.s3--lenta { --s3-v: 280px; --sk: 0.98; }
+  /* високите сцени (прозорец с етикет отгоре) опираха в горния ръб на панела */
+  .pmA-panel.s3[data-s3="softuer"]:not(.s3--lenta, .s3--golyama) { --sk: 1.18; --s3-dy: 38px; }
+  .pmA-panel.s3[data-s3="sait"]:not(.s3--lenta, .s3--golyama) { --sk: 1.26; --s3-dy: 22px; }
+  .pmA-panel.s3[data-s3="niva"]:not(.s3--lenta, .s3--golyama) { --s3-dy: -24px; }
+  .pmA-panel.s3[data-s3="filtar"]:not(.s3--lenta, .s3--golyama) { --sk: 1.22; --s3-dy: 22px; }
+  .pmA-panel.s3--golyama[data-s3="glas"] { --s3-dy: 38px; }
+  .pmA-panel.s3--golyama[data-s3="chat"] { --s3-dy: 34px; }
+  .pmA-panel.s3--golyama[data-s3="sadarjanie"] { --sk: 1.24; }
+}
+
+.pmA-nakratko { margin-top: 28px; padding: 0 0 0 20px; border-left: 4px solid var(--v2-cyan); }
+.pmA-etiket { margin: 0 0 8px; font-family: var(--pm-display) !important; font-size: 13px; font-weight: 800; line-height: 1.35; letter-spacing: 0.1em; text-transform: uppercase; color: var(--v2-cyan); }
+.pmA-nakratko > p:last-child { font-size: clamp(17.5px, 0.4vw + 16px, 20px); font-weight: 500; line-height: 1.6; color: var(--v2-ink); }
+.pmA-tekst { max-width: 66ch; font-size: clamp(17px, 0.3vw + 15.5px, 18.5px); line-height: 1.7; color: var(--v2-muted); }
+.pmA-tekst + .pmA-tekst { margin-top: 18px; }
+.pmA h2 + .pmA-lead, .pmA h2 + .pmA-tekst { margin-top: 18px; }
+.pmA-lead { max-width: 60ch; font-size: clamp(18px, 0.4vw + 16px, 20px); line-height: 1.6; color: var(--v2-ink); }
+.pmA-lead + .pmA-tekst { margin-top: 16px; }
+.pmA-vrazka { color: var(--v2-cyan); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.pmA-butoni { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.pmA-butoni.is-sreda { justify-content: center; }
+@media (max-width: 559px) { .pmA-butoni > * { width: 100%; } }
+.pmA-malko { margin-top: 18px; font-size: 14.5px; line-height: 1.6; color: var(--v2-faint); }
+
+/* Решетка без самотна карта: 6 части, картата взима 2, последните две по 3 */
+.pmA-mreja { display: grid; gap: 16px; margin: clamp(28px, 3vw, 44px) 0 0; padding: 0; list-style: none; }
+.pmA-mreja > * { min-width: 0; }
+@media (min-width: 680px) {
+  .pmA-mreja { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .pmA-mreja > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .pmA-mreja.k3 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pmA-mreja.k3 > *, .pmA-mreja.k3 > :last-child:nth-child(odd) { grid-column: span 2; }
+  .pmA-mreja.k3 > :last-child:nth-child(3n + 2), .pmA-mreja.k3 > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
+  .pmA-mreja.k3 > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .pmA-mreja.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pmA-mreja.k5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pmA-mreja.k5 > :last-child:nth-child(odd) { grid-column: auto; }
+}
+.pm-vatreshna .pmA-karta { display: flex; flex-direction: column; padding: clamp(20px, 1.2vw + 12px, 28px); }
+.pmA-karta h3, .pmA-karta h2.pmA-kh { margin: 0; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--v2-ink); }
+.pmA-karta p { margin-top: 10px; font-size: 16.5px; line-height: 1.6; color: var(--v2-muted); }
+.pmA-karta .pmA-etiket { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.06em; color: var(--v2-cyan); }
+.pmA-vizh { margin-top: auto; padding-top: 18px; font-family: var(--pm-display); font-size: 15px; font-weight: 700; color: var(--v2-cyan); }
+a.pmA-karta:hover .pmA-vizh { text-decoration: underline; text-underline-offset: 4px; }
+.pmA-nomer { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 16px; border-radius: 10px; background: var(--v2-grad-accent); color: var(--v2-void); font-family: var(--pm-display); font-size: 18px; font-weight: 800; }
+
+.pmA-vaprosi { display: grid; gap: 12px; }
+.pm-vatreshna .pmA-vapros { padding: 0; }
+.pmA-vapros > summary, .pmA-oshte > summary { cursor: pointer; list-style: none; }
+.pmA-vapros > summary::-webkit-details-marker, .pmA-oshte > summary::-webkit-details-marker { display: none; }
+.pmA-vapros > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 22px; font-family: var(--pm-display); font-size: 17.5px; font-weight: 700; line-height: 1.35; color: var(--v2-ink); }
+.pmA-vapros > summary::after { content: "+"; flex: none; font-size: 26px; font-weight: 500; line-height: 1; color: var(--v2-cyan); transition: transform 0.2s var(--pm-ease); }
+.pmA-vapros[open] > summary::after { transform: rotate(45deg); }
+.pmA-vapros > p { padding: 0 22px 22px; font-size: 16.5px; line-height: 1.65; color: var(--v2-muted); }
+.pmA-vapros > summary:focus-visible { outline-offset: -4px !important; border-radius: 14px; }
+.pmA-oshte { margin-top: 8px; }
+.pmA-oshte > summary { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--pm-display); font-size: 16px; font-weight: 700; color: var(--v2-cyan); }
+.pmA-oshte > summary::after { content: "+"; margin-left: 8px; }
+.pmA-oshte[open] > summary::after { content: "−"; }
+
+/* Статията: съдържанието стои отстрани, редът е до ~68 знака */
+.pmA-statiya { display: grid; gap: 40px; }
+.pmA-statiya > * { min-width: 0; }
+.pmA-sadarjanie { padding: 20px 22px; border: 1px solid var(--pm-line); border-radius: 14px; background: var(--pm-soft); }
+.pmA-sadarjanie ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pmA-sadarjanie a { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; min-height: 44px; padding: 6px 0; font-size: 16px; line-height: 1.4; color: var(--pm-mut); }
+.pmA-sadarjanie a span { font-family: var(--pm-display); font-weight: 800; color: var(--pm-g); }
+.pmA-sadarjanie a:hover { color: var(--pm-g); text-decoration: underline; text-underline-offset: 4px; }
+/* overflow: hidden спира лепкавото съдържание; clip пази същото без скрол контейнер */
+html:has(.pmA-statiya), html:has(.pmA-statiya) body, .pm-vatreshna:has(.pmA-statiya) { overflow-x: clip; }
+@media (min-width: 1024px) {
+  .pmA-statiya { grid-template-columns: 300px minmax(0, 720px); gap: 64px; align-items: start; }
+  .pmA-sadarjanie { position: sticky; top: 112px; max-height: calc(100vh - 136px); overflow-y: auto; }
+}
+.pmA-telo > section { scroll-margin-top: 112px; }
+.pmA-telo > section + section { margin-top: clamp(44px, 3vw + 24px, 64px); }
+.pm-zeleno .pmA-telo h2.v2-title-plain { margin: 0; font-size: clamp(25px, 1.2vw + 19px, 34px) !important; line-height: 1.18 !important; }
+.pmA-telo h3 { margin-top: 34px; font-size: 21px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+.pmA-telo > section > p { margin-top: 18px; font-size: 18px; line-height: 1.72; color: var(--pm-mut); }
+.pmA-telo > section > h3 + p { margin-top: 10px; }
+.pmA-spisak { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.pmA-spisak > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; font-size: 18px; line-height: 1.6; color: var(--pm-mut); }
+.pmA-spisak > li > i { width: 9px; height: 9px; margin: 10px 0 0 6px; border-radius: 3px; background: var(--pm-g); }
+.pmA-spisak > li > b { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--pm-g); color: #fff; font-family: var(--pm-display); font-size: 14px; font-weight: 800; }
+.pmA-citat { margin: 28px 0 0; padding: 20px 24px; border-left: 4px solid var(--pm-g); border-radius: 0 14px 14px 0; background: var(--pm-soft); font-size: 19px; font-weight: 500; line-height: 1.6; color: var(--pm-ink); }
+.pmA-tablica { margin-top: 28px; border: 1px solid var(--pm-line); border-radius: 14px; overflow-x: auto; }
+.pmA-tablica table { width: 100%; border-collapse: collapse; text-align: left; font-size: 16.5px; line-height: 1.5; }
+.pmA-tablica th { padding: 14px 18px; background: var(--pm-soft); font-family: var(--pm-display); font-size: 15px; font-weight: 800; color: var(--pm-ink); vertical-align: bottom; }
+.pmA-tablica td { padding: 14px 18px; border-top: 1px solid var(--pm-line); vertical-align: top; color: var(--pm-mut); }
+.pmA-tablica td:first-child { font-weight: 600; color: var(--pm-ink); }
+/* На телефон редът на таблицата става карта, без страничен скрол */
+@media (max-width: 639px) {
+  .pmA-tablica thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pmA-tablica table, .pmA-tablica tbody, .pmA-tablica tr, .pmA-tablica td { display: block; }
+  .pmA-tablica tr { padding: 16px 18px; }
+  .pmA-tablica tr + tr { border-top: 1px solid var(--pm-line); }
+  .pmA-tablica td { padding: 0; border: 0; }
+  .pmA-tablica td + td { margin-top: 10px; }
+  .pmA-tablica td::before { content: attr(data-et); display: block; margin-bottom: 2px; font-size: 13.5px; font-weight: 600; color: var(--pm-faint); }
+  .pmA-tablica td:first-child::before { content: none; }
+  .pmA-tablica td:first-child { font-size: 17.5px; font-weight: 700; }
+}
+
+/* /ivailo-petev */
+.pmA-portret { display: block; width: 100%; max-width: 400px; height: auto; aspect-ratio: 7 / 9; object-fit: cover; object-position: 50% 12%; border-radius: 16px; border: 1px solid var(--pm-line); }
+@media (min-width: 1024px) { .pmA-portret { margin-left: auto; } }
+.pm-vatreshna .pmA-chislo { flex-direction: column-reverse; justify-content: flex-end; }
+.pmA-chislo dd { margin: 0; font-family: var(--pm-display); font-size: clamp(44px, 3vw + 22px, 68px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--v2-cyan); }
+.pmA-chislo dt { margin-top: 12px; font-size: 17px; line-height: 1.45; color: var(--v2-muted); }
+
+/* Правните страници: заглавието в меката ивица, после четим текст */
+.pm-pravni article > h1 { margin: 0; padding-top: 24px; font-size: clamp(32px, 3vw + 18px, 52px); font-weight: 800; line-height: 1.1; letter-spacing: -0.026em; text-wrap: balance; }
+.pm-pravni article > h1 + p { margin: -1px 0 0; padding: 17px 0 44px; font-size: 16px; color: var(--pm-mut); }
+.pm-pravni article > h1, .pm-pravni article > h1 + p { background: var(--pm-soft); box-shadow: 0 0 0 100vmax var(--pm-soft); clip-path: inset(0 -100vmax); }
+.pm-pravni article > h1 { clip-path: inset(-140px -100vmax 0); }
+.pm-pravni article > h2 { margin: 48px 0 0; padding-top: 32px; border-top: 1px solid var(--pm-line); font-size: clamp(22px, 0.8vw + 18px, 28px); font-weight: 800; line-height: 1.22; letter-spacing: -0.015em; }
+.pm-pravni article > p { color: var(--pm-mut); margin-top: 16px; font-size: 17.5px; line-height: 1.7; }
+.pm-pravni article > h1 + p + p { margin-top: 40px; }
+.pm-pravni article ul { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.pm-pravni article li { color: var(--pm-mut); position: relative; padding-left: 24px; font-size: 17.5px; line-height: 1.65; }
+.pm-pravni article li::before { content: ""; position: absolute; left: 4px; top: 0.62em; width: 8px; height: 8px; border-radius: 3px; background: var(--pm-g); }
+.pm-pravni article strong { font-weight: 700; color: var(--pm-ink); }
+.pm-pravni article a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
+/* Обученията */
+.pm-vatreshna .pmA-status { max-width: none; margin-top: 36px; padding: 20px 24px; font-size: 16.5px; line-height: 1.6; color: var(--v2-muted); }
+.pmA-status strong { color: var(--v2-ink); }
+.pm-vatreshna main > section.v2-section.pmA-geroy.is-kasa { padding-top: clamp(40px, 5vw, 80px) !important; }
+.pmA-fakti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--pm-line); border-radius: 16px; background: var(--pm-line); overflow: hidden; }
+.pmA-fakti > div { padding: clamp(18px, 2vw, 28px) clamp(14px, 1.6vw, 24px); background: #fff; }
+.pmA-fakti p:first-child { font-family: var(--pm-display); font-size: clamp(19px, 1.1vw + 14.5px, 29px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; color: var(--pm-ink); }
+.pmA-fakti p:last-child { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--pm-mut); }
+
+/* Лентата на лендинга /obuchenie-az */
+.pmA-lenta { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--pm-line); }
+.pmA-lenta .v2-btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
+/* == край A == */
+
+/* == B: портфолио, успехи, отзиви, търговци, робот, Jarvis ==
+   Всичко е под .pb (класът е на обвивката на тези страници). */
+.pb main > section.v2-section.pb-geroy {
+  padding-top: clamp(124px, 6vw + 72px, 168px) !important;
+  padding-bottom: clamp(56px, 5vw + 12px, 88px) !important;
+}
+.pb .pb-geroy.pm-meko { border-top: 0; }
+.pb .pb-geroy .pm-hero-h1 { margin-top: 14px; max-width: 19ch; }
+.pb .v2-grad { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pb .v2-section { scroll-margin-top: 0; }
+.pb h3 { font-weight: 800; letter-spacing: -0.01em; }
+.pb .v2-btn { min-height: 48px; }
+
+/* Числата: чисто зелени. Маркерът е за думи в заглавие, под число лежи накриво. */
+.pb .pb-chislo,
+.pb .pm-zh-chislo-karta .v2-grad {
+  padding: 0;
+  background: none;
+  font-family: var(--pm-display);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--v2-cyan);
+  -webkit-text-fill-color: currentColor;
+}
+.pb .pb-chislo.e-xl { font-size: clamp(34px, 2.6vw + 14px, 52px); }
+.pb .pb-chislo.e-l { font-size: clamp(22px, 1.6vw + 16px, 36px); }
+.pb .pb-chislo.e-m { font-size: clamp(22px, 1.1vw + 15px, 30px); }
+.pb .pb-chislo.e-s { font-size: clamp(18px, 0.6vw + 15px, 22px); line-height: 1.15; }
+.pb .pb-pod { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--v2-ink); }
+.pb .pb-tekst { font-size: 16px; line-height: 1.6; color: var(--v2-muted); }
+/* Източникът под числото: четим, без главни букви */
+.pb .pb-izt,
+.pb .pm-zh-chislo-karta .v2-mono {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--v2-faint);
+}
+.pb .pm-zh-chislo-karta { gap: 8px; }
+.pb .pb-etiket {
+  font-family: var(--pm-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--v2-cyan);
+}
+.pb .pb-etiket.e-tih { color: var(--v2-faint); }
+.pb figcaption .v2-mono { font-size: 12.5px; letter-spacing: 0.06em; }
+.pb .pb-znachka { display: block; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--v2-faint); }
+.pb .pb-znachka.e-hap {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 999px;
+  background: var(--v2-glass);
+  color: var(--v2-ink);
+  white-space: nowrap;
+}
+.pb .pb-hap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--v2-line);
+  border-radius: 999px;
+  background: var(--v2-glass);
+  color: var(--v2-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  transition: border-color 0.15s var(--pm-ease), background-color 0.15s var(--pm-ease);
+}
+.pb a.pb-hap:hover,
+.pb button.pb-hap:hover { border-color: var(--pm-g); }
+.pb .pb-hap[aria-selected="true"],
+.pb .pb-hap[aria-pressed="true"] { background: var(--pm-g); border-color: var(--pm-g); color: #ffffff; }
+.pb .pb-hap.e-stat { min-height: 38px; font-weight: 500; color: var(--v2-muted); }
+.pb .pb-hapove { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Карти в карта (числата в казусите) */
+.pb .pb-vutre { padding: 16px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-glass-2); }
+.pb .pb-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding: clamp(28px, 4vw, 60px);
+  border-radius: 16px;
+}
+.pb .pb-panel h2 { margin: 0 !important; color: #ffffff; max-width: 22ch; }
+.pb .pb-panel.e-centar { align-items: center; text-align: center; }
+.pb .pb-panel a:focus-visible,
+.pb .pm-tamno a:focus-visible,
+.pb .pm-tamno summary:focus-visible { outline-color: var(--pm-mark); }
+
+/* Две колони, в които нечетната последна карта е на цял ред */
+.pb .pb-dve { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.pb .pb-dve > * { min-width: 0; }
+@media (min-width: 900px) {
+  .pb .pb-dve { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pb .pb-dve > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ---- Клиповете 9:16. Останалите на последния ред лягат хоризонтално
+   (видео + думите до него), вместо да стоят сами в ъгъла. ---- */
+.pb .pb-klipove { --g: 14px; display: grid; gap: 28px var(--g); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pb .pb-klip {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--kol, minmax(0, 1fr));
+  grid-template-rows: var(--redove, auto 1fr);
+  align-items: start;
+  column-gap: var(--g);
+}
+.pb .pb-klip > :last-child { align-self: var(--podr, stretch); }
+.pb .pb-klip .pb-citat { font-size: var(--citat, 15.5px); font-weight: 600; line-height: 1.4; color: var(--v2-ink); }
+@media (max-width: 639.98px) {
+  .pb .pb-klipove > :last-child:nth-child(2n + 1) {
+    --kol: calc((100% - var(--g)) / 2) minmax(0, 1fr); --redove: auto; --podr: center; --citat: 17px;
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .pb .pb-klipove { --g: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pb .pb-klipove > :last-child:nth-child(3n + 1) {
+    --kol: calc((100% - 2 * var(--g)) / 3) minmax(0, 1fr); --redove: auto; --podr: center; --citat: 22px;
+    grid-column: 1 / -1;
+  }
+  .pb .pb-klipove > :last-child:nth-child(3n + 2) {
+    --kol: calc((100% - var(--g)) / 2) minmax(0, 1fr); --redove: auto; --podr: center; --citat: 19px;
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .pb .pb-klipove { --g: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pb .pb-klipove.e-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pb .pb-klipove:not(.e-5) > :last-child:nth-child(4n + 1) {
+    --kol: calc((100% - 3 * var(--g)) / 4) minmax(0, 1fr); --redove: auto; --podr: center; --citat: 28px;
+    grid-column: 1 / -1;
+  }
+  .pb .pb-klipove:not(.e-5) > :nth-last-child(2):nth-child(4n + 1),
+  .pb .pb-klipove:not(.e-5) > :last-child:nth-child(4n + 2),
+  .pb .pb-klipove:not(.e-5) > :last-child:nth-child(4n + 3) {
+    --kol: calc((100% - var(--g)) / 2) minmax(0, 1fr); --redove: auto; --podr: center; --citat: 20px;
+    grid-column: span 2;
+  }
+}
+.pb .pb-klip-tekst { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.pb .pb-klipove > [class*="pb-klip"]:last-child .pb-klip-tekst { padding-inline: 0; }
+
+/* Ред от видеа: на телефон се плъзга встрани, на по-широко е решетка */
+.pb .pb-red { display: grid; gap: 20px; align-items: start; }
+.pb .pb-red > * { min-width: 0; }
+.pb .pb-red.e-ednakvi { align-items: stretch; }
+@media (max-width: 767.98px) {
+  .pb .pb-red {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * clamp(20px, 5vw, 52px));
+    padding: 2px clamp(20px, 5vw, 52px) 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: clamp(20px, 5vw, 52px);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pm-line) transparent;
+  }
+  .pb .pb-red > * { flex: 0 0 min(74vw, 300px); scroll-snap-align: start; }
+}
+@media (max-width: 430px) {
+  .pb .pb-red { margin-inline: calc(-1 * clamp(14px, 4.5vw, 22px)); padding-inline: clamp(14px, 4.5vw, 22px); scroll-padding-inline: clamp(14px, 4.5vw, 22px); }
+}
+@media (min-width: 768px) {
+  .pb .pb-red.e-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 4:5, 4:5 и 9:16 една до друга с еднаква височина */
+  .pb .pb-red.e-ravni { grid-template-columns: 0.8fr 0.8fr 0.5625fr; }
+  .pb .pb-red.e-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) { .pb .pb-red.e-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Бутонът ▶ върху видеата: бял кръг, зелена стрелка, вижда се на всеки кадър */
+.pb figure button.group { background: linear-gradient(180deg, transparent 62%, rgba(18, 61, 36, 0.45) 100%) !important; }
+.pb figure button.group > span,
+.pb .pb-play { background: #ffffff !important; border: 0 !important; color: var(--pm-g); }
+.pb figure button.group svg { color: var(--pm-g) !important; }
+
+/* ---- Денонощието: час, точка, действие ---- */
+.pb .pb-den { margin: 20px 0 0; padding: clamp(20px, 2.6vw, 36px); list-style: none; }
+@media (min-width: 1024px) { .pb .pb-den { columns: 2; column-gap: 56px; } }
+.pb .pb-den > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px 13px minmax(0, 1fr);
+  gap: 0 14px;
+  padding: 11px 0;
+  break-inside: avoid;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--v2-ink);
+}
+.pb .pb-den > li::before { content: ""; position: absolute; left: 98px; top: 0; bottom: 0; width: 1px; background: var(--v2-line); }
+.pb .pb-den .pb-chas { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--v2-cyan); }
+.pb .pb-tochka { position: relative; display: inline-block; flex: none; width: 13px; height: 13px; margin-top: 6px; border-radius: 999px; background: var(--pm-mark); }
+.pb .pb-tochka.crm { background: var(--pm-dark); border: 3px solid var(--pm-mark); }
+.pb .pb-tochka.agent { background: #ffffff; border-radius: 3px; transform: rotate(45deg) scale(0.9); }
+.pb .pb-legenda { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 14px; line-height: 1.5; color: var(--v2-muted); }
+.pb .pb-legenda span { display: inline-flex; align-items: center; gap: 8px; }
+.pb .pb-legenda .pb-tochka { margin: 0; }
+
+/* ---- Видео отзивите (/otzivi): думите до видеото, в средата ---- */
+.pb .pb-otziv > article { gap: clamp(24px, 4vw, 56px); padding: clamp(18px, 2vw, 28px); }
+.pb .pb-otziv > article > :last-child { justify-content: center; gap: 20px; }
+.pb .pb-otziv .v2-mono { font-family: var(--pm-display); font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; }
+.pb .pb-otziv blockquote { border-left-width: 3px; padding-left: 20px; font-size: clamp(21px, 1.4vw + 14px, 32px); line-height: 1.3; }
+.pb .pb-otziv blockquote span { font-size: 14px; margin-top: 8px; }
+.pb .pb-otziv dl { gap: 16px; font-size: 17px; }
+.pb .pb-otziv article p[class*="text-[18px]"] { font-size: 20px; font-family: var(--pm-display); }
+.pb .pb-otziv article p[class*="text-[14px]"] { font-size: 16px; }
+
+/* ---- Роботът ---- */
+.pb .pb-scena { position: relative; width: 100%; max-width: 480px; margin-inline: auto; border: 1px solid var(--pm-line); border-radius: 20px; background: radial-gradient(circle at 50% 38%, #ffffff 0%, #dff1e2 62%, #cdeccf 100%); overflow: hidden; }
+.pb .pb-pole { display: block; margin-bottom: 18px; }
+.pb .pb-pole > label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--v2-ink); }
+.pb .pb-pole svg { color: var(--pm-g); }
+.pb .pb-pole input { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .pb .pf-marquee-track { animation: none !important; } }
+/* Решетки само за една страница */
+.pb .pb-ekrani { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .pb .pb-ekrani { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  /* 8 екрана: два големи отгоре, после по три */
+  .pb .pb-ekrani { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pb .pb-ekrani > * { grid-column: span 2; }
+  .pb .pb-ekrani > :nth-child(-n + 2) { grid-column: span 3; }
+}
+.pb .pb-galeria { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.pb .pb-galeria > .e-legnala { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .pb .pb-galeria { gap: 20px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .pb .pb-galeria > * { grid-column: span 3; }
+  .pb .pb-galeria > .e-legnala { grid-column: span 4; }
+}
+.pb .pb-stapki { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) {
+  .pb .pb-stapki { gap: 20px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pb .pb-stapki > * { grid-column: span 2; }
+  .pb .pb-stapki > :nth-child(n + 4) { grid-column: span 3; }
+}
+.pb .pb-video-glava { margin-bottom: 32px; }
+@media (min-width: 900px) {
+  .pb .pb-video-red { display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .pb .pb-video-red > .pb-red { display: contents; }
+  .pb .pb-video-glava { margin: 0; align-self: center; padding-right: 20px; }
+}
+@media (min-width: 768px) and (max-width: 899.98px) { .pb .pb-video-red > .pb-red { grid-template-columns: repeat(6, minmax(0, 1fr)); } .pb .pb-video-red > .pb-red > * { grid-column: span 2; } .pb .pb-video-red > .pb-red > :nth-child(-n + 2) { grid-column: span 3; } }
+.pb .pm-cta-row > .v2-btn { justify-content: center; }
+.pb .pb-vaprosi { display: grid; gap: 14px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+.pb .pb-vaprosi > * { padding: 16px 22px; }
+@media (min-width: 1024px) { .pb .pb-vaprosi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639.98px) { .pb .pb-klip:not(:last-child) { --citat: 14.5px; } }
+@media (max-width: 379.98px) { .pb .pb-klip .pb-citat { hyphens: auto; overflow-wrap: break-word; } }
+.pb .pb-yadro { position: relative; width: min(74vw, 360px); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: radial-gradient(circle, #ffffff 0%, #ffffff 40%, rgba(255, 255, 255, 0) 70%); }
+.pb .pb-jarvis .pm-hero-h1, .pb .pb-jarvis .pm-hero-sub { margin-inline: auto; }
+.pb .v2-head.pb-shirok, .pb .pb-shirok h2 { max-width: none; }
+.pb .pb-video-glava .v2-sub { margin-top: 16px; }
+.pb main > section.v2-section.pb-jarvis { padding-top: 104px !important; }
+.pb .pb-den-jarvis { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; grid-template-columns: minmax(0, 1fr); }
+.pb .pb-den-jarvis > li { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--pm-line); border-radius: 14px; background: #ffffff; font-size: 16px; line-height: 1.55; color: var(--pm-mut); }
+@media (max-width: 699.98px) { .pb .pb-den-jarvis > li { flex-direction: row; gap: 16px; } .pb .pb-den-jarvis > li > :first-child { width: 58px; flex: none; } }
+@media (min-width: 700px) {
+  .pb .pb-den-jarvis { gap: 20px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .pb .pb-den-jarvis > li { grid-column: span 3; }
+  .pb .pb-den-jarvis > li:nth-child(n + 5) { grid-column: span 4; }
+}
+@media (min-width: 700px) and (max-width: 1023.98px) {
+  .pb .pb-den-jarvis > li, .pb .pb-den-jarvis > li:nth-child(n + 5) { grid-column: span 6; }
+  .pb .pb-den-jarvis > li:last-child { grid-column: 1 / -1; }
+}
+/* == край B == */
+
+/* == Общо (22.12.2026): въпросите в ConversionSeoBlock са със същия „+“ като на другите страници == */
+.pm-vatreshna .pm-vapros > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; }
+.pm-vatreshna .pm-vapros > summary::-webkit-details-marker { display: none; }
+.pm-vatreshna .pm-vapros > summary::after { content: "+"; flex: none; color: var(--pm-g); font: 700 20px/1 var(--pm-font); }
+.pm-vatreshna .pm-vapros[open] > summary::after { content: "–"; }

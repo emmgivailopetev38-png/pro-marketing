@@ -3,11 +3,11 @@
 
 .koren {--pp:#f6f5f2; --ls:#fbfaf7; --sv:#efede8; --g:#24272b; --g2: #464b51; --sm:#595e64; --l1: #dedbd4; --l2: #c7c3ba; --a:#275e4c; --at:#1c4739; --as:#e3eee8; --k:#fbf1d9; --kt:#6b4a00; --kl:#e2c47c; --pl:#e9e7e2; min-height:100%; background:var(--pp); color:var(--g); font-family:var(--d-body), system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; overflow-x:clip}
 .koren *, .koren *::before, .koren *::after {box-sizing:border-box}
-.koren p {margin:0}
-.koren h1, .koren h2, .koren h3, .koren h4 {margin:0; font-weight:800; letter-spacing:-.015em; line-height:1.2; text-wrap:balance}
-.koren h3, .koren h4 {font-size:22px}
+.koren :where(p) {margin:0}
+.koren :where(h1, h2, h3, h4) {margin:0; font-weight:800; letter-spacing:-.015em; line-height:1.2; text-wrap:balance}
+.koren :where(h3, h4) {font-size:22px}
 .koren :focus-visible {outline:3px solid var(--at); outline-offset:2px}
-.koren button {font:inherit; color:inherit}
+.koren :where(button) {font:inherit; color:inherit}
 .koren svg {max-width:100%}
 
 .obvivka {width:100%; max-width:1140px; margin:0 auto; padding:0 16px}
@@ -35,7 +35,7 @@
 /* началото */
 .hero {padding:26px 0 34px}
 .heroMrezha {display:grid; gap:26px}
-.nadzaglavie {font-size:15px; font-weight:700; color:var(--at); margin-bottom:10px}
+.nadzaglavie {font-size:15px; font-weight:700; color:var(--at); margin-bottom:12px}
 .podzaglavie {font-size:19px; color:var(--g2); margin-top:14px; max-width:34em}
 .heroButoni {margin-top:22px; display:flex; flex-wrap:wrap; gap:10px}
 .heroButoni .btn {min-width:min(100%, 300px)}
@@ -364,12 +364,14 @@ li[data-tekushto] .agentZnak {background:#fff; border:2px solid var(--a)}
   .ekran {padding:22px 22px 24px}
   .dnesDvoika {grid-template-columns:1fr 1fr}
   .karti {grid-template-columns:1fr 1fr}
+  .karti li:last-child:nth-child(odd) {grid-column:1 / -1}
   .nakratko div {grid-template-columns:150px 1fr; gap:16px}
   .sravni {grid-template-columns:repeat(3, minmax(0, 1fr))}
   .a5Varianti ul {grid-template-columns:repeat(3, minmax(0, 1fr))}
   .a5Varianti button {flex-direction:column; align-items:flex-start}
   .markiGrupi {grid-template-columns:1fr 1fr}
   .kraiButoni {grid-template-columns:1fr 1fr}
+  .kraiButoni > :last-child:nth-child(odd) {grid-column:1 / -1}
   .platno:not([data-cyal]) {aspect-ratio:16 / 10}
 }
 @media (min-width:960px) {
@@ -379,7 +381,10 @@ li[data-tekushto] .agentZnak {background:#fff; border:2px solid var(--a)}
   .mashtab {grid-template-columns:1.45fr 1fr; align-items:start}
   .vaprosnik {grid-template-columns:minmax(330px, 380px) 1fr; align-items:start}
   .zaKlienta {grid-template-columns:minmax(0, 1.25fr) 1fr; align-items:start}
-  .karti {grid-template-columns:repeat(3, 1fr)}
+  /* 22.12.2026: пет карти се делят 3 + 2, без празно място на последния ред */
+  .karti {grid-template-columns:repeat(6, 1fr)}
+  .karti li, .karti li:last-child:nth-child(odd) {grid-column:span 2}
+  .karti li:nth-child(3n+1):nth-last-child(2), .karti li:nth-child(3n+2):last-child {grid-column:span 3}
   .kraiMrezha {grid-template-columns:340px 1fr; gap:40px; align-items:center}
 }
 

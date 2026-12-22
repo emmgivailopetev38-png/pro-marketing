@@ -19,13 +19,14 @@
    по кадър). Клиентът с хранителния магазин НЕ е тук (няма „да“ за отзив).
    🎓: никакви обещания за доход. Миниатюрите за писмата: public/otzivi/email/. */
 
-import "../v2/v2-design.css";
+import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
 import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
-import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 
 const TITLE = "Видео отзиви · истински хора, истински резултати";
 const DESCRIPTION =
@@ -96,30 +97,23 @@ export default async function OtziviPage({
   const sekcii = programa ? [hora, firmi] : [firmi, hora];
 
   return (
-    <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
+    <div data-v2 className={`${PM_KLAS} pb`}>
       <DemoViewTracker />
-      <header className="v2-wrap flex items-center justify-between gap-4 pt-6">
-        <Link href="/" className="text-[15px] font-bold tracking-tight" style={{ color: "var(--v2-ink)" }}>
-          ProMarketing <span style={{ color: "var(--v2-faint)", fontWeight: 500 }}>· Ивайло Петев</span>
-        </Link>
-        <a href={SAIT_TEL_HREF} className="v2-mono text-[13px]" style={{ color: "var(--v2-muted)" }}>
-          {SAIT_TEL_INTL}
-        </a>
-      </header>
+      <NavbarV2 light />
 
-      <main>
-        <section className="v2-section" style={{ paddingBlock: "clamp(32px, 6vw, 64px) clamp(8px, 2vw, 16px)" }}>
+      <main data-v2>
+        <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
             <p className="v2-eyebrow">📍 Реални кадри</p>
-            <h1 className="v2-title mt-3" style={{ fontSize: "clamp(2rem, 6vw, 3.6rem)", lineHeight: 1.05 }}>
+            <h1 className="pm-hero-h1">
               Истински хора · истински резултати
             </h1>
-            <p className="max-w-[60ch] text-[16px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+            <p className="pm-hero-sub">
               Клиентите ни разказват на видео какво се промени. Натисни ▶ и ги чуй сам, със звука.
             </p>
-            <nav className="mt-6 flex flex-wrap gap-2" aria-label="Секции">
+            <nav className="pb-hapove mt-8" aria-label="Секции">
               {sekcii.map((s) => (
-                <a key={s.key} href={`#za-${s.key}`} className="v2-btn" style={{ minHeight: 0, padding: "9px 16px", fontSize: 14 }}>
+                <a key={s.key} href={`#za-${s.key}`} className="pb-hap">
                   {s.eyebrow}
                 </a>
               ))}
@@ -127,44 +121,33 @@ export default async function OtziviPage({
           </div>
         </section>
 
-        {sekcii.map((s) => (
-          <section key={s.key} id={`za-${s.key}`} className="v2-section" style={{ paddingBlock: "clamp(32px, 5vw, 64px)", scrollMarginTop: 16 }}>
+        {sekcii.map((s, i) => (
+          <section key={s.key} id={`za-${s.key}`} className={`v2-section ${i % 2 ? "pm-meko" : ""}`}>
             <div className="v2-wrap">
-              <div className="v2-head" style={{ marginBottom: "clamp(20px, 3vw, 32px)" }}>
+              <div className="v2-head">
                 <p className="v2-eyebrow">{s.eyebrow}</p>
-                <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 4vw, 2.6rem)" }}>{s.title}</h2>
-                <p className="max-w-[62ch] text-[15px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{s.sub}</p>
+                <h2 className="v2-title-plain">{s.title}</h2>
+                <p className="v2-sub">{s.sub}</p>
               </div>
 
-              <div className="flex flex-col gap-6">
+              <div className="pb-otziv flex flex-col gap-6">
                 {s.karti.map((k) => (
                   <OtzivKarta key={k.id} k={k} />
                 ))}
               </div>
 
-              <div className="mt-8 flex flex-col items-start gap-3">
+              <div className="mt-10 flex flex-col items-start gap-4">
                 <Link href={s.cta.href} className="v2-btn v2-btn-primary is-lg">
                   {s.cta.label} <span className="v2-arrow">→</span>
                 </Link>
-                <p className="max-w-[56ch] text-[14px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{s.cta.note}</p>
+                <p className="max-w-[56ch] text-[16px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{s.cta.note}</p>
               </div>
             </div>
           </section>
         ))}
       </main>
 
-      <footer className="v2-wrap pb-10 pt-6">
-        <p className="v2-mono border-t pt-6 text-[13px]" style={{ borderColor: "var(--v2-line)", color: "var(--v2-faint)" }}>
-          🌐{" "}
-          <a href="https://petevai.com" style={{ color: "var(--v2-muted)" }}>
-            petevai.com
-          </a>{" "}
-          ·{" "}
-          <Link href="/" style={{ color: "var(--v2-muted)" }}>
-            promarketing.pw
-          </Link>
-        </p>
-      </footer>
+      <FooterV2 light />
     </div>
   );
 }

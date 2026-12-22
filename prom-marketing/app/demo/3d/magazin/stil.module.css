@@ -34,7 +34,7 @@
 .vhod { padding: 64px 0 24px; background: radial-gradient(ellipse at 30% 0%, rgba(184, 38, 44, 0.28), transparent 60%); }
 .h1 { font-size: clamp(40px, 9vw, 76px); font-weight: 800; color: var(--hartia); }
 .h2 { font-size: clamp(30px, 6vw, 46px); font-weight: 700; color: var(--hartia); }
-.znak { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--zlato); margin-bottom: 6px; }
+.znak { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--zlato); margin-bottom: 12px; }
 .vavod { margin-top: 12px; max-width: 680px; color: var(--tih); font-size: 18px; }
 .tih { color: var(--tih); font-size: 15px; }
 
@@ -47,20 +47,24 @@
 .btnPrazen { background: transparent; border-color: var(--zlato); color: var(--zlato); }
 
 /* 3D */
-.triMyasto { max-width: 1200px; margin: 18px auto 8px; }
+.triMyasto { max-width: 1120px; margin: 18px auto 8px; }
 .triZarezhda { height: 380px; display: grid; place-items: center; padding: 0 16px; text-align: center; color: var(--tih); font-size: 15px; }
 .tri { position: relative; }
+/* 22.12.2026: на широк екран и петте продукта на ред влизат в кадъра */
+@media (min-width: 1000px) { .triMyasto { padding: 0 16px; } .tri .platno, .triZarezhda { height: auto; aspect-ratio: 3.15; border-radius: 14px; } }
 .platno { height: 380px; width: 100%; cursor: grab; overflow: hidden; }
 .triBtnove { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 12px 0; color: var(--tih); font-size: 14px; }
 .triBtnove button { min-width: 48px; min-height: 44px; border-radius: 999px; border: 1px solid var(--rub); background: var(--nosht2); color: var(--tekst); font-size: 16px; cursor: pointer; }
 .kutiyaMyasto, .kartaMyasto { position: relative; min-width: 0; }
-.kutiya3d { width: 100%; height: 340px; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse at 50% 40%, #3b1d26, #140c15 70%); cursor: grab; }
-.karta3d { width: 100%; height: 420px; overflow: hidden; border-radius: 18px; background: #1b111c; cursor: grab; }
+.kutiya3d { width: 100%; height: clamp(340px, 32vw, 430px); overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse at 50% 40%, #3b1d26, #140c15 70%); cursor: grab; }
+.karta3d { width: 100%; height: clamp(420px, 36vw, 510px); overflow: hidden; border-radius: 18px; background: #1b111c; cursor: grab; }
 .kartaSvg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
 .rezerva { display: grid; place-items: center; color: var(--zlato); font-size: 22px; font-weight: 700; }
 
 /* Витрината */
-.reshetka { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.reshetka { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.reshetka > li { display: flex; }
+@media (min-width: 720px) { .reshetka { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tabelka {
   width: 100%; min-height: 72px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 12px;
   border: 1px solid var(--rub); background: var(--hartia); color: #231417; text-align: left; cursor: pointer; font: inherit;
@@ -71,6 +75,7 @@
 .tabelkaCena small { font-weight: 600; color: #5a3b35; }
 .produktKarta { margin-top: 16px; padding: 18px; border-radius: 18px; background: #241526; border: 1px solid var(--rub); }
 .produktKarta h3 { font-size: 26px; }
+.karta .btn, .krai .btn { margin-top: 18px; }
 .cena { margin-top: 10px; font-size: 24px; font-weight: 800; color: var(--tabela); }
 .cena s { color: var(--tih); font-size: 18px; font-weight: 500; margin-right: 6px; }
 .cena small { font-size: 15px; color: var(--tih); font-weight: 600; }

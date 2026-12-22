@@ -141,6 +141,18 @@ html:has(.nr-doc),body:has(.nr-doc){background:#FBFAFE;color-scheme:light}
 .nr-doc .closing .btn{background:#22d3ee;color:#0E1A3A !important}
 .nr-doc .sig{margin:26px 0 0;font-size:13px;color:var(--ink-3);line-height:1.7}
 
+/* 22.12.2026: контраст и дребен шрифт само на екрана, PDF-ът остава същият */
+@media screen{
+  .nr-doc{--ink-3:#645C7C}
+  .nr-doc .ghead{gap:8px 18px}
+  .nr-doc .need-h,.nr-doc .blk h3,.nr-doc .toc h2,.nr-doc .karta th{font-size:13.5px}
+  .nr-doc .prompt .lbl{font-size:13px;letter-spacing:.1em}
+  .nr-doc .copy{font-size:14px;min-height:44px;padding:8px 16px}
+}
+@media screen and (max-width:760px){
+  .nr-doc .ghead{align-items:center}
+}
+
 @media (max-width:760px){
   .nr-doc .wrap{padding:0 16px 72px}
   .nr-doc .brandrow .dom{display:none}

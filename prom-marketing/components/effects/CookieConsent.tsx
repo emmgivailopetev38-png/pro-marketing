@@ -34,8 +34,9 @@ function subscribe(onChange: () => void) {
 const getSnapshot = () => GOOGLE_TAG_ENABLED && readConsent() === null;
 const getServerSnapshot = () => false;
 
+/* 22.12.2026 — в гамата на сайта (бяло и зелено); двата бутона нарочно са с еднаква тежест. */
 const BUTTON =
-  "min-h-11 flex-1 rounded-full border border-[var(--color-accent-cyan)]/50 bg-[var(--color-accent-cyan)]/10 px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-accent-cyan)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-cyan)] sm:flex-none sm:px-6";
+  "inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-[10px] border-[1.5px] border-[#17693a] bg-white px-4 py-2 text-sm font-semibold text-[#0f4d2a] transition-colors hover:bg-[#f0f7f1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f4d2a] sm:flex-none sm:px-5";
 
 export function CookieConsent() {
   const open = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -52,15 +53,15 @@ export function CookieConsent() {
       role="region"
       aria-label="Съгласие за бисквитки"
       data-cookie-banner
-      className="fixed inset-x-0 bottom-[var(--pm-sticky-cta-h,0px)] z-[115] border-t border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/95 backdrop-blur-md transition-[bottom] duration-300 md:bottom-0"
+      className="fixed inset-x-0 bottom-[var(--pm-sticky-cta-h,0px)] z-[115] border-t border-[#cfe5d3] bg-white shadow-[0_-10px_30px_-18px_rgba(18,61,36,0.45)] transition-[bottom] duration-300 md:bottom-0"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-        <p className="text-[13px] leading-snug text-[var(--color-text-secondary)]">
+        <p className="text-[13px] leading-snug text-[#3f3b38]">
           ПроМаркетинг ЕООД ползва бисквитки на Google за измерване и реклама — само ако ги
           приемеш.{" "}
           <Link
             href="/cookies"
-            className="text-[var(--color-accent-cyan)] underline underline-offset-2 hover:text-[var(--color-text-primary)]"
+            className="text-[#17693a] underline underline-offset-2 hover:text-[#0f4d2a]"
           >
             Повече за бисквитките
           </Link>

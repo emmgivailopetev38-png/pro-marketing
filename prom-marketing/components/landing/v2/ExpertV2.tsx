@@ -138,82 +138,84 @@ export function ExpertV2() {
                 Работя лично с всеки клиент. Без посредници. Говориш директно с човека, който изгражда системата ти.
               </p>
             </SectionReveal>
-
-            {/* Credentials stats */}
-            <SectionReveal delay={250}>
-              <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {CREDENTIALS.map((c) => (
-                  <div key={c.label} className="v2-card pm-zh-chislo-karta !p-4">
-                    <p
-                      className="text-3xl font-bold text-[var(--v2-cyan)]"
-                      style={{ fontFamily: "var(--v2-font-display)" }}
-                    >
-                      <ZhivoChislo v={c.value} />
-                    </p>
-                    <p className="v2-mono mt-1 break-words text-[11.5px] uppercase leading-snug tracking-wider text-[var(--v2-faint)] [hyphens:auto]" lang="bg">
-                      {c.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-3 text-xs text-[var(--v2-faint)]">
-                Проверено на {REZ_KAM}.{" "}
-                <a href="/portfolio" className="underline underline-offset-2">
-                  Виж откъде са числата
-                </a>
-              </p>
-            </SectionReveal>
-
-            {/* Expertise list */}
-            <SectionReveal delay={350}>
-              <div className="mt-10">
-                <p className="v2-eyebrow mb-4">Експертиза</p>
-                <ul className="space-y-2.5">
-                  {EXPERTISE.map((e) => (
-                    <li
-                      key={e}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-[var(--v2-muted)]"
-                    >
-                      <span
-                        aria-hidden
-                        className="mt-2 inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--v2-cyan)]"
-                        style={{ boxShadow: "0 0 8px var(--v2-cyan)" }}
-                      />
-                      <span>{e}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </SectionReveal>
-
-            {/* Contact + CTA */}
-            <SectionReveal delay={450}>
-              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-                <a href="/booking" className="v2-btn v2-btn-primary">
-                  <Calendar className="h-4 w-4" />
-                  Запази безплатен разговор
-                </a>
-                <a
-                  href="mailto:emmgivailopetev38@gmail.com"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
-                >
-                  <Mail className="h-4 w-4" />
-                  emmgivailopetev38@gmail.com
-                </a>
-                <a
-                  href={SAIT_TEL_HREF}
-                  className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
-                >
-                  <Phone className="h-4 w-4" />
-                  {SAIT_TEL_INTL}
-                </a>
-                <span className="inline-flex items-center gap-2 text-[var(--v2-faint)]">
-                  <MapPin className="h-4 w-4" />
-                  Пловдив, България
-                </span>
-              </div>
-            </SectionReveal>
           </div>
+        </div>
+
+        {/* 22.12.2026 — числата и експертизата са на цяла ширина под снимката: думите не се
+            режат („автоматизации“), а под портрета не остава празна колона. */}
+        <SectionReveal delay={250}>
+          <div className="pm-ekspert-chisla grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {CREDENTIALS.map((c) => (
+              <div key={c.label} className="v2-card pm-zh-chislo-karta !p-4">
+                <p
+                  className="text-3xl font-bold text-[var(--v2-cyan)]"
+                  style={{ fontFamily: "var(--v2-font-display)" }}
+                >
+                  <ZhivoChislo v={c.value} />
+                </p>
+                <p className="mt-1 text-[15px] leading-snug text-[var(--v2-muted)]" lang="bg">
+                  {c.label}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-[var(--v2-faint)]">
+            Проверено на {REZ_KAM}.{" "}
+            <a href="/portfolio" className="underline underline-offset-2">
+              Виж откъде са числата
+            </a>
+          </p>
+        </SectionReveal>
+
+        <div className="pm-ekspert-dolu">
+          {/* Expertise list */}
+          <SectionReveal delay={350}>
+            <div>
+              <p className="v2-eyebrow mb-4">Експертиза</p>
+              <ul className="space-y-2.5">
+                {EXPERTISE.map((e) => (
+                  <li
+                    key={e}
+                    className="flex items-start gap-3 text-[16px] leading-relaxed text-[var(--v2-muted)]"
+                  >
+                    <span
+                      aria-hidden
+                      className="mt-2 inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--v2-cyan)]"
+                    />
+                    <span>{e}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </SectionReveal>
+
+          {/* Contact + CTA */}
+          <SectionReveal delay={450}>
+            <div className="pm-ekspert-kontakt">
+              <a href="/booking" className="v2-btn v2-btn-primary">
+                <Calendar className="h-4 w-4" />
+                Запази безплатен разговор
+              </a>
+              <a
+                href="mailto:emmgivailopetev38@gmail.com"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+              >
+                <Mail className="h-4 w-4" />
+                emmgivailopetev38@gmail.com
+              </a>
+              <a
+                href={SAIT_TEL_HREF}
+                className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"
+              >
+                <Phone className="h-4 w-4" />
+                {SAIT_TEL_INTL}
+              </a>
+              <span className="inline-flex items-center gap-2 text-[var(--v2-faint)]">
+                <MapPin className="h-4 w-4" />
+                Пловдив, България
+              </span>
+            </div>
+          </SectionReveal>
         </div>
       </div>
     </section>
