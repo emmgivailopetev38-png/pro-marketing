@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { Scena3D } from "@/components/scena3d/Scena3D";
+import { type ReactNode, useState } from "react";
 import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
@@ -9,7 +8,7 @@ import { nb } from "@/lib/site/tipografia";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function QuickLeadFormV2() {
+export function QuickLeadFormV2({ scena }: { scena?: ReactNode }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -72,7 +71,7 @@ export function QuickLeadFormV2() {
             </p>
 
             {/* 20.12.2026 — 3D: оставяш контакт → данните летят → телефонът ти звъни */}
-            <Scena3D vid="obratno" razmer="malka" ton="noshtno" className="pm-kontakt-3d" />
+            {scena}
 
 
             <div className="mt-8 space-y-3 text-sm">

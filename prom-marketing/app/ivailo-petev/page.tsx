@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -137,7 +138,9 @@ export default function Page() {
           <section className="v2-section">
             <div className="v2-wrap">
               <div className="pmA-dva is-gore">
-                <h2 className="v2-title-plain">С какво се занимавам</h2>
+                <Glava3D vid="lichnost" className="is-kolona">
+                  <h2 className="v2-title-plain">С какво се занимавам</h2>
+                </Glava3D>
                 <div>
                   <p className="pmA-tekst">
                     Работя с малки и средни фирми, в които собственикът сам вдига телефона, пише
@@ -174,33 +177,37 @@ export default function Page() {
           {/* 22.12.2026: числата идват от общия извор (lib/site/rezultati.ts), за да не остаряват тук */}
           <section className="v2-section pm-tamno">
             <div className="v2-wrap">
-              <h2 className="sr-only">Числата</h2>
-              <dl className="pmA-mreja k3 !mt-0">
-                {CHISLA.map((s) => (
-                  <div key={s.l} className="v2-card pmA-karta pmA-chislo">
-                    <dt>{s.l}</dt>
-                    <dd>{s.n}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="pmA-malko">
-                Данни от нашия CRM към {REZ_KAM} · подробно в{" "}
-                <Link href="/uspehi" className="pmA-vrazka">
-                  „Успехи“
-                </Link>
-              </p>
+              <Glava3D vid="crm" ton="noshtno" className="is-krai">
+                <h2 className="sr-only">Числата</h2>
+                <dl className="pmA-mreja k3 !mt-0">
+                  {CHISLA.map((s) => (
+                    <div key={s.l} className="v2-card pmA-karta pmA-chislo">
+                      <dt>{s.l}</dt>
+                      <dd>{s.n}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="pmA-malko">
+                  Данни от нашия CRM към {REZ_KAM} · подробно в{" "}
+                  <Link href="/uspehi" className="pmA-vrazka">
+                    „Успехи“
+                  </Link>
+                </p>
+              </Glava3D>
             </div>
           </section>
 
           <section className="v2-section">
             <div className="v2-wrap">
-              <h2 className="v2-title-plain">Как пиша ръководствата</h2>
-              <p className="pmA-tekst">
-                Всяко ръководство тръгва от проект или тест, който съм правил. Има числа и срокове,
-                раздел за случаите, в които решението не върши работа, и видима дата на последното
-                обновяване. Когато фактите се сменят (цени, закони като EU AI Act), текстът се
-                обновява и датата се мести. Иначе остава.
-              </p>
+              <Glava3D vid="narachnik">
+                <h2 className="v2-title-plain">Как пиша ръководствата</h2>
+                <p className="pmA-tekst">
+                  Всяко ръководство тръгва от проект или тест, който съм правил. Има числа и срокове,
+                  раздел за случаите, в които решението не върши работа, и видима дата на последното
+                  обновяване. Когато фактите се сменят (цени, закони като EU AI Act), текстът се
+                  обновява и датата се мести. Иначе остава.
+                </p>
+              </Glava3D>
               <ul className="pmA-mreja k3">
                 {LATEST.map((g) => (
                   <li key={g.slug} className="flex">
@@ -219,7 +226,9 @@ export default function Page() {
 
           <section className="v2-section pmA-meko">
             <div className="v2-wrap">
-              <h2 className="v2-title-plain">Къде ме има</h2>
+              <Glava3D vid="mrezhi">
+                <h2 className="v2-title-plain">Къде ме има</h2>
+              </Glava3D>
               <ul className="pmA-mreja k5">
                 {PROFILES.map((p) => (
                   <li key={p.key} className="flex">
@@ -235,18 +244,20 @@ export default function Page() {
 
           <section className="v2-section">
             <div className="v2-wrap text-center">
-              <h2 className="v2-title-plain">Да поговорим за твоята фирма</h2>
-              <p className="pmA-tekst mx-auto">
-                60 минути разговор стигат да видим кое при теб може да тръгне само и за колко време.
-              </p>
-              <div className="pmA-butoni is-sreda">
-                <Link href="/booking" className="pm-btn">
-                  Запази безплатна консултация
-                </Link>
-                <a href={`tel:${ORG.phone}`} className="pm-btn-sec pm-btn-tel">
-                  {ORG.phoneDisplay}
-                </a>
-              </div>
+              <Glava3D vid="sreshta" className="is-krai">
+                <h2 className="v2-title-plain">Да поговорим за твоята фирма</h2>
+                <p className="pmA-tekst mx-auto">
+                  60 минути разговор стигат да видим кое при теб може да тръгне само и за колко време.
+                </p>
+                <div className="pmA-butoni is-sreda">
+                  <Link href="/booking" className="pm-btn">
+                    Запази безплатна консултация
+                  </Link>
+                  <a href={`tel:${ORG.phone}`} className="pm-btn-sec pm-btn-tel">
+                    {ORG.phoneDisplay}
+                  </a>
+                </div>
+              </Glava3D>
             </div>
           </section>
         </main>

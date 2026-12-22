@@ -1,3 +1,4 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import "../v2/v2-design.css";
 import dynamic from "next/dynamic";
 
@@ -17,7 +18,14 @@ export default function AiTradingPage() {
     >
       <NavbarV2 />
       <main data-v2 style={{ paddingTop: 90 }}>
-        <TradingDeck />
+        <TradingDeck
+          sceni={{
+            geroy: <Panel3D vid="borsa" ton="tamno" />,
+            flot: <Panel3D vid="protses" ton="tamno" />,
+            kak: <Panel3D vid="filtar" ton="tamno" />,
+            krai: <Panel3D vid="narachnik" ton="tamno" />,
+          }}
+        />
       </main>
       <FooterV2 />
     </div>

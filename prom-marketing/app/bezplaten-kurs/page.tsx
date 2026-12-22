@@ -4,6 +4,7 @@
  *
  * Текстът е в `content.ts`, видеата — в `public/bezplaten-kurs/`.
  */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PmMark } from "@/components/landing/PmMark";
 import { DVA_PATYA, MOST, NASLOV, PHONE, PHONE_TEL, PODNASLOV, PROZRACHNOST, UROCI, type Urok } from "./content";
 
@@ -151,23 +152,25 @@ export default function BezplatenKursPage() {
         </div>
 
         <header className="hero">
-          <p className="eyebrow">
-            <i aria-hidden="true" />
-            Безплатен курс · {UROCI.length} видео урока
-          </p>
-          <h1>
-            Фирма с <em>AI служители</em>
-          </h1>
-          <p className="deck">{PODNASLOV}</p>
-          <div className="meta">
-            <span>{UROCI.length} урока · по около минута</span>
-            <span>Истинските ми екрани</span>
-            <span>Ивайло Петев · Pro Marketing</span>
-          </div>
-          <p className="ai">
-            <b>AI глас</b>
-            <span>{PROZRACHNOST}</span>
-          </p>
+          <Glava3D vid="obuchenie" ton="lilavo" className="is-krai">
+            <p className="eyebrow">
+              <i aria-hidden="true" />
+              Безплатен курс · {UROCI.length} видео урока
+            </p>
+            <h1>
+              Фирма с <em>AI служители</em>
+            </h1>
+            <p className="deck">{PODNASLOV}</p>
+            <div className="meta">
+              <span>{UROCI.length} урока · по около минута</span>
+              <span>Истинските ми екрани</span>
+              <span>Ивайло Петев · Pro Marketing</span>
+            </div>
+            <p className="ai">
+              <b>AI глас</b>
+              <span>{PROZRACHNOST}</span>
+            </p>
+          </Glava3D>
         </header>
 
         {UROCI.map((u) => (
@@ -175,7 +178,9 @@ export default function BezplatenKursPage() {
         ))}
 
         <section className="patya" aria-labelledby="patya-h">
-          <h2 id="patya-h">{DVA_PATYA.zaglavie}</h2>
+          <Glava3D vid="sreshta" ton="lilavo">
+            <h2 id="patya-h">{DVA_PATYA.zaglavie}</h2>
+          </Glava3D>
           <div className="two">
             <div className="card dark">
               <span className="k">{DVA_PATYA.odit.kick}</span>

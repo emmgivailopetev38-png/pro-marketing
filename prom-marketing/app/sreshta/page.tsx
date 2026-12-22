@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -28,11 +29,13 @@ export default function SreshtaPage() {
       <main data-v2>
         <section className="v2-section vc-geroy vc-meko">
           <div className="v2-wrap">
-            <span className="v2-eyebrow">Среща с Ивайло</span>
-            <h1 className="pm-hero-h1">
-              Избери <span className="v2-grad">час</span>
-            </h1>
-            <p className="pm-hero-sub">60 минути с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.</p>
+            <Glava3D vid="sreshta" className="is-geroy">
+              <span className="v2-eyebrow">Среща с Ивайло</span>
+              <h1 className="pm-hero-h1">
+                Избери <span className="v2-grad">час</span>
+              </h1>
+              <p className="pm-hero-sub">60 минути с Ивайло Петев — продължаваме оттам, докъдето сме стигнали.</p>
+            </Glava3D>
 
             <div className="v2-card vc-cal mt-9 overflow-hidden p-2 md:p-4">
               <BookingEmbed calLink="promarketing/consultation" />

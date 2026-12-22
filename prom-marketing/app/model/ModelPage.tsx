@@ -140,17 +140,36 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
   );
 }
 
-function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: string }) {
+function SectionHead({ eyebrow, title, sub, scena }: { eyebrow: string; title: React.ReactNode; sub?: string; scena?: React.ReactNode }) {
   return (
-    <Reveal className="m-shead">
-      <div className="m-eyebrow">{eyebrow}</div>
-      <h2 className="m-h2">{title}</h2>
-      {sub && <p className="m-shead-sub">{sub}</p>}
-    </Reveal>
+    <div className="s3-glava">
+      <div className="s3-glava-tekst">
+        <Reveal className="m-shead">
+          <div className="m-eyebrow">{eyebrow}</div>
+          <h2 className="m-h2">{title}</h2>
+          {sub && <p className="m-shead-sub">{sub}</p>}
+        </Reveal>
+      </div>
+      {scena}
+    </div>
   );
 }
 
-export default function ModelPage() {
+export type SekciaModel =
+  | "geroy"
+  | "vrazki"
+  | "sloeve"
+  | "yadro"
+  | "dobavki"
+  | "sistema"
+  | "paketi"
+  | "vnedryavane"
+  | "templeyti"
+  | "logika"
+  | "plan"
+  | "imena";
+
+export function ModelPage({ sceni }: { sceni: Record<SekciaModel, React.ReactNode> }) {
   const [fam, setFam] = useState<"all" | "b2c" | "b2b">("all");
 
   return (
@@ -163,11 +182,16 @@ export default function ModelPage() {
       {/* HERO */}
       <header className="m-hero">
         <div className="m-brand"><span className="m-brand-dot" />ProMarketing<span style={{ color: "var(--m-cyan)" }}> · Business OS</span></div>
-        <Reveal>
-          <div className="m-eyebrow">ПРОДУКТОВ МОДЕЛ · ТЕМПЛЕЙТ РАМКА</div>
-          <h1 className="m-h1">Построй веднъж.<br /><span className="m-grad">Продай много.</span></h1>
-          <p className="m-lead">ProMarketing създава <b>template-based AI бизнес операционни системи</b> за различни браншове. Основата е една стабилна, доказана система; според бранша добавяме специфични модули, а после персонализираме. Готов продукт — лесен за обяснение, реклама и бързо внедряване.</p>
-        </Reveal>
+        <div className="s3-glava is-krai">
+          <div className="s3-glava-tekst">
+            <Reveal>
+              <div className="m-eyebrow">ПРОДУКТОВ МОДЕЛ · ТЕМПЛЕЙТ РАМКА</div>
+              <h1 className="m-h1">Построй веднъж.<br /><span className="m-grad">Продай много.</span></h1>
+              <p className="m-lead">ProMarketing създава <b>template-based AI бизнес операционни системи</b> за различни браншове. Основата е една стабилна, доказана система; според бранша добавяме специфични модули, а после персонализираме. Готов продукт — лесен за обяснение, реклама и бързо внедряване.</p>
+            </Reveal>
+          </div>
+          {sceni.geroy}
+        </div>
       </header>
 
       {/* CONCEPT — база + add-ons */}
@@ -195,7 +219,7 @@ export default function ModelPage() {
 
       {/* СВЪРЗВАМЕ — брандови икони */}
       <section className="m-section">
-        <SectionHead eyebrow="ВСИЧКИ КАНАЛИ · ЕДНА СИСТЕМА" title={<>Свързваме <span className="m-grad">всичко</span> в едно ядро.</>} sub="Реклами, съобщения, поща, форми и обаждания — всичко влиза автоматично в системата." />
+        <SectionHead scena={sceni.vrazki} eyebrow="ВСИЧКИ КАНАЛИ · ЕДНА СИСТЕМА" title={<>Свързваме <span className="m-grad">всичко</span> в едно ядро.</>} sub="Реклами, съобщения, поща, форми и обаждания — всичко влиза автоматично в системата." />
         <div className="m-connect">
           {CONNECT.map((k, i) => { const b = BRANDS[k]; const Icon = b.Icon; return (
             <Reveal key={k} delay={Math.min(i * 0.03, 0.3)}>
@@ -210,7 +234,7 @@ export default function ModelPage() {
 
       {/* АРХИТЕКТУРА */}
       <section className="m-section">
-        <SectionHead eyebrow="ОСНОВНА АРХИТЕКТУРА" title={<>Пет слоя, <span className="m-grad">един продукт</span>.</>} />
+        <SectionHead scena={sceni.sloeve} eyebrow="ОСНОВНА АРХИТЕКТУРА" title={<>Пет слоя, <span className="m-grad">един продукт</span>.</>} />
         <div className="m-arch">
           {ARCH.map((a, i) => (
             <Reveal key={a.k} delay={i * 0.06}>
@@ -225,7 +249,7 @@ export default function ModelPage() {
 
       {/* CORE МОДУЛИ */}
       <section className="m-section">
-        <SectionHead eyebrow="CORE МОДУЛИ · ЯДРОТО" title={<>Това, което <span className="m-grad">почти всеки</span> бизнес получава.</>} sub="Споделената основа под всеки браншови темплейт." />
+        <SectionHead scena={sceni.yadro} eyebrow="CORE МОДУЛИ · ЯДРОТО" title={<>Това, което <span className="m-grad">почти всеки</span> бизнес получава.</>} sub="Споделената основа под всеки браншови темплейт." />
         <div className="m-core">
           {CORE.map((c, i) => (
             <Reveal key={c.t} delay={i * 0.03}>
@@ -293,7 +317,7 @@ export default function ModelPage() {
 
       {/* ADD-ONS */}
       <section className="m-section">
-        <SectionHead eyebrow="ADD-ONS · ПО ЖЕЛАНИЕ" title={<>Надграждане <span className="m-grad">върху всеки темплейт</span>.</>} sub="Всеки модул се добавя отделно, когато бизнесът има нужда от него." />
+        <SectionHead scena={sceni.dobavki} eyebrow="ADD-ONS · ПО ЖЕЛАНИЕ" title={<>Надграждане <span className="m-grad">върху всеки темплейт</span>.</>} sub="Всеки модул се добавя отделно, когато бизнесът има нужда от него." />
         <div className="m-addons">
           {ADDONS.map((a, i) => (
             <Reveal key={a} delay={Math.min(i * 0.02, 0.3)}><span className="m-addon"><span className="m-addon-dot" />{a}</span></Reveal>
@@ -303,7 +327,7 @@ export default function ModelPage() {
 
       {/* ПОЗИЦИОНИРАНЕ */}
       <section className="m-section">
-        <SectionHead eyebrow="КАКВО ПОЛУЧАВАШ" title={<>Не продаваме части. <span className="m-grad">Продаваме система.</span></>} />
+        <SectionHead scena={sceni.sistema} eyebrow="КАКВО ПОЛУЧАВАШ" title={<>Не продаваме части. <span className="m-grad">Продаваме система.</span></>} />
         <Reveal className="m-pos">
           <div className="m-pos-no">
             <span>Не продаваме „сайт"</span><span>Не продаваме „реклами"</span><span>Не продаваме „CRM"</span>
@@ -319,7 +343,7 @@ export default function ModelPage() {
 
       {/* ПАКЕТИ */}
       <section className="m-section">
-        <SectionHead eyebrow="ПАКЕТИ" title={<>Четири нива, <span className="m-grad">един продукт</span>.</>} sub="Нивата се различават по обхват — кое пасва на бизнеса ти, избираме заедно." />
+        <SectionHead scena={sceni.paketi} eyebrow="ПАКЕТИ" title={<>Четири нива, <span className="m-grad">един продукт</span>.</>} sub="Нивата се различават по обхват — кое пасва на бизнеса ти, избираме заедно." />
         <div className="m-packs">
           {PACKAGES.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.06}>
@@ -336,7 +360,7 @@ export default function ModelPage() {
 
       {/* ВНЕДРЯВАНЕ */}
       <section className="m-section">
-        <SectionHead eyebrow="ВНЕДРЯВАНЕ · ПРОЦЕС" title={<>От диагностика до <span className="m-grad">оптимизация</span>.</>} />
+        <SectionHead scena={sceni.vnedryavane} eyebrow="ВНЕДРЯВАНЕ · ПРОЦЕС" title={<>От диагностика до <span className="m-grad">оптимизация</span>.</>} />
         <div className="m-steps">
           {STEPS.map((s, i) => (
             <Reveal key={s} delay={i * 0.05}>
@@ -348,7 +372,7 @@ export default function ModelPage() {
 
       {/* DELIVERABLES */}
       <section className="m-section">
-        <SectionHead eyebrow="КАКВО РАЗРАБОТВАМЕ · DELIVERABLES" title={<>Темплейтите, които <span className="m-grad">строим веднъж</span>.</>} sub="Готови активи, които преизползваме за всеки нов клиент." />
+        <SectionHead scena={sceni.templeyti} eyebrow="КАКВО РАЗРАБОТВАМЕ · DELIVERABLES" title={<>Темплейтите, които <span className="m-grad">строим веднъж</span>.</>} sub="Готови активи, които преизползваме за всеки нов клиент." />
         <div className="m-deliv">
           {DELIVERABLES.map((d, i) => (
             <Reveal key={d} delay={Math.min(i * 0.03, 0.3)}><span className="m-deliv-item"><span className="m-deliv-i">▤</span>{d}</span></Reveal>
@@ -358,7 +382,7 @@ export default function ModelPage() {
 
       {/* ЗАЩО РАБОТИ */}
       <section className="m-section">
-        <SectionHead eyebrow="ЗАЩО РАБОТИ" title={<>Логиката зад модела.</>} />
+        <SectionHead scena={sceni.logika} eyebrow="ЗАЩО РАБОТИ" title={<>Логиката зад модела.</>} />
         <div className="m-sell">
           {SELL.map((s, i) => (
             <Reveal key={s.t} delay={i * 0.08}>
@@ -370,7 +394,7 @@ export default function ModelPage() {
 
       {/* СЛЕДВАЩИ СТЪПКИ */}
       <section className="m-section">
-        <SectionHead eyebrow="СЛЕДВАЩИ СТЪПКИ · ПЛАН" title={<>Пътят към <span className="m-grad">готовия продукт</span>.</>} />
+        <SectionHead scena={sceni.plan} eyebrow="СЛЕДВАЩИ СТЪПКИ · ПЛАН" title={<>Пътят към <span className="m-grad">готовия продукт</span>.</>} />
         <div className="m-next">
           {NEXT.map((s, i) => (
             <Reveal key={s} delay={i * 0.05}>
@@ -382,7 +406,7 @@ export default function ModelPage() {
 
       {/* ИМЕНА */}
       <section className="m-section">
-        <SectionHead eyebrow="ИME НА МОДЕЛА · ПРЕДЛОЖЕНИЯ" title={<>Как да го <span className="m-grad">наречем</span>.</>} />
+        <SectionHead scena={sceni.imena} eyebrow="ИME НА МОДЕЛА · ПРЕДЛОЖЕНИЯ" title={<>Как да го <span className="m-grad">наречем</span>.</>} />
         <div className="m-names">
           {NAMES.map((n, i) => (
             <Reveal key={n.t} delay={i * 0.04}>

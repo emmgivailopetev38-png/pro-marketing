@@ -17,7 +17,7 @@
    Компонентът се рендира вътре в .v2-scope, така че --v2-* токените
    резолват. Числата са илюстративни, не реални клиенти.
    ===================================================================== */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Calculator,
   Clock,
@@ -93,7 +93,7 @@ function useCountUp(target: number, active: boolean, duration = 900) {
   return value;
 }
 
-export function RoiCalculatorV2() {
+export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
   // — входни стойности (с разумни начални числа за малък бизнес) ——————
   const [hours, setHours] = useState(14); // рутинни часове / седмица
   const [rate, setRate] = useState(20); // € / час
@@ -183,19 +183,24 @@ export function RoiCalculatorV2() {
 
       <div className="v2-wrap">
         {/* — header ————————————————————————————————————————————— */}
-        <div className="v2-head is-center">
-          <span className="v2-eyebrow v2-reveal is-in">Калкулатор</span>
-          <h2
-            id="roi-title"
-            className="v2-title v2-reveal is-in"
-            style={{ ["--d" as string]: "0.06s" }}
-            lang="bg"
-          >
-            Колко ти струва рутината?
-          </h2>
-          <p className="v2-sub v2-reveal is-in" style={{ ["--d" as string]: "0.12s" }}>
-            {nb("Премести плъзгачите и виж на живо колко часа и евро на месец връща един AI слой в джоба ти. Числата се обновяват, докато местиш.")}
-          </p>
+        <div className="s3-glava">
+          <div className="s3-glava-tekst">
+            <div className="v2-head is-center">
+              <span className="v2-eyebrow v2-reveal is-in">Калкулатор</span>
+              <h2
+                id="roi-title"
+                className="v2-title v2-reveal is-in"
+                style={{ ["--d" as string]: "0.06s" }}
+                lang="bg"
+              >
+                Колко ти струва рутината?
+              </h2>
+              <p className="v2-sub v2-reveal is-in" style={{ ["--d" as string]: "0.12s" }}>
+                {nb("Премести плъзгачите и виж на живо колко часа и евро на месец връща един AI слой в джоба ти. Числата се обновяват, докато местиш.")}
+              </p>
+            </div>
+          </div>
+          {scena}
         </div>
 
         {/* — основен панел: входове (ляво) + резултат (дясно) ————— */}

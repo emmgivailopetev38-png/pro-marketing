@@ -6,6 +6,8 @@
  * е печатът на същата страница (A4, Chrome „Print to PDF“): корица със
  * съдържанието, увод и всяка глава на собствена страница.
  */
+import type { Vid3D } from "@/components/scena3d/Scena3D";
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { ReactNode } from "react";
 import { PmMark } from "@/components/landing/PmMark";
 import { CopyButton } from "./CopyButton";
@@ -243,14 +245,19 @@ html:has(.nr-doc),body:has(.nr-doc){background:#ffffff;color-scheme:light}
 @page{size:A4;margin:14mm 15mm}
 `;
 
+/* 22.12.2026: 3D макетът до заглавието на главата, по номера ѝ (content.ts) */
+const MAKETI: Vid3D[] = ["chat", "glas", "crm", "poshta", "marketing", "mrezhi", "softuer", "smetka", "obratno", "sait"];
+
 function GlavaSection({ g }: { g: Glava }) {
   return (
     <section className="glava" id={g.id} aria-labelledby={`${g.id}-h`}>
-      <header className="ghead">
-        <span className="gnum" aria-hidden="true">{pad(g.n)}</span>
-        <h2 id={`${g.id}-h`}>{g.zaglavie}</h2>
-        <p>{g.kratko}</p>
-      </header>
+      <Glava3D vid={MAKETI[g.n - 1] ?? "narachnik"} className="is-tesen">
+        <header className="ghead">
+          <span className="gnum" aria-hidden="true">{pad(g.n)}</span>
+          <h2 id={`${g.id}-h`}>{g.zaglavie}</h2>
+          <p>{g.kratko}</p>
+        </header>
+      </Glava3D>
       <div className="two">
         <div className="blk">
           <h3>Проблемът</h3>
@@ -314,11 +321,13 @@ export default function NarachnikPage() {
             </span>
           </div>
           <div className="pbar printonly" />
-          <p className="eyebrow">Безплатен наръчник · Pro Marketing · октомври 2026</p>
-          <h1>
-            AI наръчник за <em>собственика</em>
-          </h1>
-          <p className="deck">{PODNASLOV}</p>
+          <Glava3D vid="narachnik" className="is-geroy">
+            <p className="eyebrow">Безплатен наръчник · Pro Marketing · октомври 2026</p>
+            <h1>
+              AI наръчник за <em>собственика</em>
+            </h1>
+            <p className="deck">{PODNASLOV}</p>
+          </Glava3D>
           <div className="byline">
             <a className="btn noprint" href={PDF_PATH} download>
               Изтегли PDF ↓
@@ -359,10 +368,12 @@ export default function NarachnikPage() {
         </header>
 
         <section className="intro" id="uvod" aria-labelledby="uvod-h">
-          <p className="kick">Преди да започнеш</p>
-          <h2 className="h2" id="uvod-h">
-            {UVOD.zaglavie}
-          </h2>
+          <Glava3D vid="obuchenie" className="is-tesen">
+            <p className="kick">Преди да започнеш</p>
+            <h2 className="h2" id="uvod-h">
+              {UVOD.zaglavie}
+            </h2>
+          </Glava3D>
           {UVOD.abzaci.map((a, i) => (
             <p key={i}>{rich(a)}</p>
           ))}
@@ -397,11 +408,13 @@ export default function NarachnikPage() {
         ))}
 
         <section className="glava sec-risk" id="riskove" aria-labelledby="riskove-h">
-          <header className="ghead">
-            <span className="gnum" aria-hidden="true">!</span>
-            <h2 id="riskove-h">{RISKOVE.zaglavie}</h2>
-            <p>{RISKOVE.kratko}</p>
-          </header>
+          <Glava3D vid="filtar" className="is-tesen">
+            <header className="ghead">
+              <span className="gnum" aria-hidden="true">!</span>
+              <h2 id="riskove-h">{RISKOVE.zaglavie}</h2>
+              <p>{RISKOVE.kratko}</p>
+            </header>
+          </Glava3D>
           <div className="risk">
             {RISKOVE.pravila.map((r) => (
               <div key={r.t}>
@@ -413,10 +426,12 @@ export default function NarachnikPage() {
         </section>
 
         <section className="glava sec-how" id="kak-rabotim" aria-labelledby="kak-rabotim-h">
-          <p className="kick">Pro Marketing</p>
-          <h2 className="h2" id="kak-rabotim-h">
-            {KAK_RABOTIM.zaglavie}
-          </h2>
+          <Glava3D vid="partnyor" className="is-tesen">
+            <p className="kick">Pro Marketing</p>
+            <h2 className="h2" id="kak-rabotim-h">
+              {KAK_RABOTIM.zaglavie}
+            </h2>
+          </Glava3D>
           <p style={{ color: "var(--ink-2)", maxWidth: "68ch" }}>{rich(KAK_RABOTIM.uvod)}</p>
           <div className="how">
             {KAK_RABOTIM.stapki.map((s, i) => (
@@ -428,8 +443,10 @@ export default function NarachnikPage() {
             ))}
           </div>
           <div className="closing">
-            <h2>Запиши безплатен разговор</h2>
-            <p>{rich(KAK_RABOTIM.pokana)}</p>
+            <Glava3D vid="sreshta" ton="noshtno" className="is-tesen">
+              <h2>Запиши безплатен разговор</h2>
+              <p>{rich(KAK_RABOTIM.pokana)}</p>
+            </Glava3D>
             <div className="contacts">
               <span>
                 <small>Онлайн, 60 минути</small>

@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -150,7 +151,7 @@ export default function Page() {
                     </a>
                   </div>
                 </div>
-                <Scena3D vid="chat" razmer="golyama" className="pmA-panel" />
+                <Scena3D vid="lichnost" razmer="golyama" className="pmA-panel" />
               </div>
               <p className="pmA-tekst mt-10">
                 Most companies do not lose customers because they are bad at what they do. They lose
@@ -162,8 +163,10 @@ export default function Page() {
 
           <section className="v2-section">
             <div className="v2-wrap">
-              <span className="v2-eyebrow">WHAT WE BUILD</span>
-              <h2 className="v2-title-plain">Six things, done properly</h2>
+              <Glava3D vid="spisak">
+                <span className="v2-eyebrow">WHAT WE BUILD</span>
+                <h2 className="v2-title-plain">Six things, done properly</h2>
+              </Glava3D>
               <div className="pmA-mreja k3">
                 {SERVICES.map((s) => (
                   <Link key={s.title} href={s.href} hrefLang="bg" className="v2-card pmA-karta">
@@ -178,10 +181,12 @@ export default function Page() {
 
           <section className="v2-section pmA-meko">
             <div className="v2-wrap pmA-dva is-vaprosi">
-              <div>
-                <span className="v2-eyebrow">FAQ</span>
-                <h2 className="v2-title-plain">What people ask first</h2>
-              </div>
+              <Glava3D vid="vapros" className="is-kolona">
+                <div>
+                  <span className="v2-eyebrow">FAQ</span>
+                  <h2 className="v2-title-plain">What people ask first</h2>
+                </div>
+              </Glava3D>
               <div className="pmA-vaprosi">
                 {FAQ.map((item) => (
                   <details key={item.q} className="v2-card pmA-vapros">
@@ -195,22 +200,24 @@ export default function Page() {
 
           <section className="v2-section">
             <div className="v2-wrap text-center">
-              <h2 className="v2-title-plain">Tell us what keeps repeating</h2>
-              <p className="pmA-tekst mx-auto">
-                One hour is enough to map which processes eat the most hours and what each one is
-                worth automating. You keep the list either way.
-              </p>
-              <div className="pmA-butoni is-sreda">
-                <Link href="/booking" className="pm-btn">
-                  Book a free consultation
-                </Link>
-                <Link href="/demo" className="pm-btn-sec" hrefLang="bg">
-                  See the live demo
-                </Link>
-              </div>
-              <p className="pmA-malko">
-                {ORG.cityEn}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
-              </p>
+              <Glava3D vid="sreshta" className="is-krai">
+                <h2 className="v2-title-plain">Tell us what keeps repeating</h2>
+                <p className="pmA-tekst mx-auto">
+                  One hour is enough to map which processes eat the most hours and what each one is
+                  worth automating. You keep the list either way.
+                </p>
+                <div className="pmA-butoni is-sreda">
+                  <Link href="/booking" className="pm-btn">
+                    Book a free consultation
+                  </Link>
+                  <Link href="/demo" className="pm-btn-sec" hrefLang="bg">
+                    See the live demo
+                  </Link>
+                </div>
+                <p className="pmA-malko">
+                  {ORG.cityEn}, Bulgaria · {ORG.phoneDisplay} · VAT {ORG.vatId}
+                </p>
+              </Glava3D>
             </div>
           </section>
         </main>

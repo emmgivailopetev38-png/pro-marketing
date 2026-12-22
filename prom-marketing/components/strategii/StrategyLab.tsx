@@ -422,7 +422,7 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 
 const PAGE_SIZE = 12;
 
-export function StrategyLab() {
+export function StrategyLab({ scena, scenaKrai }: { scena?: React.ReactNode; scenaKrai?: React.ReactNode }) {
   const initial = useMemo(buildStrategies, []);
   const [strategies, setStrategies] = useState<Strategy[]>(initial);
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -783,19 +783,24 @@ export function StrategyLab() {
       <section className="v2-section" style={{ paddingBlock: "clamp(40px, 6vw, 80px)" }}>
         <div className="v2-wrap">
           {/* ---------- Header ---------- */}
-          <div className="v2-head">
-            <div className="slab-headrow v2-reveal">
-              <span className="v2-eyebrow">{"// STRATEGY LAB · LIVE"}</span>
-              <span className="slab-demo-chip">ДЕМО · СИМУЛИРАНИ ДАННИ</span>
+          <div className="s3-glava">
+            <div className="s3-glava-tekst">
+              <div className="v2-head">
+                <div className="slab-headrow v2-reveal">
+                  <span className="v2-eyebrow">{"// STRATEGY LAB · LIVE"}</span>
+                  <span className="slab-demo-chip">ДЕМО · СИМУЛИРАНИ ДАННИ</span>
+                </div>
+                <h1 className="v2-title-plain v2-reveal" style={{ "--d": "0.08s" } as React.CSSProperties}>
+                  72 стратегии в тест. <span className="v2-grad">В реално време.</span>
+                </h1>
+                <p className="v2-sub v2-reveal" style={{ "--d": "0.16s" } as React.CSSProperties}>
+                  Всяка стратегия се тества от AI екипа денонощно. Печелившите се скалират
+                  експоненциално — бюджетът им расте автоматично. Губещите се спират без
+                  емоции. Никакви догадки, само данни.
+                </p>
+              </div>
             </div>
-            <h1 className="v2-title-plain v2-reveal" style={{ "--d": "0.08s" } as React.CSSProperties}>
-              72 стратегии в тест. <span className="v2-grad">В реално време.</span>
-            </h1>
-            <p className="v2-sub v2-reveal" style={{ "--d": "0.16s" } as React.CSSProperties}>
-              Всяка стратегия се тества от AI екипа денонощно. Печелившите се скалират
-              експоненциално — бюджетът им расте автоматично. Губещите се спират без
-              емоции. Никакви догадки, само данни.
-            </p>
+            {scena}
           </div>
 
           {/* ---------- Summary stats ---------- */}
@@ -965,25 +970,30 @@ export function StrategyLab() {
 
           {/* ---------- CTA ---------- */}
           <div className="v2-card v2-glow is-always slab-cta v2-reveal">
-            <span className="v2-eyebrow" style={{ justifyContent: "center" }}>
-              {"// СЛЕДВАЩА СТЪПКА"}
-            </span>
-            <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.6vw, 2.6rem)" }}>
-              Искаш този двигател <span className="v2-grad">за твоя бизнес?</span>
-            </h2>
-            <p className="v2-sub" style={{ marginInline: "auto" }}>
-              Същата система от тестове, скалиране и безмилостно спиране на губещото —
-              настроена за твоите продукти и твоя пазар.
-            </p>
-            <div className="slab-cta-btns">
-              <Link href="/booking" className="v2-btn v2-btn-primary is-lg">
-                <Rocket size={17} />
-                Запази стратегическа сесия
-              </Link>
-              <Link href="/demo" className="v2-btn is-lg">
-                Виж живото демо
-                <ArrowUpRight size={16} className="v2-arrow" />
-              </Link>
+            <div className="s3-glava is-krai">
+              <div className="s3-glava-tekst">
+                <span className="v2-eyebrow" style={{ justifyContent: "center" }}>
+                  {"// СЛЕДВАЩА СТЪПКА"}
+                </span>
+                <h2 className="v2-title-plain" style={{ fontSize: "clamp(1.6rem, 3.6vw, 2.6rem)" }}>
+                  Искаш този двигател <span className="v2-grad">за твоя бизнес?</span>
+                </h2>
+                <p className="v2-sub" style={{ marginInline: "auto" }}>
+                  Същата система от тестове, скалиране и безмилостно спиране на губещото —
+                  настроена за твоите продукти и твоя пазар.
+                </p>
+                <div className="slab-cta-btns">
+                  <Link href="/booking" className="v2-btn v2-btn-primary is-lg">
+                    <Rocket size={17} />
+                    Запази стратегическа сесия
+                  </Link>
+                  <Link href="/demo" className="v2-btn is-lg">
+                    Виж живото демо
+                    <ArrowUpRight size={16} className="v2-arrow" />
+                  </Link>
+                </div>
+              </div>
+              {scenaKrai}
             </div>
           </div>
         </div>

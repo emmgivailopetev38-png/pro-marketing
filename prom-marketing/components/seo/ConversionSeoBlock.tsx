@@ -1,3 +1,5 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
+import type { Ton3D, Vid3D } from "@/components/scena3d/Scena3D";
 import Link from "next/link";
 import "@/app/v2/v2-design.css";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -26,6 +28,9 @@ export type ConversionSeoProps = {
   schemaName: string;
   schemaDescription: string;
   crumb: string;
+  /** 3D макетът до заглавието */
+  scena?: Vid3D;
+  ton?: Ton3D;
 };
 
 export function ConversionSeoBlock({
@@ -37,6 +42,8 @@ export function ConversionSeoBlock({
   schemaName,
   schemaDescription,
   crumb,
+  scena = "spisak",
+  ton = "zeleno",
 }: ConversionSeoProps) {
   return (
     <>
@@ -61,10 +68,12 @@ export function ConversionSeoBlock({
         }}
       >
         <div className="v2-wrap" style={{ maxWidth: 820 }}>
-          <h2 className="v2-title-plain" style={{ fontSize: "clamp(22px,3.4vw,34px)", lineHeight: 1.15 }}>
-            {nb(h2)}
-          </h2>
-          <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: "var(--v2-muted)" }}>{nb(intro)}</p>
+          <Glava3D vid={scena} ton={ton} className="is-tesen">
+            <h2 className="v2-title-plain" style={{ fontSize: "clamp(22px,3.4vw,34px)", lineHeight: 1.15 }}>
+              {nb(h2)}
+            </h2>
+            <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: "var(--v2-muted)" }}>{nb(intro)}</p>
+          </Glava3D>
 
           <ol style={{ marginTop: 30, display: "grid", gap: 14 }}>
             {steps.map((s, i) => (
@@ -99,9 +108,11 @@ export function ConversionSeoBlock({
             ))}
           </ol>
 
-          <h2 className="v2-title-plain" style={{ fontSize: "clamp(20px,3vw,28px)", marginTop: 48 }}>
-            Чести въпроси
-          </h2>
+          <Glava3D vid="vapros" ton={ton} className="is-tesen is-vtora">
+            <h2 className="v2-title-plain" style={{ fontSize: "clamp(20px,3vw,28px)" }}>
+              Чести въпроси
+            </h2>
+          </Glava3D>
           <div style={{ marginTop: 20, display: "grid", gap: 10 }}>
             {faq.map((f) => (
               <details key={f.q} className="v2-card pm-vapros" style={{ padding: 18 }}>

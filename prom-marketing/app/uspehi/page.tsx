@@ -2,6 +2,8 @@
    галерия… да качим на уебсайта за по-високо доверие… видео съдържание").
    Данните: lib/site/uspehi.ts (числа с дата, видеа с AI етикет, истински кадри). */
 
+import type { Vid3D } from "@/components/scena3d/Scena3D";
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -25,14 +27,16 @@ export const metadata: Metadata = {
   openGraph: { title: "Успехи, видеа и зад кадър · ProMarketing", description: "Резултати от нашия CRM, видеа от системата и кадри зад кадър.", images: ["/videa/komanden-centar.jpg"] },
 };
 
-const Sekcia = ({ id, eyebrow, title, sub, fon = "", children }: { id: string; fon?: string; eyebrow: string; title: string; sub?: string; children: React.ReactNode }) => (
+const Sekcia = ({ vid, id, eyebrow, title, sub, fon = "", children }: { vid: Vid3D; id: string; fon?: string; eyebrow: string; title: string; sub?: string; children: React.ReactNode }) => (
   <section id={id} className={`v2-section ${fon}`}>
     <div className="v2-wrap">
-      <div className="v2-head">
-        <p className="v2-eyebrow">{eyebrow}</p>
-        <h2 className="v2-title-plain">{title}</h2>
-        {sub && <p className="v2-sub">{sub}</p>}
-      </div>
+      <Glava3D vid={vid}>
+        <div className="v2-head">
+          <p className="v2-eyebrow">{eyebrow}</p>
+          <h2 className="v2-title-plain">{title}</h2>
+          {sub && <p className="v2-sub">{sub}</p>}
+        </div>
+      </Glava3D>
       {children}
     </div>
   </section>
@@ -45,14 +49,16 @@ export default function UspehiPage() {
       <main data-v2>
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <p className="v2-eyebrow">Успехи · към {redChisla().split("към ")[1]}</p>
-            <h1 className="pm-hero-h1">
-              Не обещания. <span className="v2-grad">Резултати, които се виждат.</span>
-            </h1>
-            <p className="pm-hero-sub">
-              Числата са от нашия CRM и рекламния ни акаунт. Видеата са заснети от мен, с истинските екрани и гласовете на системата. Кадрите са зад кадър — от колата, на път, между срещите. Работата ни за клиенти —{" "}
-              <Link href="/portfolio" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">в портфолиото</Link>.
-            </p>
+            <Glava3D vid="uspeh" className="is-geroy">
+              <p className="v2-eyebrow">Успехи · към {redChisla().split("към ")[1]}</p>
+              <h1 className="pm-hero-h1">
+                Не обещания. <span className="v2-grad">Резултати, които се виждат.</span>
+              </h1>
+              <p className="pm-hero-sub">
+                Числата са от нашия CRM и рекламния ни акаунт. Видеата са заснети от мен, с истинските екрани и гласовете на системата. Кадрите са зад кадър — от колата, на път, между срещите. Работата ни за клиенти —{" "}
+                <Link href="/portfolio" className="text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">в портфолиото</Link>.
+              </p>
+            </Glava3D>
             <div className="mt-10"><ChislaRed /></div>
             <p className="pb-izt mt-4">{redChisla()}</p>
           </div>
@@ -72,12 +78,12 @@ export default function UspehiPage() {
           </div>
         </section>
 
-        <Sekcia id="zad-kadar" fon="pm-meko" eyebrow="Зад кадър" title="Как изглежда денят ми" sub="Истински кадри — без стокови снимки. Плюс слайдовете от презентацията, която показвам на срещите (таблата в нея са с демо данни).">
+        <Sekcia id="zad-kadar" vid="lichnost" fon="pm-meko" eyebrow="Зад кадър" title="Как изглежда денят ми" sub="Истински кадри — без стокови снимки. Плюс слайдовете от презентацията, която показвам на срещите (таблата в нея са с демо данни).">
           <Galeria snimki={GALERIA} />
         </Sekcia>
 
         {SABITIA.length > 0 && (
-          <Sekcia id="sabitia" eyebrow="Конференции и събития" title="Там, където се говори за AI и маркетинг">
+          <Sekcia id="sabitia" vid="klienti" eyebrow="Конференции и събития" title="Там, където се говори за AI и маркетинг">
             {SABITIA.map((s) => (
               <div key={s.ime} className="mb-10">
                 <h3 className="mb-4 text-lg font-bold" style={{ color: "var(--v2-ink)" }}>{s.ime} <span className="v2-mono text-[12px] font-normal" style={{ color: "var(--v2-faint)" }}>· {s.data} · {s.myasto}</span></h3>
@@ -93,14 +99,16 @@ export default function UspehiPage() {
         <section className="v2-section">
           <div className="v2-wrap">
             <div className="pm-tamno pb-panel">
-              <p className="v2-eyebrow">Следващата стъпка</p>
-              <h2 className="v2-title-plain">Безплатен AI одит · 60 минути</h2>
-              <p className="v2-sub">
-                Показваме ти на живо какво ще поеме AI във твоята фирма — отговорите на клиенти, обажданията, рекламите и отчетите. За фирми с екип и поток от клиенти.
-              </p>
-              <Link href="/booking?utm_source=site&utm_medium=uspehi" className="v2-btn v2-btn-primary is-lg">
-                Избери час <span className="v2-arrow">→</span>
-              </Link>
+              <Glava3D vid="sreshta" ton="noshtno" className="is-krai">
+                <p className="v2-eyebrow">Следващата стъпка</p>
+                <h2 className="v2-title-plain">Безплатен AI одит · 60 минути</h2>
+                <p className="v2-sub">
+                  Показваме ти на живо какво ще поеме AI във твоята фирма — отговорите на клиенти, обажданията, рекламите и отчетите. За фирми с екип и поток от клиенти.
+                </p>
+                <Link href="/booking?utm_source=site&utm_medium=uspehi" className="v2-btn v2-btn-primary is-lg">
+                  Избери час <span className="v2-arrow">→</span>
+                </Link>
+              </Glava3D>
             </div>
           </div>
         </section>

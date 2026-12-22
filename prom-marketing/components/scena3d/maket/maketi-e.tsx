@@ -34,7 +34,7 @@ export const sreshta: Scena = {
 export const narachnik: Scena = {
   pw: 246, pd: 146,
   mk: {
-    fw: 305, fh: 152, mx: 1, my: -7,
+    fw: 304, fh: 151, mx: 1, my: -7,
     sn: [[22, 22, 152, 104, 12], [182, 40, 52, 40, 30]],
   },
   telo: (
@@ -57,7 +57,7 @@ export const narachnik: Scena = {
 export const kameri: Scena = {
   pw: 256, pd: 150,
   mk: {
-    fw: 315, fh: 223, mx: 1, my: 26,
+    fw: 315, fh: 230, mx: 1, my: 29,
     sn: [[14, 16, 150, 22, 62], [190, 44, 52, 60, 28], [218, 22, 6, 6, 118], ...[0, 1, 2].map((k): [number, number, number, number, number] => [150 - k * 40, 92, 12, 10, 24])],
   },
   telo: (

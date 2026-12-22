@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
@@ -47,14 +48,16 @@ export default async function BookingPage() {
       <main data-v2>
         <section className="v2-section vc-geroy vc-meko">
           <div className="v2-wrap">
-            <span className="v2-eyebrow">Резервация</span>
-            <h1 className="pm-hero-h1 max-w-[19ch] md:max-w-[24ch]">
-              Запази <span className="v2-grad">60 мин</span> консултация с екипа на Ивайло
-            </h1>
-            <p className="pm-hero-sub max-w-3xl">
-              Без презентации. Без обещания на калпак. Обсъждаме процесите ви, болезнените места и
-              конкретно какво AI автоматизация може да направи за вашия бизнес. Излизаш с план.
-            </p>
+            <Glava3D vid="sreshta" className="is-geroy">
+              <span className="v2-eyebrow">Резервация</span>
+              <h1 className="pm-hero-h1 max-w-[19ch] md:max-w-[24ch]">
+                Запази <span className="v2-grad">60 мин</span> консултация с екипа на Ивайло
+              </h1>
+              <p className="pm-hero-sub max-w-3xl">
+                Без презентации. Без обещания на калпак. Обсъждаме процесите ви, болезнените места и
+                конкретно какво AI автоматизация може да направи за вашия бизнес. Излизаш с план.
+              </p>
+            </Glava3D>
 
             <div className="vc-kal mt-9">
               <div className="v2-card flex flex-col overflow-hidden !p-0">
@@ -115,6 +118,7 @@ export default async function BookingPage() {
       </main>
       <ConversionSeoBlock
         path="/booking"
+        scena="spisak"
         crumb="Резервация"
         schemaName="Консултация с екипа на Ивайло Петев за AI автоматизация (60 минути)"
         schemaDescription="Безплатна 60-минутна консултация: минаваме през процесите на бизнеса и излиза списък кои си струва да се автоматизират първи."

@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { DEMO, PODARACI_BASE, PODARACI_ORIGIN, vgradi } from "@/lib/uebinar/podaraci";
 import { GiftFoot, GiftHero, GiftNext, GiftTop } from "@/components/uebinar/podaraci/GiftShell";
@@ -53,9 +54,11 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>Във видеото</small>Четирите стъпки, една по една
-          </h2>
+          <Glava3D vid="sait" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>Във видеото</small>Четирите стъпки, една по една
+            </h2>
+          </Glava3D>
           <ol className="pd-steps">
             {DEMO.stapki.map((s) => (
               <li key={s.t}>
@@ -67,9 +70,11 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>За да има полза</small>Как да го гледаш
-          </h2>
+          <Glava3D vid="obuchenie" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>За да има полза</small>Как да го гледаш
+            </h2>
+          </Glava3D>
           <ul className="pd-ticks">
             {DEMO.kak.map((t) => (
               <li key={t}>{t}</li>

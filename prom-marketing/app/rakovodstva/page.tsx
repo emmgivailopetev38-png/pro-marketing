@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -81,7 +82,7 @@ export default function Page() {
                   Тази част обикновено липсва другаде, а е най-полезната.
                 </p>
               </div>
-              <Scena3D vid="sadarjanie" razmer="golyama" className="pmA-panel" />
+              <Scena3D vid="narachnik" razmer="golyama" className="pmA-panel" />
             </div>
           </section>
 
@@ -103,19 +104,21 @@ export default function Page() {
 
           <section className="v2-section pmA-meko">
             <div className="v2-wrap text-center">
-              <h2 className="v2-title-plain">Прочете и сега какво</h2>
-              <p className="pmA-tekst mx-auto">
-                Ако нещо от прочетеното описва твоя бизнес, 60 минути разговор стигат да се
-                разбере откъде да се тръгне. Списъкът с процесите остава при теб така или иначе.
-              </p>
-              <div className="pmA-butoni is-sreda">
-                <Link href="/booking" className="pm-btn">
-                  Запази безплатна консултация
-                </Link>
-                <Link href="/ai-avtomatizacia" className="pm-btn-sec">
-                  Виж услугите
-                </Link>
-              </div>
+              <Glava3D vid="sreshta" className="is-krai">
+                <h2 className="v2-title-plain">Прочете и сега какво</h2>
+                <p className="pmA-tekst mx-auto">
+                  Ако нещо от прочетеното описва твоя бизнес, 60 минути разговор стигат да се
+                  разбере откъде да се тръгне. Списъкът с процесите остава при теб така или иначе.
+                </p>
+                <div className="pmA-butoni is-sreda">
+                  <Link href="/booking" className="pm-btn">
+                    Запази безплатна консултация
+                  </Link>
+                  <Link href="/ai-avtomatizacia" className="pm-btn-sec">
+                    Виж услугите
+                  </Link>
+                </div>
+              </Glava3D>
             </div>
           </section>
         </main>

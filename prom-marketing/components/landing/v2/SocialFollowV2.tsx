@@ -19,6 +19,7 @@
    Сървърен компонент: само връзки, нула JavaScript; входната анимация
    е в SectionReveal, като във всяка друга секция.
    ===================================================================== */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { BRANDS } from "@/components/brands";
 import { SectionReveal } from "@/components/effects/SectionReveal";
@@ -38,22 +39,24 @@ export function SocialFollowV2() {
       style={{ paddingTop: "clamp(8px, 2vw, 24px)", paddingBottom: "clamp(48px, 7vw, 96px)" }}
     >
       <div className="v2-wrap">
-        <SectionReveal>
-          <div className="v2-head is-center" style={{ marginBottom: "clamp(28px, 4vw, 44px)" }}>
-            <span className="v2-eyebrow">В мрежите</span>
-            <h2
-              id="sledvai-title"
-              className="v2-title-plain"
-              style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
-              lang="bg"
-            >
-              Последвай ме <span className="v2-grad">в&nbsp;мрежите.</span>
-            </h2>
-            <p className="v2-sub text-balance">
-              Видеа за AI, автоматизации и маркетинг. Избери мрежата, която ползваш.
-            </p>
-          </div>
-        </SectionReveal>
+        <Glava3D vid="mrezhi">
+          <SectionReveal>
+            <div className="v2-head is-center" style={{ marginBottom: "clamp(28px, 4vw, 44px)" }}>
+              <span className="v2-eyebrow">В мрежите</span>
+              <h2
+                id="sledvai-title"
+                className="v2-title-plain"
+                style={{ overflowWrap: "break-word", hyphens: "auto", wordBreak: "break-word" }}
+                lang="bg"
+              >
+                Последвай ме <span className="v2-grad">в&nbsp;мрежите.</span>
+              </h2>
+              <p className="v2-sub text-balance">
+                Видеа за AI, автоматизации и маркетинг. Избери мрежата, която ползваш.
+              </p>
+            </div>
+          </SectionReveal>
+        </Glava3D>
 
         <SectionReveal delay={120}>
           <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">

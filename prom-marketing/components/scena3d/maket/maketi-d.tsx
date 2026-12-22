@@ -17,7 +17,7 @@ const KANALI = [
 export const mrezhi: Scena = {
   pw: 246, pd: 146,
   mk: {
-    fw: 305, fh: 235, mx: 1, my: 34,
+    fw: 304, fh: 235, mx: 1, my: 34,
     sn: [[92, 74, 62, 12, 142], ...KANALI.map((k): [number, number, number, number, number] => [k.x - 24, k.y - 22, 48, 32, 6]), ...KANALI.map((k, i): [number, number, number, number, number, string] => [k.x - 16, k.y - 6, 32, 6, 34, `mk-s${i + 2}`])],
   },
   telo: (
@@ -46,7 +46,7 @@ export const mrezhi: Scena = {
 export const uspeh: Scena = {
   pw: 246, pd: 146,
   mk: {
-    fw: 305, fh: 214, mx: 1, my: 24,
+    fw: 304, fh: 214, mx: 1, my: 24,
     sn: [[24, 52, 142, 6, 104], [176, 70, 52, 48, 34], [190, 84, 26, 18, 84]],
   },
   telo: (
@@ -73,7 +73,7 @@ export const uspeh: Scena = {
 export const obuchenie: Scena = {
   pw: 246, pd: 158,
   mk: {
-    fw: 309, fh: 222, mx: 2, my: 25,
+    fw: 309, fh: 222, mx: 2, my: 24,
     sn: [[62, 30, 160, 6, 104], [28, 40, 24, 20, 52], ...[0, 1, 2].map((k): [number, number, number, number, number] => [58 + k * 60, 98, 48, 26, 22])],
   },
   telo: (
@@ -100,7 +100,7 @@ export const obuchenie: Scena = {
 export const vaucher: Scena = {
   pw: 246, pd: 146,
   mk: {
-    fw: 305, fh: 199, mx: 1, my: 16,
+    fw: 304, fh: 199, mx: 1, my: 16,
     sn: [[110, 44, 118, 6, 100], [20, 86, 140, 6, 62]],
   },
   telo: (
@@ -122,7 +122,7 @@ export const vaucher: Scena = {
 export const partnyor: Scena = {
   pw: 246, pd: 140,
   mk: {
-    fw: 302, fh: 164, mx: 1, my: 0,
+    fw: 302, fh: 164, mx: 1, my: 1,
     sn: [[50, 42, 146, 62, 30], [16, 62, 24, 20, 54], [206, 62, 24, 20, 54]],
   },
   telo: (

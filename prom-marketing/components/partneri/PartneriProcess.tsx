@@ -23,12 +23,14 @@ export function PartneriProcess() {
   return (
     <section className="v2-section vc-meko">
       <div className="v2-wrap">
-        <div className="v2-head">
-          <span className="v2-eyebrow">03 · Как работим заедно</span>
-          <h2 className="v2-title-plain">
-            Три стъпки до <span className="v2-grad">handover</span>.
-          </h2>
-        </div>
+        <Glava3D vid="partnyor">
+          <div className="v2-head">
+            <span className="v2-eyebrow">03 · Как работим заедно</span>
+            <h2 className="v2-title-plain">
+              Три стъпки до <span className="v2-grad">handover</span>.
+            </h2>
+          </div>
+        </Glava3D>
 
         <div className="vc-r3">
           {STEPS.map((s) => (
@@ -50,3 +52,4 @@ export function PartneriProcess() {
     </section>
   );
 }
+import { Glava3D } from "@/components/scena3d/Glava3D";

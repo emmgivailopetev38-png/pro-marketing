@@ -10,7 +10,7 @@
    page-specific styles live in the <style> block below, namespaced tdk-.
    ===================================================================== */
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, memo, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -416,7 +416,7 @@ const STEPS = [
   },
 ];
 
-export function TradingDeck() {
+export function TradingDeck({ sceni }: { sceni: Record<"geroy" | "flot" | "kak" | "krai", ReactNode> }) {
   const [state, setState] = useState<DeckState>(INITIAL_STATE);
   const [revealed, setRevealed] = useState(false);
   const rngRef = useRef<() => number>(mulberry32(SEED ^ 0x9e3779b9));
@@ -514,41 +514,46 @@ export function TradingDeck() {
       <section className="v2-section tdk-hero">
         <div className="v2-grid tdk-hero-grid" aria-hidden="true" />
         <div className="v2-wrap">
-          <div className={`v2-reveal${revealed ? " is-in" : ""}`}>
-            <div className="tdk-chiprow">
-              <span className="v2-eyebrow">// AI TRADING DECK · LIVE SIMULATION</span>
+          <div className="s3-glava is-geroy">
+            <div className="s3-glava-tekst">
+              <div className={`v2-reveal${revealed ? " is-in" : ""}`}>
+                <div className="tdk-chiprow">
+                  <span className="v2-eyebrow">// AI TRADING DECK · LIVE SIMULATION</span>
+                </div>
+                <div className="tdk-chiprow">
+                  <span className="tdk-demo-chip v2-mono">
+                    <AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />
+                    ДЕМО · СИМУЛИРАНИ ДАННИ
+                  </span>
+                  <span className="v2-status">СИМУЛАЦИЯ РАБОТИ</span>
+                </div>
+              </div>
+
+              <h1
+                className={`v2-title-plain tdk-title v2-reveal${revealed ? " is-in" : ""}`}
+                style={{ ["--d" as string]: "0.08s" }}
+              >
+                AI ботове, които <span className="v2-grad">търгуват, докато ти спиш.</span>
+              </h1>
+
+              <p
+                className={`v2-sub v2-reveal${revealed ? " is-in" : ""}`}
+                style={{ ["--d" as string]: "0.16s" }}
+              >
+                AI екип анализира пазарите 24/7 — стратегиите се тестват непрекъснато,
+                печелившите се скалират, а губещите се изключват автоматично.
+              </p>
+
+              <p
+                className={`tdk-disclaimer v2-reveal${revealed ? " is-in" : ""}`}
+                style={{ ["--d" as string]: "0.22s" }}
+              >
+                <AlertTriangle size={14} strokeWidth={2.2} aria-hidden="true" />
+                <span>{DISCLAIMER}</span>
+              </p>
             </div>
-            <div className="tdk-chiprow">
-              <span className="tdk-demo-chip v2-mono">
-                <AlertTriangle size={12} strokeWidth={2.4} aria-hidden="true" />
-                ДЕМО · СИМУЛИРАНИ ДАННИ
-              </span>
-              <span className="v2-status">СИМУЛАЦИЯ РАБОТИ</span>
-            </div>
+            {sceni.geroy}
           </div>
-
-          <h1
-            className={`v2-title-plain tdk-title v2-reveal${revealed ? " is-in" : ""}`}
-            style={{ ["--d" as string]: "0.08s" }}
-          >
-            AI ботове, които <span className="v2-grad">търгуват, докато ти спиш.</span>
-          </h1>
-
-          <p
-            className={`v2-sub v2-reveal${revealed ? " is-in" : ""}`}
-            style={{ ["--d" as string]: "0.16s" }}
-          >
-            AI екип анализира пазарите 24/7 — стратегиите се тестват непрекъснато,
-            печелившите се скалират, а губещите се изключват автоматично.
-          </p>
-
-          <p
-            className={`tdk-disclaimer v2-reveal${revealed ? " is-in" : ""}`}
-            style={{ ["--d" as string]: "0.22s" }}
-          >
-            <AlertTriangle size={14} strokeWidth={2.2} aria-hidden="true" />
-            <span>{DISCLAIMER}</span>
-          </p>
 
           <div
             className={`tdk-stats v2-reveal${revealed ? " is-in" : ""}`}
@@ -569,15 +574,20 @@ export function TradingDeck() {
       {/* ======================= BOTS + TRADE FEED ===================== */}
       <section className="v2-section tdk-deck-section">
         <div className="v2-wrap">
-          <div className={`v2-head v2-reveal${revealed ? " is-in" : ""}`}>
-            <span className="v2-eyebrow">// ФЛОТИЛИЯТА</span>
-            <h2 className="v2-title-plain tdk-h2">
-              Шест бота. <span className="v2-grad">Една мисия.</span>
-            </h2>
-            <p className="v2-sub">
-              Всеки бот е специализиран в различна стратегия и пазар — заедно покриват
-              крипто, валути и индекси без прекъсване.
-            </p>
+          <div className="s3-glava">
+            <div className="s3-glava-tekst">
+              <div className={`v2-head v2-reveal${revealed ? " is-in" : ""}`}>
+                <span className="v2-eyebrow">// ФЛОТИЛИЯТА</span>
+                <h2 className="v2-title-plain tdk-h2">
+                  Шест бота. <span className="v2-grad">Една мисия.</span>
+                </h2>
+                <p className="v2-sub">
+                  Всеки бот е специализиран в различна стратегия и пазар — заедно покриват
+                  крипто, валути и индекси без прекъсване.
+                </p>
+              </div>
+            </div>
+            {sceni.flot}
           </div>
 
           <div className="tdk-deck">
@@ -634,11 +644,16 @@ export function TradingDeck() {
       {/* =========================== КАК РАБОТИ ======================== */}
       <section className="v2-section tdk-how">
         <div className="v2-wrap">
-          <div className={`v2-head is-center v2-reveal${revealed ? " is-in" : ""}`}>
-            <span className="v2-eyebrow">// КАК РАБОТИ</span>
-            <h2 className="v2-title-plain tdk-h2">
-              От сурови данни до <span className="v2-grad">изпълнена сделка</span>
-            </h2>
+          <div className="s3-glava">
+            <div className="s3-glava-tekst">
+              <div className={`v2-head is-center v2-reveal${revealed ? " is-in" : ""}`}>
+                <span className="v2-eyebrow">// КАК РАБОТИ</span>
+                <h2 className="v2-title-plain tdk-h2">
+                  От сурови данни до <span className="v2-grad">изпълнена сделка</span>
+                </h2>
+              </div>
+            </div>
+            {sceni.kak}
           </div>
 
           <div className="tdk-steps">
@@ -669,27 +684,32 @@ export function TradingDeck() {
           <div
             className={`v2-glass v2-glow is-always tdk-cta-card v2-reveal${revealed ? " is-in" : ""}`}
           >
-            <span className="v2-eyebrow">// СЛЕДВАЩА СТЪПКА</span>
-            <h2 className="v2-title-plain tdk-h2" style={{ marginBottom: 12 }}>
-              Искаш достъп до <span className="v2-grad">AI трейдинг системата?</span>
-            </h2>
-            <p className="v2-sub" style={{ marginInline: "auto", marginBottom: 28 }}>
-              Започни с безплатната книга — как AI променя търговията — или запази
-              директен разговор с екипа ни.
-            </p>
-            <div className="tdk-cta-btns">
-              <Link href="/trading" className="v2-btn v2-btn-primary is-lg">
-                Вземи безплатната книга
-                <ArrowRight size={18} className="v2-arrow" aria-hidden="true" />
-              </Link>
-              <Link href="/booking" className="v2-btn is-lg">
-                Запази разговор
-              </Link>
+            <div className="s3-glava is-krai">
+              <div className="s3-glava-tekst">
+                <span className="v2-eyebrow">// СЛЕДВАЩА СТЪПКА</span>
+                <h2 className="v2-title-plain tdk-h2" style={{ marginBottom: 12 }}>
+                  Искаш достъп до <span className="v2-grad">AI трейдинг системата?</span>
+                </h2>
+                <p className="v2-sub" style={{ marginInline: "auto", marginBottom: 28 }}>
+                  Започни с безплатната книга — как AI променя търговията — или запази
+                  директен разговор с екипа ни.
+                </p>
+                <div className="tdk-cta-btns">
+                  <Link href="/trading" className="v2-btn v2-btn-primary is-lg">
+                    Вземи безплатната книга
+                    <ArrowRight size={18} className="v2-arrow" aria-hidden="true" />
+                  </Link>
+                  <Link href="/booking" className="v2-btn is-lg">
+                    Запази разговор
+                  </Link>
+                </div>
+                <p className="tdk-disclaimer tdk-disclaimer-center">
+                  <AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{DISCLAIMER}</span>
+                </p>
+              </div>
+              {sceni.krai}
             </div>
-            <p className="tdk-disclaimer tdk-disclaimer-center">
-              <AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" />
-              <span>{DISCLAIMER}</span>
-            </p>
           </div>
         </div>
       </section>

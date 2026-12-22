@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { OTGOVORI, OTGOVORI_PRAVILA, PODARACI_BASE, PODARACI_ORIGIN } from "@/lib/uebinar/podaraci";
 import { CopyButton } from "@/components/uebinar/podaraci/CopyButton";
@@ -27,9 +28,11 @@ export default function Page() {
 
       <main id="top" className="pd-doc">
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>Преди всичко</small>5 правила за всеки отговор
-          </h2>
+          <Glava3D vid="spisak" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>Преди всичко</small>5 правила за всеки отговор
+            </h2>
+          </Glava3D>
           <ul className="pd-ticks">
             {OTGOVORI_PRAVILA.map((t) => (
               <li key={t}>{t}</li>
@@ -38,9 +41,11 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>{OTGOVORI.length} отговора</small>Когато собственикът каже…
-          </h2>
+          <Glava3D vid="chat" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>{OTGOVORI.length} отговора</small>Когато собственикът каже…
+            </h2>
+          </Glava3D>
           <nav className="pd-chips pd-noprint" aria-label="Бързо към отговор">
             {OTGOVORI.map((o) => (
               <a key={o.id} href={`#${o.id}`}>

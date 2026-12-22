@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,36 +17,40 @@ export default function Page() {
       <GiftTop />
       <header className="pd-hero">
         <div className="nz-wrap">
-          <p className="pd-eyebrow">
-            <span aria-hidden>🎁</span> Само за останалите до края
-          </p>
-          <h1 className="pd-h1">
-            Ти остана до края. <em>Ето твоите {BROI_PODARACI} подаръка + бонус.</em>
-          </h1>
-          <p className="pd-hero-sub">
-            Благодаря ти, че беше с мен на обучението „Допълнителен доход с AI“. Започни от теста — отнема 3 минути. После
-            пусни видеото и го направи при теб. Другите ги отваряш, когато ти потрябват.
-          </p>
-          <div className="pd-from">
-            <Image src="/images/ivailo/IMG_7318.jpeg" alt="" width={88} height={88} sizes="44px" className="pd-ava" />
-            <span>
-              <b>Ивайло Петев</b>
-              <small>водещ на обучението</small>
-            </span>
-          </div>
+          <Glava3D vid="podarak" ton="noshtno" className="is-krai">
+            <p className="pd-eyebrow">
+              <span aria-hidden>🎁</span> Само за останалите до края
+            </p>
+            <h1 className="pd-h1">
+              Ти остана до края. <em>Ето твоите {BROI_PODARACI} подаръка + бонус.</em>
+            </h1>
+            <p className="pd-hero-sub">
+              Благодаря ти, че беше с мен на обучението „Допълнителен доход с AI“. Започни от теста — отнема 3 минути. После
+              пусни видеото и го направи при теб. Другите ги отваряш, когато ти потрябват.
+            </p>
+            <div className="pd-from">
+              <Image src="/images/ivailo/IMG_7318.jpeg" alt="" width={88} height={88} sizes="44px" className="pd-ava" />
+              <span>
+                <b>Ивайло Петев</b>
+                <small>водещ на обучението</small>
+              </span>
+            </div>
+          </Glava3D>
         </div>
       </header>
 
       <main id="top">
         {/* Пак вътре (29.11.2026, Ивайло): подаръците носят стойността и връщат човека към системата и разговора. */}
         <section className="pd-sec pd-vsl">
-          <h2 className="pd-h2">
-            <small>Пак вътре · 10 минути</small>Гледай системата още веднъж
-          </h2>
-          <p className="pd-body" style={{ maxWidth: "46rem" }}>
-            Цялата система от обучението, събрана в 10 минути: как AI намира фирмите без сайт, прави примерния сайт и праща
-            съобщението на собственика. Пусни го, когато искаш да си припомниш стъпките.
-          </p>
+          <Glava3D vid="video" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>Пак вътре · 10 минути</small>Гледай системата още веднъж
+            </h2>
+            <p className="pd-body" style={{ maxWidth: "46rem" }}>
+              Цялата система от обучението, събрана в 10 минути: как AI намира фирмите без сайт, прави примерния сайт и праща
+              съобщението на собственика. Пусни го, когато искаш да си припомниш стъпките.
+            </p>
+          </Glava3D>
           <div className="pd-video" style={{ marginTop: "1rem" }}>
             <video src="/vsl/pari-s-ai-2026-11-29.mp4" controls playsInline preload="metadata" />
           </div>

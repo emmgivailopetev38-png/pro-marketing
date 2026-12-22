@@ -12,7 +12,7 @@
    един-единствен <video> елемент и му се сменя източникът.
    ===================================================================== */
 
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { nb } from "@/lib/site/tipografia";
@@ -47,7 +47,7 @@ const CLIPS: Clip[] = [
   },
 ];
 
-export function VideoGalleryV2() {
+export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -141,14 +141,19 @@ export function VideoGalleryV2() {
 
           {/* ── Текст, лента, бутон ──────────────── */}
           <div className="v2-reveal flex flex-col gap-5" style={{ ["--d" as string]: "0.12s" }}>
-            <div className="flex flex-col gap-3">
-              <span className="v2-eyebrow">Не на думи</span>
-              <h2 className="v2-title" style={{ fontSize: "clamp(1.5rem, 3.4vw, 2.3rem)" }}>
-                Ето ме мен и ето как работи
-              </h2>
-              <p className="max-w-[52ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
-                {nb("Във всеки клип показвам как AI продава, публикува или намира клиенти. Заснети в движение, с реални екрани от системата. Без стокови кадри и без обещания, които не се виждат.")}
-              </p>
+            <div className="s3-glava is-tesen">
+              <div className="s3-glava-tekst">
+                <div className="flex flex-col gap-3">
+                  <span className="v2-eyebrow">Не на думи</span>
+                  <h2 className="v2-title" style={{ fontSize: "clamp(1.5rem, 3.4vw, 2.3rem)" }}>
+                    Ето ме мен и ето как работи
+                  </h2>
+                  <p className="max-w-[52ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+                    {nb("Във всеки клип показвам как AI продава, публикува или намира клиенти. Заснети в движение, с реални екрани от системата. Без стокови кадри и без обещания, които не се виждат.")}
+                  </p>
+                </div>
+              </div>
+              {scena}
             </div>
 
             {/* трите кадъра — всеки с надписа си */}

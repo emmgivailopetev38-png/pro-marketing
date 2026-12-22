@@ -33,6 +33,8 @@ export default function GlasPage() {
       <GlasLanding />
       <ConversionSeoBlock
         path="/glas"
+        scena="protses"
+        ton="tamno"
         crumb="Гласов агент за магазини"
         schemaName="AI гласов агент за онлайн магазини"
         schemaDescription="Гласов AI агент на български, който поема обажданията на онлайн магазин: статус на пратка, поръчки по телефона, смяна и връщане, потвърждение на наложен платеж."

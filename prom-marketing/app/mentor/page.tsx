@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Scena3D } from "@/components/scena3d/Scena3D";
@@ -129,12 +130,14 @@ export default function MentorPage() {
       {/* FOR WHO */}
       <section className="v2-section">
         <div className="v2-wrap">
-          <div className="v2-head">
-            <span className="v2-eyebrow">За кого е програмата</span>
-            <h2 className="v2-title-plain">
-              Подходяща ли е <span className="v2-grad">за теб</span>?
-            </h2>
-          </div>
+          <Glava3D vid="klienti">
+            <div className="v2-head">
+              <span className="v2-eyebrow">За кого е програмата</span>
+              <h2 className="v2-title-plain">
+                Подходяща ли е <span className="v2-grad">за теб</span>?
+              </h2>
+            </div>
+          </Glava3D>
           <div className="vc-r3">
             {FOR_WHO.map((f, i) => (
               <div key={i} className="v2-card vc-karta">
@@ -150,16 +153,18 @@ export default function MentorPage() {
       {/* MODULES */}
       <section id="modules" className="v2-section vc-meko scroll-mt-20">
         <div className="v2-wrap">
-          <div className="v2-head">
-            <span className="v2-eyebrow">Структура · 4 месеца</span>
-            <h2 className="v2-title-plain">
-              16 сесии. От нулата до <span className="v2-grad">работещ AI продукт</span>.
-            </h2>
-            <p className="v2-sub">
-              Седмично по 60 минути в Google Meet. Между сесиите — Telegram канал за бързи въпроси и
-              преглед на това, което изграждаш.
-            </p>
-          </div>
+          <Glava3D vid="obuchenie">
+            <div className="v2-head">
+              <span className="v2-eyebrow">Структура · 4 месеца</span>
+              <h2 className="v2-title-plain">
+                16 сесии. От нулата до <span className="v2-grad">работещ AI продукт</span>.
+              </h2>
+              <p className="v2-sub">
+                Седмично по 60 минути в Google Meet. Между сесиите — Telegram канал за бързи въпроси и
+                преглед на това, което изграждаш.
+              </p>
+            </div>
+          </Glava3D>
 
           <div className="vc-r2">
             {MODULES.map((m, i) => (
@@ -184,12 +189,14 @@ export default function MentorPage() {
       {/* INCLUDED */}
       <section className="v2-section">
         <div className="v2-wrap">
-          <div className="v2-head">
-            <span className="v2-eyebrow">Какво получаваш</span>
-            <h2 className="v2-title-plain">
-              Не само сесии. <span className="v2-grad">Цяла екосистема</span>.
-            </h2>
-          </div>
+          <Glava3D vid="podarak">
+            <div className="v2-head">
+              <span className="v2-eyebrow">Какво получаваш</span>
+              <h2 className="v2-title-plain">
+                Не само сесии. <span className="v2-grad">Цяла екосистема</span>.
+              </h2>
+            </div>
+          </Glava3D>
 
           <ul className="vc-r2 !gap-3">
             {INCLUDED.map((item, i) => (
@@ -206,12 +213,14 @@ export default function MentorPage() {
           Условията се уговарят на безплатния разговор. */}
       <section id="usloviya" className="v2-section pm-tamno scroll-mt-20">
         <div className="v2-wrap">
-          <div className="v2-head is-center">
-            <span className="v2-eyebrow">Условия</span>
-            <h2 className="v2-title-plain">
-              <span className="v2-grad">4 месеца</span>, лично с мен.
-            </h2>
-          </div>
+          <Glava3D vid="sreshta" ton="noshtno">
+            <div className="v2-head is-center">
+              <span className="v2-eyebrow">Условия</span>
+              <h2 className="v2-title-plain">
+                <span className="v2-grad">4 месеца</span>, лично с мен.
+              </h2>
+            </div>
+          </Glava3D>
 
           <div className="vc-r2 mx-auto max-w-[920px]">
             <div className="v2-card vc-karta justify-center text-center">
@@ -232,12 +241,14 @@ export default function MentorPage() {
       {/* FAQ */}
       <section className="v2-section">
         <div className="v2-wrap">
-          <div className="v2-head">
-            <span className="v2-eyebrow">Често задавани въпроси</span>
-            <h2 className="v2-title-plain">
-              Каквото <span className="v2-grad">хората питат</span>.
-            </h2>
-          </div>
+          <Glava3D vid="vapros">
+            <div className="v2-head">
+              <span className="v2-eyebrow">Често задавани въпроси</span>
+              <h2 className="v2-title-plain">
+                Каквото <span className="v2-grad">хората питат</span>.
+              </h2>
+            </div>
+          </Glava3D>
 
           <div className="grid gap-3">
             {FAQ.map((f, i) => (
@@ -256,26 +267,28 @@ export default function MentorPage() {
       {/* CLOSING CTA */}
       <section className="v2-section vc-meko">
         <div className="v2-wrap text-center">
-          <span className="v2-eyebrow">Следваща стъпка</span>
-          <h2 className="v2-title-plain">
-            Безплатен <span className="whitespace-nowrap">60-мин</span> разговор. <br />
-            <span className="v2-grad">Виж дали си пасваме.</span>
-          </h2>
-          <p className="v2-sub mx-auto mt-5">
-            Запазваш разговор. Питаш каквото искаш. Ако усетим връзка — стартираме. Ако не — поне си
-            тръгваш с ясни идеи накъде да гледаш.
-          </p>
+          <Glava3D vid="obratno" className="is-krai">
+            <span className="v2-eyebrow">Следваща стъпка</span>
+            <h2 className="v2-title-plain">
+              Безплатен <span className="whitespace-nowrap">60-мин</span> разговор. <br />
+              <span className="v2-grad">Виж дали си пасваме.</span>
+            </h2>
+            <p className="v2-sub mx-auto mt-5">
+              Запазваш разговор. Питаш каквото искаш. Ако усетим връзка — стартираме. Ако не — поне си
+              тръгваш с ясни идеи накъде да гледаш.
+            </p>
 
-          <div className="vc-butoni justify-center">
-            <Link href="/booking" className="pm-btn">
-              📅 Запази разговор <span aria-hidden className="pm-strelka">→</span>
-            </Link>
-            <a href="mailto:emmgivailopetev38@gmail.com" className="pm-btn-sec">
-              ✉️ Пиши директно
-            </a>
-          </div>
+            <div className="vc-butoni justify-center">
+              <Link href="/booking" className="pm-btn">
+                📅 Запази разговор <span aria-hidden className="pm-strelka">→</span>
+              </Link>
+              <a href="mailto:emmgivailopetev38@gmail.com" className="pm-btn-sec">
+                ✉️ Пиши директно
+              </a>
+            </div>
 
-          <p className="vc-pod !mt-9">Ивайло Петев · ProMarketing ЕООД · Пловдив, България</p>
+            <p className="vc-pod !mt-9">Ивайло Петев · ProMarketing ЕООД · Пловдив, България</p>
+          </Glava3D>
         </div>
       </section>
     </main>

@@ -1,8 +1,10 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { AuditLanding } from "@/components/audit/AuditLanding";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { ConversionSeoBlock } from "@/components/seo/ConversionSeoBlock";
 import { withSocial } from "@/lib/seo/social";
 
@@ -23,9 +25,13 @@ export default function AutomationAuditPage() {
   return (
     <div data-v2 className={PM_KLAS}>
       <NavbarV2 light />
-      <AuditLanding />
+      <AuditLanding
+        scenaNamirame={<Panel3D vid="filtar" />}
+        scenaKrai={<Scena3D vid="obratno" razmer="golyama" className="max-lg:hidden" />}
+      />
       <ConversionSeoBlock
         path="/automation-audit"
+        scena="spisak"
         crumb="AI одит"
         schemaName="Безплатен AI одит на бизнес процесите"
         schemaDescription="60-минутен безплатен одит: кои процеси в бизнеса губят най-много време и кои се автоматизират първи."

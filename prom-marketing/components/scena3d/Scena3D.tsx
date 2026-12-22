@@ -24,6 +24,7 @@ import "./maket/maket-dvijenie.css";
 import "./maket/maket-istorii.css";
 import "./maket/maket-ui2.css";
 import "./maket/maket-tonove.css";
+import "./glava3d.css";
 import { SCENI, type Vid3D } from "./sceni";
 import { Scena3DPazach } from "./Scena3DPazach";
 import { Plot, Senki } from "./maket/chasti";

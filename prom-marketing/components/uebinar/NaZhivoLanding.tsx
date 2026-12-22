@@ -16,6 +16,7 @@
    бяло (авторитет) · светло зелено (въпроси) · тъмно зелено (последна секция).
    Сървърен компонент; единственият клиентски остров е формата (ZapisForm).
 --------------------------------------------------------------------------- */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Image from "next/image";
 import Link from "next/link";
 import { NA_ZHIVO as c, calendarUrl } from "@/lib/uebinar/na-zhivo";
@@ -96,8 +97,10 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
               />
             </div>
             <div>
-              <p className="nz-intro">{c.tainiIntro}</p>
-              <h2 className="nz-h2">{c.tainiTitle}</h2>
+              <Glava3D vid="obuchenie" className="is-tesen">
+                <p className="nz-intro">{c.tainiIntro}</p>
+                <h2 className="nz-h2">{c.tainiTitle}</h2>
+              </Glava3D>
               <ol className="nz-taini">
                 {c.taini.map((t) => (
                   <li key={t.n}>
@@ -117,12 +120,14 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
         {/* 3 · Бонуси за останалите до края */}
         <section className="nz-sec nz-dark">
           <div className="nz-wrap nz-center">
-            <p className="nz-eyebrow">{c.bonusi.eyebrow}</p>
-            <h2 className="nz-h2">
-              {c.bonusi.title}
-              {c.bonusi.stoinost ? <span className="nz-stoinost"> {c.bonusi.stoinost}</span> : null}
-            </h2>
-            <p className="nz-lead">{c.bonusi.sub}</p>
+            <Glava3D vid="podarak" ton="noshtno">
+              <p className="nz-eyebrow">{c.bonusi.eyebrow}</p>
+              <h2 className="nz-h2">
+                {c.bonusi.title}
+                {c.bonusi.stoinost ? <span className="nz-stoinost"> {c.bonusi.stoinost}</span> : null}
+              </h2>
+              <p className="nz-lead">{c.bonusi.sub}</p>
+            </Glava3D>
 
             <ul className="nz-gifts">
               {c.bonusi.items.map((g) => (
@@ -147,9 +152,11 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
         {/* 4 · Доказателство */}
         <section className="nz-sec nz-soft">
           <div className="nz-wrap nz-center">
-            <p className="nz-kicker">{c.dokazatelstvo.kicker}</p>
-            <h2 className="nz-h2">{c.dokazatelstvo.title}</h2>
-            <p className="nz-lead">{c.dokazatelstvo.note}</p>
+            <Glava3D vid="otziv">
+              <p className="nz-kicker">{c.dokazatelstvo.kicker}</p>
+              <h2 className="nz-h2">{c.dokazatelstvo.title}</h2>
+              <p className="nz-lead">{c.dokazatelstvo.note}</p>
+            </Glava3D>
 
             {c.dokazatelstvo.video.some((v) => v.na) && (
               <>
@@ -204,10 +211,12 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
         <section className="nz-sec">
           <div className="nz-wrap nz-two nz-two-rev">
             <div>
-              <h2 className="nz-h2">
-                {c.avtoritet.title} <span className="nz-h2-tail">{c.avtoritet.titleTail}</span>
-              </h2>
-              <p className="nz-bio">{c.avtoritet.intro}</p>
+              <Glava3D vid="uspeh" className="is-tesen">
+                <h2 className="nz-h2">
+                  {c.avtoritet.title} <span className="nz-h2-tail">{c.avtoritet.titleTail}</span>
+                </h2>
+                <p className="nz-bio">{c.avtoritet.intro}</p>
+              </Glava3D>
               <ul className="nz-trofei">
                 {c.avtoritet.tochki.map((t) => (
                   <li key={t.b}>
@@ -237,7 +246,9 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
         {/* 6 · Често задавани въпроси */}
         <section className="nz-sec nz-soft">
           <div className="nz-wrap nz-narrow">
-            <h2 className="nz-h2 nz-center">Често задавани въпроси</h2>
+            <Glava3D vid="vapros" className="is-tesen">
+              <h2 className="nz-h2 nz-center">Често задавани въпроси</h2>
+            </Glava3D>
             <div className="nz-faq">
               {c.faq.map((f) => (
                 <details key={f.q}>
@@ -252,10 +263,12 @@ export function NaZhivoLanding({ varianta = "A" }: { varianta?: Varianta }) {
         {/* 7 · Последна секция */}
         <section className="nz-sec nz-dark nz-final">
           <div className="nz-wrap nz-center">
-            <h2 className="nz-h2">{c.final.title}</h2>
-            <p className="nz-lead">{c.final.sub}</p>
-            <DateLine />
-            <Cta place="final" />
+            <Glava3D vid="sreshta" ton="noshtno" className="is-krai">
+              <h2 className="nz-h2">{c.final.title}</h2>
+              <p className="nz-lead">{c.final.sub}</p>
+              <DateLine />
+              <Cta place="final" />
+            </Glava3D>
           </div>
         </section>
       </main>

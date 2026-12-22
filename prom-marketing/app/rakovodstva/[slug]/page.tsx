@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -190,36 +191,38 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <main data-v2 id="top" className="pmA">
           <section className="v2-section pmA-geroy pmA-meko">
             <div className="v2-wrap">
-              <nav aria-label="Трохи" className="pmA-trohi">
-                <Link href="/">Начало</Link>
-                <span aria-hidden>/</span>
-                <Link href="/rakovodstva">Ръководства</Link>
-              </nav>
+              <Glava3D vid="narachnik" className="is-geroy">
+                <nav aria-label="Трохи" className="pmA-trohi">
+                  <Link href="/">Начало</Link>
+                  <span aria-hidden>/</span>
+                  <Link href="/rakovodstva">Ръководства</Link>
+                </nav>
 
-              <h1 className="pm-hero-h1 max-w-5xl" lang="bg">
-                {g.title}
-              </h1>
+                <h1 className="pm-hero-h1 max-w-5xl" lang="bg">
+                  {g.title}
+                </h1>
 
-              {/* Автор и дати — видими, защото Google ги търси точно тук. */}
-              <p className="pmA-malko">
-                <Link href="/ivailo-petev" rel="author" className="pmA-vrazka inline-flex min-h-11 items-center">
-                  {ORG.founder.name}
-                </Link>{" "}
-                · обновено{" "}
-                <time dateTime={g.updated}>
-                  {new Date(g.updated).toLocaleDateString("bg-BG", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </time>{" "}
-                · {g.readMinutes} мин. четене
-              </p>
+                {/* Автор и дати — видими, защото Google ги търси точно тук. */}
+                <p className="pmA-malko">
+                  <Link href="/ivailo-petev" rel="author" className="pmA-vrazka inline-flex min-h-11 items-center">
+                    {ORG.founder.name}
+                  </Link>{" "}
+                  · обновено{" "}
+                  <time dateTime={g.updated}>
+                    {new Date(g.updated).toLocaleDateString("bg-BG", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </time>{" "}
+                  · {g.readMinutes} мин. четене
+                </p>
 
-              <div className="pmA-nakratko max-w-4xl">
-                <p className="pmA-etiket">Накратко</p>
-                <p>{g.answer}</p>
-              </div>
+                <div className="pmA-nakratko max-w-4xl">
+                  <p className="pmA-etiket">Накратко</p>
+                  <p>{g.answer}</p>
+                </div>
+              </Glava3D>
             </div>
           </section>
 
@@ -251,7 +254,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 ))}
 
                 <section id="vaprosi">
-                  <h2 className="v2-title-plain">Често задавани въпроси</h2>
+                  <Glava3D vid="vapros" className="is-tesen">
+                    <h2 className="v2-title-plain">Често задавани въпроси</h2>
+                  </Glava3D>
                   <div className="pmA-vaprosi mt-7">
                     {g.faq.map((item) => (
                       <details key={item.q} className="v2-card pmA-vapros">
@@ -268,7 +273,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           {svarzani.length ? (
             <section className="v2-section pmA-meko">
               <div className="v2-wrap">
-                <h2 className="v2-title-plain">Продължава в</h2>
+                <Glava3D vid="sadarjanie">
+                  <h2 className="v2-title-plain">Продължава в</h2>
+                </Glava3D>
                 <div className={`pmA-mreja${svarzani.length === 4 ? " k4" : " k3"}`}>
                   {svarzani.map((r) => (
                     <Link key={r.slug} href={`/rakovodstva/${r.slug}`} className="v2-card pmA-karta">
@@ -284,19 +291,21 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
           <section className="v2-section">
             <div className="v2-wrap text-center">
-              <h2 className="v2-title-plain">Да го приложим при теб</h2>
-              <p className="pmA-tekst mx-auto">
-                60 минути разговор стигат, за да излезе кой процес да тръгне пръв и колко часа
-                връща. Списъкът остава при теб независимо какво решиш.
-              </p>
-              <div className="pmA-butoni is-sreda">
-                <Link href="/booking" className="pm-btn">
-                  Запази безплатна консултация
-                </Link>
-                <Link href={wantsMentor ? "/mentor" : "/automation-audit"} className="pm-btn-sec">
-                  {wantsMentor ? "Виж менторството" : "Безплатен одит на процесите"}
-                </Link>
-              </div>
+              <Glava3D vid="sreshta" className="is-krai">
+                <h2 className="v2-title-plain">Да го приложим при теб</h2>
+                <p className="pmA-tekst mx-auto">
+                  60 минути разговор стигат, за да излезе кой процес да тръгне пръв и колко часа
+                  връща. Списъкът остава при теб независимо какво решиш.
+                </p>
+                <div className="pmA-butoni is-sreda">
+                  <Link href="/booking" className="pm-btn">
+                    Запази безплатна консултация
+                  </Link>
+                  <Link href={wantsMentor ? "/mentor" : "/automation-audit"} className="pm-btn-sec">
+                    {wantsMentor ? "Виж менторството" : "Безплатен одит на процесите"}
+                  </Link>
+                </div>
+              </Glava3D>
             </div>
           </section>
         </main>

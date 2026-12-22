@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { DANACI, PODARACI_BASE, PODARACI_ORIGIN } from "@/lib/uebinar/podaraci";
 import { Cheklist } from "@/components/uebinar/podaraci/Cheklist";
@@ -35,9 +36,11 @@ export default function Page() {
         </p>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>1 · Числата</small>Шест числа за 2026 г.
-          </h2>
+          <Glava3D vid="smetka" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>1 · Числата</small>Шест числа за 2026 г.
+            </h2>
+          </Glava3D>
           <div className="pd-nums">
             {DANACI.chisla.map((c) => (
               <div className="pd-num" key={c.n}>
@@ -49,9 +52,11 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>2 · Начините</small>Три начина да вземаш парите законно
-          </h2>
+          <Glava3D vid="partnyor" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>2 · Начините</small>Три начина да вземаш парите законно
+            </h2>
+          </Glava3D>
           <div className="pd-paths">
             {DANACI.pateki.map((p, i) => (
               <article className={`pd-path${"prepor" in p && p.prepor ? " pd-path-top" : ""}`} key={p.ime}>
@@ -69,10 +74,12 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>3 · Стъпките</small>Една по една — отмятай
-          </h2>
-          <p className="pd-p">Отметките се пазят в този браузър — връщаш се и виждаш докъде си.</p>
+          <Glava3D vid="spisak" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>3 · Стъпките</small>Една по една — отмятай
+            </h2>
+            <p className="pd-p">Отметките се пазят в този браузър — връщаш се и виждаш докъде си.</p>
+          </Glava3D>
           <Cheklist stapki={DANACI.stapki} />
           <p className="pd-note">
             <span aria-hidden>💼</span>
@@ -83,9 +90,11 @@ export default function Page() {
         </section>
 
         <section className="pd-sec">
-          <h2 className="pd-h2">
-            <small>4 · Източниците</small>Откъде са числата
-          </h2>
+          <Glava3D vid="narachnik" className="is-tesen">
+            <h2 className="pd-h2">
+              <small>4 · Източниците</small>Откъде са числата
+            </h2>
+          </Glava3D>
           <ul className="pd-sources">
             {DANACI.izvori.map((s) => (
               <li key={s.url}>

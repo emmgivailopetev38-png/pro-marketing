@@ -1,3 +1,4 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 
 /* /v2 е вътрешният адрес на същата начална страница — държи се като
@@ -27,6 +28,7 @@ import { Demota3DV2 } from "@/components/landing/v2/demota3d/Demota3DV2";
 import { ConversionFloats } from "@/components/landing/v2/ConversionFloats";
 import { BookingConfetti } from "@/components/effects/BookingConfetti";
 import { Toaster } from "@/components/ui/sonner";
+import { Scena3D } from "@/components/scena3d/Scena3D";
 import { ZhivoEfekti } from "@/components/landing/v2/zhivo/ZhivoEfekti";
 
 /* 04.10.2026 — началната страница е стегната от 22 на 12 секции (Ивайло: „малко
@@ -62,14 +64,14 @@ export default function HomePageV2() {
         <UspehiV3 />
         <Demota3DV2 />
         <ServicesV2 />
-        <VideoGalleryV2 />
+        <VideoGalleryV2 scena={<Panel3D vid="video" />} />
         <ExpertV2 />
-        <RoiCalculatorV2 />
+        <RoiCalculatorV2 scena={<Panel3D vid="smetka" />} />
         {/* 20.12.2026 — CRMShowcaseV2 (таблото с примерни числа) слезе от началната: примерните
             суми не са истински, а гамата не му отива. Файлът остава; CRM-ът е в услугите и на /ai-crm. */}
         {/* 20.12.2026 — секцията „30 дни или не плащаш“ е свалена: нямаме такова условие. */}
-        <FAQV2 />
-        <QuickLeadFormV2 />
+        <FAQV2 scena={<Scena3D vid="vapros" razmer="malka" />} />
+        <QuickLeadFormV2 scena={<Scena3D vid="obratno" razmer="malka" ton="noshtno" className="pm-kontakt-3d" />} />
         {/* 13.10.2026 — „Последвай ме в мрежите": плочки към YouTube, Instagram, TikTok, Facebook. */}
         <SocialFollowV2 />
       </main>
