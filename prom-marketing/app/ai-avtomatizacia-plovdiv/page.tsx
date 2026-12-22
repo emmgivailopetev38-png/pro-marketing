@@ -102,6 +102,7 @@ export default function Page() {
 
       <PillarPage
         scena="softuer"
+        sceniSekcii={["sreshta", "integracii", "protses"]}
         breadcrumb="AI автоматизация Пловдив"
         eyebrow={`AI АВТОМАТИЗАЦИЯ · ${ORG.city.toUpperCase()}`}
         h1={

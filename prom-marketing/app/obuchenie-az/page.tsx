@@ -10,6 +10,7 @@
    Визуалният език е този на началната страница (app/v2/v2-design.css).
    Сървърен компонент; в браузъра тръгват само броячът и формата.
 --------------------------------------------------------------------------- */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import { Check, ShieldAlert, X } from "lucide-react";
@@ -157,10 +158,12 @@ export default function ObuchenieAzPage() {
         {/* КАК СТАВА */}
         <section className="v2-section pm-tamno">
           <div className="v2-wrap">
-            <div className="v2-head">
-              <p className="v2-eyebrow">3 стъпки</p>
-              <h2 className="v2-title-plain">Как става</h2>
-            </div>
+            <Glava3D vid="spisak" ton="noshtno">
+              <div className="v2-head">
+                <p className="v2-eyebrow">3 стъпки</p>
+                <h2 className="v2-title-plain">Как става</h2>
+              </div>
+            </Glava3D>
             <ol className="pmA-mreja k3 !mt-0">
               {STEPS.map((s, i) => (
                 <li key={i} className="v2-card pmA-karta">
@@ -175,11 +178,13 @@ export default function ObuchenieAzPage() {
         {/* КОЙ Е ДОПУСТИМ */}
         <section className="v2-section">
           <div className="v2-wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <div className="v2-head !mb-0">
-              <p className="v2-eyebrow">Допустимост</p>
-              <h2 className="v2-title-plain">Кой е допустим</h2>
-              <p className="v2-sub">Не си сигурен? Остави телефон и го проверяваме заедно за 2 минути.</p>
-            </div>
+            <Glava3D vid="klienti" className="is-kolona">
+              <div className="v2-head !mb-0">
+                <p className="v2-eyebrow">Допустимост</p>
+                <h2 className="v2-title-plain">Кой е допустим</h2>
+                <p className="v2-sub">Не си сигурен? Остави телефон и го проверяваме заедно за 2 минути.</p>
+              </div>
+            </Glava3D>
             <ul className="v2-card grid gap-4">
               {ELIGIBLE.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-[17px] leading-relaxed">
@@ -198,10 +203,12 @@ export default function ObuchenieAzPage() {
         {/* КАКВО УЧИ ЕКИПЪТ */}
         <section className="v2-section pmA-meko">
           <div className="v2-wrap">
-            <div className="v2-head">
-              <p className="v2-eyebrow">24 учебни часа</p>
-              <h2 className="v2-title-plain">Какво учи екипът ти</h2>
-            </div>
+            <Glava3D vid="obuchenie">
+              <div className="v2-head">
+                <p className="v2-eyebrow">24 учебни часа</p>
+                <h2 className="v2-title-plain">Какво учи екипът ти</h2>
+              </div>
+            </Glava3D>
             <div className="grid gap-4 sm:grid-cols-2">
               {MODULES.map((m) => (
                 <div key={m.n} className="v2-card pmA-karta">
@@ -220,15 +227,17 @@ export default function ObuchenieAzPage() {
         <section className="v2-section">
           <div className="v2-wrap grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="v2-card pmA-karta">
-              <p className="pmA-etiket">Защо ProMarketing</p>
-              <p className="!mt-0 !text-[19px] font-medium !text-[var(--v2-ink)]">
-                Строим AI системи за български фирми всеки ден: Ели звъни на новите клиенти до минути, CRM с автоматични отчети,
-                агенти за запитвания и оферти.
-              </p>
-              <p className="!mt-4">
-                Обучаваме върху реалните процеси на твоята фирма, не върху теория. Академията на Ивайло Петев: видео уроци и
-                групови сесии за хора, които строят AI системи.
-              </p>
+              <Glava3D vid="crm" className="is-kolona">
+                <p className="pmA-etiket">Защо ProMarketing</p>
+                <p className="!mt-0 !text-[19px] font-medium !text-[var(--v2-ink)]">
+                  Строим AI системи за български фирми всеки ден: Ели звъни на новите клиенти до минути, CRM с автоматични отчети,
+                  агенти за запитвания и оферти.
+                </p>
+                <p className="!mt-4">
+                  Обучаваме върху реалните процеси на твоята фирма, не върху теория. Академията на Ивайло Петев: видео уроци и
+                  групови сесии за хора, които строят AI системи.
+                </p>
+              </Glava3D>
             </div>
             <div className="v2-card pmA-karta !border-[var(--pm-g)]">
               <ShieldAlert className="mb-3 h-7 w-7 shrink-0 text-[var(--v2-cyan)]" aria-hidden />
@@ -244,13 +253,15 @@ export default function ObuchenieAzPage() {
         {/* ФОРМАТА */}
         <section id="forma" className="v2-section pmA-meko scroll-mt-28">
           <div className="v2-wrap grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <div className="v2-head !mb-0">
-              <p className="v2-eyebrow">2 минути</p>
-              <h2 className="v2-title-plain">
-                Провери дали фирмата ти е <span className="v2-grad">допустима</span>
-              </h2>
-              <p className="v2-sub">Оставяш телефон, звъним до минути, проверяваме допустимостта и ти казваме какво трябва за заявлението.</p>
-            </div>
+            <Glava3D vid="obratno" className="is-kolona">
+              <div className="v2-head !mb-0">
+                <p className="v2-eyebrow">2 минути</p>
+                <h2 className="v2-title-plain">
+                  Провери дали фирмата ти е <span className="v2-grad">допустима</span>
+                </h2>
+                <p className="v2-sub">Оставяш телефон, звъним до минути, проверяваме допустимостта и ти казваме какво трябва за заявлението.</p>
+              </div>
+            </Glava3D>
             <ObuchenieAzForm />
           </div>
         </section>
@@ -258,10 +269,12 @@ export default function ObuchenieAzPage() {
         {/* ВЪПРОСИ */}
         <section className="v2-section">
           <div className="v2-wrap pmA-dva is-vaprosi">
-            <div>
-              <p className="v2-eyebrow">Въпроси</p>
-              <h2 className="v2-title-plain">Често питат</h2>
-            </div>
+            <Glava3D vid="vapros" className="is-kolona">
+              <div>
+                <p className="v2-eyebrow">Въпроси</p>
+                <h2 className="v2-title-plain">Често питат</h2>
+              </div>
+            </Glava3D>
             <div className="pmA-vaprosi">
               {FAQ.map((x) => (
                 <details key={x.q} className="v2-card pmA-vapros">

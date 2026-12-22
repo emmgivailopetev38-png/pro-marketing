@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Link from "next/link";
 import { VslChapters, VslPlayer, VslStickyCta } from "@/components/vsl/VslPlayer";
 import { VslQuestions } from "@/components/vsl/VslQuestions";
@@ -92,24 +93,28 @@ export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string 
       {/* Числата */}
       <section className="relative border-y border-white/[0.06] bg-white/[0.015]">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className={`grid grid-cols-2 gap-6 ${c.stats.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
-            {c.stats.map((s) => (
-              <div key={s.label}>
-                <p className="font-display text-[clamp(30px,5vw,44px)] font-extrabold leading-none text-[#facc15]">
-                  {s.value}
-                </p>
-                <p className="mt-2 text-sm leading-snug text-[#c9c9d1]">{s.label}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-xs text-[#6b6b74]">{c.statsNote}</p>
+          <Glava3D vid="uspeh" ton="zlato" className="is-krai">
+            <div className={`grid grid-cols-2 gap-6 ${c.stats.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+              {c.stats.map((s) => (
+                <div key={s.label}>
+                  <p className="font-display text-[clamp(30px,5vw,44px)] font-extrabold leading-none text-[#facc15]">
+                    {s.value}
+                  </p>
+                  <p className="mt-2 text-sm leading-snug text-[#c9c9d1]">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 text-xs text-[#6b6b74]">{c.statsNote}</p>
+          </Glava3D>
         </div>
       </section>
 
       {/* Какво ще обсъдим + за кого е */}
       <section className="relative mx-auto grid max-w-6xl gap-6 px-4 py-14 sm:px-6 md:grid-cols-2">
         <div className="rounded-2xl border border-[#facc15]/25 bg-[#facc15]/[0.04] p-6 md:p-8">
-          <h2 className="font-display text-xl font-bold md:text-2xl">{c.agendaTitle}</h2>
+          <Glava3D vid="spisak" ton="zlato" className="is-kolona">
+            <h2 className="font-display text-xl font-bold md:text-2xl">{c.agendaTitle}</h2>
+          </Glava3D>
           <ol className="mt-5 space-y-4">
             {c.agenda.map((a, i) => (
               <li key={a.title} className="flex gap-3">
@@ -130,7 +135,9 @@ export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string 
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-8">
-          <h2 className="font-display text-xl font-bold md:text-2xl">За кого е</h2>
+          <Glava3D vid="klienti" ton="zlato" className="is-kolona">
+            <h2 className="font-display text-xl font-bold md:text-2xl">За кого е</h2>
+          </Glava3D>
           <ul className="mt-5 space-y-2.5">
             {c.forWho.map((p) => (
               <li key={p} className="flex gap-3 text-[15px] text-[#e4e4e7]">
@@ -153,13 +160,15 @@ export function VslLanding({ c, name, toIvailo }: { c: VslContent; name: string 
 
       {/* Въпросите преди срещата */}
       <section id={FORM_ID} className="relative mx-auto max-w-3xl scroll-mt-4 px-4 pb-16 sm:px-6">
-        <div className="mb-8 text-center">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.25em] text-[#facc15]">
-            Отива директно при {host}
-          </p>
-          <h2 className="font-display text-[clamp(28px,5vw,44px)] font-extrabold leading-tight">{c.formTitle}</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#c9c9d1]">{c.formLead}</p>
-        </div>
+        <Glava3D vid="sreshta" ton="zlato">
+          <div className="mb-8 text-center">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.25em] text-[#facc15]">
+              Отива директно при {host}
+            </p>
+            <h2 className="font-display text-[clamp(28px,5vw,44px)] font-extrabold leading-tight">{c.formTitle}</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#c9c9d1]">{c.formLead}</p>
+          </div>
+        </Glava3D>
         <VslQuestions
           vsl={c.slug}
           questions={c.questions}

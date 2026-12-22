@@ -1,3 +1,4 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -48,6 +49,8 @@ export default function SreshtaPage() {
                 Календарът не се вижда? Отвори го директно →
               </a>
             </div>
+            {/* Под календара: той трябва да е веднага след заглавието. */}
+            <Panel3D vid="sreshta" className="!mx-auto !mt-10 max-w-[560px]" />
           </div>
         </section>
       </main>

@@ -1,6 +1,7 @@
 /* Общите части на /otzivi/sreshti, /otzivi/sreshti/grupa/<група> и /otzivi/sreshti/<клип>.
    Стилът е този на /otzivi (v2). ⛔ Без имена, фирми, градове, телефони на клиенти:
    само етикетите и цитатите от otzivi-sreshti.json. */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import "../../v2/v2-design.css";
 import Link from "next/link";
@@ -33,14 +34,16 @@ export function Glava({ title, children }: { title: string; children?: React.Rea
   return (
     <section className="v2-section pm-meko pb-geroy">
       <div className="v2-wrap">
-        <p className="v2-eyebrow">📍 Реални кадри от срещи</p>
-        <h1 className="pm-hero-h1">
-          {title.replaceAll(" · ", "\u00a0· ")}
-        </h1>
-        <p className="pm-hero-sub">
-          {CHESTEN_RED} Натисни ▶ и го чуй със звука.
-        </p>
-        {children}
+        <Glava3D vid="sreshta" className="is-geroy is-samo-pk">
+          <p className="v2-eyebrow">📍 Реални кадри от срещи</p>
+          <h1 className="pm-hero-h1">
+            {title.replaceAll(" · ", "\u00a0· ")}
+          </h1>
+          <p className="pm-hero-sub">
+            {CHESTEN_RED} Натисни ▶ и го чуй със звука.
+          </p>
+          {children}
+        </Glava3D>
       </div>
     </section>
   );

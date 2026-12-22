@@ -35,17 +35,19 @@ export function PartneriServices() {
   return (
     <section className="v2-section">
       <div className="v2-wrap">
-        <div className="v2-head">
-          <span className="v2-eyebrow">02 · Какво изпълняваме за теб</span>
-          <h2 className="v2-title-plain">
-            Шест направления —<br />
-            <span className="v2-grad">един партньор</span>.
-          </h2>
-          <p className="v2-sub">
-            Всяка услуга може да върви самостоятелно или като пакет. Обхватът и цената
-            обсъждаме в discovery call-а — според това какво иска твоят клиент.
-          </p>
-        </div>
+        <Glava3D vid="softuer">
+          <div className="v2-head">
+            <span className="v2-eyebrow">02 · Какво изпълняваме за теб</span>
+            <h2 className="v2-title-plain">
+              Шест направления —<br />
+              <span className="v2-grad">един партньор</span>.
+            </h2>
+            <p className="v2-sub">
+              Всяка услуга може да върви самостоятелно или като пакет. Обхватът и цената
+              обсъждаме в discovery call-а — според това какво иска твоят клиент.
+            </p>
+          </div>
+        </Glava3D>
 
         <div className="vc-r2 lg:!grid-cols-3">
           {SERVICES.map((s) => (
@@ -60,3 +62,4 @@ export function PartneriServices() {
     </section>
   );
 }
+import { Glava3D } from "@/components/scena3d/Glava3D";

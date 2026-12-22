@@ -11,9 +11,11 @@
    числа (lib/site/rezultati.ts) и „Всичко за работата“ с търсене
    (lib/site/targovci-vaprosi.ts + готовите отговори от lib/partnyor/otgovori.ts). */
 
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import type { Vid3D } from "@/components/scena3d/Scena3D";
 import Link from "next/link";
 
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -55,14 +57,19 @@ export const metadata: Metadata = {
   },
 };
 
-const Sekcia = ({ id, eyebrow, title, sub, fon = "", children }: { id: string; fon?: string; eyebrow: string; title: React.ReactNode; sub?: string; children: React.ReactNode }) => (
+/** Дълги списъци само с текст: на телефон макетът остава при заглавието. */
+const DALGI = new Set<Vid3D>(["klienti", "softuer", "vapros"]);
+
+const Sekcia = ({ id, vid, eyebrow, title, sub, fon = "", children }: { id: string; vid: Vid3D; fon?: string; eyebrow: string; title: React.ReactNode; sub?: string; children: React.ReactNode }) => (
   <section id={id} className={`v2-section ${fon}`}>
     <div className="v2-wrap">
-      <div className="v2-head">
-        <p className="v2-eyebrow">{eyebrow}</p>
-        <h2 className="v2-title-plain">{title}</h2>
-        {sub && <p className="v2-sub">{sub}</p>}
-      </div>
+      <Glava3D vid={vid} className={DALGI.has(vid) ? "is-gore" : undefined}>
+        <div className="v2-head">
+          <p className="v2-eyebrow">{eyebrow}</p>
+          <h2 className="v2-title-plain">{title}</h2>
+          {sub && <p className="v2-sub">{sub}</p>}
+        </div>
+      </Glava3D>
       {children}
     </div>
   </section>
@@ -115,18 +122,20 @@ export default function TargovciPage() {
         {/* Героят */}
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <p className="v2-eyebrow">За търговци · Пловдив и цяла България</p>
-            <h1 className="pm-hero-h1">
-              Ти намираш фирмата. <span className="v2-grad">Ние правим AI системата.</span> Ти взимаш 10 %.
-            </h1>
-            <p className="pm-hero-sub">
-              Обикаляш фирми на живо или звъниш по телефона. Продаваш им стартовия пакет: за 2 месеца правим системата на
-              фирмата, слагаме AI на компютрите и обучаваме екипа. Цената е от {evro(MIN_CENA)} без ДДС. Ти получаваш 10 % от всяка
-              сделка, без таван и без такса за теб.
-            </p>
-            <div className="mt-8">
-              <Prizivi />
-            </div>
+            <Glava3D vid="partnyor" className="is-geroy">
+              <p className="v2-eyebrow">За търговци · Пловдив и цяла България</p>
+              <h1 className="pm-hero-h1">
+                Ти намираш фирмата. <span className="v2-grad">Ние правим AI системата.</span> Ти взимаш 10 %.
+              </h1>
+              <p className="pm-hero-sub">
+                Обикаляш фирми на живо или звъниш по телефона. Продаваш им стартовия пакет: за 2 месеца правим системата на
+                фирмата, слагаме AI на компютрите и обучаваме екипа. Цената е от {evro(MIN_CENA)} без ДДС. Ти получаваш 10 % от всяка
+                сделка, без таван и без такса за теб.
+              </p>
+              <div className="mt-8">
+                <Prizivi />
+              </div>
+            </Glava3D>
             <nav aria-label="Към раздела" className="pb-hapove mt-6">
               {NAV.map(([href, ime]) => (
                 <a
@@ -171,6 +180,7 @@ export default function TargovciPage() {
         {/* Кои са твоите клиенти */}
         <Sekcia
           id="za-kogo"
+          vid="klienti"
           eyebrow="Кои са твоите клиенти"
           title={
             <>
@@ -229,6 +239,7 @@ export default function TargovciPage() {
         {/* Какво продаваш */}
         <Sekcia
           id="uslugi"
+          vid="softuer"
           fon="pm-meko"
           eyebrow="Какво продаваш"
           title={
@@ -278,6 +289,7 @@ export default function TargovciPage() {
         {/* Калкулаторът */}
         <Sekcia
           id="kalkulator"
+          vid="smetka"
           eyebrow="Колко печелиш"
           title={
             <>
@@ -290,7 +302,7 @@ export default function TargovciPage() {
         </Sekcia>
 
         {/* Как работи */}
-        <Sekcia id="kak" fon="pm-meko" eyebrow="Как работи" title="Пет стъпки: от вратата на фирмата до парите ти">
+        <Sekcia id="kak" vid="crm" fon="pm-meko" eyebrow="Как работи" title="Пет стъпки: от вратата на фирмата до парите ти">
           <ol className="pb-stapki">
             {STAPKI.map((s, i) => (
               <li key={s.zaglavie} className="v2-card flex flex-col gap-2">
@@ -305,6 +317,7 @@ export default function TargovciPage() {
         {/* Анализът */}
         <Sekcia
           id="analiz"
+          vid="spisak"
           eyebrow="Анализът за 10 минути"
           title={
             <>
@@ -342,6 +355,7 @@ export default function TargovciPage() {
         {/* Направено при клиенти: казусите с проверени числа (lib/site/rezultati.ts) */}
         <Sekcia
           id="klienti"
+          vid="uspeh"
           fon="pm-meko"
           eyebrow="Доволни клиенти · истински резултати"
           title={
@@ -412,6 +426,7 @@ export default function TargovciPage() {
         {/* Какво получаваш */}
         <Sekcia
           id="poluchavash"
+          vid="narachnik"
           fon="pm-meko"
           eyebrow="Какво получаваш"
           title={
@@ -433,6 +448,7 @@ export default function TargovciPage() {
         {/* Всичко за работата: истинските въпроси + готовите отговори */}
         <Sekcia
           id="vaprosi"
+          vid="vapros"
           eyebrow="Всичко за работата"
           title={
             <>
@@ -448,14 +464,16 @@ export default function TargovciPage() {
         <section className="v2-section">
           <div className="v2-wrap">
             <div className="pm-tamno pb-panel e-centar">
-              <h2 className="v2-title-plain">
-                Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
-              </h2>
-              <p className="v2-sub">
-                Пиши ни във Viber на <span className="whitespace-nowrap">{TARGOVCI_TEL_DISPLAY}</span>. Пращаме ти материалите и демотата и тръгваш към първата фирма.
-              </p>
-              <Prizivi center />
-              <p className="pb-izt mt-2">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>
+              <Glava3D vid="sreshta" ton="noshtno" className="is-krai">
+                <h2 className="v2-title-plain">
+                  Искаш ли да работим заедно? <span className="v2-grad">Пиши ни „ДА“.</span>
+                </h2>
+                <p className="v2-sub">
+                  Пиши ни във Viber на <span className="whitespace-nowrap">{TARGOVCI_TEL_DISPLAY}</span>. Пращаме ти материалите и демотата и тръгваш към първата фирма.
+                </p>
+                <Prizivi center />
+                <p className="pb-izt mt-2">ProMarketing · Ивайло Петев · 🌐 petevai.com · promarketing.pw</p>
+              </Glava3D>
             </div>
           </div>
         </section>

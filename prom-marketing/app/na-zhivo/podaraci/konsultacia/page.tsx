@@ -1,3 +1,4 @@
+import { Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { TombolaPicker } from "@/components/booking/TombolaPicker";
 import { tombolaSlots } from "@/lib/team/tombola-konsultacia";
@@ -28,6 +29,7 @@ export default async function Page() {
           <TombolaPicker days={days} />
         </div>
         <p className="mt-6 text-center text-sm text-[#5a6480]">Правим заедно твоя план за първия клиент. Нищо не се продава на тази среща.</p>
+        <Panel3D vid="sreshta" ton="tamno" className="!mt-8" />
       </div>
     </main>
   );

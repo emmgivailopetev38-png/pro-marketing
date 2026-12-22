@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import Link from "next/link";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -192,10 +193,12 @@ export function PillarPage({
         {/* ── Въпроси ──────────────────────────────────────────────── */}
         <section className={`v2-section ${fonVaprosi}`} id="vaprosi">
           <div className="v2-wrap pmA-dva is-vaprosi">
-            <div>
-              <span className="v2-eyebrow">ЧЕСТИ ВЪПРОСИ</span>
-              <h2 className="v2-title-plain">Това, което питат преди да започнем</h2>
-            </div>
+            <Glava3D vid="vapros" className="is-kolona">
+              <div>
+                <span className="v2-eyebrow">ЧЕСТИ ВЪПРОСИ</span>
+                <h2 className="v2-title-plain">Това, което питат преди да започнем</h2>
+              </div>
+            </Glava3D>
             <div className="pmA-vaprosi">
               {faq.map((item) => (
                 <details key={item.q} className="v2-card pmA-vapros">
@@ -227,17 +230,19 @@ export function PillarPage({
         {/* ── Призив ───────────────────────────────────────────────── */}
         <section className={`v2-section ${fonPriziv}`}>
           <div className="v2-wrap text-center">
-            <h2 className="v2-title-plain">{ctaTitle}</h2>
-            <p className="pmA-tekst mx-auto">{ctaText}</p>
-            <div className="pmA-butoni is-sreda">
-              <Link href="/booking" className="pm-btn">
-                Запази безплатна консултация
-              </Link>
-              <Link href="/demo" className="pm-btn-sec">
-                Виж живото демо
-              </Link>
-            </div>
-            <p className="pmA-malko">{ORG.city}, България · отговор в рамките на деня</p>
+            <Glava3D vid="sreshta" className="is-krai">
+              <h2 className="v2-title-plain">{ctaTitle}</h2>
+              <p className="pmA-tekst mx-auto">{ctaText}</p>
+              <div className="pmA-butoni is-sreda">
+                <Link href="/booking" className="pm-btn">
+                  Запази безплатна консултация
+                </Link>
+                <Link href="/demo" className="pm-btn-sec">
+                  Виж живото демо
+                </Link>
+              </div>
+              <p className="pmA-malko">{ORG.city}, България · отговор в рамките на деня</p>
+            </Glava3D>
           </div>
         </section>
       </main>

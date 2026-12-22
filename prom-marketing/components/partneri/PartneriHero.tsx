@@ -1,9 +1,9 @@
 "use client";
 import { Download } from "lucide-react";
-import { Scena3D } from "@/components/scena3d/Scena3D";
+import type { ReactNode } from "react";
 import { openIvailoCalendar } from "@/lib/cal/embed";
 
-export function PartneriHero() {
+export function PartneriHero({ scena }: { scena?: ReactNode }) {
   return (
     <section className="v2-section vc-geroy vc-meko">
       <div className="v2-wrap vc-dva">
@@ -37,7 +37,7 @@ export function PartneriHero() {
         </div>
 
         {/* 22.12.2026 — нашият AI възел, вързан със системите на клиента */}
-        <Scena3D vid="integracii" razmer="golyama" className="vc-scena" />
+        {scena}
       </div>
     </section>
   );

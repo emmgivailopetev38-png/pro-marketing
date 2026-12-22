@@ -17,6 +17,7 @@
    отзиви от лендинга на уебинара (NA_ZHIVO.dokazatelstvo.video, `na: true`) в
    пълния им вид — Кати, Иво, Нели и строителят (със скрито лице).
 --------------------------------------------------------------------------- */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Image from "next/image";
 import { VSL_VIDEO_ID, VslStickyCta } from "@/components/vsl/VslPlayer";
 import { LeadForma } from "@/components/direktna/LeadForma";
@@ -78,10 +79,12 @@ export function KonsultaciaUebinar() {
         {OTZIVI.length > 0 && (
           <section className="nz-sec nzk-sec" aria-labelledby="otzivi-zaglavie">
             <div className="nz-wrap nz-center">
-              <h2 id="otzivi-zaglavie" className="nz-h2">
-                Вече са доволни. Чуй ги на видео
-              </h2>
-              <p className="nz-lead">Истински отзиви от срещите ни. Във всяко видео говори самият човек.</p>
+              <Glava3D vid="otziv">
+                <h2 id="otzivi-zaglavie" className="nz-h2">
+                  Вече са доволни. Чуй ги на видео
+                </h2>
+                <p className="nz-lead">Истински отзиви от срещите ни. Във всяко видео говори самият човек.</p>
+              </Glava3D>
               <div className="nz-votzivi nzk-otzivi">
                 {OTZIVI.map((o) => (
                   <figure key={o.id}>
@@ -105,17 +108,19 @@ export function KonsultaciaUebinar() {
         <section className="nz-sec nz-soft nzk-sec">
           <div className="nz-wrap nz-narrow">
             <div className="nzk-karta">
-              <h2 className="nz-h2">За кого е</h2>
-              <ul className="nzk-spisak">
-                {ZA_KOGO.map((p) => (
-                  <li key={p}>
-                    <span className="nzk-znak" aria-hidden>
-                      ✓
-                    </span>
-                    {p}
-                  </li>
-                ))}
-              </ul>
+              <Glava3D vid="spisak" className="is-tesen">
+                <h2 className="nz-h2">За кого е</h2>
+                <ul className="nzk-spisak">
+                  {ZA_KOGO.map((p) => (
+                    <li key={p}>
+                      <span className="nzk-znak" aria-hidden>
+                        ✓
+                      </span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </Glava3D>
               <h3 className="nzk-ne-zaglavie">За кого не е</h3>
               <ul className="nzk-spisak nzk-ne">
                 <li>
@@ -132,10 +137,12 @@ export function KonsultaciaUebinar() {
         {/* Формата — бялата карта на тъмнозелено, червеният бутон. */}
         <section id={FORM_ID} className="nz-sec nz-dark nzk-sec nzk-forma">
           <div className="nz-wrap nz-narrow">
-            <div className="nz-center">
-              <h2 className="nz-h2">Запази си безплатния разговор</h2>
-              <p className="nz-lead">Име, имейл и телефон. Звъним ти същия или следващия работен ден.</p>
-            </div>
+            <Glava3D vid="obratno" ton="noshtno">
+              <div className="nz-center">
+                <h2 className="nz-h2">Запази си безплатния разговор</h2>
+                <p className="nz-lead">Име, имейл и телефон. Звъним ти същия или следващия работен ден.</p>
+              </div>
+            </Glava3D>
             <div className="nzk-forma-in">
               <LeadForma stranica="konsultacia" submitLabel="Искам разговора →" vid="uebinar" />
             </div>

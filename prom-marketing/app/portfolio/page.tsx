@@ -13,6 +13,8 @@
    (скрийншотите), lib/site/otzivi-sreshti.json (клиповете от срещите).
    ⛔ Без имена, телефони и лица на клиенти. Всяко число с източник и дата. */
 
+import { Glava3D } from "@/components/scena3d/Glava3D";
+import type { Ton3D, Vid3D } from "@/components/scena3d/Scena3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -123,12 +125,14 @@ const CSS = `
 .pf-bar{height:10px;border-radius:999px;background:var(--pm-g)}
 `;
 
-const Glava = ({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode }) => (
-  <div className="v2-head">
-    <p className="v2-eyebrow">{eyebrow}</p>
-    <h2 className="v2-title-plain">{title}</h2>
-    {sub && <p className="v2-sub">{sub}</p>}
-  </div>
+const Glava = ({ vid, ton, eyebrow, title, sub }: { vid: Vid3D; ton?: Ton3D; eyebrow: string; title: React.ReactNode; sub?: React.ReactNode }) => (
+  <Glava3D vid={vid} ton={ton}>
+    <div className="v2-head">
+      <p className="v2-eyebrow">{eyebrow}</p>
+      <h2 className="v2-title-plain">{title}</h2>
+      {sub && <p className="v2-sub">{sub}</p>}
+    </div>
+  </Glava3D>
 );
 
 const ZNACHKI: Record<Iztochnik, string> = {
@@ -165,22 +169,24 @@ export default function PortfolioPage() {
         {/* ── 1. Числата ─────────────────────────────────────────────────── */}
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <p className="v2-eyebrow">Портфолио · резултати · към {REZ_KAM}</p>
-            <h1 className="pm-hero-h1">
-              <span className="v2-grad">{bgChislo(REKLAMI.gledania3s)}</span> гледания на видеата ни в рекламите.
-            </h1>
-            <p className="pm-hero-sub">
-              Отгоре {bgChislo(REKLAMI.zapitvania)} запитвания, {CRM.klienti} клиента и {AVTO_OBSHTO} автоматизации, които работят и докато спим.
-              До всяко число пише откъде е и към коя дата. Клиентите разказват сами, на видео.
-            </p>
-            <div className="pm-cta-row mt-8">
-              <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                Избери час · 60 минути <span className="v2-arrow">→</span>
-              </Link>
-              <a href="#klientite" className="v2-btn is-lg">
-                ▶ Чуй клиентите
-              </a>
-            </div>
+            <Glava3D vid="marketing" className="is-geroy is-samo-pk">
+              <p className="v2-eyebrow">Портфолио · резултати · към {REZ_KAM}</p>
+              <h1 className="pm-hero-h1">
+                <span className="v2-grad">{bgChislo(REKLAMI.gledania3s)}</span> гледания на видеата ни в рекламите.
+              </h1>
+              <p className="pm-hero-sub">
+                Отгоре {bgChislo(REKLAMI.zapitvania)} запитвания, {CRM.klienti} клиента и {AVTO_OBSHTO} автоматизации, които работят и докато спим.
+                До всяко число пише откъде е и към коя дата. Клиентите разказват сами, на видео.
+              </p>
+              <div className="pm-cta-row mt-8">
+                <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
+                  Избери час · 60 минути <span className="v2-arrow">→</span>
+                </Link>
+                <a href="#klientite" className="v2-btn is-lg">
+                  ▶ Чуй клиентите
+                </a>
+              </div>
+            </Glava3D>
 
             <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {chisla.map((c) => (
@@ -224,6 +230,7 @@ export default function PortfolioPage() {
         <section id="klientite" className="v2-section">
           <div className="v2-wrap">
             <Glava
+              vid="video"
               eyebrow="📍 Реални кадри · със звук"
               title={<>Клиентите разказват <span className="v2-grad">с техните думи</span></>}
               sub="Натисни ▶ и чуй. Числото над всяко видео е това, което клиентът казва в него. Където сме мерили ние, пише го в казусите по-долу."
@@ -261,6 +268,7 @@ export default function PortfolioPage() {
         <section id="gledania" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
+              vid="mrezhi"
               eyebrow="Гледания"
               title={<>Видеата, които правим, <span className="v2-grad">се гледат</span></>}
               sub="Рекламите са платени, профилите не са. Показваме и двете отделно, за да е ясно кое откъде идва."
@@ -363,6 +371,7 @@ export default function PortfolioPage() {
         <section id="kazusi" className="v2-section">
           <div className="v2-wrap">
             <Glava
+              vid="uspeh"
               eyebrow="Казуси"
               title={<>Какво имаше, какво построихме, <span className="v2-grad">какво стана</span></>}
               sub={<>Всяко число има значка: <Znachka ot="nashi" hap /> е от нашите данни, <Znachka ot="klient" hap /> е казано от клиента на видео, <Znachka ot="skriinshot" hap /> е от негов скрийншот. Където не сме мерили, го пише.</>}
@@ -413,6 +422,8 @@ export default function PortfolioPage() {
         <section id="avtomatizacii" className="v2-section pm-tamno">
           <div className="v2-wrap">
             <Glava
+              vid="integracii"
+              ton="noshtno"
               eyebrow="Автоматизации · на живо"
               title={<>{AVTO_OBSHTO} автоматизации работят всеки ден. <span className="v2-grad">Ето едно тяхно денонощие.</span></>}
               sub={`${AVTOMATIZACII.zadachi} AI задачи по график, ${AVTOMATIZACII.procesi} автоматични процеса в CRM-а и ${AVTOMATIZACII.agenti} AI асистента в Telegram. Това са истинските часове от нашата фирма, само без имената на клиентите.`}
@@ -457,6 +468,7 @@ export default function PortfolioPage() {
         <section id="sistemi" className="v2-section">
           <div className="v2-wrap">
             <Glava
+              vid="softuer"
               eyebrow="Системите"
               title={<>Системите, които строим, <span className="v2-grad">вече работят при нас</span></>}
               sub="Първо ги пускаме в нашата фирма, после при клиентите. Числото под всяка е колко е свършила досега."
@@ -498,6 +510,7 @@ export default function PortfolioPage() {
         <section id="3d" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
+              vid="sait"
               eyebrow="3D демота · пробвай сам"
               title={<>Влез вътре и разгледай. <span className="v2-grad">Демотата ни в 3D.</span></>}
               sub="Правим ги за конкретни фирми. Тук са анонимни копия с примерни данни, без имената на клиентите. Работят от телефона."
@@ -545,6 +558,7 @@ export default function PortfolioPage() {
         <section id="dumi" className="v2-section">
           <div className="v2-wrap">
             <Glava
+              vid="otziv"
               eyebrow={`Отзиви · ${OTZIVI.length} съобщения + ${dumi.length} момента от срещи`}
               title={<>Какво ни пишат и казват, <span className="v2-grad">дума по дума</span></>}
               sub="Съобщенията са истински скрийншоти, без имената. Цитатите са от записи на срещи: на видеото е Ивайло, човекът е без име и лице, гласът му е променен."
@@ -600,6 +614,7 @@ export default function PortfolioPage() {
         <section id="rabota" className="v2-section pm-meko">
           <div className="v2-wrap">
             <Glava
+              vid="sadarjanie"
               eyebrow={`Работата · ${VIDEA.length} видеа · ${SISTEMI.length} екрана`}
               title={<>Видеата и екраните, <span className="v2-grad">които направихме</span></>}
               sub="Без имената на клиентите, без телефони и лица. Клиповете са съкратени и без звук. AI съдържанието е обозначено в самото видео (EU AI Act, чл. 50), а екраните на системите са с демо данни."
@@ -612,7 +627,9 @@ export default function PortfolioPage() {
         <section id="kak-broim" className="v2-section" style={{ paddingBottom: 0 }}>
           <div className="v2-wrap">
             <div className="v2-card">
-              <h2 className="pm-h3">Как броим</h2>
+              <Glava3D vid="smetka" className="is-tesen">
+                <h2 className="pm-h3">Как броим</h2>
+              </Glava3D>
               <ul className="mt-5 grid gap-x-10 gap-y-4 text-[15px] leading-relaxed md:grid-cols-2" style={{ color: "var(--v2-muted)" }}>
                 <li>• Рекламите: Meta Ads Manager, сбор от {REKLAMI.akaunti} рекламни акаунта, нашите и на клиенти. В клиентските броим само времето, откакто ги водим. Бюджетът е долна граница.</li>
                 <li>• Доларите са в евро по курса на ЕЦБ от 17.12.2026. Нищо не е закръглено нагоре: при 30 367 € пише „30 000+ €“.</li>
@@ -629,17 +646,19 @@ export default function PortfolioPage() {
         <section id="krai" className="v2-section">
           <div className="v2-wrap">
             <div className="pm-tamno pb-panel">
-              <p className="v2-eyebrow">Следващата стъпка</p>
-              <h2 className="v2-title-plain">Искаш същите числа в твоята фирма?</h2>
-              <p className="v2-sub">
-                60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
-              </p>
-              <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                Избери час <span className="v2-arrow">→</span>
-              </Link>
-              <p className="text-[14.5px]" style={{ color: "var(--v2-faint)" }}>
-                Резултатите зависят от фирмата и от работата с нас. Не обещаваме числа, показваме какво вече сме направили.
-              </p>
+              <Glava3D vid="sreshta" ton="noshtno" className="is-krai">
+                <p className="v2-eyebrow">Следващата стъпка</p>
+                <h2 className="v2-title-plain">Искаш същите числа в твоята фирма?</h2>
+                <p className="v2-sub">
+                  60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
+                </p>
+                <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
+                  Избери час <span className="v2-arrow">→</span>
+                </Link>
+                <p className="text-[14.5px]" style={{ color: "var(--v2-faint)" }}>
+                  Резултатите зависят от фирмата и от работата с нас. Не обещаваме числа, показваме какво вече сме направили.
+                </p>
+              </Glava3D>
             </div>
           </div>
         </section>

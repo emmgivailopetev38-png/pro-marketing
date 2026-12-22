@@ -97,6 +97,9 @@
 .pd-doc { max-width: 880px; margin: 0 auto; padding: 0 18px; }
 .pd-sec { padding: 38px 0 6px; }
 .pd-sec:last-child { padding-bottom: 46px; }
+/* Видеото е на ширината на картите; отстъпът долу пази бутона от качената нагоре мрежа (.pd-grid е с -34px). */
+.pd-vsl { max-width: 1040px; margin: 0 auto; padding: 38px 18px 66px; }
+@media (max-width: 767.98px) { .pd-vsl .s3-glava > .s3-glava-tekst { margin-bottom: 10px !important; } }
 .pd-h2 { margin: 0 0 6px; font-family: var(--font-body), system-ui, sans-serif; font-size: clamp(23px, 3.6vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; color: var(--nz-ink); text-wrap: balance; }
 .pd-h2 small { display: block; font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--nz-gold); font-weight: 800; margin-bottom: 6px; }
 .pd-p { color: var(--nz-mut); font-size: 17px; max-width: 720px; }

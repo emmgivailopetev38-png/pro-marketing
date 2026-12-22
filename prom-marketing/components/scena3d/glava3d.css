@@ -1,0 +1,85 @@
+/* Глава на секция с 3D макет до нея (components/scena3d/Glava3D.tsx). */
+/* Дали макетът е до текста или под него решава ширината на контейнера, не на
+   екрана: в тясна форма (до ~740px) двете не се събират и макетът слиза долу. */
+.s3-glava {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px clamp(32px, 4vw, 64px);
+  align-items: center;
+  margin-bottom: clamp(32px, 2.5vw + 22px, 56px);
+}
+.s3-glava > * { min-width: 0; }
+.s3-glava > .s3-glava-tekst { flex: 999 1 400px; }
+.s3-glava > .s3.s3-panel { flex: 1 1 clamp(300px, 37%, 440px); }
+.s3-glava.is-tesen > .s3-glava-tekst { flex-basis: 340px; }
+.s3-glava.is-tesen > .s3.s3-panel { flex-basis: clamp(240px, 30%, 300px); }
+.s3-glava-tekst > :last-child,
+.s3-glava .s3-glava-tekst > .v2-head { margin-bottom: 0 !important; }
+
+/* Рамката: същата като .pmA-panel, но по тон, за да работи и извън v2 страниците. */
+.s3.s3-panel {
+  --s3-v: 236px;
+  width: 100%;
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid #dfe9e1;
+  background: radial-gradient(75% 80% at 50% 45%, #e6f4e8, transparent 75%), #f7faf7;
+}
+.s3.s3-panel.s3-ton-noshtno { border-color: rgba(255, 255, 255, 0.16); background: radial-gradient(75% 80% at 50% 45%, rgba(205, 236, 207, 0.16), transparent 75%), rgba(255, 255, 255, 0.04); }
+.s3.s3-panel.s3-ton-tamno { border-color: rgba(148, 197, 255, 0.16); background: radial-gradient(75% 80% at 50% 45%, rgba(34, 211, 238, 0.13), transparent 75%), rgba(255, 255, 255, 0.025); }
+.s3.s3-panel.s3-ton-zlato { border-color: rgba(250, 204, 21, 0.2); background: radial-gradient(75% 80% at 50% 45%, rgba(250, 204, 21, 0.13), transparent 75%), rgba(255, 255, 255, 0.025); }
+.s3.s3-panel.s3-ton-lilavo { border-color: #e2dcf5; background: radial-gradient(75% 80% at 50% 45%, #eae4fb, transparent 75%), #faf8ff; }
+
+@media (min-width: 640px) {
+  .s3.s3-panel { --s3-v: 270px; }
+}
+@media (min-width: 900px) {
+  /* Центрираните глави стават леви само когато макетът е до тях. */
+  .s3-glava :is(.text-center, .v2-head.is-center) { text-align: left; }
+  .s3-glava-tekst, .s3-glava-tekst > :is(h1, h2, h3, p) { text-align: left; }
+  .s3-glava :is(.v2-head.is-center, .mx-auto, .v2-sub, .nz-lead, .pd-h1, .pd-hero-sub) { margin-inline: 0 !important; }
+  .s3-glava .v2-head.is-center .v2-eyebrow,
+  .s3-glava .s3-glava-tekst :is(.justify-center, .is-sreda, .pd-hero-meta, .pd-actions, .slab-cta-btns, .tdk-cta-btns) { justify-content: flex-start; }
+}
+
+/* Последната секция с призив: макетът е по-голям, няма карти под него. */
+.s3-glava.is-krai { margin-bottom: 0; }
+@media (min-width: 900px) { .s3-glava.is-krai .s3.s3-panel { --s3-v: 320px; } }
+
+/* В карта или тясна колона: макетът е под текста, без колони. */
+.s3-glava.is-kolona { row-gap: 20px; margin-bottom: 0; }
+.s3-glava.is-kolona > :is(.s3-glava-tekst, .s3.s3-panel) { flex: 1 1 100%; }
+/* В панела с призива (.pb-panel е решетка с разстояния) текстът пази своите. */
+.pb-panel .s3-glava-tekst { display: grid; gap: 16px; justify-items: start; }
+/* Гъсти страници с много кратки глави: по-малко въздух под макета. */
+.s3-glava.is-tesen { margin-bottom: 28px; }
+.s3-glava.is-vtora { margin-top: 48px; }
+.s3-glava.is-geroy { margin-bottom: 0; }
+.nr-doc .s3-glava.is-geroy { margin: 20px 0 24px; }
+
+/* Телефон: истинското съдържание на секцията (видео, числа, отзиви, форма) идва
+   веднага след заглавието, а макетът слиза най-долу в същата секция.
+   is-gore: дълъг списък само с текст, макетът остава при заглавието си. */
+/* Без :has() (стар браузър) правилото не се включва наполовина: остава подредбата за компютър. */
+@media screen and (max-width: 767.98px) {
+  @supports selector(:has(*)) {
+    :has(> .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child)) { display: flex; flex-direction: column; }
+    :has(> .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child)) > :not(a, button, .s3-glava) { width: 100%; }
+    .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) { display: contents; }
+    .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) > .s3-glava-tekst { flex: none; width: 100%; margin-bottom: 28px; }
+    .s3-glava.is-tesen:not(.is-gore, .is-krai, .is-kolona, :last-child) > .s3-glava-tekst { margin-bottom: 14px; }
+    .s3-glava.is-geroy:not(:last-child) > .s3-glava-tekst { margin-bottom: 0; }
+    .s3-glava.is-vtora:not(:last-child) > .s3-glava-tekst { margin-top: 48px; }
+    .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) > .s3.s3-panel { order: 9; flex: none; margin-top: 28px; }
+  }
+}
+
+/* Герой, под който веднага има истинско съдържание: на телефон макетът не стои между тях. */
+@media (max-width: 899.98px) { .s3-glava.is-samo-pk .s3.s3-panel { display: none; } }
+@media (min-width: 900px) { .s3.s3-panel.is-samo-tel { display: none; } }
+
+/* На хартия (PDF на наръчника, подаръците) макетите не се печатат. */
+@media print {
+  .s3.s3-panel { display: none; }
+  .s3-glava { display: block; margin: 0; }
+}

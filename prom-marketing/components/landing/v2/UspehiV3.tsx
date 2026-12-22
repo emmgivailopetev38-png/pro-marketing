@@ -4,6 +4,7 @@
    Данните са в lib/site/uspehi.ts. Сървърен компонент; видеото е клиентско.
 --------------------------------------------------------------------------- */
 
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Image from "next/image";
 import Link from "next/link";
 import { CHISLA, GALERIA, VIDEA, redChisla } from "@/lib/site/uspehi";
@@ -32,11 +33,13 @@ export function UspehiV3() {
       {/* 20.12.2026 — бавна зелена аврора на тъмния фон (app/v2/zhivo.css) */}
       <div aria-hidden className="pm-zh-avrora"><span /><span /></div>
       <div className="v2-wrap">
-        <div className="v2-head" style={{ marginBottom: "clamp(24px, 4vw, 40px)" }}>
-          <p className="v2-eyebrow">Успехи</p>
-          <h2 className="v2-title-plain">Резултати, които се виждат</h2>
-          <p className="v2-mono text-[12.5px] sm:text-sm" style={{ color: "var(--v2-muted)" }}>{redChisla()}</p>
-        </div>
+        <Glava3D vid="uspeh" ton="noshtno">
+          <div className="v2-head" style={{ marginBottom: "clamp(24px, 4vw, 40px)" }}>
+            <p className="v2-eyebrow">Успехи</p>
+            <h2 className="v2-title-plain">Резултати, които се виждат</h2>
+            <p className="v2-mono text-[12.5px] sm:text-sm" style={{ color: "var(--v2-muted)" }}>{redChisla()}</p>
+          </div>
+        </Glava3D>
 
         <ChislaRed />
 

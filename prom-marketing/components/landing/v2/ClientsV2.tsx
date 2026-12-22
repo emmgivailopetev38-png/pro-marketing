@@ -6,6 +6,7 @@
    lib/site/clients.ts. Сървърен компонент — нищо не се анимира.
 --------------------------------------------------------------------------- */
 
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { nb } from "@/lib/site/tipografia";
 
@@ -15,15 +16,17 @@ export function ClientsV2() {
       {/* 20.12.2026 — жива перспективна решетка „под" картите (app/v2/zhivo.css) */}
       <div aria-hidden className="pm-zh-pod-mreja"><span /></div>
       <div className="v2-wrap">
-        <div className="v2-head">
-          <p className="v2-eyebrow">Истински клиенти</p>
-          <h2 className="v2-title-plain">
-            {nb("Направено и ")}<span className="v2-grad">работи днес.</span>
-          </h2>
-          <p className="v2-sub">
-            {nb("Пет български фирми, пет различни системи. Без обещания, които не се виждат: само какво е построено и какво върши днес.")}
-          </p>
-        </div>
+        <Glava3D vid="klienti">
+          <div className="v2-head">
+            <p className="v2-eyebrow">Истински клиенти</p>
+            <h2 className="v2-title-plain">
+              {nb("Направено и ")}<span className="v2-grad">работи днес.</span>
+            </h2>
+            <p className="v2-sub">
+              {nb("Пет български фирми, пет различни системи. Без обещания, които не се виждат: само какво е построено и какво върши днес.")}
+            </p>
+          </div>
+        </Glava3D>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {CLIENT_CASES.map((c) => (

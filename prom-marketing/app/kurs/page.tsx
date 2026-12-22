@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Clock3, ShieldCheck } from "lucide-react";
@@ -99,11 +100,13 @@ export default function KursPage() {
           {/* МОДУЛИ */}
           <section className="v2-section">
             <div className="v2-wrap">
-              <div className="v2-head">
-                <h2 className="v2-title-plain">
-                  30 дни · 4 модула · <span className="v2-grad"><span className="whitespace-nowrap">1 работеща</span> система</span>
-                </h2>
-              </div>
+              <Glava3D vid="obuchenie">
+                <div className="v2-head">
+                  <h2 className="v2-title-plain">
+                    30 дни · 4 модула · <span className="v2-grad"><span className="whitespace-nowrap">1 работеща</span> система</span>
+                  </h2>
+                </div>
+              </Glava3D>
               <div className="vc-r2">
                 {MODULES.map((mod) => (
                   <div key={mod.n} className="v2-card vc-karta">
@@ -127,7 +130,9 @@ export default function KursPage() {
           <section className="v2-section vc-meko">
             <div className="v2-wrap grid gap-5 lg:grid-cols-[1.2fr_1fr]">
               <div className="v2-card vc-karta">
-                <h2 className="v2-title-plain !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">Какво получаваш</h2>
+                <Glava3D vid="video" className="is-tesen">
+                  <h2 className="v2-title-plain !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">Какво получаваш</h2>
+                </Glava3D>
                 <ul className="vc-spisak !mt-6">
                   {INCLUDED.map((i) => (
                     <li key={i}>

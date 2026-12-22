@@ -28,6 +28,7 @@
    ===================================================================== */
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { GlRezerv } from "@/components/effects/GlRezerv";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { buildLiteGeometry, LiteLattice } from "./NeuralCoreLite";
 
@@ -164,19 +165,21 @@ export function NeuralCore({
           className="absolute inset-0"
           style={{ opacity: gl ? 1 : 0, transition: "opacity 700ms ease" }}
         >
-          <NeuralCoreGL
-            nodeCount={nodeCount}
-            radius={radius}
-            colorA={colorA}
-            colorB={colorB}
-            lineColor={lineColor}
-            spin={spin}
-            svetlo={svetlo}
-            pulseColor={pulseColor ?? colorA}
-            animate={inView}
-            onReady={onReady}
-            onGone={onGone}
-          />
+          <GlRezerv onGreshka={onGone}>
+            <NeuralCoreGL
+              nodeCount={nodeCount}
+              radius={radius}
+              colorA={colorA}
+              colorB={colorB}
+              lineColor={lineColor}
+              spin={spin}
+              svetlo={svetlo}
+              pulseColor={pulseColor ?? colorA}
+              animate={inView}
+              onReady={onReady}
+              onGone={onGone}
+            />
+          </GlRezerv>
         </div>
       )}
     </div>

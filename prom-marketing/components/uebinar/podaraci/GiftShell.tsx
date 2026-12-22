@@ -1,5 +1,7 @@
 /* Обвивката на всеки подарък: горна лента „← Всички подаръци“, тъмното
    начало, следващият подарък долу и бележката. Сървърни компоненти. */
+import { Glava3D } from "@/components/scena3d/Glava3D";
+import type { Vid3D } from "@/components/scena3d/Scena3D";
 import Link from "next/link";
 import { BROI_PODARACI, PODARACI, PODARACI_BASE, sledvasht, type PodarakId } from "@/lib/uebinar/podaraci";
 
@@ -29,6 +31,14 @@ export function GiftTop({ id }: { id?: PodarakId }) {
   );
 }
 
+const VID: Partial<Record<PodarakId, Vid3D>> = {
+  test: "spisak",
+  demo: "video",
+  ceni: "smetka",
+  otgovori: "vapros",
+  danaci: "narachnik",
+};
+
 export function GiftHero({
   id,
   title,
@@ -46,20 +56,22 @@ export function GiftHero({
   return (
     <header className="pd-hero">
       <div className="nz-wrap">
-        <p className="pd-eyebrow">
-          <span aria-hidden>{p.emoji}</span> {p.bonus ? p.kind : `Подарък №${p.n} · ${p.kind}`}
-        </p>
-        <h1 className="pd-h1">
-          {title}
-          {em ? (
-            <>
-              {" "}
-              <em>{em}</em>
-            </>
-          ) : null}
-        </h1>
-        <p className="pd-hero-sub">{sub}</p>
-        {children}
+        <Glava3D vid={VID[id] ?? "podarak"} ton="noshtno" className="is-krai is-samo-pk">
+          <p className="pd-eyebrow">
+            <span aria-hidden>{p.emoji}</span> {p.bonus ? p.kind : `Подарък №${p.n} · ${p.kind}`}
+          </p>
+          <h1 className="pd-h1">
+            {title}
+            {em ? (
+              <>
+                {" "}
+                <em>{em}</em>
+              </>
+            ) : null}
+          </h1>
+          <p className="pd-hero-sub">{sub}</p>
+          {children}
+        </Glava3D>
       </div>
     </header>
   );

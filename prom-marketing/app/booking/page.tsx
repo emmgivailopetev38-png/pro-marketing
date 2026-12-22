@@ -115,6 +115,7 @@ export default async function BookingPage() {
       </main>
       <ConversionSeoBlock
         path="/booking"
+        scena="spisak"
         crumb="Резервация"
         schemaName="Консултация с екипа на Ивайло Петев за AI автоматизация (60 минути)"
         schemaDescription="Безплатна 60-минутна консултация: минаваме през процесите на бизнеса и излиза списък кои си струва да се автоматизират първи."

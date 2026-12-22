@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import dynamic from "next/dynamic";
 import { BookOpen, MessageCircle, Inbox, Package } from "lucide-react";
@@ -86,12 +87,14 @@ export default function RobotPage() {
 
         <section className="v2-section" aria-labelledby="robot-can">
           <div className="v2-wrap">
-            <div className="v2-head">
-              <p className="v2-eyebrow">Какво ще може</p>
-              <h2 id="robot-can" className="v2-title-plain">
-                Не играчка за снимка — <span className="v2-grad">работник в екипа ти</span>
-              </h2>
-            </div>
+            <Glava3D vid="spisak">
+              <div className="v2-head">
+                <p className="v2-eyebrow">Какво ще може</p>
+                <h2 id="robot-can" className="v2-title-plain">
+                  Не играчка за снимка — <span className="v2-grad">работник в екипа ти</span>
+                </h2>
+              </div>
+            </Glava3D>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {CAN.map(({ icon: Icon, title, body }) => (
                 <div key={title} className="v2-card">
@@ -129,9 +132,11 @@ export default function RobotPage() {
 
         <section className="v2-section pm-meko" aria-labelledby="robot-faq">
           <div className="v2-wrap grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-            <h2 id="robot-faq" className="v2-title-plain">
-              Въпросите, които всички задават
-            </h2>
+            <Glava3D vid="vapros" className="is-kolona">
+              <h2 id="robot-faq" className="v2-title-plain">
+                Въпросите, които всички задават
+              </h2>
+            </Glava3D>
             <div>
             <dl className="flex flex-col gap-4">
               {FAQ.map(({ q, a }) => (

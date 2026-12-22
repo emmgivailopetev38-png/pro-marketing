@@ -31,7 +31,7 @@
 @keyframes mkGlasval { 0%, 26% { scale: 1 1 0.08; } 32%, 46%, 60%, 74%, 96% { scale: 1 1 1; } 39%, 53%, 67% { scale: 1 1 0.42; } 100% { scale: 1 1 0.08; } }
 .mk-den-5 { animation: mkDen var(--T) infinite; }
 .mk-den-5 .mk-ik { animation: mkDenC var(--T) infinite; }
-@keyframes mkDen { 0%, 56% { scale: 1; filter: grayscale(1) opacity(0.35); animation-timing-function: var(--e); } 63%, 97% { scale: 1.18; filter: none; } 100% { scale: 1; filter: grayscale(1) opacity(0.35); } }
+@keyframes mkDen { 0%, 56% { scale: 1; opacity: 0.35; animation-timing-function: var(--e); } 63%, 97% { scale: 1.18; opacity: 1; } 100% { scale: 1; opacity: 0.35; } }
 @keyframes mkDenC { 0%, 57% { opacity: 0; } 62%, 97% { opacity: 1; } 100% { opacity: 0; } }
 
 /* CRM: Ново → Оферта → Клиент; сянката остава на таблото */

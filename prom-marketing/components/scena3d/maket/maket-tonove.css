@@ -1,0 +1,42 @@
+/* =====================================================================
+   Още два тона за макетите: zlato (черните страници с жълто) и lilavo
+   (светлата страница на безплатния курс). Променливите са същите като
+   в maket-osnova.css.
+   ===================================================================== */
+.s3-mk.s3-ton-zlato {
+  --n1: #56565f; --n2: #37373e; --n3: #1c1c21;
+  --a1: #ffdf5e; --a2: #d9a406; --a3: #7d5c00;
+  --m1: #f3e7bd; --m2: #cdb978; --m3: #8f7c42;
+  --d1: #3a3a42; --d2: #1f1f24; --d3: #0a0a0c;
+  --s1: #b9b9c2; --s2: #75757f; --s3: #44444c;
+  --masa1: #26262b; --masa2: #17171b; --masa-r: rgba(255, 255, 255, 0.16); --mreja: rgba(250, 204, 21, 0.055); --mreja2: rgba(250, 204, 21, 0.26);
+  --zem: rgba(0, 0, 0, 0.75); --sn: #000000; --sn-o: 0.6;
+  --fas: rgba(255, 255, 255, 0.26); --fas3: rgba(255, 255, 255, 0.12);
+  --karta1: #fffdf5; --karta2: #efeadb; --ryb: rgba(255, 255, 255, 0.2); --ink: #1b1a16; --bled: #6d6858; --red: #cfc8b2; --red2: #b3ab91;
+  --uley: #0b0b0d; --uley-s: rgba(0, 0, 0, 0.8); --uley-f: rgba(255, 255, 255, 0.12); --f-puls: #facc15;
+  --linia: rgba(250, 204, 21, 0.6); --et1: #fffdf5; --et-ink: #1b1a16; --et-rab: transparent; --et-s: rgba(0, 0, 0, 0.9);
+  --et-ai: linear-gradient(135deg, #ffe16a, #e0aa0a); --et-ai-ink: #1b1a16; --ekr1: #fffdf5; --ekr2: #f1ebda;
+}
+/* жълтото е светло: текстът и иконите върху него са тъмни */
+.s3-ton-zlato .mk-a > .mk-lice, .s3-ton-zlato :is(.mk-gore-ai, .mk-b-out, .mk-kop, .mk-den, .mk-klipbord u > i, .mk-kl-z, .mk-lice.mk-kan-web), .s3-ton-zlato .mk-chip-ok .mk-ik { color: #1b1a16; }
+.s3-ton-zlato .mk-kop-ne { color: #fff; }
+.s3-ton-zlato .mk-a > .mk-lice .mk-l, .s3-ton-zlato .mk-b-out .mk-l { background: rgba(27, 26, 22, 0.5) !important; }
+.s3-ton-zlato .mk-talon > i { background: repeating-linear-gradient(180deg, rgba(27, 26, 22, 0.7) 0 4px, transparent 4px 8px); }
+.s3-ton-zlato .mk-talon { color: #1b1a16; }
+.s3-ton-zlato :is(.mk-tel, .mk-monitor) { background: linear-gradient(140deg, #6c6c76, #0a0a0c 65%); }
+
+.s3-mk.s3-ton-lilavo {
+  --n1: #ffffff; --n2: #e8e2f6; --n3: #bfb3de;
+  --a1: #9a63f5; --a2: #6d28d9; --a3: #421394;
+  --m1: #d6f3fa; --m2: #93d7e8; --m3: #4ba3ba;
+  --d1: #4a3186; --d2: #2b1460; --d3: #140836;
+  --s1: #f0eef7; --s2: #c0bad4; --s3: #8c84a8;
+  --masa1: #fbfaff; --masa2: #e9e3f8; --masa-r: rgba(255, 255, 255, 0.9); --mreja: rgba(109, 40, 217, 0.06); --mreja2: rgba(109, 40, 217, 0.18);
+  --zem: rgba(60, 30, 120, 0.28); --sn: #26104f; --sn-o: 0.42;
+  --fas: rgba(255, 255, 255, 0.7); --fas3: rgba(255, 255, 255, 0.35);
+  --karta1: #ffffff; --karta2: #f4f0fc; --ryb: rgba(43, 20, 96, 0.13); --ink: #1a1033; --bled: #6e6784; --red: #d3c9ec; --red2: #b6a8dc;
+  --uley: #ddd3f3; --uley-s: rgba(43, 20, 96, 0.3); --uley-f: #ffffff; --f-puls: #6d28d9;
+  --linia: rgba(43, 20, 96, 0.5); --et1: #ffffff; --et-ink: #1a1033; --et-rab: rgba(43, 20, 96, 0.16); --et-s: rgba(60, 30, 120, 0.5);
+  --et-ai: linear-gradient(135deg, #7c3aed, #0e7490); --et-ai-ink: #ffffff; --ekr1: #ffffff; --ekr2: #f1ecfb;
+}
+.s3-ton-lilavo :is(.mk-tel, .mk-monitor) { background: linear-gradient(140deg, #5b4596, #120a2a 62%); }

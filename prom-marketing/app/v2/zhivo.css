@@ -675,7 +675,6 @@
   margin: 0 -24px 4px;
   border-bottom: 1px solid var(--pm-line);
   background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, var(--pm-soft) 70%);
-  --s3-pod: #ffffff;
 }
 .pm-zeleno .pm-usl-red { display: flex; align-items: center; gap: 12px; }
 .pm-zeleno .pm-usl-3d .pm-usl-ikona { width: 38px; height: 38px; flex: none; }
@@ -691,7 +690,7 @@
   .pm-zeleno .pm-faq-3d { justify-content: center; }
 }
 .pm-zeleno .pm-kontakt-3d { margin-top: 18px; max-width: 360px; }
-.pm-zeleno .pm-kontakt-3d.s3 { --s3-v: 170px; --sk: 0.78; }
+.pm-zeleno .pm-kontakt-3d.s3 { --s3-v: 170px; }
 
 /* =====================================================================
    22.12.2026 · ПРЕГЛЕД СЕКЦИЯ ПО СЕКЦИЯ (Ивайло: „всяка една секция“)
@@ -727,17 +726,17 @@
 .pm-zeleno .pm-usl-glava .v2-head { margin-bottom: 0 !important; }
 .pm-zeleno .pm-usl-glava .pm-usl-protses { margin: 0; width: 100%; max-width: none; }
 @media (max-width: 479px) {
-  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 210px; --sk: 0.84; --rz: 14deg; --s3-dy: 32px; }
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 210px; }
 }
 @media (max-width: 379px) {
-  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 200px; --sk: 0.74; }
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 200px; }
 }
 @media (min-width: 480px) and (max-width: 1023px) {
-  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 250px; --sk: 1.12; --s3-dy: 38px; }
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 250px; }
 }
 @media (min-width: 1024px) {
   .pm-zeleno .pm-usl-glava { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 280px; --sk: 1.16; --s3-dy: 40px; }
+  .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 280px; }
 }
 
 /* Десетте услуги: 2-3-3-2 на компютър, 2×5 на таблет и телефон. Без самотна последна карта. */
@@ -748,12 +747,12 @@
   .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pm-zeleno .pm-usl-grid > * { grid-column: span 2; }
   .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) { grid-column: span 3; }
-  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) .pm-usl-scena { --s3-v: 300px; --sk: 1.2; }
+  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) .pm-usl-scena { --s3-v: 300px; }
 }
 @media (max-width: 639px) {
   .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pm-zeleno .pm-usl { padding: 0 12px 14px; gap: 8px; }
-  .pm-zeleno .pm-usl-3d .pm-usl-scena { margin: 0 -12px 2px; --s3-v: 148px; --sk: 0.6; --s3-dy: 24px; }
+  .pm-zeleno .pm-usl-3d .pm-usl-scena { margin: 0 -12px 2px; --s3-v: 148px; }
   .pm-zeleno .pm-usl-red { align-items: flex-start; }
   .pm-zeleno .pm-usl-3d .pm-usl-ikona { display: none; }
   .pm-zeleno .pm-usl h3 { font-size: 15.5px; line-height: 1.22; letter-spacing: -0.015em; }
@@ -880,13 +879,4 @@
 @media (max-width: 767px) {
   .pm-zeleno .pm-faq-glava { gap: 0; }
   .pm-zeleno .pm-faq-glava + * { margin-top: 12px; }
-}
-/* Кулата на експерта: ъгълът на плочата не се реже от долния ръб */
-.pm-zeleno .pm-ekspert-scena.s3 { --s3-dy: 32px; }
-/* Ниските сцени (табло, склад, поща) стоят в средата на картата, а не на дъното */
-.pm-zeleno .pm-usl-3d .pm-usl-scena:is([data-s3="crm"], [data-s3="integracii"]) { --s3-dy: 18px; }
-.pm-zeleno .pm-usl-3d .pm-usl-scena[data-s3="poshta"] { --s3-dy: 30px; }
-@media (max-width: 767px) {
-  .pm-zeleno .pm-usl-3d .pm-usl-scena:is([data-s3="crm"], [data-s3="integracii"]) { --s3-dy: 6px; }
-  .pm-zeleno .pm-usl-3d .pm-usl-scena[data-s3="poshta"] { --s3-dy: 14px; }
 }

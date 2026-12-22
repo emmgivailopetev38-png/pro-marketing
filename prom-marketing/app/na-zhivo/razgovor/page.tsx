@@ -1,3 +1,4 @@
+import { Glava3D, Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import { RazgovorPicker } from "@/components/booking/RazgovorPicker";
 import { publicCloserSlots } from "@/lib/team/public-booking";
@@ -45,12 +46,16 @@ export default async function RazgovorPage() {
           <RazgovorPicker closers={closers} />
         </div>
 
+        <Panel3D vid="sreshta" ton="tamno" className="!mt-8 max-[899px]:!hidden" />
+
         {otzivi.length > 0 && (
           <section className="mt-12" aria-labelledby="otzivi-zaglavie">
-            <h2 id="otzivi-zaglavie" className="text-center font-display text-2xl font-extrabold md:text-3xl">
-              {KRATKI_OTZIVI_TEKST.title}
-            </h2>
-            <p className="mt-2 text-center text-sm text-[#f5f7ff]/60">{KRATKI_OTZIVI_TEKST.sub}</p>
+            <Glava3D vid="otziv" ton="tamno">
+              <h2 id="otzivi-zaglavie" className="text-center font-display text-2xl font-extrabold md:text-3xl">
+                {KRATKI_OTZIVI_TEKST.title}
+              </h2>
+              <p className="mt-2 text-center text-sm text-[#f5f7ff]/60">{KRATKI_OTZIVI_TEKST.sub}</p>
+            </Glava3D>
             <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
               {otzivi.map((o) => (
                 <figure key={o.id} className="flex flex-col gap-2 rounded-2xl border border-cyan-500/15 bg-[#0a0a1f]/60 p-2 md:p-3">
@@ -72,6 +77,8 @@ export default async function RazgovorPage() {
             </div>
           </section>
         )}
+        {/* Телефон: отзивите са веднага под часовете, макетът е накрая. */}
+        <Panel3D vid="sreshta" ton="tamno" className="is-samo-tel !mt-8" />
       </div>
     </main>
   );

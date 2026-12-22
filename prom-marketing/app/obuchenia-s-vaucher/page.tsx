@@ -10,6 +10,7 @@
    След одобрението — сменя се STATUS (и датата).
    Визуалният език е този на началната страница (app/v2/v2-design.css). Сървърен компонент.
 --------------------------------------------------------------------------- */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
@@ -97,7 +98,7 @@ export default function ObucheniaSVaucherPage() {
                 Безплатно за обучаемия, плаща се с ваучер от Агенцията по заетостта. Онлайн на живо, с изпит и документ.
               </p>
             </div>
-            <Scena3D vid="ekspert" razmer="golyama" className="pmA-panel" />
+            <Scena3D vid="vaucher" razmer="golyama" className="pmA-panel" />
           </div>
           <div className="v2-wrap">
             <p className="v2-card pmA-status">
@@ -108,10 +109,12 @@ export default function ObucheniaSVaucherPage() {
 
         <section className="v2-section">
           <div className="v2-wrap">
-            <div className="v2-head">
-              <p className="v2-eyebrow">Обученията</p>
-              <h2 className="v2-title-plain">Какво предлагаме</h2>
-            </div>
+            <Glava3D vid="obuchenie">
+              <div className="v2-head">
+                <p className="v2-eyebrow">Обученията</p>
+                <h2 className="v2-title-plain">Какво предлагаме</h2>
+              </div>
+            </Glava3D>
             <div className="grid gap-5 lg:grid-cols-2">
               {COURSES.map((c) => (
                 <article key={c.kk} className="v2-card pmA-karta">
@@ -134,10 +137,12 @@ export default function ObucheniaSVaucherPage() {
 
         <section className="v2-section pm-tamno">
           <div className="v2-wrap">
-            <div className="v2-head">
-              <p className="v2-eyebrow">3 стъпки</p>
-              <h2 className="v2-title-plain">Как става с ваучер</h2>
-            </div>
+            <Glava3D vid="spisak" ton="noshtno">
+              <div className="v2-head">
+                <p className="v2-eyebrow">3 стъпки</p>
+                <h2 className="v2-title-plain">Как става с ваучер</h2>
+              </div>
+            </Glava3D>
             <ol className="pmA-mreja k3 !mt-0">
               {STEPS.map((s, i) => (
                 <li key={i} className="v2-card pmA-karta">
@@ -158,11 +163,13 @@ export default function ObucheniaSVaucherPage() {
 
         <section className="v2-section">
           <div className="v2-wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <div className="v2-head !mb-0">
-              <p className="v2-eyebrow">Организация</p>
-              <h2 className="v2-title-plain">Как се провежда</h2>
-              <p className="v2-sub">Преподавател: Ивайло Петев, практик по внедряване на изкуствен интелект, автоматизации и CRM системи за малки и средни фирми.</p>
-            </div>
+            <Glava3D vid="ekspert" className="is-kolona">
+              <div className="v2-head !mb-0">
+                <p className="v2-eyebrow">Организация</p>
+                <h2 className="v2-title-plain">Как се провежда</h2>
+                <p className="v2-sub">Преподавател: Ивайло Петев, практик по внедряване на изкуствен интелект, автоматизации и CRM системи за малки и средни фирми.</p>
+              </div>
+            </Glava3D>
             <ul className="v2-card grid gap-4">
               {HOW.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-[17px] leading-relaxed">
@@ -176,16 +183,18 @@ export default function ObucheniaSVaucherPage() {
 
         <section id="kontakti" className="v2-section">
           <div className="v2-wrap">
-            <div className="grid gap-3">
-              <p className="v2-eyebrow">Контакти</p>
-              <h2 className="v2-title-plain">ПроМаркетинг ЕООД</h2>
-              <p className="text-[var(--v2-muted)]">ЕИК 207223552 · гр. Русе 7000, ул. „Цар Асен I“ № 31</p>
-              <p>
-                <a href="tel:+359877399963" className="pmA-vrazka">0877 399 963</a>
-                {" · "}
-                <a href="mailto:emmgivailopetev38@gmail.com" className="pmA-vrazka">emmgivailopetev38@gmail.com</a>
-              </p>
-            </div>
+            <Glava3D vid="obratno" ton="noshtno" className="is-krai">
+              <div className="grid gap-3">
+                <p className="v2-eyebrow">Контакти</p>
+                <h2 className="v2-title-plain">ПроМаркетинг ЕООД</h2>
+                <p className="text-[var(--v2-muted)]">ЕИК 207223552 · гр. Русе 7000, ул. „Цар Асен I“ № 31</p>
+                <p>
+                  <a href="tel:+359877399963" className="pmA-vrazka">0877 399 963</a>
+                  {" · "}
+                  <a href="mailto:emmgivailopetev38@gmail.com" className="pmA-vrazka">emmgivailopetev38@gmail.com</a>
+                </p>
+              </div>
+            </Glava3D>
           </div>
         </section>
       </main>

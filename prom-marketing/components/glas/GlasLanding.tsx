@@ -14,6 +14,7 @@
    Отсяването остава в текста: „Не е за всеки магазин" казва за кого е
    агентът, а обхватът се уточнява на срещата.
    ===================================================================== */
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import {
   CalendarCheck,
   Check,
@@ -175,14 +176,16 @@ export function GlasLanding() {
 
       {/* Какви обаждания поема */}
       <section className="relative mx-auto max-w-6xl px-6 py-14">
-        <SectionReveal>
-          <p className="text-center font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300">
-            Какво поема вместо теб
-          </p>
-          <h2 className="mt-3 text-center text-3xl font-bold md:text-4xl">
-            Шестте обаждания, които ядат деня на един магазин
-          </h2>
-        </SectionReveal>
+        <Glava3D vid="glas" ton="tamno">
+          <SectionReveal>
+            <p className="text-center font-mono text-[11px] uppercase tracking-[0.24em] text-cyan-300">
+              Какво поема вместо теб
+            </p>
+            <h2 className="mt-3 text-center text-3xl font-bold md:text-4xl">
+              Шестте обаждания, които ядат деня на един магазин
+            </h2>
+          </SectionReveal>
+        </Glava3D>
         <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {CALLS.map((c, i) => (
             <SectionReveal key={c.title} delay={i * 70}>
@@ -200,9 +203,11 @@ export function GlasLanding() {
 
       {/* Как става */}
       <section className="relative mx-auto max-w-6xl px-6 py-10">
-        <SectionReveal>
-          <h2 className="text-center text-3xl font-bold md:text-4xl">Как става за три стъпки</h2>
-        </SectionReveal>
+        <Glava3D vid="sreshta" ton="tamno">
+          <SectionReveal>
+            <h2 className="text-center text-3xl font-bold md:text-4xl">Как става за три стъпки</h2>
+          </SectionReveal>
+        </Glava3D>
         <div className="mt-9 grid gap-5 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <SectionReveal key={s.n} delay={i * 90}>
@@ -221,20 +226,22 @@ export function GlasLanding() {
         <SectionReveal>
           <div className="grid gap-6 rounded-3xl border border-violet-400/25 bg-[rgba(124,58,237,0.06)] p-7 md:grid-cols-[1.2fr_0.8fr] md:p-9">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-violet-300">
-                Казано честно
-              </p>
-              <h2 className="mt-3 text-2xl font-bold md:text-3xl">Не е за всеки магазин. И го казваме отпред.</h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-slate-300">
-                Агентът се отплаща там, където телефонът звъни повече, отколкото някой може да вдигне:
-                от двайсет-трийсет обаждания на ден нагоре, при наложени платежи, при екип, който
-                пакетира с ръцете си и вдига с рамото. Ако при теб звъни два пъти на ден, ще ти го
-                кажем на срещата и ще ти предложим нещо по-малко.
-              </p>
-              <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
-                И още едно: агентът се представя като AI в първите десет секунди. Клиентите ти не
-                възразяват — възразяват, когато разберат по-късно.
-              </p>
+              <Glava3D vid="smetka" ton="tamno" className="is-kolona">
+                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-violet-300">
+                  Казано честно
+                </p>
+                <h2 className="mt-3 text-2xl font-bold md:text-3xl">Не е за всеки магазин. И го казваме отпред.</h2>
+                <p className="mt-4 text-[15px] leading-relaxed text-slate-300">
+                  Агентът се отплаща там, където телефонът звъни повече, отколкото някой може да вдигне:
+                  от двайсет-трийсет обаждания на ден нагоре, при наложени платежи, при екип, който
+                  пакетира с ръцете си и вдига с рамото. Ако при теб звъни два пъти на ден, ще ти го
+                  кажем на срещата и ще ти предложим нещо по-малко.
+                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
+                  И още едно: агентът се представя като AI в първите десет секунди. Клиентите ти не
+                  възразяват — възразяват, когато разберат по-късно.
+                </p>
+              </Glava3D>
             </div>
             <div className="rounded-2xl border border-white/10 bg-[rgba(4,6,13,0.6)] p-6">
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-slate-400">Какво получаваш</p>

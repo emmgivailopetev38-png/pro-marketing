@@ -14,8 +14,7 @@
 
    No currency strings present → nothing to convert.
    ===================================================================== */
-import { useEffect } from "react";
-import { Scena3D } from "@/components/scena3d/Scena3D";
+import { type ReactNode, useEffect } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -31,7 +30,7 @@ import { nb } from "@/lib/site/tipografia";
    между маркиране и видим текст е нарушение, не дребна грешка. */
 const QA = HOME_FAQ;
 
-export function FAQV2() {
+export function FAQV2({ scena }: { scena?: ReactNode }) {
   // Lightweight reveal: toggle .is-in on .v2-reveal nodes as they enter.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -74,7 +73,7 @@ export function FAQV2() {
                 Въпросите тук са същите, на които AI агентът отговаря денонощно. */}
             <div className="pm-faq-3d">
               {/* 20.12.2026 — 3D: картата с въпроса се вдига и отдолу излиза отговорът */}
-              <Scena3D vid="vapros" razmer="malka" />
+              {scena}
               <div aria-hidden className="pm-zh-pishe">
                 <span className="pm-zh-pishe-balon pm-zh-pishe-1"><i /><i /><i /></span>
                 <span className="pm-zh-pishe-balon pm-zh-pishe-2"><b /></span>

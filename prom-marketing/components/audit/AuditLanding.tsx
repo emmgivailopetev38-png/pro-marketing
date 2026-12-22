@@ -8,7 +8,7 @@
    ===================================================================== */
 import { useState } from "react";
 import { Check, PhoneCall, ShieldCheck } from "lucide-react";
-import { Scena3D } from "@/components/scena3d/Scena3D";
+import type { ReactNode } from "react";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
@@ -97,7 +97,7 @@ const PAINS = [
   { who: "Лични брандове", what: "съобщения без отговор, продажби на ръка, съдържание на парче" },
 ];
 
-export function AuditLanding() {
+export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: ReactNode; scenaKrai?: ReactNode }) {
   return (
     <main data-v2>
       {/* HERO — формата е веднага видима */}
@@ -141,11 +141,16 @@ export function AuditLanding() {
       {/* За кого */}
       <section className="v2-section">
         <div className="v2-wrap">
-          <SectionReveal className="v2-head">
-            <h2 className="v2-title-plain">
-              Какво откриваме <span className="v2-grad">най-често</span>
-            </h2>
-          </SectionReveal>
+          <div className="s3-glava">
+            <div className="s3-glava-tekst">
+              <SectionReveal className="v2-head">
+                <h2 className="v2-title-plain">
+                  Какво откриваме <span className="v2-grad">най-често</span>
+                </h2>
+              </SectionReveal>
+            </div>
+            {scenaNamirame}
+          </div>
           <div className="vc-r3">
             {PAINS.map((p, i) => (
               <SectionReveal key={p.who} delay={i * 80}>
@@ -171,7 +176,7 @@ export function AuditLanding() {
                 <PhoneForm location="final" />
               </div>
               {/* 22.12.2026 — оставяш телефон, ние звъним */}
-              <Scena3D vid="obratno" razmer="golyama" className="max-lg:hidden" />
+              {scenaKrai}
             </div>
           </SectionReveal>
           <p className="vc-malki mt-7 text-center">

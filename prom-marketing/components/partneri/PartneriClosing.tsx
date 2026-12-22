@@ -1,11 +1,14 @@
 "use client";
+import type { ReactNode } from "react";
 import { Phone, Mail, Download } from "lucide-react";
 import { openIvailoCalendar } from "@/lib/cal/embed";
 
-export function PartneriClosing() {
+export function PartneriClosing({ scena }: { scena?: ReactNode }) {
   return (
     <section className="v2-section pm-tamno">
       <div className="v2-wrap text-center">
+        <div className="s3-glava is-krai">
+          <div className="s3-glava-tekst">
         <span className="v2-eyebrow">04 · Следваща стъпка</span>
 
         <h2 className="v2-title-plain">
@@ -50,6 +53,9 @@ export function PartneriClosing() {
         </div>
 
         <p className="mt-10 text-[14px] text-[var(--v2-faint)]">ProMarketing LTD · promarketing.pw</p>
+          </div>
+          {scena}
+        </div>
       </div>
     </section>
   );

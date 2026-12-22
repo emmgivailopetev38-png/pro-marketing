@@ -62,13 +62,7 @@
 .vc-vapros > p { padding: 0 22px 22px; font-size: 16.5px; line-height: 1.65; color: var(--v2-muted); }
 
 /* 3D сцената в героя стои в бял „прозорец“: без отрязана сянка върху светлозеленото */
-.vc-scena.s3 { --s3-dy: 26px; border: 1px solid var(--pm-line); border-radius: 16px; background: radial-gradient(110% 90% at 50% 25%, #ffffff 0%, #f8fcf9 100%); }
-.vc-scena[data-s3="marketing"] { --s3-dy: 40px; }
-.vc-scena[data-s3="niva"] { --s3-dy: -14px; }
-/* малката сцена до заглавие (без панел): масата се побира цяла, не се реже долу */
-.pm-vatreshna .s3--karta:not(.pmA-panel, .vc-scena) { --sk: 0.92; --s3-dy: 22px; }
-/* „Реклама“ се потапяше в масата */
-.pm-vatreshna [data-s3="marketing"] .s3-chip-dolu { bottom: 4px; }
+.vc-scena.s3 { border: 1px solid var(--pm-line); border-radius: 16px; background: radial-gradient(110% 90% at 50% 25%, #ffffff 0%, #f8fcf9 100%); }
 @media (min-width: 1024px) { .vc-scena.s3--golyama { --s3-v: 420px; } }
 
 /* /booking: календарът и колоната до него */
@@ -121,22 +115,11 @@
 .pm-tamno .pmA-panel { background: radial-gradient(75% 80% at 50% 45%, rgba(205, 236, 207, 0.16), transparent 75%), rgba(255, 255, 255, 0.04); }
 .pmA-panel.s3--lenta { margin-top: 36px; }
 .pmA-dva > .pmA-panel.s3 { margin-top: 0; }
-.pmA-panel.s3 { --s3-dy: 24px; }
-.pmA-panel.s3[data-s3="niva"] { --s3-dy: -14px; }
-.pmA-panel.s3[data-s3="glas"] { --s3-dy: 34px; }
 @media (min-width: 1024px) {
-  .pmA-panel.s3 { --s3-v: 330px; --sk: 1.4; --s3-dy: 14px; }
-  .pmA-panel.s3--golyama { --s3-v: 430px; --sk: 1.42; --s3-dy: 18px; }
-  .pmA-panel.s3--lenta { --s3-v: 330px; --sk: 1.32; --s3-dy: 20px; }
-  .pmA-dva .pmA-panel.s3--lenta { --s3-v: 280px; --sk: 0.98; }
-  /* високите сцени (прозорец с етикет отгоре) опираха в горния ръб на панела */
-  .pmA-panel.s3[data-s3="softuer"]:not(.s3--lenta, .s3--golyama) { --sk: 1.18; --s3-dy: 38px; }
-  .pmA-panel.s3[data-s3="sait"]:not(.s3--lenta, .s3--golyama) { --sk: 1.26; --s3-dy: 22px; }
-  .pmA-panel.s3[data-s3="niva"]:not(.s3--lenta, .s3--golyama) { --s3-dy: -24px; }
-  .pmA-panel.s3[data-s3="filtar"]:not(.s3--lenta, .s3--golyama) { --sk: 1.22; --s3-dy: 22px; }
-  .pmA-panel.s3--golyama[data-s3="glas"] { --s3-dy: 38px; }
-  .pmA-panel.s3--golyama[data-s3="chat"] { --s3-dy: 34px; }
-  .pmA-panel.s3--golyama[data-s3="sadarjanie"] { --sk: 1.24; }
+  .pmA-panel.s3 { --s3-v: 330px; }
+  .pmA-panel.s3--golyama { --s3-v: 430px; }
+  .pmA-panel.s3--lenta { --s3-v: 330px; }
+  .pmA-dva .pmA-panel.s3--lenta { --s3-v: 280px; }
 }
 
 .pmA-nakratko { margin-top: 28px; padding: 0 0 0 20px; border-left: 4px solid var(--v2-cyan); }

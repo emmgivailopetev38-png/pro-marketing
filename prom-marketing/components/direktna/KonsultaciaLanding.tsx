@@ -1,3 +1,4 @@
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import Link from "next/link";
 import { VSL_VIDEO_ID, VslStickyCta } from "@/components/vsl/VslPlayer";
 import { LeadForma } from "./LeadForma";
@@ -62,7 +63,9 @@ export function KonsultaciaLanding() {
 
       {/* Двете видеа: едно до друго на десктоп, едно под друго на телефон. Без autoplay — по клик. */}
       <section className="relative mx-auto max-w-4xl px-4 pb-12 sm:px-6">
-        <h2 className="mb-5 text-center font-display text-xl font-bold md:text-2xl">Виж за какво става дума — минута на видео</h2>
+        <Glava3D vid="video" ton="zlato">
+          <h2 className="mb-5 text-center font-display text-xl font-bold md:text-2xl">Виж за какво става дума — минута на видео</h2>
+        </Glava3D>
         <div className="mx-auto grid max-w-[360px] gap-5 md:max-w-none md:grid-cols-2">
           {VIDEA.map((v) => (
             <video
@@ -84,15 +87,17 @@ export function KonsultaciaLanding() {
       {/* За кого е */}
       <section className="relative mx-auto max-w-3xl px-4 pb-14 sm:px-6">
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-8">
-          <h2 className="font-display text-xl font-bold md:text-2xl">За кого е</h2>
-          <ul className="mt-5 space-y-2.5">
-            {ZA_KOGO.map((p) => (
-              <li key={p} className="flex gap-3 text-[15px] text-[#e4e4e7]">
-                <span className="text-[#4ade80]">✓</span>
-                {p}
-              </li>
-            ))}
-          </ul>
+          <Glava3D vid="spisak" ton="zlato" className="is-tesen">
+            <h2 className="font-display text-xl font-bold md:text-2xl">За кого е</h2>
+            <ul className="mt-5 space-y-2.5">
+              {ZA_KOGO.map((p) => (
+                <li key={p} className="flex gap-3 text-[15px] text-[#e4e4e7]">
+                  <span className="text-[#4ade80]">✓</span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </Glava3D>
           <h3 className="mt-7 text-sm font-semibold uppercase tracking-[0.15em] text-[#8f8f99]">За кого не е</h3>
           <ul className="mt-3 space-y-2.5">
             <li className="flex gap-3 text-[15px] text-[#a1a1aa]">
@@ -105,12 +110,14 @@ export function KonsultaciaLanding() {
 
       {/* Формата */}
       <section id={FORM_ID} className="relative mx-auto max-w-2xl scroll-mt-4 px-4 pb-16 sm:px-6">
-        <div className="mb-8 text-center">
-          <h2 className="font-display text-[clamp(26px,5vw,40px)] font-extrabold leading-tight">Запази си безплатния разговор</h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#c9c9d1]">
-            Име, имейл и телефон. Звъним ти същия или следващия работен ден.
-          </p>
-        </div>
+        <Glava3D vid="obratno" ton="zlato">
+          <div className="mb-8 text-center">
+            <h2 className="font-display text-[clamp(26px,5vw,40px)] font-extrabold leading-tight">Запази си безплатния разговор</h2>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#c9c9d1]">
+              Име, имейл и телефон. Звъним ти същия или следващия работен ден.
+            </p>
+          </div>
+        </Glava3D>
         <LeadForma stranica="konsultacia" submitLabel="Искам разговора →" />
       </section>
 

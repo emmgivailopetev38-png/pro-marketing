@@ -19,6 +19,7 @@
    по кадър). Клиентът с хранителния магазин НЕ е тук (няма „да“ за отзив).
    🎓: никакви обещания за доход. Миниатюрите за писмата: public/otzivi/email/. */
 
+import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -104,31 +105,35 @@ export default async function OtziviPage({
       <main data-v2>
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <p className="v2-eyebrow">📍 Реални кадри</p>
-            <h1 className="pm-hero-h1">
-              Истински хора · истински резултати
-            </h1>
-            <p className="pm-hero-sub">
-              Клиентите ни разказват на видео какво се промени. Натисни ▶ и ги чуй сам, със звука.
-            </p>
-            <nav className="pb-hapove mt-8" aria-label="Секции">
-              {sekcii.map((s) => (
-                <a key={s.key} href={`#za-${s.key}`} className="pb-hap">
-                  {s.eyebrow}
-                </a>
-              ))}
-            </nav>
+            <Glava3D vid="otziv" className="is-geroy is-samo-pk">
+              <p className="v2-eyebrow">📍 Реални кадри</p>
+              <h1 className="pm-hero-h1">
+                Истински хора · истински резултати
+              </h1>
+              <p className="pm-hero-sub">
+                Клиентите ни разказват на видео какво се промени. Натисни ▶ и ги чуй сам, със звука.
+              </p>
+              <nav className="pb-hapove mt-8" aria-label="Секции">
+                {sekcii.map((s) => (
+                  <a key={s.key} href={`#za-${s.key}`} className="pb-hap">
+                    {s.eyebrow}
+                  </a>
+                ))}
+              </nav>
+            </Glava3D>
           </div>
         </section>
 
         {sekcii.map((s, i) => (
           <section key={s.key} id={`za-${s.key}`} className={`v2-section ${i % 2 ? "pm-meko" : ""}`}>
             <div className="v2-wrap">
-              <div className="v2-head">
-                <p className="v2-eyebrow">{s.eyebrow}</p>
-                <h2 className="v2-title-plain">{s.title}</h2>
-                <p className="v2-sub">{s.sub}</p>
-              </div>
+              <Glava3D vid={s.key === "firmi" ? "klienti" : "obuchenie"}>
+                <div className="v2-head">
+                  <p className="v2-eyebrow">{s.eyebrow}</p>
+                  <h2 className="v2-title-plain">{s.title}</h2>
+                  <p className="v2-sub">{s.sub}</p>
+                </div>
+              </Glava3D>
 
               <div className="pb-otziv flex flex-col gap-6">
                 {s.karti.map((k) => (
