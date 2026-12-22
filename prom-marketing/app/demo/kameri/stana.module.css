@@ -1,0 +1,19 @@
+.stana {max-width:820px; margin:0 auto}
+.obobshtenie {margin-bottom:6px !important}
+.sab {border-top:1px solid var(--l1)}
+.sabAkt {background:var(--snyag); margin:0 -11px; padding:0 11px}
+.red {display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; width:100%; min-height:72px; padding:7px 0; border:0; background:none; text-align:left}
+.mini canvas {border-radius:6px}
+.tekst {display:grid; justify-items:start; line-height:1.25}
+.tekst small {font-size:14px; color:var(--m2)}
+.tekst b {font-size:16px}
+.podrobno {display:grid; gap:10px; padding-bottom:14px}
+.podrobno canvas {border-radius:10px}
+.podrobno > button {justify-self:start}
+
+@media (min-width:900px) {
+  .sabAkt {margin:0 -18px; padding:0 18px}
+  .podrobno {grid-template-columns:1.4fr 1fr; gap:10px 22px; align-content:start}
+  .podrobno canvas {grid-row:1 / span 3}
+  .podrobno > button {align-self:start}
+}

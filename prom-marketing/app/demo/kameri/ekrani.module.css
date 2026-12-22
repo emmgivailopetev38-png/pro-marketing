@@ -1,0 +1,86 @@
+/* Екранът с камерите и общите парчета за другите екрани. Цветовете идват от .koren. */
+
+.kadar {display:block; width:100%; height:auto; aspect-ratio:360 / 225; font-family:var(--k-tekst), sans-serif; background:#26347a}
+.kadarVlachi {touch-action:pan-y; cursor:ew-resize}
+
+.kameri {display:grid; gap:7px}
+.tabove {display:grid; grid-template-columns:repeat(3, 1fr); border:1.5px solid var(--mast); border-radius:10px; overflow:hidden}
+.tab {min-height:44px; padding:4px; border:0; background:var(--list); font-weight:600; font-size:16px}
+.tab + .tab {border-left:1.5px solid var(--mast)}
+.tabAkt {background:var(--mast); color:#fff}
+.kamChipove {display:flex; gap:16px}
+.chip {min-height:44px; padding:0 2px; border:0; border-bottom:3px solid transparent; background:none; font-weight:600; font-size:15px; color:var(--m2); margin:-7px 0 -3px}
+.chipAkt {color:var(--m); border-bottom-color:var(--mast)}
+
+.scena {position:relative; border-radius:10px; overflow:hidden}
+.scenaChas {position:absolute; right:0; bottom:0; padding:1px 8px; background:rgba(21,29,69,.86); color:#fff; font-size:14px; font-weight:600; border-top-left-radius:8px; pointer-events:none}
+.izvestie {position:absolute; inset:6px 6px auto; display:grid; padding:6px 12px; background:#fff; border-radius:10px; border-left:6px solid #e0672a; font-size:14px; line-height:1.3; animation:pada .28s ease-out; pointer-events:none}
+.izvestie b {font-size:16px}
+@keyframes pada {from {transform:translateY(-14px); opacity:0}}
+
+.broyachi {display:grid; grid-template-columns:1.1fr .66fr 1.2fr; gap:6px}
+.broyachGlaven, .broyach {display:flex; flex-direction:column; justify-content:center; padding:5px 10px 6px; border-radius:10px; background:var(--snyag); min-width:0}
+.broyachGlaven {background:var(--lampa)}
+.broyach:last-child {padding-inline:9px 6px}
+.broyachGlaven b, .broyach b {font-family:var(--k-display), sans-serif; font-weight:800; line-height:1; white-space:nowrap}
+.broyachGlaven b {font-size:38px; transform-origin:left center; animation:broi .3s ease-out}
+.broyach b {font-size:25px}
+.broyachGlaven span, .broyach span {font-size:14px; line-height:1.2}
+.nadPraga {color:#b23c0a}
+@keyframes broi {from {transform:scale(1.14)}}
+
+.kontroli {display:grid; grid-template-columns:auto 1fr; gap:6px}
+.kontroli > :only-child {grid-column:1 / -1}
+.btn, .btnMal {min-height:44px; padding:6px 14px; border:1.5px solid var(--mast); border-radius:10px; background:var(--list); font-weight:700; font-size:16px; line-height:1.2}
+.btn:hover, .btnMal:hover {background:var(--snyag)}
+.btnMal {flex:none; font-size:15px}
+
+.pravila {display:grid; gap:6px}
+.pravilo {display:flex; gap:10px; align-items:center; justify-content:space-between; min-height:46px}
+.pravilaAkt {padding:6px 8px; margin:0 -5px; border-radius:12px; box-shadow:0 0 0 3px var(--lampa)}
+.praviloIme {font-size:15px; font-weight:600; line-height:1.25}
+.praviloIme b {font-family:var(--k-display), sans-serif; font-size:22px; line-height:.8}
+.praviloIme small {display:block; font-size:14px; font-weight:400; color:var(--m2)}
+.dvoen {flex:none; display:flex; border:1.5px solid var(--mast); border-radius:10px; overflow:hidden}
+.dvoen button {min-height:44px; padding:4px 9px; border:0; background:var(--list); font-size:14px; font-weight:600}
+.dvoen .dvoenAkt {background:var(--mast); color:#fff}
+.stapkov {flex:none; display:flex; gap:6px}
+.stapkov button {width:46px; height:46px; border:1.5px solid var(--mast); border-radius:10px; background:var(--list); font-size:24px; font-weight:700; line-height:1}
+
+.chasove {margin-top:6px !important}
+.chasove figcaption {font-size:15px; color:var(--m2); margin-bottom:4px}
+.stalbove {display:grid; grid-template-columns:repeat(10, 1fr); gap:2px; align-items:end}
+.stalb {display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-height:88px; padding:0; border:0; background:none}
+.stalbChislo {font-size:13px; color:var(--m2)}
+.stalbche {width:100%; max-width:34px; border-radius:4px 4px 0 0; background:var(--l2)}
+.stalbMinal .stalbche {background:#6276c4}
+.stalbSega .stalbche {background:var(--mast)}
+.stalbChas {width:100%; font-size:14px; font-weight:600; border-top:1.5px solid var(--l2)}
+.stalbSega .stalbChas {background:var(--lampa)}
+.stalb:hover .stalbche {background:var(--mast2)}
+
+.h3 {font-size:26px; margin:20px 0 8px}
+.dreben {font-size:15px; color:var(--m2); margin-top:8px}
+.znakOk, .znakProveri {display:inline-block; font-size:14px; font-weight:700; line-height:1.3; white-space:nowrap}
+.znakOk {color:var(--ok)}
+.znakProveri {color:var(--pr); background:var(--prS); padding:1px 7px; border-radius:6px}
+
+@media (min-width:900px) {
+  .kameri {grid-template-columns:minmax(0, 1.75fr) minmax(300px, 1fr); gap:12px 24px; grid-template-rows:auto auto auto auto 1fr}
+  .tabove, .scena {grid-column:1}
+  .kamChipove {grid-column:2; grid-row:1; justify-content:flex-start}
+  .scena {grid-row:2 / span 5; align-self:start}
+  .broyachi {grid-column:2; grid-row:2; grid-template-columns:1fr 1fr}
+  .broyachGlaven {grid-column:1 / -1; padding:12px 16px}
+  .broyachGlaven b {font-size:64px}
+  .broyach {padding:10px 14px}
+  .broyach b {font-size:30px}
+  .kontroli {grid-column:2; grid-row:3}
+  .pravila {grid-column:2; grid-row:4; gap:12px}
+  .chasove {grid-column:2; grid-row:5}
+  .izvestie {inset:14px auto auto 14px; font-size:16px; padding:10px 18px}
+  .izvestie b {font-size:20px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .izvestie, .broyachGlaven b {animation:none}
+}
