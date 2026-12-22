@@ -514,7 +514,7 @@ export function TradingDeck({ sceni }: { sceni: Record<"geroy" | "flot" | "kak" 
       <section className="v2-section tdk-hero">
         <div className="v2-grid tdk-hero-grid" aria-hidden="true" />
         <div className="v2-wrap">
-          <div className="s3-glava is-geroy">
+          <div className="s3-glava is-geroy is-samo-pk">
             <div className="s3-glava-tekst">
               <div className={`v2-reveal${revealed ? " is-in" : ""}`}>
                 <div className="tdk-chiprow">

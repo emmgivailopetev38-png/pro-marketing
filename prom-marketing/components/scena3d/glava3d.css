@@ -57,10 +57,21 @@
 .s3-glava.is-geroy { margin-bottom: 0; }
 .nr-doc .s3-glava.is-geroy { margin: 20px 0 24px; }
 
-/* Телефон, когато призивът е в картата под главата: нисък макет, бутонът остава на първия екран. */
-@media (max-width: 639px) { .s3-glava.is-nisak .s3.s3-panel { --s3-v: 150px; } }
+/* Телефон: истинското съдържание на секцията (видео, числа, отзиви, форма) идва
+   веднага след заглавието, а макетът слиза най-долу в същата секция.
+   is-gore: дълъг списък само с текст, макетът остава при заглавието си. */
+@media screen and (max-width: 767.98px) {
+  :has(> .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child)) { display: flex; flex-direction: column; }
+  :has(> .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child)) > :not(a, button, .s3-glava) { width: 100%; }
+  .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) { display: contents; }
+  .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) > .s3-glava-tekst { flex: none; width: 100%; margin-bottom: 28px; }
+  .s3-glava.is-tesen:not(.is-gore, .is-krai, .is-kolona, :last-child) > .s3-glava-tekst { margin-bottom: 14px; }
+  .s3-glava.is-geroy:not(:last-child) > .s3-glava-tekst { margin-bottom: 0; }
+  .s3-glava.is-vtora:not(:last-child) > .s3-glava-tekst { margin-top: 48px; }
+  .s3-glava:not(.is-krai, .is-kolona, .is-gore, :last-child) > .s3.s3-panel { order: 9; flex: none; margin-top: 28px; }
+}
 
-/* Страниците с календар: на телефон календарът остава веднага под заглавието. */
+/* Герой, под който веднага има истинско съдържание: на телефон макетът не стои между тях. */
 @media (max-width: 899.98px) { .s3-glava.is-samo-pk .s3.s3-panel { display: none; } }
 @media (min-width: 900px) { .s3.s3-panel.is-samo-tel { display: none; } }
 

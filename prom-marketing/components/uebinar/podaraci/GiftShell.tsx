@@ -56,7 +56,7 @@ export function GiftHero({
   return (
     <header className="pd-hero">
       <div className="nz-wrap">
-        <Glava3D vid={VID[id] ?? "podarak"} ton="noshtno" className={id === "test" ? "is-krai is-nisak" : "is-krai"}>
+        <Glava3D vid={VID[id] ?? "podarak"} ton="noshtno" className="is-krai is-samo-pk">
           <p className="pd-eyebrow">
             <span aria-hidden>{p.emoji}</span> {p.bonus ? p.kind : `Подарък №${p.n} · ${p.kind}`}
           </p>

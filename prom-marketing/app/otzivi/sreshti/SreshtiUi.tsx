@@ -34,7 +34,7 @@ export function Glava({ title, children }: { title: string; children?: React.Rea
   return (
     <section className="v2-section pm-meko pb-geroy">
       <div className="v2-wrap">
-        <Glava3D vid="sreshta" className="is-geroy">
+        <Glava3D vid="sreshta" className="is-geroy is-samo-pk">
           <p className="v2-eyebrow">📍 Реални кадри от срещи</p>
           <h1 className="pm-hero-h1">
             {title.replaceAll(" · ", "\u00a0· ")}

@@ -191,7 +191,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <main data-v2 id="top" className="pmA">
           <section className="v2-section pmA-geroy pmA-meko">
             <div className="v2-wrap">
-              <Glava3D vid="narachnik" className="is-geroy">
+              <Glava3D vid="narachnik" className="is-geroy is-samo-pk">
                 <nav aria-label="Трохи" className="pmA-trohi">
                   <Link href="/">Начало</Link>
                   <span aria-hidden>/</span>

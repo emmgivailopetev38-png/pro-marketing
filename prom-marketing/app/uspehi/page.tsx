@@ -49,7 +49,7 @@ export default function UspehiPage() {
       <main data-v2>
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <Glava3D vid="uspeh" className="is-geroy">
+            <Glava3D vid="uspeh" className="is-geroy is-samo-pk">
               <p className="v2-eyebrow">Успехи · към {redChisla().split("към ")[1]}</p>
               <h1 className="pm-hero-h1">
                 Не обещания. <span className="v2-grad">Резултати, които се виждат.</span>
@@ -71,11 +71,12 @@ export default function UspehiPage() {
               <p className="v2-eyebrow">Видеа</p>
               <h2 className="v2-title-plain">Системата в действие</h2>
               <p className="v2-sub">Как AI отговаря на клиентите ти, звъни на новото запитване до минути и ти дава пълен отчет — с глас. Видеата с AI глас са обозначени в самото видео.</p>
-              <Panel3D vid="video" className="mt-6" />
+              <Panel3D vid="video" className="!mt-6 max-[899px]:!hidden" />
             </div>
             <div className="pb-red">
               {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => <VideoKarta key={v.slug} v={v} kade="uspehi" />)}
             </div>
+            <Panel3D vid="video" className="is-samo-tel" />
           </div>
         </section>
 

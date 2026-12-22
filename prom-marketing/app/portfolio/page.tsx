@@ -169,7 +169,7 @@ export default function PortfolioPage() {
         {/* ── 1. Числата ─────────────────────────────────────────────────── */}
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <Glava3D vid="marketing" className="is-geroy">
+            <Glava3D vid="marketing" className="is-geroy is-samo-pk">
               <p className="v2-eyebrow">Портфолио · резултати · към {REZ_KAM}</p>
               <h1 className="pm-hero-h1">
                 <span className="v2-grad">{bgChislo(REKLAMI.gledania3s)}</span> гледания на видеата ни в рекламите.

@@ -183,7 +183,7 @@ export function ModelPage({ sceni }: { sceni: Record<SekciaModel, React.ReactNod
       {/* HERO */}
       <header className="m-hero">
         <div className="m-brand"><span className="m-brand-dot" />ProMarketing<span style={{ color: "var(--m-cyan)" }}> · Business OS</span></div>
-        <div className="s3-glava is-krai">
+        <div className="s3-glava is-krai is-samo-pk">
           <div className="s3-glava-tekst">
             <Reveal>
               <div className="m-eyebrow">ПРОДУКТОВ МОДЕЛ · ТЕМПЛЕЙТ РАМКА</div>

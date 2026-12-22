@@ -28,7 +28,7 @@ export default function Page() {
 
       <main id="top" className="pd-doc">
         <section className="pd-sec">
-          <Glava3D vid="spisak" className="is-tesen">
+          <Glava3D vid="spisak" className="is-tesen is-samo-pk">
             <h2 className="pd-h2">
               <small>Преди всичко</small>5 правила за всеки отговор
             </h2>

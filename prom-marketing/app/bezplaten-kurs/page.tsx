@@ -152,7 +152,7 @@ export default function BezplatenKursPage() {
         </div>
 
         <header className="hero">
-          <Glava3D vid="obuchenie" ton="lilavo" className="is-krai">
+          <Glava3D vid="obuchenie" ton="lilavo" className="is-krai is-samo-pk">
             <p className="eyebrow">
               <i aria-hidden="true" />
               Безплатен курс · {UROCI.length} видео урока

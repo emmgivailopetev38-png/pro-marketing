@@ -57,10 +57,13 @@ export const metadata: Metadata = {
   },
 };
 
+/** Дълги списъци само с текст: на телефон макетът остава при заглавието. */
+const DALGI = new Set<Vid3D>(["klienti", "softuer", "vapros"]);
+
 const Sekcia = ({ id, vid, eyebrow, title, sub, fon = "", children }: { id: string; vid: Vid3D; fon?: string; eyebrow: string; title: React.ReactNode; sub?: string; children: React.ReactNode }) => (
   <section id={id} className={`v2-section ${fon}`}>
     <div className="v2-wrap">
-      <Glava3D vid={vid}>
+      <Glava3D vid={vid} className={DALGI.has(vid) ? "is-gore" : undefined}>
         <div className="v2-head">
           <p className="v2-eyebrow">{eyebrow}</p>
           <h2 className="v2-title-plain">{title}</h2>

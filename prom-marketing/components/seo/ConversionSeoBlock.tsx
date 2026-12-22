@@ -68,7 +68,7 @@ export function ConversionSeoBlock({
         }}
       >
         <div className="v2-wrap" style={{ maxWidth: 820 }}>
-          <Glava3D vid={scena} ton={ton} className="is-tesen">
+          <Glava3D vid={scena} ton={ton} className="is-tesen is-gore">
             <h2 className="v2-title-plain" style={{ fontSize: "clamp(22px,3.4vw,34px)", lineHeight: 1.15 }}>
               {nb(h2)}
             </h2>
@@ -108,7 +108,7 @@ export function ConversionSeoBlock({
             ))}
           </ol>
 
-          <Glava3D vid="vapros" ton={ton} className="is-tesen is-vtora">
+          <Glava3D vid="vapros" ton={ton} className="is-tesen is-vtora is-gore">
             <h2 className="v2-title-plain" style={{ fontSize: "clamp(20px,3vw,28px)" }}>
               Чести въпроси
             </h2>

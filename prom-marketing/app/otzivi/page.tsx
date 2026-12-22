@@ -105,7 +105,7 @@ export default async function OtziviPage({
       <main data-v2>
         <section className="v2-section pm-meko pb-geroy">
           <div className="v2-wrap">
-            <Glava3D vid="otziv" className="is-geroy">
+            <Glava3D vid="otziv" className="is-geroy is-samo-pk">
               <p className="v2-eyebrow">📍 Реални кадри</p>
               <h1 className="pm-hero-h1">
                 Истински хора · истински резултати

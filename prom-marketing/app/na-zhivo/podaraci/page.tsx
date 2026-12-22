@@ -1,4 +1,4 @@
-import { Glava3D } from "@/components/scena3d/Glava3D";
+import { Glava3D, Panel3D } from "@/components/scena3d/Glava3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export default function Page() {
       <GiftTop />
       <header className="pd-hero">
         <div className="nz-wrap">
-          <Glava3D vid="podarak" ton="noshtno" className="is-krai">
+          <Glava3D vid="podarak" ton="noshtno" className="is-krai is-samo-pk">
             <p className="pd-eyebrow">
               <span aria-hidden>🎁</span> Само за останалите до края
             </p>
@@ -42,7 +42,7 @@ export default function Page() {
       <main id="top">
         {/* Пак вътре (29.11.2026, Ивайло): подаръците носят стойността и връщат човека към системата и разговора. */}
         <section className="pd-sec pd-vsl">
-          <Glava3D vid="video" className="is-tesen">
+          <Glava3D vid="video" className="is-tesen is-samo-pk">
             <h2 className="pd-h2">
               <small>Пак вътре · 10 минути</small>Гледай системата още веднъж
             </h2>
@@ -90,6 +90,10 @@ export default function Page() {
             </li>
           ))}
         </ul>
+        {/* Телефон: видеото и подаръците са първи, макетът е след тях. */}
+        <div className="pd-doc">
+          <Panel3D vid="podarak" className="is-samo-tel !mt-8" />
+        </div>
 
         <section className="pd-doc pd-sec">
           <div className="pd-letter">

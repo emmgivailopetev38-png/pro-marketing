@@ -46,7 +46,7 @@ export default async function RazgovorPage() {
           <RazgovorPicker closers={closers} />
         </div>
 
-        <Panel3D vid="sreshta" ton="tamno" className="!mt-8" />
+        <Panel3D vid="sreshta" ton="tamno" className="!mt-8 max-[899px]:!hidden" />
 
         {otzivi.length > 0 && (
           <section className="mt-12" aria-labelledby="otzivi-zaglavie">
@@ -77,6 +77,8 @@ export default async function RazgovorPage() {
             </div>
           </section>
         )}
+        {/* Телефон: отзивите са веднага под часовете, макетът е накрая. */}
+        <Panel3D vid="sreshta" ton="tamno" className="is-samo-tel !mt-8" />
       </div>
     </main>
   );
