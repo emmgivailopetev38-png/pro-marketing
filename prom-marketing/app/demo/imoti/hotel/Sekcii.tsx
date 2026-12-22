@@ -101,7 +101,10 @@ export function Krai({ probvai }: { probvai: () => void }) {
             ▶ Виж примера пак
           </button>
           <a className={`${st.btn} ${st.btnSvetal}`} href={KONTAKT.tel}>
-            📞 Обади се на Ивайло · {KONTAKT.telefon}
+            <span>
+              📞 Обади се на Ивайло <span className="hidden sm:inline">· </span>
+              <span className="whitespace-nowrap">{KONTAKT.telefon}</span>
+            </span>
           </a>
           <a className={`${st.btn} ${st.btnSvetal}`} href={KONTAKT.viber}>
             💬 Пиши на Ивайло във Viber

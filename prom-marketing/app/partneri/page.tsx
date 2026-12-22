@@ -6,13 +6,11 @@ import { SeoLinkStrip } from "@/components/seo/SeoLinkStrip";
 
 export default function PartneriPage() {
   return (
-    <main className="font-[family-name:var(--font-body)] text-[var(--color-text-primary)]">
+    <main data-v2>
       <PartneriHero />
       <PartneriServices />
       <PartneriProcess />
       <PartneriClosing />
-      {/* Страницата е нарочно без меню и футър; лентата ѝ дава изход,
-          за да не е задънена улица за търсачките. */}
       <SeoLinkStrip />
     </main>
   );

@@ -11,29 +11,31 @@ export type Pokaz3DDemo = { slug: string; tab: string; zaKogo: string; kakvo: st
 /* Голямата сцена с превключвателя. Правилата:
    • сцената (three.js + моделът) се тегли чак когато секцията влезе в кадър; на телефон
      чак след „Пусни 3D-то“, за да не харчи данни на човек, който само скролва;
-   • жива е само избраната сцена: при смяна старата се демонтира и контекстът ѝ се освобождава;
+   • кодът ѝ се тегли около два екрана по-рано, а на другите: щом мишката мине през таба;
+   • жива е само избраната сцена: при смяна старата се демонтира и сама освобождава контекста си;
+   • колелцето скролва страницата (иначе сцената го хваща); приближаването е с +/−, щипка или ⌘;
    • докато сцената не е нарисувала първия кадър, стои корицата в същата кутия (без скок). */
 
 const nishto = () => null;
-const SCENI: Record<string, ComponentType<ScenaVitrinaProps>> = {
-  hotel: dynamic(() => import("./sceni/HotelScena"), { ssr: false, loading: nishto }),
-  kashta: dynamic(() => import("./sceni/KashtaScena"), { ssr: false, loading: nishto }),
-  apartament: dynamic(() => import("./sceni/ApartamentScena"), { ssr: false, loading: nishto }),
-  magazin: dynamic(() => import("./sceni/MagazinScena"), { ssr: false, loading: nishto }),
+const TEGLI = {
+  hotel: () => import("./sceni/HotelScena"),
+  kashta: () => import("./sceni/KashtaScena"),
+  apartament: () => import("./sceni/ApartamentScena"),
+  magazin: () => import("./sceni/MagazinScena"),
 };
+const SCENI: Record<string, ComponentType<ScenaVitrinaProps>> = {
+  hotel: dynamic(TEGLI.hotel, { ssr: false, loading: nishto }),
+  kashta: dynamic(TEGLI.kashta, { ssr: false, loading: nishto }),
+  apartament: dynamic(TEGLI.apartament, { ssr: false, loading: nishto }),
+  magazin: dynamic(TEGLI.magazin, { ssr: false, loading: nishto }),
+};
+/** Тегли кода на сцената предварително; при слаба мрежа грешката се вижда чак при показването. */
+const podgotvi = (slug: string) => void TEGLI[slug as keyof typeof TEGLI]?.().catch(nishto);
 
 type Sastoyanie = "chaka" | "zarezhda" | "gotovo" | "greshka";
 
 function trybvaDopir() {
   return window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
-}
-
-/** Освобождава WebGL контекстите на платната (ако сцената не го е направила сама). */
-function osvobodi(platna: HTMLCanvasElement[]) {
-  for (const c of platna) {
-    const gl = (c.getContext("webgl2") ?? c.getContext("webgl")) as WebGLRenderingContext | null;
-    if (gl && !gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
-  }
 }
 
 export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
@@ -42,7 +44,6 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
   const [sast, setSast] = useState<Sastoyanie>("chaka");
   const [dopir, setDopir] = useState(false);
   const scena = useRef<HTMLDivElement>(null);
-  const platna = useRef<HTMLCanvasElement[]>([]);
 
   // На десктоп сцената тръгва сама, когато секцията дойде в кадър. На телефон чака допир.
   useEffect(() => {
@@ -55,25 +56,31 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
         if (trybvaDopir()) setDopir(true);
         else setPusnato(true);
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "500px 0px" },
+    );
+    const rano = new IntersectionObserver(
+      (z) => {
+        if (!z.some((x) => x.isIntersecting)) return;
+        rano.disconnect();
+        if (!trybvaDopir()) podgotvi("hotel");
+      },
+      { rootMargin: "1800px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    rano.observe(el);
+    const kolelo = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+    };
+    el.addEventListener("wheel", kolelo, { capture: true, passive: true });
+    return () => {
+      io.disconnect();
+      rano.disconnect();
+      el.removeEventListener("wheel", kolelo, { capture: true });
+    };
   }, []);
-
-  // Пазим платната на живата сцена, за да освободим контекста ѝ при смяна или при излизане.
-  useEffect(() => {
-    if (sast !== "gotovo") return;
-    platna.current = Array.from(scena.current?.querySelectorAll("canvas") ?? []);
-  }, [sast, izbran]);
-  useEffect(() => () => osvobodi(platna.current), []);
 
   const izberi = (slug: string) => {
     if (slug === izbran) return;
-    // всички платна в кутията, и на сцена, която още зарежда
-    const stari = Array.from(new Set([...platna.current, ...Array.from(scena.current?.querySelectorAll("canvas") ?? [])]));
-    platna.current = [];
-    osvobodi(stari);
     setIzbran(slug);
     setSast(pusnato ? "zarezhda" : "chaka");
   };
@@ -81,6 +88,12 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
   const pusni = () => {
     setPusnato(true);
     setSast("zarezhda");
+  };
+
+  // Сцените приближават с колелце; бутоните им подават същото събитие.
+  const priblizhi = (posoka: 1 | -1) => {
+    const c = scena.current?.querySelector("canvas");
+    c?.dispatchEvent(new WheelEvent("wheel", { deltaY: posoka * -120, ctrlKey: true, bubbles: true, cancelable: true }));
   };
 
   const gotovo = useCallback(() => setSast("gotovo"), []);
@@ -104,6 +117,8 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
             aria-selected={x.slug === izbran}
             aria-controls="d3-scena"
             className={st.tab}
+            onPointerEnter={(e) => e.pointerType === "mouse" && podgotvi(x.slug)}
+            onFocus={() => pusnato && podgotvi(x.slug)}
             onClick={() => izberi(x.slug)}
           >
             {x.tab}
@@ -131,7 +146,7 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
           src={d.korica}
           alt={`${d.tab} в 3D: кадър от демото`}
           fill
-          sizes="(max-width: 1240px) 100vw, 1180px"
+          sizes="(max-width: 1160px) 100vw, 1060px"
           className={st.korica}
         />
 
@@ -149,6 +164,16 @@ export function Pokaz3D({ demota }: { demota: Pokaz3DDemo[] }) {
           <span className={st.status} role="status">
             3D не тръгна на това устройство. Пълното демо е на бутона отдолу.
           </span>
+        ) : null}
+        {sastoyanie === "gotovo" && d.slug !== "magazin" ? (
+          <div className={st.zum} role="group" aria-label="Приближаване">
+            <button type="button" aria-label="Приближи" onClick={() => priblizhi(1)}>
+              +
+            </button>
+            <button type="button" aria-label="Отдалечи" onClick={() => priblizhi(-1)}>
+              −
+            </button>
+          </div>
         ) : null}
         {sastoyanie === "gotovo" ? <span className={st.podskazka}>Плъзни, за да огледаш</span> : null}
         <span className={st.etiket}>Анонимно демо · примерни данни</span>

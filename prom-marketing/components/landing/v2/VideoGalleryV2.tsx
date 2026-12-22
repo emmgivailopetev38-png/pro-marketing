@@ -152,14 +152,14 @@ export function VideoGalleryV2() {
             </div>
 
             {/* трите кадъра — всеки с надписа си */}
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {CLIPS.map((c, i) => (
                 <button
                   key={c.slug}
                   type="button"
                   onClick={() => pick(i)}
                   aria-current={i === active}
-                  className="flex flex-1 shrink-0 basis-[150px] items-center gap-3 rounded-[12px] p-2 text-left transition"
+                  className="flex min-w-0 flex-col items-start gap-2 rounded-[12px] p-2 text-left transition sm:flex-row sm:items-center sm:gap-3"
                   style={{
                     border: i === active ? "1px solid var(--v2-cyan)" : "1px solid var(--v2-line)",
                     background: i === active ? "var(--v2-glass-2)" : "transparent",
@@ -184,7 +184,7 @@ export function VideoGalleryV2() {
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span
-                      className="v2-mono text-[10px] uppercase tracking-wider"
+                      className="v2-mono text-[13px] font-semibold leading-tight"
                       style={{ color: i === active ? "var(--v2-cyan)" : "var(--v2-faint)" }}
                     >
                       {c.scene}

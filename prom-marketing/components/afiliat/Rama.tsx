@@ -1,3 +1,4 @@
+import { PM_KLAS } from "@/app/v2/pm";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
@@ -6,15 +7,15 @@ import { Meniu } from "./Meniu";
 /** Обвивката на всички екрани: горното меню на сайта, разделите на профила и долният колонтитул. */
 export function Rama({ vlyazal, children }: { vlyazal: boolean; children: React.ReactNode }) {
   return (
-    <div data-v2 className="v2-scope" style={{ background: "var(--v2-void)", minHeight: "100vh" }}>
-      <NavbarV2 tel={IVAILO_KONTAKT} />
+    <div data-v2 className={PM_KLAS}>
+      <NavbarV2 light tel={IVAILO_KONTAKT} />
       <main data-v2 style={{ paddingTop: 90, paddingBottom: 60 }}>
-        <div className="v2-wrap" style={{ color: "var(--v2-ink)", fontFamily: "var(--v2-font-display)" }}>
+        <div className="v2-wrap text-[var(--v2-ink)]">
           {vlyazal ? <Meniu /> : null}
           {children}
         </div>
       </main>
-      <FooterV2 />
+      <FooterV2 light />
     </div>
   );
 }

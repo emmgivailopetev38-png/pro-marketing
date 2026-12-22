@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
-const NODE_COLORS = ["#34e7e4", "#a78bfa", "#e7c984", "#7af5f0", "#8b6cf0", "#5eead4"];
+const NODE_COLORS = ["#cdeccf", "#7fd39a", "#ffffff", "#a6d6ac", "#5cc383", "#e3f6e4"];
 const R = [3.0, 3.3, 3.1, 3.45, 3.05, 3.25];
 const INC = [0.32, -0.55, 0.95, -0.22, 0.62, -0.95];
 const SPD = [0.26, -0.3, 0.2, 0.28, -0.22, 0.25];
@@ -91,23 +91,23 @@ function CoreScene() {
       {/* core */}
       <group ref={spin}>
         <lineSegments geometry={coreWire}>
-          <lineBasicMaterial color="#7af5f0" transparent opacity={0.6} blending={ADD} />
+          <lineBasicMaterial color="#cdeccf" transparent opacity={0.75} blending={ADD} />
         </lineSegments>
         <mesh geometry={coreGeo}>
-          <meshBasicMaterial color="#34e7e4" transparent opacity={0.1} blending={ADD} />
+          <meshBasicMaterial color="#5cc383" transparent opacity={0.16} blending={ADD} />
         </mesh>
       </group>
 
       {/* outer shell */}
       <lineSegments ref={shell} geometry={shellWire}>
-        <lineBasicMaterial color="#a78bfa" transparent opacity={0.22} blending={ADD} />
+        <lineBasicMaterial color="#7fd39a" transparent opacity={0.3} blending={ADD} />
       </lineSegments>
 
       {/* particle field */}
       <points ref={points} geometry={particleGeo}>
         <pointsMaterial
           size={0.035}
-          color="#9fe9ff"
+          color="#cdeccf"
           transparent
           opacity={0.7}
           sizeAttenuation
@@ -125,7 +125,7 @@ function CoreScene() {
             }}
           >
             <lineSegments geometry={lineGeos[k]}>
-              <lineBasicMaterial color="#34e7e4" transparent opacity={0.22} blending={ADD} />
+              <lineBasicMaterial color="#a6d6ac" transparent opacity={0.4} blending={ADD} />
             </lineSegments>
             <group position={[R[k], 0, 0]}>
               <mesh>
@@ -163,7 +163,7 @@ export function AICore() {
   return (
     <Canvas
       className="pl-canvas"
-      camera={{ position: [0, 0, 9], fov: 48 }}
+      camera={{ position: [0, 0, 11], fov: 48 }}
       gl={{ antialias: true, alpha: true }}
       dpr={[1, 2]}
     >

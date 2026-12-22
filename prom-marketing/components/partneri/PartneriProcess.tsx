@@ -21,44 +21,28 @@ const STEPS = [
 
 export function PartneriProcess() {
   return (
-    <section className="relative py-28 md:py-36">
-      <div className="mx-auto max-w-5xl px-6 md:px-12">
-        <p className="mb-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.4em] text-[var(--color-accent-violet)]">
-          03 · Как работим заедно
-        </p>
+    <section className="v2-section vc-meko">
+      <div className="v2-wrap">
+        <div className="v2-head">
+          <span className="v2-eyebrow">03 · Как работим заедно</span>
+          <h2 className="v2-title-plain">
+            Три стъпки до <span className="v2-grad">handover</span>.
+          </h2>
+        </div>
 
-        <h2 className="font-[family-name:var(--font-editorial)] text-[clamp(36px,7vw,72px)] font-extrabold leading-[1.0]">
-          Три стъпки до{" "}
-          <span style={{ color: "var(--color-accent-cyan)" }}>handover</span>.
-        </h2>
-
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <div
-              key={s.n}
-              className="relative rounded-sm border border-[var(--color-border-default)] p-7"
-              style={{ background: "rgba(13,18,33,0.4)" }}
-            >
-              <div className="flex items-baseline justify-between">
-                <span
-                  className="font-[family-name:var(--font-editorial)] text-5xl font-extrabold"
-                  style={{ color: i === 0 ? "var(--color-accent-cyan)" : "var(--color-text-tertiary)" }}
-                >
+        <div className="vc-r3">
+          {STEPS.map((s) => (
+            <div key={s.n} className="v2-card vc-karta">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <span className="text-[40px] font-extrabold leading-none tabular-nums text-[var(--pm-g)] [font-family:var(--pm-display)]">
                   {s.n}
                 </span>
-                <span
-                  className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.3em]"
-                  style={{ color: "var(--color-accent-violet)" }}
-                >
+                <span className="rounded-lg bg-[var(--pm-mark)] px-3 py-1.5 text-[14px] font-bold leading-tight text-[var(--pm-g-d)]">
                   {s.tag}
                 </span>
               </div>
-              <h3 className="mt-6 font-[family-name:var(--font-editorial)] text-xl font-bold text-[var(--color-text-primary)]">
-                {s.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                {s.body}
-              </p>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
             </div>
           ))}
         </div>
