@@ -1,0 +1,77 @@
+// Близкият план: какво пише на малкия етикет, когато докоснеш мебел в
+// разходката. Материалът (и марката, ако идва от каталога) е от проекта;
+// нищо не се измисля: няма ли марка, пише се само материалът.
+
+import type { MatKlyuch, MaterialInfo, Mebel, MebelVid } from "./tipove";
+import { ROLI, STILOVE, type StilId } from "./stil3d";
+
+export type BlizakEtiket = { zaglavie: string; redove: { rolya: string; ime: string; marka?: string }[] };
+
+const IME: Record<MebelVid, string> = {
+  leglo: "Легло",
+  detskoLeglo: "Легло",
+  noshtnoShkafche: "Нощно шкафче",
+  garderob: "Гардероб",
+  divan: "Диван",
+  holnaMasa: "Холна маса",
+  tvShkaf: "ТВ стена",
+  trapezMasa: "Трапезна маса",
+  stol: "Стол",
+  biuro: "Бюро",
+  kuhnyaDolen: "Кухня · долен ред",
+  kuhnyaGoren: "Кухня · горен ред",
+  kolona: "Кухня · колона",
+  ostrov: "Кухненски остров",
+  toaletna: "Стенна тоалетна",
+  mivkaBanya: "Шкаф с мивка",
+  ogledalo: "Огледало с LED",
+  dush: "Душ зона",
+  peralnya: "Пералня",
+  boiler: "Бойлер",
+  kilim: "Килим",
+  lampaVisyashta: "Лампа",
+  lampaPodova: "Лампион",
+  rastenie: "Растение",
+  kupichki: "Купичките на кучето",
+  shkafKoridor: "Шкаф в коридора",
+  zakachalka: "Закачалка",
+  polica: "Рафтове",
+  kamina: "Камина",
+};
+
+// Кои материали се виждат по мебела (освен mat и mat2).
+const OSHTE: Partial<Record<MebelVid, MatKlyuch[]>> = {
+  kuhnyaDolen: ["plot", "metalMebeli"],
+  kuhnyaGoren: ["metalMebeli"],
+  kolona: ["metalMebeli"],
+  ostrov: ["plot", "metalMebeli"],
+  garderob: ["metalMebeli"],
+  leglo: ["zavivka"],
+  dush: ["plochkiStena", "metalSmesitel"],
+  mivkaBanya: ["metalSmesitel"],
+};
+
+export function etiketZaMebel(m: Mebel, mat: Partial<Record<MatKlyuch, MaterialInfo>>, stilId: StilId): BlizakEtiket | null {
+  if (m.vid === "rastenie" || m.vid === "kupichki" || m.vid === "lampaVisyashta") return null;
+  const st = STILOVE[stilId];
+  const redove: BlizakEtiket["redove"] = [];
+  const vidyani = new Set<string>();
+  const dobavi = (k: MatKlyuch | undefined) => {
+    const info = k ? mat[k] : undefined;
+    if (!k || !info || vidyani.has(info.ime)) return;
+    vidyani.add(info.ime);
+    let ime = info.ime;
+    let rolya = ROLI[k] ?? "Материал";
+    if (k === "metalMebeli") {
+      rolya = "Дръжка";
+      ime = `${st.drazhkaIme.split(",")[0]} · ${info.ime}`;
+    } else if ((k === "frontDolen" || k === "frontGoren") && m.vid !== "garderob") ime = `${st.frontIme} · ${info.ime}`;
+    redove.push({ rolya, ime, marka: info.marka });
+  };
+  if (m.vid === "kamina") redove.push({ rolya: "Облицовка", ime: "Естествен камък, редена зидария (примерно)" });
+  else dobavi(m.mat);
+  dobavi(m.mat2);
+  for (const k of OSHTE[m.vid] ?? []) dobavi(k);
+  if (!redove.length) return null;
+  return { zaglavie: IME[m.vid], redove: redove.slice(0, 4) };
+}

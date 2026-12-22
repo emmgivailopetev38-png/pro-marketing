@@ -7,7 +7,9 @@
 import * as THREE from "three";
 import { TAVAN, type Vid } from "./danni";
 import type { MatKlyuch, MaterialInfo } from "./tipove";
+import { STILOVE, type StilId } from "./stil3d";
 import { Teksturi, aoTekstura, kotlonTekstura, senkaTekstura, zayavka, type Rolya } from "./teksturi";
+import { fon, kartina, siyanieTekstura, tochkaTekstura, treva } from "./teksturi2";
 
 export type Dop =
   | "fasada"
@@ -36,7 +38,21 @@ export type Dop =
   | "gumena"
   | "tamnoStaklo"
   | "ao"
-  | "senka";
+  | "senka"
+  | "led" // светеща LED лента
+  | "plamak"
+  | "zhar"
+  | "siyanie" // меко топло сияние около LED (добавя се към картината)
+  | "treva"
+  | "nebe"
+  | "kartina1"
+  | "kartina2"
+  | "kartina3"
+  | "oblicovka" // каменната облицовка на камината
+  | "tyul" // тънкото перде
+  | "deking"
+  | "svesht"
+  | "tochka"; // „ела тук“ на пода
 
 export type MatId = MatKlyuch | Dop;
 
@@ -120,11 +136,12 @@ export class Materiali {
   }
 
   // Връща true, ако нещо се е сменило.
-  obnovi(materiali: Partial<Record<MatKlyuch, MaterialInfo>>): boolean {
+  obnovi(materiali: Partial<Record<MatKlyuch, MaterialInfo>>, stilId: StilId = "klasika"): boolean {
     let promyana = false;
+    const kozha = STILOVE[stilId].divan === "kozha";
     for (const k of VSICHKI_KLYUCHOVE) {
       const vid = materiali[k]?.vid ?? RESERVEN;
-      const kluchVid = JSON.stringify(vid);
+      const kluchVid = JSON.stringify(vid) + (k === "divan" && kozha ? "k" : "");
       const star = this.s.get(k);
       if (star && star.vid === kluchVid) continue;
       promyana = true;
@@ -132,14 +149,16 @@ export class Materiali {
       let novTex: string | null = null;
       const bez = BEZ_KARTA.has(k);
       if (!bez) {
-        const rolya: Rolya = TEKSTIL.has(k) ? "tkan" : k === "kilim" ? "kilim" : "obshto";
+        const rolya: Rolya = k === "divan" && kozha ? "kozha" : TEKSTIL.has(k) ? "tkan" : k === "kilim" ? "kilim" : "obshto";
         const z = zayavka(vid, rolya, TAVAN);
         novTex = z.kluch;
         const kom = this.tx.vzemi(z.kluch, z.napravi);
         const imashe = mat.map !== null;
         mat.map = kom.map;
-        mat.bumpMap = kom.bump;
-        mat.bumpScale = vid.tip === "plochka" || vid.tip === "parket" || vid.tip === "lamperia" ? 1.6 : TEKSTIL.has(k) || k === "kilim" ? 1.2 : 0.5;
+        mat.normalMap = kom.norm ?? null;
+        mat.roughnessMap = kom.grub ?? null;
+        const ns = vid.tip === "plochka" || vid.tip === "parket" || vid.tip === "lamperia" ? 1 : TEKSTIL.has(k) || k === "kilim" ? 0.9 : 0.6;
+        mat.normalScale.set(ns, ns);
         mat.color.set(kom.cvetna ? "#ffffff" : cvyatNaVid(vid));
         if (!imashe) mat.needsUpdate = true;
       } else {
@@ -147,10 +166,18 @@ export class Materiali {
       }
       mat.roughness = grubNaVid(vid, k);
       mat.metalness = 0;
+      if (k === "divan") {
+        const f = mat as THREE.MeshPhysicalMaterial;
+        f.roughness = kozha ? 0.5 : mat.roughness;
+        f.sheen = kozha ? 0 : 0.6;
+        f.clearcoat = kozha ? 0.12 : 0;
+        f.clearcoatRoughness = 0.55;
+        f.needsUpdate = true;
+      }
       if (k === "metalSmesitel" || k === "metalMebeli" || k === "uredi") {
         if (vid.tip === "metal") {
           mat.metalness = 1;
-          mat.roughness = Math.max(0.28, vid.grub);
+          mat.roughness = Math.max(0.3, vid.grub);
         } else if (k === "uredi") {
           mat.roughness = 0.3;
           mat.metalness = 0.1;
@@ -192,6 +219,7 @@ export class Materiali {
       });
     }
     if (k === "keramika") return new THREE.MeshStandardMaterial({ color: "#f4f4f1", roughness: 0.24, side: THREE.DoubleSide });
+    if (k === "divan") return new THREE.MeshPhysicalMaterial({ color: "#d0cbc3", roughness: 0.8, sheenColor: new THREE.Color("#fff4e6"), sheenRoughness: 0.6 });
     if (k === "zavesi") return new THREE.MeshStandardMaterial({ color: "#efe9df", roughness: 0.95, side: THREE.DoubleSide });
     return new THREE.MeshStandardMaterial({ color: "#d0cbc3", roughness: 0.8 });
   }
@@ -199,7 +227,7 @@ export class Materiali {
   private sKarta(rolya: Rolya, opcii: THREE.MeshStandardMaterialParameters, bumpScale = 0.6): THREE.MeshStandardMaterial {
     const z = zayavka(RESERVEN, rolya, TAVAN);
     const kom = this.tx.vzemi(z.kluch, z.napravi);
-    return new THREE.MeshStandardMaterial({ ...opcii, map: kom.map, bumpMap: kom.bump, bumpScale });
+    return new THREE.MeshStandardMaterial({ ...opcii, map: kom.map, normalMap: kom.norm, roughnessMap: kom.grub, normalScale: new THREE.Vector2(bumpScale, bumpScale) });
   }
 
   private dopalnitelni() {
@@ -219,12 +247,38 @@ export class Materiali {
     d("saksiya", new THREE.MeshStandardMaterial({ color: "#cfc7bb", roughness: 0.85 }));
     d("pochva", new THREE.MeshStandardMaterial({ color: "#3a2e25", roughness: 1 }));
     // Крушката и абажурът светят съвсем слабо: лампата се чете, без сияние.
-    d("krushka", new THREE.MeshStandardMaterial({ color: "#fbf3e4", emissive: "#ffe2b8", emissiveIntensity: 0.35, roughness: 0.6 }));
-    d("abazhur", this.sKarta("tkan", { color: "#ece5d9", roughness: 0.95, side: THREE.DoubleSide, emissive: "#3a2f22", emissiveIntensity: 0.25 }, 0.8));
+    // Крушките светят топло (2700 K): само те минават прага на сиянието.
+    d("krushka", new THREE.MeshStandardMaterial({ color: "#fbf3e4", emissive: "#ffd9a6", emissiveIntensity: 7, roughness: 0.6 }));
+    d("abazhur", this.sKarta("tkan", { color: "#efe6d6", roughness: 0.95, side: THREE.DoubleSide, emissive: "#ffcf96", emissiveIntensity: 0.55 }, 0.8));
+    d("led", new THREE.MeshStandardMaterial({ color: "#fff1dc", emissive: "#ffd6a0", emissiveIntensity: 2.2, roughness: 0.7 }));
+    d("plamak", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff9a3c").multiplyScalar(3.2), transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide }));
+    d("zhar", new THREE.MeshStandardMaterial({ color: "#2a1a12", emissive: "#ff5a1e", emissiveIntensity: 0.9, roughness: 1 }));
+    const si = siyanieTekstura();
+    const tr = treva();
+    const fn = fon();
+    const tc = tochkaTekstura();
+    this.postoyanni.push(si, tr, fn, tc);
+    d("siyanie", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc98a").multiplyScalar(0.55), map: si, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    d("treva", new THREE.MeshStandardMaterial({ color: "#ffffff", map: tr, roughness: 1 }));
+    d("nebe", new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffffff").multiplyScalar(2.0), map: fn, side: THREE.BackSide, fog: false }));
+    for (const i of [1, 2, 3] as const) {
+      const kt2 = kartina(i);
+      this.postoyanni.push(kt2);
+      d(`kartina${i}`, new THREE.MeshStandardMaterial({ color: "#ffffff", map: kt2, roughness: 0.7 }));
+    }
+    const ob = zayavka({ tip: "kamak", osnova: "#e6d9c3", zhilki: "#b9a888", grub: 0.9 }, "oblicovka", TAVAN);
+    const obk = this.tx.vzemi(ob.kluch, ob.napravi);
+    d("oblicovka", new THREE.MeshStandardMaterial({ color: "#ffffff", map: obk.map, normalMap: obk.norm, roughnessMap: obk.grub, normalScale: new THREE.Vector2(1.6, 1.6), roughness: 0.95 }));
+    d("tyul", this.sKarta("tkan", { color: "#fbf8f2", roughness: 1, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }, 0.4));
+    const dk = zayavka({ tip: "parket", svetlo: "#9a7a58", osnova: "#84674a", tamno: "#5d4733", daskaSh: 0.14, daskaD: 2.4, grub: 0.85 }, "obshto", TAVAN);
+    const dkk = this.tx.vzemi(dk.kluch, dk.napravi);
+    d("deking", new THREE.MeshStandardMaterial({ color: "#ffffff", map: dkk.map, normalMap: dkk.norm, roughnessMap: dkk.grub, roughness: 0.95 }));
+    d("svesht", new THREE.MeshStandardMaterial({ color: "#f3ead8", roughness: 0.6, emissive: "#ffb878", emissiveIntensity: 0.25 }));
+    d("tochka", new THREE.MeshBasicMaterial({ color: "#ffffff", map: tc, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     d("knigi1", new THREE.MeshStandardMaterial({ color: "#8d8273", roughness: 0.85 }));
     d("knigi2", new THREE.MeshStandardMaterial({ color: "#5f6b70", roughness: 0.85 }));
     d("knigi3", new THREE.MeshStandardMaterial({ color: "#b9a88d", roughness: 0.85 }));
-    d("fuga", new THREE.MeshStandardMaterial({ color: "#2e2b28", roughness: 0.9 }));
+    d("fuga", new THREE.MeshStandardMaterial({ color: "#1c1a18", roughness: 0.95 }));
     d("granit", new THREE.MeshStandardMaterial({ color: "#56554f", roughness: 0.7 }));
     const kt = kotlonTekstura();
     this.postoyanni.push(kt);

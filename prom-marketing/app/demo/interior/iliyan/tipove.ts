@@ -276,4 +276,7 @@ export type Scena3DProps = {
   onGreshka: () => void; // няма WebGL или контекстът падна
   onApi?: (api: Scena3DApi | null) => void;
   className?: string;
+  // Как изглежда 3D-то: "klasika" = по рендерите на клиента (по подразбиране),
+  // или стилът на избрания вариант. Сметката и материалите в офертата не зависят от него.
+  stil?: "klasika" | VariantId;
 };

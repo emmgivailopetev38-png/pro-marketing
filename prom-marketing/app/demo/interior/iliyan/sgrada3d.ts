@@ -3,13 +3,18 @@
 // первази по пода, завеси, подове, тавани, меки сенки в ъглите и зоната,
 // в която разходката може да се движи. Само чисти функции.
 
-import { TAVAN, VERANDA, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
+import { TAVAN, VISOCHINA_PLOCHKI, type Otvor, type Pravoagalnik, type StaiaId } from "./danni";
 import type { Proekt, ProektStaia, Stena, StenaOtvor } from "./tipove";
-import { kutiyaS, prizma, sbor, type Sbori, type V3 } from "./geometria";
+import { kutiyaS, sbor, svetovniUv, type Chast, type Sbori, type V3 } from "./geometria";
 import type { MatId } from "./materiali3d";
+import { stil } from "./stil3d";
+import { kriloChasti, postaviKrilo, type VidKrilo } from "./vrati3d";
 
-export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[] };
-export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona };
+export type Zona = { stai: Pravoagalnik[]; plaktni: Pravoagalnik[]; mebeli?: Pravoagalnik[] };
+// Входната врата е отделно (върти се на пантата, когато влизаш в къщата).
+export type VhodnaVrata = { chasti: Chast[]; x: number; z: number; y: number; zatvoreno: number; otvoreno: number };
+type Ekstra = { chasti: Chast[]; vhodna: VhodnaVrata | null };
+export type Sgrada = { steni: Sbori; tavan: Sbori; zona: Zona; chasti: Chast[]; vhodna: VhodnaVrata | null };
 
 const H = TAVAN;
 const E = 1e-4;
@@ -41,23 +46,21 @@ export function postroiSgrada(p: Proekt): Sgrada {
   const steni: Sbori = new Map();
   const tavan: Sbori = new Map();
   const plaktni: Pravoagalnik[] = [];
-  for (const w of p.steni) stena(steni, w, p, plaktni);
+  const ekstra: Ekstra = { chasti: [], vhodna: null };
+  for (const w of p.steni) stena(steni, w, p, plaktni, ekstra);
   podove(steni, tavan, p);
-  // верандата по чертежа: площадка малко под пода
-  const v = VERANDA.r;
-  kutiyaS(steni, [v.x0, -0.04, v.y0], [v.x1, -0.004, v.y1], "kapak");
   // земята около къщата (за изгледа отгоре)
   const cx = (Math.min(...p.stai.map((s) => s.r.x0)) + Math.max(...p.stai.map((s) => s.r.x1))) / 2;
   const cz = (Math.min(...p.stai.map((s) => s.r.y0)) + Math.max(...p.stai.map((s) => s.r.y1))) / 2;
   const R = 30;
   sbor(steni, "zemya").quad([cx - R, -0.012, cz - R], [cx + R, -0.012, cz - R], [cx + R, -0.012, cz + R], [cx - R, -0.012, cz + R], [0, 1, 0]);
   const stai = p.stai.flatMap((s) => (s.chasti.length ? s.chasti : [s.r]));
-  return { steni, tavan, zona: { stai, plaktni } };
+  return { steni, tavan, zona: { stai, plaktni }, chasti: ekstra.chasti, vhodna: ekstra.vhodna };
 }
 
 // ───────── една стена ─────────
 
-function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
+function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[], ekstra: Ekstra) {
   const hor = w.os === "h";
   const a0 = hor ? w.r.x0 : w.r.y0;
   const a1 = hor ? w.r.x1 : w.r.y1;
@@ -134,7 +137,7 @@ function stena(s: Sbori, w: Stena, p: Proekt, plaktni: Pravoagalnik[]) {
   for (const o of otv) {
     const info = p.otvori.find((x) => x.id === o.id);
     if (o.vid === "prozorec" || o.vid === "balkonska") prozorec(o, w, p, hor, c0, c1, kutiya, s, P, N);
-    else vrata(o, info, w, hor, c0, c1, kutiya, s);
+    else vrata(o, info, w, hor, c0, c1, kutiya, ekstra);
   }
 }
 
@@ -195,23 +198,28 @@ function prozorec(
   kutiya(ot - 0.05, d + 0.05, y0 - 0.022, y0 + 0.004, f1, vatr + kam * 0.045, "pervaz");
   kutiya(ot, d, y0 - 0.03, y0 - 0.002, f0, vanka - kam * 0.035, "kapak");
 
-  // завеси
+  // завеси: плътни отстрани + тънко перде по цялата ширина; над плота щора
   const staia = p.stai.find((x) => x.id === w.lice[strana]);
   if (!staia || staia.pod !== "darvo") return;
+  if (o.sil > 0.95) {
+    kutiya(ot - 0.04, d + 0.04, y1 - 0.3, y1 + 0.05, vatr + kam * 0.005, vatr + kam * 0.03, "zavesi");
+    kutiya(ot - 0.04, d + 0.04, y1 - 0.315, y1 - 0.3, vatr + kam * 0.003, vatr + kam * 0.034, "vrata");
+    return;
+  }
   const [e0, e1] = obhvat(staia, hor);
-  const cz = vatr + kam * 0.11;
+  const cz = vatr + kam * 0.1;
   const l0 = Math.max(e0 + 0.03, ot - 0.3);
   const r1 = Math.min(e1 - 0.03, d + 0.3);
-  kutiya(l0, r1, 2.49, 2.51, cz - 0.01, cz + 0.01, "metalMebeli");
-  if (ot + 0.16 - l0 > 0.15) zavesa(s, P, N, l0, ot + 0.16, 0.012, 2.47, cz, kam);
-  if (r1 - (d - 0.16) > 0.15) zavesa(s, P, N, d - 0.16, r1, 0.012, 2.47, cz, kam);
+  const gore = 2.4;
+  kutiya(l0, r1, gore, gore + 0.014, cz - 0.02, cz + 0.02, "metalMebeli");
+  zavesa(s, P, N, l0 + 0.04, r1 - 0.04, 0.02, gore, cz - kam * 0.045, kam, "tyul", 0.012, 0.07);
+  if (ot + 0.16 - l0 > 0.15) zavesa(s, P, N, l0, ot + 0.16, 0.012, gore, cz, kam, "zavesi", 0.026, 0.11);
+  if (r1 - (d - 0.16) > 0.15) zavesa(s, P, N, d - 0.16, r1, 0.012, gore, cz, kam, "zavesi", 0.026, 0.11);
 }
 
 // Нагъната завеса с гладки нормали (гънка на всеки 11 см).
-function zavesa(s: Sbori, P: (a: number, y: number, c: number) => V3, N: (na: number, ny: number, nc: number) => V3, a0: number, a1: number, y0: number, y1: number, c: number, kam: number) {
-  const sb = sbor(s, "zavesi");
-  const per = 0.11;
-  const amp = 0.026;
+function zavesa(s: Sbori, P: (a: number, y: number, c: number) => V3, N: (na: number, ny: number, nc: number) => V3, a0: number, a1: number, y0: number, y1: number, c: number, kam: number, mat: MatId, amp: number, per: number) {
+  const sb = sbor(s, mat);
   const n = Math.max(8, Math.ceil((a1 - a0) / 0.028));
   let pred: [number, number] | null = null;
   for (let i = 0; i <= n; i++) {
@@ -249,7 +257,7 @@ function zavesa(s: Sbori, P: (a: number, y: number, c: number) => V3, N: (na: nu
 
 // ───────── врата: каса, обшивки, крило, дръжки ─────────
 
-function vrata(o: StenaOtvor, info: Otvor | undefined, w: Stena, hor: boolean, c0: number, c1: number, kutiya: KutiyaFn, s: Sbori) {
+function vrata(o: StenaOtvor, info: Otvor | undefined, w: Stena, hor: boolean, c0: number, c1: number, kutiya: KutiyaFn, ekstra: Ekstra) {
   const vhodna = o.vid === "vhodna";
   const mat: MatId = vhodna ? "vhodna" : "vrata";
   const jt = 0.03;
@@ -282,23 +290,25 @@ function vrata(o: StenaOtvor, info: Otvor | undefined, w: Stena, hor: boolean, c
   const tc = -sgn * Math.cos(rot);
   const svyat = (a: number, c: number): [number, number] => (hor ? [a, c] : [c, a]);
   const posoka = (va: number, vc: number): [number, number] => (hor ? [va, vc] : [vc, va]);
-  const [lx, lz] = svyat(aH + da * (L / 2) + ta * (th / 2), cH + dc * (L / 2) + tc * (th / 2));
   const [ux, uz] = posoka(da, dc);
-  prizma(s, lx, lz, ux, uz, L, th, 0.008, vis - jt - 0.003, mat);
-  // дръжки от двете страни
-  const qa = aH + da * (L - 0.075);
-  const qc = cH + dc * (L - 0.075);
-  for (const [lice, znak] of [
-    [0, -1],
-    [th, 1],
-  ] as const) {
-    const [rx, rz] = svyat(qa + ta * (lice + znak * 0.006), qc + tc * (lice + znak * 0.006));
-    prizma(s, rx, rz, ux, uz, 0.05, 0.012, 0.975, 1.025, "metalSmesitel");
-    const [nx, nz] = svyat(qa + ta * (lice + znak * 0.025), qc + tc * (lice + znak * 0.025));
-    prizma(s, nx, nz, ux, uz, 0.018, 0.04, 0.992, 1.008, "metalSmesitel");
-    const [hx, hz] = svyat(qa - da * 0.055 + ta * (lice + znak * 0.045), qc - dc * 0.055 + tc * (lice + znak * 0.045));
-    prizma(s, hx, hz, ux, uz, 0.13, 0.018, 0.991, 1.011, "metalSmesitel");
+  const [tx, tz] = posoka(ta, tc);
+  const k = tx * -uz + tz * ux >= 0 ? 1 : -1;
+  const [hx, hz] = svyat(aH, cH);
+  const st = stil().vrata;
+  const vidK: VidKrilo = vhodna ? "vhodna" : st === "staklo" ? (o.id === "v-dnevna" ? "staklo" : "paneli") : st;
+  const kr = kriloChasti(L, vis - jt - 0.011, th, vidK, mat, "metalSmesitel");
+  for (const c of kr) c.g.translate(0, 0, (k * th) / 2);
+  if (vhodna) {
+    const [ox, oz] = posoka(dirA * Math.cos(1.5), sgn * Math.sin(1.5));
+    ekstra.vhodna = { chasti: kr, x: hx, z: hz, y: 0.008, zatvoreno: Math.atan2(-uz, ux), otvoreno: Math.atan2(-oz, ox) };
+    return;
   }
+  postaviKrilo(kr, hx, hz, ux, uz, 0.008);
+  for (const c of kr) {
+    svetovniUv(c.g);
+    c.svoiUv = true;
+  }
+  ekstra.chasti.push(...kr);
 }
 
 // ───────── подове, тавани, меките ъгли ─────────
