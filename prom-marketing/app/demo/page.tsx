@@ -176,7 +176,9 @@ export default function Page() {
               <p className={st.oshte}>
                 Виж още: <Link href="/rakovodstva">ръководства за AI автоматизация</Link> ·{" "}
                 <Link href="/ai-crm">AI CRM система</Link> · <Link href="/glasov-ai-agent">гласов AI агент</Link> ·{" "}
-                <Link href="/demo/protokol">протокол за пожароизвестяване от телефона</Link>
+                <Link href="/demo/protokol">протокол за пожароизвестяване от телефона</Link> ·{" "}
+                {/* статична страница (public/demo/obshtina), затова обикновен линк */}
+                <a href="/demo/obshtina">AI за общини</a>
               </p>
             </div>
           </div>
