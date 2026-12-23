@@ -10,7 +10,7 @@
 3. **`danni.ts`.** Попълни всяко място в двойни ъглови кавички. `SABITIA` е единственият масив: всички числа се смятат от него. После `page.tsx` и `opengraph-image.tsx`.
 4. **`Uau.tsx`.** Тук отива времето. Тухлите долу + парчето от `UAU.md`. Цветовете са само през променливите.
 5. **Проверка.** `node scripts/demo-kit/proveri.mjs <папка>` · `proveri-demoto.sh` · при пуснат `next dev`: `node scripts/demo-kit/pregled.mjs http://localhost:<порт>/demo/… <папка за снимки>`.
-6. **След качване:** ред в `lib/demo/registar.ts`, после `node scripts/demo-kit/katalog.mjs`. Ново силно уау → ред в `UAU.md`.
+6. **Преди commit:** `node scripts/demo-kit/katalog.mjs` (обновява `KATALOG.md`). Ново силно уау → ред в `UAU.md`. Демо, направено извън задачата `demo-zayavki` → и ред в `lib/demo/registar.ts` (при задачата го записва API-то).
 
 ## Страницата
 ```tsx
@@ -76,3 +76,8 @@ const den = useDen(SABITIA);
 - Подсказка до 18 думи, увод до 30, име на стъпка до 18 знака (по-дългото се реже в бутона на телефона).
 - Да пипнеш всяка настройка и да видиш, че сменя и отчета.
 - Viber на истински iPhone и Android.
+
+## Капани
+- Търговецът: екипно демо внася `TEODOR` (или `IVAYLO`) от `@/components/demo-kit/targovci`; за друг търговец подай свой обект `Targovec`. Партньорско демо никога не внася `targovci.ts`: контактът е `otKontakt(kontakt)`.
+- Подаваш ли `vodach.kompyutar`, първата му стъпка е със същото `id` като първата на `telefon` (иначе отметките на телефона се разминават).
+- Име на фирма в реплика: шаблонен низ с обратни апострофи или маркер `{firma}`, никога `${…}` в двойни кавички (`proveri.mjs` го хваща).

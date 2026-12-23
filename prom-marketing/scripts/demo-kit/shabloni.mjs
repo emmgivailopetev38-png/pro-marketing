@@ -82,7 +82,7 @@ export function danniTs(c) {
   const targovec = p ? "targovec," : "targovec: TEODOR,";
   const s = p ? "${targovec.ime}" : "Теодор";
   const k = p ? "`" : '"';
-  return `import { ${p ? "" : "TEODOR, "}type DemoDanni, type Ekran, type Sabitie${p ? ", type Targovec" : ""} } from "@/components/demo-kit";
+  return `import type { DemoDanni, Ekran, Sabitie${p ? ", Targovec" : ""} } from "@/components/demo-kit";${p ? "" : '\nimport { TEODOR } from "@/components/demo-kit/targovci";'}
 
 /* Данните на демото. Всичко е примерно. SABITIA е единственият масив: екраните, отчетът и картинката се смятат от него. */
 
@@ -92,7 +92,7 @@ export const FIRMA = "«името в лентата на софтуера»";
 export type Den = Sabitie & { ot: string; replika: string; otgovor: string; brojka: number };
 
 export const SABITIA: Den[] = [
-  { chas: "07:34", ot: "«име 1»", replika: "«какво пита»", otgovor: "Здравейте, AI асистентът на ${"${FIRMA}"}. «нещо полезно веднага»", tekst: "«какво стана в системата»", ikona: "✅", brojka: 3 },
+  { chas: "07:34", ot: "«име 1»", replika: "«какво пита»", otgovor: \`Здравейте, AI асистентът на \${FIRMA}. «нещо полезно веднага»\`, tekst: "«какво стана в системата»", ikona: "✅", brojka: 3 },
   { chas: "09:12", ot: "«име 2»", replika: "«какво пита»", otgovor: "«отговорът»", tekst: "«какво стана»", ikona: "✅", brojka: 7 },
   { chas: "11:48", ot: "«име 3»", replika: "«неясна заявка»", otgovor: "«пита пак и предава»", tekst: "«не разбра и предаде на човек»", ikona: "👤", vid: "chovek", brojka: 0 },
   { chas: "16:05", ot: "«име 4»", replika: "«какво пита»", otgovor: "«отговорът»", tekst: "«какво стана»", ikona: "✅", brojka: 4 },

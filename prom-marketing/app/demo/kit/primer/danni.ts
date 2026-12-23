@@ -1,4 +1,5 @@
-import { TEODOR, type DemoDanni, type Ekran, type Sabitie } from "@/components/demo-kit";
+import type { DemoDanni, Ekran, Sabitie } from "@/components/demo-kit";
+import { TEODOR } from "@/components/demo-kit/targovci";
 
 /* Данните на примера. Всичко е измислено. denZa() е единственият източник: екраните, отчетът и картинката се смятат от него. */
 

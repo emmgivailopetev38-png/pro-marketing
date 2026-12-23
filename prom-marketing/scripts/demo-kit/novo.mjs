@@ -26,7 +26,7 @@ for (let i = 0; i < arg.length; i++) {
 }
 const [chie, tema, ime] = poz;
 if (!["ekip", "partnyor"].includes(chie) || !tema || !ime) kray("Ползване: novo.mjs <ekip|partnyor> <tema> <ime> [--slug …] [--vid …] [--shrift …] [--obrashtenie ti|vie] [--kade …]");
-for (const [k, v] of [["tema", tema], ["ime", ime], ["slug", opt.slug ?? "x"]]) if (!/^[a-z][a-z0-9-]*$/.test(v)) kray(`${k} е само с малки латински букви, цифри и тире: „${v}“`);
+for (const [k, v] of [["tema", tema], ["ime", ime], ["slug", opt.slug ?? "x"]]) if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(v)) kray(`${k} е само с малки латински букви, цифри и тире: „${v}“`);
 if (chie === "partnyor" && !opt.slug) kray("За партньор трябва --slug (напр. --slug kamelia)");
 const vid = opt.vid ?? "topla";
 if (!VIDOVE.includes(vid)) kray(`--vid е едно от: ${VIDOVE.join(", ")}`);

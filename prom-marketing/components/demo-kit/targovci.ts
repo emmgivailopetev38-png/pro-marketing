@@ -1,7 +1,7 @@
-import type { DemoKontakt } from "@/app/demo/demo-kontakt";
 import type { Targovec } from "./tipove";
 
-/* Търговците на екипа. За партньорско демо контактът идва от страницата: otKontakt(kontakt). */
+/* Търговците на екипа. Внася се САМО от екипно демо: import { TEODOR } from "@/components/demo-kit/targovci".
+   За партньорско демо контактът идва от страницата: otKontakt(kontakt) от ./kontakt. За друг търговец подай свой обект Targovec. */
 
 export const TEODOR: Targovec = {
   ime: "Теодор",
@@ -18,8 +18,3 @@ export const IVAYLO: Targovec = {
   tel: "+359877399963",
   viber: "viber://chat?number=%2B359877399963",
 };
-
-export const otKontakt = (k: DemoKontakt): Targovec => ({ ime: k.ime, celoIme: k.ime, telefon: k.telefon, tel: k.tel, viber: k.viber });
-
-/** „viber://forward“ с готов текст и линка накрая. */
-export const viberPreprati = (tekst: string, url: string) => `viber://forward?text=${encodeURIComponent(`${tekst} ${url}`)}`;

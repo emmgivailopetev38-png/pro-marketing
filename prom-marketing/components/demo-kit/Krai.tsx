@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useKit } from "./kontekst";
-import { viberPreprati } from "./targovci";
+import { viberPreprati } from "./kontakt";
 import type { DemoDanni } from "./tipove";
 import o from "./osnova.module.css";
 

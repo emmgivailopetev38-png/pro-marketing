@@ -17,5 +17,5 @@ export { Buton, Panel, DveKoloni, Znachka, Pechat, Broyach, Broiki, Chasovnik } 
 export { useDen, type Den } from "./useDen";
 export { useMalkoDvizhenie, useNaTelefon, useVideni, usePoyava, useRedPoRed } from "./kuki";
 export { useKit } from "./kontekst";
-export { TEODOR, IVAYLO, otKontakt } from "./targovci";
+export { otKontakt, viberPreprati } from "./kontakt";
 export type { DemoDanni, Ekran, Stapka, Sabitie, Targovec, KalkulatorDanni, Obrashtenie } from "./tipove";
