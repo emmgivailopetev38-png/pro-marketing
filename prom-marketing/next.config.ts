@@ -106,6 +106,8 @@ const nextConfig: NextConfig = {
         { source: "/velko", destination: "/velko/index.html" },
         // Демото за Арт Сувенири (Бургас) е статична страница — виж /oferta/art-suveniri.
         { source: "/oferta/art-suveniri/demo", destination: "/oferta/art-suveniri/demo/index.html" },
+        // Демото „Община с AI“ (малка и голяма община) е статична страница в public/demo/obshtina.
+        { source: "/demo/obshtina", destination: "/demo/obshtina/index.html" },
       ],
       fallback: [],
     };

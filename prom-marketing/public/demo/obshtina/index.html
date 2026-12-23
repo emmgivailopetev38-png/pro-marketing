@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Община с AI: демо за малка и за голяма община | ProMarketing</title>
+<meta name="description" content="Какво минава през една община и коя част поема AI: 12 направления, приложение за граждани, деловодство, финанси и страница за кмета. Демо за малка и за голяма община, с примерни данни.">
+<link rel="canonical" href="https://promarketing.pw/demo/obshtina">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#edf0f6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:site_name" content="ProMarketing">
+<meta property="og:url" content="https://promarketing.pw/demo/obshtina">
+<meta property="og:title" content="Община с AI: демо за малка и за голяма община">
+<meta property="og:description" content="12 направления, от гишето до бюджета. Приложение за граждани, деловодство, финанси и страница за кмета. Примерни данни.">
+<meta property="og:image" content="https://promarketing.pw/opengraph-image?v=petevai">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Подредба: ляво подравнена „преписка“. Горе лента с превключвател за мащаба, под нея секции в една колона до 1120px. Единственият акцент е синият печат с входящ номер. */
+  --bg:#edf0f6; --paper:#ffffff; --ink:#141b2d; --muted:#566078; --line:#d3d9e6;
+  --stamp:#2440c4; --stamp-soft:#e4e9fb; --on-stamp:#ffffff;
+  --ok:#1b7a52; --ok-soft:#e2f3ea; --warn:#9a5a00; --warn-soft:#fbefd9; --crit:#b3261e; --crit-soft:#fbe5e3;
+  --display:"Sofia Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Sofia Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1320; --paper:#171d2c; --ink:#e9edf7; --muted:#9ba6bf; --line:#2b3550;
+    --stamp:#93a6ff; --stamp-soft:#1f2848; --on-stamp:#0e1320;
+    --ok:#62c99b; --ok-soft:#15302a; --warn:#e6b35c; --warn-soft:#33290f; --crit:#ff8d83; --crit-soft:#3a1c1b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --paper:#171d2c; --ink:#e9edf7; --muted:#9ba6bf; --line:#2b3550;
+  --stamp:#93a6ff; --stamp-soft:#1f2848; --on-stamp:#0e1320;
+  --ok:#62c99b; --ok-soft:#15302a; --warn:#e6b35c; --warn-soft:#33290f; --crit:#ff8d83; --crit-soft:#3a1c1b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.06;margin:0}
+h1{font-size:clamp(2.5rem,6.2vw,4.3rem);font-weight:800}
+h2{font-size:clamp(1.9rem,3.8vw,2.7rem);font-weight:700}
+h3{font-size:1.45rem;font-weight:700}
+h4{font-size:1.1rem;font-weight:700;letter-spacing:.01em}
+p{margin:0}
+a{color:var(--stamp)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.lead{font-size:1.15rem;max-width:62ch;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:.86em}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* лента */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{font:800 1.35rem/1 var(--display);text-decoration:none;color:var(--ink)}
+.bar nav{display:flex;gap:16px;flex:1;flex-wrap:wrap}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:500}
+.bar nav a:hover{color:var(--ink);text-decoration:underline}
+.switch{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.switch button{border:0;background:transparent;padding:8px 16px;font-weight:600;font-size:.95rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+section{padding:56px 0}
+section + section{border-top:1px solid var(--line)}
+.head{display:grid;gap:10px;margin-bottom:28px}
+
+/* начало */
+.hero{padding:44px 0 52px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:start}
+.hero-copy{display:grid;gap:18px}
+.size-line{font-weight:600;font-size:1.05rem}
+.day{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden}
+.day div{padding:12px 12px 10px;border-right:1px solid var(--line);min-width:0}
+.day div:last-child{border-right:0}
+.day b{display:block;font:700 1.7rem/1 var(--display)}
+.day span{font-size:.82rem;color:var(--muted);line-height:1.25;display:block;margin-top:4px}
+.file{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 22px 44px -30px rgba(20,27,45,.5);padding:20px;display:grid;gap:14px}
+.file-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.file-rows{display:grid;gap:0;border-top:1px solid var(--line)}
+.file-rows div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.file-rows div span:first-child{color:var(--muted)}
+.file-rows div span:last-child{text-align:right;font-weight:600}
+.stamp{display:inline-block;font:500 .82rem/1.25 var(--mono);color:var(--stamp);border:2px solid var(--stamp);border-radius:3px;padding:6px 10px;transform:rotate(-2.5deg);white-space:nowrap}
+@media (prefers-reduced-motion: no-preference){
+  .stamp.hit{animation:thump .38s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes thump{from{transform:rotate(-2.5deg) scale(1.7);opacity:.2}to{transform:rotate(-2.5deg) scale(1);opacity:1}}
+}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.route span{padding:3px 9px;border-radius:999px;background:var(--stamp-soft);color:var(--stamp);font-weight:600}
+.route i{font-style:normal;color:var(--muted)}
+
+/* числа */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.fact{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.fact b{font:800 2.4rem/1 var(--display);display:block}
+.fact p{margin-top:6px;max-width:34ch}
+.fact sup a{text-decoration:none;font-weight:600}
+.after{margin-top:22px;max-width:70ch;font-size:1.1rem}
+
+/* направления */
+.reg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:26px;align-items:start}
+.reg-list{display:grid;gap:2px;border-right:1px solid var(--line);padding-right:10px}
+.reg-list button{text-align:left;border:0;border-left:3px solid transparent;background:transparent;padding:9px 12px;border-radius:0 4px 4px 0;line-height:1.25}
+.reg-list button:hover{background:var(--paper)}
+.reg-list button[aria-selected="true"]{border-left-color:var(--stamp);background:var(--stamp-soft);font-weight:700}
+.seg{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:24px;display:grid;gap:18px}
+.flows{display:flex;flex-wrap:wrap;gap:6px}
+.flows span{font-size:.88rem;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--bg)}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px}
+.blk{display:grid;gap:6px;align-content:start;padding-left:14px;border-left:3px solid var(--line)}
+.blk.pain{border-left-color:var(--crit)}
+.blk.in{border-left-color:var(--stamp)}
+.blk.out{border-left-color:var(--stamp)}
+.blk.man{border-left-color:var(--ok)}
+.scale-note{background:var(--bg);border-radius:4px;padding:12px 14px;font-size:.95rem}
+.proof{font-size:.92rem;color:var(--muted)}
+
+/* демо */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tabs button{border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:10px 16px;font-weight:600}
+.tabs button[aria-selected="true"]{border-color:var(--stamp);background:var(--stamp);color:var(--on-stamp)}
+.demo-tag{display:inline-block;border:1px dashed var(--muted);color:var(--muted);border-radius:999px;font-size:.8rem;padding:1px 9px;font-weight:600;vertical-align:middle}
+.panel{display:none}
+.panel.on{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 13px;font-size:.93rem;font-weight:500}
+.chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.btn{border:0;background:var(--stamp);color:var(--on-stamp);border-radius:6px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--stamp);border:1.5px solid var(--stamp)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.pill.wait{background:var(--bg);color:var(--muted)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
+.stack{display:grid;gap:14px}
+
+/* телефон */
+.phone{width:min(350px,100%);border:10px solid var(--ink);border-radius:34px;background:var(--bg);overflow:hidden;justify-self:center}
+.ph-head{padding:12px 14px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ph-head b{display:block;font-size:1rem}
+.ph-head span{font-size:.78rem;color:var(--muted)}
+.chat{height:440px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.94rem;line-height:1.4}
+.m.u{align-self:flex-end;background:var(--stamp);color:var(--on-stamp);border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.h{align-self:flex-start;background:var(--ok-soft);border:1px solid var(--ok);border-bottom-left-radius:4px}
+.m.s{align-self:center;max-width:100%;font-size:.8rem;color:var(--muted);padding:2px 8px;text-align:center}
+.m .att{display:block;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.86rem;font-weight:600;color:var(--ink)}
+.m .photo{display:block;height:74px;border-radius:8px;margin-bottom:6px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 8px,rgba(255,255,255,.12) 8px 16px);font-size:.78rem;padding:6px 8px}
+.ph-act{padding:10px 12px 12px;background:var(--paper);border-top:1px solid var(--line);min-height:64px;display:grid;align-items:center}
+.ph-act .btn{width:100%}
+.ph-act p{font-size:.85rem;color:var(--muted);text-align:center}
+.back{counter-reset:b;display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.back li{counter-increment:b;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:baseline}
+.back li::before{content:counter(b);font:700 .85rem/22px var(--body);width:22px;height:22px;border-radius:50%;background:var(--stamp-soft);color:var(--stamp);text-align:center}
+
+/* деловодство */
+.inbox{display:grid;gap:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);overflow:hidden}
+.inbox button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 14px}
+.inbox button:last-child{border-bottom:0}
+.inbox button[aria-selected="true"]{background:var(--stamp-soft)}
+.inbox b{font-weight:600}
+.inbox small{grid-column:1/-1;color:var(--muted);font-size:.85rem}
+.kv{display:grid;gap:0}
+.kv div{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.kv div span:first-child{color:var(--muted)}
+.note{border-radius:4px;padding:10px 12px;font-size:.93rem}
+.note.warn{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.note.info{background:var(--bg);border-left:3px solid var(--stamp)}
+.note.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.note.crit{background:var(--crit-soft);border-left:3px solid var(--crit)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* финанси */
+.checks{display:grid;gap:0;list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.checks li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--bg);color:var(--muted)}
+.checks li.ok i{background:var(--ok-soft);color:var(--ok)}
+.checks li.bad i{background:var(--crit-soft);color:var(--crit)}
+.checks li.hold i{background:var(--warn-soft);color:var(--warn)}
+.checks li.todo{opacity:.4}
+.checks small{display:block;color:var(--muted);font-size:.88rem}
+.debt{width:100%;border-collapse:collapse;font-size:.95rem}
+.debt th,.debt td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.debt td:nth-child(2){text-align:right;font-weight:700;white-space:nowrap}
+.debt th{font-weight:600;color:var(--muted);font-size:.85rem}
+
+/* кмет */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:4px;align-content:start}
+.tile b{font:800 2.2rem/1 var(--display)}
+.tile span{font-size:.9rem;color:var(--muted);line-height:1.3}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:.93rem}
+.bars i{display:block;height:14px;border-radius:3px;background:var(--stamp)}
+.bars u{text-decoration:none;text-align:right;font-weight:700}
+.todo-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+
+/* гишета */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.sim input[type=range]{width:100%;accent-color:var(--stamp)}
+.sim-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sim label{font-weight:600;display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+
+/* мащаб */
+.tbl-wrap{overflow-x:auto}
+.scale{width:100%;border-collapse:collapse;min-width:640px}
+.scale th,.scale td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+.scale thead th{font:700 1.25rem/1.1 var(--display);border-bottom:2px solid var(--ink)}
+.scale tbody th{font-weight:600;color:var(--muted);width:22%}
+.scale[data-size="s"] td:nth-child(2), .scale[data-size="s"] thead th:nth-child(2),
+.scale[data-size="l"] td:nth-child(3), .scale[data-size="l"] thead th:nth-child(3){background:var(--stamp-soft)}
+
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;gap:6px;align-content:start;border-top:2px solid var(--ink);padding-top:12px}
+.steps li::before{content:counter(s);font:800 2rem/1 var(--display);color:var(--stamp)}
+.law{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+.law div{display:grid;gap:6px;align-content:start}
+.src{margin:0;padding-left:22px;display:grid;gap:8px;font-size:.93rem;max-width:90ch}
+.src a{word-break:break-word}
+.end{background:var(--paper)}
+.end .wrap{display:grid;gap:16px;justify-items:start}
+.contact{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:1.05rem;align-items:center}
+footer{padding:22px 0 40px;font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:880px){
+  .hero-grid,.reg,.two,.sim,.law{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reg-list{display:flex;overflow-x:auto;border-right:0;padding:0 0 8px;gap:6px}
+  .reg-list button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--paper)}
+  .reg-list button[aria-selected="true"]{border-color:var(--stamp)}
+  .blocks{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar nav{display:none}
+  .bar .wrap{justify-content:space-between}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  section{padding:40px 0}
+  .day{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .day div{border-bottom:1px solid var(--line)}
+  .facts,.steps,.sim-out{grid-template-columns:minmax(0,1fr)}
+  .switch button{padding:7px 11px;font-size:.88rem}
+  .bars div{grid-template-columns:110px 1fr 44px}
+  .kv div{grid-template-columns:96px 1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#nachalo">Община с AI</a>
+    <nav aria-label="Раздели">
+      <a href="#napravleniya">Направления</a>
+      <a href="#demo">Демо</a>
+      <a href="#gisheta">Гишета</a>
+      <a href="#mashtab">Мащаб</a>
+      <a href="#zakon">Закон</a>
+    </nav>
+    <div class="switch" role="group" aria-label="Мащаб на общината">
+      <button type="button" data-size="s" aria-pressed="false">Малка община</button>
+      <button type="button" data-size="l" aria-pressed="true">Голяма община</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="nachalo">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Какво минава през една община и коя част поема AI</h1>
+      <p class="lead">12 направления, от гишето до бюджета. За всяко: къде боли, какво се автоматизира вътре и какво вижда гражданинът на телефона си. Сменете мащаба горе и същата система се пренарежда за малка или за голяма община.</p>
+      <p class="size-line" id="sizeLine"></p>
+      <div>
+        <div class="day" id="day"></div>
+        <p class="small muted" style="margin-top:8px">Един обикновен ден. <span class="demo-tag">примерни стойности</span> В истинското внедряване ги сменяме с вашите.</p>
+      </div>
+    </div>
+    <aside class="file" aria-label="Примерна преписка">
+      <div class="file-top">
+        <div>
+          <h3>Заявление за удостоверение за наследници</h3>
+          <p class="small muted">Подадено от телефона в 21:14 ч.</p>
+        </div>
+        <span class="stamp hit" id="heroStamp">вх. № 94-00-1287<br>23.12.2026</span>
+      </div>
+      <div class="file-rows">
+        <div><span>Попълнено от</span><span>регистъра, без преписване</span></div>
+        <div><span>Такса</span><span>платена с карта</span></div>
+        <div><span>Срок по тарифата</span><span>до 3 работни дни</span></div>
+        <div><span>Готово за подпис</span><span>на следващия работен ден, 08:31 ч.</span></div>
+      </div>
+      <div class="route" aria-label="Път на преписката"><span>Гражданин</span><i>към</i><span>AI подготвя</span><i>към</i><span>Служител подписва</span></div>
+      <p class="small muted">Гражданинът свършва всичко от телефона, служителят само проверява, а подписът остава на длъжностното лице.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="chisla">
+  <div class="wrap">
+    <div class="head">
+      <h2>Числата, от които тръгваме</h2>
+      <p class="lead">Данните в този раздел са от държавни доклади и проучвания. Примерните числа са означени навсякъде другаде.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b class="num">265</b><p>общини и 3 041 кметства в страната към 31.12.2025 г.<sup><a href="#i1">1</a></sup></p></div>
+      <div class="fact"><b class="num">28 690</b><p>щатни бройки в общинските и районните администрации.<sup><a href="#i2">2</a></sup></p></div>
+      <div class="fact"><b class="num">197</b><p>общински услуги могат да се заявят електронно през държавния портал във всяка община.<sup><a href="#i2">2</a></sup></p></div>
+      <div class="fact"><b class="num">56 %</b><p>от анкетираните граждани в слабонаселени места не ползват електронните услуги на общината си. Причина номер 1, посочена от 67 %: не знаят какви има.<sup><a href="#i3">3</a></sup></p></div>
+      <div class="fact"><b class="num">432 190</b><p>плащания на местни данъци и такси през държавната система за е-плащане. За цялата страна, за цялата 2024 г.<sup><a href="#i2">2</a></sup></p></div>
+      <div class="fact"><b class="num">13 410</b><p>незаети щатни бройки в цялата администрация. 5 415 от тях стоят празни над 6 месеца.<sup><a href="#i2">2</a></sup></p></div>
+    </div>
+    <p class="after">Електронните услуги ги има, а хората пак чакат на гише: не знаят за тях или ги е страх да не сбъркат формуляра (27 %).<sup><a href="#i3">3</a></sup> Затова тук гражданинът пише с обикновени думи и формулярът се попълва сам. Празните щатове остават празни, затова хората, които са на работа, трябва да спрат да преписват.</p>
+  </div>
+</section>
+
+<section id="napravleniya">
+  <div class="wrap">
+    <div class="head">
+      <h2>12 направления: къде боли и какво поема AI</h2>
+      <p class="lead">Изберете направление. Във всяко е отбелязано и къде решава само човек.</p>
+    </div>
+    <div class="reg">
+      <div class="reg-list" role="tablist" aria-label="Направления" id="segList"></div>
+      <article class="seg" id="segBody" role="tabpanel"></article>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="head">
+      <h2>Пипнете го: 4 екрана от системата</h2>
+      <p class="lead">Натискайте бутоните. Всичко по-долу е с <span class="demo-tag">примерни данни</span> и не е свързано с истинска община.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Екрани" id="sceneTabs">
+      <button type="button" role="tab" data-scene="grazhdanin">Гражданинът</button>
+      <button type="button" role="tab" data-scene="gishe">Гише и деловодство</button>
+      <button type="button" role="tab" data-scene="finansi">Финанси</button>
+      <button type="button" role="tab" data-scene="kmet">Кметът</button>
+    </div>
+
+    <div class="panel" id="p-grazhdanin" role="tabpanel">
+      <div class="two">
+        <div class="stack">
+          <h3>Приложението за граждани</h3>
+          <p>Един разговор вместо 197 формуляра. Същият асистент работи в сайта, във Viber и по телефона с глас.</p>
+          <div class="chips" id="chatChips" role="group" aria-label="Сценарии"></div>
+          <div class="box stack">
+            <h4>Какво става отзад</h4>
+            <ol class="back" id="chatBack"></ol>
+          </div>
+          <p class="small muted">Асистентът казва в първото съобщение, че е изкуствен интелект. Поиска ли човекът служител, разговорът се предава целият.</p>
+        </div>
+        <div class="phone" aria-label="Телефон с чат">
+          <div class="ph-head"><b>Асистент на общината</b><span>Разговаряте с изкуствен интелект</span></div>
+          <div class="chat" id="chat" aria-live="polite"></div>
+          <div class="ph-act" id="chatAct"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-gishe" role="tabpanel">
+      <div class="two">
+        <div class="stack">
+          <h3>Входящи за деня</h3>
+          <p id="inboxLine"></p>
+          <div class="inbox" id="inbox" role="tablist" aria-label="Входящи документи"></div>
+        </div>
+        <div class="box stack" id="docBody" role="tabpanel"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-finansi" role="tabpanel">
+      <div class="two">
+        <div class="stack">
+          <h3>Фактура влиза, AI я проверява</h3>
+          <div class="chips" id="invChips" role="group" aria-label="Фактури"></div>
+          <div class="box" id="invCard"></div>
+          <ul class="checks" id="checks"></ul>
+          <div id="invResult"></div>
+        </div>
+        <div class="stack">
+          <h3>Приходи: кое изтича по давност</h3>
+          <p>По ДОПК местният данък се погасява с 5-годишна давност, която тече от 1 януари на годината след тази, в която е трябвало да се плати. Задълженията за 2021 г. изтичат на 01.01.2027 г., освен ако давността е спряна или прекъсната, например с издаден акт.</p>
+          <div class="box">
+            <table class="debt">
+              <thead><tr><th>Година</th><th>Несъбрани</th><th>Състояние</th></tr></thead>
+              <tbody id="debt"></tbody>
+            </table>
+          </div>
+          <div class="row"><button type="button" class="btn" id="aktBtn">Подготви актовете за 2021 г.</button></div>
+          <div id="aktOut"></div>
+          <p class="small muted">Сроковете за плащане (30 април с 5 % отстъпка, 30 юни, 31 октомври) са по Закона за местните данъци и такси. Преди всеки от тях AI праща напомняне с точната сума и бутон за плащане.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-kmet" role="tabpanel">
+      <div class="stack">
+        <h3>Сутрешната страница на кмета</h3>
+        <p class="small muted"><span class="demo-tag">примерни данни</span> Числата по-долу са измислени за демото и не са на истинска община.</p>
+        <div class="tiles" id="tiles"></div>
+        <div class="two">
+          <div class="box stack">
+            <h4 id="barsTitle"></h4>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="box stack">
+            <h4>Иска решение днес</h4>
+            <ul class="todo-list" id="todo"></ul>
+          </div>
+        </div>
+        <div class="box stack">
+          <h4>Попитайте общината с обикновени думи</h4>
+          <div class="chips" id="qChips" role="group" aria-label="Въпроси"></div>
+          <div class="note info" id="qAns" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gisheta">
+  <div class="wrap">
+    <div class="head">
+      <h2>Каси и гишета: колко часа се освобождават</h2>
+      <p class="lead">Преместете плъзгача: каква част от хората свършват работата си от телефона.</p>
+    </div>
+    <div class="sim">
+      <div class="box">
+        <label for="share"><span>Заявени и платени от телефона</span><span class="num" id="shareVal"></span></label>
+        <input type="range" id="share" min="0" max="80" step="5" value="10">
+        <p class="small muted" style="margin-top:10px">Сметката е проста и я виждате цялата: хора на гише днес при 10 % онлайн, по 7 минути на човек. Смяната на тези две числа с вашето измерване е първата ни стъпка. <span class="demo-tag">симулация</span></p>
+      </div>
+      <div class="sim-out" id="simOut"></div>
+    </div>
+  </div>
+</section>
+
+<section id="mashtab">
+  <div class="wrap">
+    <div class="head">
+      <h2>Една система, два мащаба</h2>
+      <p class="lead">В малката община няколко души вършат всичко, а в голямата много звена не си говорят. Системата е една, различно е откъде започваме.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table class="scale" id="scaleTbl" data-size="l">
+        <thead><tr><th></th><th>Малка община</th><th>Голяма община</th></tr></thead>
+        <tbody>
+          <tr><th>Главната болка</th><td>5 до 10 души вършат всичко. Отсъства ли един, услугата спира.</td><td>Дирекции и райони с отделни опашки, отделни правила и отделни таблици.</td></tr>
+          <tr><th>Започваме от</th><td>Гишето, местните данъци и асистента за граждани.</td><td>Общ вход за всички райони, сигналите и контрола на фактурите.</td></tr>
+          <tr><th>Приложението</th><td>Един асистент в сайта, във Viber и на телефона на общината.</td><td>Мобилно приложение, сайт, телефон 24/7 и екрани в районните центрове.</td></tr>
+          <tr><th>Връзки със системи</th><td>Деловодната система и програмата за местни данъци.</td><td>Плюс счетоводството, ГИС, общинските предприятия и районните деловодства.</td></tr>
+          <tr><th>Права и достъп</th><td>Всеки вижда всичко, което му трябва за работата.</td><td>Роли по дирекции и райони, журнал на всяко действие.</td></tr>
+          <tr><th>Къде стоят данните</th><td>Защитен сървър в ЕС, нает за общината.</td><td>Сървър в центъра за данни на общината или нает в ЕС, по избор.</td></tr>
+          <tr><th>Обучение</th><td>Всички заедно, на живо, с техните преписки.</td><td>По дирекции, с вътрешни обучители от всяко звено.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="vavezhdane">
+  <div class="wrap">
+    <div class="head">
+      <h2>Как се въвежда</h2>
+      <p class="lead">Преглед на 101 случая с AI в местната власт във Великобритания показва, че при много от тях никой не е измерил ефекта.<sup><a href="#i8">8</a></sup> Затова започваме с мерене.</p>
+    </div>
+    <ol class="steps">
+      <li><h4>Оглед и мерене</h4><p>Минаваме през гишето, деловодството и счетоводството. Записваме колко време отива днес за всяко нещо.</p></li>
+      <li><h4>Първите 3 процеса</h4><p>Избираме ги по болката. Пробваме ги със стари преписки със заличени лични данни, преди да тръгнат за гражданите.</p></li>
+      <li><h4>Работа с хората</h4><p>Служителите одобряват всяко действие на AI. Всяка грешка се поправя на място и системата я запомня.</p></li>
+      <li><h4>Разширяване</h4><p>Следващите направления, приложението за граждани и страницата на кмета. Сравняваме с измереното в началото.</p></li>
+    </ol>
+    <p class="after">Навън вече се вижда какво работи. В Милтън Кийнс служителите отчитат 60 до 80 % по-бърза проверка дали заявление за строеж е комплектно (по техни данни).<sup><a href="#i7">7</a></sup> У нас Бургас въвежда AI в администрацията, Враца има виртуален асистент за граждани, Банско има чатбот, а Троян е приел вътрешни правила за работа с AI.<sup><a href="#i2">2</a>, <a href="#i9">9</a></sup></p>
+  </div>
+</section>
+
+<section id="zakon">
+  <div class="wrap">
+    <div class="head">
+      <h2>Закон и сигурност</h2>
+      <p class="lead">AI подготвя, длъжностното лице решава и подписва. Това правило е вградено във всеки екран по-горе.</p>
+    </div>
+    <div class="law">
+      <div><h4>Електронната преписка вече е задължение</h4><p>От 01.07.2026 г. по АПК административният орган създава електронна преписка при всяко искане за индивидуален административен акт.<sup><a href="#i5">5</a></sup> Електронното връчване също става задължително за администрацията.<sup><a href="#i9">9</a></sup> Системата създава преписката сама в момента на входирането.</p></div>
+      <div><h4>Асистентът казва, че е AI</h4><p>Така иска Законодателният акт за AI на ЕС. За употребите с висок риск, като достъп до помощи и услуги или подбор на служители, строгите изисквания важат от 02.12.2027 г.<sup><a href="#i6">6</a></sup> Там AI само подрежда документите.</p></div>
+      <div><h4>Киберсигурност</h4><p>След промените в Закона за киберсигурност от февруари 2026 г. общините са сред съществените субекти, по данни на НСОРБ.<sup><a href="#i9">9</a></sup> Затова има роли, журнал на всяко действие и резервни копия.</p></div>
+      <div><h4>Лични данни</h4><p>Данните остават на сървър в ЕС. ЕГН и адреси не се пращат към публични AI услуги. Всеки достъп до преписка се записва с име и час.</p></div>
+    </div>
+    <p class="small muted" style="margin-top:22px;max-width:80ch">Това не е правен съвет. Преди внедряване всеки процес минава през юриста на общината и длъжностното лице по защита на данните.</p>
+  </div>
+</section>
+
+<section id="iztochnici">
+  <div class="wrap">
+    <div class="head"><h2>Източници</h2></div>
+    <ol class="src">
+      <li id="i1">НСИ, Административно-териториално и териториално деление на Република България към 31.12.2025 г. <a href="https://www.nsi.bg/file/35532/ATTD_RB_2025.pdf">nsi.bg</a></li>
+      <li id="i2">Министерски съвет, Доклад за състоянието на администрацията за 2024 г., приет с Решение № 310 от 14.05.2025 г. <a href="https://gov.bg/files/common/DSA2024%20F.pdf">gov.bg</a></li>
+      <li id="i3">БТПП, Аналитичен доклад за пречките пред дигиталната трансформация в общините, декември 2022 г. Анкетирани са 118 общински служители, 109 представители на бизнеса и 101 граждани от слабонаселени места. <a href="https://www.bcci.bg/bulgarian/projects/Doklad_Digitalni_uslugi_v_obshtinite.pdf">bcci.bg</a></li>
+      <li id="i4">Бюджет на Община Пловдив за 2026 г.: над 400 млн. €, приет с 33 гласа „за“ и 17 „против“. Двете публикации от 17.09.2026 г. дават 403,6 млн. € и близо 402 млн. €. <a href="https://trafficnews.bg/plovdiv/mestniiat-parlament-prie-rekorden-byudzhet-nad-400-mln-evro-389433/">trafficnews.bg</a>, <a href="https://podtepeto.com/aktualno/byudzhetat-na-plovdiv-za-2026-g-mina-sled-blizo-pet-chasa-debati/">podtepeto.com</a>. Население 319 612 души: НСИ, Преброяване 2021.</li>
+      <li id="i5">Административнопроцесуален кодекс, чл. 29б, изм. ДВ, бр. 63 от 01.08.2025 г., в сила от 01.07.2026 г. <a href="https://montana-adms.justice.bg/upload/140105/APK_01072026.pdf">justice.bg</a></li>
+      <li id="i6">Регламент (ЕС) 2026/1744 за изменение на Законодателния акт за AI. <a href="https://www.europarl.europa.eu/legislative-train/package-digital-package/file-digital-omnibus-on-ai">europarl.europa.eu</a></li>
+      <li id="i7">Local Government Association, Milton Keynes City Council and Valon. <a href="https://www.local.gov.uk/case-studies/milton-keynes-city-council-and-valon-streamlining-planning-ai">local.gov.uk</a></li>
+      <li id="i8">University of Birmingham, AI in local government, април 2026 г. <a href="https://pure-oai.bham.ac.uk/ws/portalfiles/portal/299476707/AI_in_local_government_-_April_2026.pdf">bham.ac.uk</a></li>
+      <li id="i9">НСОРБ, заседание на Постоянната комисия по дигитална и иновативна администрация, 29 април 2026 г. <a href="https://www.namrb.org/en/topical-information/ai-digitalization-and-new-legislative-changes-at-the-center-of-the-namrb-standing-committee-on-digital-and-innovative-administration-meeting-19968">namrb.org</a>. Закон за киберсигурност, изменения от февруари 2026 г.</li>
+      <li>Закон за местните данъци и такси (срокове за плащане и отстъпка) и ДОПК, чл. 171 (давност).</li>
+    </ol>
+  </div>
+</section>
+
+<section class="end" id="kray">
+  <div class="wrap">
+    <h2>Да го видите с вашите документи</h2>
+    <p class="lead">Безплатна консултация, безплатно демо за вашата община и тестов период. Взимаме 3 ваши преписки със заличени лични данни и показваме на живо как минават през системата.</p>
+    <div class="contact">
+      <a class="btn" href="https://promarketing.pw/booking" style="text-decoration:none">Запишете час на promarketing.pw/booking</a>
+      <span>Телефон: <b>0877 399 963</b> (Ивайло Петев)</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Демо на Pro Marketing. Примерни данни. Не е официална страница на община.</span>
+    <span><a href="/demo">Всички демота</a></span>
+    <span>petevai.com · promarketing.pw</span>
+  </div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const nf = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+const eur = (n, d = 0) => { const [a, b] = n.toFixed(d).split('.'); return nf(+a) + (b ? ',' + b : '') + '\u00a0€'; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const state = { size: 'l', seg: 0, scene: 'grazhdanin', chat: 0, doc: 0, inv: 'a', share: 10, q: 0, done: {}, akt: false };
+
+/* ---------- двата мащаба ---------- */
+const P = {
+  s: {
+    line: 'Малка община. Пример: 8 000 жители, 14 населени места, 60 служители. Един човек приема, касира и вдига телефона.',
+    vol: { docs: 45, desk: 70, cash: 40, calls: 60, sig: 4 },
+    inbox: 'Чакат 45 документа. Един деловодител, който днес е и на касата.',
+    invA: 4860, invB: 2160, invBover: 310, leftA: 11300,
+    debt: [[2021, 41200], [2022, 38900], [2023, 52300]], akts: 96,
+    tiles: [['6', 'преписки със срок до края на годината, 1 изтича на 29.12'], ['11', 'отворени сигнала'], ['91 %', 'събрани местни приходи спрямо плана'], ['64', 'души на гише вчера']],
+    barsTitle: 'Отворени преписки по направление',
+    bars: [['Гражданско състояние', 9], ['Местни данъци', 14], ['Устройство на територията', 21], ['Собственост', 7], ['Социални дейности', 5], ['Сигнали', 11]],
+    todo: [['warn', 'Заявление по ЗДОИ изтича на 29.12. Черновата на отговора е готова за подпис.'], ['crit', 'Фактура за 2 160 € надвишава остатъка по договора за осветление с 310 €. Спряна е.'], ['crit', 'Недобори за 2021 г. за 41 200 € се погасяват по давност на 01.01.2027 г. 96 акта чакат подпис.']],
+    qa: [['Колко похарчихме за зимно поддържане?', '38 600 € от 45 000 € по бюджет, 86 %. Източник: счетоводството, дейност 606, § 10-20, към 22.12.2026 г.'], ['Кои преписки са просрочени?', 'Няма просрочени. 1 изтича на 29.12: заявление по ЗДОИ, черновата е готова.'], ['За какво се оплакват най-много този месец?', 'Улично осветление: 5 от 11 отворени сигнала. 3 от тях са за една и съща улица.']]
+  },
+  l: {
+    line: 'Голяма община. Мащаб като Пловдив: 319 612 жители, 6 района, бюджет над 400 млн. € за 2026 г., от които близо 176 млн. € за образование. Данните в екраните са примерни.',
+    vol: { docs: 1600, desk: 2400, cash: 1900, calls: 2800, sig: 210 },
+    inbox: 'Чакат 1 600 документа в 6 районни деловодства и в централното.',
+    invA: 48600, invB: 18400, invBover: 1240, leftA: 113000,
+    debt: [[2021, 2900000], [2022, 3400000], [2023, 4100000]], akts: 6480,
+    tiles: [['184', 'преписки със срок до края на годината, 12 изтичат на 29.12'], ['1 420', 'отворени сигнала'], ['88 %', 'събрани местни приходи спрямо плана'], ['2 310', 'души на гише вчера']],
+    barsTitle: 'Отворени сигнали по район',
+    bars: [['Район 1', 310], ['Район 2', 205], ['Район 3', 190], ['Район 4', 240], ['Район 5', 265], ['Район 6', 210]],
+    todo: [['warn', '12 преписки изтичат на 29.12. 9 от тях са в „Устройство на територията“.'], ['crit', 'Фактура за 18 400 € надвишава остатъка по договора за осветление с 1 240 €. Спряна е.'], ['crit', 'Недобори за 2021 г. за 2,9 млн. € се погасяват по давност на 01.01.2027 г. 6 480 акта чакат подпис.']],
+    qa: [['Колко похарчихме за зимно поддържане?', '1 284 000 € от 1 500 000 € по бюджет, 86 %. Източник: счетоводството, дейност 606, § 10-20, към 22.12.2026 г.'], ['Кои преписки са просрочени?', '7 преписки. 5 са за скици и визи, 2 са отговори по сигнали. Най-старата закъснява с 9 дни.'], ['От кой район има най-много сигнали?', 'Район 1: 310 отворени. Най-често за паркиране и улично осветление.']]
+  }
+};
+
+/* ---------- 12-те направления ---------- */
+const SEG = [
+  { n: 'Гише и деловодство', f: ['заявления', 'жалби и сигнали', 'писма от институции', 'поща от ССЕВ и СЕОС', 'имейли'],
+    pain: 'Всичко се чете и разпределя на ръка. Резолюцията чака подпис, а срокът се помни от един човек.',
+    inn: 'AI чете документа, вади данните, предлага отдел, срок по закон и чернова на отговор. Деловодителят потвърждава с едно натискане.',
+    out: 'Входящ номер на телефона веднага и „къде ми е преписката“ по всяко време.',
+    man: 'Резолюцията и подписът остават на служителя.',
+    s: 'Един деловодител, който е и касиер. AI му спестява четенето и преписването.', l: '6 районни деловодства с обща опашка и общи правила.' },
+  { n: 'Гражданско състояние', f: ['удостоверение за наследници', 'постоянен и настоящ адрес', 'раждане', 'брак', 'смърт', 'семейно положение'],
+    pain: 'Човекът идва 2 пъти: да заяви и да вземе. Служителят преписва данни, които вече са в регистъра.',
+    inn: 'Заявлението се попълва от регистрите. Служителят проверява и подписва електронно.',
+    out: 'Заявява и плаща от телефона. Получава документа в приложението или през ССЕВ.',
+    man: 'Длъжностното лице по гражданско състояние подписва всеки документ.',
+    s: 'Кметските наместници подават заявките на възрастните хора от селата през същия екран.', l: 'Натоварването се разпределя между районите според свободните служители.' },
+  { n: 'Местни данъци и такси', f: ['данък сгради', 'такса смет', 'данък за автомобил', 'патентен данък', 'туристически данък', 'декларации', 'данъчни оценки'],
+    pain: 'Опашки преди 30 април и 30 юни. Стари недобори изтичат по давност, защото никой няма време за актовете.',
+    inn: 'Напомняния преди сроковете, списък на недоборите по давност, готови покани и актове за подпис.',
+    out: '„Колко дължа“ с един въпрос, плащане с карта и разписка на телефона.',
+    man: 'Актовете за задължения ги издава орган по приходите.',
+    s: 'Двама служители спират да звънят на длъжници един по един.', l: 'Хиляди актове на година се подготвят накуп и се подписват по списък.',
+    proof: 'През държавната система за е-плащане за цялата 2024 г. са минали 432 190 плащания на местни данъци и такси за цялата страна.' },
+  { n: 'Финанси и счетоводство', f: ['фактури', 'договори', 'заявки за поемане на задължение', 'платежни нареждания', 'отчети за касовото изпълнение', 'параграфи по ЕБК'],
+    pain: 'Фактурата се въвежда на ръка, после се търсят договорът и остатъкът по параграфа. Отчетите се сглобяват от таблици в последния ден.',
+    inn: 'AI чете фактурата, сверява я с договора и бюджета, предлага параграф и счетоводна статия и подготвя плащането.',
+    out: 'Доставчикът вижда докъде е стигнала фактурата му, без да звъни.',
+    man: 'Предварителният контрол и двата подписа остават както са по закон.',
+    s: 'Главният счетоводител спира да бъде и оператор по въвеждане.', l: 'Второстепенните разпоредители (училища, градини, предприятия) подават по един и същ начин.' },
+  { n: 'Обществени поръчки и договори', f: ['план-график', 'технически спецификации', 'документации', 'оферти', 'договори', 'гаранции'],
+    pain: 'Спецификациите се пишат от нулата. Срокове по договори и гаранции се изпускат.',
+    inn: 'Чернова на документация по ваши минали поръчки, проверка дали офертата е комплектна, календар на договорите с напомняния.',
+    out: 'Фирмите получават отговор на въпрос по обявена поръчка от публичните документи.',
+    man: 'Комисията оценява и класира. AI не класира оферти.',
+    s: 'Един юрист на половин щат покрива поръчките с напомняне преди всеки срок.', l: 'Стотици договори на година с една обща картина кой кога изтича.' },
+  { n: 'Устройство на територията', f: ['скици', 'визи за проектиране', 'разрешения за строеж', 'одобряване на проекти', 'търпимост', 'ПУП'],
+    pain: 'Заявление с липсващ документ се връща след седмици. Главният архитект е тясното място.',
+    inn: 'Проверка за комплектност още при подаването, справка в кадастъра и плана, чернова на скицата или на отказа с мотиви.',
+    out: 'Човекът разбира веднага какво липсва и следи преписката си.',
+    man: 'Главният архитект издава и подписва.',
+    s: 'Архитект по граждански договор идва 2 дни в седмицата и намира всичко подредено.', l: 'Районните архитекти работят по еднакви правила и срокове.',
+    proof: 'В Милтън Кийнс (Англия) служителите отчитат 60 до 80 % по-бърза проверка за комплектност, по техни данни.' },
+  { n: 'Общинска собственост и наеми', f: ['актове за общинска собственост', 'договори за наем', 'търгове', 'тротоарно право', 'пазари', 'земеделска земя'],
+    pain: 'Изтекъл договор или неплатен наем се открива с месеци закъснение. Актовете са на хартия в шкаф.',
+    inn: 'Регистър на всички договори, напомняне преди изтичане, списък на неплатените наеми, търсене в сканираните актове с въпрос.',
+    out: 'Наемателят плаща и подновява от телефона.',
+    man: 'Разпореждането с имот минава през общинския съвет и кмета.',
+    s: 'Земеделската земя и пасищата са на една карта с кой какво дължи.', l: 'Хиляди имоти и договори, разпределени по райони.' },
+  { n: 'Сигнали, чистота, инфраструктура', f: ['дупки', 'улично осветление', 'сметосъбиране', 'паркиране', 'шум', 'бездомни животни'],
+    pain: 'Сигналите идват по телефон, Facebook, имейл и на гише. Никой не връща отговор на човека.',
+    inn: 'Един списък от всички канали. Снимката се разпознава и се праща към звеното или фирмата. Повторенията се обединяват.',
+    out: 'Снимка от телефона, номер на сигнала и съобщение, когато е оправено.',
+    man: 'Инспекторът съставя акта. AI подрежда и напомня.',
+    s: 'Кметът вижда на телефона си кое село от какво се оплаква.', l: 'Карта по райони и по фирми изпълнители: кой колко бързо оправя.' },
+  { n: 'Социални дейности и образование', f: ['прием в ясли и градини', 'първи клас', 'социален патронаж', 'асистентска подкрепа', 'общински жилища', 'еднократни помощи'],
+    pain: 'Родителите звънят за едно и също. Документите се носят на хартия, списъците се правят на ръка.',
+    inn: 'Отговори на честите въпроси денонощно, проверка на подадените документи, графици на патронажа.',
+    out: 'Записване и статус в приложението, напомняне за срокове.',
+    man: 'Кой получава помощ или място решава комисия. По европейския закон това е употреба с висок риск и AI няма думата.',
+    s: 'Патронажът за възрастните хора по селата има маршрут и списък за деня.', l: 'Приемът в градините отговаря на хиляди родители, без телефоните да прегряват.' },
+  { n: 'Общински съвет и наредби', f: ['докладни записки', 'становища на комисии', 'протоколи', 'решения', 'питания', 'наредби'],
+    pain: 'Протоколът от дълга сесия се пише с дни. Старите решения се търсят в PDF файлове по години.',
+    inn: 'Чернова на протокол от записа, чернова на докладна по образец, търсене във всички решения и наредби с въпрос.',
+    out: 'Гражданинът пита какво е решил съветът за улицата му и получава решението с линк.',
+    man: 'Текстовете ги одобряват председателят и юристът.',
+    s: 'Техническият секретар на съвета, който е на още 2 длъжности, получава чернова на протокола и я редактира.', l: 'За сесия като тази за бюджета на Пловдив за 2026 г., минала след около 5 часа дебати, AI подготвя чернова на протокола от записа.' },
+  { n: 'Достъп до информация и срокове', f: ['заявления по ЗДОИ', 'сигнали и предложения по АПК', 'жалби', 'писма от прокуратура', 'писма от областния управител'],
+    pain: 'Пропуснат срок може да доведе до глоба или дело. Един отговор се събира от 3 дирекции.',
+    inn: 'Срокът тръгва сам при входирането. AI събира документите и пише чернова. Ръководителят вижда какво изтича тази седмица.',
+    out: 'Човекът получава отговор навреме и вижда докъде е стигнало искането му.',
+    man: 'Отговорът се подписва от определеното длъжностно лице.',
+    s: 'Секретарят на общината вижда всички срокове на един екран.', l: 'Всяка дирекция вижда своите, секретарят вижда всичките.',
+    proof: 'През 2024 г. гражданите са подали 5 201 сигнала за административното обслужване в цялата администрация.' },
+  { n: 'Хора и вътрешни правила', f: ['отпуски и графици', 'атестации', 'конкурси', 'въвеждане на нов служител', 'заповеди', 'вътрешни правила'],
+    pain: 'Празни щатове. Новият служител учи от колега, а знанието си тръгва с пенсионирането.',
+    inn: 'Вътрешен помощник, който отговаря по вашите наредби и правилници. Чернови на заповеди и план за въвеждане на новите.',
+    out: 'Тук гражданинът не вижда нищо. Усеща го по това, че новият служител знае отговора.',
+    man: 'Оценката на служител и изборът в конкурс са на хора. И това е употреба с висок риск по европейския закон.',
+    s: 'Когато единственият човек по дадена услуга е в отпуск, заместникът му има упътване стъпка по стъпка.', l: 'Нов служител в район получава същите правила като в централната администрация.',
+    proof: 'В цялата администрация незаетите бройки са 13 410, а текучеството за 2024 г. е 8,24 %.' }
+];
+
+/* ---------- сценарии в приложението ---------- */
+const u = t => ({ k: 'u', t }), a = (t, x) => ({ k: 'a', t, x }), s = t => ({ k: 's', t }), h = t => ({ k: 'h', t }), w = t => ({ k: 'w', t });
+const CHAT = [
+  { n: 'Удостоверение за наследници',
+    back: ['Търси акта за смърт в регистъра на населението.', 'Попълва заявлението с наследниците по регистър.', 'Взима таксата през виртуален ПОС.', 'Входира преписката в деловодната система.', 'Чака подпис от длъжностното лице. Без него документ не излиза.'],
+    st: [u('Трябва ми удостоверение за наследници на баща ми.'), a('Съболезнования. В регистъра намирам акта за смърт от 14.11.2026 г. Наследниците по регистър са трима: Вие, сестра Ви и брат Ви. Така ли е?'), w('Да, така е'), u('Да, така е.'), a('Попълних заявлението с данните от регистъра. Таксата е 5,00 €, срокът е до 3 работни дни.', 'Заявление за удостоверение за наследници, попълнено (примерна такса и срок)'), w('Плати 5,00 € с карта'), s('Платено. Вх. № 94-00-1287 от 23.12.2026 г.'), a('Служител от „Гражданско състояние“ ще провери и подпише удостоверението. Ще Ви пиша, щом е готово.'), s('На следващия работен ден, 09:12 ч.'), a('Удостоверението е подписано електронно.', 'Удостоверение за наследници.pdf')] },
+  { n: 'Колко дължа',
+    back: ['Пита програмата за местни данъци за задълженията по ЕГН.', 'Събира ги в една сума с разбивка.', 'Взима плащането и го отразява по партидите.', 'Записва си да напомни догодина преди 30 април.'],
+    st: [u('Колко дължа за апартамента и колата?'), a('За 2026 г. остават: данък сгради 62,40 €, такса смет 88,10 €, данък за автомобила 54,00 €. Общо 204,50 €.'), w('Плати 204,50 €'), s('Платено. Разписката е в „Моите документи“.'), a('Вече нямате задължения. Догодина ще Ви напомня преди 30 април, докато важи отстъпката от 5 %.')] },
+  { n: 'Сигнал със снимка',
+    back: ['Разпознава от снимката какво е: осветление, дупка, контейнер.', 'Взима адреса от телефона и го сверява с картата.', 'Намира, че вече има сигнал за същото, и ги обединява.', 'Праща го на фирмата изпълнител и брои дните.', 'Връща на човека снимка, когато е оправено.'],
+    st: [{ k: 'u', t: 'Лампата пред блок 12 не свети от 3 дни.', photo: 'Снимка: тъмна улична лампа' }, a('Разпознавам улично осветление на ул. „Липа“ 12. За същата лампа вече има 2 сигнала и добавям Вашия към тях. Номерът е С-4471.'), s('Изпратен към фирмата по поддръжка на осветлението'), s('След 6 дни'), a('Лампата е сменена. Екипът прати снимка от мястото.', 'Снимка от екипа, 29.12.2026 г.'), w('Потвърди, че свети'), u('Свети, благодаря.'), s('Сигналът е затворен')] },
+  { n: 'Къде ми е преписката',
+    back: ['Намира преписката по телефонния номер на заявителя.', 'Чете на какъв етап е в деловодната система.', 'Вижда, че е спряла заради липсваща страница, и го казва направо.', 'Приема снимката и я добавя към преписката.'],
+    st: [u('Какво става със скицата ми?'), a('Вх. № 70-00-512 от 16.12.2026 г. Преписката е при главния архитект, етап 3 от 4. Липсва втората страница на нотариалния акт.'), w('Снимай и качи страницата'), s('Качена е 1 страница'), a('Получих я и я добавих към преписката. Срокът остава 30.12.2026 г.')] },
+  { n: 'Искам служител',
+    back: ['Не спори и не задържа човека.', 'Намира кой е дежурен в „Административно обслужване“.', 'Предава му целия разговор, за да не се повтаря.', 'Служителят продължава в същия чат.'],
+    st: [u('Искам да говоря със служител.'), a('Свързвам Ви с дежурния в „Административно обслужване“. Предавам му целия ни разговор, за да не повтаряте.'), s('Разговорът е поет от служител'), h('Здравейте, виждам какво сте писали дотук. С какво да помогна?')] }
+];
+
+/* ---------- входящи документи ---------- */
+const DOCS = [
+  { id: 'zdoi', t: 'Заявление за достъп до информация', from: 'журналист от местна медия, по имейл', num: '94-00-1288', dept: 'Финанси', conf: 'ok',
+    kv: [['Вид', 'заявление по ЗДОИ'], ['Иска', 'разходите за зимно поддържане за 2025 г.'], ['Отдел', 'Финанси, копие до секретаря'], ['Срок', '14 дни по чл. 28 от ЗДОИ, до 06.01.2027 г.']],
+    draft: 'Чернова на решение за достъп, с приложена справка от счетоводството.' },
+  { id: 'shum', t: 'Жалба за шум от заведение', from: 'жител, ръкописна, сканирана на гише', num: '94-00-1289', dept: 'Инспекторат', conf: 'warn',
+    kv: [['Вид', 'сигнал по АПК'], ['Адрес', 'ул. „Липа“ 4'], ['Отдел', 'Инспекторат'], ['Срок', 'до 2 месеца по чл. 121 от АПК, до 23.02.2027 г.']],
+    warn: '2 думи от ръкописа не се четат сигурно. Отбелязани са в текста, прочетете ги Вие.', extra: 'За същия адрес има 3 сигнала от последните 60 дни.',
+    draft: 'Чернова на възлагане за проверка от инспектората във вечерните часове.' },
+  { id: 'oblast', t: 'Писмо от областния управител', from: 'получено през СЕОС', num: '04-00-311', dept: 'Секретар', conf: 'ok',
+    kv: [['Вид', 'искане за справка'], ['Иска', 'готовност за зимния сезон'], ['Отдел', 'Секретар на общината'], ['Срок', '5 работни дни, до 05.01.2027 г.']],
+    extra: 'Срокът е сметнат с празниците: 24, 25, 26 и 28 декември и 1 януари не се броят.',
+    draft: 'Чернова на справка с данните от договора за зимно поддържане.' },
+  { id: 'skica', t: 'Заявление за скица на имот', from: 'подадено през приложението', num: '70-00-518', dept: 'Устройство на територията', conf: 'crit', back: true,
+    kv: [['Вид', 'техническа услуга'], ['Имот', 'намерен в кадастъра'], ['Отдел', 'Устройство на територията'], ['Комплектност', 'липсва документ за собственост']],
+    warn: 'Заявлението не е комплектно. Ако влезе така, ще се върне след седмица.',
+    draft: 'Съобщение до заявителя: какво липсва и как да го снима и качи от телефона.' },
+  { id: 'faktura', t: 'Фактура от доставчик', from: 'получена на имейла на счетоводството', num: '53-00-2207', dept: 'Счетоводство', conf: 'ok',
+    kv: [['Вид', 'фактура'], ['Основание', 'договор № Д-112/2025'], ['Предмет', 'зимно поддържане, декември'], ['Отдел', 'Счетоводство']],
+    draft: 'Отива направо в проверката на фактури. Вижте екрана „Финанси“.' }
+];
+
+/* ---------- фактури ---------- */
+const INV = p => ({
+  a: { n: 'Зимно поддържане, декември', sum: p.invA, doc: 'Д-112/2025',
+    ch: [['ok', 'Прочетена', 'Номер, дата, сума, ДДС и банкова сметка са извадени от PDF файла.'], ['ok', 'Доставчикът съвпада с договор № Д-112/2025', 'Същата фирма, същата сметка като в договора.'], ['ok', 'Остатъкът по договора стига', 'Остават ' + eur(p.leftA) + ' преди тази фактура.'], ['ok', 'Бюджетът стига', 'Дейност 606, § 10-20 „Разходи за външни услуги“.'], ['ok', 'Предложена счетоводна статия', 'Дт 602 Разходи за външни услуги / Кт 401 Задължения към доставчици.'], ['hold', 'Чака хора', 'Предварителен контрол и два подписа. Платежното се подготвя след тях.']],
+    res: ['ok', 'Готова за подпис. Никой не е въвел нито едно число на ръка.'] },
+  b: { n: 'Улично осветление, ноември', sum: p.invB, doc: 'Д-087/2024',
+    ch: [['ok', 'Прочетена', 'Номер, дата, сума, ДДС и банкова сметка са извадени от PDF файла.'], ['ok', 'Доставчикът съвпада с договор № Д-087/2024', 'Същата фирма, същата сметка като в договора.'], ['bad', 'Фактурата е над остатъка по договора', 'Надвишава го с ' + eur(p.invBover) + '. Проверката спира тук.']],
+    res: ['crit', 'Спряна и изпратена на финансовия контрольор с двете възможности: анекс към договора или връщане на доставчика.'] }
+});
+
+/* ---------- рисуване ---------- */
+function renderHero() {
+  const p = P[state.size];
+  $$('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === state.size));
+  $('#sizeLine').textContent = p.line;
+  const v = p.vol;
+  $('#day').innerHTML = [[v.docs, 'входящи документа'], [v.desk, 'души на гише'], [v.cash, 'плащания на каса'], [v.calls, 'обаждания'], [v.sig, 'сигнала']]
+    .map(([n, l]) => `<div><b class="num">${nf(n)}</b><span>${l}</span></div>`).join('');
+  $('#scaleTbl').dataset.size = state.size;
+}
+
+function renderSeg() {
+  const list = $('#segList');
+  list.innerHTML = SEG.map((g, i) => `<button type="button" role="tab" aria-selected="${i === state.seg}" data-i="${i}">${g.n}</button>`).join('');
+  const g = SEG[state.seg];
+  $('#segBody').innerHTML = `
+    <h3>${g.n}</h3>
+    <div><p class="small muted" style="margin-bottom:6px">Минава оттук</p><div class="flows">${g.f.map(x => `<span>${x}</span>`).join('')}</div></div>
+    <div class="blocks">
+      <div class="blk pain"><h4>Къде боли</h4><p>${g.pain}</p></div>
+      <div class="blk in"><h4>Вътре: какво поема AI</h4><p>${g.inn}</p></div>
+      <div class="blk out"><h4>Навън: какво вижда гражданинът</h4><p>${g.out}</p></div>
+      <div class="blk man"><h4>Решава човек</h4><p>${g.man}</p></div>
+    </div>
+    <p class="scale-note"><b>${state.size === 's' ? 'В малка община' : 'В голяма община'}:</b> ${g[state.size]}</p>
+    ${g.proof ? `<p class="proof">${g.proof}</p>` : ''}`;
+}
+
+function renderScene() {
+  $$('#sceneTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.scene === state.scene));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + state.scene));
+}
+
+/* чат */
+let chatRun = 0;
+function bubble(m) {
+  const d = document.createElement('div');
+  d.className = 'm ' + m.k;
+  d.innerHTML = (m.photo ? `<span class="photo">${m.photo}</span>` : '') + m.t + (m.x ? `<span class="att">${m.x}</span>` : '');
+  return d;
+}
+function playChat(from = 0, instant = false) {
+  const run = ++chatRun, sc = CHAT[state.chat], box = $('#chat'), act = $('#chatAct');
+  if (from === 0) box.innerHTML = '';
+  act.innerHTML = '';
+  let i = from;
+  const step = () => {
+    if (run !== chatRun) return;
+    if (i >= sc.st.length) {
+      act.innerHTML = `<button type="button" class="btn ghost" id="chatAgain">Пусни разговора отначало</button>`;
+      $('#chatAgain').onclick = () => playChat(0);
+      return;
+    }
+    const m = sc.st[i];
+    if (m.k === 'w') {
+      act.innerHTML = `<button type="button" class="btn">${m.t}</button>`;
+      const next = i + 1;
+      act.firstChild.onclick = () => playChat(next);
+      return;
+    }
+    box.appendChild(bubble(m));
+    box.scrollTop = box.scrollHeight;
+    i++;
+    (instant || calm) ? step() : setTimeout(step, m.k === 's' ? 450 : 800);
+  };
+  step();
+}
+function renderChat(instant = true) {
+  $('#chatChips').innerHTML = CHAT.map((c, i) => `<button type="button" aria-pressed="${i === state.chat}" data-i="${i}">${c.n}</button>`).join('');
+  $('#chatBack').innerHTML = CHAT[state.chat].back.map(x => `<li>${x}</li>`).join('');
+  playChat(0, instant);
+}
+
+/* деловодство */
+function renderDocs() {
+  const p = P[state.size];
+  const left = DOCS.filter(d => !state.done[d.id]).length;
+  $('#inboxLine').innerHTML = `${p.inbox} Ето 5 от тях. Останали за потвърждение тук: <b>${left}</b>.`;
+  $('#inbox').innerHTML = DOCS.map((d, i) => {
+    const done = state.done[d.id];
+    const pill = done ? `<span class="pill ok">${d.back ? 'Върната за допълване' : 'Разпределена'}</span>` : `<span class="pill wait">Чака</span>`;
+    return `<button type="button" role="tab" aria-selected="${i === state.doc}" data-i="${i}"><b>${d.t}</b>${pill}<small>${d.from}</small></button>`;
+  }).join('');
+  const d = DOCS[state.doc], done = state.done[d.id];
+  const conf = { ok: ['ok', 'Увереност: висока'], warn: ['warn', 'Увереност: средна, иска поглед'], crit: ['crit', 'Некомплектно'] }[d.conf];
+  $('#docBody').innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h4>Какво прочете AI</h4><p class="small muted">${d.t}</p></div>
+      ${done ? `<span class="stamp hit">вх. № ${d.num}<br>23.12.2026</span>` : `<span class="pill ${conf[0]}">${conf[1]}</span>`}
+    </div>
+    <div class="kv">${d.kv.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('')}</div>
+    ${d.warn ? `<p class="note warn">${d.warn}</p>` : ''}
+    ${d.extra ? `<p class="note info">${d.extra}</p>` : ''}
+    <p><b>Подготвено:</b> ${d.draft}</p>
+    ${done
+      ? `<p class="note ok">${d.back ? 'Съобщението е изпратено. Преписката чака липсващия документ и срокът не тече напразно.' : `Входирана и разпределена към „${d.dept}“. Срокът вече се следи.`}</p>`
+      : `<div class="row"><button type="button" class="btn" id="docOk">${d.back ? 'Изпрати съобщението' : 'Потвърди и разпредели'}</button><span class="small muted">Решението е на деловодителя.</span></div>`}`;
+  const ok = $('#docOk');
+  if (ok) ok.onclick = () => { state.done[d.id] = true; renderDocs(); };
+}
+
+/* финанси */
+let finRun = 0;
+function renderFin(animate = false) {
+  const p = P[state.size], inv = INV(p)[state.inv], run = ++finRun;
+  $('#invChips').innerHTML = [['a', 'Фактура 1: всичко е наред'], ['b', 'Фактура 2: има проблем']].map(([k, l]) => `<button type="button" aria-pressed="${k === state.inv}" data-k="${k}">${l}</button>`).join('');
+  $('#invCard').innerHTML = `<div class="row" style="justify-content:space-between"><div><b>${inv.n}</b><p class="small muted">Примерна фирма ЕООД, по договор № ${inv.doc}</p></div><b class="num" style="font:800 1.8rem/1 var(--display)">${eur(inv.sum, 2)}</b></div>`;
+  const ul = $('#checks'), res = $('#invResult');
+  const mark = { ok: '✓', bad: '!', hold: '…' };
+  ul.innerHTML = inv.ch.map(([st, t, d]) => `<li class="${animate && !calm ? 'todo' : st}" data-st="${st}"><i>${animate && !calm ? '' : mark[st]}</i><div><b>${t}</b><small>${d}</small></div></li>`).join('');
+  const showRes = () => { res.innerHTML = `<p class="note ${inv.res[0]}">${inv.res[1]}</p>`; };
+  if (!animate || calm) { showRes(); return; }
+  res.innerHTML = '';
+  const items = [...ul.children];
+  let i = 0;
+  const tick = () => {
+    if (run !== finRun) return;
+    if (i >= items.length) { showRes(); return; }
+    const li = items[i++];
+    li.className = li.dataset.st;
+    li.querySelector('i').textContent = mark[li.dataset.st];
+    setTimeout(tick, 420);
+  };
+  setTimeout(tick, 250);
+}
+function renderDebt() {
+  const p = P[state.size];
+  const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + '\u00a0млн.\u00a0€' : eur(n);
+  $('#debt').innerHTML = p.debt.map(([y, n], i) => `<tr><td>${y}</td><td class="num">${big(n)}</td><td>${i === 0 ? '<span class="pill crit">изтича на 01.01.2027 г.</span>' : `<span class="pill wait">давност на 01.01.${y + 6} г.</span>`}</td></tr>`).join('');
+  $('#aktOut').innerHTML = state.akt ? `<p class="note ok">Готови са ${nf(p.akts)} чернови на актове за установяване на задължения за 2021 г., подредени по сума. Чакат подпис от орган по приходите.</p>` : '';
+}
+
+/* кмет */
+function renderMayor() {
+  const p = P[state.size];
+  $('#tiles').innerHTML = p.tiles.map(([n, l]) => `<div class="tile"><b class="num">${n}</b><span>${l}</span></div>`).join('');
+  $('#barsTitle').textContent = p.barsTitle;
+  const max = Math.max(...p.bars.map(b => b[1]));
+  $('#bars').innerHTML = p.bars.map(([l, n]) => `<div><span>${l}</span><i style="width:${Math.max(4, n / max * 100)}%"></i><u class="num">${nf(n)}</u></div>`).join('');
+  $('#todo').innerHTML = p.todo.map(([c, t]) => `<li class="note ${c}">${t}</li>`).join('');
+  if (state.q >= p.qa.length) state.q = 0;
+  $('#qChips').innerHTML = p.qa.map(([q], i) => `<button type="button" aria-pressed="${i === state.q}" data-i="${i}">${q}</button>`).join('');
+  $('#qAns').textContent = p.qa[state.q][1];
+}
+
+/* гишета */
+function renderSim() {
+  const p = P[state.size], sh = +state.share;
+  $('#share').value = sh;
+  $('#shareVal').textContent = sh + ' %';
+  const total = p.vol.desk / 0.9, desk = total * (1 - sh / 100), hours = desk * 7 / 60, base = p.vol.desk * 7 / 60, freed = base - hours;
+  const fh = x => (Math.abs(x) >= 100 ? nf(x) : x.toFixed(1).replace('.', ','));
+  $('#simOut').innerHTML = `
+    <div class="tile"><b class="num">${nf(desk)}</b><span>души на гише на ден</span></div>
+    <div class="tile"><b class="num">${fh(hours)}</b><span>часа работа на гише на ден</span></div>
+    <div class="tile"><b class="num" style="color:var(--${freed >= 0 ? 'ok' : 'crit'})">${freed >= 0 ? '' : '+'}${fh(Math.abs(freed))}</b><span>${freed >= 0 ? 'часа на ден по-малко спрямо днес' : 'часа на ден повече спрямо днес'}</span></div>`;
+}
+
+function renderAll() {
+  renderHero(); renderSeg(); renderScene(); renderChat(true); renderDocs(); renderFin(false); renderDebt(); renderMayor(); renderSim();
+}
+
+/* ---------- действия ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.size) { state.size = b.dataset.size; state.akt = false; renderAll(); const st = $('#heroStamp'); st.classList.remove('hit'); void st.offsetWidth; st.classList.add('hit'); return; }
+  if (b.closest('#segList')) { state.seg = +b.dataset.i; renderSeg(); if (matchMedia('(max-width:880px)').matches) b.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
+  if (b.dataset.scene) { state.scene = b.dataset.scene; renderScene(); return; }
+  if (b.closest('#chatChips')) { state.chat = +b.dataset.i; renderChat(false); return; }
+  if (b.closest('#inbox')) { state.doc = +b.dataset.i; renderDocs(); return; }
+  if (b.closest('#invChips')) { state.inv = b.dataset.k; renderFin(true); return; }
+  if (b.id === 'aktBtn') { state.akt = true; renderDebt(); return; }
+  if (b.closest('#qChips')) { state.q = +b.dataset.i; renderMayor(); return; }
+});
+$('#share').addEventListener('input', e => { state.share = +e.target.value; renderSim(); });
+
+renderAll();
+
+/* Личният линк от писмата (?k=…): същият маяк като на другите демота, за „Отвори демото“ в картона. */
+(() => {
+  if (navigator.webdriver) return;
+  let s = null; try { s = window.sessionStorage; } catch {}
+  const fromUrl = (new URLSearchParams(location.search).get('k') || '').trim().toLowerCase();
+  const ok = /^[0-9a-f]{8}$/.test(fromUrl);
+  if (ok) s?.setItem('pm_demo_k', fromUrl);
+  const k = ok ? fromUrl : (s?.getItem('pm_demo_k') ?? '');
+  if (!k) return;
+  const path = '/demo/obshtina';
+  let sent = []; try { sent = JSON.parse(s?.getItem('pm_demo_sent') ?? '[]'); } catch {}
+  if (sent.includes(path)) return;
+  setTimeout(() => {
+    if (document.visibilityState !== 'visible') return;
+    sent.push(path); s?.setItem('pm_demo_sent', JSON.stringify(sent));
+    fetch('/api/tracking/demo-view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k, path }), keepalive: true }).catch(() => {});
+  }, 2000);
+})();
+</script>
+</body>
+</html>
