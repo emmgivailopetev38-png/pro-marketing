@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { B2bOffers } from "@/components/ekip/B2bOffers";
-import { DONE_FOR_YOU, OBUCHENIE, PRODAZHBA_PRAVILA, type KatalogItem } from "@/lib/team/oferti-katalog";
+import { DONE_FOR_YOU, OBUCHENIE, PODDRAZHKA, PODDRAZHKA_PRAVILA, PRODAZHBA_PRAVILA, type KatalogItem } from "@/lib/team/oferti-katalog";
+import { chislo, sDds } from "@/lib/team/b2b-oferti";
+import { EK_H2, ekBadge } from "@/components/ekip/ui";
 
 function Item({ it, tone }: { it: KatalogItem; tone: "violet" | "emerald" }) {
   const ring = tone === "violet" ? "border-violet-400/30 bg-violet-500/[0.06]" : "border-emerald-400/30 bg-emerald-500/[0.06]";
@@ -33,6 +35,53 @@ function Item({ it, tone }: { it: KatalogItem; tone: "violet" | "emerald" }) {
   );
 }
 
+/**
+ * „🛡 Поддръжка след изработката“ (23.12.2026) — 200 или 300 €/мес без ДДС:
+ * обновяване на моделите + следене на процесите, а отгоре пакетът киберсигурност.
+ */
+function Poddrazhka() {
+  return (
+    <section className="space-y-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.04] p-4">
+      <div>
+        <h2 className={`${EK_H2} text-emerald-200`}>🛡 Поддръжка след изработката · 200 или 300 €/мес</h2>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          Истинската поддръжка е по-високата: обновяваме моделите, следим процесите, които фирмата ползва, и отгоре е пакетът киберсигурност.
+        </p>
+      </div>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {PODDRAZHKA.map((n) => (
+          <li
+            key={n.id}
+            className={`flex flex-col rounded-2xl border p-4 ${n.star ? "border-emerald-400/50 bg-emerald-400/[0.07] ring-1 ring-emerald-400/30" : "border-white/10 bg-white/[0.03]"}`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-base font-bold leading-snug">{n.title}</p>
+              {n.star && <span className={ekBadge("emerald")}>⭐ с тази водиш</span>}
+            </div>
+            <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-[var(--color-text-secondary)]">
+              {n.what.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-3">
+              <p className="leading-none">
+                <span className="text-3xl font-bold tabular-nums">{chislo(n.monthly)} €</span>
+                <span className="ml-1 text-[11px] text-[var(--color-text-tertiary)]">на месец · без ДДС</span>
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">{chislo(sDds(n.monthly))} € с ДДС</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-text-secondary)]">
+        {PODDRAZHKA_PRAVILA.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** „💼 Оферти и цени“ — правилата отгоре, офертите за фирми (B2B), после двете графи: обучение и Done for You. */
 export function OffersCatalog() {
   return (
@@ -45,6 +94,8 @@ export function OffersCatalog() {
           ))}
         </ul>
       </section>
+
+      <Poddrazhka />
 
       <B2bOffers />
 
