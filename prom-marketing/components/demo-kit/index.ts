@@ -1,0 +1,21 @@
+/* Комплектът за личните демота. Как се ползва: README.md до този файл. */
+export { DemoStranica } from "./DemoStranica";
+export { Nachalo } from "./Nachalo";
+export { Rama } from "./Rama";
+export { Vodach } from "./Vodach";
+export { Sekcia, Chuhme, Nakratko, DnesS, KakSeUchi, Dokazatelstva, Posle, Vaprosi } from "./sekcii";
+export { Kalkulator } from "./Kalkulator";
+export { Krai, DolnaLenta } from "./Krai";
+export { Telefon, Baloni, Pishe, type Balon } from "./Telefon";
+export { OtchetChat, OtchetMini, type RedOtchet } from "./Otchet";
+export { Lenta } from "./Lenta";
+export { DenKontroli } from "./DenKontroli";
+export { TablicaKarti, type Kolona } from "./TablicaKarti";
+export { Nastroika } from "./Nastroika";
+export { PredadenoNaChovek, HvanataGreshka } from "./Doverie";
+export { Buton, Panel, DveKoloni, Znachka, Pechat, Broyach, Broiki, Chasovnik } from "./drebni";
+export { useDen, type Den } from "./useDen";
+export { useMalkoDvizhenie, useNaTelefon, useVideni, usePoyava, useRedPoRed } from "./kuki";
+export { useKit } from "./kontekst";
+export { otKontakt, viberPreprati } from "./kontakt";
+export type { DemoDanni, Ekran, Stapka, Sabitie, Targovec, KalkulatorDanni, Obrashtenie } from "./tipove";
