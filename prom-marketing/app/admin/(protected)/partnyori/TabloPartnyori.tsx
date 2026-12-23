@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
+import { tekstNaGreshka } from "@/lib/supabase/log-greshki";
 import { tabloPartnyori, type TabloPartnyorChisla, type TabloPartnyorRed } from "@/lib/partnyor/tablo-rules";
 
 /**
@@ -13,7 +14,10 @@ import { tabloPartnyori, type TabloPartnyorChisla, type TabloPartnyorRed } from 
  * Няма включени партньори → нищо не се показва.
  */
 export async function TabloPartnyori() {
-  const redove = await zaredi().catch(() => [] as TabloPartnyorRed[]);
+  const redove = await zaredi().catch((e: unknown) => {
+    console.error("[tablo] партньори:", tekstNaGreshka(e));
+    return [] as TabloPartnyorRed[];
+  });
   if (redove.length === 0) return null;
   return (
     <section className="cc-panel p-5" aria-label="Партньори · други канали">

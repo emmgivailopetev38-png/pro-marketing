@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
 import { MAX_GRESHNI_VHODA, VHOD_BLOK_MIN, kodOtBaitove, validenKod } from "./rules";
 import { AFILIAT_COOKIE, AFILIAT_MAX_AGE, izdaiToken, podpisatVazhi, razcheti } from "./session";
@@ -126,6 +127,24 @@ export async function linkoveNa(afiliatId: string): Promise<Link[]> {
     .order("created_at", { ascending: true })
     .limit(300);
   return (data ?? []) as Link[];
+}
+
+/** Всички профили за таблото на Ивайло, без паролите и телефоните. Хвърля при грешка. */
+export async function vsichkiProfili(): Promise<Pick<Afiliat, "id" | "full_name" | "city" | "enabled" | "test" | "last_seen_at" | "created_at">[]> {
+  const sb = createServiceClient();
+  const r = await allRows<Pick<Afiliat, "id" | "full_name" | "city" | "enabled" | "test" | "last_seen_at" | "created_at">>((from, to) =>
+    sb.from("afiliati").select("id, full_name, city, enabled, test, last_seen_at, created_at").order("created_at", { ascending: false }).order("id").range(from, to)
+  );
+  if (r.error) throw new Error(r.error);
+  return r.rows;
+}
+
+/** Кликовете по всички линкове. Хвърля при грешка. */
+export async function vsichkiLinkove(): Promise<Pick<Link, "afiliat_id" | "clicks">[]> {
+  const sb = createServiceClient();
+  const r = await allRows<Pick<Link, "afiliat_id" | "clicks">>((from, to) => sb.from("afiliat_linkove").select("afiliat_id, clicks").order("id").range(from, to));
+  if (r.error) throw new Error(r.error);
+  return r.rows;
 }
 
 /** Линкът и собственикът му по кода; null, ако кодът е невалиден или профилът е спрян. */

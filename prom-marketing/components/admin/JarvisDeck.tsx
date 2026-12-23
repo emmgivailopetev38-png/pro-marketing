@@ -87,7 +87,7 @@ function buildBriefingLines(b: JarvisBriefing, hour: number): string[] {
     lines.push(`Неплатени фактури: ${b.unpaidInvoices} на стойност ${formatMoney(b.unpaidSum, "EUR")}. Следя ги.`);
   }
   if (b.metaUnprocessed > 0) {
-    lines.push(`${b.metaUnprocessed} необработени Meta лида в опашката.`);
+    lines.push(`${b.metaUnprocessed} Meta лийда чакат първо обаждане.`);
   }
   lines.push(`Пайплайн: ${formatMoney(b.pipelineValue, "EUR")} · получени тази година: ${formatMoney(b.receivedYtd, "EUR")}.`);
   return lines;
@@ -334,7 +334,7 @@ export function JarvisDeck({ briefing }: { briefing: JarvisBriefing }) {
         <QuickAction
           href="/admin/leads"
           icon={Inbox}
-          label="Meta лидове (нови)"
+          label="Meta лийдове (нетърсени)"
           value={String(briefing.metaUnprocessed)}
           tone={briefing.metaUnprocessed > 0 ? "alert" : "ok"}
         />

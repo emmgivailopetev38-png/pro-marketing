@@ -1,5 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { ContactRow } from "@/lib/contacts/types";
+import { broiNetarseniMeta } from "@/lib/leads/netarseni";
+import { allRows } from "@/lib/supabase/all-rows";
+import { logGreshki } from "@/lib/supabase/log-greshki";
 import { JarvisDeck, type JarvisBriefing } from "@/components/admin/JarvisDeck";
 import { isDemoViewer } from "@/lib/admin/demo-access";
 import { demoBriefing } from "@/lib/admin/demo-data";
@@ -22,9 +25,12 @@ export default async function AdminJarvisPage() {
   startOfToday.setHours(0, 0, 0, 0);
   const endOfToday = new Date(startOfToday.getTime() + DAY_MS);
 
-  const [contactsRes, bookingsRes, invoicesRes, offersRes, paymentsRes, metaLeadsRes, manualReviewRes] =
+  const [contactsRes, bookingsRes, invoicesRes, offersRes, paymentsRes, manualReviewRes] =
     await Promise.all([
-      supabase.from("contacts").select("id, stage, deal_value_eur, next_followup_at, created_at, full_name"),
+      // На страници: контактите са над 1000, а PostgREST реже тихо и броячите излизат по-малки.
+      allRows<Pick<ContactRow, "id" | "stage" | "source" | "deal_value_eur" | "next_followup_at" | "created_at" | "full_name">>((from, to) =>
+        supabase.from("contacts").select("id, stage, source, deal_value_eur, next_followup_at, created_at, full_name").order("id").range(from, to)
+      ),
       supabase
         .from("bookings")
         .select("id, status, scheduled_at, attendee_name")
@@ -33,14 +39,18 @@ export default async function AdminJarvisPage() {
       supabase.from("invoices").select("id, status, amount_gross"),
       supabase.from("offers").select("status, amount_gross"),
       supabase.from("payments").select("amount, paid_at").gte("paid_at", startOfYearIso),
-      supabase.from("meta_leads").select("id").eq("processed", false),
       supabase.from("manual_review_items").select("id").in("status", ["open", "needs_user", "blocked"]),
     ]);
+  logGreshki("jarvis", {
+    contacts: contactsRes,
+    bookings: bookingsRes,
+    invoices: invoicesRes,
+    offers: offersRes,
+    payments: paymentsRes,
+    manual_review: manualReviewRes,
+  });
 
-  const contacts = (contactsRes.data ?? []) as Pick<
-    ContactRow,
-    "id" | "stage" | "deal_value_eur" | "next_followup_at" | "created_at" | "full_name"
-  >[];
+  const contacts = contactsRes.rows;
   const active = contacts.filter((c) => c.stage !== "lost");
   const overdueFollowups = contacts.filter(
     (c) =>
@@ -91,7 +101,7 @@ export default async function AdminJarvisPage() {
     unpaidInvoices: unpaid.length,
     unpaidSum,
     receivedYtd,
-    metaUnprocessed: (metaLeadsRes.data ?? []).length,
+    metaUnprocessed: broiNetarseniMeta(contacts, now),
     manualReview: (manualReviewRes.data ?? []).length,
   };
 

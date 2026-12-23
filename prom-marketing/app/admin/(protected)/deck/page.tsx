@@ -4,18 +4,23 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { CommandDeck, type DeckBoard } from "@/components/admin/CommandDeck";
 import { isDemoViewer } from "@/lib/admin/demo-access";
 import { DEMO_DECK_STATS } from "@/lib/admin/demo-data";
+import { netarseniOt } from "@/lib/leads/netarseni";
+import { logGreshki } from "@/lib/supabase/log-greshki";
 
 export const dynamic = "force-dynamic";
 
 // Cheap head counts to make the boards feel alive. Every query is wrapped so a
-// single failing table can never take the whole deck down.
+// single failing table can never take the whole deck down. Провалът пише ред в логовете.
 async function safeCount(
-  run: () => PromiseLike<{ count: number | null }>
+  ime: string,
+  run: () => PromiseLike<{ count: number | null; error: unknown }>
 ): Promise<number | null> {
   try {
-    const { count } = await run();
+    const { count, error } = await run();
+    logGreshki("deck", { [ime]: { error } });
     return count ?? null;
-  } catch {
+  } catch (error) {
+    logGreshki("deck", { [ime]: { error } });
     return null;
   }
 }
@@ -28,13 +33,13 @@ export default async function CommandDeckPage() {
   const ACTIVE_PROJECT = ["planned", "in_progress", "waiting_client"];
 
   // Демо достъпът не пипа базата — броячите са измислени (lib/admin/demo-data.ts).
-  const [contacts, upcoming, unprocessed, unpaid, openOffers, activeProjects] = demo ? [null, null, null, null, null, null] : await Promise.all([
-    safeCount(() => supabase.from("contacts").select("*", { count: "exact", head: true }).neq("stage", "lost")),
-    safeCount(() => supabase.from("bookings").select("*", { count: "exact", head: true }).neq("status", "cancelled").gte("scheduled_at", nowIso)),
-    safeCount(() => supabase.from("meta_leads").select("*", { count: "exact", head: true }).eq("processed", false)),
-    safeCount(() => supabase.from("invoices").select("*", { count: "exact", head: true }).in("status", UNPAID)),
-    safeCount(() => supabase.from("offers").select("*", { count: "exact", head: true }).in("status", ["sent", "viewed"])),
-    safeCount(() => supabase.from("projects").select("*", { count: "exact", head: true }).in("status", ACTIVE_PROJECT)),
+  const [contacts, upcoming, netarseni, unpaid, openOffers, activeProjects] = demo ? [null, null, null, null, null, null] : await Promise.all([
+    safeCount("contacts", () => supabase.from("contacts").select("*", { count: "exact", head: true }).neq("stage", "lost")),
+    safeCount("bookings", () => supabase.from("bookings").select("*", { count: "exact", head: true }).neq("status", "cancelled").gte("scheduled_at", nowIso)),
+    safeCount("netarseni", () => supabase.from("contacts").select("*", { count: "exact", head: true }).eq("source", "meta_lead").eq("stage", "lead").gte("created_at", netarseniOt())),
+    safeCount("invoices", () => supabase.from("invoices").select("*", { count: "exact", head: true }).in("status", UNPAID)),
+    safeCount("offers", () => supabase.from("offers").select("*", { count: "exact", head: true }).in("status", ["sent", "viewed"])),
+    safeCount("projects", () => supabase.from("projects").select("*", { count: "exact", head: true }).in("status", ACTIVE_PROJECT)),
   ]);
 
   const s = (v: number | null, label: string) => (v != null ? { value: String(v), label } : null);
@@ -48,7 +53,7 @@ export default async function CommandDeckPage() {
     { key: "invoices", href: "/admin/invoices", label: "Фактури", desc: "Издадени и чакащи плащане", icon: "Receipt", color: "#35c08c", code: "FIN.01", stat: s(unpaid, "неплатени") },
     { key: "accounting", href: "/admin/accounting", label: "Счетоводство", desc: "Приходи, разходи, печалба", icon: "BarChart3", color: "#e5c069", code: "FIN.02", stat: null },
     { key: "recurring", href: "/admin/recurring", label: "Абонаменти", desc: "Повтарящ се месечен приход", icon: "Repeat", color: "#38bdf8", code: "FIN.03", stat: null },
-    { key: "leads", href: "/admin/leads", label: "Meta лидове", desc: "Реклами → входящи лидове", icon: "Inbox", color: "#1877F2", code: "GROWTH.01", stat: s(unprocessed, "необработени") },
+    { key: "leads", href: "/admin/leads", label: "Meta лидове", desc: "Реклами → входящи лидове", icon: "Inbox", color: "#1877F2", code: "GROWTH.01", stat: s(netarseni, "нетърсени") },
     { key: "meta-ads", href: "/admin/meta-ads", label: "Meta анализ", desc: "Разход, лидове, CPL", icon: "LineChart", color: "#e08a3c", code: "GROWTH.02", stat: null },
     { key: "chatbots", href: "/admin/chatbots", label: "Чатботове", desc: "База знания и сесии", icon: "Bot", color: "#9b7bff", code: "AI.01", stat: null },
     { key: "demo", href: "/admin/demo", label: "Demo", desc: "Публични мостри за клиенти", icon: "Clapperboard", color: "#2dd4bf", code: "AI.02", stat: null },
