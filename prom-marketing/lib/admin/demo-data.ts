@@ -36,7 +36,7 @@ export const DEMO_DECK_STATS: Record<string, { value: string; label: string } | 
   invoices: { value: "2", label: "неплатени" },
   accounting: { value: "61 200 €", label: "от началото на годината" },
   recurring: { value: "2 150 €", label: "на месец" },
-  leads: { value: "5", label: "необработени" },
+  leads: { value: "5", label: "нетърсени" },
   "meta-ads": { value: "4,10 €", label: "за лийд" },
   chatbots: { value: "27", label: "разговора днес" },
   demo: null,

@@ -10,6 +10,8 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
+import { logGreshki, tekstNaGreshka } from "@/lib/supabase/log-greshki";
+import { broiNetarseniMeta } from "@/lib/leads/netarseni";
 import {
   CONTACT_STAGES,
   STAGE_COLOR,
@@ -36,6 +38,7 @@ import { loadDashboard } from "@/lib/team/dashboard";
 import type { DashDenRed, DashKpi } from "@/lib/team/dashboard-types";
 import { tabloPoChovek, type TabloChovekRed } from "@/lib/team/tablo-po-chovek";
 import { TabloPartnyori } from "./partnyori/TabloPartnyori";
+import { TabloAfiliati } from "./afiliati/TabloAfiliati";
 import { num, pct } from "@/components/ekip/dashboard/format";
 
 export const dynamic = "force-dynamic";
@@ -151,9 +154,12 @@ export default async function AdminDashboard() {
     .then((r) => r.count ?? 0, () => 0);
   // „Екипът · продажби“ — същите числа като в /ekip/dashboard за последните 7 дни (целият екип,
   // погледът на собственика). Ако нещо гръмне — плочките не се показват, остава само линкът.
-  const ekipPromise = loadDashboard({ viewer: { kind: "owner" }, p: "7d" }).catch(() => null);
+  const ekipPromise = loadDashboard({ viewer: { kind: "owner" }, p: "7d" }).catch((e: unknown) => {
+    console.error("[tablo] екипът:", tekstNaGreshka(e));
+    return null;
+  });
 
-  const [contactsRes, activitiesRes, bookingsRes, metaLeadsRes, invoicesRes, manualReviewRes, paymentsRes, expensesRes, metaReportsRes, gpsRes, recurringRes, offersRes, projectsRes] = await Promise.all([
+  const [contactsRes, activitiesRes, bookingsRes, invoicesRes, manualReviewRes, paymentsRes, expensesRes, metaReportsRes, gpsRes, recurringRes, offersRes, projectsRes] = await Promise.all([
     // Беше select("*") — теглеше и `notes` (свободен текст, може да е дълъг),
     // `phone` и `source_ref` за ВСЕКИ контакт, при положение че таблото не
     // пипа нито едно от тях. Списъкът долу са точно колоните, които се ползват.
@@ -166,6 +172,7 @@ export default async function AdminDashboard() {
           "id, full_name, email, company, stage, source, deal_value_eur, next_followup_at, followup_status, last_heard_from_at, created_at, updated_at"
         )
         .order("updated_at", { ascending: false })
+        .order("id")
         .range(from, to)
     ),
     allRows<{ activity_type: string; occurred_at: string; contact_id: string }>((from, to) =>
@@ -178,13 +185,6 @@ export default async function AdminDashboard() {
         .range(from, to)
     ),
     bookingsPromise,
-    allRows<{ id: string; processed: boolean | null; created_at: string }>((from, to) =>
-      supabase
-        .from("meta_leads")
-        .select("id, processed, created_at")
-        .order("created_at", { ascending: false })
-        .range(from, to)
-    ),
     supabase.from("invoices").select("id, status, amount_gross, due_date, issue_date, contact_id, invoice_type, service_type, currency"),
     supabase.from("manual_review_items").select("id").in("status", ["open", "needs_user", "blocked"]),
     supabase.from("payments").select("invoice_id, amount, paid_at, created_at, match_status"),
@@ -202,6 +202,21 @@ export default async function AdminDashboard() {
     supabase.from("offers").select("status, amount_gross, valid_until"),
     supabase.from("projects").select("status, due_date, amount_gross"),
   ]);
+  // Грешна заявка тук не хвърля, а дава нули: нека поне остави следа в логовете.
+  logGreshki("tablo", {
+    contacts: contactsRes,
+    activities: activitiesRes,
+    bookings: bookingsRes,
+    invoices: invoicesRes,
+    manual_review: manualReviewRes,
+    payments: paymentsRes,
+    expenses: expensesRes,
+    meta_reports: metaReportsRes,
+    gps: gpsRes,
+    recurring: recurringRes,
+    offers: offersRes,
+    projects: projectsRes,
+  });
 
   const pari = await pariPromise;
   const moiNovi = await moiNoviPromise;
@@ -229,7 +244,6 @@ export default async function AdminDashboard() {
     business: string | null;
     meeting_url: string | null;
   }>;
-  const metaLeads = metaLeadsRes.rows;
   const invoices = (invoicesRes.data ?? []) as Array<{
     id: string;
     status: string;
@@ -423,8 +437,8 @@ export default async function AdminDashboard() {
     })
     .slice(0, 5);
 
-  // ── Raw Meta leads waiting ─────────────────────────────────────────────
-  const unprocessedMetaLeads = metaLeads.filter((l) => !l.processed).length;
+  // ── Meta лийдове без нито едно обаждане (последните 30 дни) ─────────────
+  const netarseniMeta = broiNetarseniMeta(allContacts);
 
   // ── Фуния · кохортата от последните 30 дни ─────────────────────────────
   // Смята се от вече заредените контакти и активности — нула нови заявки.
@@ -559,6 +573,9 @@ export default async function AdminDashboard() {
 
         {/* ─── Партньорите · други канали (само сървърът; празно → нищо) ─ */}
         <TabloPartnyori />
+
+        {/* ─── Афилиейтите · препоръчват клиенти (само сървърът; стои винаги) ─ */}
+        <TabloAfiliati />
 
         {/* ─── Моят бизнес — главните числа с мини-тенденции ──────────── */}
         <section aria-label="Моят бизнес">
@@ -861,7 +878,7 @@ export default async function AdminDashboard() {
               <NavChip href="/admin/clients" label="Клиенти" hint="всички контакти" />
               <NavChip href="/admin/new-leads" label="Нови лидове" hint={`72ч · ${newLeads72h}`} />
               <NavChip href="/admin/bookings" label="Срещи" hint={`${upcomingBookings.length} предстоящи`} />
-              <NavChip href="/admin/leads" label="Meta лидове" hint={unprocessedMetaLeads > 0 ? `${unprocessedMetaLeads} необработени` : "обработени"} alert={unprocessedMetaLeads > 0} />
+              <NavChip href="/admin/leads" label="Meta лидове" hint={contactsRes.error ? "не се зареди" : netarseniMeta > 0 ? `${netarseniMeta} нетърсени` : "всички потърсени"} alert={!!contactsRes.error || netarseniMeta > 0} />
               <NavChip href="/admin/email" label="Имейли" hint="прати към клиент" />
               <NavChip href="/admin/ads" label="Реклами" hint="Meta кампании" />
             </BarzoRed>
@@ -934,7 +951,7 @@ function ekipSeriya(key: DashKpi["key"], dni: DashDenRed[]): (number | null)[] {
 
 /** „По човек“ под плочките на екипа — същите EOD числа като /ekip/dashboard, без пари. */
 function EkipPoChovek({ redove }: { redove: TabloChovekRed[] }) {
-  const kol: Array<{ k: keyof Omit<TabloChovekRed, "key" | "ime">; label: string; title: string }> = [
+  const kol: Array<{ k: keyof Omit<TabloChovekRed, "key" | "ime" | "bezRabota">; label: string; title: string }> = [
     { k: "nabirania", label: "Набирания", title: "Всички обаждания" },
     { k: "vdignali", label: "Вдигнали", title: "Човекът е вдигнал" },
     { k: "razgovori", label: "Разговори", title: "Истински разговор" },
@@ -955,11 +972,12 @@ function EkipPoChovek({ redove }: { redove: TabloChovekRed[] }) {
         </thead>
         <tbody>
           {redove.map((r) => (
-            <tr key={r.key} className="border-t border-[var(--color-border-default)]">
+            <tr key={r.key} className={`border-t border-[var(--color-border-default)]${r.bezRabota ? " opacity-60" : ""}`}>
               <td className="py-2 pr-3">
                 <Link href={`/ekip/dashboard?kto=${encodeURIComponent(r.key)}`} className="font-medium text-[var(--color-text-primary)] hover:text-[var(--color-accent-cyan)]">
                   {r.ime}
                 </Link>
+                {r.bezRabota && <span className="ml-1.5 text-[11px] text-[var(--color-text-tertiary)]">без работа за 7 дни</span>}
               </td>
               {kol.map((c) => (
                 <td key={c.k} className="px-2 py-2 text-right font-mono tabular-nums" style={r[c.k] === 0 ? { color: "var(--color-text-tertiary)" } : undefined}>

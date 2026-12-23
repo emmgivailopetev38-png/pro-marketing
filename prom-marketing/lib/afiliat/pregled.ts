@@ -1,5 +1,6 @@
 import "server-only";
 import { allRows } from "@/lib/supabase/all-rows";
+import { logGreshki } from "@/lib/supabase/log-greshki";
 import { createServiceClient } from "@/lib/supabase/service";
 import { meetingFacts } from "@/lib/team/liidove-rules";
 import { phoneKey9 } from "@/lib/team/manager-rules";
@@ -86,7 +87,10 @@ export async function zarediPregled(afiliatId: string | null): Promise<Map<strin
     ids.length && nayStar
       ? allRows<Sreshta>((from, to) =>
           sb.from("bookings").select("status, scheduled_at, attendee_phone, attendee_email").gte("scheduled_at", nayStar).order("scheduled_at").order("id").range(from, to)
-        ).then((r) => r.rows)
+        ).then((r) => {
+          logGreshki("afiliat", { срещи: r });
+          return r.rows;
+        })
       : Promise.resolve([] as Sreshta[]),
   ]);
 
