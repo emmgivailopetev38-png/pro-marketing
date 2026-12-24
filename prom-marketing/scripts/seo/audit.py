@@ -15,9 +15,13 @@
 Какво проверява: заглавия и описания (дължина и повторения), каноничен
 адрес на всяка страница, брой H1, обем текст, sitemap срещу реалните
 страници, robots.txt и достъпа за AI роботите, счупени и липсващи
-вътрешни връзки, структурираните данни и alt текстовете.
+вътрешни връзки, структурираните данни и alt текстовете. От 24.12.2026 и
+клъстерите (стълб ↔ ръководство, връзки в основния текст),
+max-image-preview:large и късите ръководства.
 """
 import json, os, re, sys, html, glob, collections
+
+from _html import osnovno, statiya, tekst, vrazki
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 APP  = os.path.join(ROOT, ".next/server/app")
@@ -225,6 +229,50 @@ for r,t,d,c,n,h1,w,ty in rows:
 for r, h in pages.items():
     for tag in re.findall(r'<img\b[^>]*>', h):
         if 'alt=' not in tag: bad("средно","картинки", f"{r}: <img> без alt")
+
+# ── 7. Клъстерите: стълб ↔ ръководство с връзки в основния текст ──────
+# Менюто и футърът не се броят: те са еднакви навсякъде и не казват на
+# Google кое ръководство към коя услуга принадлежи.
+_klasteri = open(os.path.join(ROOT, "lib/seo/klasteri.ts"), encoding="utf-8").read()
+stalbove = re.findall(r'\{\s*path:\s*"([^"]+)",\s*ime:', _klasteri)
+klaster = dict(re.findall(r'"([a-z0-9-]+)":\s*\{\s*stalb:\s*"([^"]+)"', _klasteri))
+if not stalbove or not klaster:
+    bad("високо","клъстери", "lib/seo/klasteri.ts не се разчита: проверките за връзките не са изпълнени")
+
+for pth in stalbove:
+    if pth not in pages:
+        bad("средно","клъстери", f"{pth}: няма билднат HTML, връзките не са проверени")
+        continue
+    k = {v for v in vrazki(osnovno(pages[pth])) if v.startswith("/rakovodstva/")}
+    if len(k) < 3:
+        bad("високо","стълб → ръководства", f"{pth}: {len(k)} връзки към ръководства в основния текст (трябват 3)")
+
+for r, h in sorted(pages.items()):
+    if not r.startswith("/rakovodstva/"): continue
+    telo = statiya(h)
+    if not telo:
+        bad("високо","ръководства", f"{r}: няма <article>, тялото не е проверено")
+        continue
+    stalb = klaster.get(r.rsplit("/", 1)[1])
+    if not stalb:
+        bad("високо","ръководство → стълб", f"{r}: няма ред в lib/seo/klasteri.ts")
+    elif stalb not in vrazki(osnovno(h)):
+        bad("високо","ръководство → стълб", f"{r}: няма връзка към стълба си {stalb}")
+    v = vrazki(telo) - {r}
+    if len(v) < 2:
+        bad("високо","връзки в статията", f"{r}: {len(v)} вътрешни връзки в тялото (трябват 2)")
+    # Думите в разделите: без въпросите и без подзаглавията (както broiDumi).
+    dumi = len(tekst(re.sub(r"<h2\b.*?</h2>", " ", telo, flags=re.S)).split())
+    if dumi < 700:
+        bad("средно","късо ръководство", f"{r}: {dumi} думи в разделите (под 700)")
+
+# ── 8. Голяма картинка в резултата (Discover и Google Images) ──────────
+# `robots` на страница замества целия коренен, заедно с googleBot.
+for r, h in sorted(pages.items()):
+    meta = re.findall(r'<meta name="(?:robots|googlebot)" content="([^"]*)"', h)
+    if any("noindex" in m for m in meta): continue
+    if not any("max-image-preview:large" in m for m in meta):
+        bad("средно","max-image-preview", f"{r}: индексируема без max-image-preview:large")
 
 # ── Резултат ──────────────────────────────────────────────────────────
 order = {"КРИТИЧНО":0,"високо":1,"средно":2,"ниско":3}
