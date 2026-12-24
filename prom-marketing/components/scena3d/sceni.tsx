@@ -8,6 +8,7 @@ import { klienti, otziv, smetka, video } from "./maket/maketi-g";
 import { mrezhi, obuchenie, partnyor, uspeh, vaucher } from "./maket/maketi-d";
 import { kameri, lichnost, narachnik, sreshta } from "./maket/maketi-e";
 import { borsa, podarak, spisak } from "./maket/maketi-j";
+import { agent, recepcia, stapki, troika, vnedryavane } from "./maket/maketi-s";
 import type { Scena } from "./sceni-tip";
 
 export type Vid3D =
@@ -42,7 +43,13 @@ export type Vid3D =
   | "lichnost"
   | "podarak"
   | "borsa"
-  | "spisak";
+  | "spisak"
+  /* стълбовете (24.12.2026): макет, който показва текста до себе си */
+  | "agent"
+  | "recepcia"
+  | "stapki"
+  | "vnedryavane"
+  | "troika";
 
 export const SCENI: Record<Vid3D, Scena> = {
   chat,
@@ -76,4 +83,9 @@ export const SCENI: Record<Vid3D, Scena> = {
   podarak,
   borsa,
   spisak,
+  agent,
+  recepcia,
+  stapki,
+  vnedryavane,
+  troika,
 };

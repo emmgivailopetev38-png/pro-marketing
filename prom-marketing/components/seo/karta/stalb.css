@@ -1,0 +1,77 @@
+/* Стълбовете (components/seo/PillarPage.tsx): героят, блокът „Ръководства по
+   темата“ и плейърът в /glasov-ai-agent. Класовете .st-* са само за тях. */
+
+/* ── Герой ─────────────────────────────────────────────────────────── */
+.pmA-geroy { overflow-x: clip; }
+.st-geroy { display: grid; gap: 28px; }
+.st-geroy > * { min-width: 0; }
+/* Макетът е без рамка, върху ментов кръг, и може да излиза извън полето си.
+   Видим е веднага: без content-visibility и без изрязване. */
+.st-geroy > .st-scena.s3 { --T: 3.4s; }
+.st-scena.s3 { position: relative; overflow: visible; contain: layout; content-visibility: visible; margin: 0; background: none; }
+.st-scena.s3::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; height: 104%; aspect-ratio: 1; border-radius: 50%; background: var(--pm-mark); opacity: 0.62; transform: translate(-50%, -50%); }
+.pmA-geroy .v2-wrap { position: relative; z-index: 0; }
+.st-vrazka { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--pm-display); font-size: 16px; font-weight: 700; color: var(--pm-g); text-decoration: underline; text-decoration-color: var(--pm-line); text-underline-offset: 5px; }
+.st-vrazka:hover { text-decoration-color: currentColor; }
+
+@media (min-width: 1024px) {
+  .st-geroy { grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr); gap: 24px; align-items: center; }
+  .st-geroy .pmA-butoni > :is(.pm-btn, .pm-btn-sec) { padding-inline: 16px; font-size: 15.5px; white-space: nowrap; }
+  .pmA-geroy .st-geroy .pm-hero-h1 { font-size: clamp(38px, 3.5vw, 50px); }
+  .st-scena.s3 { --s3-v: clamp(430px, 38vw, 540px); width: calc(100% + clamp(0px, 50vw - 560px, 130px)); }
+}
+/* Телефон и таблет: заглавие → макет → бутони → „Накратко“. В HTML редът е друг. */
+@media (max-width: 1023px) {
+  .st-geroy { display: flex; flex-direction: column; gap: 0; }
+  .st-geroy-tekst { display: contents; }
+  .st-geroy-tekst > .v2-eyebrow { align-self: flex-start; }
+  .st-scena.s3 { --s3-v: clamp(236px, 62vw, 400px); order: 1; margin: 14px 0 6px; }
+  .st-geroy-tekst > .pmA-butoni { order: 2; margin-top: 18px; }
+  .st-geroy-tekst > .pmA-nakratko { order: 3; }
+}
+@media (max-width: 559px) { .st-vrazka { justify-content: center; } }
+
+/* ── Ръководства по темата ─────────────────────────────────────────── */
+.st-rak { display: grid; gap: 14px; margin-top: clamp(24px, 3vw, 40px); }
+.st-rak-karta { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; overflow: hidden; border: 1px solid var(--pm-line); border-radius: 14px; background: #fff; color: var(--pm-ink); text-decoration: none; transition: border-color 0.2s; }
+.st-rak-karta:hover { border-color: var(--pm-g); }
+.st-rak-karta:hover h3 { text-decoration: underline; text-decoration-color: var(--pm-g); text-underline-offset: 4px; }
+.st-rak-karta img { display: block; width: 100%; height: 100%; min-height: 104px; object-fit: cover; background: var(--pm-soft); }
+.st-rak-karta > span { display: block; padding: 14px 16px; }
+.st-rak-karta h3 { margin: 0; font-family: var(--pm-display); font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
+.st-rak-karta small { display: block; margin-top: 6px; font-size: 14.5px; color: var(--pm-faint); }
+.st-rak-karta.is-golyama { grid-template-columns: minmax(0, 1fr); }
+.st-rak-karta.is-golyama img { height: auto; aspect-ratio: 16 / 10; }
+.st-rak-karta.is-golyama > span { padding: 18px 20px 20px; }
+.st-rak-karta.is-golyama h3 { font-size: clamp(20px, 0.8vw + 16px, 26px); }
+@media (min-width: 1024px) {
+  .st-rak { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .st-rak-karta { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .st-rak-karta img { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+  .st-rak-karta.is-golyama { grid-row: 1 / 3; grid-template-rows: minmax(0, 1fr) auto; }
+  .st-rak-karta.is-golyama img { height: 100%; aspect-ratio: auto; }
+}
+.st-rak-oshte { display: flex; flex-wrap: wrap; gap: 2px 26px; margin-top: 22px; }
+.st-rak-oshte a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16.5px; font-weight: 600; line-height: 1.35; color: var(--pm-g); text-decoration: underline; text-decoration-color: var(--pm-line); text-underline-offset: 4px; }
+.st-rak-oshte a:hover { text-decoration-color: currentColor; }
+
+/* ── „Чуй как звучи“ ───────────────────────────────────────────────── */
+.st-chuy { scroll-margin-top: 72px; }
+.st-chuy-dva { display: grid; gap: 28px; align-items: center; }
+.st-chuy-video { width: 100%; max-width: 400px; margin: 0 auto; }
+.st-chuy-video video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 18px; background: var(--pm-dark); object-fit: cover; }
+.st-chuy-video figcaption { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--pm-ink); }
+.st-repliki { display: grid; gap: 12px; margin: 0; }
+.st-repliki > div { max-width: 52ch; padding: 14px 18px; border-radius: 16px 16px 16px 4px; background: var(--pm-soft); }
+.st-repliki > .is-ai { margin-left: clamp(0px, 5vw, 56px); border-radius: 16px 16px 4px 16px; background: var(--pm-dark); }
+.st-repliki dt { font-family: var(--pm-display); font-size: 14.5px; font-weight: 800; color: var(--pm-g); }
+.st-repliki dd { margin: 4px 0 0; font-size: 17.5px; line-height: 1.5; color: var(--pm-ink); }
+.st-repliki .is-ai dt { color: var(--pm-mark); }
+.st-repliki .is-ai dd { color: #fff; }
+.st-repliki > .is-kray { padding-block: 4px; background: none; }
+@media (min-width: 900px) {
+  .st-chuy-dva { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px clamp(40px, 6vw, 88px); }
+  .st-chuy-video { grid-column: 1; grid-row: 1 / 3; }
+  .st-chuy-uvod { grid-column: 2; grid-row: 1; align-self: end; }
+  .st-repliki { grid-column: 2; grid-row: 2; align-self: start; }
+}
