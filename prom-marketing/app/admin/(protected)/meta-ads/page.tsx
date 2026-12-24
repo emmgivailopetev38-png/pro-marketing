@@ -2,6 +2,10 @@ import { createServiceClient } from "@/lib/supabase/service";
 import type { MetaAdsReportRow } from "@/lib/crm/types";
 import { KpiCard } from "@/components/admin/KpiCard";
 import { formatMoney, formatDate } from "@/lib/crm/labels";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { MetaAdsGrafiki } from "@/components/admin/viz-marketing/MetaAdsGrafiki";
+import { metaGrupi } from "@/lib/admin/viz-marketing/meta-ads";
+import { denSofia } from "@/lib/viz/format";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +41,8 @@ export default async function MetaAdsPage() {
           Сутрешният анализ от Hermes — структуриран тук. {latestDate ? `Последно: ${formatDate(latestDate)}` : ""}
         </p>
       </header>
+
+      <Pazi chast="Рекламата по дни">{() => <MetaAdsGrafiki {...metaGrupi(rows, denSofia(new Date()))} />}</Pazi>
 
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Hermes чете сутрешния анализ от пощата ти и го праща тук структуриран по отделни Meta акаунти. IVO 1AD и Vanq Biznes/Vanya не се смесват; Vanq е клиентски акаунт от 01.05.2026. {archivedRows > 0 ? `${archivedRows} стари дублиращи справки са архивирани от одита.` : ""}
@@ -76,8 +82,9 @@ export default async function MetaAdsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border-default)]">
-                {rows.map((r) => (
-                  <tr key={r.id} className="align-top">
+                {rows.map((r, i) => (
+                  // id на първия ред за деня: колоните в графиките водят тук
+                  <tr key={r.id} id={rows[i - 1]?.report_date === r.report_date ? undefined : `den-${r.report_date}`} className="scroll-mt-24 align-top">
                     <td className="whitespace-nowrap px-3 py-2 text-xs text-[var(--color-text-tertiary)]">{formatDate(r.report_date)}</td>
                     <td className="px-3 py-2 text-[var(--color-text-primary)]">
                       <div>{r.campaign || "(всички)"}</div>

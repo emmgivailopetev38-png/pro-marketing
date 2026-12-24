@@ -1,0 +1,174 @@
+/* ==========================================================================
+   „Реката“ на /admin (24.12.2026): картата на потока, лентата по етапи,
+   затъмнението за целта и страничното чекмедже. Цветовете са само от токените в
+   admin-vizia.css. Прави се по ширината на контейнера, не на екрана.
+   ========================================================================== */
+
+/* ---------- картата ---------- */
+.reka { container-type: inline-size; }
+.reka-red { display: grid; gap: 16px; }
+.reka-karta { position: relative; min-width: 0; overflow: hidden; border-radius: 18px; background: var(--adm-platno, #051a21); }
+.reka-platno { position: relative; margin: 0 auto; }
+.reka-platno > :is(svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.reka-platno > svg { overflow: visible; }
+.reka-platno > canvas { pointer-events: none; }
+/* краят на поясите се стопява: без панел отрязаният ръб личи върху платното */
+[data-posoka="legnala"] .reka-platno > svg { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent), linear-gradient(transparent, #000 28px calc(100% - 28px), transparent); mask-composite: intersect; }
+.reka-cherta { stroke: var(--viz-ink, #eef7f5); stroke-width: 3; stroke-linecap: round; }
+.reka-cherta[data-suho] { stroke: var(--viz-os, #93b3b8); stroke-dasharray: 1 5; }
+.reka-savezdie circle { fill: color-mix(in srgb, var(--c) 62%, var(--viz-ink, #eef7f5)); }
+.reka-krai > circle:first-child { fill: none; stroke: var(--reka-4, #ffc04d); stroke-width: 2; }
+.reka-krai .t { fill: var(--reka-4, #ffc04d); }
+/* преди да е измерена ширината, на тясно се пази място и нищо не подскача накриво */
+@container (max-width: 719px) {
+  .reka-karta:not([data-izmereno]) { min-height: 860px; }
+  .reka-karta:not([data-izmereno]) > * { visibility: hidden; }
+}
+.reka-prazna { min-height: 220px; align-self: stretch; }
+
+/* ---------- надписите върху картата ---------- */
+.reka-platno :is(.reka-stapka, .reka-rakav, .reka-izt) { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: 1.15; color: var(--viz-ink, #eef7f5); text-decoration: none; border-radius: 12px; }
+.reka-stapka { transform: translateX(-50%); padding-block: 2px 6px !important; text-align: center; }
+.reka-stapka b { display: block; font-family: var(--font-adm-tesen, inherit); font-size: 44px; line-height: 40px; font-weight: 700; letter-spacing: 0.01em; }
+.reka-stapka span { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.reka-stapka small { display: block; margin-top: 2px; font-size: 14px; color: var(--viz-ink-2, #b4cdd0); white-space: nowrap; }
+.reka-stapka[data-nula] b { color: var(--viz-ink-2, #b4cdd0); }
+.reka-rakav { transform: translateX(-50%); text-align: center; padding-bottom: 5px !important; }
+.reka-rakav b { display: block; font-family: var(--font-adm-tesen, inherit); font-size: 28px; line-height: 26px; font-weight: 700; }
+.reka-rakav span { display: block; font-size: 14px; font-weight: 500; color: var(--viz-ink-2, #b4cdd0); white-space: nowrap; }
+.reka-rakav em { display: inline-block; margin: 6px -20px 0; padding: 6px 13px; border-radius: 99px; background: var(--viz-trevoga, #ff7f6b); color: var(--adm-na-trevoga, #2c0a05); font-style: normal; font-size: 14px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+.reka-izt { left: 0; transform: translateY(-50%); display: flex !important; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 0 3px 16px !important; font-size: 15px; }
+.reka-izt span { font-weight: 500; white-space: nowrap; }
+.reka-izt b { font-family: var(--font-adm-tesen, inherit); font-size: 22px; line-height: 22px; font-weight: 700; }
+.reka-izt-broi { position: absolute; top: 4px; transform: translateX(-50%); font-family: var(--font-adm-tesen, inherit); font-size: 20px; line-height: 22px; color: var(--viz-ink, #eef7f5); }
+.reka-platno :is(a, button) { cursor: pointer; }
+.reka-platno :is(a, button):hover { background: color-mix(in srgb, var(--viz-ink, #eef7f5) 9%, transparent); }
+.reka-platno :is(a, button):focus-visible { outline: 3px solid var(--adm-akcent, #3fd0c6); outline-offset: -1px; }
+
+/* изправената: надписите вляво от течението */
+[data-posoka="izpravena"] .reka-stapka { transform: translateX(-100%); text-align: right; padding-right: 4px !important; }
+[data-posoka="izpravena"] .reka-stapka b { font-size: 36px; line-height: 34px; }
+[data-posoka="izpravena"] .reka-stapka span { font-size: 15px; }
+[data-posoka="izpravena"] .reka-rakav em { position: absolute; right: 0; top: 100%; margin: 1px 0 0; }
+.reka-otkade { list-style: none; margin: 0 auto; max-width: 520px; padding: 14px 14px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 15px; color: var(--viz-ink-2, #b4cdd0); position: relative; z-index: 1; /* линиите на дълбочината не минават под легендата */ background: linear-gradient(var(--adm-platno, #051a21) calc(100% - 12px), transparent); }
+.reka-otkade li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.reka-otkade i { flex: none; width: 11px; height: 11px; border-radius: 3px; }
+.reka-otkade b { margin-left: auto; color: var(--viz-ink, #eef7f5); }
+
+/* ---------- бутонът за течението ---------- */
+.reka-deistviya { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reka-spri { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--viz-ink-2, #b4cdd0); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+/* текстът на бутона се подравнява с ръба на рамката */
+.reka-spri:only-child { margin-inline: -12px; }
+.reka-spri:hover { background: var(--adm-posochvane, #1b4a59); color: var(--viz-ink, #eef7f5); }
+.reka-spri:focus-visible { outline: 3px solid var(--adm-akcent, #3fd0c6); outline-offset: 1px; }
+
+/* ---------- парите: отделно поле ---------- */
+.reka-pari { min-width: 0; padding: 4px 0; font-variant-numeric: tabular-nums lining-nums; }
+.reka-pari h4 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--viz-ink, #eef7f5); }
+.reka-pari p { margin: 0; }
+.reka-pari-golyamo { font-family: var(--font-adm-tesen, inherit); font-size: 52px; line-height: 1.05; font-weight: 700; color: var(--adm-zlato-tekst, #ffc04d); white-space: nowrap; }
+.reka-pari-nadpis { font-size: 14px; line-height: 1.35; color: var(--viz-ink-2, #b4cdd0); }
+.reka-pari svg { display: block; width: 100%; height: 120px; margin-top: 16px; border-radius: 6px 6px 0 0; }
+.reka-pari-dolu { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 14px; color: var(--viz-ink-2, #b4cdd0); }
+.reka-pari-dolu p + p { text-align: right; }
+.reka-pari-dolu b { display: block; font-family: var(--font-adm-tesen, inherit); font-size: 28px; line-height: 1.05; color: var(--viz-ink, #eef7f5); white-space: nowrap; }
+.reka-pari-dolu [data-minus], .reka-pari-dolu [data-minus] b { color: var(--adm-trevoga-tekst, #ff9a8a); }
+.reka-pari-prazno { margin-top: 18px !important; padding: 18px 12px; border: 1.5px dashed var(--viz-mrezha, #2a5a68); border-radius: 12px; font-size: 14px; color: var(--viz-ink-2, #b4cdd0); }
+@container (max-width: 979px) {
+  .reka-pari { max-width: 520px; width: 100%; margin: 0 auto; padding-top: 18px; border-top: 1px solid var(--viz-mrezha, #2a5a68); }
+}
+@container (min-width: 980px) {
+  .reka-red[data-pari] { grid-template-columns: minmax(0, 1fr) 204px; gap: 24px; align-items: stretch; }
+  .reka-pari { display: flex; flex-direction: column; }
+  .reka-pari svg { flex: 1 1 130px; min-height: 110px; max-height: 210px; }
+}
+
+/* ---------- лентата по етапи ---------- */
+.lenta { container-type: inline-size; min-width: 0; font-variant-numeric: tabular-nums lining-nums; }
+.lenta-vatre { position: relative; overflow: hidden; border-radius: 16px; background: var(--adm-platno, #051a21); }
+.lenta-cyala { position: absolute; inset: 0 0 auto; width: 100%; display: block; }
+.lenta-rez { display: none; width: 100%; }
+.lenta-cyala { mask-image: linear-gradient(transparent, #000 14px calc(100% - 14px), transparent); }
+.lenta-rez { mask-image: linear-gradient(transparent, #000 7px calc(100% - 7px), transparent); }
+.lenta-etapi { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.lenta-etapi > li { min-width: 0; display: grid; }
+.lenta-etap { position: relative; display: block; width: 100%; min-width: 0; padding: 124px 6px 12px; border: 0; background: none; font: inherit; text-align: left; color: var(--viz-ink, #eef7f5); text-decoration: none; }
+.lenta-tekst { display: block; padding: 8px 8px 9px; border-radius: 10px; border: 2px solid transparent; }
+.lenta-tekst b { display: block; font-family: var(--font-adm-tesen, inherit); font-size: 34px; line-height: 32px; font-weight: 700; }
+.lenta-tekst > span { display: block; font-size: 15px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.lenta-tekst small { display: block; margin-top: 1px; font-size: 14px; line-height: 1.3; color: var(--viz-ink-2, #b4cdd0); }
+.lenta-etap[data-nula] b { color: var(--viz-ink-2, #b4cdd0); }
+:is(a, button).lenta-etap { cursor: pointer; }
+:is(a, button).lenta-etap:hover .lenta-tekst { background: var(--adm-posochvane, #1b4a59); }
+.lenta-etap:focus-visible { outline: 3px solid var(--adm-akcent, #3fd0c6); outline-offset: -3px; border-radius: 14px; }
+/* избраният: рамка, вдигнат фон и отметка, не само цвят */
+.lenta-etap:is([aria-pressed="true"], [aria-current="true"]) .lenta-tekst { background: var(--adm-povdignato, #153e4b); border-color: var(--viz-ink, #eef7f5); }
+/* отметката е до числото: пред името тя го чупеше по средата на думата */
+.lenta-etap:is([aria-pressed="true"], [aria-current="true"]) .lenta-tekst b::after { content: "\00a0✓"; font-size: 18px; line-height: 0; }
+@container (max-width: 699px) {
+  .lenta-cyala { display: none; }
+  .lenta-rez { display: block; }
+  .lenta-etapi { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+  .lenta-etap { padding: 0 0 6px; }
+  .lenta-tekst { margin: 0 6px; padding-block: 5px 6px; }
+}
+/* седемте етапа на клиентите в три колони: „Презентация“ се събира на един ред и на 360 px */
+@container (max-width: 459.98px) { .adm3 .rab-sedem .lenta-etapi .lenta-tekst { margin-inline: 0; padding-inline: 2px; } }
+/* две колони и нечетен брой етапи: последният заема целия ред, за да не се къса потокът */
+@container (max-width: 413px) { .lenta-etapi > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- затъмнението ---------- */
+.zatam { width: 100%; margin-inline: auto; text-align: center; font-variant-numeric: tabular-nums lining-nums; --zat-1: #ffe3a6; --zat-2: #ffc04d; --zat-3: #ff9d2e; --zat-sila: 0.5; }
+[data-tema="svetla"] .zatam { --zat-1: #f29a00; --zat-2: #f5a81a; --zat-3: #ffc44f; --zat-sila: 0.72; }
+.zatam svg { display: block; width: 100%; height: auto; overflow: visible; }
+.zatam-s1 { stop-color: var(--zat-1); stop-opacity: 1; }
+.zatam-s2 { stop-color: var(--zat-2); stop-opacity: 0.72; }
+.zatam-s3 { stop-color: var(--zat-3); stop-opacity: 0; }
+.zatam-lachi { opacity: var(--zat-sila); }
+.zatam-oreol { fill: none; stroke: var(--zat-2); stroke-width: 26; opacity: 0.62; }
+.zatam-orbita { fill: none; stroke: var(--viz-mrezha, #2a5a68); stroke-width: 1.5; }
+.zatam-rab { fill: none; stroke: #2a5a68; stroke-width: 3; }
+.zatam-daga { fill: none; stroke: #ffd98a; stroke-width: 5; stroke-linecap: butt; }
+.zatam-myasto { fill: var(--viz-fon, #0c2b35); stroke: var(--viz-os, #93b3b8); stroke-width: 2; }
+.zatam-myasto.sveti { fill: var(--viz-zlato, #ffc04d); stroke: var(--viz-zlato-linia, #ffc04d); }
+/* дискът е тъмен и в двата режима, затова текстът му е винаги светъл */
+.zatam-chislo { font-family: var(--font-adm-tesen, inherit); font-weight: 700; fill: #eef7f5; }
+.zatam-ot { font-size: 18px; fill: #b4cdd0; }
+.zatam-dolu { margin-top: 2px; font-size: 16px; line-height: 1.4; color: var(--viz-ink-2, #b4cdd0); }
+.zatam-dolu p { margin: 0; text-wrap: balance; }
+.zatam-dolu b { color: var(--viz-ink, #eef7f5); }
+.zatam-minata { font-weight: 700; color: var(--adm-zlato-tekst, #ffc04d); }
+
+/* ---------- чекмеджето ---------- */
+dialog.chekm { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; color: var(--viz-ink, #eef7f5); font-variant-numeric: tabular-nums lining-nums; }
+dialog.chekm::backdrop { background: var(--adm-shvarc, #031318b8); animation: chekm-fon 240ms ease both; }
+.chekm-list { position: absolute; inset: 0 0 0 auto; width: 440px; max-width: 100%; display: flex; flex-direction: column; padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--adm-panel, #0c2b35); box-shadow: var(--adm-senka); animation: chekm-vlez 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.chekm[data-zatvarya] .chekm-list { animation: chekm-izlez 240ms ease-in both; }
+dialog.chekm[data-zatvarya]::backdrop { animation: chekm-fon-izlez 240ms ease both; }
+@keyframes chekm-vlez { from { transform: translateX(100%); } }
+@keyframes chekm-izlez { to { transform: translateX(100%); } }
+@keyframes chekm-fon { from { opacity: 0; } }
+@keyframes chekm-fon-izlez { to { opacity: 0; } }
+.chekm-glava { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chekm-glava h2 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.chekm-zatvori { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--adm-povdignato, #153e4b); color: var(--viz-ink, #eef7f5); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.chekm-zatvori:hover { background: var(--adm-posochvane, #1b4a59); }
+.chekm :is(a, button):focus-visible { outline: 3px solid var(--adm-akcent, #3fd0c6); outline-offset: 1px; }
+.chekm-chislo { margin: 6px 0 0; font-family: var(--font-adm-tesen, inherit); font-size: 60px; line-height: 1; font-weight: 700; }
+.chekm-chislo[data-trevoga] { color: var(--adm-trevoga-tekst, #ff9a8a); }
+.chekm-opisanie { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--viz-ink-2, #b4cdd0); }
+.chekm-tyalo { margin-top: 16px; flex: 1 0 auto; }
+.chekm-hora { list-style: none; margin: 0; padding: 0; }
+.chekm-hora > li + li { border-top: 1px solid var(--viz-mrezha, #2a5a68); }
+.chekm-hora :is(a, div) { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 10px; margin: 0 -10px; border-radius: 10px; color: var(--viz-ink, #eef7f5); text-decoration: none; }
+.chekm-hora a:hover { background: var(--adm-posochvane, #1b4a59); }
+.chekm-hora svg { flex: none; color: var(--viz-os, #93b3b8); }
+.chekm-ime { min-width: 0; }
+.chekm-ime b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.chekm-ime small { display: block; font-size: 14px; line-height: 1.35; color: var(--viz-ink-2, #b4cdd0); }
+.chekm-oshte, .chekm-prazno { margin: 14px 0 0; font-size: 14px; color: var(--viz-ink-2, #b4cdd0); }
+.chekm-dolu { position: sticky; bottom: -20px; margin: 16px -24px -20px; padding: 14px 24px 20px; background: var(--adm-panel, #0c2b35); border-top: 1px solid var(--viz-mrezha, #2a5a68); }
+.chekm-vsichki { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; background: var(--adm-deistvie, #c5f7ee); color: var(--adm-na-deistvie, #062029); font-size: 15px; font-weight: 700; text-decoration: none; }
+@media (max-width: 560px) { .chekm-list { width: 100%; padding: 16px 18px; } .chekm-dolu { margin: 16px -18px -16px; padding: 12px 18px 16px; bottom: -16px; } }
+@media (prefers-reduced-motion: reduce) { .chekm-list, dialog.chekm::backdrop, .chekm[data-zatvarya] .chekm-list { animation-duration: 1ms !important; } }

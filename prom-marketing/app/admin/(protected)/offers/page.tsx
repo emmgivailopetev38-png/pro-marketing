@@ -5,6 +5,10 @@ import type { ContactLite } from "@/lib/oferti/builder-types";
 import { formatMoney } from "@/lib/crm/labels";
 import { MODULES } from "@/lib/oferti/katalog";
 import { getOffer, listTemplates } from "@/lib/oferti/repository";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { OfertiSektsia } from "@/components/admin/viz-rabota/OfertiSektsia";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
+import { chakashtiOferti, lentaOferti } from "@/lib/admin/viz-rabota/oferti";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +47,10 @@ export default async function OffersPage({ searchParams }: { searchParams: SP })
           {formatMoney(acceptedSum)})
         </p>
       </header>
+
+      <Pazi chast="Офертите по стъпки">
+        {() => <OfertiSektsia lenta={lentaOferti(offers)} chakat={chakashtiOferti(offers, new Map(contacts.map((c) => [c.id, c])), dnesNomer(new Date()))} />}
+      </Pazi>
 
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Офертата се сглобява от модулите (програмата, Команден център, Ели, маркетинг…), получава линк под promarketing.pw и PDF,

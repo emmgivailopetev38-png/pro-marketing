@@ -2,6 +2,9 @@ import { listCommissions, loadRules, totals } from "@/lib/team/commissions";
 import { listActiveMembers } from "@/lib/team/repository";
 import { periodOf } from "@/lib/team/commissions-rules";
 import { CommissionsManager } from "@/components/admin/CommissionsManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
+import { komisionniPoHora } from "@/lib/admin/viz-pari/ostanali";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +24,9 @@ export default async function AdminKomisioniPage() {
             Еднократните се начисляват при „Спечелен“; месечните — с бутона за месеца.
           </p>
         </header>
+        <Pazi chast="Комисионните по човек">
+          {() => <LentiPanel ime="komisioni" smetni={() => komisionniPoHora(byMember, totals(rows))} cvyat="var(--viz-razhod)" format="evro" prazno="Първото начисление идва при спечелена сделка" />}
+        </Pazi>
         <CommissionsManager rows={rows} rules={rules} members={byMember} currentPeriod={periodOf()} />
       </div>
     </div>

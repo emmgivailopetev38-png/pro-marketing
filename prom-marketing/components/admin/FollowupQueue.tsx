@@ -17,6 +17,9 @@ import { ContactPhoto } from "./clients/ContactPhoto";
 import { DnevnikEntryView } from "./clients/DnevnikEntryView";
 import { DnevnikForm } from "./clients/DnevnikForm";
 import { PromisesList } from "./clients/PromisesList";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ProsledyavaneSektsia } from "./viz-rabota/ProsledyavaneSektsia";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
 
 export interface FollowupRow extends ContactRow {
   last_sent_type: string | null;
@@ -145,6 +148,9 @@ export function FollowupQueue({
 
   return (
     <div>
+      <div className="mb-6">
+        <Pazi chast="Обещаните обаждания">{() => <ProsledyavaneSektsia rows={rows} dnes={dnesNomer(nowIso)} naFiltar={setFilter} />}</Pazi>
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
           <button

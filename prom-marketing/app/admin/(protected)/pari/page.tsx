@@ -1,5 +1,8 @@
 import { loadPari } from "@/lib/crm/pari-data";
 import { PariDashboard } from "@/components/admin/PariDashboard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { PariViz } from "@/components/admin/viz-pari/PariViz";
+import { meseciZaZarezhdane, zaTablicite } from "@/lib/admin/viz-pari/pari";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +12,9 @@ export const dynamic = "force-dynamic";
  * какво да се оптимизира.
  */
 export default async function PariPage() {
-  const data = await loadPari(6);
+  // Графиката показва годината, таблиците остават на последните 6 месеца (zaTablicite).
+  const now = new Date();
+  const data = await loadPari(meseciZaZarezhdane(now), now);
   return (
     <div className="min-h-screen">
       <div className="cc-content space-y-6 p-5 md:p-10">
@@ -21,7 +26,8 @@ export default async function PariPage() {
             казват къде изтичат пари. Личните кредити са тук, а ежедневните лични разходи — в „Лични финанси“.
           </p>
         </header>
-        <PariDashboard data={data} />
+        <Pazi chast="Парите по месеци">{() => <PariViz data={data} />}</Pazi>
+        <PariDashboard data={zaTablicite(data)} />
       </div>
     </div>
   );

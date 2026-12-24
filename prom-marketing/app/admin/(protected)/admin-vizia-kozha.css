@@ -1,0 +1,325 @@
+/* ==========================================================================
+   Новият /admin · „Реката“ · кожата на общите класове (24.12.2026)
+
+   Едно правило важи за двата режима: цветовете идват от токените в admin-vizia.css.
+   Две тежести:
+   1) .adm3[data-tema]:not(:has(.cc-stage)) … надвива admin.css и admin-ghl.css;
+   2) :where(…) … тежи нула и надвива само Tailwind (той е в @layer), така че класовете
+      на новите части (.viz-*, .tablo-*, .obv-*) винаги печелят без борба.
+   ========================================================================== */
+
+.adm3:not(:has(.cc-stage)) {
+  font-family: var(--font-adm), system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 1) класовете на командния център ---------- */
+.adm3[data-tema]:not(:has(.cc-stage)) {
+  scrollbar-color: var(--adm-linia-silna) transparent;
+
+  /* атмосферата: без мрежа, аурора, сканлиния, зърно и винетка */
+  & .cc-bg { background: transparent; box-shadow: none; }
+  & .cc-bg::before,
+  & .cc-bg::after { content: none; display: none; }
+  & .cc-scan,
+  & .cc-grain,
+  & .cc-trace { display: none; }
+
+  /* панел: повърхност с тънък ръб, без сияние и ъглови скоби */
+  & .cc-panel,
+  & .cc-panel-accent {
+    border: 1px solid var(--adm-linia);
+    border-radius: 18px;
+    background: var(--adm-panel);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: none;
+    transition: none;
+  }
+  & .cc-panel:hover { border-color: var(--adm-linia); box-shadow: none; }
+  & .cc-panel::before,
+  & .cc-panel::after { content: none; display: none; }
+  & .cc-panel .cc-panel { border-radius: 14px; background: var(--adm-vdlab); }
+
+  /* главата на страницата: заглавието стои направо върху платното */
+  & :is(header.cc-panel, .cc-panel-accent):has(h1) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  /* плочка с число */
+  & .cc-kpi,
+  & .cc-navcard {
+    border: 1px solid var(--adm-linia);
+    border-radius: 16px;
+    background: var(--adm-panel);
+    box-shadow: none;
+    animation: none;
+    transition: background-color 0.14s ease;
+  }
+  & .cc-panel :is(.cc-kpi, .cc-navcard) { background: var(--adm-vdlab); }
+  & .cc-kpi { overflow: visible; }
+  & .cc-kpi::before {
+    inset: 18px auto auto -1px;
+    width: 4px;
+    height: 20px;
+    border-radius: 0 4px 4px 0;
+    background: var(--kpi, var(--adm-linia-silna));
+    box-shadow: none;
+    opacity: 1;
+  }
+  & .cc-kpi::after,
+  & .cc-navcard::after { content: none; display: none; }
+  & .cc-kpi:hover { transform: none; border-color: var(--adm-linia); box-shadow: none; }
+  & a:hover > .cc-kpi,
+  & a.cc-kpi:hover,
+  & .cc-navcard:hover { transform: none; border-color: var(--adm-linia-silna); background: var(--adm-posochvane); box-shadow: none; }
+  & .cc-kpi-value,
+  & .cc-kpi:hover .cc-kpi-value {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--adm-tekst);
+    filter: none;
+    font-family: var(--font-adm-tesen), var(--font-adm), sans-serif !important;
+  }
+  /* иконата в TabloPlochka е тиха, цветът остава на знака вляво */
+  & .cc-kpi [aria-hidden].rounded-md { background: var(--adm-povdignato) !important; color: var(--adm-tekst-2) !important; }
+
+  /* едро число, писано с font-mono: тесният шрифт */
+  & .font-mono:is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, [class*="text-[26px]"], [class*="text-[27px]"]) { font-family: var(--font-adm-tesen), var(--font-adm), sans-serif; }
+
+  /* заглавие на страница */
+  & .cc-title {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--adm-tekst);
+    animation: none;
+    letter-spacing: -0.005em;
+    font-weight: 700;
+    font-family: var(--font-adm-tesen), var(--font-adm), sans-serif !important;
+  }
+
+  /* етикетите */
+  & .hud,
+  & .hud-tag {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--adm-tekst-3);
+  }
+  & .cc-num { font-family: inherit; color: var(--adm-tekst); }
+
+  /* чип: точка и дума */
+  & .cc-chip {
+    gap: 7px;
+    min-height: 30px;
+    padding: 3px 12px;
+    border: 1px solid var(--adm-linia);
+    border-radius: 20px;
+    background: var(--adm-povdignato);
+    color: var(--adm-tekst-2);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  & .cc-chip b { color: var(--adm-tekst); font-weight: 700; }
+  & .cc-table .cc-chip,
+  & td .cc-chip { min-height: 0; padding: 0; border: 0; background: none; }
+
+  /* бутони */
+  & .cc-btn {
+    min-height: 40px;
+    padding-block: 8px;
+    border: 1px solid var(--adm-linia);
+    border-radius: 10px;
+    background: var(--adm-povdignato);
+    color: var(--adm-tekst);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: background-color 0.14s ease;
+  }
+  & .cc-btn:hover { transform: none; border-color: var(--adm-linia); background: var(--adm-posochvane); }
+  & .cc-btn:active { transform: none; }
+  & .cc-btn:disabled { opacity: 0.5; cursor: default; }
+  & .cc-btn-primary { border-color: transparent; background: var(--adm-deistvie); color: var(--adm-na-deistvie); }
+  & .cc-btn-primary:hover { border-color: transparent; background: var(--adm-deistvie-hover); box-shadow: none; }
+
+  /* „на живо“: спокойна зелена точка */
+  & .cc-livedot { width: 8px; height: 8px; background: var(--adm-ok); box-shadow: none; animation: none; }
+
+  /* фунията */
+  & .cc-funnel { gap: 10px; }
+  & .cc-funnel-row { grid-template-columns: minmax(96px, 132px) minmax(0, 1fr) minmax(72px, auto); gap: 14px; }
+  & .cc-funnel-label { color: var(--adm-tekst-2); font-family: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  & .cc-funnel-track { height: 22px; border-radius: 6px; background: var(--adm-vdlab); }
+  & .cc-funnel-bar { border-radius: 6px; background: var(--fb, var(--viz-voda)); box-shadow: none; animation-duration: 0.24s; animation-delay: 0s !important; }
+  & .cc-funnel-num { color: var(--adm-tekst); font-family: inherit; font-size: 16px; font-weight: 700; }
+  & .cc-funnel-num small { color: var(--adm-tekst-3); font-size: 13px; font-weight: 500; }
+
+  /* таблиците: ред около 52 px, една линия, посочване. Таблиците на новите графики
+     (.viz-tablica) си носят свои размери; тук само губят старите !important цветове. */
+  & .cc-bg table thead th {
+    border-bottom: 1px solid var(--adm-linia) !important;
+    color: var(--adm-tekst-3) !important;
+    font-family: inherit !important;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  & .cc-bg table:not([class*="viz-"]) thead { background: transparent; }
+  & .cc-bg table:not([class*="viz-"]) thead th { background: transparent; font-size: 14px; font-weight: 500; line-height: 1.3; backdrop-filter: none; }
+  & .cc-bg .cc-table thead th { background: var(--adm-panel); }
+  & .cc-bg table:not([class*="viz-"]) tbody td { height: 52px; padding-block: 8px; font-size: 15px; }
+  & .cc-bg table:not([class*="viz-"]) tbody tr + tr > td { border-top: 1px solid var(--adm-linia); }
+  & .cc-bg table:not([class*="viz-"]) tbody td { border-bottom: 0; }
+  & .cc-bg table:not([class*="viz-"]) tbody tr { border-color: transparent; transition: none; }
+  & .cc-bg table tbody tr:nth-child(even) { background: revert-layer; }
+  & .cc-bg table tbody tr:hover { background: var(--adm-red-posochen) !important; }
+  & .cc-bg table tbody tr:hover td:first-child { box-shadow: none; }
+
+  /* полетата: 44 px, видима рамка, фокус 3 px */
+  & :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.bg-transparent), select, textarea) {
+    min-height: 44px;
+    border: 1px solid var(--adm-linia-silna);
+    border-radius: 10px;
+    background-color: var(--adm-pole);
+    color: var(--adm-tekst);
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 15px;
+    transition: none;
+  }
+  & :is(input, textarea)::placeholder { color: var(--adm-tekst-3); opacity: 1; }
+  & :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.bg-transparent), select, textarea):focus {
+    border-color: var(--adm-akcent);
+    background-color: var(--adm-pole);
+    outline: 3px solid var(--adm-akcent);
+    outline-offset: -1px;
+    box-shadow: none;
+  }
+  & input.bg-transparent { border: 0; background: none; box-shadow: none; }
+  & input.bg-transparent:focus-visible { outline: none; }
+  & input[type="file"] { padding-block: 9px; }
+  & textarea { padding-block: 10px; line-height: 1.45; }
+  /* !important: цветните списъци за статус носят style="background: …", което иначе трие стрелката */
+  & select:not([multiple]):not([size]) {
+    appearance: none;
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--adm-tekst-2) 50%), linear-gradient(-45deg, transparent 50%, var(--adm-tekst-2) 50%) !important;
+    background-position: right 19px center, right 14px center !important;
+    background-size: 5px 5px !important;
+    background-repeat: no-repeat !important;
+    text-overflow: ellipsis;
+  }
+  & select option,
+  & select optgroup { background-color: var(--adm-panel); color: var(--adm-tekst); }
+  /* в ред на таблица полето е по-ниско, за да остане редът спокоен */
+  & td :is(input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 36px !important; padding-block: 5px; }
+  & :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--adm-akcent); }
+
+  /* фокус, избран текст, скролбар, празно място */
+  & :focus-visible { outline: 3px solid var(--adm-akcent); outline-offset: 2px; }
+  & ::selection { background: var(--adm-akcent); color: var(--adm-varhu-cviat); }
+  & ::-webkit-scrollbar { width: 9px; height: 9px; }
+  & ::-webkit-scrollbar-track { background: transparent; }
+  & ::-webkit-scrollbar-thumb,
+  & ::-webkit-scrollbar-thumb:hover { border: 2px solid var(--adm-panel); border-radius: 6px; background: var(--adm-linia-silna); }
+  & .border-dashed { border-color: var(--adm-linia-silna); background-image: none; }
+
+  /* радиусите на картите от Tailwind */
+  & .rounded-2xl { border-radius: 18px; }
+  & .rounded-xl { border-radius: 14px; }
+}
+
+/* чип с тон върху карта със същия тон (Съветникът): в светлото двойният оттенък сваля текста под 4,5:1 */
+.adm3[data-tema="svetla"]:not(:has(.cc-stage)) [class*="-400/15"] [class*="-400/15"][class*="border-"] { background-color: var(--adm-povdignato); }
+
+/* ---------- 2) типографията на старите страници (тежест нула) ---------- */
+:where(.adm3[data-tema]:not(:has(.cc-stage))) {
+  & :where(h1, h2, h3, h4) { font-family: var(--font-adm), system-ui, sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+  & :where(h1) { font-family: var(--font-adm-tesen), var(--font-adm), sans-serif; font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.005em; }
+  & :where(h2) { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  & :where(h3) { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  /* едрите числа: тесният шрифт */
+  & :where(.cc-kpi-value) { font-size: 34px; font-weight: 700; line-height: 1; }
+  & :where(p, div, dd, span, strong, b):where(.font-bold, .font-semibold, .font-extrabold, .font-black):where(.text-2xl, .text-3xl, .text-4xl, .text-5xl, [class*="text-[26px]"], [class*="text-[27px]"], [class*="text-[1.7rem]"]) {
+    font-family: var(--font-adm-tesen), var(--font-adm), sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+  & :where(p, div, dd, span, strong, b):where(.font-bold, .font-semibold):where(.text-4xl, .text-5xl) { font-size: 46px; }
+
+  /* дребното и разреденото: най-малкото е 13 px, без главни букви и разредка */
+  & :where([class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[9.5px]"], [class*="text-[10px]"], [class*="text-[10.5px]"], [class*="text-[11px]"], [class*="text-[11.5px]"], [class*="text-[12px]"], [class*="text-[12.5px]"]) { font-size: 13px; }
+  & :where(.uppercase) { letter-spacing: 0; text-transform: none; }
+
+  /* заглавие на секция, писано като дребен етикет, пак е заглавие */
+  & :where(h2, h3):where(.hud, .uppercase, .font-mono) { font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--adm-tekst); }
+
+  & :where(.font-mono) { font-variant-numeric: tabular-nums lining-nums; }
+  & :where(pre, code, kbd) { font-family: var(--font-adm), system-ui, sans-serif; }
+
+  /* страниците носят p-6 md:p-10: един и същи въздух с горната лента */
+  & :where(.cc-bg) > :where(.p-4, .p-5, .p-6):where([class*="md:p-"]) { padding: 10px 28px 48px; }
+}
+
+/* В една колона дълъг ред („Съобщения“) или широка таблица („Конверсии“) не разтяга решетката:
+   платното реже встрани и отрязаното не може да се превърти. До 1023 px, защото lg: решетките
+   са в една колона и при видимо меню. */
+@media (max-width: 1023px) {
+  .adm3[data-tema]:not(:has(.cc-stage)) .cc-bg .grid > :not([class*="min-w-"]) { min-width: 0; }
+}
+
+@media (max-width: 899px) {
+  .adm3[data-tema]:not(:has(.cc-stage)) {
+    & .cc-panel { border-radius: 16px; }
+    /* списък с дълги опции не излиза от екрана */
+    & .cc-bg select { max-width: 100%; min-width: 0; }
+    /* под 16 px iPhone приближава екрана при всяко докосване на поле */
+    & :is(input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent), select, textarea) { font-size: 16px; }
+    & .cc-bg table:not([class*="viz-"]) { display: block; max-width: 100%; overflow-x: auto; }
+    /* таблицата се плъзга настрани, а не се троши на по три реда в клетка */
+    & .cc-bg table:not([class*="viz-"]) thead th { white-space: nowrap; }
+    & .cc-bg table:not([class*="viz-"]) tbody td:not([colspan]) { min-width: 156px; }
+    & .cc-funnel-row { grid-template-columns: minmax(72px, auto) minmax(0, 1fr) minmax(64px, auto); gap: 10px; }
+  }
+  :where(.adm3[data-tema]:not(:has(.cc-stage))) {
+    & :where(h1) { font-size: 36px; }
+    & :where(.cc-bg) > :where(.p-4, .p-5, .p-6):where([class*="md:p-"]) { padding: 6px 16px 24px; }
+  }
+}
+
+/* Дълъг неразделим низ (адрес, ключ, имейл) се пренася вътре в панела си, вместо да излиза встрани.
+   `anywhere` свива и колоната около низа, затова е само за код и адреси в тъмна кутийка;
+   `break-word` пренася чак когато думата наистина не се побира и не мести нищо друго.
+   Таблиците (плъзгат се настрани), бутоните, полетата и едрите числа остават, както са. */
+.adm3[data-tema]:not(:has(.cc-stage)) .cc-bg {
+  & :is(code, pre, .font-mono[class*="bg-black"]):not(table *, button, button *, input, textarea) { overflow-wrap: anywhere; }
+  & :is(a[href^="http"], a[href^="mailto:"], .font-mono:not([class*="bg-black"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"], [class*="text-[2"])):not(table *, button, button *, input, textarea, code, .cc-btn) { overflow-wrap: break-word; }
+}
+
+/* ---------- 3) скелетът при смяна на страница ----------
+   Единственото правило извън .adm3: новият скелет е скрит за гледащия „Демо“. */
+.adm-skelet { display: none; }
+.adm3 .adm-skelet { display: block; }
+.adm3 .adm-skelet-staro { display: none; }
+.adm3 .adm-skelet-blok { border-radius: 18px; background: var(--adm-panel); animation: adm-dishane 1.6s ease-in-out infinite; }
+.adm3 .adm-skelet-red { border-radius: 8px; background: var(--adm-panel); animation: adm-dishane 1.6s ease-in-out infinite; }
+@keyframes adm-dishane { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .adm3 :is(.adm-skelet-blok, .adm-skelet-red) { animation: none; }
+}

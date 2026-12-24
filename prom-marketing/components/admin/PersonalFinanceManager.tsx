@@ -159,7 +159,7 @@ export function PersonalFinanceManager({ data }: { data: FinanceOverview }) {
         </ul>
       </section>
 
-      <section className="cc-panel overflow-x-auto p-5">
+      <section id="zapisi" className="cc-panel scroll-mt-24 overflow-x-auto p-5">
         <h2 className="font-display text-lg font-bold">Записи · {data.rows.length}</h2>
         <table className="mt-3 w-full text-sm">
           <thead className="text-left text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">

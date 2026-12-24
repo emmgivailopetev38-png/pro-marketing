@@ -14,6 +14,8 @@ import {
 } from "@/lib/finansirane/finansirane-rules";
 import { listMatches, listPrograms, type FundingMatch, type ProgramWithCounts } from "@/lib/finansirane/repository";
 import { ProgramCard } from "@/components/admin/finansirane/ProgramCard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { FinansiraneViz } from "@/components/admin/viz-pari/FinansiraneViz";
 import { DEADLINE_TONE_CLASS, bgDate } from "@/components/admin/finansirane/format";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +163,8 @@ export default async function FinansiranePage({ searchParams }: { searchParams: 
         ) : filtered.length === 0 ? (
           <p className="cc-panel p-6 text-sm text-[var(--color-text-secondary)]">Няма програми с тези филтри.</p>
         ) : null}
+
+        {filtered.length > 0 ? <Pazi chast="Сроковете на програмите">{() => <FinansiraneViz programs={filtered} dnes={today} />}</Pazi> : null}
 
         {strip.length > 0 ? (
           <section className="cc-panel p-5">

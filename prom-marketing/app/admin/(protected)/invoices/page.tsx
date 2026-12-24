@@ -1,12 +1,17 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { InvoiceRow } from "@/lib/crm/types";
 import { InvoicesTable } from "@/components/admin/InvoicesTable";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { FakturiViz } from "@/components/admin/viz-pari/FakturiViz";
+import { filtarOtAdres } from "@/lib/admin/viz-pari/fakturi";
+import { denSofia } from "@/lib/viz/format";
 import { formatMoney } from "@/lib/crm/labels";
 import { isUnpaidInvoice, paidByInvoice, invoiceOutstanding } from "@/lib/crm/accounting-metrics";
 
 export const dynamic = "force-dynamic";
 
-export default async function InvoicesPage() {
+export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ filter?: string | string[] }> }) {
+  const filter = filtarOtAdres((await searchParams).filter);
   const sb = createServiceClient();
   const [{ data }, { data: pay }] = await Promise.all([
     sb.from("invoices").select("*").order("created_at", { ascending: false }),
@@ -31,11 +36,15 @@ export default async function InvoicesPage() {
         </p>
       </header>
 
+      <Pazi chast="Неплатените фактури">{() => <FakturiViz rows={rows} paid={paid} dnes={denSofia(new Date())} />}</Pazi>
+
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         {'💡 Hermes автоматично добавя тук фактури от Gmail и от счетоводителя. Ти можеш да добавиш ръчно с „+ Нова фактура", да смениш статуса от падащото меню на реда, или да запишеш плащане с „💰 Плащане".'}
       </p>
 
-      <InvoicesTable rows={rows} />
+      <div id="fakturi" className="scroll-mt-24">
+        <InvoicesTable key={filter} rows={rows} initialFilter={filter} />
+      </div>
     </div>
   );
 }

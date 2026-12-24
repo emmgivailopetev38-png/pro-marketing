@@ -3,6 +3,8 @@ import { loadNapredakAll } from "@/lib/team/napredak";
 import { PERIODS, dataFor, humanMinutes, parsePeriod, type PersonNapredak } from "@/lib/team/napredak-rules";
 import { TEAM_ROLE_SHORT } from "@/lib/team/types";
 import { NapredakBoard } from "@/components/ekip/NapredakBoard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { NapredakGrafiki } from "@/components/admin/viz-ekip/NapredakGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +48,8 @@ export default async function AdminNapredakPage({ searchParams }: { searchParams
             ))}
           </div>
         </header>
+
+        <Pazi chast="Напредъкът в графики">{() => <NapredakGrafiki all={all} who={who} />}</Pazi>
 
         <section className="grid gap-4 md:grid-cols-3">
           {all.people.map((p) => (

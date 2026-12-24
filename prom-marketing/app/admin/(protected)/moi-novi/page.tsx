@@ -7,6 +7,11 @@ import { ELI_TYPES, summarizeEli, type EliRow } from "@/lib/team/eli-rules";
 import { SPLIT_FROM } from "@/lib/team/split-rules";
 import { GROUPS, classifyLead, type ActRow, type BookingLite, type MoiNoviGroup } from "@/lib/team/moi-novi-rules";
 
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { MoiNoviSektsia } from "@/components/admin/viz-rabota/LiidoveSektsii";
+import { chakatParvo, moiPoDni, type MoiNov } from "@/lib/admin/viz-rabota/moi-novi";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -174,6 +179,16 @@ export default async function MoiNoviPage() {
           </p>
         )}
 
+        {ids.length > 0 && (
+          <Pazi chast="Кой чака пръв">
+            {() => {
+              const zaGrafikite: MoiNov[] = [...grouped].flatMap(([group, list]) => list.map(({ lead }) => ({ group, lead, zvanyan: lastCall.has(lead.id) })));
+              const dnes = dnesNomer(now);
+              return <MoiNoviSektsia chakat={chakatParvo(zaGrafikite, dnes)} poDni={moiPoDni(zaGrafikite, dnes)} />;
+            }}
+          </Pazi>
+        )}
+
         {GROUPS.map((g) => {
           const list = grouped.get(g.key) ?? [];
           if (list.length === 0) return null;
@@ -237,7 +252,7 @@ export default async function MoiNoviPage() {
             </div>
           );
           return (
-            <section key={g.key}>
+            <section key={g.key} id={`grupa-${g.key}`} className="scroll-mt-20">
               {g.key === "done" ? (
                 <details>
                   <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.25em]" style={{ color }}>

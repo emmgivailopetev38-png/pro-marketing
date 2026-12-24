@@ -146,7 +146,7 @@ export function OffersManager({
         </div>
       </section>
 
-      <div className="cc-panel overflow-x-auto">
+      <div id="oferti-spisak" className="cc-panel scroll-mt-20 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-[var(--color-bg-deep)] text-xs uppercase tracking-wider text-[var(--color-text-tertiary)]">
             <tr>

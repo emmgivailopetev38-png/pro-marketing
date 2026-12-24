@@ -3,6 +3,10 @@ import type { ProjectRow, ProjectTaskRow } from "@/lib/crm/types";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import type { ContactLite } from "@/components/admin/OffersManager";
 import { formatMoney } from "@/lib/crm/labels";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ProektiSektsia } from "@/components/admin/viz-rabota/ProektiSektsia";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
+import { proektiPoSrok } from "@/lib/admin/viz-rabota/proekti";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +36,13 @@ export default async function ProjectsPage() {
           {projects.length} общо · активни {active.length} ({formatMoney(activeSum)})
         </p>
       </header>
+
+      <Pazi chast="Проектите по срок">
+        {() => {
+          const dnes = dnesNomer(new Date());
+          return <ProektiSektsia danni={proektiPoSrok(projects, tasks, new Map(contacts.map((c) => [c.id, c])), dnes)} dnes={dnes} />;
+        }}
+      </Pazi>
 
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Проектите идват автоматично от приета оферта или ги създаваш ръчно. Чеквай задачите докато доставяш — Hermes

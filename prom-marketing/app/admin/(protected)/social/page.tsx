@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { listSocialAccounts, listSocialPosts, hasPostformeKey } from "@/lib/social/postforme";
 import { SocialComposer } from "@/components/admin/SocialComposer";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { SocialniKalendarZhivo } from "@/components/admin/viz-marketing/SocialniKalendarZhivo";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,8 @@ export default async function SocialPage() {
         </div>
       ) : (
         <>
+          <Pazi chast="Насрочените постове">{() => <SocialniKalendarZhivo akaunti={accounts} />}</Pazi>
+
           <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div className="cc-kpi p-4" style={{ "--kpi": "#d9a74a" } as CSSProperties}>
               <p className="hud">Свързани канала</p>

@@ -1,6 +1,8 @@
 import { listActiveMembers } from "@/lib/team/repository";
 import { NOTE_AREAS, listAllNotes } from "@/lib/team/system-notes";
 import { SystemNotesManager } from "@/components/admin/SystemNotesManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { BelezhkiGrafiki } from "@/components/admin/viz-ekip/BelezhkiGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +47,10 @@ export default async function AdminBelezhkiPage() {
             </span>
           </div>
         </header>
-        <SystemNotesManager notes={notes} areas={NOTE_AREAS} authors={authors} ownerName={ownerName} />
+        <Pazi chast="Бележките">{() => <BelezhkiGrafiki notes={notes} areas={NOTE_AREAS} now={new Date()} />}</Pazi>
+        <div id="spisak" className="scroll-mt-20">
+          <SystemNotesManager notes={notes} areas={NOTE_AREAS} authors={authors} ownerName={ownerName} />
+        </div>
       </div>
     </div>
   );

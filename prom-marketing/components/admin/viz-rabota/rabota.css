@@ -1,0 +1,75 @@
+/* Графиките на страниците „Работа“ (/admin). Само токени, всичко е под .adm3, представка .rab-. */
+
+/* ---------- „Тишина“ в таблицата с клиенти ---------- */
+.adm3 .rab-tishina { display: grid; grid-template-columns: 56px auto; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--viz-ink-2); }
+.adm3 .rab-tishina i { display: block; height: 8px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--viz-neutral); }
+.adm3 .rab-tishina[data-trevoga] { color: var(--adm-trevoga-tekst); font-weight: 600; }
+.adm3 .rab-tishina[data-trevoga] i { background: var(--viz-trevoga); }
+.adm3 .rab-chip { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- лентите: думите да не се чупят и последният етап да не остава сам ---------- */
+.adm3 .rab-sedem .lenta-tekst { padding-inline: 5px; }
+.adm3 .rab-sedem .lenta-tekst > span { font-size: 14px; }
+/* седем етапа в лента от 700 до 830 px (панелът до „Кой мълчи“ на 1440 px): по-тесни полета, за да не се къса „Презентация“ */
+@container (min-width: 700px) and (max-width: 829.98px) {
+  .adm3 .rab-sedem .lenta-etap { padding-inline: 2px; }
+  .adm3 .rab-sedem .lenta-tekst { padding-inline: 3px; }
+}
+@container (max-width: 459.98px) {
+  .adm3 .rab-sedem .lenta-etapi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .adm3 .rab-sedem .lenta-tekst { margin-inline: 2px; }
+}
+/* в три колони името е с 1 px по-малко, а под 262 px (телефон 360 и 375 px) колоните са две: „Презентация“ остава на един ред */
+@container (max-width: 459.98px) { .adm3 .rab-sedem .lenta-tekst > span { font-size: 13px; } }
+@container (max-width: 261.98px) {
+  .adm3 .rab-sedem .lenta-etapi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm3 .rab-sedem .lenta-tekst > span { font-size: 14px; }
+}
+@container (max-width: 459.98px) {
+  .adm3 .rab-tri .lenta-etapi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .adm3 .rab-tri .lenta-etapi > li:last-child { grid-column: auto; }
+  .adm3 .rab-tri .lenta-tekst { margin-inline: 2px; padding-inline: 4px; }
+  .adm3 .rab-tri .lenta-tekst > span { font-size: 14px; }
+}
+@container (min-width: 460px) and (max-width: 699.98px) {
+  .adm3 .rab-chetiri .lenta-etapi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 459.98px) {
+  .adm3 .rab-chetiri .lenta-etapi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- бутони до заглавието на графика ---------- */
+.adm3 .rab-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; margin-inline: -10px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--adm-akcent); background: none; border: 0; cursor: pointer; }
+.adm3 .rab-link:hover { background: var(--adm-posochvane); }
+.adm3 .rab-link:focus-visible { outline: 3px solid var(--adm-akcent); outline-offset: 1px; }
+
+/* ---------- пулсът на клиента ---------- */
+.adm3 .rab-puls { container-type: inline-size; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--viz-ink); }
+.adm3 .rab-puls-red { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 36px; }
+.adm3 .rab-puls-red + .rab-puls-red { border-top: 1px solid var(--viz-mrezha); }
+.adm3 a.rab-puls-ime { display: flex; justify-content: space-between; gap: 8px; min-height: 32px; align-items: center; color: var(--viz-ink); text-decoration: none; border-radius: 6px; }
+.adm3 a.rab-puls-ime:hover { background: var(--adm-posochvane); box-shadow: 0 0 0 4px var(--adm-posochvane); }
+.adm3 a.rab-puls-ime:focus-visible { outline: 3px solid var(--adm-akcent); outline-offset: 2px; }
+.adm3 .rab-puls-ime b { font-weight: 700; }
+.adm3 .rab-puls-ime[data-nula] { color: var(--viz-os); }
+.adm3 .rab-puls-pat { position: relative; align-self: stretch; margin: 0 9px; }
+.adm3 .rab-puls-pat::before { content: ""; position: absolute; left: -9px; right: -9px; top: 50%; border-top: 1.5px dotted color-mix(in srgb, var(--viz-os) 45%, transparent); }
+.adm3 .rab-puls-dnes { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--adm-akcent); opacity: 0.75; }
+.adm3 .rab-tochka.viz-zona { top: 50%; bottom: auto; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); }
+.adm3 .rab-tochka > i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--viz-fon); }
+.adm3[data-tema="svetla"] .rab-tochka > i { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 72%, var(--viz-ink)), 0 0 0 2px var(--viz-fon); }
+.adm3 .rab-tochka[data-napred] > i { background: var(--viz-fon); box-shadow: inset 0 0 0 3px var(--c), 0 0 0 2px var(--viz-fon); }
+.adm3 .rab-tochka:hover { z-index: 5; }
+.adm3 .rab-puls-os { position: relative; height: 26px; margin: 0 9px; font-size: 13px; color: var(--viz-os); }
+.adm3 .rab-puls-os span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; }
+.adm3 .rab-puls-os span[data-dnes] { color: var(--adm-akcent); font-weight: 700; }
+.adm3 .rab-napred { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--viz-ink-2); }
+.adm3 .rab-napred li { display: inline-flex; align-items: center; gap: 7px; }
+.adm3 .rab-napred i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--c); }
+.adm3 .rab-napred [data-losho] { color: var(--adm-trevoga-tekst); font-weight: 600; }
+/* Мястото на четирите ленти, докато се четат записите: 4 реда по 45 px заедно с линиите между тях. */
+.adm3 .rab-malchi-chaka { min-height: 180px; border-radius: 12px; border: 1.5px dashed var(--viz-mrezha, #2a5a68); }
+@container (max-width: 439.98px) {
+  .adm3 .rab-puls-red { grid-template-columns: 96px minmax(0, 1fr); column-gap: 8px; }
+  .adm3 .rab-puls-os span[data-ryadka] { display: none; }
+}

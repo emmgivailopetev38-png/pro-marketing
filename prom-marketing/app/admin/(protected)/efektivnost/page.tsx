@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { loadEfektivnost } from "@/lib/crm/efektivnost-data";
 import { EfektivnostBoard } from "@/components/admin/EfektivnostBoard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { EfektivnostGrafiki } from "@/components/admin/viz-ekip/EfektivnostGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,8 @@ export default async function EfektivnostPage({ searchParams }: { searchParams: 
             ))}
           </div>
         </header>
+
+        <Pazi chast="Ефективността в графики">{() => <EfektivnostGrafiki data={data} />}</Pazi>
 
         <EfektivnostBoard data={data} />
       </div>
