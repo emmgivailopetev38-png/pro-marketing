@@ -5,6 +5,7 @@ import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { DemoHub } from "./demo-hub";
+import { BranshKarta } from "./vertical-seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { VERTICALS, VERTICAL_ORDER } from "./verticals";
@@ -15,6 +16,7 @@ import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* =====================================================================
    Хъбът на живото демо.
+   24.12.2026: таблото е в зелената гама; десетте бранша имат корици.
 
    До 27.08.2026 `/demo` беше изцяло клиентска страница: сървърът връщаше
    празен екран, а вътре имаше ДЕСЕТ H1 наведнъж, които се появяваха едва
@@ -135,12 +137,7 @@ export default function Page() {
                   тях — със сцените, които реално се случват в този бизнес.
                 </p>
                 <div className={`${st.karti} ${st.pet}`}>
-                  {VERTICAL_ORDER.map((k) => (
-                    <Link key={k} href={`/demo/${k}`} className={st.karta}>
-                      <span className={st.ime}>{VERTICALS[k].name}</span>
-                      <span className={st.opis}>{VERTICALS[k].card}</span>
-                    </Link>
-                  ))}
+                  {VERTICAL_ORDER.map((k) => <BranshKarta key={k} slug={k} />)}
                 </div>
               </section>
 
@@ -170,6 +167,7 @@ export default function Page() {
                     Виж услугата
                   </Link>
                 </div>
+                <p className={st.kontakt}>{PRIZIV.obeshtanie}</p>
                 <p className={st.kontakt}>
                   {ORG.city}, България · {ORG.phoneDisplay}
                 </p>

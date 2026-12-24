@@ -3,6 +3,7 @@ import { Logo } from "@/components/landing/Logo";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
+import { FooterGrupa } from "@/components/landing/v2/FooterGrupa";
 import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
 import { PRIZIV } from "@/lib/site/priziv";
 import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
@@ -17,6 +18,10 @@ import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
    Sora/JetBrains type via the v2 tokens — plus a faint NeuralCore
    breathing behind the brand + CTA block. No "лв/лева" present to
    convert. Stays a server component (only new Date(), no hooks/state).
+
+   24.12.2026: на телефон футърът беше 1 649 px (почти два екрана). Сега
+   групите с връзки се сгъват (FooterGrupa), а въздухът е по-малко. От
+   768 px нагоре видът е същият.
    ===================================================================== */
 
 /** `light` — началната страница в зелената гама (app/v2/zeleno.css, 20.12.2026):
@@ -25,7 +30,7 @@ import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKontakt; light?: boolean } = {}) {
   const year = new Date().getFullYear();
   return (
-    <footer className="v2-scope relative overflow-hidden border-t border-[var(--v2-line)] bg-[var(--v2-void)]/60 pb-12 pt-24">
+    <footer className="v2-scope relative overflow-hidden border-t border-[var(--v2-line)] bg-[var(--v2-void)]/60 pb-8 pt-10 md:pb-12 md:pt-24">
       {/* Engineered grid + signature aurora-style top glow */}
       <div aria-hidden className="v2-grid pointer-events-none absolute inset-0 -z-[1]" />
       <div
@@ -41,7 +46,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
       <div className="v2-wrap">
         {/* Top row — brand + CTA, on a depth-glass panel with a living core */}
         <div
-          className="v2-glass v2-glow is-always relative mb-12 grid gap-10 overflow-hidden px-4 py-6 min-[390px]:p-6 md:p-9 lg:grid-cols-[1fr_auto] lg:items-center"
+          className="v2-glass v2-glow is-always relative mb-5 grid gap-4 overflow-hidden px-4 py-5 md:mb-12 md:gap-10 md:p-9 lg:grid-cols-[1fr_auto] lg:items-center"
           style={{ ["--v2-c" as string]: "var(--v2-cyan)" }}
         >
           {/* Living neural core breathing behind the brand block */}
@@ -66,11 +71,11 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
           <div className="relative z-[1]">
             <Logo markId="pm-footer" />
-            <p className="v2-sub mt-5 max-w-md">
+            <p className="v2-sub mt-3 max-w-md md:mt-5">
               AI автоматизации, които превръщат рутината в растеж.
               Изграждаме AI агенти, CRM системи и софтуер по поръчка за български бизнеси.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6 hidden flex-wrap gap-2 md:flex">
               {/* Беше „12-15ч/седмица спестено" — число без източник, свалено 04.10.2026. */}
               <span className="v2-mono rounded-full border border-[rgba(52,211,153,0.3)] bg-[rgba(52,211,153,0.1)] px-3 py-1 text-[11px] text-[var(--v2-mint)]">
                 {light ? "Всичко на български" : "🇧🇬 Всичко на български"}
@@ -81,7 +86,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             </div>
           </div>
 
-          <div className="relative z-[1] flex flex-col items-start gap-4 lg:items-end lg:justify-center">
+          <div className="relative z-[1] flex flex-col items-start gap-3 md:gap-4 lg:items-end lg:justify-center">
             <p className="v2-mono text-[13px] uppercase tracking-[0.16em] text-[var(--v2-ink)]">
               Готов ли си?
             </p>
@@ -94,8 +99,8 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
         {/* Middle row — 4 columns. Втората колона „Услуги" (текст без връзки,
             повтаряше първата) е свалена на 04.10.2026. */}
-        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 border-y border-[var(--v2-line)] py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10">
-          <div className="col-span-2 md:col-span-1">
+        <div className="mb-5 grid grid-cols-1 border-y border-[var(--v2-line)] pt-5 md:mb-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:py-12">
+          <div className="pb-4 md:pb-0">
             <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
               Контакт
             </h4>
@@ -117,7 +122,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 </a>
               </li>
               <li className="text-[var(--v2-muted)]">Пловдив, България</li>
-              <li className="pt-2 text-xs text-[var(--v2-faint)]">
+              <li className="text-xs text-[var(--v2-faint)] md:pt-2">
                 Работно време: пон-пет от 9:00 до 19:00
               </li>
             </ul>
@@ -127,11 +132,8 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               Това е най-евтиният начин авторитетът от началната да стигне
               до страниците, които трябва да се класират — и единственият,
               който не зависи от това дали някой ще отвори менюто. */}
-          <div>
-            <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
-              Услуги
-            </h4>
-            <ul className="space-y-2 text-sm">
+          <FooterGrupa ime="Услуги">
+            <ul className="columns-2 gap-x-6 text-sm md:columns-1 md:space-y-2">
               {[
                 { href: "/ai-avtomatizacia", label: "AI автоматизация" },
                 { href: "/ai-agenti", label: "AI агенти" },
@@ -145,7 +147,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 { href: "/kurs", label: "Курс за AI продажби" },
                 { href: "/en", label: "English" },
               ].map((l) => (
-                <li key={l.href}>
+                <li key={l.href} className="break-inside-avoid py-1.5 md:py-0">
                   <Link
                     className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]"
                     href={l.href}
@@ -155,13 +157,10 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 </li>
               ))}
             </ul>
-          </div>
+          </FooterGrupa>
 
-          <div>
-            <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
-              Сайт
-            </h4>
-            <ul className="space-y-2 text-sm">
+          <FooterGrupa ime="Сайт">
+            <ul className="columns-2 gap-x-6 text-sm md:columns-1 md:space-y-2 [&>li]:break-inside-avoid [&>li]:py-1.5 md:[&>li]:py-0">
               <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/jarvis">
                   Jarvis
@@ -208,12 +207,9 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 </a>
               </li>
             </ul>
-          </div>
+          </FooterGrupa>
 
-          <div className="col-span-2 md:col-span-1">
-            <h4 className="v2-mono mb-3 text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)]">
-              Правни
-            </h4>
+          <FooterGrupa ime="Правни">
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:block md:space-y-2">
               <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/privacy">
@@ -232,11 +228,11 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               </li>
               <CookieSettingsItem className="cursor-pointer text-left text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" />
             </ul>
-          </div>
+          </FooterGrupa>
         </div>
 
         {/* Социалните мрежи — профилите живеят в lib/seo/site.ts (SOCIAL_PROFILES). */}
-        <div className="mb-10">
+        <div className="mb-5 md:mb-10">
           <SocialLinks skin="v2" />
         </div>
 
@@ -246,7 +242,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           <p className="v2-mono">EOOD · ЕИК 207223552 · ДДС BG207223552</p>
         </div>
         {/* Тихият подпис на нашето съдържание (правило: в текст винаги „petevai.com“). */}
-        <p className="mt-4 text-xs text-[var(--v2-faint)]">
+        <p className="mt-2 text-xs text-[var(--v2-faint)] md:mt-4">
           <a href="https://petevai.com" className="transition-colors hover:text-[var(--v2-ink)]">petevai.com</a>
           {" · "}
           <a href="https://promarketing.pw" className="transition-colors hover:text-[var(--v2-ink)]">promarketing.pw</a>

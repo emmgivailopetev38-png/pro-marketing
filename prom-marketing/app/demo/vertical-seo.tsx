@@ -1,7 +1,13 @@
 import { PRIZIV } from "@/lib/site/priziv";
+import Image from "next/image";
 import Link from "next/link";
 import { PM_KLAS } from "@/app/v2/pm";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { FooterV2 } from "@/components/landing/v2/FooterV2";
+import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
+import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
+import { TEMA_BRANSH } from "@/components/scena3d/demo/raztvorki";
+import { korica } from "@/lib/seo/korici";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { ORG } from "@/lib/seo/site";
 import { SEO_DESC, VERTICALS, VERTICAL_SEO, VERTICAL_ORDER, type Vertical } from "./verticals";
@@ -25,8 +31,27 @@ import st from "./hub.module.css";
    Демото не е пипано — работи точно както преди.
 
    22.12.2026: текстът под демото мина от старата тъмна гама в светлата на
-   сайта; самото браншово демо си остава със своя вид.
+   сайта.
+   24.12.2026: и самото демо е в зелената гама; страницата има общото меню и
+   футър, а H1 и трохите са горе, в демото (рендират се на сървъра).
    ===================================================================== */
+
+/** Карта към браншово демо с корица от готовите 3D кадри (и в хъба /demo). */
+export function BranshKarta({ slug }: { slug: Vertical }) {
+  const v = VERTICALS[slug];
+  const k = korica(TEMA_BRANSH[slug]);
+  return (
+    <Link href={`/demo/${slug}`} className={`${st.karta} ${st.sKorica}`}>
+      <span className={st.korica}>
+        <Image src={k.src} alt={k.alt} width={k.width} height={k.height} sizes="(min-width: 1100px) 210px, (min-width: 600px) 45vw, 112px" />
+      </span>
+      <span className={st.koricaTekst}>
+        <span className={st.ime}>{v.name}</span>
+        <span className={st.opis}>{v.card}</span>
+      </span>
+    </Link>
+  );
+}
 
 export function VerticalSeo({ slug }: { slug: Vertical }) {
   const v = VERTICALS[slug];
@@ -63,21 +88,12 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
       />
 
       {/* Секцията е в нормалния поток след .vd-root (min-height:100vh),
-          тоест се стига със скролване и не пипа оформлението на демото. */}
+          тоест се стига със скролване и не пипа оформлението на демото.
+          Менюто е фиксирано горе; .vd-sait оставя място за него. */}
       <div data-v2 className={PM_KLAS} style={{ minHeight: 0 }}>
+        <NavbarV2 light />
         <section className={`${st.tyalo} ${st.podDemo}`}>
           <div className="v2-wrap">
-            <nav aria-label="Трохи" className={st.trohi}>
-              <Link href="/">Начало</Link>
-              <i>/</i>
-              <Link href="/demo">Живо демо</Link>
-              <i>/</i>
-              <span>{v.name}</span>
-            </nav>
-
-            {/* Единственият H1 на страницата — демото отгоре няма свой. */}
-            <h1 className="v2-title-plain">{seo.h1}</h1>
-
             <div className={st.nakratko}>
               <p className={st.etiket}>Накратко</p>
               <p>{seo.answer}</p>
@@ -115,12 +131,7 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
             <section className={st.blok}>
               <h2 className="v2-title-plain">Демота за други браншове</h2>
               <div className={`${st.karti} ${st.tri}`}>
-                {others.map((k) => (
-                  <Link key={k} href={`/demo/${k}`} className={st.karta}>
-                    <span className={st.ime}>{VERTICALS[k].name}</span>
-                    <span className={st.opis}>{VERTICALS[k].card}</span>
-                  </Link>
-                ))}
+                {others.map((k) => <BranshKarta key={k} slug={k} />)}
               </div>
             </section>
 
@@ -131,13 +142,14 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
                 казваме кой да тръгне пръв.
               </p>
               <div className={st.butoni}>
-                <Link href="/booking" className="v2-btn v2-btn-primary">
+                <PrizivVrazka location="demo_bransh_dolu" className="v2-btn v2-btn-primary">
                   {PRIZIV.buton}
-                </Link>
+                </PrizivVrazka>
                 <Link href="/ai-avtomatizacia" className="v2-btn">
                   Виж услугата
                 </Link>
               </div>
+              <p className={st.kontakt}>{PRIZIV.obeshtanie}</p>
               <p className={st.kontakt}>
                 {ORG.city}, България · {ORG.phoneDisplay}
               </p>
@@ -149,6 +161,7 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
             </p>
           </div>
         </section>
+        <FooterV2 light />
       </div>
     </>
   );
