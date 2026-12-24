@@ -39,7 +39,7 @@ export function chistaTema(s: string): string {
 }
 
 const pulni = (r: PismoRed[]) => r.map((x) => ({ etiket: x.etiket, stoinost: (x.stoinost ?? "").trim() })).filter((x) => x.stoinost);
-/** Само наши https адреси стават връзка: адрес отвън не влиза в href. */
+/** Връзка става само цял https адрес без кавички и интервали: „javascript:“ и счупен href не минават. */
 const zdravi = (b: PismoButon[]) => b.filter((x) => /^https:\/\/[^\s"'<>]+$/.test(x.url));
 
 const TD = "padding:4px 12px 4px 0;color:#777;vertical-align:top;white-space:nowrap;";

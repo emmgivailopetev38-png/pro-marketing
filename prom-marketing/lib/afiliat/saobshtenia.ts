@@ -11,6 +11,8 @@ const SITE = "https://promarketing.pw";
 type Koi = { full_name: string; city: string | null; phone: string; test?: boolean };
 const red = (...x: (string | null | undefined)[]) => x.map((s) => (s ?? "").trim()).filter(Boolean).map(escapeHtml).join(" · ");
 const probno = (a: Koi) => (a.test ? "🧪 " : "");
+/** Ключ за Resend: само латиница, цифри и тирета. */
+const klyuch = (chasti: (string | null | undefined)[]) => chasti.map((c) => (c ?? "").replace(/[^a-zA-Z0-9]+/g, "") || "x").join("-").slice(0, 200);
 
 export async function tgNovAfiliat(a: Koi): Promise<void> {
   await sendTelegram(`${probno(a)}🤝 <b>Нов афилиейт</b>: ${red(a.full_name, a.city, a.phone)}`, {
@@ -68,7 +70,8 @@ export async function tgPreporaka(
         zabelezhka: k.zabelezhka,
         butoni: buttons,
       },
-      { vid: "afiliat-klient" }
+      // Две подавания в един миг за заварен човек дават два реда; писмото остава едно.
+      { vid: "afiliat-klient", idempotencyKey: klyuch(["afiliat", k.vid, k.contactId ?? k.telefon ?? k.ime, a.phone]) }
     ),
   ]);
 }

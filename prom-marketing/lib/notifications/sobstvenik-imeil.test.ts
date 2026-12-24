@@ -9,7 +9,7 @@ vi.mock("@/lib/notifications/telegram", () => ({ sendTelegram: (...a: unknown[])
 vi.mock("@/lib/team/messages", () => ({ postMessage: vi.fn() }));
 vi.mock("@/lib/team/notify", () => ({ notifyMessage: vi.fn() }));
 
-import { imeilDoSobstvenika, sobstvenikImeil } from "./sobstvenik-imeil";
+import { TAIMAUT_MS, imeilDoSobstvenika, sobstvenikImeil } from "./sobstvenik-imeil";
 import { tgPreporaka } from "@/lib/afiliat/saobshtenia";
 import { izvestiNovaZayavka } from "@/lib/demo/zayavki-izvestia";
 
@@ -51,6 +51,20 @@ describe("imeilDoSobstvenika", () => {
     expect(await imeilDoSobstvenika(pismo, { vid: "demo-ekip" })).toBe(false);
     sendEmail.mockRejectedValue(new Error("мрежа"));
     expect(await imeilDoSobstvenika(pismo, { vid: "demo-ekip" })).toBe(false);
+  });
+  it("увиснала поща не държи заявката: след TAIMAUT_MS продължаваме", async () => {
+    vi.useFakeTimers();
+    try {
+      sendEmail.mockReturnValue(new Promise(() => {}));
+      let gotovo: boolean | null = null;
+      void imeilDoSobstvenika(pismo, { vid: "afiliat-klient" }).then((r) => (gotovo = r));
+      await vi.advanceTimersByTimeAsync(TAIMAUT_MS - 1);
+      expect(gotovo).toBeNull();
+      await vi.advanceTimersByTimeAsync(2);
+      expect(gotovo).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -110,6 +124,17 @@ describe("клиент от афилиейт", () => {
     expect(p.text).toContain("Иска реклама.");
     expect(p.html).toContain("/admin/clients/33333333-3333-3333-3333-333333333333");
     expect(p.html).toContain("/admin/afiliati");
+    expect(p.idempotencyKey).toBe("afiliat-nov-33333333333333333333333333333333-0878000000");
+  });
+
+  it("две подавания за един и същ човек носят един ключ → едно писмо", async () => {
+    await tgPreporaka(afiliat, { vid: "dublikat", ...klient });
+    const parvi = posledno().idempotencyKey;
+    await tgPreporaka(afiliat, { vid: "dublikat", ...klient });
+    expect(posledno().idempotencyKey).toBe(parvi);
+    expect(parvi).toMatch(/^[a-zA-Z0-9-]+$/);
+    await tgPreporaka(afiliat, { vid: "link-dublikat", ime: "Мария Колева", contactId: klient.contactId });
+    expect(posledno().idempotencyKey).not.toBe(parvi);
   });
 
   it("през линк → темата и редът го казват", async () => {
