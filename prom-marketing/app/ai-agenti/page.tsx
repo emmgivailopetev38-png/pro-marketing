@@ -101,9 +101,9 @@ export default function Page() {
       />
 
       <PillarPage
-        scena="protses"
-        scenaRazmer="lenta"
-        sceniSekcii={["crm", "niva", "filtar"]}
+        path={PATH}
+        scena="agent"
+        sceniSekcii={["crm", "troika", "filtar"]}
         breadcrumb="AI агенти"
         eyebrow="AI АГЕНТИ · ВИРТУАЛЕН АСИСТЕНТ"
         h1={

@@ -101,6 +101,8 @@ export default function Page() {
       />
 
       <PillarPage
+        path={PATH}
+        klaster="/ai-avtomatizacia"
         scena="softuer"
         sceniSekcii={["sreshta", "integracii", "protses"]}
         breadcrumb="AI автоматизация Пловдив"

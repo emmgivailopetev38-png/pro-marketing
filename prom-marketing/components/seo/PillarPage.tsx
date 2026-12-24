@@ -1,3 +1,4 @@
+import "./karta/stalb.css";
 import { PRIZIV } from "@/lib/site/priziv";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
@@ -7,6 +8,9 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { ORG } from "@/lib/seo/site";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
+import { STALBOVE } from "@/lib/seo/klasteri";
+import { KartaSistema } from "./karta/KartaSistema";
+import { RakovodstvaPoTemata } from "./karta/RakovodstvaPoTemata";
 
 /* =====================================================================
    PillarPage — общият скелет на страниците, писани за търсене.
@@ -22,9 +26,14 @@ import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
       излиза в първоначалния HTML. Роботите, които не пускат скриптове —
       а това са почти всички AI търсачки — виждат целите отговори.
 
-   3. **Трохи и вътрешни връзки във всяка страница.** Стълбовете се сочат
-      помежду си; така авторитетът тече из целия клъстер, вместо да
-      застива в началната страница.
+   3. **Трохи и вътрешни връзки във всяка страница.** „Картата на AI
+      системата“ сочи към всички стълбове и по 2-3 ръководства от всеки, а
+      „Ръководства по темата“ към целия клъстер на стълба. До 24.12.2026
+      връзките от стълбовете към ръководствата бяха нула.
+
+   Героят: макетът е голям, без рамка и излиза към ръба на екрана. На телефон
+   стои веднага под заглавието (само с CSS order), а в HTML редът остава
+   заглавие → кратък отговор → бутони, за да се цитира отговорът.
    ===================================================================== */
 
 export type PillarSection = {
@@ -36,6 +45,10 @@ export type PillarSection = {
 };
 
 export type PillarPageProps = {
+  /** Пътят на страницата: осветява услугата в картата и избира ръководствата. */
+  path: string;
+  /** Чии ръководства да покаже, ако страницата не е стълб (напр. градска). */
+  klaster?: string;
   breadcrumb: string;
   eyebrow: string;
   h1: React.ReactNode;
@@ -49,13 +62,17 @@ export type PillarPageProps = {
   ctaText: string;
   /** 20.12.2026 — 3D сцената в героя (components/scena3d). */
   scena?: Vid3D;
-  /** „lenta" = широка ивица под бутоните (за дълги процеси); иначе вдясно. */
-  scenaRazmer?: "golyama" | "lenta";
+  /** Още една връзка под бутоните в героя (напр. към плейъра). */
+  vrazkaGeroy?: { href: string; tekst: string };
+  /** Секция веднага след героя. */
+  sledGeroy?: React.ReactNode;
   /** 3D сцена за всяка секция по ред; undefined = без сцена. */
   sceniSekcii?: (Vid3D | undefined)[];
 };
 
 export function PillarPage({
+  path,
+  klaster = path,
   breadcrumb,
   eyebrow,
   h1,
@@ -67,20 +84,22 @@ export function PillarPage({
   ctaTitle,
   ctaText,
   scena,
-  scenaRazmer = "golyama",
+  vrazkaGeroy,
+  sledGeroy,
   sceniSekcii,
 }: PillarPageProps) {
   /* 22.12.2026: една тъмнозелена ивица на страница (стъпките, а без стъпки: втората секция);
      останалите се редуват бяло и светлозелено, като на началната. */
   const stapki = sections.findIndex((s) => s.steps?.length);
   const tamna = stapki >= 0 ? stapki : 1;
-  // героят е светлозелен, затова първата светла секция след него е бяла
-  const fon = (nomer: number) => (nomer % 2 === 1 ? "pmA-meko" : "");
+  // героят е светлозелен, затова първата светла секция след него е бяла (sledGeroy, ако я има)
+  const parvi = sledGeroy ? 1 : 0;
+  const fon = (nomer: number) => ((nomer + parvi) % 2 === 1 ? "pmA-meko" : "");
   const fonove = sections.map((_, i) => (i === tamna ? "pm-tamno" : fon(i > tamna ? i - 1 : i)));
   const svetli = sections.length - (tamna < sections.length ? 1 : 0);
-  const fonVaprosi = fon(svetli);
-  const fonSvarzano = fon(svetli + 1);
-  const fonPriziv = fon(svetli + 2);
+  const [fonKarta, fonRakovodstva, fonVaprosi, fonPriziv] = [0, 1, 2, 3].map((n) => fon(svetli + n));
+  // Стълбовете са вече в картата; под нея остават само другите свързани страници.
+  const drugi = related.filter((r) => !STALBOVE.some((s) => s.path === r.href));
 
   return (
     <div data-v2 className={PM_KLAS}>
@@ -90,8 +109,8 @@ export function PillarPage({
         {/* ── Заглавие ─────────────────────────────────────────────── */}
         <section className="v2-section pmA-geroy pmA-meko">
           <div className="v2-wrap">
-            <div className={scena && scenaRazmer === "golyama" ? "pmA-dva is-geroy" : ""}>
-              <div>
+            <div className={scena ? "st-geroy" : ""}>
+              <div className="st-geroy-tekst">
                 <nav aria-label="Трохи" className="pmA-trohi">
                   <Link href="/">Начало</Link>
                   <span aria-hidden>/</span>
@@ -115,15 +134,16 @@ export function PillarPage({
                   <a href={SAIT_TEL_HREF} className="pm-btn-sec pm-btn-tel">
                     Обади се · {SAIT_TEL_DISPLAY}
                   </a>
+                  {vrazkaGeroy ? <a href={vrazkaGeroy.href} className="st-vrazka">{vrazkaGeroy.tekst}</a> : null}
                 </div>
               </div>
-              {scena ? (
-                <Scena3D vid={scena} razmer={scenaRazmer} className="pmA-panel" />
-              ) : null}
+              {scena ? <Scena3D vid={scena} razmer="golyama" className="st-scena" /> : null}
             </div>
             <p className="pmA-tekst mt-10">{intro}</p>
           </div>
         </section>
+
+        {sledGeroy}
 
         {/* ── Съдържание ───────────────────────────────────────────── */}
         {sections.map((s, si) => {
@@ -191,6 +211,10 @@ export function PillarPage({
           );
         })}
 
+        <KartaSistema aktiven={path} className={fonKarta} oshte={drugi} />
+
+        <RakovodstvaPoTemata path={klaster} className={fonRakovodstva} />
+
         {/* ── Въпроси ──────────────────────────────────────────────── */}
         <section className={`v2-section ${fonVaprosi}`} id="vaprosi">
           <div className="v2-wrap pmA-dva is-vaprosi">
@@ -206,23 +230,6 @@ export function PillarPage({
                   <summary>{item.q}</summary>
                   <p>{item.a}</p>
                 </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Свързани услуги — вътрешните връзки, които местят авторитет ── */}
-        <section className={`v2-section ${fonSvarzano}`}>
-          <div className="v2-wrap">
-            <span className="v2-eyebrow">СВЪРЗАНО</span>
-            <h2 className="v2-title-plain">Останалото от системата</h2>
-            <div className={`pmA-mreja${related.length === 4 ? "" : " k3"}`}>
-              {related.map((r) => (
-                <Link key={r.href} href={r.href} className="v2-card pmA-karta">
-                  <h3>{r.title}</h3>
-                  <p>{r.text}</p>
-                  <span className="pmA-vizh">Виж →</span>
-                </Link>
               ))}
             </div>
           </div>

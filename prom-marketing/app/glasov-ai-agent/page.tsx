@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "@/app/v2/v2-design.css";
 import { PillarPage } from "@/components/seo/PillarPage";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
+import { ChuyGlasa, VIDEO_GLAS } from "@/components/seo/glas/ChuyGlasa";
+import { faqSchema, graph, serviceSchema, videoSchema, webPageSchema } from "@/lib/seo/schema";
 import { KW, abs } from "@/lib/seo/site";
 import { withSocial } from "@/lib/seo/social";
 
@@ -44,6 +45,14 @@ const FAQ = [
   {
     q: "Какво е гласов AI агент?",
     a: "Софтуер, който води телефонен разговор на естествен български: вдига входящите обаждания или се обажда сам. Разбира какво иска човекът отсреща, отговаря по същество, записва заявката в системата и подава сложните случаи на човек. Не е гласова поща и не е меню с бутони.",
+  },
+  {
+    q: "Какво е AI рецепционист?",
+    a: "Гласов агент на линията на рецепцията. Вдига обажданията, записва часове в календара, праща потвърждение и отговаря за цени и срокове по твоя ценоразпис. Сложните случаи подава на човек с каквото е разбрал дотук.",
+  },
+  {
+    q: "AI рецепционистът заменя ли човека на рецепцията?",
+    a: "Поема обажданията, до които рецепцията не стига: в пиков час, вечер и в почивни дни. Хората пред бюрото, преговорите и сложните случаи остават за колегите ти.",
   },
   {
     q: "Ще усети ли клиентът, че говори с машина?",
@@ -93,13 +102,24 @@ export default function Page() {
               { name: "AI рецепционист", description: "Пълно покритие на линията извън работно време." },
             ],
           }),
+          videoSchema({
+            name: VIDEO_GLAS.ime,
+            description: VIDEO_GLAS.opisanie,
+            contentPath: VIDEO_GLAS.path,
+            thumbnailPath: VIDEO_GLAS.poster,
+            uploadDate: VIDEO_GLAS.kachen,
+            duration: VIDEO_GLAS.trae,
+          }),
           faqSchema(PATH, FAQ),
         )}
       />
 
       <PillarPage
+        path={PATH}
         scena="glas"
-        sceniSekcii={["protses"]}
+        vrazkaGeroy={{ href: "#chuy", tekst: "Чуй как звучи" }}
+        sledGeroy={<ChuyGlasa />}
+        sceniSekcii={["protses", "recepcia"]}
         breadcrumb="Гласов AI агент"
         eyebrow="ГЛАСОВ AI АГЕНТ"
         h1={
@@ -119,6 +139,14 @@ export default function Page() {
               { title: "Потвърждения", text: "Звъни ден преди срещата или доставката. Неявяванията падат осезаемо, а това е чиста печалба." },
               { title: "Проследяване след оферта", text: "Обажда се на седмия ден с повод, а не с празно „проверявам“. Оттам излизат сделките, които иначе увисват." },
               { title: "Запис и обобщение", text: "Всяко обаждане влиза в CRM-а с обобщение и следваща стъпка. Ти четеш три реда, не слушаш пет минути." },
+            ],
+          },
+          {
+            h2: "AI рецепционист: рецепция, която вдига и вечер",
+            lead: "Това е гласовият агент, сложен на линията на рецепцията. Вдига, когато колегата ти е с клиент, когато е свършил работният ден и в неделя.",
+            paragraphs: [
+              "Работи на твоя номер. Ти решаваш дали да поеме всяко обаждане, или само тези, на които никой не вдига. Записва часа в календара, праща потвърждение и оставя обобщение в CRM-а. Дойде ли нещо сложно, прехвърля на човек с каквото е разбрал дотук.",
+              "Пасва на медицински и козметични кабинети, хотели и ресторанти. Там телефонът звъни точно когато ръцете на всички са заети.",
             ],
           },
           {

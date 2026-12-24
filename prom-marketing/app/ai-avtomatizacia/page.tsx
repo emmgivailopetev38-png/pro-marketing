@@ -141,8 +141,9 @@ export default function Page() {
       />
 
       <PillarPage
+        path={PATH}
         scena="integracii"
-        sceniSekcii={["protses", "ekspert"]}
+        sceniSekcii={["protses", "stapki"]}
         breadcrumb="AI автоматизация"
         eyebrow="AI АВТОМАТИЗАЦИЯ"
         h1={

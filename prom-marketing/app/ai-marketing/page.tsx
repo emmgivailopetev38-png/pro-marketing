@@ -111,6 +111,7 @@ export default function Page() {
       />
 
       <PillarPage
+        path={PATH}
         scena="marketing"
         sceniSekcii={["sait", "protses", "sadarjanie"]}
         breadcrumb="AI маркетинг"
