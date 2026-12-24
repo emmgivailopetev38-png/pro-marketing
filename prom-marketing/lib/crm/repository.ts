@@ -1212,6 +1212,7 @@ const CONTACT_FK_TABLES: Array<{ table: string; column: string }> = [
   { table: "documents", column: "contact_id" },
   { table: "recurring_services", column: "contact_id" },
   { table: "offers", column: "contact_id" },
+  { table: "dogovori", column: "contact_id" },
   { table: "projects", column: "contact_id" },
   { table: "gps_devices", column: "contact_id" },
   { table: "gps_events", column: "contact_id" },
@@ -1223,7 +1224,7 @@ const CONTACT_FK_TABLES: Array<{ table: string; column: string }> = [
 const CONTACT_FILL_FIELDS = ["full_name", "phone", "company", "notes", "deal_value_eur", "next_followup_at"] as const;
 
 /**
- * Слива дубликат в оцеляващ контакт: премества всички 13 връзки, попълва
+ * Слива дубликат в оцеляващ контакт: премества всички 14 връзки, попълва
  * празните полета на оцеляващия, трие дубликата и оставя одитна следа.
  * Имейлът на оцеляващия НЕ се пипа (уникален ключ) — този на дубликата се
  * записва в merge бележката, за да не се губи информация.

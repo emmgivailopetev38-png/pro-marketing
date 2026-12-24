@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`записаният хеш на всяка версия 1`] = `
+{
+  "ai_instalacia 2026-12-24.6 / 2026-12-24.3": "a2e6f2b0de6d6200d2080dbd58c385265be1df24d2742ded3359eb3ab42be580",
+  "akademia_fl 2026-12-24.6 / 2026-12-24.3": "a64d8457a9c0f003e14f5d1d3e84f62f470e277ab84310c24ce676bb99788996",
+  "mesechni 2026-12-24.6 / 2026-12-24.3": "7e2ccc811703fcc73c5f693e94c95a593529bea6968e2e4121b82ea98523740b",
+  "obuchenie_firma 2026-12-24.6 / 2026-12-24.3": "1c5d8f6cd12b7be42f3aa704757750b8b705863524c1bf1d7483bda64ccb739f",
+  "sistema 2026-12-24.6 / 2026-12-24.3": "e78bfe9891c0b6f837aaf12062cff85aa9cdbe61e097a5b2b953e76adadb556b",
+}
+`;

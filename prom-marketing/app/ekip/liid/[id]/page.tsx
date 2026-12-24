@@ -185,6 +185,11 @@ export default async function LiidKartonPage({ params, searchParams }: { params:
                 Отвори в Звънене →
               </Link>
             )}
+            {!samoChete && allowed(actor, "dogovori") && (
+              <Link href={`/ekip/dogovori?contact=${k.id}`} className={`${btn} border-white/20 text-[var(--color-text-secondary)]`}>
+                Договор
+              </Link>
+            )}
           </div>
         </section>
 

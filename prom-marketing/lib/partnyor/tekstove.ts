@@ -1,6 +1,7 @@
 /* Текстовете на партньора за преглед (15.12.2026): препоръката, текстът към
    подбран линк и примерният договор. Отговорите на възражения са в otgovori.ts. */
 
+import { FIRMA_DANNI } from "@/lib/firma/danni";
 import { PODDRAZHKA_MESECHNO, TAKSA_MARKETING, evro } from "@/lib/site/targovci";
 import { vitrinaUrl, showcaseUrl } from "./rules";
 
@@ -24,13 +25,7 @@ export function showcaseText(slug: string, code: string): string {
 }
 
 /** Изпълнителят в примерния договор — данните са от фактурите (без банкова сметка: плащането е по проформа/Stripe). */
-export const IZPALNITEL = {
-  ime: "„ПроМаркетинг“ ЕООД",
-  eik: "207223552",
-  dds: "BG207223552",
-  adres: "гр. Русе 7000, ул. „Цар Асен I“ № 31",
-  predstavlyavano: "Ивайло Петев, управител",
-} as const;
+export const IZPALNITEL = FIRMA_DANNI;
 
 export interface DogovorVazlozhitel {
   firma: string;

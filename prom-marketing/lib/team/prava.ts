@@ -33,11 +33,13 @@ export type EkipDeistvie =
   /** „Отчет EOD“ — записва дневния отчет (11.12.2026): своя — сетърът и клоузърът; на всеки — мениджърът */
   | "otchet"
   /** „➕ Нов лийд“ на ръка (11.12.2026): сетърът, клоузърът и мениджърът; не консултантът и не „напомняне“ */
-  | "nov_liid";
+  | "nov_liid"
+  /** „📝 Договори“ (24.12.2026): който има модула. Чий е договорът се проверява в lib/dogovori/dostap.ts */
+  | "dogovori";
 
 export type Kto = { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role" | "permissions" | "org"> };
 
-const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly string[]> = {
+const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz" | "dogovori">, readonly string[]> = {
   zvanene: ["setter", "sales", "manager"],
   izhod_sreshta: ["setter", "sales", "manager"],
   premesti: ["setter", "sales", "manager"],
@@ -52,6 +54,7 @@ const ROLI: Record<Exclude<EkipDeistvie, "napomnyane" | "analiz">, readonly stri
 const MODUL: Partial<Record<EkipDeistvie, TeamModule>> = {
   analiz: "razgovori",
   napomnyane: "napomnyaniya",
+  dogovori: "dogovori",
 };
 
 /** Действия, за които освен ролята трябва и модулът (мениджър с изключени „Оперативки“ не пише там). */

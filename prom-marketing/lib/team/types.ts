@@ -60,6 +60,8 @@ export const TEAM_MODULES = [
   "avtomatizacii",
   "ceni",
   "oferti",
+  // „Договори“ (24.12.2026, Ивайло): типовите договори, които клиентът подписва онлайн. Веднага след офертите.
+  "dogovori",
   "komisioni",
   "napredak",
   // „Маркетинг“ (10.12.2026, Ивайло): целият текущ маркетинг на едно място — разходът, живите
@@ -123,6 +125,7 @@ export const TEAM_MODULE_LABEL: Record<TeamModule, string> = {
   belezhki: "Бележки · за системата",
   demo: "Демо · системата, сайтът, видеата",
   oferti: "Оферти · PDF за клиента",
+  dogovori: "Договори · типови, с подпис онлайн",
   razgovori: "Разговори · записите и разборите на срещите",
   otchet: "Отчет EOD · таблицата на Рей: ден, седмица, месец",
   operativki: "Оперативки · записите от срещите на екипа (Fathom)",
@@ -156,6 +159,7 @@ export const TEAM_MODULE_HREF: Record<TeamModule, string> = {
   belezhki: "/ekip/belezhki",
   demo: "/ekip/demo",
   oferti: "/ekip/oferti",
+  dogovori: "/ekip/dogovori",
   razgovori: "/ekip/razgovori",
   operativki: "/ekip/operativki",
   trenirovka: "/ekip/trenirovka",
