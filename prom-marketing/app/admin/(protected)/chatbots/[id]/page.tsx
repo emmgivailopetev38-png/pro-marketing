@@ -7,6 +7,8 @@ import {
   CHANNEL_COLOR,
   type ChatChannel,
 } from "@/lib/chatbot/types";
+import { KLUCH_NERAZBRAN } from "@/lib/chatbot/gotovi";
+import { MODEL_GOTOVI } from "@/lib/chatbot/gotovi/zapis";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +38,7 @@ export default async function ConversationDetail({
 
   const { data: messages } = await supabase
     .from("chatbot_messages")
-    .select("id, role, content, model, tokens_in, tokens_out, latency_ms, created_at")
+    .select("id, role, content, model, tokens_in, tokens_out, latency_ms, metadata, created_at")
     .eq("conversation_id", id)
     .order("created_at", { ascending: true });
 
@@ -48,6 +50,7 @@ export default async function ConversationDetail({
     tokens_in: number | null;
     tokens_out: number | null;
     latency_ms: number | null;
+    metadata: { namerenie?: string | null; sabitie?: string } | null;
     created_at: string;
   }>;
 
@@ -152,6 +155,8 @@ export default async function ConversationDetail({
             <div className="space-y-3">
               {msgs.map((m) => {
                 const isUser = m.role === "user";
+                const nerazbran = m.metadata?.namerenie === KLUCH_NERAZBRAN;
+                const etiket = isUser ? m.metadata?.sabitie && `бутон: ${m.metadata.sabitie}` : m.metadata?.namerenie;
                 return (
                   <div key={m.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
                     <div className="max-w-[80%]">
@@ -160,21 +165,30 @@ export default async function ConversationDetail({
                           isUser ? "text-right text-cyan-400" : "text-left text-[var(--color-text-tertiary)]"
                         }`}
                       >
-                        {isUser ? "Посетител" : `AI · ${m.model ?? "scripted"}`}
+                        {isUser ? "Посетител" : m.model === MODEL_GOTOVI ? "Готов отговор" : `AI · ${m.model ?? "scripted"}`}
                         {" · "}
                         {new Date(m.created_at).toLocaleString("bg-BG", {
                           hour: "2-digit",
                           minute: "2-digit",
                           second: "2-digit",
                         })}
-                        {m.latency_ms && ` · ${m.latency_ms}ms`}
+                        {m.latency_ms ? ` · ${m.latency_ms}ms` : null}
+                        {nerazbran ? (
+                          <span className="ml-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 normal-case text-amber-300">
+                            {isUser ? "без готов отговор" : "не разбра"}
+                          </span>
+                        ) : etiket ? (
+                          <span className="ml-1.5 rounded-full border border-slate-500/30 bg-slate-500/15 px-1.5 py-0.5 normal-case text-slate-300">
+                            {etiket}
+                          </span>
+                        ) : null}
                       </p>
                       <div
                         className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                           isUser
                             ? "rounded-br-md bg-cyan-500 text-black"
                             : "rounded-bl-md bg-white/[0.05] text-[var(--color-text-primary)]"
-                        }`}
+                        } ${isUser && nerazbran ? "ring-2 ring-amber-400" : ""} whitespace-pre-line`}
                       >
                         {m.content}
                       </div>

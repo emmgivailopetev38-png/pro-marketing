@@ -1,64 +1,42 @@
-import { NextResponse } from "next/server";
+/* ---------------------------------------------------------------------------
+   Чатът на сайта: готови отговори, без модел и без външни услуги (24.12.2026).
+
+   Човекът вече е видял отговора: двигателят върви в браузъра. Тук същият двигател
+   смята същия отговор за дневника (/admin/chatbots) и за кеширан стар прозорец,
+   който още чака отговора от сървъра. Базата се пипа чак след отговора, в after().
+--------------------------------------------------------------------------- */
+
+import { after, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { chatRequestSchema, chatReplySchema } from "@/lib/chatbot/types";
-import { callChatProvider, type ProviderMessage } from "@/lib/chatbot/providers";
+import { chatReplySchema, type ChatReply } from "@/lib/chatbot/types";
+import { chat, NACHALO, type Deistvie, type Rezultat } from "@/lib/chatbot/gotovi";
+import { chatZapisSchema, MODEL_GOTOVI, type ChatZapis } from "@/lib/chatbot/gotovi/zapis";
 import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
 import { CHAT_NA_DEN, CHAT_PROZOREC_MIN, chatSpryan } from "@/lib/chatbot/limit";
 import { isOwnOrigin } from "@/lib/security/form-guard";
 import { clientIp } from "@/lib/voice/quota";
 import { zakachiOtLink } from "@/lib/afiliat/zakachi";
-import { upsertContactAndLog } from "@/lib/contacts/repository";
-import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
+import { phoneVariants, upsertContactAndLog } from "@/lib/contacts/repository";
 
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PROMPT = `Ти си AI асистентът на ProMarketing — българска агенция за AI автоматизации и маркетинг, основана от Ивайло Петев, базирана в Пловдив.
+const SCOPE = "site_chatbot";
+type Baza = ReturnType<typeof createServiceClient>;
+type Posetitel = { name: string | null; email: string | null; phone: string | null };
 
-КАКВО ПРАВИ АГЕНЦИЯТА:
-- AI чат агенти (Messenger, Instagram, WhatsApp, сайт)
-- Личен AI CRM с автоматичен lead pipeline
-- AI софтуер по поръчка (например пожарогасителен сервиз, бижутерия, ресторанти)
-- Гласови AI агенти за обаждания
-- Имейл и SMS автоматизация
-- CRM интеграции (Salesforce, HubSpot, собствени системи)
-- Квалификация на лидове с AI
-- Генериране на съдържание (постове, Reels)
-- Meta/Google реклами с автоматичен отчет
-
-КАК РАБОТИ ПРОЦЕСЪТ:
-1. Безплатна консултация: 60 минути онлайн с консултант от екипа на Ивайло Петев
-2. Безплатно демо за фирмата: правим го след консултацията, с нейното име и услуги
-3. Тестов период: човекът пробва системата в работата си; условията се уточняват на консултацията
-4. Изграждане — 30 дни средно за пълна система
-5. Старт — инсталация на място + обучение + 30 дни безплатна поддръжка
-
-ЦЕНИ (ориентир, без обвързване):
-- Цената зависи от обхвата — индивидуална оферта след кратък разговор
-- Точна цена след разговор и оферта
-- Никога не казвай точни цени за конкретни модули — насочи към среща
-
-ЗА КОГО:
-Е-търговия · Имоти · Ресторанти · Медицински клиники · Юристи · Фитнес студия · B2B услуги · Сервизи · Туризъм
-
-КОНТАКТ:
-- Имейл: emmgivailopetev38@gmail.com
-- Телефон за обаждане и Viber: ${SAIT_TEL_INTL}
-- Локация: Пловдив, България
-- Работно време: пон-пет 9:00 – 19:00
-
-КАК ДА СЕ ДЪРЖИШ:
-- Говориш на български, кратко (под 80 думи освен при директен въпрос).
-- Питай за бизнеса на посетителя преди да предложиш решение.
-- Когато човек иска СРЕЩА / КОНСУЛТАЦИЯ / РАЗГОВОР → кажи "Веднага ти показвам календара" — календарът се отваря в чата.
-- Попитат ли колко дни е тестовият период, кажи, че условията се уточняват на консултацията. Никога не казвай брой дни.
-- Никога не обещавай резултат, гаранция или срок за демото.
-- Никога не измисляй цени, функции или клиенти.
-- Не споделяй други клиенти на агенцията.
-- Без emoji, освен ако клиентът не започне.
-- Ако не знаеш — предложи да се свърже на телефона или имейла.`;
+interface Razgovor {
+  id: string;
+  status: string;
+  qualification_score: number | null;
+  visitor_name: string | null;
+  visitor_email: string | null;
+  visitor_phone: string | null;
+  contact_id: string | null;
+  meta: Record<string, unknown> | null;
+}
+const POLETA = "id, status, qualification_score, visitor_name, visitor_email, visitor_phone, contact_id, meta";
 
 export async function POST(request: Request) {
-  // Преди всичко друго: отказаната заявка не пише в базата и не харчи модел.
   if (!isOwnOrigin(request)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
@@ -68,210 +46,250 @@ export async function POST(request: Request) {
       { status: 429, headers: { "Retry-After": String(CHAT_PROZOREC_MIN * 60) } }
     );
   }
-  const rawBody = await request.json().catch(() => null);
-  const parsed = chatRequestSchema.safeParse(rawBody);
+  const rawBody: unknown = await request.json().catch(() => null);
+  const parsed = chatZapisSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid payload", issues: parsed.error.issues }, { status: 400 });
   }
-  const { sessionId, scope, channel, message, visitor: visitorInput, sourceUrl } = parsed.data;
+  const zapis = parsed.data;
+  // Само старият прозорец (кеш в браузъра) праща scope.
+  const starUidzhet = typeof rawBody === "object" && rawBody !== null && "scope" in rawBody;
 
-  const supabase = createServiceClient();
-  const nowIso = new Date().toISOString();
+  const rezultat = zapis.sabitie
+    ? null
+    : chat.otgovori(zapis.kam ? { kam: zapis.kam } : { tekst: zapis.message }, zapis.sastoyanie ?? NACHALO);
 
-  // Общ дневен таван. Нов sessionId не го заобикаля. При счупено броене пускаме.
-  const { count: dnes } = await supabase
+  const polucheno = new Date();
+  after(async () => {
+    try {
+      await zapishi(zapis, rezultat, polucheno, starUidzhet);
+    } catch (e) {
+      // Само видът на грешката: в текста ѝ може да има данни на човека.
+      console.error("[chatbot] дневникът не се записа:", e instanceof Error ? e.name : "грешка");
+    }
+  });
+
+  const posetitel = posetitelOt(zapis);
+  const body: ChatReply = {
+    reply: rezultat?.tekst ?? "",
+    qualified:
+      zapis.sabitie === "liid" ||
+      qualifyTurn({ scope: SCOPE, message: zapis.message, userTurns: 1, visitor: bezNull(posetitel) }).qualified,
+    suggestions: (rezultat?.butoni ?? []).slice(0, 4).map((b) => b.tekst),
+    collect: [],
+    action: starDeistvie(rezultat?.deistvie),
+    namerenie: rezultat?.namerenie ?? null,
+  };
+  return NextResponse.json(chatReplySchema.parse(body));
+}
+
+/** Действието с имената, които кешираният стар прозорец разбира. */
+function starDeistvie(d: Deistvie | undefined): ChatReply["action"] {
+  if (d?.vid === "zapisvane") return "open_booking";
+  if (d?.vid === "forma") return "open_contact_form";
+  return "none";
+}
+
+function posetitelOt(z: ChatZapis): Posetitel {
+  const vTeksta = extractIdentity(z.message);
+  // Човек често пише имейла си насред разговора: написаното сега е по-ново от запомненото.
+  // При изпратена форма е обратно: там полето е потвърденото.
+  const parvoPoleto = z.sabitie === "liid";
+  const izberi = (pole?: string, tekst?: string) => (parvoPoleto ? pole || tekst : tekst || pole)?.trim() || null;
+  return {
+    name: z.visitor?.name?.trim() || null,
+    email: izberi(z.visitor?.email, vTeksta.email)?.toLowerCase() ?? null,
+    phone: izberi(z.visitor?.phone, vTeksta.phone),
+  };
+}
+
+function bezNull(p: Posetitel) {
+  return { name: p.name ?? undefined, email: p.email ?? undefined, phone: p.phone ?? undefined };
+}
+
+/** supabase-js връща грешката, вместо да я хвърли; тук спираме при първата. */
+function proveri(kade: string, error: { code?: string } | null): void {
+  if (error) throw Object.assign(new Error(kade), { name: `${kade} (${error.code ?? "?"})` });
+}
+
+async function zapishi(z: ChatZapis, r: Rezultat | null, polucheno: Date, starUidzhet: boolean): Promise<void> {
+  const sb = createServiceClient();
+  const sega = polucheno.toISOString();
+
+  // Общ дневен таван за редовете. Нов sessionId не го заобикаля. При счупено броене пускаме.
+  const { count: dnes } = await sb
     .from("chatbot_messages")
     .select("id", { count: "exact", head: true })
     .eq("role", "user")
-    .gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
-  if ((dnes ?? 0) >= CHAT_NA_DEN) {
-    return NextResponse.json({ error: "daily_limit" }, { status: 429, headers: { "Retry-After": "3600" } });
-  }
+    .gte("created_at", new Date(polucheno.getTime() - 24 * 3600_000).toISOString());
+  if ((dnes ?? 0) >= CHAT_NA_DEN) return;
 
-  // Pull or extract identity. Inline matches inside the user message take
-  // priority over older client-supplied state — visitors often type their
-  // email mid-conversation.
-  const inline = extractIdentity(message);
-  const visitor = {
-    name: visitorInput?.name?.trim() || null,
-    email: (inline.email ?? visitorInput?.email)?.toLowerCase().trim() || null,
-    phone: (inline.phone ?? visitorInput?.phone)?.trim() || null,
+  const nov = posetitelOt(z);
+  const razgovor = await nameriIliSazdai(sb, z, nov, sega);
+  const posetitel: Posetitel = {
+    name: nov.name ?? razgovor.visitor_name,
+    email: nov.email ?? razgovor.visitor_email,
+    phone: nov.phone ?? razgovor.visitor_phone,
   };
 
-  // Upsert conversation row. We key on session_id only — conversations
-  // outlive the session record while the visitor is around.
-  const { data: existing } = await supabase
-    .from("chatbot_conversations")
-    .select("id, status, qualification_score, visitor_name, visitor_email, visitor_phone, contact_id")
-    .eq("session_id", sessionId)
-    .maybeSingle();
-
-  let conversationId: string;
-  const storedVisitor = {
-    name: existing?.visitor_name ?? visitor.name,
-    email: existing?.visitor_email ?? visitor.email,
-    phone: existing?.visitor_phone ?? visitor.phone,
-  };
-  // Inline identity from this turn always wins.
-  if (visitor.email) storedVisitor.email = visitor.email;
-  if (visitor.phone) storedVisitor.phone = visitor.phone;
-  if (visitor.name) storedVisitor.name = visitor.name;
-
-  if (existing) {
-    conversationId = existing.id;
-    await supabase
-      .from("chatbot_conversations")
-      .update({
-        last_message_at: nowIso,
-        visitor_name: storedVisitor.name,
-        visitor_email: storedVisitor.email,
-        visitor_phone: storedVisitor.phone,
-      })
-      .eq("id", conversationId);
-  } else {
-    const insertRes = await supabase
-      .from("chatbot_conversations")
-      .insert({
-        scope,
-        channel,
-        session_id: sessionId,
-        visitor_name: storedVisitor.name,
-        visitor_email: storedVisitor.email,
-        visitor_phone: storedVisitor.phone,
-        source_url: sourceUrl ?? null,
-        status: "open",
-        started_at: nowIso,
-        last_message_at: nowIso,
-      })
-      .select("id")
-      .single();
-    if (insertRes.error || !insertRes.data) {
-      return NextResponse.json({ error: "DB error" }, { status: 500 });
-    }
-    conversationId = insertRes.data.id;
-  }
-
-  // Load recent message history (last 20) for context.
-  const { data: priorMessages } = await supabase
-    .from("chatbot_messages")
-    .select("role, content, created_at")
-    .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true })
-    .limit(20);
-
-  // Record user turn before generating reply (so the LLM always sees the
-  // freshest user message in history).
-  await supabase.from("chatbot_messages").insert({
-    conversation_id: conversationId,
-    role: "user",
-    content: message,
-  });
-
-  const userTurns =
-    (priorMessages ?? []).filter((m) => m.role === "user").length + 1;
-
-  // Pull a small knowledge slice for the provider.
-  const { data: kb } = await supabase
-    .from("chatbot_knowledge")
-    .select("title, answer")
-    .eq("scope", scope)
-    .eq("enabled", true)
-    .order("priority", { ascending: false })
-    .limit(6);
-  const knowledge = (kb ?? [])
-    .map((k) => `• ${k.title}: ${k.answer}`)
-    .join("\n");
-
-  const messages: ProviderMessage[] = [
-    ...((priorMessages ?? []) as Array<{ role: string; content: string }>).map((m) => ({
-      role: (m.role === "user" || m.role === "assistant" || m.role === "system"
-        ? m.role
-        : "user") as ProviderMessage["role"],
-      content: m.content,
-    })),
-    { role: "user", content: message },
+  // Един insert за двата реда би им дал еднакъв час и редът им щеше да е случаен.
+  const redove = [
+    {
+      conversation_id: razgovor.id,
+      role: "user",
+      content: z.message,
+      model: null as string | null,
+      latency_ms: null as number | null,
+      metadata: {
+        namerenie: r?.namerenie ?? null,
+        tochki: r?.tochki ?? 0,
+        ...(z.kam ? { kam: z.kam } : {}),
+        ...(z.sabitie ? { sabitie: z.sabitie } : {}),
+      } as Record<string, unknown>,
+      created_at: sega,
+    },
   ];
+  if (r) {
+    redove.push({
+      conversation_id: razgovor.id,
+      role: "assistant",
+      content: r.tekst,
+      model: MODEL_GOTOVI,
+      latency_ms: 0,
+      metadata: { namerenie: r.namerenie },
+      created_at: new Date(polucheno.getTime() + 1).toISOString(),
+    });
+  }
+  const { error: redGreshka } = await sb.from("chatbot_messages").insert(redove);
+  proveri("редовете", redGreshka);
 
-  const result = await callChatProvider({
-    scope,
-    messages,
-    knowledge,
-    systemPersona: SYSTEM_PROMPT,
-  });
+  const { count: hodove } = await sb
+    .from("chatbot_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("conversation_id", razgovor.id)
+    .eq("role", "user");
+  const ocenka = qualifyTurn({ scope: SCOPE, message: z.message, userTurns: hodove ?? 1, visitor: bezNull(posetitel) });
+  const liid = z.sabitie === "liid";
 
-  await supabase.from("chatbot_messages").insert({
-    conversation_id: conversationId,
-    role: "assistant",
-    content: result.reply,
-    model: result.model,
-    tokens_in: result.tokens_in,
-    tokens_out: result.tokens_out,
-    latency_ms: result.latency_ms,
-  });
-
-  const qual = qualifyTurn({
-    scope,
-    message,
-    userTurns,
-    visitor: storedVisitor,
-  });
-
-  // Determine next action based on intent.
-  let action: "none" | "open_booking" | "open_contact_form" | "show_pricing" = "none";
-  if (/среща|консулт|запиши|booking|кога/i.test(message)) action = "open_booking";
-  else if (/цен|оферт|колко/i.test(message)) action = "show_pricing";
-  else if (qual.qualified && !storedVisitor.email) action = "open_contact_form";
-
-  // Update qualification + maybe promote to contact.
-  let promoted = existing?.contact_id ?? null;
-  if (qual.qualified && storedVisitor.email && !promoted) {
-    const res = await upsertContactAndLog({
-      full_name: storedVisitor.name,
-      email: storedVisitor.email,
-      phone: storedVisitor.phone,
-      source: "site_chatbot",
-      source_ref: conversationId,
-      initial_stage: "contacted",
-      activity: {
-        type: "chatbot",
-        title: `Чатбот разговор · ${scope}`,
-        occurred_at: nowIso,
-        body: `Първо съобщение: ${message.slice(0, 200)}`,
-        metadata: {
-          conversation_id: conversationId,
-          qualification_score: qual.score,
-          source_url: sourceUrl ?? null,
-        },
-        dedupe_key: `chatbot:${conversationId}`,
-      },
-    }).catch(() => null);
-    promoted = res?.contact_id ?? null;
-    // Дошъл ли е през линк на афилиейт (/r/<код>).
-    await zakachiOtLink(promoted);
+  let kartonId = razgovor.contact_id;
+  if (liid && !kartonId) kartonId = await zakachiKamKartona(sb, razgovor.id, posetitel.phone, sega);
+  // Новият прозорец прави картон само през формата с телефон. Старият няма такава форма.
+  else if (starUidzhet && ocenka.qualified && posetitel.email && !kartonId) {
+    kartonId = await kartonOtStariya(z, razgovor.id, posetitel, ocenka.score, sega);
   }
 
-  await supabase
+  const sast = r?.sastoyanie ?? z.sastoyanie;
+  const { error: obnoviGreshka } = await sb
     .from("chatbot_conversations")
     .update({
-      qualification_score: qual.score,
-      status: qual.qualified ? "qualified" : "open",
-      contact_id: promoted,
+      last_message_at: sega,
+      visitor_name: posetitel.name,
+      visitor_email: posetitel.email,
+      visitor_phone: posetitel.phone,
+      // Само нагоре: следващ въпрос не бива да върне оставил телефон в „отворен“.
+      qualification_score: liid ? 100 : Math.max(ocenka.score, razgovor.qualification_score ?? 0),
+      status: razgovor.status === "open" && (liid || ocenka.qualified) ? "qualified" : razgovor.status,
+      contact_id: kartonId,
+      ...(sast ? { meta: { ...(razgovor.meta ?? {}), bransh: sast.bransh, posledno: sast.posledno } } : {}),
     })
-    .eq("id", conversationId);
+    .eq("id", razgovor.id);
+  proveri("разговорът", obnoviGreshka);
+}
 
-  // Suggestion chips — light heuristic.
-  const suggestions: string[] = [];
-  if (action !== "open_booking") suggestions.push("Запиши среща");
-  if (action !== "show_pricing") suggestions.push("Как започваме?");
-  suggestions.push("Какво правите?");
-  if (!storedVisitor.email && action !== "open_contact_form") suggestions.push("Изпрати ми оферта по имейл");
+/** Разговорът по session_id (уникален): две заявки в един миг правят един ред. */
+async function nameriIliSazdai(sb: Baza, z: ChatZapis, p: Posetitel, sega: string): Promise<Razgovor> {
+  const cheti = async () => {
+    const { data, error } = await sb
+      .from("chatbot_conversations")
+      .select(POLETA)
+      .eq("session_id", z.sessionId)
+      .eq("channel", "website")
+      .maybeSingle();
+    proveri("четенето", error);
+    return data as Razgovor | null;
+  };
+  const ima = await cheti();
+  if (ima) return ima;
+  const { data, error } = await sb
+    .from("chatbot_conversations")
+    .insert({
+      scope: SCOPE,
+      channel: "website",
+      session_id: z.sessionId,
+      visitor_name: p.name,
+      visitor_email: p.email,
+      visitor_phone: p.phone,
+      source_url: z.sourceUrl ?? null,
+      status: "open",
+      started_at: sega,
+      last_message_at: sega,
+    })
+    .select(POLETA)
+    .single();
+  if (!error && data) return data as Razgovor;
+  // 23505 = другата заявка го е създала между четенето и записа.
+  const veche = error?.code === "23505" ? await cheti() : null;
+  if (!veche) proveri("създаването", error ?? {});
+  return veche as Razgovor;
+}
 
-  const body = chatReplySchema.parse({
-    reply: result.reply,
-    qualified: qual.qualified,
-    suggestions: suggestions.slice(0, 4),
-    collect: qual.collect,
-    action,
+/**
+ * Картонът вече е създаден от /api/leads/submit, с известието. Тук само добавяме въпросите
+ * към него. upsertContactAndLog прави нов картон, ако не намери човека, затова първо
+ * гледаме има ли го (същото търсене по телефон като в двата файла) и без него не я викаме.
+ */
+async function zakachiKamKartona(sb: Baza, razgovorId: string, telefon: string | null, sega: string): Promise<string | null> {
+  if (!telefon) return null;
+  const { data: karton, error } = await sb.from("contacts").select("id").in("phone", phoneVariants(telefon)).limit(1);
+  if (error || !karton?.length) return null;
+
+  const { data: redove } = await sb
+    .from("chatbot_messages")
+    .select("content, metadata")
+    .eq("conversation_id", razgovorId)
+    .eq("role", "user")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const vaprosi = ((redove ?? []) as Array<{ content: string; metadata: { sabitie?: string } | null }>)
+    .filter((v) => !v.metadata?.sabitie)
+    .map((v) => `• ${v.content.slice(0, 300)}`)
+    .reverse();
+
+  const res = await upsertContactAndLog({
+    phone: telefon,
+    source: SCOPE,
+    activity: {
+      type: "chatbot",
+      title: "Чат на сайта · разговор",
+      body: vaprosi.length ? `Попита в чата:\n${vaprosi.join("\n")}` : "Остави телефон, без да пита нещо.",
+      occurred_at: sega,
+      metadata: { conversation_id: razgovorId },
+      created_by: "website",
+      dedupe_key: `chatbot:${razgovorId}`,
+    },
   });
-  return NextResponse.json(body);
+  return res.contact_id;
+}
+
+/** Правилото на стария прозорец: картон при имейл и оценка от 60 нагоре. Отпада с кеша. */
+async function kartonOtStariya(z: ChatZapis, razgovorId: string, p: Posetitel, tochki: number, sega: string): Promise<string | null> {
+  const res = await upsertContactAndLog({
+    full_name: p.name,
+    email: p.email,
+    phone: p.phone,
+    source: SCOPE,
+    source_ref: razgovorId,
+    initial_stage: "contacted",
+    activity: {
+      type: "chatbot",
+      title: `Чатбот разговор · ${SCOPE}`,
+      occurred_at: sega,
+      body: `Съобщение: ${z.message.slice(0, 200)}`,
+      metadata: { conversation_id: razgovorId, qualification_score: tochki, source_url: z.sourceUrl ?? null },
+      dedupe_key: `chatbot:${razgovorId}`,
+    },
+  });
+  // Дошъл ли е през линк на афилиейт (/r/<код>).
+  await zakachiOtLink(res.contact_id);
+  return res.contact_id;
 }

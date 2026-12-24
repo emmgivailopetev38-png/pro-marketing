@@ -7,6 +7,8 @@ import {
   CHANNEL_COLOR,
   type ChatChannel,
 } from "@/lib/chatbot/types";
+import { KLUCH_NERAZBRAN } from "@/lib/chatbot/gotovi";
+import { NerazbraniVaprosi, type NerazbranVapros } from "./NerazbraniVaprosi";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +38,9 @@ export default async function ChatbotsPage({
   const statusFilter = params.status ?? "all";
 
   const supabase = createServiceClient();
-  const [convRes, knowRes, msgCountRes] = await Promise.all([
+  const predi30Dni = new Date();
+  predi30Dni.setDate(predi30Dni.getDate() - 30);
+  const [convRes, knowRes, msgCountRes, nerazbraniRes] = await Promise.all([
     supabase
       .from("chatbot_conversations")
       .select("id, scope, channel, status, qualification_score, visitor_name, visitor_email, visitor_phone, source_url, started_at, last_message_at, contact_id")
@@ -44,6 +48,14 @@ export default async function ChatbotsPage({
       .limit(200),
     supabase.from("chatbot_knowledge").select("id, scope, enabled"),
     supabase.from("chatbot_messages").select("id", { count: "exact", head: true }),
+    supabase
+      .from("chatbot_messages")
+      .select("id, content, created_at, conversation_id")
+      .eq("role", "user")
+      .eq("metadata->>namerenie", KLUCH_NERAZBRAN)
+      .gte("created_at", predi30Dni.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(30),
   ]);
 
   const all = (convRes.data ?? []) as Array<{
@@ -89,10 +101,10 @@ export default async function ChatbotsPage({
       {/* Header */}
       <header className="cc-panel cc-panel-accent overflow-hidden flex flex-wrap items-end justify-between gap-4 p-6">
         <div>
-          <p className="hud text-[var(--color-accent-cyan)]">AI чатботове · всички канали</p>
+          <p className="hud text-[var(--color-accent-cyan)]">Чатботове · всички канали</p>
           <h1 className="cc-title mt-2 font-display text-3xl font-bold">Чатботове</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Виж кой пише, откъде, кога и какво е казал. AI отговаря, ти одобряваш.
+            Виж кой пише, откъде, кога и какво е казал. На сайта отговаря код с готови отговори, без AI.
           </p>
         </div>
         <Link href="/admin/chatbots#knowledge" className="cc-btn cc-btn-primary">
@@ -150,6 +162,11 @@ export default async function ChatbotsPage({
           ))}
         </div>
       </section>
+
+      <NerazbraniVaprosi
+        vaprosi={(nerazbraniRes.data ?? []) as NerazbranVapros[]}
+        greshka={!!nerazbraniRes.error}
+      />
 
       {/* Conversations list */}
       <section>
@@ -236,7 +253,7 @@ export default async function ChatbotsPage({
           </span>
         </div>
         <p className="text-sm text-[var(--color-text-secondary)]">
-          Тук AI чете преди да отговори. Когато добавиш нов въпрос/отговор, го виждаш в разговорите.
+          Ползва я само ботът в Messenger. Отговорите на чата в сайта са в кода (lib/chatbot/gotovi/baza.ts).
           Управление чрез AI co-pilot (долен десен ъгъл): „добави FAQ: ..."
         </p>
       </section>

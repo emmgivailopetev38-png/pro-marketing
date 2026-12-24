@@ -22,7 +22,8 @@ const SAIT = [
   "components/booking/FormaBooking.tsx",
   "components/audit/AuditLanding.tsx",
   "components/pitch/ClosingCTA.tsx",
-  "app/api/chatbot/message/route.ts",
+  // 24.12.2026: чатът е с готови отговори; телефонът е в текстовете им, не в маршрута.
+  "lib/chatbot/gotovi/baza.ts",
   "components/seo/ConversionSeoBlock.tsx",
   "components/seo/PillarPage.tsx",
   "app/ai-avtomatizacia-plovdiv/page.tsx",
