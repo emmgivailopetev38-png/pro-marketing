@@ -131,6 +131,16 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        // Договорът на клиента (24.12.2026): тайният линк не бива да изтича през Referer, кеш или търсачка.
+        // Стои след общия запис, за да надделее неговият Referrer-Policy.
+        source: "/dogovor/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
         // Обложките на „Отзиви от срещите“: страниците са noindex, картинките също.
         source: "/otzivi-sreshti/:file*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

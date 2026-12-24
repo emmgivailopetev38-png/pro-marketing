@@ -187,7 +187,7 @@ export default function ObucheniaSVaucherPage() {
               <div className="grid gap-3">
                 <p className="v2-eyebrow">Контакти</p>
                 <h2 className="v2-title-plain">ПроМаркетинг ЕООД</h2>
-                <p className="text-[var(--v2-muted)]">ЕИК 207223552 · гр. Русе 7000, ул. „Цар Асен I“ № 31</p>
+                <p className="text-[var(--v2-muted)]">ЕИК 207223552 · гр. Русе 7000, ул. „Цар Асен I-ви“ № 31</p>
                 <p>
                   <a href="tel:+359877399963" className="pmA-vrazka">0877 399 963</a>
                   {" · "}

@@ -27,6 +27,10 @@ describe("частни пътища", () => {
     expect(eChastenPat("/puls/demo")).toBe(true);
     expect(eChastenPat("/pulsar")).toBe(false);
   });
+  it("договорът на клиента е таен линк", () => {
+    expect(eChastenPat("/dogovor/abcdefghjkmnpqrstuvwxyz2345")).toBe(true);
+    expect(eChastenPat("/dogovori")).toBe(false);
+  });
   it("публичните не са", () => {
     expect(eChastenPat("/")).toBe(false);
     expect(eChastenPat("/team")).toBe(false);

@@ -129,7 +129,7 @@ export function chistPosetitel(v: unknown): Posetitel {
   };
 }
 
-/** Колко стоят името, телефонът и номерът на разговора в браузъра (политиката, раздел 2б). */
+/** Колко стоят името, телефонът и номерът на разговора в браузъра (политиката, раздел 2в). */
 export const SROK_MS = 365 * 24 * 3600_000;
 
 let sesiyaBezPamet: string | null = null;

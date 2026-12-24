@@ -15,6 +15,7 @@ import {
   Dumbbell,
   Euro,
   FileText,
+  FileSignature,
   Film,
   LayoutDashboard,
   ListChecks,
@@ -72,6 +73,7 @@ const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
   trenirovka: { label: "Тренировка", icon: Dumbbell },
   ceni: { label: "Оферти и цени", icon: Euro },
   oferti: { label: "Оферти · PDF", icon: FileText },
+  dogovori: { label: "Договори", icon: FileSignature },
   uebinar: { label: "Уебинарът", icon: Video },
   demo: { label: "Демо", icon: Clapperboard },
   materiali: { label: "Материали", icon: BookOpen },
@@ -92,7 +94,7 @@ const GROUPS: Array<{ title: string | null; modules: string[] }> = [
   { title: null, modules: ["dashboard", "otchet"] },
   { title: "Работа", modules: ["zvanene", "kalendar", "liidove", "prodazhbi", "saobshtenia", "zadachi", "napomnyaniya"] },
   { title: "Числа", modules: ["napredak", "marketing", "tablo", "klasacia", "ekipat", "biznes"] },
-  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "uebinar", "demo", "materiali", "demota", "avtomatizacii", "proekti", "komisioni"] },
+  { title: "Продажба", modules: ["razgovori", "operativki", "trenirovka", "ceni", "oferti", "dogovori", "uebinar", "demo", "materiali", "demota", "avtomatizacii", "proekti", "komisioni"] },
   { title: "Помощ", modules: ["asistent", "belezhki"] },
 ];
 

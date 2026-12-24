@@ -116,3 +116,19 @@ describe("pravoNa — „Отчет EOD“ (11.12.2026)", () => {
     expect(pravoNa(chlen("setter", null, { otchet: false }), "otchet")).toMatch(/Нямаш достъп/);
   });
 });
+
+describe("pravoNa — „Договори“ (24.12.2026)", () => {
+  it("Ивайло, клоузърът и мениджърът; останалите само с отметка", () => {
+    expect(pravoNa({ kind: "owner" }, "dogovori")).toBe(null);
+    for (const role of ["sales", "manager"] as const) expect(pravoNa(chlen(role), "dogovori")).toBe(null);
+    for (const role of ["setter", "delivery", "marketing"] as const) {
+      expect(pravoNa(chlen(role), "dogovori")).toMatch(/Нямаш достъп/);
+      expect(pravoNa(chlen(role, null, { dogovori: true }), "dogovori")).toBe(null);
+    }
+    expect(pravoNa(chlen("sales", null, { dogovori: false }), "dogovori")).toMatch(/Нямаш достъп/);
+  });
+  it("консултантът и „Напомняния“ — никога, дори с отметка", () => {
+    expect(pravoNa(chlen("manager", "konsultant", { dogovori: true }), "dogovori")).toMatch(/само за преглед/);
+    expect(pravoNa(chlen("napomnyane", null, { dogovori: true }), "dogovori")).toMatch(/само за напомнянията/);
+  });
+});

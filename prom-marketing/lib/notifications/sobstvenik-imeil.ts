@@ -24,7 +24,7 @@ export function sobstvenikImeil(): string {
 
 export async function imeilDoSobstvenika(
   p: PismoDoSobstvenika,
-  opts: { vid: "demo-ekip" | "demo-partnyor" | "afiliat-klient"; idempotencyKey?: string }
+  opts: { vid: "demo-ekip" | "demo-partnyor" | "afiliat-klient" | "dogovor"; idempotencyKey?: string }
 ): Promise<boolean> {
   let chasovnik: ReturnType<typeof setTimeout> | undefined;
   try {
