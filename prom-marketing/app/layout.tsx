@@ -6,6 +6,7 @@ import { CookieConsent } from "@/components/effects/CookieConsent";
 import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SamoPublichni } from "@/components/analytics/SamoPublichni";
+import { SkorostNaZhivo } from "@/components/analytics/SkorostNaZhivo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { baseGraph, graph, localBusinessSchema } from "@/lib/seo/schema";
 import { ALL_KEYWORDS, ORG, SITE_URL } from "@/lib/seo/site";
@@ -146,6 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PostHogProvider>{children}</PostHogProvider>
         <SamoPublichni>
           <Analytics />
+          <SkorostNaZhivo />
         </SamoPublichni>
         <SamoPublichni>
           <CookieConsent />
