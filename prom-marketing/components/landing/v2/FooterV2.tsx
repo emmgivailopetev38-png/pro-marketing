@@ -3,6 +3,8 @@ import { Logo } from "@/components/landing/Logo";
 import { NeuralCoreLazy } from "@/components/landing/v2/NeuralCoreLazy";
 import { SocialLinks } from "@/components/landing/SocialLinks";
 import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
+import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
+import { PRIZIV } from "@/lib/site/priziv";
 import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 
 /* =====================================================================
@@ -39,7 +41,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
       <div className="v2-wrap">
         {/* Top row — brand + CTA, on a depth-glass panel with a living core */}
         <div
-          className="v2-glass v2-glow is-always relative mb-12 grid gap-10 overflow-hidden p-6 md:grid-cols-[1.4fr_1fr] md:items-center md:gap-16 md:p-9"
+          className="v2-glass v2-glow is-always relative mb-12 grid gap-10 overflow-hidden px-4 py-6 min-[390px]:p-6 md:p-9 lg:grid-cols-[1fr_auto] lg:items-center"
           style={{ ["--v2-c" as string]: "var(--v2-cyan)" }}
         >
           {/* Living neural core breathing behind the brand block */}
@@ -79,14 +81,14 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             </div>
           </div>
 
-          <div className="relative z-[1] flex flex-col items-start gap-4 md:items-end md:justify-center">
+          <div className="relative z-[1] flex flex-col items-start gap-4 lg:items-end lg:justify-center">
             <p className="v2-mono text-[13px] uppercase tracking-[0.16em] text-[var(--v2-ink)]">
               Готов ли си?
             </p>
-            <Link href="/booking" className="v2-btn v2-btn-primary is-lg pm-futar-buton">
-              Запази безплатна консултация
+            <PrizivVrazka location="footer" className="v2-btn v2-btn-primary is-lg pm-futar-buton">
+              {PRIZIV.buton}
               <span className="v2-arrow" aria-hidden>→</span>
-            </Link>
+            </PrizivVrazka>
           </div>
         </div>
 

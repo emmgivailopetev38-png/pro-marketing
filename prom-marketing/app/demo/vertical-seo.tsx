@@ -1,3 +1,4 @@
+import { PRIZIV } from "@/lib/site/priziv";
 import Link from "next/link";
 import { PM_KLAS } from "@/app/v2/pm";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -131,7 +132,7 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
               </p>
               <div className={st.butoni}>
                 <Link href="/booking" className="v2-btn v2-btn-primary">
-                  Запази безплатна консултация
+                  {PRIZIV.buton}
                 </Link>
                 <Link href="/ai-avtomatizacia" className="v2-btn">
                   Виж услугата

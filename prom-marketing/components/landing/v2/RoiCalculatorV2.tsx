@@ -34,6 +34,7 @@ import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
 import { nb } from "@/lib/site/tipografia";
+import { LichniDanni } from "./LichniDanni";
 import { Kubcheta } from "./zhivo/Kubcheta";
 
 /* Колко от рутината реалистично поема AI слоят (60%). Консервативно —
@@ -159,7 +160,7 @@ export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
             `ROI калкулатор · ${hours}ч рутина/седм. · ${rate}€/час → ` +
             `спестени ~${fmtInt.format(Math.round(savedHoursMonth))}ч/мес · ` +
             `~${fmtInt.format(Math.round(savedMoneyMonth))}€/мес ` +
-            `(~${fmtInt.format(Math.round(savedMoneyYear))}€/год). Иска пълен разчет + демо.`,
+            `(~${fmtInt.format(Math.round(savedMoneyYear))}€/год). Иска да сверим сметката и консултация.`,
         }),
       });
       const json = await res.json();
@@ -340,7 +341,7 @@ export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
           </div>
         </div>
 
-        {/* — CAPTURE: остави телефон за пълния разчет + демо ———————— */}
+        {/* — CAPTURE: остави телефон, за да сверим сметката ———————— */}
         <div
           className="v2-glass v2-glow is-always v2-reveal is-in relative mt-6 overflow-hidden p-6 md:mt-8 md:p-8"
           style={{ ["--d" as string]: "0.06s", ["--v2-c" as never]: "var(--v2-violet)" }}
@@ -354,36 +355,33 @@ export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
                 <Check className="h-7 w-7" style={{ color: "var(--v2-cyan)" }} />
               </div>
               <h3 className="v2-title-plain" style={{ fontSize: "1.5rem", margin: 0 }}>
-                Прието! Готвим ти разчета.
+                Прието. Ще ти се обадим.
               </h3>
               <p className="v2-sub mt-2" style={{ fontSize: "0.95rem" }}>
-                Обаждаме се в рамките на работния ден с точния разчет за{" "}
-                <b style={{ color: "var(--v2-ink)" }}>
-                  ~{fmtInt.format(Math.round(savedMoneyMonth))}{"\u00A0"}€/месец
-                </b>{" "}
-                спестявания и кратко живо демо.
+                Обаждаме се в рамките на работния ден. Минаваме през сметката с твоите числа и избираме
+                час за безплатната консултация.
               </p>
             </div>
           ) : (
             <div className="grid items-center gap-6 md:grid-cols-[1.15fr_1fr] md:gap-10">
               {/* pitch */}
               <div>
-                <span className="v2-eyebrow">пълен разчет + демо</span>
+                <span className="v2-eyebrow">твоята сметка</span>
                 <h3
                   className="v2-title-plain mt-3"
                   style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", margin: 0 }}
                   lang="bg"
                 >
-                  Искаш <span className="v2-grad">точните</span> числа за твоя бизнес?
+                  Да минем сметката с <span className="v2-grad">твоите числа</span>
                 </h3>
                 <p className="v2-sub mt-3" style={{ fontSize: "0.95rem" }}>
-                  Остави телефон. Звъним ти с личен разчет и показваме
-                  на живо как AI поема рутината. Без ангажимент.
+                  Остави телефон. Звъним ти, сверяваме часовете с твоите процеси и ти записваме
+                  безплатна консултация.
                 </p>
                 <ul className="mt-4 space-y-1.5">
                   {[
                     "Разчет спрямо реалните ти процеси",
-                    "Кратко живо демо на AI слоя",
+                    "Безплатно демо за фирмата ти след консултацията",
                     "Безплатно · отговор в работния ден",
                   ].map((t) => (
                     <li
@@ -443,7 +441,7 @@ export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
                     </>
                   ) : (
                     <>
-                      Изпрати ми пълния разчет
+                      Обадете ми се
                       <ArrowRight className="v2-arrow h-4 w-4 shrink-0" />
                     </>
                   )}
@@ -454,6 +452,10 @@ export function RoiCalculatorV2({ scena }: { scena?: ReactNode }) {
                 >
                   Само телефон · без ангажимент
                 </p>
+                <LichniDanni
+                  className="text-center text-[14px] leading-snug"
+                  style={{ color: "var(--v2-muted)" }}
+                />
               </form>
             </div>
           )}

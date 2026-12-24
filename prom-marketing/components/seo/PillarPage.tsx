@@ -1,3 +1,4 @@
+import { PRIZIV } from "@/lib/site/priziv";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import Link from "next/link";
@@ -109,7 +110,7 @@ export function PillarPage({
 
                 <div className="pmA-butoni">
                   <Link href="/booking" className="pm-btn">
-                    Запази безплатна консултация
+                    {PRIZIV.buton}
                   </Link>
                   <a href={SAIT_TEL_HREF} className="pm-btn-sec pm-btn-tel">
                     Обади се · {SAIT_TEL_DISPLAY}
@@ -235,7 +236,7 @@ export function PillarPage({
               <p className="pmA-tekst mx-auto">{ctaText}</p>
               <div className="pmA-butoni is-sreda">
                 <Link href="/booking" className="pm-btn">
-                  Запази безплатна консултация
+                  {PRIZIV.buton}
                 </Link>
                 <Link href="/demo" className="pm-btn-sec">
                   Виж живото демо

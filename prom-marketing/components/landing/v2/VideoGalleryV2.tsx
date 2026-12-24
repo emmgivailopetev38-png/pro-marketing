@@ -15,6 +15,8 @@
 import { type ReactNode, useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
 import { track } from "@/lib/analytics/track";
+import { PRIZIV } from "@/lib/site/priziv";
+import { PrizivVrazka } from "./PrizivRed";
 import { nb } from "@/lib/site/tipografia";
 
 type Clip = {
@@ -210,10 +212,10 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a href="/booking" className="v2-btn v2-btn-primary">
-                Запази час
+              <PrizivVrazka location="video_gallery" className="v2-btn v2-btn-primary">
+                {PRIZIV.butonKas}
                 <ArrowRight className="v2-arrow h-4 w-4" />
-              </a>
+              </PrizivVrazka>
               <span className="text-[13.5px]" style={{ color: "var(--v2-faint)" }}>
                 Безплатно, без ангажимент
               </span>

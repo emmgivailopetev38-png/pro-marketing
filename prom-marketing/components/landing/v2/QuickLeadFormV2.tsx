@@ -1,6 +1,7 @@
 "use client";
 import { type ReactNode, useState } from "react";
 import { Phone, Mail, User, MessageSquare, Send, Loader2, Check, Building2 } from "lucide-react";
+import { LichniDanni } from "./LichniDanni";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL } from "@/lib/site/kontakt";
@@ -241,9 +242,7 @@ export function QuickLeadFormV2({ scena }: { scena?: ReactNode }) {
                     </>
                   )}
                 </button>
-                <p className="v2-mono mt-3 text-center text-[10px] uppercase tracking-[0.2em] text-[color:var(--v2-faint)]">
-                  ProMarketing LTD · Данните се обработват само за обратна връзка
-                </p>
+                <LichniDanni className="mt-3 text-center text-[14px] leading-snug text-[color:var(--v2-muted)]" />
               </>
             )}
           </form>

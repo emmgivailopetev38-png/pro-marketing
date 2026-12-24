@@ -1,0 +1,54 @@
+/* Тих ред с призив между секциите (24.12.2026). Нисък: до ~140 px на компютър. */
+.red {
+  background: var(--pm-bg);
+}
+.meko {
+  background: var(--pm-soft);
+}
+.vatre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding-block: 30px;
+}
+.tekst {
+  font-family: var(--pm-display);
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(18px, 1.7vw, 21px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--v2-ink);
+  text-wrap: balance;
+}
+.buton {
+  flex: none;
+}
+@media (max-width: 859px) {
+  .vatre {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding-block: 28px;
+  }
+  .buton {
+    align-self: flex-start;
+  }
+}
+
+/* Дългият надпис стои на един ред и на телефон: без стрелката, с малко поле. */
+@media (max-width: 479px) {
+  .pb.pb.pb {
+    width: 100%;
+    padding-inline: 8px;
+  }
+  .pb.pb > span {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .pb.pb.pb {
+    font-size: 15px;
+  }
+}

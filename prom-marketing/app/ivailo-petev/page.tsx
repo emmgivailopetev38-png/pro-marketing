@@ -1,3 +1,4 @@
+import { PRIZIV } from "@/lib/site/priziv";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
@@ -116,7 +117,7 @@ export default function Page() {
                 </p>
                 <div className="pmA-butoni">
                   <Link href="/booking" className="pm-btn">
-                    Запази безплатна консултация
+                    {PRIZIV.buton}
                   </Link>
                   <Link href="/portfolio" className="pm-btn-sec">
                     Виж портфолиото
@@ -251,7 +252,7 @@ export default function Page() {
                 </p>
                 <div className="pmA-butoni is-sreda">
                   <Link href="/booking" className="pm-btn">
-                    Запази безплатна консултация
+                    {PRIZIV.buton}
                   </Link>
                   <a href={`tel:${ORG.phone}`} className="pm-btn-sec pm-btn-tel">
                     {ORG.phoneDisplay}
