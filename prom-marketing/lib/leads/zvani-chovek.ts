@@ -4,8 +4,10 @@
 export const IZHOD_LIID = "Exit-intent лийд";
 export const BOOKING_BEZ_CHASOVE = "/booking без свободни часове";
 export const BOOKING_BEZ_KALENDAR = "/booking, календарът не се зареди";
+/** „Остави телефон“ в чата: съгласието там е за обаждане от човек. */
+export const CHAT_LIID = "Чат на сайта";
 
-const NACHALA = [IZHOD_LIID, BOOKING_BEZ_CHASOVE, BOOKING_BEZ_KALENDAR];
+const NACHALA = [IZHOD_LIID, BOOKING_BEZ_CHASOVE, BOOKING_BEZ_KALENDAR, CHAT_LIID];
 
 export function zvaniSamoChovek(saobshtenie: unknown): boolean {
   return typeof saobshtenie === "string" && NACHALA.some((n) => saobshtenie.startsWith(n));

@@ -60,8 +60,11 @@ export function CookieBanner({ choose }: { choose: (choice: ConsentChoice) => vo
       data-cookie-banner
       className="fixed inset-x-0 bottom-[var(--pm-sticky-cta-h,0px)] z-[115] border-t border-[#cfe5d3] bg-white shadow-[0_-10px_30px_-18px_rgba(18,61,36,0.45)] transition-[bottom] duration-300 md:bottom-0"
     >
-      {/* Телефон: плаващите Viber и чат бутони чакат, докато човек избере. Иначе стърчат наполовина над банера. */}
-      <style>{`@media (max-width: 767px) { .pm-viber-fab, button[aria-label="Отвори чата"] { opacity: 0; pointer-events: none; visibility: hidden; } }`}</style>
+      {/* Телефон: плаващите Viber и чат бутони чакат, докато човек избере. Иначе стърчат наполовина над банера.
+          Компютър: банерът (около 69 px) покриваше бутона на чата, затова бутонът се вдига над него,
+          а отвореният прозорец не слиза под банера и на нисък екран. */}
+      <style>{`@media (max-width: 767px) { .pm-viber-fab, button[aria-label="Отвори чата"] { opacity: 0; pointer-events: none; visibility: hidden; } }
+@media (min-width: 768px) { button[aria-label="Отвори чата"] { bottom: 84px !important; } .pm-chat-prozorec { --chat-otstap: 77px !important; } }`}</style>
       <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-3">
         {/* Телефон: най-много два реда, за да остане бутонът в героя над банера (24.12.2026). */}
         <p className="text-[14px] leading-[1.25] text-[#3f3b38] sm:hidden">

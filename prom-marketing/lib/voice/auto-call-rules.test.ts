@@ -18,7 +18,7 @@ import { BEZ_AI_SAGLASIE, SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
   type AcContact,
   type AcOptions,
 } from "./auto-call-rules";
-import { BOOKING_BEZ_CHASOVE, IZHOD_LIID } from "@/lib/leads/zvani-chovek";
+import { BOOKING_BEZ_CHASOVE, CHAT_LIID, IZHOD_LIID } from "@/lib/leads/zvani-chovek";
 import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
 
 const ELI = "agent_eli";
@@ -450,6 +450,10 @@ describe("форми без съгласие за AI обаждане (24.12.202
     for (const m of [IZHOD_LIID + " · напусна сайта", BOOKING_BEZ_CHASOVE]) {
       expect(decide(contact(), [forma(m)], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
     }
+  });
+  it("„остави телефон“ в чата: съгласието е за обаждане от човек, Ели не звъни", () => {
+    const m = CHAT_LIID + " · остави телефон · / · Попита: Колко струва?";
+    expect(decide(contact(), [forma(m)], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
   });
   it("и когато после не се е явил на среща", () => {
     const noshow = act("note", "2026-10-28T08:00:00Z", { metadata: { kind: "noshow" } });

@@ -6,9 +6,7 @@ export type ChatScope = (typeof CHAT_SCOPES)[number];
 export const chatMessageRoleSchema = z.enum(["user", "assistant", "system", "tool"]);
 export type ChatMessageRole = z.infer<typeof chatMessageRoleSchema>;
 
-// Body of a request to /api/chatbot/message. `sessionId` is a random ID the
-// widget generates on first message and keeps in localStorage; the server
-// upserts a `chatbot_conversations` row keyed on it.
+// Тялото на заявката към /api/chatbot/message е в lib/chatbot/gotovi/zapis.ts.
 export const CHAT_CHANNELS = [
   "website",
   "instagram_dm",
@@ -54,22 +52,6 @@ export const CHANNEL_COLOR: Record<ChatChannel, string> = {
   other: "#64748b",
 };
 
-export const chatRequestSchema = z.object({
-  sessionId: z.string().min(8).max(64),
-  scope: z.enum(CHAT_SCOPES).default("site_chatbot"),
-  channel: z.enum(CHAT_CHANNELS).default("website"),
-  message: z.string().min(1).max(4000),
-  visitor: z
-    .object({
-      name: z.string().max(120).optional(),
-      email: z.email().optional(),
-      phone: z.string().max(40).optional(),
-    })
-    .optional(),
-  sourceUrl: z.string().url().optional(),
-});
-export type ChatRequest = z.infer<typeof chatRequestSchema>;
-
 export const chatReplySchema = z.object({
   reply: z.string(),
   qualified: z.boolean(),
@@ -81,5 +63,7 @@ export const chatReplySchema = z.object({
   action: z
     .enum(["none", "open_booking", "open_contact_form", "show_pricing"])
     .default("none"),
+  /** Ключът на разпознатото намерение (lib/chatbot/gotovi); null при бутон с действие. */
+  namerenie: z.string().nullable().optional(),
 });
 export type ChatReply = z.infer<typeof chatReplySchema>;

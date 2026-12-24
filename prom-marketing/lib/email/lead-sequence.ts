@@ -23,7 +23,7 @@ import {
 import { PROGRAMA_COLD } from "./steps-programa";
 import { temaSIme } from "./steps-firmi-v2";
 import { deliverSequenceEmail, pause, replyToAddress, senderFor, type Sender } from "./sequence-send";
-import { hasConsent, loadBookingIndex, loadConsents, loadSentToday, loadSignalActivities } from "./sequence-data";
+import { hasConsent, loadBookingIndex, loadChatLiidove, loadConsents, loadSentToday, loadSignalActivities } from "./sequence-data";
 import type { createServiceClient } from "@/lib/supabase/service";
 
 type Sb = ReturnType<typeof createServiceClient>;
@@ -284,13 +284,14 @@ export async function runLeadSequence(supabase: Sb, opts: { deadline?: number } 
 
   // Всичко, по което се решава — не се ли прочете нещо, днес не тръгва нищо
   // (грешката стига до сутрешния отчет), вместо писмо до човек, който е казал „стига“.
-  const [acts, bookings, optOuts, produkti, consents, sentToday] = await Promise.all([
+  const [acts, bookings, optOuts, produkti, consents, sentToday, otChata] = await Promise.all([
     loadSignalActivities(supabase, ids),
     loadBookingIndex(supabase),
     loadOptOuts(supabase),
     produktZaKontakti(supabase, contacts),
     v2 ? loadConsents(supabase) : Promise.resolve({ ids: new Set<string>(), emails: new Set<string>() }),
     loadSentToday(supabase, now),
+    loadChatLiidove(supabase, contacts.filter((c) => c.source === "website_form").map((c) => c.id)),
   ]);
 
   // Формата на всеки Meta лийд — първото писмо на лийд магнита носи материала му.
@@ -341,6 +342,11 @@ export async function runLeadSequence(supabase: Sb, opts: { deadline?: number } 
     }
     if (isOptedOut(optOuts, c)) {
       skip("opted_out");
+      continue;
+    }
+    // Остави телефон в чата на сайта: пишем му само по запитването, без поредица (sequence-data.ts).
+    if (otChata.has(c.id)) {
+      skip("chat_liid");
       continue;
     }
     const mine = acts.get(c.id) ?? [];

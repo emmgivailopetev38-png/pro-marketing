@@ -2,6 +2,7 @@ import "server-only";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { chunks } from "@/lib/array";
+import { CHAT_LIID } from "@/lib/leads/zvani-chovek";
 import { indexBookings, type TalkActivity, type TalkBooking } from "./razgovor-rules";
 import { D_KEYS, sofiaDayStart, type Audience } from "./nurture-rules";
 import type { Sender } from "./sequence-send";
@@ -113,6 +114,40 @@ export async function loadSignalActivities(sb: Sb, ids: readonly string[]): Prom
         .range(from, to) as unknown as Page<ActRow>
     );
     notes.forEach(add);
+  }
+  return out;
+}
+
+/**
+ * Кои от тези хора за последно са оставили телефон в чата на сайта (24.12.2026). Политиката за
+ * поверителност им обещава писма само по запитването, затова студената поредица ги прескача,
+ * а топлият кръг ги чака до първия разговор; приветственото писмо остава. Гледа се точно CHAT_LIID: другите форми „ще ти звъннем“
+ * (/booking, exit-intent) продължават да получават поредицата. Източникът на картона не се сменя, когато
+ * човекът попълни после реклама, затова и `meta_lead` е форма: важи последната от двата вида. Подават се само картони със
+ * `source = website_form`: лийд от реклама, който после пише в чата, не губи писмата си.
+ */
+export async function loadChatLiidove(sb: Sb, ids: readonly string[]): Promise<Set<string>> {
+  type Forma = { contact_id: string; created_at: string; metadata: Record<string, unknown> | null };
+  const posledna = new Map<string, Forma>();
+  for (const part of chunks([...ids], 150)) {
+    const formi = await rowsOrThrow<Forma>("формите от сайта и рекламите", (from, to) =>
+      sb
+        .from("contact_activities")
+        .select("contact_id, created_at, metadata")
+        .in("contact_id", part)
+        .in("activity_type", ["website_form", "meta_lead"])
+        .order("id", { ascending: true })
+        .range(from, to) as unknown as Page<Forma>
+    );
+    for (const f of formi) {
+      const p = posledna.get(f.contact_id);
+      if (!p || Date.parse(f.created_at) > Date.parse(p.created_at)) posledna.set(f.contact_id, f);
+    }
+  }
+  const out = new Set<string>();
+  for (const f of posledna.values()) {
+    const saobshtenie = f.metadata?.message;
+    if (typeof saobshtenie === "string" && saobshtenie.startsWith(CHAT_LIID)) out.add(f.contact_id);
   }
   return out;
 }

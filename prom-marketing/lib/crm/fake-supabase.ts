@@ -12,6 +12,8 @@
  *   .range(a,b)           — без страниране: връща всичко наведнъж
  *   .eq("metadata->>x", v) — поле в JSON колона (26.11.2026)
  *   insert([rows]) / upsert(rows, { onConflict: "a,b" }) — и масиви (26.11.2026)
+ *   .order(c, { ascending }) и .limit(n) — както в Postgres: празното е най-голямо (24.12.2026)
+ *   select(cols, { count: "exact", head: true }) — count е броят съвпаднали, без limit (24.12.2026)
  */
 
 type Row = Record<string, unknown>;
@@ -26,18 +28,38 @@ function colOf(r: Row, col: string): unknown {
   return v === undefined || v === null ? v : String(v);
 }
 
+/** Числата като числа, другото като низ (ISO дати, uuid-и). Липсващото е най-голямо, като в Postgres. */
+function sravni(a: unknown, b: unknown): number {
+  const pa = a === null || a === undefined;
+  const pb = b === null || b === undefined;
+  if (pa || pb) return Number(pa) - Number(pb);
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  const [x, y] = [String(a), String(b)];
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+interface Otgovor {
+  data: unknown;
+  error: unknown;
+  count?: number | null;
+}
+
 let idCounter = 0;
 function genId(): string {
   idCounter += 1;
   return `id_${idCounter}`;
 }
 
-class Query implements PromiseLike<{ data: unknown; error: unknown }> {
+class Query implements PromiseLike<Otgovor> {
   private filters: Array<(r: Row) => boolean> = [];
   private mode: "select" | "update" | "insert" | "delete" | "none" = "none";
   private patch?: Row;
   private inserted?: Row;
   private returning = false;
+  private broi = false;
+  private samoBroi = false;
+  private podredba: Array<{ col: string; posoka: 1 | -1 }> = [];
+  private nai?: number;
 
   constructor(
     private store: Record<string, Row[]>,
@@ -53,7 +75,24 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
     return this.rows().filter((r) => this.filters.every((f) => f(r)));
   }
 
-  select(): this {
+  /** Съвпадналите, подредени и отрязани както е поискано. */
+  private izbrani(): Row[] {
+    const redove = this.matched();
+    if (this.podredba.length) {
+      redove.sort((a, b) => {
+        for (const { col, posoka } of this.podredba) {
+          const r = sravni(colOf(a, col), colOf(b, col));
+          if (r !== 0) return r * posoka;
+        }
+        return 0;
+      });
+    }
+    return this.nai === undefined ? redove : redove.slice(0, this.nai);
+  }
+
+  select(_cols?: string, opts?: { count?: string; head?: boolean }): this {
+    this.broi = Boolean(opts?.count);
+    this.samoBroi = Boolean(opts?.head);
     if (this.mode === "none") this.mode = "select";
     else if (this.mode === "update") this.returning = true;
     return this;
@@ -136,13 +175,15 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
     return this;
   }
 
-  order(): this {
+  order(col: string, opts?: { ascending?: boolean }): this {
+    this.podredba.push({ col, posoka: opts?.ascending === false ? -1 : 1 });
     return this;
   }
   range(): this {
     return this;
   }
-  limit(): this {
+  limit(n: number): this {
+    this.nai = n;
     return this;
   }
 
@@ -181,20 +222,20 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
 
   async maybeSingle(): Promise<{ data: Row | null; error: null }> {
     if (this.mode === "insert") return { data: this.inserted ?? null, error: null };
-    return { data: this.matched()[0] ?? null, error: null };
+    return { data: this.izbrani()[0] ?? null, error: null };
   }
 
   async single(): Promise<{ data: Row | null; error: { code: string; message: string } | null }> {
     if (this.mode === "insert") return { data: this.inserted ?? null, error: null };
-    const m = this.matched()[0] ?? null;
+    const m = this.izbrani()[0] ?? null;
     return { data: m, error: m ? null : { code: "PGRST116", message: "no rows" } };
   }
 
-  then<TResult1 = { data: unknown; error: unknown }, TResult2 = never>(
-    onfulfilled?: ((value: { data: unknown; error: unknown }) => TResult1 | PromiseLike<TResult1>) | null,
+  then<TResult1 = Otgovor, TResult2 = never>(
+    onfulfilled?: ((value: Otgovor) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
   ): PromiseLike<TResult1 | TResult2> {
-    let result: { data: unknown; error: unknown };
+    let result: Otgovor;
     if (this.mode === "update") {
       const hit = this.matched();
       for (const r of hit) Object.assign(r, this.patch);
@@ -206,7 +247,11 @@ class Query implements PromiseLike<{ data: unknown; error: unknown }> {
     } else if (this.mode === "insert") {
       result = { data: this.inserted, error: null };
     } else {
-      result = { data: this.matched(), error: null };
+      result = {
+        data: this.samoBroi ? null : this.izbrani(),
+        error: null,
+        ...(this.broi ? { count: this.matched().length } : {}),
+      };
     }
     return Promise.resolve(result).then(onfulfilled, onrejected);
   }

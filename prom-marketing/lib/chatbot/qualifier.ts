@@ -19,13 +19,20 @@ export interface QualifierResult {
   collect: Array<"name" | "email" | "phone">;
 }
 
+/**
+ * Коренът хваща началото на думата: „цен“ → „цена“, „цените“. \b не върши работа, защото
+ * в JavaScript не знае кирилица: /\bцена\b/ никога не съвпада с „цена“. Изключенията
+ * (?!…) пазят от чужди думи със същото начало: „център“, „колкото“, „когато“, „срещу“.
+ */
+const duma = (koreni: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${koreni})`, "iu");
+
 const INTENT_PATTERNS: Array<{ re: RegExp; weight: number; reason: string }> = [
-  { re: /\b(цен|оферт|колко|бюджет|пакет)\b/i, weight: 25, reason: "запитване за цена" },
-  { re: /\b(среща|консулт|запиши|booking|кога|интерес)\b/i, weight: 30, reason: "иска среща" },
-  { re: /\b(crm|автоматизац|агент|hermes)\b/i, weight: 20, reason: "интерес към CRM/автоматизация" },
-  { re: /\b(реклам|кампан|meta|facebook|google)\b/i, weight: 15, reason: "интерес към реклами" },
-  { re: /\b(чатбот|whatsapp|имейл)\b/i, weight: 15, reason: "интерес към канали" },
-  { re: /\b(бизнес|фирма|компани|стартъп|клиент)\b/i, weight: 10, reason: "бизнес контекст" },
+  { re: duma("цен(?!т)|оферт|колко(?!то)|бюджет|пакет"), weight: 25, reason: "запитване за цена" },
+  { re: duma("срещ(?!у)|консулт|запиш|booking|кога(?!то)|интерес"), weight: 30, reason: "иска среща" },
+  { re: duma("crm|автоматизац|агент|hermes"), weight: 20, reason: "интерес към CRM/автоматизация" },
+  { re: duma("реклам|кампан|meta|facebook|google"), weight: 15, reason: "интерес към реклами" },
+  { re: duma("чатбот|whatsapp|имейл"), weight: 15, reason: "интерес към канали" },
+  { re: duma("бизнес|фирм|компани|стартъп|клиент"), weight: 10, reason: "бизнес контекст" },
 ];
 
 const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
