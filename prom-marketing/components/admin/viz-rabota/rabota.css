@@ -10,9 +10,20 @@
 /* ---------- лентите: думите да не се чупят и последният етап да не остава сам ---------- */
 .adm3 .rab-sedem .lenta-tekst { padding-inline: 5px; }
 .adm3 .rab-sedem .lenta-tekst > span { font-size: 14px; }
+/* седем етапа в лента от 700 до 830 px (панелът до „Кой мълчи“ на 1440 px): по-тесни полета, за да не се къса „Презентация“ */
+@container (min-width: 700px) and (max-width: 829.98px) {
+  .adm3 .rab-sedem .lenta-etap { padding-inline: 2px; }
+  .adm3 .rab-sedem .lenta-tekst { padding-inline: 3px; }
+}
 @container (max-width: 459.98px) {
   .adm3 .rab-sedem .lenta-etapi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .adm3 .rab-sedem .lenta-tekst { margin-inline: 2px; }
+}
+/* в три колони името е с 1 px по-малко, а под 262 px (телефон 360 и 375 px) колоните са две: „Презентация“ остава на един ред */
+@container (max-width: 459.98px) { .adm3 .rab-sedem .lenta-tekst > span { font-size: 13px; } }
+@container (max-width: 261.98px) {
+  .adm3 .rab-sedem .lenta-etapi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm3 .rab-sedem .lenta-tekst > span { font-size: 14px; }
 }
 @container (max-width: 459.98px) {
   .adm3 .rab-tri .lenta-etapi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -56,6 +67,8 @@
 .adm3 .rab-napred li { display: inline-flex; align-items: center; gap: 7px; }
 .adm3 .rab-napred i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--c); }
 .adm3 .rab-napred [data-losho] { color: var(--adm-trevoga-tekst); font-weight: 600; }
+/* Мястото на четирите ленти, докато се четат записите: 4 реда по 45 px заедно с линиите между тях. */
+.adm3 .rab-malchi-chaka { min-height: 180px; border-radius: 12px; border: 1.5px dashed var(--viz-mrezha, #2a5a68); }
 @container (max-width: 439.98px) {
   .adm3 .rab-puls-red { grid-template-columns: 96px minmax(0, 1fr); column-gap: 8px; }
   .adm3 .rab-puls-os span[data-ryadka] { display: none; }

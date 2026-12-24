@@ -28,8 +28,10 @@ export function KlientiSektsia({
 }) {
   const l = lentaPoEtapi(rows, samoSImeil);
   const m = koyMalchi(rows, aktivnosti, dnes, 4);
+  /* Долната граница на реда е височината му с готовия панел „Кой мълчи“ (мерена на 1440 и 1920 px):
+     така таблицата не слиза, когато дойдат записите. */
   return (
-    <div className="grid items-stretch gap-5 min-[1400px]:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+    <div className="grid items-stretch gap-5 min-[1400px]:min-h-[510px] min-[1400px]:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] min-[1700px]:min-h-[450px]">
       <Panel etiket="Клиенти по етапи">
         <VizRamka zaglavie={l.zaglavie} pod={rows.length ? l.pod : undefined} tablica={rows.length ? l.tablica : undefined} prazno={rows.length ? null : "Още няма контакти. Първият лийд ще се появи тук."}>
           <RekaLenta className="rab-sedem" etiket="Клиенти по етапи" etapi={l.etapi} aktiven={etap} naIzbor={(k) => naEtap(k === etap ? "all" : k)} />
@@ -42,8 +44,8 @@ export function KlientiSektsia({
               <Lenti izvod={m.zaglavie} lenti={m.lenti} format="dni" />
             </VizRamka>
           ) : (
-            <VizRamka zaglavie="Кой мълчи най-дълго" prazno="Зареждам последните записи…">
-              {null}
+            <VizRamka zaglavie="Кой мълчи най-дълго" pod="Зареждам последните записи…">
+              <div className="rab-malchi-chaka" aria-hidden />
             </VizRamka>
           )}
         </Panel>

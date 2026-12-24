@@ -1,4 +1,5 @@
 /** /admin/recurring: месечният приход от активните абонаменти към целта. */
+import { CEL_KLIENTI, CEL_MESEC } from "@/lib/admin/cel";
 import type { Lenta } from "@/components/admin/viz/Lenti";
 import type { VizTablica } from "@/components/admin/viz/VizRamka";
 import { RECURRING_SERVICE_TYPE_LABEL } from "@/lib/crm/labels";
@@ -6,9 +7,7 @@ import type { RecurringServiceRow } from "@/lib/crm/types";
 import { broi, dyal, evro, procent } from "@/lib/viz/format";
 import { r2, sbor, suma } from "./obshto";
 
-/** Целта на бизнеса: 10 клиента × 1 500 € на месец. */
-export const CEL_MESEC = 15_000;
-export const CEL_KLIENTI = 10;
+export { CEL_KLIENTI, CEL_MESEC };
 
 type Usluga = Pick<RecurringServiceRow, "id" | "contact_id" | "service_type" | "amount" | "active"> & { billing_period: string | null; contact_name?: string | null };
 

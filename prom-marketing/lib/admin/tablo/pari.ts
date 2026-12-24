@@ -5,9 +5,7 @@ import { denNomer, denSofia, evro, mesec } from "@/lib/viz/format";
 import { suma } from "./obshto";
 import type { AbonamentRed, FakturaRed, GpsRed, MetaRed, PlashtaneRed, RazhodRed } from "./tipove";
 
-/** Целта на Ивайло: 15 000 € на месец от 10 клиента. */
-export const CEL_MESEC = 15_000;
-export const CEL_KLIENTI = 10;
+export { CEL_KLIENTI, CEL_MESEC } from "@/lib/admin/cel";
 
 /** Дубликатите и смесените валути в отчетите на Meta никога не са се броили. */
 export const chistaMeta = (rows: MetaRed[]): MetaRed[] =>
