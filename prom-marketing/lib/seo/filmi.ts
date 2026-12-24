@@ -118,6 +118,16 @@ export function filmiPoTema(tema: TemaVideo): Film[] {
 export const filmiZaStalb = (path: string): Film[] => FILMI.filter((f) => f.stalb === path);
 export const filmiZaRakovodstvo = (slug: string): Film[] => FILMI.filter((f) => f.rakovodstvo === slug);
 
+/** Филмът на едно YouTube видео, ако има своя страница тук. */
+export const filmPoYoutube = (id: string): Film | undefined => FILMI.find((f) => f.youtubeId === id);
+
+/** Трите филма на началната: телефонът, ролите във фирмата и офертите. */
+export const FILMI_NACHALNA: Film[] = [
+  "glasov-ai-agent-ot-obazhdane-do-crm",
+  "ai-sluzhiteli-pet-roli",
+  "oferta-s-ai-ot-belezhka",
+].map((s) => FILMI.find((f) => f.slug === s)!);
+
 /** „Още видеа“: първо същата тема, после същият стълб, после най-новите. */
 export function srodniFilmi(f: Film, broi = 3): Film[] {
   const tezhest = (x: Film) => (x.tema === f.tema ? 2 : 0) + (x.stalb === f.stalb ? 1 : 0);

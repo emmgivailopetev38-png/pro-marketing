@@ -1,6 +1,9 @@
 /* =====================================================================
-   Изометричните картинки в „Картата на AI системата“: сървърен SVG, без
-   JavaScript и без файлове. Тяло = три многоъгълника (Kub), рисунка върху
+   Изометричните картинки в „Картата на AI системата“. Рисуват се тук, а
+   страницата ги взима като файлове от public/karta/ (KartaSistema): вградени
+   тежаха 45 КБ в HTML-а на началната и я бавеха. Смени ли се рисунка:
+   KARTA_ZAPISHI=1 npx vitest run components/seo/karta/ikoni.test.ts
+   Тяло = три многоъгълника (Kub), рисунка върху
    предната му страна = Lice (координатите са от горния ляв ъгъл).
    ===================================================================== */
 import type { ReactNode } from "react";
@@ -40,6 +43,8 @@ const Red = ({ x, y, w, h = 2.6, f = "#b4dcbb" }: { x: number; y: number; w: num
   <rect x={x} y={y} width={w} height={h} rx={Math.min(h / 2, 2.4)} fill={f} />
 );
 const Osnova = () => <Kub x={-31} y={-31} z={-6} w={62} d={62} h={6} c="m" />;
+
+export const KUTIYA = { w: 116, h: 110 } as const;
 
 const RISUNKI: Record<VidIkona, ReactNode> = {
   zapitvane: (
@@ -127,9 +132,11 @@ const RISUNKI: Record<VidIkona, ReactNode> = {
   ),
 };
 
+export const VIDOVE = Object.keys(RISUNKI) as VidIkona[];
+
 export function Ikona({ vid }: { vid: VidIkona }) {
   return (
-    <svg viewBox="-58 -62 116 104" className="ks-ikona" aria-hidden focusable="false">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox={`-58 -68 ${KUTIYA.w} ${KUTIYA.h}`}>
       <Osnova />
       {RISUNKI[vid]}
     </svg>

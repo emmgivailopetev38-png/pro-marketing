@@ -8,8 +8,10 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { ORG } from "@/lib/seo/site";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
+import { filmiZaStalb } from "@/lib/seo/filmi";
 import { STALBOVE } from "@/lib/seo/klasteri";
 import { KartaSistema } from "./karta/KartaSistema";
+import { FilmiLenta } from "./video/FilmiLenta";
 import { RakovodstvaPoTemata } from "./karta/RakovodstvaPoTemata";
 
 /* =====================================================================
@@ -97,7 +99,10 @@ export function PillarPage({
   const fon = (nomer: number) => ((nomer + parvi) % 2 === 1 ? "pmA-meko" : "");
   const fonove = sections.map((_, i) => (i === tamna ? "pm-tamno" : fon(i > tamna ? i - 1 : i)));
   const svetli = sections.length - (tamna < sections.length ? 1 : 0);
-  const [fonKarta, fonRakovodstva, fonVaprosi, fonPriziv] = [0, 1, 2, 3].map((n) => fon(svetli + n));
+  const filmi = filmiZaStalb(path);
+  const videoRed = filmi.length ? 1 : 0;
+  const [fonKarta, fonRakovodstva, fonVideo] = [0, 1, 2].map((n) => fon(svetli + n));
+  const [fonVaprosi, fonPriziv] = [2, 3].map((n) => fon(svetli + videoRed + n));
   // Стълбовете са вече в картата; под нея остават само другите свързани страници.
   const drugi = related.filter((r) => !STALBOVE.some((s) => s.path === r.href));
 
@@ -214,6 +219,15 @@ export function PillarPage({
         <KartaSistema aktiven={path} className={fonKarta} oshte={drugi} />
 
         <RakovodstvaPoTemata path={klaster} className={fonRakovodstva} />
+
+        {filmi.length ? (
+          <section className={`v2-section ${fonVideo}`} id="video-temata">
+            <div className="v2-wrap">
+              <h2 className="v2-title-plain">Видео по темата</h2>
+              <FilmiLenta filmi={filmi} />
+            </div>
+          </section>
+        ) : null}
 
         {/* ── Въпроси ──────────────────────────────────────────────── */}
         <section className={`v2-section ${fonVaprosi}`} id="vaprosi">

@@ -59,13 +59,16 @@ describe("филмите на сайта", () => {
   it("VideoObject има всичко, което Google иска", () => {
     for (const f of FILMI) {
       const v = filmShema(f);
-      for (const k of ["name", "description", "thumbnailUrl", "uploadDate", "duration", "embedUrl", "contentUrl"]) {
+      for (const k of ["name", "description", "thumbnailUrl", "uploadDate", "duration", "embedUrl"]) {
         expect(v[k], `${f.slug}.${k}`).toBeTruthy();
       }
+      // contentUrl е за видео файл; страница в YouTube там е грешка.
+      expect(v.contentUrl, f.slug).toBeUndefined();
       expect(v.duration).toMatch(/^PT(\d+M)?(\d+S)?$/);
       expect(plakatFilm(f)).toContain(f.youtubeId);
     }
-    expect(stranitsaHab({ path: "/video", name: "x", description: "y" }).some((v) => v["@type"] === "ItemList")).toBe(true);
+    const hab = stranitsaHab({ path: "/video", name: "x", description: "y" }).map((v) => v["@type"]);
+    for (const t of ["WebPage", "CollectionPage", "BreadcrumbList", "ItemList"]) expect(hab, t).toContain(t);
   });
 
   it("помощниците", () => {

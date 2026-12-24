@@ -93,7 +93,7 @@ export function localBusinessSchema(): Json {
     url: abs("/ai-avtomatizacia-plovdiv"),
     telephone: ORG.phone,
     email: ORG.email,
-    currenciesAccepted: "EUR, BGN",
+    currenciesAccepted: "EUR",
     paymentAccepted: "Банков превод, карта",
     address: postalAddress(),
     ...(ORG.geo
@@ -185,6 +185,38 @@ export function webPageSchema(opts: {
     });
   }
   return nodes;
+}
+
+/**
+ * Страница-списък (/rakovodstva, /video): WebPage остава отделен възел, защото
+ * при единствен CollectionPage проверките за „има ли WebPage“ я броят за липсваща.
+ * CollectionPage е главното ѝ съдържание и държи списъка (`#list`).
+ */
+export function kolekciaShema(opts: {
+  path: string;
+  name: string;
+  description: string;
+  crumb: string;
+  kartinka: Json;
+}): Json[] {
+  const url = abs(opts.path);
+  const { crumb, kartinka, ...stranica } = opts;
+  return [
+    ...webPageSchema({ ...stranica, breadcrumbs: [{ name: crumb, path: opts.path }] }).map((v) =>
+      v["@type"] === "WebPage" ? { ...v, primaryImageOfPage: kartinka, mainEntity: { "@id": `${url}#kolekcia` } } : v,
+    ),
+    {
+      "@type": "CollectionPage",
+      "@id": `${url}#kolekcia`,
+      url,
+      name: opts.name,
+      description: opts.description,
+      inLanguage: "bg-BG",
+      isPartOf: { "@id": SITE_ID },
+      primaryImageOfPage: kartinka,
+      mainEntity: { "@id": `${url}#list` },
+    },
+  ];
 }
 
 /** Услуга — казва на Google какво точно продаваме и на кого. */

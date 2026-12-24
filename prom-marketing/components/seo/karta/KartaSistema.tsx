@@ -4,7 +4,7 @@
    CRM-а, агентът и автоматизацията го движат, а маркетингът връща нови хора
    в началото. Под всяка услуга има по 2-3 ръководства.
 
-   Сървърен компонент: истински <a href> в HTML, SVG и CSS, без JavaScript.
+   Сървърен компонент: истински <a href> в HTML, SVG файлове и CSS, без JavaScript.
    Движи се само пунктирът по връзките (без prefers-reduced-motion).
 
    <KartaSistema aktiven="/ai-crm" />   в стълб: осветява текущата услуга
@@ -13,7 +13,7 @@
 import Link from "next/link";
 import "./karta.css";
 import type { Guide } from "@/lib/seo/guides";
-import { Ikona, type VidIkona } from "./ikoni";
+import { KUTIYA, type VidIkona } from "./ikoni";
 import { rakovodstvaNaKartata } from "./izbor";
 
 type Vazel = { path: string; vid: Exclude<VidIkona, "zapitvane">; ime: string; text: string };
@@ -26,6 +26,12 @@ const VAZLI: Record<Vazel["vid"], Vazel> = {
   avtomatizacia: { path: "/ai-avtomatizacia", vid: "avtomatizacia", ime: "AI автоматизация", text: "Движи документите, известията и ръчното преписване." },
   marketing: { path: "/ai-marketing", vid: "marketing", ime: "AI маркетинг", text: "Гледа в CRM-а коя реклама носи клиенти и води още такива хора." },
 };
+
+/** Украса до заглавието: файл от public/karta/, зарежда се чак когато картата наближи екрана. */
+const Kartinka = ({ vid }: { vid: VidIkona }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- SVG: next/image няма какво да смали
+  <img src={`/karta/${vid}.svg`} alt="" width={KUTIYA.w} height={KUTIYA.h} loading="lazy" decoding="async" className="ks-ikona" />
+);
 
 /** Връзка между колоните: линиите се разтягат с картите, дебелината им не. */
 const Vrazka = ({ c, d }: { c: string; d: string }) => (
@@ -55,7 +61,7 @@ export function KartaSistema({
     const tuk = v.path === aktiven;
     return (
       <li className={`ks-vazel ks-${vid}${tuk ? " is-tuk" : ""}`}>
-        <Ikona vid={vid} />
+        <Kartinka vid={vid} />
         <div className="ks-tekst">
           <h3>{tuk ? <span aria-current="page">{v.ime}</span> : <Link href={v.path}>{v.ime}</Link>}</h3>
           <p>{v.text}</p>
@@ -72,7 +78,7 @@ export function KartaSistema({
         <div className="ks-shema">
           <ol className="ks-mreja">
             <li className="ks-vazel ks-nachalo">
-              <Ikona vid="zapitvane" />
+              <Kartinka vid="zapitvane" />
               <div className="ks-tekst">
                 <h3>Запитването</h3>
                 <p>От реклама, от сайта, по телефона или в чата.</p>

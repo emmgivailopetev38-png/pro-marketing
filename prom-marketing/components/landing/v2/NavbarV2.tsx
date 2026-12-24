@@ -26,6 +26,8 @@ import {
   Handshake,
   Megaphone,
   Calendar,
+  Clapperboard,
+  MessageSquareQuote,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "../Logo";
@@ -55,6 +57,7 @@ const NAV: { href: string; label: string; isNew?: boolean; soon?: boolean }[] = 
   { href: "/uspehi", label: "Успехи" },
   { href: "https://petevai.com", label: "petevai.com", isNew: true },
   { href: "/rakovodstva", label: "Ръководства" },
+  { href: "/video", label: "Видео" },
   { href: "/#kontakti", label: "Контакти" },
 ];
 
@@ -79,6 +82,8 @@ const EXPLORE: ExploreItem[] = [
   { href: "/ai-marketing", label: "AI маркетинг", sub: "реклами, видеа и фунии", icon: Megaphone, color: "#f472b6" },
   { href: "/ai-avtomatizacia-plovdiv", label: "AI в Пловдив", sub: "срещи на живо в региона", icon: Map, color: "#fbbf24" },
   { href: "/rakovodstva", label: "Ръководства", sub: "как се прави, с числа и граници", icon: BookOpen, color: "#34d399" },
+  { href: "/video", label: "Видео", sub: "AI върху истински задачи", icon: Clapperboard, color: "#22d3ee" },
+  { href: "/otzivi", label: "Отзиви", sub: "клиентите разказват", icon: MessageSquareQuote, color: "#fbbf24" },
   { href: "/jarvis", label: "Jarvis", sub: "асистентът от бъдещето", icon: Bot, color: "#22d3ee", isNew: true },
   { href: "/demo", label: "Живо демо", sub: "системата отвътре", icon: MonitorPlay, color: "#22d3ee" },
   { href: "/plan", label: "План и фази", sub: "как протича работата", icon: Map, color: "#67e8f9" },

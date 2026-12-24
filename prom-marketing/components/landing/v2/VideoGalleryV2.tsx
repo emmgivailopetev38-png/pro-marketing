@@ -50,7 +50,8 @@ const CLIPS: Clip[] = [
   },
 ];
 
-export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
+/** `filmi`: сървърната лента с филмите от /video (components/seo/video/FilmiLenta.tsx). */
+export function VideoGalleryV2({ scena, filmi }: { scena?: ReactNode; filmi?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -225,6 +226,18 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
             </div>
           </div>
         </div>
+
+        {filmi ? (
+          <div id="filmi" className="mt-12 border-t pt-9 lg:mt-14 lg:pt-10" style={{ borderColor: "var(--v2-line)" }}>
+            <h3 className="v2-title" style={{ fontSize: "clamp(1.35rem, 2.4vw, 1.8rem)" }}>
+              Гледай как работи
+            </h3>
+            <p className="mt-2 max-w-[60ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+              {nb("По-дълги филми с истински задачи. Под всеки има и текст, ако сега не ти се гледа.")}
+            </p>
+            {filmi}
+          </div>
+        ) : null}
       </div>
     </section>
   );

@@ -143,6 +143,7 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
                 { href: "/ai-marketing", label: "AI маркетинг" },
                 { href: "/ai-avtomatizacia-plovdiv", label: "AI автоматизация Пловдив" },
                 { href: "/rakovodstva", label: "Ръководства" },
+                { href: "/video", label: "Видео" },
                 { href: "/ivailo-petev", label: "Ивайло Петев" },
                 { href: "/kurs", label: "Курс за AI продажби" },
                 { href: "/en", label: "English" },
@@ -161,6 +162,21 @@ export function FooterV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
           <FooterGrupa ime="Сайт">
             <ul className="columns-2 gap-x-6 text-sm md:columns-1 md:space-y-2 [&>li]:break-inside-avoid [&>li]:py-1.5 md:[&>li]:py-0">
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/portfolio">
+                  Портфолио
+                </a>
+              </li>
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/uspehi">
+                  Успехи
+                </a>
+              </li>
+              <li>
+                <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/otzivi">
+                  Отзиви
+                </a>
+              </li>
               <li>
                 <a className="text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-ink)]" href="/jarvis">
                   Jarvis

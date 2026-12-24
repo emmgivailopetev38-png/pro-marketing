@@ -47,6 +47,37 @@ export function vatreshniVrazki(text: string): string[] {
     .filter((h): h is string => Boolean(h && h.startsWith("/")));
 }
 
+/**
+ * Български фирми, които продават същото като нас. Цитираме публичните им
+ * ценоразписи като източник, но без да им предаваме тежест (nofollow). Имената
+ * стоят само в блока „Източници“; тестът до файла пази текста и таблиците.
+ */
+export const KONKURENTI = [
+  "adaptica-ai.com",
+  "agenciqai.com",
+  "ai-masters.bg",
+  "aiassist.bg",
+  "aiconsult.digital",
+  "appflow.eu",
+  "avtomatizirai.bg",
+  "botko.bg",
+  "digitalagent.bg",
+  "flowexai.bg",
+  "level8.bg",
+  "nula.bg",
+  "optimiziraime.bg",
+  "saitami.bg",
+  "simplework.bg",
+  "upstack.bg",
+];
+
+/** Стойността на rel за външна връзка: конкурент → nofollow, първоизточник → обикновена. */
+export function relVanshna(href: string): string {
+  const host = new URL(href).hostname.replace(/^www\./, "");
+  const konkurent = KONKURENTI.some((d) => host === d || host.endsWith(`.${d}`));
+  return konkurent ? "nofollow noopener noreferrer" : "noopener noreferrer";
+}
+
 /** Всички текстове в един блок, в които може да има връзки. */
 export function tekstoveSVrazki(b: GuideBlock): string[] {
   switch (b.type) {

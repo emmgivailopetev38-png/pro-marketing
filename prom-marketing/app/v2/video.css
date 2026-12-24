@@ -1,7 +1,8 @@
 /* =====================================================================
    Филмите (/video и /video/<slug>, 24.12.2026). Всички класове са fv-*;
    токените идват от zeleno.css, общите тухли (pmA-*, rk-*) от vatreshni.css
-   и rakovodstva.css. Внася се само от app/video.
+   и rakovodstva.css, картата на филма от components/seo/video/karta-film.css.
+   Внася се само от app/video.
    Плейърът е в тъмна рамка като екран; навсякъде другаде е светло.
    ===================================================================== */
 
@@ -21,7 +22,6 @@
 .fv-lenta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 0; padding: 13px 18px; font-size: 16px; line-height: 1.4; color: var(--pm-onDark); }
 .fv-lenta .fv-ai { margin-left: auto; }
 
-.fv-ai { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid currentColor; border-radius: 7px; font-size: 14.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 
 .fv-otgovor h2 { margin: 0; font-family: var(--pm-display); font-size: 22px; font-weight: 800; line-height: 1.2; color: var(--pm-g); }
 .fv-otgovor > p { margin-top: 12px; font-size: clamp(18px, 0.3vw + 16px, 20px); font-weight: 500; line-height: 1.58; color: var(--pm-ink); }
@@ -85,37 +85,12 @@
 .fv-zadanie figcaption { padding: 9px 20px; background: var(--pm-mark); font-family: var(--pm-display); font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pm-dark); }
 .fv-zadanie p { margin: 0; padding: 17px 20px 20px; font-size: 17.5px; line-height: 1.62; color: var(--pm-ink); cursor: copy; -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
 
-/* == Картите на филмите ================================================ */
-.fv-karta { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; color: var(--pm-ink); text-decoration: none; }
-.fv-karta-kadar { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--pm-dark); overflow: hidden; }
-.fv-karta-kadar img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--pm-ease); }
-.fv-karta:hover img { transform: scale(1.035); }
-.fv-dalzhina { position: absolute; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 7px; background: rgba(0, 0, 0, 0.82); font-size: 14.5px; font-weight: 700; line-height: 1.4; color: #fff; font-variant-numeric: tabular-nums; }
-.fv-karta-telo { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding-top: 14px; }
-.fv-karta :is(h2, h3) { margin: 0 !important; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: inherit; text-wrap: pretty; }
-.fv-karta:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.fv-karta-opis { font-size: 17px; line-height: 1.6; color: var(--pm-mut); }
-.fv-karta .fv-ai { color: var(--pm-faint); border-color: var(--pm-line); font-size: 14px; }
-.fv-karta.is-golyama :is(h2, h3) { font-size: clamp(21px, 0.9vw + 16px, 27px); line-height: 1.2; }
-.fv-karta.is-golyama .fv-dalzhina { right: 12px; bottom: 12px; font-size: 16px; }
-.pm-tamno .fv-karta { color: var(--pm-onDark); }
-.pm-tamno .fv-karta-opis { color: var(--pm-onDark-mut); }
-.pm-tamno .fv-karta .fv-ai { color: var(--pm-onDark-mut); border-color: rgba(255, 255, 255, 0.28); }
 
 /* Плейлистът: голям плакат вляво, останалите в колона вдясно. */
 .fv-tema { scroll-margin-top: 40px; }
 .pm-vatreshna main > section.v2-section.fv-tema { padding-block: clamp(56px, 5vw + 12px, 88px) !important; }
 .fv-pleylist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: clamp(24px, 3vw, 36px); }
 .fv-red { display: grid; align-content: start; gap: 20px; min-width: 0; }
-.fv-karta.is-red { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; align-items: start; }
-.fv-karta.is-red .fv-karta-telo { padding-top: 0; }
-.fv-karta.is-red .fv-karta-kadar { border-radius: 11px; }
-.fv-karta.is-red h3 { font-size: 16.5px; }
-.fv-karta.is-red .fv-dalzhina { right: 6px; bottom: 6px; padding: 2px 7px; }
-@media (min-width: 640px) {
-  .fv-karta.is-red { grid-template-columns: 220px minmax(0, 1fr); gap: 18px; }
-  .fv-karta.is-red h3 { font-size: 18.5px; }
-}
 @media (min-width: 1024px) {
   .fv-pleylist { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 44px; }
   .fv-red { gap: 26px; }
@@ -135,9 +110,4 @@
 @media (min-width: 1024px) {
   .fv-hub-mreja { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); gap: 52px; align-items: center; }
   .fv-geroy.is-hub .pm-hero-h1 { font-size: clamp(40px, 2.6vw + 18px, 58px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fv-karta-kadar img { transition: none; }
-  .fv-karta:hover img { transform: none; }
 }

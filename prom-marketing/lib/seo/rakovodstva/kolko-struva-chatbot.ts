@@ -36,11 +36,11 @@ const guide: Guide = {
           redove: [
             { etiket: "Фрийлансър, прост бот по правила", ot: 94, stoinost: 281, belezhka: "100–300 $ по Fiverr" },
             { etiket: "Фрийлансър, бот със свързване", ot: 281, stoinost: 748, belezhka: "300–800 $ по Fiverr" },
-            { etiket: "Агенция, базов бот с един канал", ot: 300, stoinost: 800, belezhka: "agenciqai.com" },
-            { etiket: "Агенция, записване на часове и няколко канала", ot: 800, stoinost: 2000, belezhka: "agenciqai.com" },
-            { etiket: "Агенция, AI агент с връзка към CRM", ot: 3000, stoinost: 6000, belezhka: "flowexai.bg" },
+            { etiket: "Агенция, базов бот с един канал", ot: 300, stoinost: 800 },
+            { etiket: "Агенция, записване на часове и няколко канала", ot: 800, stoinost: 2000 },
+            { etiket: "Агенция, AI агент с връзка към CRM", ot: 3000, stoinost: 6000 },
           ],
-          iztochnik: "наръчникът за цени на Fiverr и публичните цени на agenciqai.com и flowexai.bg, 24.12.2026 г.",
+          iztochnik: "наръчникът за цени на Fiverr и публични ценоразписи на български агенции, проверени на 24.12.2026 г.",
         },
         {
           type: "table",
@@ -53,7 +53,7 @@ const guide: Guide = {
             ["Агенция, бот с CRM", "3 000–6 000 €", "от 400 €", "поръчки, статуси, много разговори"],
           ],
         },
-        { type: "p", text: "Сумите са от [наръчника на Fiverr](https://www.fiverr.com/resources/guides/costs/ai-automation-experts), [цените за чатбот на agenciqai.com](https://agenciqai.com/blog/kolko-struva-ai-chatbot-prez-2026) и [сценариите на flowexai.bg](https://flowexai.bg/cena-ai-avtomatizacia-bulgaria/). Трета българска фирма, [saitami.bg](https://saitami.bg/kolko-struva-ai-chatbot), обявява 100–350 € на месец само за поддръжка. Не всички пишат дали сумата е с ДДС, затова питай." },
+        { type: "p", text: "Цените за фрийлансър са от [наръчника на Fiverr](https://www.fiverr.com/resources/guides/costs/ai-automation-experts), а за агенция са по публични ценоразписи на български агенции, проверени на 24.12.2026 г. Една от тях обявява 100–350 € на месец само за поддръжка. Не всички пишат дали сумата е с ДДС, затова питай." },
       ],
     },
     {

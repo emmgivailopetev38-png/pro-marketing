@@ -1,9 +1,10 @@
 /* Структурираните данни на /video: VideoObject на всеки филм и списъкът на
-   хъба. Плейърът е на YouTube, затова embedUrl и contentUrl сочат там. */
+   хъба. Плейърът е на YouTube, затова сочи само embedUrl: contentUrl е за адреса
+   на самия видео файл, а страницата в YouTube не е файл. */
 import { traeneIso } from "@/components/seo/vizualno/shema";
 import { FILMI, TEMI_VIDEO, patFilm, plakatFilm, type Film } from "@/lib/seo/filmi";
 import { getGuide } from "@/lib/seo/guides";
-import { webPageSchema } from "@/lib/seo/schema";
+import { kolekciaShema, webPageSchema } from "@/lib/seo/schema";
 import { ORG, SITE_URL, abs } from "@/lib/seo/site";
 
 type Vuzel = Record<string, unknown>;
@@ -28,7 +29,6 @@ export function filmShema(f: Film): Vuzel {
     uploadDate: f.kachenoV,
     duration: traeneIso(f.sekundi),
     embedUrl: `https://www.youtube.com/embed/${f.youtubeId}`,
-    contentUrl: `https://www.youtube.com/watch?v=${f.youtubeId}`,
     url,
     inLanguage: "bg-BG",
     isFamilyFriendly: true,
@@ -74,11 +74,7 @@ export function stranitsaFilm(f: Film): Vuzel[] {
 export function stranitsaHab(o: { path: string; name: string; description: string }): Vuzel[] {
   const spisak = `${abs(o.path)}#list`;
   return [
-    ...webPageSchema({ ...o, breadcrumbs: [{ name: "Видео", path: o.path }] }).map((v) =>
-      v["@type"] === "WebPage"
-        ? { ...v, "@type": "CollectionPage", primaryImageOfPage: plakatShema(FILMI[0]), mainEntity: { "@id": spisak } }
-        : v,
-    ),
+    ...kolekciaShema({ ...o, crumb: "Видео", kartinka: plakatShema(FILMI[0]) }),
     {
       "@type": "ItemList",
       "@id": spisak,

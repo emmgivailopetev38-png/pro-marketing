@@ -1,0 +1,62 @@
+/* Картата на един филм (KartaFilm.tsx) и лентата „Видео по темата“ (FilmiLenta.tsx).
+   Стои отделно от app/v2/video.css, защото картата се показва и на началната,
+   в стълбовете и в ръководствата: там цялото CSS на /video е излишно. */
+.fv-ai { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid currentColor; border-radius: 7px; font-size: 14.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.fv-karta { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; color: var(--pm-ink); text-decoration: none; }
+.fv-karta-kadar { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--pm-dark); overflow: hidden; }
+.fv-karta-kadar img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--pm-ease); }
+.fv-karta:hover img { transform: scale(1.035); }
+.fv-dalzhina { position: absolute; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 7px; background: rgba(0, 0, 0, 0.82); font-size: 14.5px; font-weight: 700; line-height: 1.4; color: #fff; font-variant-numeric: tabular-nums; }
+.fv-karta-telo { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding-top: 14px; }
+.fv-karta :is(h2, h3, h4) { margin: 0 !important; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: inherit; text-wrap: pretty; }
+.fv-karta:hover :is(h2, h3, h4) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.fv-karta-opis { font-size: 17px; line-height: 1.6; color: var(--pm-mut); }
+.fv-karta .fv-ai { color: var(--pm-faint); border-color: var(--pm-line); font-size: 14px; }
+.fv-karta.is-golyama :is(h2, h3) { font-size: clamp(21px, 0.9vw + 16px, 27px); line-height: 1.2; }
+.fv-karta.is-golyama .fv-dalzhina { right: 12px; bottom: 12px; font-size: 16px; }
+.pm-tamno .fv-karta { color: var(--pm-onDark); }
+.pm-tamno .fv-karta-opis { color: var(--pm-onDark-mut); }
+.pm-tamno .fv-karta .fv-ai { color: var(--pm-onDark-mut); border-color: rgba(255, 255, 255, 0.28); }
+
+.fv-karta.is-red { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; align-items: start; }
+.fv-karta.is-red .fv-karta-telo { padding-top: 0; }
+.fv-karta.is-red .fv-karta-kadar { border-radius: 11px; }
+.fv-karta.is-red h3 { font-size: 16.5px; }
+.fv-karta.is-red .fv-dalzhina { right: 6px; bottom: 6px; padding: 2px 7px; }
+@media (min-width: 640px) {
+  .fv-karta.is-red { grid-template-columns: 220px minmax(0, 1fr); gap: 18px; }
+  .fv-karta.is-red h3 { font-size: 18.5px; }
+}
+
+/* == Лентата: 1, 2 или 3 филма ========================================
+   На телефон редовете са плакат вляво и заглавие вдясно, за да не става
+   секцията по-дълга от екрана; от 1024 px са колони. */
+.fv-trite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: clamp(20px, 2.4vw, 32px) 0 0; padding: 0; list-style: none; }
+.fv-trite > li { min-width: 0; margin: 0; }
+.fv-karta.is-lenta { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; align-items: start; }
+.fv-karta.is-lenta .fv-karta-telo { padding-top: 0; }
+.fv-karta.is-lenta .fv-karta-kadar { border-radius: 11px; }
+.fv-karta.is-lenta .fv-dalzhina { right: 6px; bottom: 6px; padding: 2px 7px; }
+.fv-karta.is-lenta :is(h3, h4) { font-size: 16.5px; }
+@media (min-width: 640px) {
+  .fv-karta.is-lenta { grid-template-columns: 240px minmax(0, 1fr); gap: 20px; }
+  .fv-karta.is-lenta :is(h3, h4) { font-size: 19px; }
+  .fv-edin .fv-karta { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+  .fv-edin .fv-karta-telo { padding-top: 0; }
+}
+@media (min-width: 1024px) {
+  .fv-trite { grid-template-columns: repeat(var(--fv-broi, 3), minmax(0, 1fr)); gap: 24px; }
+  .fv-karta.is-lenta { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fv-karta.is-lenta .fv-karta-telo { padding-top: 14px; }
+  .fv-karta.is-lenta .fv-karta-kadar { border-radius: 14px; }
+  .fv-karta.is-lenta .fv-dalzhina { right: 9px; bottom: 9px; padding: 3px 9px; }
+}
+.fv-edin { margin-top: clamp(20px, 2.4vw, 32px); }
+.fv-vrazki { display: flex; flex-wrap: wrap; gap: 2px 26px; margin: 20px 0 0; }
+.fv-vrazki a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16.5px; font-weight: 600; line-height: 1.35; color: var(--pm-g); text-decoration: underline; text-decoration-color: var(--pm-line); text-underline-offset: 4px; }
+.fv-vrazki a:hover { text-decoration-color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-karta-kadar img { transition: none; }
+  .fv-karta:hover img { transform: none; }
+}

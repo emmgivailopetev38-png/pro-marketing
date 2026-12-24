@@ -1,6 +1,7 @@
 /* Структурираните данни на ръководствата: Article с корица, VideoObject за
    видеата вътре и страница с истинската си картинка. */
 import type { Guide, GuideBlock } from "@/lib/seo/guides";
+import { filmPoYoutube, patFilm } from "@/lib/seo/filmi";
 import { koricaZa } from "@/lib/seo/korici";
 import { ORG, SITE_URL, abs } from "@/lib/seo/site";
 import { broiDumi } from "@/lib/seo/tekst";
@@ -58,7 +59,10 @@ export function videaShema(g: Pick<Guide, "slug" | "sections">): Vuzel[] {
   return g.sections
     .flatMap((s) => s.blocks)
     .filter((b): b is BlokVideo => b.type === "video")
-    .map((b) => ({
+    .map((b) => {
+      // Филм със своя страница в /video сочи към нея; иначе към това ръководство.
+      const film = filmPoYoutube(b.youtubeId);
+      return {
       "@type": "VideoObject",
       "@id": `${url}#video-${b.youtubeId}`,
       name: b.zaglavie,
@@ -67,9 +71,10 @@ export function videaShema(g: Pick<Guide, "slug" | "sections">): Vuzel[] {
       uploadDate: b.kacheno,
       ...(b.sekundi ? { duration: traeneIso(b.sekundi) } : {}),
       embedUrl: `https://www.youtube.com/embed/${b.youtubeId}`,
-      url: `https://www.youtube.com/watch?v=${b.youtubeId}`,
+      url: film ? abs(patFilm(film)) : url,
       inLanguage: "bg-BG",
       isPartOf: { "@id": `${url}#webpage` },
       publisher: { "@id": `${SITE_URL}/#organization` },
-    }));
+      };
+    });
 }

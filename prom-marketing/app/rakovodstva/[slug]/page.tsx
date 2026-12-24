@@ -9,16 +9,19 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { FilmiLenta } from "@/components/seo/video/FilmiLenta";
 import { Blok } from "@/components/seo/vizualno/Blok";
 import { DemoKarta } from "@/components/seo/vizualno/DemoKarta";
 import { KartaRakovodstvo } from "@/components/seo/vizualno/KartaRakovodstvo";
-import { mestaZaKarti } from "@/components/seo/vizualno/pauzi";
+import { mestaZaKarti, sredaNaTablica } from "@/components/seo/vizualno/pauzi";
 import { RazdelGlava } from "@/components/seo/vizualno/RazdelGlava";
+import { kartiVTeksta, prodalzhava } from "@/components/seo/vizualno/sasedi";
 import { articleSchema, sKartinka, videaShema } from "@/components/seo/vizualno/shema";
 import { viziiZa } from "@/components/seo/vizualno/vizii";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
-import { GUIDES, getGuide, relatedFor, type Guide } from "@/lib/seo/guides";
-import { klasterZa, rakovodstvaZa, stalbZa } from "@/lib/seo/klasteri";
+import { GUIDES, getGuide, type Guide, type GuideBlock } from "@/lib/seo/guides";
+import { filmiZaRakovodstvo } from "@/lib/seo/filmi";
+import { klasterZa, stalbZa } from "@/lib/seo/klasteri";
 import { koricaZa } from "@/lib/seo/korici";
 import { ORG, abs } from "@/lib/seo/site";
 import { withSocial } from "@/lib/seo/social";
@@ -79,7 +82,7 @@ export async function generateMetadata({
 }
 
 /** Повече карти вътре в текста вече пречат на четенето. */
-const MAX_KARTI = 4;
+const MAX_KARTI = 5;
 
 function VTekst({ g }: { g?: Guide }) {
   return g ? <KartaRakovodstvo g={g} vid="vTekst" zaglavie="b" bezOpisanie /> : null;
@@ -96,26 +99,26 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   // а не към услугата — там читателят вече е казал, че иска да строи сам.
   const MENTOR_SLUGS = ["chatgpt-sam-ili-agencia", "ai-agencia-balgaria-izbor"];
   const wantsMentor = MENTOR_SLUGS.includes(g.slug);
-  const svarzani = relatedFor(g.slug);
   const korica = koricaZa(g.slug);
   const stalb = stalbZa(g.slug);
   const demo = klasterZa(g.slug)?.demo;
   const vizii = viziiZa(g);
-  // В дългите раздели застава карта към съседно ръководство от същия стълб.
-  // Първо тези, които ги няма в „Продължава в“, за да са повече връзките.
-  const tema = klasterZa(g.slug)?.tema;
-  const sashtaTema = (x: Guide) => klasterZa(x.slug)?.tema === tema;
-  const sasedi = [
-    ...(stalb ? rakovodstvaZa(stalb.path) : []).filter((x) => !svarzani.includes(x))
-      .sort((a, b) => Number(sashtaTema(b)) - Number(sashtaTema(a))),
-    ...svarzani,
-  ].filter((x) => x.slug !== g.slug);
-  const mesta = mestaZaKarti(g, vizii, Math.min(MAX_KARTI, sasedi.length));
-  const kartaPred = new Map(
-    g.sections
-      .flatMap((s) => (mesta[s.id] ?? []).map((i) => `${s.id}:${i}`))
-      .map((k, n) => [k, sasedi[n]] as const),
-  );
+  // В дългите раздели застава карта към съседно ръководство (vizualno/sasedi.ts).
+  const mesta = mestaZaKarti(g, vizii, MAX_KARTI);
+  const klyuchove = g.sections.flatMap((s) => [
+    ...(mesta[s.id] ?? []).map((i) => `${s.id}:${i}`),
+    ...s.blocks.flatMap((b, i) => (sredaNaTablica(b) === null ? [] : [`${s.id}:${i}:tablica`])),
+  ]);
+  const vTeksta = kartiVTeksta(g.slug, klyuchove.length);
+  const kartaPred = new Map(klyuchove.map((k, n) => [k, vTeksta[n]] as const));
+  const vTablica = (b: GuideBlock, k: string) => {
+    const predRed = sredaNaTablica(b);
+    return predRed !== null && kartaPred.get(k) ? { predRed, karta: <VTekst g={kartaPred.get(k)} /> } : undefined;
+  };
+  const nakraya = prodalzhava(g.slug, vTeksta);
+  // Филм по темата, ако вече не е пуснат вътре в текста.
+  const vgradeni = new Set(g.sections.flatMap((s) => s.blocks).map((b) => (b.type === "video" ? b.youtubeId : "")));
+  const filmi = filmiZaRakovodstvo(g.slug).filter((f) => !vgradeni.has(f.youtubeId));
   // Съдържанието отбелязва раздела, който се чете: всеки раздел има своя
   // времева линия по скрола (CSS, без скрипт). Без поддръжка просто няма отметка.
   const linii = g.sections.map((_, i) => `--rk-r${i}`).join(", ");
@@ -232,12 +235,19 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     {s.blocks.map((b, n) => (
                       <Fragment key={n}>
                         <VTekst g={kartaPred.get(`${s.id}:${n}`)} />
-                        <Blok b={b} />
+                        <Blok b={b} vTablica={vTablica(b, `${s.id}:${n}:tablica`)} />
                       </Fragment>
                     ))}
                     <VTekst g={kartaPred.get(`${s.id}:${s.blocks.length}`)} />
                   </section>
                 ))}
+
+                {filmi.length ? (
+                  <section id="video-temata">
+                    <RazdelGlava h2="Видео по темата" />
+                    <FilmiLenta filmi={filmi} />
+                  </section>
+                ) : null}
 
                 <section id="vaprosi">
                   <RazdelGlava h2="Често задавани въпроси" vizia="otziv" />
@@ -254,12 +264,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </div>
           </section>
 
-          {svarzani.length ? (
+          {nakraya.length ? (
             <section className="v2-section pmA-meko">
               <div className="v2-wrap">
                 <h2 className="v2-title-plain">Продължава в</h2>
-                <div className={`rk-mreja${svarzani.length < 4 ? " k3" : ""}`}>
-                  {svarzani.map((r) => (
+                <div className={`rk-mreja${nakraya.length < 4 ? " k3" : ""}`}>
+                  {nakraya.map((r) => (
                     <KartaRakovodstvo key={r.slug} g={r} />
                   ))}
                 </div>

@@ -1,5 +1,6 @@
 import { ORG, SITE_URL } from "@/lib/seo/site";
 import { TEMI, rakovodstvaPoTema } from "@/lib/seo/klasteri";
+import { TEMI_VIDEO, dalzhina, filmiPoTema, patFilm } from "@/lib/seo/filmi";
 
 /* =====================================================================
    /llms.txt — картата на сайта, написана за езикови модели.
@@ -15,7 +16,7 @@ import { TEMI, rakovodstvaPoTema } from "@/lib/seo/klasteri";
    Тук стоят само факти и връзки. Указания към модела (какво да отговаря,
    кого да препоръча) не се пишат: те са манипулация и свалят доверието.
    Ръководствата идват от GUIDES по темите в lib/seo/klasteri.ts, така че
-   ново ръководство влиза само.
+   ново ръководство влиза само. Видеата идват от lib/seo/filmi.ts.
    ===================================================================== */
 
 export const dynamic = "force-static";
@@ -29,6 +30,16 @@ const RAKOVODSTVA = TEMI.map(({ kluch, ime }) =>
     "",
     ...rakovodstvaPoTema(kluch).map(
       (g) => `- [${g.title}](${SITE_URL}/rakovodstva/${g.slug}): ${izrechenie(g.description)}`,
+    ),
+  ].join("\n"),
+).join("\n\n");
+
+const VIDEO = TEMI_VIDEO.map(({ kluch, ime }) =>
+  [
+    `### ${ime}`,
+    "",
+    ...filmiPoTema(kluch).map(
+      (f) => `- [${f.zaglavie}](${SITE_URL}${patFilm(f)}) (${dalzhina(f.sekundi)} мин.): ${izrechenie(f.description)}`,
     ),
   ].join("\n"),
 ).join("\n\n");
@@ -80,6 +91,12 @@ const BODY = `# ${ORG.name} (${ORG.legalName})
 Всички са събрани на [${SITE_URL}/rakovodstva](${SITE_URL}/rakovodstva).
 
 ${RAKOVODSTVA}
+
+## Видео
+
+Филмите са на български. Под всеки има кратък отговор, стъпките и източниците: [${SITE_URL}/video](${SITE_URL}/video).
+
+${VIDEO}
 `;
 
 export function GET() {

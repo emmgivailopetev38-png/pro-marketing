@@ -1,7 +1,10 @@
 /* Един блок от ръководство → HTML. Сървърен: целият текст, числата и връзките
    са в страницата без JavaScript (само плейърът на видеото има клиентска част). */
+import { Fragment, type ReactNode } from "react";
 import { Tekst } from "@/components/seo/Tekst";
+import { VrazkaKamFilm } from "@/components/seo/video/VrazkaKamFilm";
 import type { GuideBlock } from "@/lib/seo/guides";
+import { relVanshna } from "@/lib/seo/tekst";
 import { Grafika } from "./Grafika";
 import { VideoYT } from "./VideoYT";
 import { chislovaKolona } from "./tablica";
@@ -11,7 +14,10 @@ const dataBg = (d: string) =>
 
 const domejn = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
-function Tablica({ head, rows }: { head: string[]; rows: string[][] }) {
+/** Карта по средата на висока таблица. Вижда се само на телефон, където редовете са един под друг. */
+export type VTablica = { predRed: number; karta: ReactNode };
+
+function Tablica({ head, rows, vTablica }: { head: string[]; rows: string[][]; vTablica?: VTablica }) {
   const ch = chislovaKolona(head, rows);
   return (
     <>
@@ -35,14 +41,21 @@ function Tablica({ head, rows }: { head: string[]; rows: string[][] }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.join("|")}>
-                {r.map((c, i) => (
-                  <td key={`${i}-${c}`} data-et={head[i]}>
-                    <Tekst text={c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")} />
-                  </td>
-                ))}
-              </tr>
+            {rows.map((r, n) => (
+              <Fragment key={r.join("|")}>
+                {vTablica?.predRed === n ? (
+                  <tr className="rk-red-karta">
+                    <td colSpan={head.length}>{vTablica.karta}</td>
+                  </tr>
+                ) : null}
+                <tr>
+                  {r.map((c, i) => (
+                    <td key={`${i}-${c}`} data-et={head[i]}>
+                      <Tekst text={c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")} />
+                    </td>
+                  ))}
+                </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -51,7 +64,7 @@ function Tablica({ head, rows }: { head: string[]; rows: string[][] }) {
   );
 }
 
-export function Blok({ b }: { b: GuideBlock }) {
+export function Blok({ b, vTablica }: { b: GuideBlock; vTablica?: VTablica }) {
   switch (b.type) {
     case "p":
       return (
@@ -94,7 +107,7 @@ export function Blok({ b }: { b: GuideBlock }) {
         </blockquote>
       );
     case "table":
-      return <Tablica head={b.head} rows={b.rows} />;
+      return <Tablica head={b.head} rows={b.rows} vTablica={vTablica} />;
     case "grafika":
       return (
         <Grafika
@@ -111,6 +124,7 @@ export function Blok({ b }: { b: GuideBlock }) {
           <figcaption>
             <b>{b.zaglavie}</b>
             <span>{b.opisanie}</span>
+            <VrazkaKamFilm youtubeId={b.youtubeId} />
           </figcaption>
         </figure>
       );
@@ -121,7 +135,7 @@ export function Blok({ b }: { b: GuideBlock }) {
           <ol>
             {b.items.map((it) => (
               <li key={it.url}>
-                <a className="pmA-vrazka" href={it.url} target="_blank" rel="noopener noreferrer">
+                <a className="pmA-vrazka" href={it.url} target="_blank" rel={relVanshna(it.url)}>
                   {it.ime}
                 </a>
                 <span>

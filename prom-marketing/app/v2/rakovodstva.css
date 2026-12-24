@@ -314,6 +314,13 @@
 .rk-gr-izt { margin-top: 20px !important; padding-top: 14px; border-top: 1px solid var(--pm-line); font-size: 14.5px; line-height: 1.5; color: var(--pm-faint); }
 .rk-grafika + .rk-tablica { margin-top: 14px; }
 .rk-tablica { border-radius: 16px; }
+/* Карта по средата на висока таблица: само там, където редовете стават един под друг */
+.rk-red-karta { display: none; }
+@media (max-width: 639px) {
+  .rk-tablica .rk-red-karta { display: block; padding: 0; background: var(--pm-soft); }
+  .rk-tablica .rk-red-karta + tr { border-top: 1px solid var(--pm-line); }
+  .rk-red-karta .rk-karta { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; }
+}
 @media (min-width: 640px) { .rk-grafika { padding: 30px 32px 24px; } .rk-grafika figcaption { font-size: 22px; } }
 
 /* == Видеото ============================================================ */

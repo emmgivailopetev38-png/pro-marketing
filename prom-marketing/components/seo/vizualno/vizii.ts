@@ -14,6 +14,7 @@
 import type { Vid3D } from "@/components/scena3d/sceni";
 import type { Guide, GuideSection } from "@/lib/seo/guides";
 import { koricaZa, type Kadar } from "@/lib/seo/korici";
+import { visochina } from "./pauzi";
 import { chislovaKolona } from "./tablica";
 
 export type Vizia = Vid3D | `k:${Kadar}`;
@@ -22,8 +23,10 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
   "ai-agencia-balgaria-izbor": {
     vidove: "k:konsult",
     "devette-vaprosa": "spisak",
-    "chervenite-flagove": "partnyor",
+    "chervenite-flagove": "filtar",
+    dogovorat: "partnyor",
     "kak-se-meri": "uspeh",
+    "kak-izglezhda": "protses",
   },
   "ai-agent-ili-chatbot": {
     razlikata: "vapros",
@@ -36,6 +39,7 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
     "koi-procesi": "spisak",
     "kolko-struva": "smetka",
     "kade-ne-raboti": "vapros",
+    riskove: "partnyor",
     "kak-zapochva": "protses",
   },
   "ai-chatbot-facebook-instagram": {
@@ -172,6 +176,8 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
     diapazoni: "softuer",
     "skritite-razhodi": "vapros",
     "koga-se-izplashta": "smetka",
+    "ot-praktikata": "uspeh",
+    "koga-ne-si-struva": "filtar",
     "kak-da-plashtash-po-malko": "spisak",
   },
   "kolko-struva-chatbot": {
@@ -238,6 +244,13 @@ export function imaSvoyaKartinka(s: GuideSection): boolean {
   );
 }
 
+/** Първият раздел идва след „Накратко“ и съдържанието. Стои ли собствената му картинка
+    чак след половин екран текст, сцената при заглавието остава. */
+function kasnaKartinka(s: GuideSection): boolean {
+  const parva = s.blocks.findIndex((b) => imaSvoyaKartinka({ ...s, blocks: [b] }));
+  return s.blocks.slice(0, parva).reduce((n, b) => n + visochina(b), 0) > 700;
+}
+
 /** Сцената за всеки раздел на едно ръководство, без повторения и без корицата. */
 export function viziiZa(g: Pick<Guide, "slug" | "sections">): Record<string, Vizia | undefined> {
   const svoi = PO_RAZDEL[g.slug] ?? {};
@@ -248,7 +261,7 @@ export function viziiZa(g: Pick<Guide, "slug" | "sections">): Record<string, Viz
   }
   const out: Record<string, Vizia | undefined> = {};
   for (const s of g.sections) {
-    if (imaSvoyaKartinka(s)) continue;
+    if (imaSvoyaKartinka(s) && !(s === g.sections[0] && s.id in svoi && kasnaKartinka(s))) continue;
     if (s.id in svoi) {
       out[s.id] = svoi[s.id] ?? undefined;
       continue;

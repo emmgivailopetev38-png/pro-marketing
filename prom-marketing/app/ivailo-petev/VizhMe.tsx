@@ -4,8 +4,10 @@
    остава връзка към YouTube. */
 import Image from "next/image";
 import Link from "next/link";
+import { VrazkaKamFilm } from "@/components/seo/video/VrazkaKamFilm";
 import { VideoYT } from "@/components/seo/vizualno/VideoYT";
 import { GALERIA } from "@/lib/site/uspehi";
+import { filmPoYoutube, patFilm } from "@/lib/seo/filmi";
 import { SITE_URL, abs } from "@/lib/seo/site";
 import "@/app/v2/rakovodstva.css";
 
@@ -52,6 +54,12 @@ const KADRI = ["/uspehi/kola-pulen-otchet.jpg", "/uspehi/burgas-nosht.jpg", "/us
   (src) => GALERIA.filter((s) => s.src === src),
 );
 
+/** Страницата на филма в /video, ако има такава. */
+const stranicaNa = (id: string) => {
+  const film = filmPoYoutube(id);
+  return film && patFilm(film);
+};
+
 export function filmiShema(path: string) {
   return FILMI.map((f) => ({
     "@type": "VideoObject",
@@ -62,7 +70,7 @@ export function filmiShema(path: string) {
     uploadDate: f.kacheno,
     duration: f.traene,
     embedUrl: `https://www.youtube.com/embed/${f.id}`,
-    url: `https://www.youtube.com/watch?v=${f.id}`,
+    url: abs(stranicaNa(f.id) ?? path),
     inLanguage: "bg-BG",
     isPartOf: { "@id": `${abs(path)}#webpage` },
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -86,6 +94,7 @@ export function VizhMe() {
                     {f.opisanie} ({f.minuti})
                   </span>
                   {f.ai ? <span className="dr-ai">{f.ai}</span> : null}
+                  <VrazkaKamFilm youtubeId={f.id} />
                 </figcaption>
               </figure>
             </li>

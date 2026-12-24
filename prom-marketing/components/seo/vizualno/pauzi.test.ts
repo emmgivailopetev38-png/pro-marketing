@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GUIDES } from "@/lib/seo/guides";
-import { mestaZaKarti } from "./pauzi";
+import { mestaZaKarti, sredaNaTablica } from "./pauzi";
 import { viziiZa } from "./vizii";
 
 const p = (n: number) => ({ type: "p" as const, text: "а".repeat(n) });
@@ -10,7 +10,7 @@ describe("картите в дългия текст", () => {
     const krat = { sections: [{ id: "a", h2: "A", blocks: [p(300)] }] };
     expect(mestaZaKarti(krat, { a: "chat" }, 3)).toEqual({});
     const dalag = { sections: [{ id: "a", h2: "A", blocks: [p(250), p(250), p(250), p(250), p(250), p(250)] }] };
-    expect(mestaZaKarti(dalag, { a: "chat" }, 3)).toEqual({ a: [4] });
+    expect(mestaZaKarti(dalag, { a: "chat" }, 3)).toEqual({ a: [3] });
   });
 
   it("не дели подзаглавие от текста му и изречение с двоеточие от списъка", () => {
@@ -23,6 +23,14 @@ describe("картите в дългия текст", () => {
           if (pred.type === "p") expect(pred.text.trim().endsWith(":"), `${g.slug}#${s.id}`).toBe(false);
         }
     }
+  });
+
+  it("само висока таблица без графика получава карта по средата", () => {
+    const red = (n: number) => ["а".repeat(20), "б".repeat(n), "в".repeat(n)];
+    const tab = (rows: string[][]) => ({ type: "table" as const, head: ["А", "Б", "В"], rows });
+    expect(sredaNaTablica(tab([red(40), red(40)]))).toBeNull();
+    expect(sredaNaTablica(tab(Array.from({ length: 7 }, () => red(100))))).toBe(4);
+    expect(sredaNaTablica(p(5000))).toBeNull();
   });
 
   it("спазва тавана за брой карти", () => {

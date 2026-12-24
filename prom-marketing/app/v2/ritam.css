@@ -125,7 +125,8 @@ html[data-pm-zaklyucheno]:has(.pm-zeleno) { overflow: hidden; scrollbar-gutter: 
 .pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 2240px; }
 .pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1000px; }
 .pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 2150px; }
-.pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1400px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #karta { contain-intrinsic-height: auto 2010px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 2080px; }
 .pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 2080px; }
 .pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 2360px; }
 .pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 1230px; }
@@ -138,7 +139,8 @@ html[data-pm-zaklyucheno]:has(.pm-zeleno) { overflow: hidden; scrollbar-gutter: 
   .pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 1200px; }
   .pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1080px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 3750px; }
-  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1050px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #karta { contain-intrinsic-height: auto 1510px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1760px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 1420px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 1790px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 870px; }
@@ -152,7 +154,8 @@ html[data-pm-zaklyucheno]:has(.pm-zeleno) { overflow: hidden; scrollbar-gutter: 
   .pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 1040px; }
   .pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1030px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 3100px; }
-  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 520px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #karta { contain-intrinsic-height: auto 1212px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1135px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 1110px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 1330px; }
   .pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 870px; }

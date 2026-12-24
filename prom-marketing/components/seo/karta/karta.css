@@ -6,7 +6,7 @@
 .ks-mreja { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 
 .ks-vazel { position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 16px 18px; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; transition: border-color 0.2s; }
-.ks-ikona { display: block; width: 100%; height: auto; overflow: visible; }
+.ks-ikona { display: block; width: 100%; height: auto; }
 .ks-tekst h3 { margin: 0; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--pm-ink); }
 .ks-tekst h3 a { color: inherit; text-decoration: none; }
 .ks-tekst h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }

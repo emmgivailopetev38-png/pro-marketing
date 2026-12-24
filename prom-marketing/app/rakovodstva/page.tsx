@@ -12,7 +12,7 @@ import { koricaShema } from "@/components/seo/vizualno/shema";
 import { GUIDES, getGuide, type Guide } from "@/lib/seo/guides";
 import { KLASTER, TEMI, rakovodstvaPoTema, type Tema } from "@/lib/seo/klasteri";
 import { koricaZa } from "@/lib/seo/korici";
-import { graph, webPageSchema } from "@/lib/seo/schema";
+import { graph, kolekciaShema } from "@/lib/seo/schema";
 import { abs } from "@/lib/seo/site";
 import { withSocial } from "@/lib/seo/social";
 import { PRIZIV } from "@/lib/site/priziv";
@@ -87,21 +87,13 @@ export default function Page() {
     <>
       <JsonLd
         json={graph(
-          webPageSchema({
+          kolekciaShema({
             path: PATH,
             name: TITLE,
             description: DESCRIPTION,
-            breadcrumbs: [{ name: "Ръководства", path: PATH }],
-          }).map((v) =>
-            v["@type"] === "WebPage"
-              ? {
-                  ...v,
-                  "@type": "CollectionPage",
-                  primaryImageOfPage: koricaShema("ai-za-hotel-i-restorant"),
-                  mainEntity: { "@id": `${abs(PATH)}#list` },
-                }
-              : v,
-          ),
+            crumb: "Ръководства",
+            kartinka: koricaShema("ai-za-hotel-i-restorant"),
+          }),
           {
             "@type": "ItemList",
             "@id": `${abs(PATH)}#list`,

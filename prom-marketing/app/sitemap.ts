@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PILLAR_PAGES, SUPPORTING_PAGES, abs } from "@/lib/seo/site";
 import { GUIDES } from "@/lib/seo/guides";
+import { videoZaKartata } from "@/lib/seo/filmi";
 
 /* =====================================================================
    sitemap.xml — до 27.08.2026 връщаше 404, тоест Google откриваше
@@ -8,7 +9,7 @@ import { GUIDES } from "@/lib/seo/guides";
    само лого + телефон, това означаваше, че почти нищо не се откриваше.
 
    Началната страница е 1.0. Стълбовете — 0.9+. Правните — 0.2.
-   `lastModified` имат само ръководствата и хъбът, с истинската дата от
+   `lastModified` имат само ръководствата и видеата, с истинската дата от
    текста (вж. бележката долу). Датата на билда не се подава.
    ===================================================================== */
 
@@ -58,6 +59,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(g.updated),
       changeFrequency: "monthly" as const,
       priority: 0.85,
+    })),
+
+    // /video и всеки филм (lib/seo/filmi.ts); датата е на качването в YouTube.
+    ...videoZaKartata().map((v, i) => ({
+      url: v.url,
+      lastModified: new Date(v.lastModified),
+      changeFrequency: (i ? "monthly" : "weekly") as "monthly" | "weekly",
+      priority: i ? 0.7 : 0.8,
     })),
   ];
 }

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { parcheta } from "@/lib/seo/tekst";
+import { parcheta, relVanshna } from "@/lib/seo/tekst";
 
 /**
  * Текст с връзки [анкор](/път): вътрешните минават през <Link>, външните
@@ -20,7 +20,7 @@ export function Tekst({ text }: { text: string }) {
             {x.t}
           </Link>
         ) : (
-          <a key={i} href={x.href} className="pmA-vrazka" target="_blank" rel="noopener noreferrer">
+          <a key={i} href={x.href} className="pmA-vrazka" target="_blank" rel={relVanshna(x.href)}>
             {x.t}
           </a>
         ),
