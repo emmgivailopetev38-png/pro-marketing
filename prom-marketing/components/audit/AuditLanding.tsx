@@ -97,7 +97,7 @@ const PAINS = [
   { who: "Лични брандове", what: "съобщения без отговор, продажби на ръка, съдържание на парче" },
 ];
 
-export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: ReactNode; scenaKrai?: ReactNode }) {
+export function AuditLanding({ scenaNamirame, scenaKrai, sadarzhanie }: { scenaNamirame?: ReactNode; scenaKrai?: ReactNode; sadarzhanie?: ReactNode }) {
   return (
     <main data-v2>
       {/* HERO — формата е веднага видима */}
@@ -106,7 +106,7 @@ export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: Rea
           <div className="min-w-0">
             <span className="v2-eyebrow">60 минути · безплатно · без ангажимент</span>
             <h1 className="pm-hero-h1">
-              Безплатен AI одит:
+              Безплатен AI одит:{" "}
               <br />
               кои процеси ти <span className="v2-grad">губят пари?</span>
             </h1>
@@ -163,6 +163,9 @@ export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: Rea
           </div>
         </div>
       </section>
+
+      {/* 24.12.2026: какво гледаме, как протича, за кого е (app/automation-audit) */}
+      {sadarzhanie}
 
       {/* Финална форма */}
       <section className="v2-section vc-meko">

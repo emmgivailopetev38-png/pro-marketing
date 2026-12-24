@@ -13,6 +13,8 @@ import { withSocial } from "@/lib/seo/social";
 import { GUIDES } from "@/lib/seo/guides";
 import { ORG, PETEVAI, SITE_URL, SOCIAL_PROFILES, abs } from "@/lib/seo/site";
 import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
+import { VizhMe, filmiShema } from "./VizhMe";
+import "@/app/v2/drugi.css";
 
 /* =====================================================================
    /ivailo-petev — профилът на автора (17.12.2026).
@@ -57,7 +59,7 @@ function profileSchema() {
     url: abs(PATH),
     name: TITLE,
     inLanguage: "bg-BG",
-    dateModified: "2026-12-17",
+    dateModified: "2026-12-24",
     mainEntity: {
       "@id": PERSON_ID,
       "@type": "Person",
@@ -94,6 +96,7 @@ export default function Page() {
             breadcrumbs: [{ name: "Ивайло Петев", path: PATH }],
           }),
           profileSchema(),
+          filmiShema(PATH),
         )}
       />
 
@@ -137,7 +140,9 @@ export default function Page() {
             </div>
           </section>
 
-          <section className="v2-section">
+          <VizhMe />
+
+          <section className="v2-section pmA-meko">
             <div className="v2-wrap">
               <div className="pmA-dva is-gore">
                 <Glava3D vid="lichnost" className="is-kolona">

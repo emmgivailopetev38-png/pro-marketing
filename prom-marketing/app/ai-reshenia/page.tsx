@@ -6,27 +6,26 @@ import {
   GraduationCap,
   Headphones,
   LineChart,
-  Megaphone,
-  Rocket,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
   Users,
-  Wrench,
 } from "lucide-react";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { SectionReveal } from "@/components/effects/SectionReveal";
-import { AgentChatViz, DashboardViz, LevelsViz } from "@/components/store/StoreViz";
+import { AgentChatViz, DashboardViz } from "@/components/store/StoreViz";
 import { OrderDialog } from "@/components/store/OrderDialog";
 import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 import { OFFERS } from "@/lib/webinar/config";
 
 import { PageSchema } from "@/components/seo/PageSchema";
 import { withSocial } from "@/lib/seo/social";
+import { Stalba } from "./Stalba";
+import "@/app/v2/drugi.css";
 export const metadata: Metadata = withSocial({
   alternates: { canonical: "/ai-reshenia" },
   // Страницата се казваше „Магазин" — неточно име за нещо, което продава
@@ -45,34 +44,6 @@ export const metadata: Metadata = withSocial({
  * Системи на нива (CRM достъпи) · Пакети по бизнес (с живи демота).
  * Цените с котва идват от /plan; ориентировъчните са маркирани изрично.
  */
-
-const LEVELS = [
-  {
-    icon: Bot,
-    lvl: "Ниво 1",
-    name: "CRM Основата",
-    desc: "CRM ядро, контакти, AI лийд капта от сайта и Meta. Достъпът, с който всичко започва.",
-  },
-  {
-    icon: Rocket,
-    lvl: "Ниво 2",
-    name: "CRM + AI Автопилот",
-    desc: "AI агенти за чат и имейл, автоматичен follow-up, оферти, напомняния — продажбите тръгват сами.",
-  },
-  {
-    icon: Megaphone,
-    lvl: "Ниво 3",
-    name: "CRM + Реклами и Мащаб",
-    desc: "Управление на реклами, аналитика, AI отчети и оптимизация — пълният команден център.",
-  },
-  {
-    icon: Wrench,
-    lvl: "Всичко",
-    name: "Уебсайт + CRM + Реклами + Цялата автоматизация",
-    desc: "Трите нива заедно + уебсайтът — от първата реклама до автоматичната продажба.",
-    featured: true,
-  },
-];
 
 const AGENTS = [
   {
@@ -119,6 +90,9 @@ const SUPPORT = [
   { name: "Поддръжка M", desc: "S + нови автоматизации всеки месец + приоритет." },
   { name: "Поддръжка L", desc: "M + управление на рекламите + тримесечна стратегия." },
 ];
+
+/** Зеленият плътен бутон: червеният остава един на ред. */
+const ZELEN = "pm-btn dr-zelen max-[559px]:w-full disabled:opacity-60";
 
 function CategoryHead({ n, title, sub, scena }: { n: string; title: string; sub: string; scena?: Vid3D }) {
   return (
@@ -197,7 +171,7 @@ export default function MagazinPage() {
                     <p>{m.tagline} Изграждаме твоята AI система за клиенти заедно — до резултат.</p>
                     <p className="font-bold !text-[var(--pm-g)]">4 месеца · 16 сесии</p>
                     <div className="mt-auto pt-6">
-                      <CheckoutButton product="mentorship">Запази мястото си →</CheckoutButton>
+                      <CheckoutButton product="mentorship" className={ZELEN}>Запази мястото си →</CheckoutButton>
                     </div>
                   </div>
                 </SectionReveal>
@@ -229,10 +203,10 @@ export default function MagazinPage() {
                       <p>{a.desc}</p>
                       <div className="vc-dolu">
                         {"buy" in a && a.buy ? (
-                          <CheckoutButton product={a.buy}>Запази мястото си →</CheckoutButton>
+                          <CheckoutButton product={a.buy} className={ZELEN}>Запази мястото си →</CheckoutButton>
                         ) : (
                           <>
-                            <OrderDialog service={a.name} />
+                            <OrderDialog service={a.name} className={i === 0 ? undefined : "pm-btn dr-zelen w-full"} />
                             <Link href="/booking" className="pm-btn-sec">
                               Или първо разговор →
                             </Link>
@@ -255,35 +229,7 @@ export default function MagazinPage() {
                 title="Ние строим — ти управляваш"
                 sub="Всяко ниво надгражда предишното. Започваш откъдето ти трябва; детайлите са на /plan."
               />
-              <SectionReveal className="mb-5">
-                <LevelsViz />
-              </SectionReveal>
-              <div className="vc-r2">
-                {LEVELS.map((l, i) => (
-                  <SectionReveal key={l.name} delay={i * 70}>
-                    <div className={`v2-card vc-karta sm:!flex-row sm:gap-5 ${l.featured ? "!border-2 !border-[var(--pm-g)]" : ""}`}>
-                      <span className="vc-ikona"><l.icon aria-hidden /></span>
-                      <div className="flex min-w-0 flex-1 flex-col">
-                        <p className="vc-etiket !mt-0 flex flex-wrap items-center justify-between gap-2">
-                          {l.lvl}
-                          {l.featured && (
-                            <span className="rounded-lg bg-[var(--pm-mark)] px-2.5 py-1 text-[13px] text-[var(--pm-g-d)]">Най-изгодно</span>
-                          )}
-                        </p>
-                        <h3>{l.name}</h3>
-                        <p>{l.desc}</p>
-                        <div className="mt-auto pt-5">
-                          <OrderDialog
-                            service={`${l.lvl} · ${l.name}`}
-                            buttonLabel="Поръчай нивото"
-                            className="pm-btn-sec cursor-pointer max-[559px]:w-full"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </SectionReveal>
-                ))}
-              </div>
+              <Stalba />
               <SectionReveal delay={120}>
                 <p className="mt-5 rounded-[14px] border border-[var(--pm-line)] bg-[var(--pm-soft)] px-6 py-5 text-center text-[17px] leading-relaxed text-[var(--pm-mut)]">
                   Искаш само <strong className="text-[var(--pm-ink)]">уебсайт + CRM</strong> без рекламите?{" "}
@@ -310,7 +256,7 @@ export default function MagazinPage() {
                       <h3>{v.name}</h3>
                       <p>{v.desc}</p>
                       <div className="vc-dolu">
-                        <Link href={v.demo} className="pm-btn">
+                        <Link href={v.demo} className="pm-btn dr-zelen">
                           Виж живото демо →
                         </Link>
                         <OrderDialog service={v.name} buttonLabel="Поръчай пакета" className="pm-btn-sec cursor-pointer" />
