@@ -1,0 +1,377 @@
+/* =====================================================================
+   Ръководствата и хъбът им (24.12.2026): визуална библиотека.
+   Всички класове са rk-*; токените идват от zeleno.css, общите тухли
+   (pmA-*) от vatreshni.css. Внася се само от app/rakovodstva.
+   Диорамите (public/demo-3d) са с прозрачен фон: стоят направо върху
+   светлозеленото, а в карта леко излизат над ръба ѝ.
+   ===================================================================== */
+
+/* == Героят: заглавие, корица, текст =================================== */
+.pm-vatreshna main > section.v2-section.rk-geroy { overflow: clip; padding-bottom: clamp(40px, 4vw, 72px) !important; }
+.rk-geroy-mreja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.rk-geroy-mreja > * { min-width: 0; }
+.rk-geroy .pm-hero-h1 { margin-top: 0; }
+.rk-korica {
+  border: 1px solid var(--pm-line);
+  border-radius: 20px;
+  background: radial-gradient(70% 75% at 50% 52%, var(--pm-mark), transparent 78%), var(--pm-bg);
+}
+.rk-korica img { display: block; width: 100%; height: auto; }
+.rk-geroy .rk-avtor { margin-top: 0; }
+.rk-avtor > span { white-space: nowrap; }
+.rk-minuti::before { content: "· "; }
+@media (max-width: 639px) { .rk-minuti { display: block; } .rk-minuti::before { content: none; } }
+.rk-geroy .rk-nakratko { margin-top: 10px; }
+.rk-stalb { margin-top: 14px; font-size: 16px; color: var(--pm-mut); }
+
+.rk-demo {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 14px 18px;
+  border: 1px solid var(--pm-g);
+  border-radius: 14px;
+  background: var(--pm-bg);
+  color: var(--pm-g);
+  text-decoration: none;
+  transition: background-color 0.18s var(--pm-ease);
+}
+.rk-demo b { display: block; font-family: var(--pm-display); font-size: 18px; font-weight: 800; line-height: 1.25; }
+.rk-demo small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; color: var(--pm-mut); }
+.rk-demo > i { font-style: normal; font-size: 22px; font-weight: 700; transition: transform 0.24s var(--pm-ease); }
+.rk-demo:hover { background: var(--pm-mark); }
+
+@media (min-width: 1024px) {
+  .rk-geroy-mreja {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "glava korica" "telo korica";
+    column-gap: 40px;
+    row-gap: 18px;
+  }
+  .rk-geroy-glava { grid-area: glava; }
+  .rk-geroy-telo { grid-area: telo; }
+  .rk-geroy:not(.is-hub) .pm-hero-h1 { font-size: clamp(36px, 1.6vw + 20px, 47px); line-height: 1.1; }
+  /* На компютър диорамата е без рамка и излиза към десния край на екрана. */
+  .rk-korica {
+    grid-area: korica;
+    align-self: center;
+    margin-right: clamp(-90px, calc((1160px - 100vw) / 4), -20px);
+    border: 0;
+    border-radius: 0;
+    background: radial-gradient(58% 60% at 50% 54%, var(--pm-mark), transparent 76%);
+  }
+}
+
+/* == Хъбът: кварталът в героя ========================================== */
+.rk-kvartal { position: relative; width: 100%; max-width: 480px; margin-inline: auto; aspect-ratio: 1 / 0.92; }
+.rk-kvartal > a { position: absolute; display: block; text-decoration: none; transition: transform 0.32s var(--pm-ease); }
+.rk-kvartal img { display: block; width: 100%; height: auto; }
+.rk-kvartal > .is-gore { left: 41%; top: 0; width: 58%; }
+.rk-kvartal > .is-lyavo { left: -3%; top: 7%; width: 57%; }
+.rk-kvartal > .is-dyasno { display: none; }
+.rk-kvartal > .is-dolu { left: 7%; top: 29%; width: 88%; }
+.rk-tabela {
+  position: absolute;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: var(--pm-g);
+  font-family: var(--pm-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 0.18s var(--pm-ease);
+}
+.is-gore > .rk-tabela { right: 2%; top: 14%; }
+.is-lyavo > .rk-tabela { left: 6%; top: 4%; }
+.is-dyasno > .rk-tabela { right: 4%; top: 10%; }
+.is-dolu > .rk-tabela { left: 8%; bottom: 9%; font-size: 15px; }
+.rk-kvartal > a:hover { transform: translateY(-6px); }
+.rk-kvartal > a:hover .rk-tabela { background: var(--pm-g-d); }
+
+.rk-chipove { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.rk-chipove a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--pm-line);
+  border-radius: 10px;
+  background: var(--pm-bg);
+  font-family: var(--pm-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--pm-ink);
+  text-decoration: none;
+  transition: border-color 0.18s var(--pm-ease), background-color 0.18s var(--pm-ease);
+}
+.rk-chipove a:hover { border-color: var(--pm-g); background: var(--pm-mark); }
+.rk-chipove span { font-weight: 800; color: var(--pm-g); }
+.is-hub .pm-hero-sub { margin-top: 0; }
+
+@media (min-width: 1024px) {
+  .is-hub .rk-geroy-mreja { grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); }
+  .is-hub .pm-hero-h1 { font-size: clamp(36px, 2.2vw + 18px, 50px); }
+  .is-hub .pm-hero-sub { font-size: 19px; }
+  .rk-kvartal { grid-area: korica; align-self: center; width: auto; max-width: none; margin: 0 clamp(-80px, calc((1160px - 100vw) / 4), -10px) 0 0; aspect-ratio: 1 / 0.8; }
+  .rk-kvartal > .is-gore { left: 27%; top: -5%; width: 52%; }
+  .rk-kvartal > .is-lyavo { left: 0; top: 19%; width: 54%; }
+  .rk-kvartal > .is-dyasno { display: block; left: 49%; top: 22%; width: 54%; }
+  .rk-kvartal > .is-dolu { left: 20%; top: 44%; width: 62%; }
+  .is-gore > .rk-tabela { right: auto; left: 6%; top: 16%; }
+}
+
+/* == Картите на ръководствата ========================================== */
+.rk-tema { scroll-margin-top: 40px; }
+.pm-vatreshna main > section.v2-section:is(.rk-tema, .rk-pochni) { padding-block: clamp(56px, 5vw + 12px, 88px) !important; }
+.rk-tema-glava { display: grid; gap: 12px; }
+.rk-tema-glava h2 { margin-top: 0 !important; }
+.pm-tamno .rk-tema-glava .pmA-tekst { color: var(--pm-onDark-mut); }
+
+.rk-mreja, .rk-nachalo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: clamp(24px, 3vw, 40px); }
+.rk-karta {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--pm-line);
+  border-radius: 16px;
+  background: var(--pm-bg);
+  color: var(--pm-ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 0.18s var(--pm-ease);
+}
+.rk-karta-kadar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(72% 72% at 50% 55%, var(--pm-mark), transparent 80%), var(--pm-soft);
+}
+.rk-karta-kadar img { display: block; width: 100%; height: auto; transition: transform 0.32s var(--pm-ease); }
+.rk-karta-telo { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.rk-karta :is(h2, h3) { margin: 0; font-family: var(--pm-display); font-size: 16.5px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--pm-ink); text-wrap: pretty; }
+.rk-karta-min { margin-top: auto; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--pm-g); }
+.rk-karta-opis { font-size: 17px; line-height: 1.6; color: var(--pm-mut); }
+/* Карта вътре в текста: редът е легнал и на компютър, и на телефон. */
+.rk-karta.is-vTekst { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); margin-top: 30px; background: var(--pm-soft); }
+.rk-karta.is-vTekst b { font-family: var(--pm-display); font-size: 17px; font-weight: 800; line-height: 1.28; color: var(--pm-ink); }
+.rk-karta-oshte { font-size: 14.5px; line-height: 1.4; color: var(--pm-faint); }
+.rk-karta:hover { border-color: var(--pm-g); }
+.rk-karta:hover img { transform: translateY(-5px) scale(1.03); }
+
+/* Последното място в реда, когато картите са с една по-малко от пълен ред. */
+.rk-oshte {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 132px;
+  padding: 20px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: var(--pm-g);
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.18s var(--pm-ease);
+}
+.pm-tamno .rk-oshte { background: var(--pm-mark); color: var(--pm-dark); }
+.rk-oshte b { font-family: var(--pm-display); font-size: 21px; font-weight: 800; line-height: 1.22; text-wrap: balance; }
+.rk-oshte span { font-size: 16px; font-weight: 600; line-height: 1.45; }
+.rk-oshte:hover { background: var(--pm-g-d); }
+.pm-tamno .rk-oshte:hover { background: #fff; }
+
+/* Телефон: първата карта на темата и голямата в „Започни оттук“ са с корица на цялата ширина. */
+@media (max-width: 639.98px) {
+  .rk-tema .rk-karta:first-child, .rk-karta.is-golyama { grid-template-columns: minmax(0, 1fr); }
+  .rk-tema .rk-karta:first-child :is(h2, h3), .rk-karta.is-golyama :is(h2, h3) { font-size: 21px; line-height: 1.22; }
+  .rk-tema .rk-karta:first-child .rk-karta-kadar img { width: 88%; }
+  .rk-karta-kadar img { width: 116%; max-width: none; flex: none; }
+  .rk-karta.is-golyama .rk-karta-kadar img { width: 100%; }
+}
+@media (min-width: 640px) {
+  .rk-karta.is-vTekst { grid-template-columns: 250px minmax(0, 1fr); }
+  .rk-karta.is-vTekst b { font-size: 20px; }
+  .rk-karta.is-vTekst .rk-karta-telo { justify-content: center; padding: 20px 26px; }
+  .rk-karta.is-vTekst .rk-karta-min { margin-top: 0; }
+  .rk-mreja { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .rk-mreja .rk-karta, .rk-nachalo .is-golyama { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .rk-karta-telo { padding: 18px 20px 20px; }
+  .rk-karta :is(h2, h3) { font-size: 17.5px; }
+  .rk-nachalo { gap: 20px; }
+  .rk-nachalo .is-shiroka { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .rk-nachalo .is-shiroka :is(h2, h3) { font-size: 20px; line-height: 1.24; }
+}
+@media (min-width: 1024px) {
+  .rk-mreja { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 24px; }
+  .rk-mreja.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rk-nachalo { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
+  .rk-nachalo .is-golyama { grid-row: 1 / 3; }
+  .rk-nachalo .is-golyama .rk-karta-telo { padding: 26px 30px 30px; gap: 12px; }
+  .rk-nachalo .is-golyama :is(h2, h3) { font-size: clamp(24px, 1vw + 14px, 30px); line-height: 1.18; }
+  .rk-nachalo .is-shiroka .rk-karta-telo { justify-content: center; padding: 24px 18px 24px 24px; }
+  .rk-nachalo .is-shiroka .rk-karta-min { margin-top: 4px; }
+}
+
+/* == Статията =========================================================== */
+@media (min-width: 1024px) {
+  .rk-statiya { grid-template-columns: 280px minmax(0, 780px); justify-content: space-between; gap: 48px; }
+}
+.rk-telo > section > p, .rk-telo > section > .pmA-spisak { max-width: 720px; }
+.rk-telo > section + section { margin-top: clamp(56px, 4vw + 28px, 88px); }
+
+/* Началото на раздел: номер, заглавие и сцена на една светла плоча. */
+.rk-glava {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  margin-bottom: 26px;
+  border: 1px solid var(--pm-line);
+  border-radius: 20px;
+  background: var(--pm-soft);
+}
+.rk-glava-tekst { display: grid; gap: 14px; justify-items: start; padding: 4px 22px 24px; }
+.rk-nomer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--pm-g);
+  font-family: var(--pm-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.rk-glava > :is(.rk-scena, .rk-glava-kadar) { order: -1; }
+.rk-glava .rk-scena.s3 { --s3-v: 216px; width: 100%; background: radial-gradient(62% 72% at 50% 50%, var(--pm-mark), transparent 78%); }
+.rk-glava-kadar { display: flex; justify-content: center; background: radial-gradient(56% 66% at 50% 55%, var(--pm-mark), transparent 78%); }
+.rk-glava-kadar img { display: block; width: min(100%, 290px); height: auto; }
+.rk-glava.is-bez { overflow: visible; border: 0; border-top: 3px solid var(--pm-g); border-radius: 0; background: none; }
+.rk-glava.is-bez .rk-glava-tekst { padding: 24px 0 0; }
+@media (min-width: 640px) {
+  .rk-glava { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
+  .rk-glava.is-bez { grid-template-columns: minmax(0, 1fr); }
+  .rk-glava-tekst { padding: 28px 8px 28px 32px; }
+  .rk-glava > :is(.rk-scena, .rk-glava-kadar) { order: 0; }
+  .rk-glava .rk-scena.s3 { --s3-v: 232px; }
+  .rk-glava-kadar img { width: 100%; }
+}
+
+/* Цитатът: единственото тъмно в статията, затова се вижда при прелистване. */
+.rk-citat {
+  position: relative;
+  margin: 34px 0 0;
+  padding: 64px 26px 28px;
+  border-radius: 20px;
+  background: var(--pm-grain), var(--pm-dark);
+  font-family: var(--pm-display) !important;
+  font-size: clamp(20px, 0.8vw + 16.5px, 26px);
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: var(--pm-onDark);
+}
+.rk-citat::before {
+  content: "„";
+  position: absolute;
+  left: 22px;
+  top: -50px;
+  font-size: 104px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pm-mark);
+}
+.rk-citat .pmA-vrazka { color: var(--pm-mark); }
+@media (min-width: 640px) { .rk-citat { padding: 72px 40px 38px; } .rk-citat::before { left: 36px; top: -46px; } }
+
+/* Стъпките: номерата са вързани с линия, последната линия спира. */
+.rk-stapki { gap: 0; }
+.rk-stapki > li { position: relative; padding-bottom: 20px; }
+.rk-stapki > li:last-child { padding-bottom: 0; }
+.rk-stapki > li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: -2px; width: 2px; background: var(--pm-line); }
+.rk-stapki > li > b { position: relative; }
+
+/* == Графиката ========================================================== */
+.rk-grafika { margin: 30px 0 0; padding: 24px 22px 20px; border: 1px solid var(--pm-line); border-radius: 20px; background: var(--pm-bg); }
+.rk-grafika figcaption { font-family: var(--pm-display) !important; font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--pm-ink); text-wrap: balance; }
+.rk-grafika ul { display: grid; gap: 18px; margin: 20px 0 0; padding: 0; list-style: none; }
+.rk-grafika li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 16px; align-items: end; }
+.rk-gr-et { font-size: 16.5px; line-height: 1.35; color: var(--pm-mut); }
+.rk-gr-st { font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.2; color: var(--pm-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rk-gr-pista { position: relative; grid-column: 1 / -1; height: 16px; border-radius: 4px; background: var(--pm-soft); box-shadow: inset 0 0 0 1px var(--pm-line); }
+.rk-gr-pista > i { position: absolute; inset-block: 0; left: var(--ot); width: max(4px, calc(var(--do) - var(--ot))); border-radius: 0 4px 4px 0; background: var(--pm-g); transform-origin: 0 50%; }
+.rk-gr-pista > i.is-diapazon { border-radius: 4px; }
+.rk-gr-bel { grid-column: 1 / -1; font-size: 15px; line-height: 1.45; color: var(--pm-faint); }
+.rk-gr-izt { margin-top: 20px !important; padding-top: 14px; border-top: 1px solid var(--pm-line); font-size: 14.5px; line-height: 1.5; color: var(--pm-faint); }
+.rk-grafika + .rk-tablica { margin-top: 14px; }
+.rk-tablica { border-radius: 16px; }
+@media (min-width: 640px) { .rk-grafika { padding: 30px 32px 24px; } .rk-grafika figcaption { font-size: 22px; } }
+
+/* == Видеото ============================================================ */
+.rk-video { margin: 30px 0 0; }
+.rk-video-kadar { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: var(--pm-dark); }
+.rk-video-kadar :is(img, iframe) { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.rk-video-pusni {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: var(--pm-red);
+  color: #fff;
+  transition: background-color 0.18s var(--pm-ease), transform 0.24s var(--pm-ease);
+}
+a.rk-video-kadar:hover .rk-video-pusni { background: var(--pm-red-d); transform: scale(1.06); }
+.rk-video figcaption { display: grid; gap: 4px; margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--pm-mut); }
+.rk-video figcaption b { font-family: var(--pm-display); font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+
+/* Таблиците на телефон: по-сбити редове, за да не изместят следващата картинка с екран. */
+@media (max-width: 639px) {
+  .rk-statiya .pmA-tablica table { font-size: 16px; line-height: 1.42; }
+  .rk-statiya .pmA-tablica tr { padding: 13px 16px; }
+  .rk-statiya .pmA-tablica td + td { margin-top: 6px; }
+}
+
+/* == Източниците ======================================================== */
+.rk-iztochnici { margin-top: 32px; padding: 22px 24px; border-radius: 16px; background: var(--pm-soft); }
+.rk-izt-zagl { font-family: var(--pm-display) !important; font-size: 18px; font-weight: 800; color: var(--pm-ink); }
+.rk-iztochnici ol { display: grid; gap: 12px; margin: 14px 0 0; padding: 0 0 0 22px; list-style: decimal; }
+.rk-iztochnici li { padding-left: 4px; font-size: 16px; line-height: 1.5; color: var(--pm-mut); }
+.rk-iztochnici li::marker { font-family: var(--pm-display); font-weight: 800; color: var(--pm-g); }
+.rk-iztochnici li span { display: block; font-size: 14.5px; color: var(--pm-faint); }
+
+/* == Движение: само където носи смисъл ================================== */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .rk-demo:hover > i { transform: translateX(4px); } }
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  /* Съдържанието отбелязва раздела, който е пред очите. */
+  @media (min-width: 1024px) {
+    .rk-sadarjanie a { margin-inline: -10px; padding-inline: 10px; border-radius: 8px; animation: rkTuk 1ms linear; animation-range: cover calc(100vh - 220px) cover calc(100% - 220px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rk-gr-pista > i { animation: rkRaste cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  }
+}
+@keyframes rkTuk { from, to { background: var(--pm-mark); color: var(--pm-ink); } }
+@keyframes rkRaste { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rk-karta img, .rk-kvartal > a, .rk-video-pusni { transition: none; }
+  .rk-karta:hover img, .rk-kvartal > a:hover, a.rk-video-kadar:hover .rk-video-pusni { transform: none; }
+}
+@media print {
+  .rk-glava .rk-scena, .rk-demo, .rk-sadarjanie { display: none; }
+  .rk-citat { background: none; border: 1px solid #999; color: #000; }
+}
