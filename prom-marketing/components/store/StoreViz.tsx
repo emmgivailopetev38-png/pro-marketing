@@ -92,7 +92,11 @@ export function DashboardViz() {
         <span className="text-[14.5px] font-bold text-[var(--pm-mut)]">Примерен дашборд · седмица по седмица</span>
         <span className="shrink-0 text-[14.5px] font-bold text-[var(--pm-g)]">↑ на автопилот</span>
       </div>
-      <div className="flex h-[128px] items-end gap-2 border-b border-[var(--pm-line)]">
+      <div className="relative flex h-[128px] items-end gap-2 border-b border-[var(--pm-line)]">
+        {/* Числата долу са измислени за вида на таблото: да не се четат като наш резултат. */}
+        <span className="absolute left-0 top-0 z-[1] rounded-md border border-dashed border-[var(--pm-g)] bg-white px-2 py-1 text-[13.5px] font-extrabold text-[var(--pm-g-d)]">
+          примерни данни
+        </span>
         {BARS.map((h, i) => (
           <div
             key={i}

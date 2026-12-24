@@ -4,16 +4,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRANDS, type BrandKey } from "@/components/brands";
-import { VERTICALS, VERTICAL_ORDER, type Vertical } from "./verticals";
+import { VERTICALS, VERTICAL_ORDER, VERTICAL_SEO, type Vertical } from "./verticals";
 import { demoNaKontakt, vitrinaNaKontakt, type DemoKontakt } from "./demo-kontakt";
 import { DemoDiorama } from "@/components/scena3d/demo/DemoDiorama";
 import dk from "@/components/scena3d/demo/zakachane.module.css";
 import { TEMA_BRANSH } from "@/components/scena3d/demo/raztvorki";
+import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
+import { PRIZIV } from "@/lib/site/priziv";
+import { commissionerPm, montserratPm } from "@/app/v2/shrift";
 
 /* ============================================================================
    VerticalDemo — конфигуруем демо-двигател за един бранш (темплейт на живо).
    Ползва се от десетте страници /demo/<бранш>; имената им идват от ./verticals.
    Самостоятелно, нула връзки към CRM. Тема (--d-*) идва от app/demo/layout.
+   24.12.2026: заглавието (h1) и текстът под него се рендират на сървъра; таблото идва след монтиране.
    ========================================================================== */
 
 type Auto = { key: string; name: string; desc: string; icon: string; feed: string[] };
@@ -21,8 +25,7 @@ type Auto = { key: string; name: string; desc: string; icon: string; feed: strin
    Такива само трептят около началната си стойност вместо да се качват безкрайно. */
 type Kpi = { label: string; value: number; prefix?: string; suffix?: string; steady?: boolean };
 type Config = {
-  accent: string; accent2: string;
-  eyebrow: string; headline: string; headlineAccent: string; sub: string;
+  headline: string; headlineAccent: string; sub: string;
   kpis: Kpi[];
   autos: Auto[];
   studio: "content" | "shop" | "crm";
@@ -36,8 +39,6 @@ type Config = {
 
 const CONFIGS: Record<Vertical, Config> = {
   influencer: {
-    accent: "#2dd4d8", accent2: "#9d7bff",
-    eyebrow: "ТЕМПЛЕЙТ · ИНФЛУЕНСЪР / ЛИЧЕН БРАНД",
     headline: "Личният Ви бранд —", headlineAccent: "на автопилот.",
     sub: "Свързваме каналите Ви, пишем и пускаме съдържание, отговаряме на всеки и хващаме лийдове — докато Вие творите.",
     kpis: [
@@ -59,8 +60,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["instagram", "facebook", "tiktok", "youtube", "messenger", "gmail", "meta"],
   },
   shop: {
-    accent: "#ef5da8", accent2: "#f0c560",
-    eyebrow: "ТЕМПЛЕЙТ · ОНЛАЙН МАГАЗИН / SOLO",
     headline: "Магазинът Ви продава,", headlineAccent: "докато спите.",
     sub: "Реклами, поръчки, отговори и справки — автоматизирани. Вие гледате как влизат продажбите, без да висите на телефона.",
     kpis: [
@@ -82,8 +81,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["facebook", "instagram", "tiktok", "google", "whatsapp", "gmail", "meta"],
   },
   b2b: {
-    accent: "#f0c560", accent2: "#2dd4d8",
-    eyebrow: "ТЕМПЛЕЙТ · B2B / ФИРМИ",
     headline: "Цялата фирма", headlineAccent: "в една система.",
     sub: "CRM, оферти, фактури, проекти и отчети — свързани и автоматизирани. Пълен контрол върху всеки клиент и всеки лев.",
     kpis: [
@@ -106,8 +103,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["linkedin", "google", "googleads", "gmail", "facebook", "telegram", "meta"],
   },
   proizvodstvo: {
-    accent: "#3b82f6", accent2: "#38bdf8",
-    eyebrow: "ТЕМПЛЕЙТ · ПРОИЗВОДСТВО / ЦЕХ",
     headline: "Целият цех —", headlineAccent: "в реално време.",
     sub: "Поръчки, машини, склад и качество на един екран. Виждате всяко забавяне още преди да е станало проблем.",
     kpis: [
@@ -131,8 +126,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["linkedin", "gmail", "google", "meta"],
   },
   schetovodstvo: {
-    accent: "#0ea5e9", accent2: "#6ee7b7",
-    eyebrow: "ТЕМПЛЕЙТ · СЧЕТОВОДСТВО / КАНТОРА",
     headline: "Документите се движат", headlineAccent: "без Вас.",
     sub: "Фактури, ДДС, банка и заплати вървят по график. Оставате със свободно време за клиентите, не за папките.",
     kpis: [
@@ -156,8 +149,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["gmail", "google", "linkedin", "viber"],
   },
   ohrana: {
-    accent: "#22d3ee", accent2: "#e2e8f0",
-    eyebrow: "ТЕМПЛЕЙТ · ВИДЕОНАБЛЮДЕНИЕ / ОХРАНА",
     headline: "Обектите Ви —", headlineAccent: "под око денонощно.",
     sub: "Камери, достъп и аларми на едно табло. Получавате сигнал в секундата, а записите се пазят подредени.",
     kpis: [
@@ -181,8 +172,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["viber", "whatsapp", "gmail", "telegram"],
   },
   hotel: {
-    accent: "#2dd4bf", accent2: "#f0c560",
-    eyebrow: "ТЕМПЛЕЙТ · ХОТЕЛ / СПА КОМПЛЕКС",
     headline: "Нито едно обаждане —", headlineAccent: "на земята.",
     sub: "Телефонът се вдига и в три през нощта, запитването получава отговор за минути, а отзивът се иска сам след всяко напускане.",
     kpis: [
@@ -206,8 +195,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["viber", "whatsapp", "gmail", "telegram"],
   },
   reciklirane: {
-    accent: "#34d399", accent2: "#a3e635",
-    eyebrow: "ТЕМПЛЕЙТ · РЕЦИКЛИРАНЕ / ОТПАДЪЦИ",
     headline: "Целият цикъл", headlineAccent: "под контрол.",
     sub: "Събиране, сортиране, документи и отчети на едно място. Всяка партида е проследима от контейнера до везната.",
     kpis: [
@@ -231,8 +218,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["google", "whatsapp", "gmail", "googleads"],
   },
   dokumenti: {
-    accent: "#60a5fa", accent2: "#c7d2fe",
-    eyebrow: "ТЕМПЛЕЙТ · ДОКУМЕНТООБОРОТ / АРХИВ",
     headline: "Всеки документ", headlineAccent: "намерен за секунди.",
     sub: "Сканирате веднъж и системата разпознава, подрежда и напомня. Хартията спира да се губи между бюрата.",
     kpis: [
@@ -256,8 +241,6 @@ const CONFIGS: Record<Vertical, Config> = {
     brands: ["gmail", "google", "linkedin", "viber"],
   },
   transport: {
-    accent: "#10b981", accent2: "#7dd3fc",
-    eyebrow: "ТЕМПЛЕЙТ · ТРАНСПОРТ / ЛОГИСТИКА",
     headline: "Всяка пратка", headlineAccent: "и всеки курс — видими.",
     sub: "Курсове, шофьори, документи и клиенти в една система. Знаете къде е товарът, без да звъните на никого.",
     kpis: [
@@ -312,7 +295,7 @@ const CRM_STAGES = ["Нов", "Контакт", "Оферта", "Сделка"];
 
 export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontakt?: DemoKontakt }) {
   const cfg = CONFIGS[vertical];
-  // шаблонът се рисува чак след хидратирането (mounted), затова кадърът се заявява още в HTML-а
+  // кадърът на диорамата е най-голямото на първия екран: заявява се още в <head>
   preload(`/demo-3d/${TEMA_BRANSH[vertical]}.webp`, { as: "image", fetchPriority: "high" });
   const reduce = useReducedMotion();
   const [mounted, setMounted] = useState(false);
@@ -387,20 +370,9 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
     }));
   };
 
-  if (!mounted) {
-    return (
-      <div className="vd-root">
-        <style>{CSS}</style>
-        <div className="vd-boot"><div className="vd-boot-logo">ProMarketing<span style={{ color: "var(--d-cyan)" }}> OS</span></div><div className="vd-boot-text">Зареждам демото…</div></div>
-      </div>
-    );
-  }
-
   return (
-    <div className="vd-root" style={{ "--ac": cfg.accent, "--ac2": cfg.accent2 } as React.CSSProperties}>
+    <div className={`vd-root${kontakt ? "" : " vd-sait"} ${montserratPm.variable} ${commissionerPm.variable}`}>
       <style>{CSS}</style>
-      <div className="vd-grid" aria-hidden />
-      <div className="vd-glow" aria-hidden />
 
       <header className="vd-hud">
         {kontakt ? (
@@ -427,19 +399,31 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
 
       <main className="vd-main">
         <DemoDiorama tema={TEMA_BRANSH[vertical]} kade="desktop" className={dk.plava} />
-        <div className="vd-eyebrow">{cfg.eyebrow}</div>
-        {/* h2: единственият H1 на страницата идва от сървърната секция
-            под демото (vertical-seo.tsx). */}
-        <h2 className="vd-h1">{cfg.headline} <span className="vd-grad">{cfg.headlineAccent}</span></h2>
+        {!kontakt && (
+          <nav aria-label="Трохи" className="vd-trohi">
+            <a href="/">Начало</a><span>/</span><a href="/demo">Живо демо</a><span>/</span><span>{VERTICALS[vertical].name}</span>
+          </nav>
+        )}
+        {kontakt ? (
+          // партньорската витрина (/t/<slug>/demo) си носи свой H1: тук остава H2, както досега
+          <h2 className="vd-h1">{cfg.headline} <span className="vd-marker">{cfg.headlineAccent}</span></h2>
+        ) : (
+          <>
+            {/* Единственият H1 на страницата; vertical-seo.tsx започва с „Накратко“. */}
+            <h1 className="vd-h1">{VERTICAL_SEO[vertical].h1}</h1>
+            <p className="vd-kuka">{cfg.headline} <span className="vd-marker">{cfg.headlineAccent}</span></p>
+          </>
+        )}
         <DemoDiorama tema={TEMA_BRANSH[vertical]} kade="telefon" className={dk.podH1} />
         <p className="vd-sub">{cfg.sub}</p>
         <div className="vd-brands">
           {cfg.brands.map((k) => { const b = BRANDS[k]; const Icon = b.Icon; return (
-            <span className="vd-brand-chip" key={k} title={b.name} style={{ "--bc": b.color } as React.CSSProperties}><Icon /></span>
+            <span className="vd-brand-chip" key={k} title={b.name} style={{ "--bc": k === "tiktok" ? "#1c1917" : b.color } as React.CSSProperties}><Icon /></span>
           ); })}
         </div>
         <div className={dk.sled} />
 
+        {!mounted ? <p className="vd-zarezhda">Зареждам демото…</p> : <>
         <div className="vd-kpis">
           {cfg.kpis.map((k, i) => (
             <div className="vd-kpi" key={k.label}>
@@ -541,18 +525,22 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
             </div>
           )}
         </section>
+        </>}
 
         {kontakt ? (
           <div className="vd-cta-row">
             <a className="vd-cta" href={`tel:${kontakt.tel}`}><span>📞 Обадете се на {kontakt.ime} · <span style={{ whiteSpace: "nowrap" }}>{kontakt.telefon}</span></span></a>
-            {kontakt.viber && <a className="vd-cta vd-cta-ghost" href={kontakt.viber}>💬 Пишете във Viber</a>}
-            <a className="vd-cta vd-cta-ghost" href={vitrinaNaKontakt(kontakt)}>▶ Видео отзиви от клиенти</a>
+            {kontakt.viber && <a className="vd-cta" href={kontakt.viber}>💬 Пишете във Viber</a>}
+            <a className="vd-cta" href={vitrinaNaKontakt(kontakt)}>▶ Видео отзиви от клиенти</a>
           </div>
         ) : (
-          <div className="vd-cta-row">
-            <a className="vd-cta" href="/booking" target="_blank" rel="noreferrer">Запазете внедряване →</a>
-            <a className="vd-cta vd-cta-ghost" href="/demo">← Всички демота</a>
-          </div>
+          <>
+            <div className="vd-cta-row">
+              <PrizivVrazka location="demo_bransh" className="vd-cta vd-cta-cherven">{PRIZIV.buton}</PrizivVrazka>
+              <a className="vd-cta" href="/demo">← Всички демота</a>
+            </div>
+            <p className="vd-obeshtanie">{PRIZIV.obeshtanie}</p>
+          </>
         )}
       </main>
 
@@ -571,138 +559,125 @@ function LiveClock() {
 
 const CSS = `
 
-/* ---- СВЕТЛА ТЕМА (само браншовите демота; /demo остава тъмно) ---- */
-.vd-root{
-  --d-bg:#ffffff; --d-bg2:#f2f7fc;
-  --d-panel:rgba(255,255,255,.78); --d-panel-solid:#ffffff;
-  --d-line-bright:color-mix(in srgb,var(--ac) 45%,transparent);
-  --d-text:#0a1220; --d-dim:#51617a; --d-faint:#616f85;
-  --ac-ink:color-mix(in srgb,var(--ac) 52%,#071020);
-  --vd-tint:rgba(14,30,56,.035);
-  --vd-tint-2:rgba(14,30,56,.06);
-  --vd-bar:rgba(255,255,255,.86);
-  --d-line:rgba(16,32,58,.085);
-  --sh-1:0 1px 2px rgba(16,32,58,.04), 0 1px 3px rgba(16,32,58,.03);
-  --sh-2:0 2px 6px rgba(16,32,58,.035), 0 10px 28px rgba(16,32,58,.055);
-  --sh-3:0 18px 50px rgba(16,32,58,.09);
-  --r-lg:20px; --r-md:14px; --r-sm:11px;
-  background:linear-gradient(180deg,#ffffff 0%,#f2f7fc 60%,#eef4fb 100%);
-  color:var(--d-text);
-}
-
-.vd-switch{position:sticky;top:52px;z-index:19;display:flex;align-items:center;gap:12px;padding:10px 22px;border-bottom:1px solid var(--d-line);background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.7));backdrop-filter:blur(12px);}
-.vd-switch-l{flex:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--d-faint);font-family:var(--d-mono),monospace;}
-.vd-switch-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
-.vd-switch-row::-webkit-scrollbar{display:none;}
-.vd-pill{flex:none;padding:7px 15px;border:1px solid var(--d-line);border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:-.005em;color:var(--d-dim);text-decoration:none;white-space:nowrap;transition:all .18s ease;background:var(--vd-tint);}
-.vd-pill:hover{color:var(--d-text);border-color:var(--ac);background:var(--vd-tint-2);}
-.vd-pill-on{color:#0a1220;background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 30%,transparent);}
-@media(max-width:720px){.vd-switch{top:48px;padding:9px 14px;gap:9px;}.vd-switch-l{display:none;}}
-.vd-root{position:relative;min-height:100vh;color:var(--d-text);font-family:var(--d-body),system-ui,sans-serif;overflow:hidden;}
+/* 24.12.2026: браншовите демота са в зелената гама на сайта (app/v2/zeleno.css): светлозелен
+   фон, бели карти с тънък кант, тъмнозелен акцент, червен само бутонът за записване.
+   Шрифтовете са тези на сайта (Montserrat + Commissioner). */
+.vd-root{--ac:#17693a;--ac-ink:#0f4d2a;--vd-mark:#cdeccf;--vd-tint:#f0f7f1;
+  --d-display:var(--font-pm),system-ui,sans-serif;--d-body:var(--font-pm-text),system-ui,sans-serif;
+  position:relative;min-height:100vh;overflow:clip;background:var(--d-bg);color:var(--d-text);font-family:var(--d-body);}
+.vd-sait{padding-top:84px;}
+@media(min-width:768px){.vd-sait{padding-top:96px;}}
 .vd-root *{box-sizing:border-box;}
 .vd-root button{font-family:inherit;cursor:pointer;}
-.vd-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--ac) 5%,transparent),transparent 62%);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 35%,transparent 80%);}
-.vd-glow{position:fixed;top:-220px;left:50%;transform:translateX(-50%);width:760px;height:600px;z-index:0;pointer-events:none;border-radius:50%;filter:blur(130px);opacity:.28;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 26%,transparent),transparent 60%);}
+.vd-root :is(a,button,input):focus-visible{outline:3px solid var(--ac);outline-offset:2px;}
 
-.vd-hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 22px;border-bottom:1px solid var(--d-line);background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.72));backdrop-filter:blur(14px);}
-.vd-back{flex:1;color:var(--d-dim);text-decoration:none;font-size:13px;font-weight:600;}
-.vd-back:hover{color:var(--ac-ink);}
-.vd-brand{display:flex;align-items:center;gap:9px;font-family:var(--d-display);font-weight:800;font-size:16px;white-space:nowrap;flex:none;letter-spacing:-.015em;}
-.vd-dot{width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px var(--ac);}
-.vd-clock{font-family:var(--d-mono);font-size:12.5px;color:var(--ac-ink);flex:1;text-align:right;white-space:nowrap;}
+.vd-hud{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1120px;margin:0 auto;padding:6px 26px;}
+.vd-back{flex:1;color:var(--ac);text-decoration:none;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center;white-space:nowrap;}
+.vd-back:hover{text-decoration:underline;text-underline-offset:4px;}
+.vd-brand{display:flex;align-items:center;gap:9px;font-family:var(--d-display);font-weight:800;font-size:16px;white-space:nowrap;flex:none;}
+.vd-dot{width:10px;height:10px;border-radius:50%;background:var(--ac);}
+.vd-clock{font-size:13px;font-variant-numeric:tabular-nums;color:var(--d-faint);flex:1;text-align:right;white-space:nowrap;}
 
-.vd-main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:56px 26px 88px;}
-.vd-eyebrow{font-family:var(--d-mono);font-size:12px;font-weight:500;letter-spacing:.18em;color:var(--ac-ink);opacity:.85;margin-bottom:18px;}
-.vd-h1{font-family:var(--d-display);font-weight:800;font-size:clamp(30px,5.2vw,54px);line-height:1.06;letter-spacing:-.028em;margin:0;}
-.vd-grad{background:linear-gradient(100deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.vd-sub{color:var(--d-dim);font-size:clamp(14.5px,1.6vw,17px);line-height:1.68;max-width:582px;margin:20px 0 0;}
+.vd-switch{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto;padding:6px 26px 0;}
+.vd-switch-l{flex:none;font-size:13px;font-weight:700;color:var(--d-faint);}
+.vd-switch-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;}
+.vd-switch-row::-webkit-scrollbar{display:none;}
+.vd-pill{flex:none;display:flex;align-items:center;min-height:36px;padding:0 15px;border:1px solid var(--d-line);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--d-dim);text-decoration:none;white-space:nowrap;background:#fff;transition:border-color .18s;}
+.vd-pill:hover{color:var(--ac-ink);border-color:var(--ac);}
+.vd-pill-on,.vd-pill-on:hover{color:#fff;background:var(--ac);border-color:var(--ac);}
+@media(max-width:720px){.vd-switch{padding:4px 14px 0;gap:9px;}.vd-switch-l{display:none;}.vd-hud{padding:4px 14px;}.vd-pill{min-height:44px;}}
+@media(max-width:440px){.vd-hud{gap:8px;}.vd-back{font-size:13px;}.vd-brand{font-size:14px;gap:7px;}.vd-clock{font-size:12px;}}
+
+.vd-main{position:relative;max-width:1120px;margin:0 auto;padding:36px 26px 72px;}
+.vd-trohi{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin-bottom:8px;font-size:14px;color:var(--d-faint);}
+.vd-trohi a{display:inline-flex;align-items:center;min-height:44px;color:var(--ac);font-weight:600;text-decoration:underline;text-underline-offset:4px;}
+.vd-h1{font-family:var(--d-display);font-weight:800;font-size:clamp(28px,2vw + 18px,40px);line-height:1.12;letter-spacing:-.022em;margin:0;text-wrap:balance;}
+.vd-kuka{font-family:var(--d-display);font-weight:700;font-size:clamp(18px,.9vw + 14px,24px);line-height:1.35;margin:18px 0 0;}
+.vd-marker{background:linear-gradient(transparent 62%,var(--vd-mark) 62%);-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.vd-sub{color:var(--d-dim);font-size:clamp(16px,.4vw + 14.5px,18px);line-height:1.65;max-width:582px;margin:12px 0 0;}
 .vd-brands{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
-.vd-brand-chip{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;font-size:20px;color:var(--bc);border:1px solid color-mix(in srgb,var(--bc) 38%,transparent);background:color-mix(in srgb,var(--bc) 12%,transparent);transition:.16s;}
-.vd-brand-chip:hover{transform:translateY(-3px);box-shadow:0 6px 18px color-mix(in srgb,var(--bc) 26%,transparent);}
+.vd-brand-chip{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;font-size:20px;color:var(--bc);border:1px solid var(--d-line);background:#fff;}
+.vd-zarezhda{min-height:60vh;margin:36px 0 0;font-size:15px;color:var(--d-faint);text-align:center;}
 
-.vd-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin:44px 0 30px;}
-.vd-kpi{position:relative;border:1px solid var(--d-line);border-radius:var(--r-md);background:rgba(255,255,255,.9);padding:18px 16px;box-shadow:var(--sh-1);overflow:hidden;transition:box-shadow .22s ease,transform .22s ease;}
-.vd-kpi::before{content:'';position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:.85;}
-.vd-kpi:hover{box-shadow:var(--sh-2);transform:translateY(-2px);}
-.vd-kpi-v{font-family:var(--d-display);font-weight:800;font-size:21px;color:var(--ac-ink);line-height:1;}
-.vd-kpi-l{font-size:12px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
+.vd-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin:36px 0 18px;}
+.vd-kpi{border:1px solid var(--d-line);border-radius:14px;background:#fff;padding:18px 16px;}
+.vd-kpi-v{font-family:var(--d-display);font-weight:800;font-size:23px;color:var(--ac-ink);line-height:1;font-variant-numeric:tabular-nums;}
+.vd-kpi-l{font-size:13px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
 
-.vd-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;}
-.vd-card{border:1px solid var(--d-line);border-radius:var(--r-lg);background:rgba(255,255,255,.9);padding:24px;box-shadow:var(--sh-2);backdrop-filter:blur(8px);}
-.vd-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.vd-card-t{font-family:var(--d-display);font-weight:700;font-size:15.5px;letter-spacing:-.012em;}
-.vd-live{display:flex;align-items:center;gap:6px;font-family:var(--d-mono);font-size:12px;color:var(--d-emerald);text-transform:uppercase;letter-spacing:1px;}
-.vd-pulse{width:7px;height:7px;border-radius:50%;background:var(--d-emerald);box-shadow:0 0 10px var(--d-emerald);animation:vdp 1.8s infinite;}
+.vd-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;}
+.vd-card{border:1px solid var(--d-line);border-radius:18px;background:#fff;padding:24px;min-width:0;}
+.vd-card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.vd-card-t{font-family:var(--d-display);font-weight:800;font-size:16px;letter-spacing:-.012em;}
+.vd-live{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ac);white-space:nowrap;}
+.vd-pulse{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:vdp 1.8s infinite;}
 
 .vd-autos{display:flex;flex-direction:column;gap:8px;}
-.vd-auto{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 15px;border-radius:var(--r-sm);border:1px solid transparent;background:var(--vd-tint);transition:all .2s cubic-bezier(.4,0,.2,1);opacity:.62;}
-.vd-auto.is-on{opacity:1;border-color:color-mix(in srgb,var(--ac) 26%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent);box-shadow:var(--sh-1);}
-.vd-auto-ico{flex:none;width:40px;height:40px;border-radius:var(--r-sm);border:1px solid var(--d-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ac-ink);}
+.vd-auto{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 15px;border-radius:12px;border:1px solid var(--d-line);background:#fff;transition:background .2s,border-color .2s;opacity:.68;}
+.vd-auto.is-on{opacity:1;border-color:var(--d-line-bright);background:var(--vd-tint);}
+.vd-auto-ico{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--d-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ac-ink);}
 .vd-auto-main{flex:1;min-width:0;display:flex;flex-direction:column;}
-.vd-auto-name{font-size:13.5px;font-weight:600;}
-.vd-auto-desc{font-size:12px;color:var(--d-dim);margin-top:2px;}
-.vd-auto-sw{flex:none;width:38px;height:21px;border-radius:20px;background:rgba(14,30,56,.16);position:relative;transition:.2s;}
+.vd-auto-name{font-size:14.5px;font-weight:700;}
+.vd-auto-desc{font-size:13px;color:var(--d-dim);margin-top:2px;}
+.vd-auto-sw{flex:none;width:38px;height:21px;border-radius:20px;background:#c9d3cc;position:relative;transition:background .2s;}
 .vd-auto-sw.is-on{background:var(--ac);}
-.vd-knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s;}
+.vd-knob{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .2s;}
 .vd-auto-sw.is-on .vd-knob{left:19px;}
 
-.vd-feed{display:flex;flex-direction:column;gap:7px;max-height:330px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(14,30,56,.22) transparent;}
-.vd-feed::-webkit-scrollbar{width:7px;}
-.vd-feed::-webkit-scrollbar-track{background:transparent;}
-.vd-feed::-webkit-scrollbar-thumb{background:rgba(14,30,56,.2);border-radius:99px;}
-.vd-feed::-webkit-scrollbar-thumb:hover{background:rgba(14,30,56,.32);}
-.vd-empty{color:var(--d-faint);font-size:12.5px;padding:16px 4px;line-height:1.5;}
+.vd-feed{display:flex;flex-direction:column;gap:7px;max-height:330px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--d-line-bright) transparent;}
+.vd-empty{color:var(--d-faint);font-size:13.5px;padding:16px 4px;line-height:1.5;}
 .vd-feed-row{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:9px;background:var(--vd-tint);border:1px solid var(--d-line);}
-.vd-feed-t{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);}
-.vd-feed-n{font-size:12px;font-weight:700;color:var(--ac-ink);}
-.vd-feed-x{font-size:12.5px;color:var(--d-dim);line-height:1.4;}
+.vd-feed-t{font-size:12px;font-variant-numeric:tabular-nums;color:var(--d-faint);}
+.vd-feed-n{font-size:12.5px;font-weight:700;color:var(--ac-ink);}
+.vd-feed-x{font-size:13px;color:var(--d-dim);line-height:1.4;}
 
 .vd-studio{margin-top:16px;}
 .vd-studio-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start;}
-.vd-label{display:block;font-size:12px;color:var(--d-dim);margin-bottom:8px;font-weight:600;}
-.vd-input{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--d-line);background:#ffffff;color:var(--d-text);font-size:14px;font-family:inherit;outline:none;}
+.vd-label{display:block;font-size:13px;color:var(--d-dim);margin-bottom:8px;font-weight:700;}
+.vd-input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--d-line-bright);background:#fff;color:var(--d-text);font-size:15px;font-family:inherit;outline:none;}
 .vd-input:focus{border-color:var(--ac);}
 .vd-gen-row{display:flex;gap:9px;margin-top:11px;}
-.vd-btn{flex:1;padding:11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac-ink);font-size:13px;font-weight:700;transition:.16s;}
-.vd-btn:hover:not(:disabled){background:color-mix(in srgb,var(--ac) 18%,transparent);}
+.vd-btn{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--d-line);background:#fff;color:var(--ac);font-size:14px;font-weight:700;transition:border-color .16s;}
+.vd-btn:hover:not(:disabled){border-color:var(--ac);}
 .vd-btn:disabled{opacity:.6;cursor:not-allowed;}
 
 .vd-orders{margin-top:16px;border-top:1px solid var(--d-line);padding-top:13px;}
-.vd-orders-h{font-family:var(--d-mono);font-size:12px;letter-spacing:1.5px;color:var(--d-faint);text-transform:uppercase;margin-bottom:9px;}
-.vd-order{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--vd-tint);border:1px solid var(--d-line);margin-bottom:6px;font-size:12.5px;}
+.vd-orders-h{font-size:13px;font-weight:700;color:var(--d-faint);margin-bottom:9px;}
+.vd-order{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--vd-tint);border:1px solid var(--d-line);margin-bottom:6px;font-size:13px;}
 .vd-order-i{color:var(--d-dim);}
-.vd-order-s{font-family:var(--d-mono);color:var(--d-gold);font-weight:700;}
+.vd-order-s{font-variant-numeric:tabular-nums;color:var(--ac-ink);font-weight:700;}
 
 .vd-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
-.vd-content-card{border:1px solid var(--d-line);border-radius:12px;background:#ffffff;overflow:hidden;}
-.vd-cc-thumb{height:74px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 30%,transparent),color-mix(in srgb,var(--ac2) 18%,transparent));}
+.vd-content-card{border:1px solid var(--d-line);border-radius:12px;background:#fff;overflow:hidden;}
+.vd-cc-thumb{height:74px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--vd-mark);background:#123d24;}
 .vd-cc-body{padding:10px 12px 6px;}
-.vd-cc-kind{font-family:var(--d-mono);font-size:12px;color:var(--ac-ink);text-transform:uppercase;letter-spacing:1px;}
-.vd-cc-title{font-size:13px;font-weight:600;margin-top:3px;}
-.vd-cc-btn{margin:0 12px 12px;padding:7px;width:calc(100% - 24px);border-radius:8px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--ac-ink);font-size:12px;font-weight:600;}
-.vd-cc-btn.is-pub{border-color:var(--d-emerald);color:var(--d-emerald);background:rgba(52,211,153,.1);}
+.vd-cc-kind{font-size:12px;font-weight:700;color:var(--ac);}
+.vd-cc-title{font-size:13.5px;font-weight:700;margin-top:3px;}
+.vd-cc-btn{margin:0 12px 12px;padding:7px;width:calc(100% - 24px);border-radius:8px;border:1.5px solid var(--d-line);background:#fff;color:var(--ac);font-size:12.5px;font-weight:700;}
+.vd-cc-btn.is-pub{border-color:var(--ac);background:var(--vd-mark);color:var(--ac-ink);}
 
 .vd-board{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
-.vd-col{border:1px solid var(--d-line);border-radius:var(--r-md);background:rgba(252,253,255,.85);padding:14px;min-height:200px;box-shadow:inset 0 1px 2px rgba(16,32,58,.02);}
-.vd-col-h{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;}
-.vd-col-h span{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);}
+.vd-col{border:1px solid var(--d-line);border-radius:14px;background:var(--vd-tint);padding:14px;min-height:200px;}
+.vd-col-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;}
+.vd-col-h span{font-size:12px;color:var(--d-faint);}
 .vd-col-b{display:flex;flex-direction:column;gap:8px;}
-.vd-lead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:9px;border:1px solid var(--d-line);background:var(--d-panel-solid);font-size:12.5px;}
-.vd-lead-b{font-size:12px;color:var(--d-dim);background:none;border:1px solid var(--d-line);border-radius:7px;padding:4px 7px;transition:.16s;}
+.vd-lead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:9px;border:1px solid var(--d-line);background:#fff;font-size:13px;}
+.vd-lead-b{font-size:12.5px;color:var(--d-dim);background:none;border:1px solid var(--d-line);border-radius:7px;padding:4px 7px;transition:border-color .16s;}
 .vd-lead-b:hover{color:var(--ac-ink);border-color:var(--ac);}
-.vd-won{color:var(--d-emerald);}
+.vd-won{color:var(--ac);font-weight:700;}
 
 .vd-cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;}
-.vd-cta{display:inline-block;padding:15px 34px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--ac),var(--ac2));color:#0a1220;font-weight:700;font-size:14px;letter-spacing:-.01em;text-decoration:none;transition:all .22s cubic-bezier(.4,0,.2,1);box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 28%,transparent);}
-.vd-cta:hover{box-shadow:0 8px 26px color-mix(in srgb,var(--ac) 38%,transparent);transform:translateY(-2px);}
-.vd-cta-ghost{background:transparent;border:1px solid var(--d-line);color:var(--d-dim);}
+.vd-cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border-radius:10px;border:1.5px solid var(--d-line);background:#fff;color:var(--ac);font-family:var(--d-display);font-weight:700;font-size:15.5px;line-height:1.3;text-align:center;text-decoration:none;transition:border-color .15s,background .15s;}
+.vd-cta:hover{border-color:var(--ac);}
+/* червени: призивът към сайта и „Обадете се“ при партньорска витрина */
+.vd-cta-cherven,.vd-cta-cherven:hover,.vd-cta[href^="tel:"],.vd-cta[href^="tel:"]:hover{border-color:transparent;background:#e3122a;color:#fff;font-weight:800;}
+.vd-cta-cherven:hover,.vd-cta[href^="tel:"]:hover{background:#b90d20;}
+.vd-obeshtanie{margin:12px 0 0;text-align:center;font-size:14.5px;color:var(--d-faint);}
+@media(max-width:560px){.vd-cta{width:100%;padding-inline:12px;font-size:15px;}}
 
-.vd-boot{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#ffffff;}
-.vd-boot-logo{font-family:var(--d-display);font-weight:800;font-size:28px;}
-.vd-boot-text{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);letter-spacing:1px;}
-.vd-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 22px;border-radius:12px;border:1px solid var(--ac);background:rgba(255,255,255,.97);color:var(--d-text);font-size:13.5px;font-weight:600;}
+.vd-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 22px;border-radius:12px;background:#123d24;color:#fff;font-size:14px;font-weight:700;}
 
 @keyframes vdp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.vd-root *{animation:none!important;transition:none!important;}}
 
 @media(max-width:880px){
   .vd-kpis{grid-template-columns:repeat(2,1fr);}
@@ -716,6 +691,7 @@ const CSS = `
 .vd-col,.vd-lead > span{min-width:0;}
 .vd-lead > span{overflow-wrap:anywhere;}
 @media(max-width:560px){
+  .vd-main{padding:22px 14px 56px;}
   .vd-board{grid-template-columns:minmax(0,1fr);}
   .vd-col{min-height:0;}
   .vd-card{padding:18px 16px;}

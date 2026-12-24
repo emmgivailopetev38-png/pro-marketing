@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { VERTICALS, VERTICAL_ORDER } from "./verticals";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRANDS, type BrandKey } from "@/components/brands";
+import { PRIZIV } from "@/lib/site/priziv";
 
 /* ============================================================================
    ProMarketing OS — живо интерактивно демо (2050)
@@ -25,54 +26,54 @@ type Agent = {
 };
 
 const AGENTS: Agent[] = [
-  { key: "lead", name: "Лийд Ловец", role: "Хваща запитвания от Meta, сайт, форми и обаждания", color: "#22d3ee", icon: "◎",
+  { key: "lead", name: "Лийд Ловец", role: "Хваща запитвания от Meta, сайт, форми и обаждания", color: "#17693a", icon: "◎",
     feed: ["Нов лийд от Facebook реклама → записан в CRM", "Instagram запитване уловено и качено", "Обаждане транскрибирано → нов контакт"], bumps: { leads: 1, hours: 0.2 } },
-  { key: "qualify", name: "Квалификатор", role: "Оценява и приоритизира всеки лийд (0–100)", color: "#38bdf8", icon: "⌖",
+  { key: "qualify", name: "Квалификатор", role: "Оценява и приоритизира всеки лийд (0–100)", color: "#2b7a47", icon: "⌖",
     feed: ["Лийд оценен: 87/100 — горещ", "Приоритизиран лийд за днес", "Дубликат открит и обединен"], bumps: { hours: 0.3 } },
-  { key: "router", name: "Диспечер", role: "Насочва всеки лийд към правилния човек или екип", color: "#3b82f6", icon: "⇲",
+  { key: "router", name: "Диспечер", role: "Насочва всеки лийд към правилния човек или екип", color: "#0f4d2a", icon: "⇲",
     feed: ["Лийд насочен към екип Продажби", "Гореща оферта пратена на старши консултант", "Баланс на натоварването изравнен"], bumps: { hours: 0.3 } },
-  { key: "chat", name: "Чатбот", role: "Жив чат на сайта и в Messenger 24/7", color: "#2dd4bf", icon: "✺",
+  { key: "chat", name: "Чатбот", role: "Жив чат на сайта и в Messenger 24/7", color: "#3d6b4f", icon: "✺",
     feed: ["Чат на сайта поет и насочен", "Въпрос за цена → отговорено + лийд", "Messenger разговор подет"], bumps: { replies: 1, leads: 0.3, hours: 0.4 } },
-  { key: "reply", name: "Отговарящ", role: "Мигновени отговори по имейл, чат и съобщения", color: "#8b5cf6", icon: "✶",
+  { key: "reply", name: "Отговарящ", role: "Мигновени отговори по имейл, чат и съобщения", color: "#17693a", icon: "✶",
     feed: ["Отговор изпратен за 3 секунди", "Имейл запитване обработено автоматично", "Viber съобщение поето"], bumps: { replies: 1, hours: 0.4 } },
-  { key: "followup", name: "Follow-up", role: "Връща клиенти, за да не изпускаш сделки", color: "#fbbf24", icon: "↻",
+  { key: "followup", name: "Follow-up", role: "Връща клиенти, за да не изпускаш сделки", color: "#3d6b4f", icon: "↻",
     feed: ["Напомняне пратено: оферта чака от 2 дни", "Follow-up #2 насрочен за утре", "Замълчал клиент върнат в разговор"], bumps: { deals: 0.2, hours: 0.4 } },
-  { key: "content", name: "Постов Криейтор", role: "Пише публикации в стила на марката", color: "#ec4899", icon: "✎",
+  { key: "content", name: "Постов Криейтор", role: "Пише публикации в стила на марката", color: "#0f4d2a", icon: "✎",
     feed: ["Пост за Instagram генериран", "Карусел за Facebook готов", "Идея за Reels предложена"], bumps: { posts: 1, hours: 0.5 } },
-  { key: "social", name: "Социален Дистрибутор", role: "Публикува във FB, IG, TikTok, LinkedIn, YouTube", color: "#fb7185", icon: "⇪",
+  { key: "social", name: "Социален Дистрибутор", role: "Публикува във FB, IG, TikTok, LinkedIn, YouTube", color: "#2b7a47", icon: "⇪",
     feed: ["Пост публикуван в 5 мрежи едновременно", "Reels качено в TikTok + IG", "Календарът за седмицата запълнен"], bumps: { posts: 0.6, hours: 0.6 } },
-  { key: "video", name: "Видео Студио", role: "Генерира рекламни видеа от текст", color: "#34d399", icon: "▷",
+  { key: "video", name: "Видео Студио", role: "Генерира рекламни видеа от текст", color: "#2b7a47", icon: "▷",
     feed: ["Рекламно видео 0:30 рендирано", "Reels от оферта генерирано", "Видео озвучено с AI глас"], bumps: { videos: 1, hours: 0.8 } },
-  { key: "ads", name: "Рекламен Пилот", role: "Управлява и оптимизира Meta рекламите", color: "#6366f1", icon: "✦",
+  { key: "ads", name: "Рекламен Пилот", role: "Управлява и оптимизира Meta рекламите", color: "#0f4d2a", icon: "✦",
     feed: ["Бюджет преместен към печелившата кампания", "Цена на лийд свалена с 18%", "Нова аудитория пусната на тест"], bumps: { hours: 0.4 } },
-  { key: "offer", name: "Оферент", role: "Сглобява оферти и ги праща автоматично", color: "#14b8a6", icon: "◈",
+  { key: "offer", name: "Оферент", role: "Сглобява оферти и ги праща автоматично", color: "#3d6b4f", icon: "◈",
     feed: ["Оферта сглобена и изпратена (PDF)", "Цена калкулирана автоматично", "Оферта отворена от клиента"], bumps: { deals: 0.3, hours: 0.5 } },
-  { key: "invoice", name: "Фактурист", role: "Издава фактури и следи плащанията", color: "#f5c542", icon: "₿",
+  { key: "invoice", name: "Фактурист", role: "Издава фактури и следи плащанията", color: "#17693a", icon: "₿",
     feed: ["Фактура издадена №2026-0142", "Плащане маркирано като получено", "Напомняне за неплатена фактура"], bumps: { revenue: 1, hours: 0.3 } },
-  { key: "calendar", name: "Календар", role: "Насрочва срещи, огледи и резервации", color: "#a78bfa", icon: "◷",
+  { key: "calendar", name: "Календар", role: "Насрочва срещи, огледи и резервации", color: "#3d6b4f", icon: "◷",
     feed: ["Среща насрочена за четвъртък 14:00", "Резервация от Cal.com → CRM", "Напомняне за среща пратено"], bumps: { hours: 0.3 } },
-  { key: "voice", name: "Гласов Асистент", role: "Управляваш всичко с глас от телефона", color: "#818cf8", icon: "❖",
+  { key: "voice", name: "Гласов Асистент", role: "Управляваш всичко с глас от телефона", color: "#2b7a47", icon: "❖",
     feed: ["Гласова команда изпълнена за секунди", "Гласова бележка → задача в CRM", "Отчет прочетен на глас"], bumps: { hours: 0.5 } },
-  { key: "reviews", name: "Репутация", role: "Следи и отговаря на ревюта и коментари", color: "#fb923c", icon: "★",
+  { key: "reviews", name: "Репутация", role: "Следи и отговаря на ревюта и коментари", color: "#3d6b4f", icon: "★",
     feed: ["Ново 5★ ревю — благодарност изпратена", "Коментар във Facebook обработен", "Запитване от ревю → нов лийд"], bumps: { hours: 0.3 } },
-  { key: "audit", name: "Одитор", role: "Нощни равнения, аналитика и здравен отчет", color: "#f472b6", icon: "◆",
+  { key: "audit", name: "Одитор", role: "Нощни равнения, аналитика и здравен отчет", color: "#17693a", icon: "◆",
     feed: ["Нощна равносметка — 0 разминавания", "Здравен отчет генериран", "Препоръка за оптимизация подадена"], bumps: { hours: 0.6 } },
 ];
 
 const KPIS: { key: KpiKey; label: string; color: string; prefix?: string; suffix?: string; start: number }[] = [
-  { key: "leads", label: "Уловени лийдове", color: "#22d3ee", start: 1284 },
-  { key: "replies", label: "Авто-отговори", color: "#8b5cf6", start: 3940 },
-  { key: "posts", label: "Публикации", color: "#ec4899", start: 412 },
-  { key: "videos", label: "AI видеа", color: "#34d399", start: 96 },
-  { key: "deals", label: "Сделки", color: "#fbbf24", start: 173 },
-  { key: "revenue", label: "Оборот", color: "#f5c542", prefix: "€", suffix: "K", start: 642 },
-  { key: "hours", label: "Спестени часове", color: "#2dd4bf", start: 2180 },
+  { key: "leads", label: "Уловени лийдове", color: "#17693a", start: 1284 },
+  { key: "replies", label: "Авто-отговори", color: "#17693a", start: 3940 },
+  { key: "posts", label: "Публикации", color: "#0f4d2a", start: 412 },
+  { key: "videos", label: "AI видеа", color: "#2b7a47", start: 96 },
+  { key: "deals", label: "Сделки", color: "#3d6b4f", start: 173 },
+  { key: "revenue", label: "Оборот", color: "#17693a", prefix: "€", suffix: "K", start: 642 },
+  { key: "hours", label: "Спестени часове", color: "#3d6b4f", start: 2180 },
 ];
 
 const CHANNELS: { name: string; color: string; desc: string; brand?: BrandKey }[] = [
   { name: "Facebook", color: "#1877F2", desc: "Реклами · страница · Messenger", brand: "facebook" },
   { name: "Instagram", color: "#E1306C", desc: "Реклами · DM · публикации", brand: "instagram" },
-  { name: "TikTok", color: "#22d3ee", desc: "Видеа · Lead форми", brand: "tiktok" },
+  { name: "TikTok", color: "#1c1917", desc: "Видеа · Lead форми", brand: "tiktok" },
   { name: "LinkedIn", color: "#0A66C2", desc: "B2B · публикации", brand: "linkedin" },
   { name: "YouTube", color: "#FF0000", desc: "Видеа · Shorts", brand: "youtube" },
   { name: "Messenger", color: "#0084FF", desc: "Авто-отговори 24/7", brand: "messenger" },
@@ -82,8 +83,8 @@ const CHANNELS: { name: string; color: string; desc: string; brand?: BrandKey }[
   { name: "Telegram", color: "#26A5E4", desc: "Контрол + гласови команди", brand: "telegram" },
   { name: "Meta Ads", color: "#0866FF", desc: "Кампании · Lead Ads → CRM", brand: "meta" },
   { name: "Google", color: "#4285F4", desc: "Календар · Ads · форми", brand: "google" },
-  { name: "Уебсайт форми", color: "#2dd4bf", desc: "Запитвания → CRM" },
-  { name: "Cal.com", color: "#a78bfa", desc: "Резервации → CRM" },
+  { name: "Уебсайт форми", color: "#17693a", desc: "Запитвания → CRM" },
+  { name: "Cal.com", color: "#1c1917", desc: "Резервации → CRM" },
 ];
 
 function BrandMark({ k }: { k: BrandKey }) { const Icon = BRANDS[k].Icon; return <Icon />; }
@@ -92,11 +93,11 @@ const VIDEO_STAGES = ["Анализ на темата", "Сценарий", "К�
 const VIDEO_IDEAS = ["Промо на нов продукт", "Отзив на доволен клиент", "Преди / след", "Оферта на седмицата", "Зад кулисите", "Бърз съвет (Reels)"];
 
 const POST_PLATFORMS = [
-  { key: "fb", name: "Facebook", color: "#3b82f6" },
-  { key: "ig", name: "Instagram", color: "#ec4899" },
-  { key: "tt", name: "TikTok", color: "#22d3ee" },
-  { key: "in", name: "LinkedIn", color: "#38bdf8" },
-  { key: "yt", name: "YouTube", color: "#fb7185" },
+  { key: "fb", name: "Facebook", color: "#0f4d2a" },
+  { key: "ig", name: "Instagram", color: "#0f4d2a" },
+  { key: "tt", name: "TikTok", color: "#17693a" },
+  { key: "in", name: "LinkedIn", color: "#2b7a47" },
+  { key: "yt", name: "YouTube", color: "#2b7a47" },
 ] as const;
 
 const POST_TEMPLATES: string[] = [
@@ -110,55 +111,55 @@ const POST_HASHTAGS = ["#AI", "#автоматизация", "#бизнес", "#
 
 const LEAD_NAMES = ["Г. Иванов", "С. Петрова", "М. Костов", "Е. Димитрова", "Н. Стоянов", "Р. Колева", "Д. Маринов", "В. Тодоров", "А. Николова", "К. Георгиев"];
 const LEAD_SOURCES = [
-  { s: "Facebook", c: "#3b82f6" }, { s: "Instagram", c: "#ec4899" }, { s: "Уебсайт", c: "#22d3ee" }, { s: "Препоръка", c: "#34d399" }, { s: "TikTok", c: "#a78bfa" },
+  { s: "Facebook", c: "#0f4d2a" }, { s: "Instagram", c: "#17693a" }, { s: "Уебсайт", c: "#2b7a47" }, { s: "Препоръка", c: "#3d6b4f" }, { s: "TikTok", c: "#1c1917" },
 ];
 const STAGES = [
-  { key: "new", name: "Нов лийд", color: "#38bdf8" },
-  { key: "contact", name: "Контакт", color: "#8b5cf6" },
-  { key: "offer", name: "Оферта", color: "#fbbf24" },
-  { key: "nego", name: "Преговори", color: "#fb923c" },
-  { key: "won", name: "Спечелен", color: "#34d399" },
+  { key: "new", name: "Нов лийд", color: "#4a7c5e" },
+  { key: "contact", name: "Контакт", color: "#3d6b4f" },
+  { key: "offer", name: "Оферта", color: "#2b7a47" },
+  { key: "nego", name: "Преговори", color: "#17693a" },
+  { key: "won", name: "Спечелен", color: "#0f4d2a" },
 ] as const;
 type StageKey = (typeof STAGES)[number]["key"];
 
 const EMAIL_SEED: { from: string; subj: string; tag: string; color: string; preview: string }[] = [
-  { from: "info@megastore.bg", subj: "Запитване за оферта — 200 бр.", tag: "Запитване", color: "#22d3ee", preview: "Здравейте, интересува ни количка от 200 броя. Може ли оферта и срок за доставка?" },
-  { from: "ivan.k@gmail.com", subj: "Re: Вашата оферта", tag: "Гореща", color: "#fb7185", preview: "Благодаря, цената е ок. Кога можем да подпишем договор?" },
-  { from: "office@buildco.bg", subj: "Фактура и плащане", tag: "Фактура", color: "#f5c542", preview: "Преведохме сумата по фактура 0142. Моля потвърдете получаване." },
-  { from: "no-reply@facebook.com", subj: "Нов лийд от Lead Ads", tag: "Лийд", color: "#3b82f6", preview: "Получихте нов лийд от кампания „Лято 2026“. Данните са качени в CRM." },
-  { from: "maria@hotelvista.bg", subj: "Партньорство", tag: "B2B", color: "#a78bfa", preview: "Бихме искали да обсъдим дългосрочно партньорство за есента." },
-  { from: "support@client.bg", subj: "Проблем с поръчка", tag: "Поддръжка", color: "#fb923c", preview: "Поръчка 8841 още не е пристигнала. Може ли да проверите статуса?" },
+  { from: "info@megastore.bg", subj: "Запитване за оферта — 200 бр.", tag: "Запитване", color: "#17693a", preview: "Здравейте, интересува ни количка от 200 броя. Може ли оферта и срок за доставка?" },
+  { from: "ivan.k@gmail.com", subj: "Re: Вашата оферта", tag: "Гореща", color: "#8a5a00", preview: "Благодаря, цената е ок. Кога можем да подпишем договор?" },
+  { from: "office@buildco.bg", subj: "Фактура и плащане", tag: "Фактура", color: "#17693a", preview: "Преведохме сумата по фактура 0142. Моля потвърдете получаване." },
+  { from: "no-reply@facebook.com", subj: "Нов лийд от Lead Ads", tag: "Лийд", color: "#0f4d2a", preview: "Получихте нов лийд от кампания „Лято 2026“. Данните са качени в CRM." },
+  { from: "maria@hotelvista.bg", subj: "Партньорство", tag: "B2B", color: "#3d6b4f", preview: "Бихме искали да обсъдим дългосрочно партньорство за есента." },
+  { from: "support@client.bg", subj: "Проблем с поръчка", tag: "Поддръжка", color: "#8a5a00", preview: "Поръчка 8841 още не е пристигнала. Може ли да проверите статуса?" },
 ];
 
 const FOLLOWUP_SEED: { name: string; channel: string; color: string; note: string; due: string }[] = [
-  { name: "Г. Иванов", channel: "Имейл", color: "#fbbf24", note: "Оферта изпратена, чака отговор", due: "днес" },
-  { name: "С. Петрова", channel: "Viber", color: "#8b5cf6", note: "Заинтересована, поиска повече детайли", due: "днес" },
-  { name: "BuildCo", channel: "Имейл", color: "#fbbf24", note: "2-ри follow-up след среща", due: "утре" },
-  { name: "М. Костов", channel: "Messenger", color: "#6366f1", note: "Замълча след цена", due: "утре" },
-  { name: "HotelVista", channel: "Телефон", color: "#34d399", note: "Партньорство — да се обади", due: "сряда" },
+  { name: "Г. Иванов", channel: "Имейл", color: "#3d6b4f", note: "Оферта изпратена, чака отговор", due: "днес" },
+  { name: "С. Петрова", channel: "Viber", color: "#17693a", note: "Заинтересована, поиска повече детайли", due: "днес" },
+  { name: "BuildCo", channel: "Имейл", color: "#3d6b4f", note: "2-ри follow-up след среща", due: "утре" },
+  { name: "М. Костов", channel: "Messenger", color: "#0f4d2a", note: "Замълча след цена", due: "утре" },
+  { name: "HotelVista", channel: "Телефон", color: "#2b7a47", note: "Партньорство — да се обади", due: "сряда" },
 ];
 
 const ADS_SEED: { name: string; net: string; color: string; spend: number; leads: number; cpl: number; roas: number; active: boolean }[] = [
-  { name: "Лийдове · Лято 2026", net: "Facebook", color: "#3b82f6", spend: 420, leads: 84, cpl: 5.0, roas: 4.2, active: true },
-  { name: "Ретаргет · Оферти", net: "Instagram", color: "#ec4899", spend: 260, leads: 41, cpl: 6.3, roas: 5.8, active: true },
-  { name: "Видео · Узнаваемост", net: "TikTok", color: "#22d3ee", spend: 180, leads: 22, cpl: 8.2, roas: 2.4, active: false },
-  { name: "B2B · LinkedIn", net: "LinkedIn", color: "#38bdf8", spend: 310, leads: 17, cpl: 18.2, roas: 6.1, active: true },
+  { name: "Лийдове · Лято 2026", net: "Facebook", color: "#0f4d2a", spend: 420, leads: 84, cpl: 5.0, roas: 4.2, active: true },
+  { name: "Ретаргет · Оферти", net: "Instagram", color: "#0f4d2a", spend: 260, leads: 41, cpl: 6.3, roas: 5.8, active: true },
+  { name: "Видео · Узнаваемост", net: "TikTok", color: "#17693a", spend: 180, leads: 22, cpl: 8.2, roas: 2.4, active: false },
+  { name: "B2B · LinkedIn", net: "LinkedIn", color: "#2b7a47", spend: 310, leads: 17, cpl: 18.2, roas: 6.1, active: true },
 ];
 
 const ROI = [
-  { ch: "Facebook", v: 92, color: "#3b82f6" },
-  { ch: "Instagram", v: 78, color: "#ec4899" },
-  { ch: "Препоръки", v: 64, color: "#34d399" },
-  { ch: "Уебсайт", v: 51, color: "#22d3ee" },
-  { ch: "TikTok", v: 38, color: "#a78bfa" },
-  { ch: "LinkedIn", v: 30, color: "#38bdf8" },
+  { ch: "Facebook", v: 92, color: "#0f4d2a" },
+  { ch: "Instagram", v: 78, color: "#17693a" },
+  { ch: "Препоръки", v: 64, color: "#2b7a47" },
+  { ch: "Уебсайт", v: 51, color: "#3d8a57" },
+  { ch: "TikTok", v: 38, color: "#5fa877" },
+  { ch: "LinkedIn", v: 30, color: "#87c190" },
 ];
 
 const INSIGHTS = [
-  { t: "Преместете 15% бюджет от TikTok към Facebook", d: "Facebook носи 2.4× повече сделки на лев в момента.", c: "#3b82f6" },
-  { t: "Пуснете follow-up на 7 замълчали оферти", d: "Средно 1 от 4 се връща при втори контакт.", c: "#fbbf24" },
-  { t: "Най-добро време за публикуване: 19:00–21:00", d: "Ангажираността е с 34% по-висока вечер.", c: "#ec4899" },
-  { t: "3 фактури са просрочени над 14 дни", d: "Одиторът подготви автоматични напомняния.", c: "#fb7185" },
+  { t: "Преместете 15% бюджет от TikTok към Facebook", d: "Facebook носи 2.4× повече сделки на лев в момента.", c: "#0f4d2a" },
+  { t: "Пуснете follow-up на 7 замълчали оферти", d: "Средно 1 от 4 се връща при втори контакт.", c: "#3d6b4f" },
+  { t: "Най-добро време за публикуване: 19:00–21:00", d: "Ангажираността е с 34% по-висока вечер.", c: "#0f4d2a" },
+  { t: "3 фактури са просрочени над 14 дни", d: "Одиторът подготви автоматични напомняния.", c: "#2b7a47" },
 ];
 
 const HERMES_CMDS = [
@@ -303,13 +304,13 @@ export function DemoHub() {
     });
   }, [pushFeed]);
 
-  const allOn = useCallback(() => { setRunning(new Set(AGENTS.map((a) => a.key))); flashToast("Всичките 16 агента са активни"); pushFeed("Хермес", "#22d3ee", "▶ Целият екип е пуснат"); }, [flashToast, pushFeed]);
-  const allOff = useCallback(() => { setRunning(new Set()); flashToast("Всички агенти са спрени"); pushFeed("Хермес", "#fb7185", "⏸ Целият екип е спрян"); }, [flashToast, pushFeed]);
+  const allOn = useCallback(() => { setRunning(new Set(AGENTS.map((a) => a.key))); flashToast("Всичките 16 агента са активни"); pushFeed("Хермес", "#17693a", "▶ Целият екип е пуснат"); }, [flashToast, pushFeed]);
+  const allOff = useCallback(() => { setRunning(new Set()); flashToast("Всички агенти са спрени"); pushFeed("Хермес", "#8a5a00", "⏸ Целият екип е спрян"); }, [flashToast, pushFeed]);
 
   const onVideoDone = useCallback((title: string) => {
     setVideos((v) => [{ id: rid(), title, len: `0:${(15 + Math.floor(Math.random() * 45)).toString().padStart(2, "0")}`, published: false }, ...v].slice(0, 12));
     setKpi((k) => ({ ...k, videos: k.videos + 1, hours: k.hours + 0.8 }));
-    pushFeed("Видео Студио", "#34d399", `Видео ${title} е готово`);
+    pushFeed("Видео Студио", "#2b7a47", `Видео ${title} е готово`);
     flashToast("Видеото е генерирано ✓");
   }, [pushFeed, flashToast]);
 
@@ -320,7 +321,7 @@ export function DemoHub() {
       const nidx = Math.min(STAGES.length - 1, idx + 1);
       if (STAGES[nidx].key === "won" && l.stage !== "won") {
         setKpi((k) => ({ ...k, deals: k.deals + 1, revenue: k.revenue + l.value }));
-        pushFeed("Оферент", "#14b8a6", `Сделка спечелена — ${l.name} (€${l.value}K)`);
+        pushFeed("Оферент", "#3d6b4f", `Сделка спечелена — ${l.name} (€${l.value}K)`);
       }
       return { ...l, stage: STAGES[nidx].key };
     }));
@@ -329,21 +330,21 @@ export function DemoHub() {
   const replyEmail = useCallback((id: number) => {
     setEmails((es) => es.map((e) => e.id === id ? { ...e, replied: true } : e));
     setKpi((k) => ({ ...k, replies: k.replies + 1, hours: k.hours + 0.4 }));
-    pushFeed("Отговарящ", "#8b5cf6", "AI отговор изпратен на имейл");
+    pushFeed("Отговарящ", "#17693a", "AI отговор изпратен на имейл");
     flashToast("AI отговори на имейла ✓");
   }, [pushFeed, flashToast]);
 
   const doFollowup = useCallback((id: number) => {
     setFollowups((fs) => fs.map((f) => f.id === id ? { ...f, done: true } : f));
     setKpi((k) => ({ ...k, replies: k.replies + 1, deals: k.deals + 0.2, hours: k.hours + 0.3 }));
-    pushFeed("Follow-up", "#fbbf24", "Follow-up изпратен на клиент");
+    pushFeed("Follow-up", "#3d6b4f", "Follow-up изпратен на клиент");
     flashToast("Follow-up е изпратен ✓");
   }, [pushFeed, flashToast]);
 
   const optimizeAd = useCallback((id: number) => {
     setCampaigns((cs) => cs.map((c) => c.id === id ? { ...c, cpl: Math.max(2, +(c.cpl * 0.82).toFixed(1)), roas: +(c.roas * 1.12).toFixed(1), leads: c.leads + 6 } : c));
     setKpi((k) => ({ ...k, hours: k.hours + 0.4 }));
-    pushFeed("Рекламен Пилот", "#6366f1", "Кампания оптимизирана — по-евтини лийдове");
+    pushFeed("Рекламен Пилот", "#0f4d2a", "Кампания оптимизирана — по-евтини лийдове");
     flashToast("Кампанията е оптимизирана ✓");
   }, [pushFeed, flashToast]);
 
@@ -357,7 +358,7 @@ export function DemoHub() {
         <style>{CSS}</style>
         <div className="d-boot">
           <div className="d-boot-inner">
-            <div className="d-boot-logo">ProMarketing<span style={{ color: "var(--d-cyan)" }}> OS</span></div>
+            <div className="d-boot-logo">ProMarketing<span className="d-os"> OS</span></div>
             <div className="d-boot-bar"><div className="d-boot-fill" style={{ width: "20%" }} /></div>
             <div className="d-boot-text">Зареждам Хермес и 16-те агента…</div>
           </div>
@@ -369,17 +370,12 @@ export function DemoHub() {
   return (
     <div className="d-root">
       <style>{CSS}</style>
-      <div className="d-bg-grid" aria-hidden />
-      <div className="d-bg-glow d-bg-glow-1" aria-hidden />
-      <div className="d-bg-glow d-bg-glow-2" aria-hidden />
-      <div className="d-scan" aria-hidden />
-
       <AnimatePresence>{!booted && <Boot key="boot" />}</AnimatePresence>
 
       <header className="d-hud">
         <div className="d-hud-brand">
           <span className="d-logo-dot" />
-          <span className="d-logo">ProMarketing<span style={{ color: "var(--d-cyan)" }}> OS</span></span>
+          <span className="d-logo">ProMarketing<span className="d-os"> OS</span></span>
           <span className="d-tag">v2050.1 · жива среда</span>
         </div>
         <div className="d-hud-right">
@@ -397,7 +393,7 @@ export function DemoHub() {
               <span className="d-rail-label">{n.label}</span>
             </button>
           ))}
-          <a className="d-rail-cta" href="https://promarketing.pw/booking" target="_blank" rel="noreferrer">Запази внедряване →</a>
+          <a className="d-rail-cta" href="/booking" target="_blank" rel="noreferrer" title={PRIZIV.butonKas}><span>{PRIZIV.butonKas}</span></a>
         </nav>
 
         <main className="d-main">
@@ -437,7 +433,7 @@ export function DemoHub() {
       </div>
 
       <AnimatePresence>
-        {voiceOpen && <VoiceModal onClose={() => setVoiceOpen(false)} run={(t) => { pushFeed("Гласов Асистент", "#818cf8", t); flashToast("Командата е изпълнена ✓"); }} />}
+        {voiceOpen && <VoiceModal onClose={() => setVoiceOpen(false)} run={(t) => { pushFeed("Гласов Асистент", "#2b7a47", t); flashToast("Командата е изпълнена ✓"); }} />}
       </AnimatePresence>
       <AnimatePresence>
         {toast && <motion.div className="d-toast" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>{toast}</motion.div>}
@@ -482,7 +478,7 @@ function Overview({ kpi, feed, running, loads, onAllOn, onAllOff, go }: {
         <span className="d-strip-label">Свързани канали</span>
         <div className="d-strip-pills">
           {CHANNELS.map((c) => (
-            <span key={c.name} className="d-strip-pill" style={{ borderColor: `${c.color}55` }}>
+            <span key={c.name} className="d-strip-pill" style={{ borderColor: "var(--d-line)" }}>
               {c.brand ? <span className="d-strip-ic" style={{ color: c.color }}><BrandMark k={c.brand} /></span> : <span className="d-strip-dot" style={{ background: c.color }} />}{c.name}
             </span>
           ))}
@@ -559,7 +555,7 @@ function HermesConsole({ kpi, pushFeed, flashToast }: { kpi: Record<KpiKey, numb
         window.setTimeout(step, 620);
       } else {
         setMsgs((m) => [...m, { id: rid(), role: "hermes", text: sc.result }]);
-        pushFeed("Хермес", "#22d3ee", `Команда изпълнена: ${cmd}`);
+        pushFeed("Хермес", "#17693a", `Команда изпълнена: ${cmd}`);
         flashToast("Хермес изпълни командата ✓");
         setBusy(false);
       }
@@ -636,7 +632,7 @@ function AgentsView({ running, loads, toggle, onAllOn, onAllOff }: {
           return (
             <motion.div key={a.key} className={`d-agent ${on ? "is-on" : ""}`} style={on ? ({ "--ac": a.color } as React.CSSProperties) : undefined} whileHover={{ y: -4 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}>
               <div className="d-agent-top">
-                <span className="d-agent-ico" style={{ color: a.color, borderColor: on ? a.color : "var(--d-line)", boxShadow: on ? `0 0 22px ${a.color}40` : "none" }}>{a.icon}</span>
+                <span className="d-agent-ico" style={{ color: a.color, borderColor: on ? a.color : "var(--d-line)", background: on ? `${a.color}14` : "transparent" }}>{a.icon}</span>
                 <span className={`d-agent-state ${on ? "is-on" : ""}`} style={on ? { color: a.color } : undefined}><span className="d-state-dot" style={on ? { background: a.color } : undefined} /> {on ? "работи" : "спрян"}</span>
               </div>
               <div className="d-agent-name">{a.name}</div>
@@ -669,8 +665,8 @@ function ChannelsView() {
         {CHANNELS.map((c) => (
           <motion.div key={c.name} className="d-channel" whileHover={{ y: -3 }} transition={{ type: "spring", stiffness: 300, damping: 22 }}>
             <div className="d-channel-top">
-              <span className="d-channel-ico" style={{ color: c.color, borderColor: `${c.color}55` }}>{c.brand ? <BrandMark k={c.brand} /> : c.name.charAt(0)}</span>
-              <span className="d-channel-on" style={{ color: c.color }}><span className="d-state-dot" style={{ background: c.color }} /> свързан</span>
+              <span className="d-channel-ico" style={{ color: c.color }}>{c.brand ? <BrandMark k={c.brand} /> : c.name.charAt(0)}</span>
+              <span className="d-channel-on"><span className="d-state-dot" /> свързан</span>
             </div>
             <div className="d-channel-name">{c.name}</div>
             <div className="d-channel-desc">{c.desc}</div>
@@ -772,7 +768,7 @@ function ContentStudio({ posts, setPosts, pushFeed, setKpi, flashToast }: {
       const text = pick(POST_TEMPLATES).replace("{topic}", topic);
       setPosts((ps) => [{ id: rid(), platform: platform.name, color: platform.color, text, tags: POST_HASHTAGS.slice(0, 4), likes: 0, comments: 0, published: false }, ...ps].slice(0, 14));
       setKpi((k) => ({ ...k, posts: k.posts + 1, hours: k.hours + 0.5 }));
-      pushFeed("Постов Криейтор", "#ec4899", `Пост за ${platform.name} генериран`);
+      pushFeed("Постов Криейтор", "#0f4d2a", `Пост за ${platform.name} генериран`);
       setBusy(false);
       flashToast("Постът е готов ✓");
     }, 850);
@@ -908,9 +904,9 @@ function AdsView({ campaigns, optimize, toggle }: { campaigns: Campaign[]; optim
         </div>
       </div>
       <div className="d-ads-stat">
-        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#6366f1" }} /><div className="d-kpi-val" style={{ color: "#6366f1" }}>€{fmt(totalSpend)}</div><div className="d-kpi-label">Похарчено този месец</div></div>
-        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#22d3ee" }} /><div className="d-kpi-val" style={{ color: "#22d3ee" }}>{fmt(totalLeads)}</div><div className="d-kpi-label">Лийда от реклами</div></div>
-        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#34d399" }} /><div className="d-kpi-val" style={{ color: "#34d399" }}>{campaigns.filter((c) => c.active).length}</div><div className="d-kpi-label">Активни кампании</div></div>
+        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#0f4d2a" }} /><div className="d-kpi-val" style={{ color: "#0f4d2a" }}>€{fmt(totalSpend)}</div><div className="d-kpi-label">Похарчено този месец</div></div>
+        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#17693a" }} /><div className="d-kpi-val" style={{ color: "#17693a" }}>{fmt(totalLeads)}</div><div className="d-kpi-label">Лийда от реклами</div></div>
+        <div className="d-kpi"><div className="d-kpi-bar" style={{ background: "#2b7a47" }} /><div className="d-kpi-val" style={{ color: "#2b7a47" }}>{campaigns.filter((c) => c.active).length}</div><div className="d-kpi-label">Активни кампании</div></div>
       </div>
       <div className="d-ads">
         {campaigns.map((c) => (
@@ -1037,7 +1033,7 @@ function Boot() {
   return (
     <motion.div className="d-boot" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
       <div className="d-boot-inner">
-        <div className="d-boot-logo">ProMarketing<span style={{ color: "var(--d-cyan)" }}> OS</span></div>
+        <div className="d-boot-logo">ProMarketing<span className="d-os"> OS</span></div>
         <div className="d-boot-bar"><motion.div className="d-boot-fill" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.5, ease: "easeInOut" }} /></div>
         <div className="d-boot-text">Зареждам Хермес и 16-те агента…</div>
       </div>
@@ -1099,9 +1095,7 @@ function VerticalsView() {
         {VERTICAL_ORDER.map((slug) => {
           const v = VERTICALS[slug];
           return (
-            <a key={slug} className="d-vert-card" href={`/demo/${slug}`}
-               style={{ "--vc": v.accent } as React.CSSProperties}>
-              <span className="d-vert-dot" />
+            <a key={slug} className="d-vert-card" href={`/demo/${slug}`}>
               <span className="d-vert-name">{v.name}</span>
               <span className="d-vert-desc">{v.card}</span>
               <span className="d-vert-go">Отвори демото →</span>
@@ -1115,128 +1109,127 @@ function VerticalsView() {
 
 const CSS = `
 
-.d-vert{max-width:1000px;}
-.d-vert-head{margin-bottom:22px;}
-.d-vert-t{font-family:var(--d-display);font-weight:800;font-size:24px;margin:0 0 8px;letter-spacing:-.02em;}
-.d-vert-s{color:var(--d-dim);font-size:14px;line-height:1.6;margin:0;max-width:620px;}
-.d-vert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
-.d-vert-card{position:relative;display:flex;flex-direction:column;gap:7px;padding:18px;border-radius:15px;border:1px solid var(--d-line);background:var(--d-panel);text-decoration:none;overflow:hidden;transition:all .22s cubic-bezier(.4,0,.2,1);}
-.d-vert-card::before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:var(--vc);opacity:.9;}
-.d-vert-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--vc) 45%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.34);}
-.d-vert-dot{width:9px;height:9px;border-radius:50%;background:var(--vc);box-shadow:0 0 12px var(--vc);}
-.d-vert-name{font-family:var(--d-display);font-weight:700;font-size:16px;color:var(--d-text);}
-.d-vert-desc{font-size:12.5px;line-height:1.55;color:var(--d-dim);flex:1;}
-.d-vert-go{font-family:var(--d-mono);font-size:12px;letter-spacing:.06em;color:var(--vc);margin-top:4px;}
-@media(max-width:620px){.d-vert-grid{grid-template-columns:1fr;}}
-/* 22.12.2026: таблото стои в рамка на светлата страница, затова фонът, лентата и страничните
-   колони са вътре в нея (бяха fixed/sticky спрямо целия екран и щяха да покрият менюто). */
-.d-root{--d-faint:#8da0bd;position:relative;min-height:760px;overflow:clip;border-radius:18px;background:#04060d;text-align:left;font-family:var(--d-body),system-ui,sans-serif;color:var(--d-text);}
+/* 24.12.2026: таблото е в зелената гама на сайта (app/v2/zeleno.css). Рамката (лентата и менюто)
+   е тъмнозелена, работното поле е светло, картите са бели с тънък кант. Червено има само на
+   бутона за записване. Шрифтовете са тези на сайта (Montserrat + Commissioner). */
+.d-root{--d-display:var(--font-pm),system-ui,sans-serif;--d-body:var(--font-pm-text),system-ui,sans-serif;--d-mono:var(--font-pm-text),system-ui,sans-serif;--d-dark:#123d24;--d-mark:#cdeccf;--d-soft:#f0f7f1;--d-on:#f3f8f4;--d-on-mut:#cfe3d4;
+  position:relative;min-height:760px;overflow:clip;border-radius:18px;border:1px solid var(--d-line);background:var(--d-bg);text-align:left;font-family:var(--d-body);color:var(--d-text);}
 .d-root *{box-sizing:border-box;}
 .d-root h2{font-family:var(--d-display);color:var(--d-text);}
 .d-root p{color:var(--d-dim);}
 .d-root button{font-family:inherit;cursor:pointer;}
+.d-root :is(a,button,input):focus-visible{outline:3px solid var(--d-cyan);outline-offset:2px;}
+.d-root :is(.d-hud,.d-rail) :is(a,button):focus-visible{outline-color:var(--d-mark);}
 
-.d-bg-grid{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(120,165,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,165,220,.05) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 30%,transparent 80%);}
-.d-bg-glow{position:absolute;z-index:0;pointer-events:none;border-radius:50%;filter:blur(90px);opacity:.5;}
-.d-bg-glow-1{width:620px;height:620px;top:-180px;right:-120px;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 65%);}
-.d-bg-glow-2{width:540px;height:540px;bottom:-200px;left:-140px;background:radial-gradient(circle,rgba(139,92,246,.20),transparent 65%);}
-.d-scan{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.4;background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,.18) 3px,transparent 4px);}
+.d-vert{max-width:1000px;}
+.d-vert-head{margin-bottom:22px;}
+.d-vert-t{font-family:var(--d-display);font-weight:800;font-size:24px;margin:0 0 8px;letter-spacing:-.02em;}
+.d-vert-s{color:var(--d-dim);font-size:15px;line-height:1.6;margin:0;max-width:620px;}
+.d-vert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+.d-vert-card{display:flex;flex-direction:column;gap:7px;padding:18px;border-radius:14px;border:1px solid var(--d-line);background:var(--d-panel);text-decoration:none;transition:border-color .18s,box-shadow .18s;}
+.d-vert-card:hover{border-color:var(--d-cyan);box-shadow:0 14px 30px -20px rgba(15,77,42,.55);}
+.d-vert-name{font-family:var(--d-display);font-weight:800;font-size:16px;color:var(--d-text);}
+.d-vert-desc{font-size:13.5px;line-height:1.55;color:var(--d-dim);flex:1;}
+.d-vert-go{font-size:13px;font-weight:700;color:var(--d-cyan);margin-top:4px;}
+@media(max-width:620px){.d-vert-grid{grid-template-columns:1fr;}}
 
-.d-hud{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;border-bottom:1px solid var(--d-line);background:linear-gradient(180deg,rgba(7,12,24,.92),rgba(7,12,24,.66));backdrop-filter:blur(14px);}
+.d-hud{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;background:var(--d-dark);color:var(--d-on);}
 .d-hud-brand{display:flex;align-items:center;gap:11px;min-width:0;}
-.d-logo-dot{width:11px;height:11px;border-radius:50%;background:var(--d-cyan);box-shadow:0 0 14px var(--d-cyan);flex:none;animation:dpulse 2.4s infinite;}
-.d-logo{font-family:var(--d-display);font-weight:800;font-size:18px;letter-spacing:.5px;white-space:nowrap;}
-.d-tag{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);letter-spacing:1px;border-left:1px solid var(--d-line);padding-left:11px;white-space:nowrap;}
+.d-logo-dot{width:11px;height:11px;border-radius:50%;background:var(--d-mark);flex:none;animation:dpulse 2.4s infinite;}
+.d-logo{font-family:var(--d-display);font-weight:800;font-size:18px;white-space:nowrap;color:#fff;}
+.d-os{color:var(--d-mark);}
+.d-tag{font-size:13px;color:#b5d3bd;border-left:1px solid rgba(255,255,255,.2);padding-left:11px;white-space:nowrap;}
 .d-hud-right{display:flex;align-items:center;gap:14px;}
-.d-status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--d-dim);white-space:nowrap;}
-.d-pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--d-emerald);box-shadow:0 0 10px var(--d-emerald);animation:dpulse 1.8s infinite;flex:none;}
-.d-clock{font-family:var(--d-mono);font-size:12.5px;color:var(--d-cyan);letter-spacing:.5px;}
-.d-voice-btn{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid var(--d-line-bright);background:rgba(34,211,238,.08);color:var(--d-cyan);font-size:13px;font-weight:600;transition:.2s;}
-.d-voice-btn:hover{background:rgba(34,211,238,.16);box-shadow:0 0 20px rgba(34,211,238,.2);}
+.d-status{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--d-on-mut);white-space:nowrap;}
+.d-pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--d-emerald);animation:dpulse 1.8s infinite;flex:none;}
+.d-hud .d-pulse-dot{background:var(--d-mark);}
+.d-clock{font-size:13px;font-variant-numeric:tabular-nums;color:var(--d-mark);}
+.d-voice-btn{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid rgba(205,236,207,.45);background:transparent;color:var(--d-on);font-size:13px;font-weight:700;transition:background .2s;}
+.d-voice-btn:hover{background:rgba(205,236,207,.16);}
 .d-mic{font-size:14px;}
 
 .d-shell{position:relative;z-index:10;display:grid;grid-template-columns:200px minmax(0,1fr);align-items:stretch;}
-.d-rail{display:flex;flex-direction:column;gap:4px;padding:16px 12px;border-right:1px solid var(--d-line);}
-.d-rail-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--d-dim);font-size:13.5px;font-weight:600;text-align:left;transition:.18s;flex:none;}
-.d-rail-item:hover{background:rgba(120,165,220,.06);color:var(--d-text);}
-.d-rail-item.is-active{background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(34,211,238,.02));border-color:var(--d-line-bright);color:var(--d-text);box-shadow:inset 2px 0 0 var(--d-cyan);}
+.d-rail{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--d-dark);border-top:1px solid rgba(255,255,255,.12);}
+.d-rail-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:10px;border:0;background:transparent;color:var(--d-on-mut);font-size:14px;font-weight:600;text-align:left;transition:background .18s;flex:none;}
+.d-rail-item:hover{background:rgba(255,255,255,.08);color:#fff;}
+.d-rail-item.is-active{background:#fff;color:#0f4d2a;font-weight:700;}
 .d-rail-icon{font-size:16px;width:20px;text-align:center;flex:none;}
-.d-rail-cta{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:11px;background:var(--d-cyan);color:#04121a;font-weight:700;font-size:13px;text-decoration:none;transition:.2s;flex:none;}
-.d-rail-cta:hover{box-shadow:0 0 26px rgba(34,211,238,.4);transform:translateY(-1px);}
+.d-rail-cta{display:block;text-align:center;margin-top:10px;padding:12px 10px;border-radius:10px;background:#e3122a;color:#fff;font-family:var(--d-display);font-weight:700;font-size:13.5px;line-height:1.3;text-decoration:none;transition:background .15s;flex:none;}
+.d-rail-cta:hover{background:#b90d20;}
 
 .d-main{min-width:0;padding:26px 26px 60px;}
 
-.d-feed{grid-column:1 / -1;height:250px;display:flex;flex-direction:column;border-top:1px solid var(--d-line);background:rgba(7,12,24,.4);}
+.d-feed{grid-column:1 / -1;height:250px;display:flex;flex-direction:column;border-top:1px solid var(--d-line);background:var(--d-panel);}
 .d-feed-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--d-line);}
-.d-feed-title{font-family:var(--d-display);font-weight:700;font-size:14px;letter-spacing:.5px;}
-.d-feed-live{display:flex;align-items:center;gap:6px;font-family:var(--d-mono);font-size:12px;color:var(--d-emerald);text-transform:uppercase;letter-spacing:1px;}
+.d-feed-title{font-family:var(--d-display);font-weight:800;font-size:14px;}
+.d-feed-live{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--d-emerald);}
 .d-feed-body{flex:1;overflow-y:auto;padding:10px 14px;}
-.d-feed-empty{color:var(--d-faint);font-size:12.5px;padding:18px 6px;line-height:1.6;}
-.d-feed-row{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:9px;margin-bottom:5px;background:rgba(120,165,220,.04);border:1px solid var(--d-line);}
-.d-feed-time{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);}
-.d-feed-agent{font-size:12px;font-weight:700;}
-.d-feed-text{font-size:12.5px;color:var(--d-dim);line-height:1.45;}
+.d-feed-empty{color:var(--d-faint);font-size:13.5px;padding:18px 6px;line-height:1.6;}
+.d-feed-row{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:9px;margin-bottom:5px;background:var(--d-soft);border:1px solid var(--d-line);}
+.d-feed-time{font-size:12px;font-variant-numeric:tabular-nums;color:var(--d-faint);}
+.d-feed-agent{font-size:12.5px;font-weight:700;}
+.d-feed-text{font-size:13px;color:var(--d-dim);line-height:1.45;}
 
 .d-view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap;}
-.d-eyebrow{font-family:var(--d-mono);font-size:12px;letter-spacing:3px;color:var(--d-cyan);margin-bottom:10px;}
-.d-h1{font-family:var(--d-display);font-weight:800;font-size:clamp(23px,2.6vw,32px);line-height:1.12;margin:0;letter-spacing:-.01em;}
-.d-grad{background:linear-gradient(100deg,var(--d-cyan),var(--d-violet) 60%,var(--d-pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.d-sub{color:var(--d-dim);font-size:14.5px;line-height:1.6;max-width:600px;margin:12px 0 0;}
+.d-eyebrow{font-family:var(--d-display);font-weight:800;font-size:12px;letter-spacing:.1em;color:var(--d-cyan);margin-bottom:10px;}
+.d-h1{font-family:var(--d-display);font-weight:800;font-size:clamp(23px,2.6vw,32px);line-height:1.15;margin:0;letter-spacing:-.015em;}
+.d-grad{background:linear-gradient(transparent 66%,var(--d-mark) 66%);-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.d-sub{color:var(--d-dim);font-size:15px;line-height:1.6;max-width:600px;margin:12px 0 0;}
 .d-head-actions{display:flex;gap:10px;flex:none;align-items:center;}
 
-.d-btn{padding:11px 18px;border-radius:11px;border:1px solid var(--d-line-bright);background:rgba(120,165,220,.06);color:var(--d-text);font-size:13.5px;font-weight:600;transition:.18s;}
-.d-btn:hover{background:rgba(120,165,220,.12);}
-.d-btn-primary{background:var(--d-cyan);color:#04121a;border-color:var(--d-cyan);}
-.d-btn-primary:hover{box-shadow:0 0 24px rgba(34,211,238,.4);}
+.d-btn{padding:11px 18px;border-radius:10px;border:1.5px solid var(--d-line);background:#fff;color:var(--d-cyan);font-size:14px;font-weight:700;transition:border-color .18s,background .18s;}
+.d-btn:hover{border-color:var(--d-cyan);}
+.d-btn-primary{background:var(--d-cyan);color:#fff;border-color:var(--d-cyan);}
+.d-btn-primary:hover{background:#0f4d2a;}
 .d-btn-block{width:100%;margin-top:14px;}
 .d-btn:disabled{opacity:.6;cursor:not-allowed;}
-.d-link{background:none;border:none;color:var(--d-cyan);font-size:12.5px;font-weight:600;}
-.d-pill-count{padding:8px 14px;border-radius:20px;border:1px solid var(--d-line-bright);background:rgba(34,211,238,.08);color:var(--d-cyan);font-size:12.5px;font-weight:600;}
+.d-link{background:none;border:none;color:var(--d-cyan);font-size:13px;font-weight:700;}
+.d-pill-count{padding:8px 14px;border-radius:20px;border:1px solid var(--d-line);background:#fff;color:var(--d-cyan);font-size:13px;font-weight:700;}
 
 .d-kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:11px;margin-bottom:18px;}
 .d-kpi{position:relative;overflow:hidden;padding:15px 14px;border-radius:14px;border:1px solid var(--d-line);background:var(--d-panel);}
-.d-kpi-bar{position:absolute;top:0;left:0;width:100%;height:2px;opacity:.85;}
-.d-kpi-val{font-family:var(--d-display);font-weight:800;font-size:21px;line-height:1;letter-spacing:-.02em;}
-.d-kpi-label{font-size:12px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
+.d-kpi-bar{position:absolute;top:0;left:0;width:100%;height:3px;}
+.d-kpi-val{font-family:var(--d-display);font-weight:800;font-size:21px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.d-kpi-label{font-size:12.5px;color:var(--d-dim);margin-top:7px;line-height:1.3;}
 
 .d-channels-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--d-line);border-radius:14px;background:var(--d-panel);margin-bottom:18px;}
-.d-strip-label{font-family:var(--d-mono);font-size:12px;letter-spacing:1.5px;color:var(--d-faint);text-transform:uppercase;flex:none;}
+.d-strip-label{font-size:13px;font-weight:700;color:var(--d-faint);flex:none;}
 .d-strip-pills{display:flex;flex-wrap:wrap;gap:7px;flex:1;}
-.d-strip-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid var(--d-line);font-size:12px;color:var(--d-dim);}
+.d-strip-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid var(--d-line);font-size:12.5px;color:var(--d-dim);}
 .d-strip-dot{width:6px;height:6px;border-radius:50%;}
 .d-strip-ic{display:inline-flex;align-items:center;font-size:13px;}
 
 .d-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.d-card{border:1px solid var(--d-line);border-radius:16px;background:var(--d-panel);padding:18px;}
+.d-card{border:1px solid var(--d-line);border-radius:14px;background:var(--d-panel);padding:18px;}
 .d-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
-.d-card-title{font-family:var(--d-display);font-weight:700;font-size:15px;}
+.d-card-title{font-family:var(--d-display);font-weight:800;font-size:15px;}
 
 .d-mini-agents{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;max-height:360px;overflow-y:auto;}
-.d-mini-agent{display:grid;grid-template-columns:28px 1fr 54px;align-items:center;gap:9px;opacity:.5;transition:.2s;}
+.d-mini-agent{display:grid;grid-template-columns:28px 1fr 54px;align-items:center;gap:9px;opacity:.55;transition:opacity .2s;}
 .d-mini-agent.is-on{opacity:1;}
 .d-mini-ico{width:28px;height:28px;border-radius:8px;border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:13px;}
-.d-mini-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.d-mini-load{height:5px;border-radius:3px;background:rgba(120,165,220,.12);overflow:hidden;}
+.d-mini-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.d-mini-load{height:5px;border-radius:3px;background:var(--d-soft);overflow:hidden;}
 .d-mini-load-fill{display:block;height:100%;border-radius:3px;transition:width .6s ease;}
 .d-mini-feed{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;}
-.d-mini-feed-row{display:grid;grid-template-columns:54px 110px 1fr;gap:8px;align-items:baseline;font-size:12px;}
-.d-mini-feed-row>span:nth-child(2){font-weight:700;font-size:12px;}
+.d-mini-feed-row{display:grid;grid-template-columns:54px 110px 1fr;gap:8px;align-items:baseline;font-size:12.5px;}
+.d-mini-feed-row>span:nth-child(2){font-weight:700;}
 
 .d-agent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
-.d-agent{position:relative;border:1px solid var(--d-line);border-radius:16px;background:var(--d-panel);padding:17px;transition:.2s;}
-.d-agent.is-on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset,0 12px 40px -22px var(--ac);}
+.d-agent{position:relative;border:1px solid var(--d-line);border-radius:14px;background:var(--d-panel);padding:17px;transition:border-color .2s;}
+.d-agent.is-on{border-color:var(--ac);box-shadow:0 14px 28px -22px rgba(15,77,42,.55);}
 .d-agent-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
 .d-agent-ico{width:42px;height:42px;border-radius:12px;border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:19px;transition:.25s;}
-.d-agent-state{display:flex;align-items:center;gap:6px;font-family:var(--d-mono);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--d-faint);}
+.d-agent-state{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--d-faint);}
 .d-state-dot{width:6px;height:6px;border-radius:50%;background:var(--d-faint);}
 .d-agent-state.is-on .d-state-dot{animation:dpulse 1.6s infinite;}
-.d-agent-name{font-family:var(--d-display);font-weight:700;font-size:15px;}
-.d-agent-role{font-size:12px;color:var(--d-dim);line-height:1.45;margin:5px 0 13px;min-height:34px;}
-.d-agent-load{height:5px;border-radius:3px;background:rgba(120,165,220,.12);overflow:hidden;margin-bottom:13px;}
+.d-agent-name{font-family:var(--d-display);font-weight:800;font-size:15px;}
+.d-agent-role{font-size:13px;color:var(--d-dim);line-height:1.45;margin:5px 0 13px;min-height:38px;}
+.d-agent-load{height:5px;border-radius:3px;background:var(--d-soft);overflow:hidden;margin-bottom:13px;}
 .d-agent-load-fill{height:100%;border-radius:3px;transition:width .6s ease;}
-.d-agent-toggle{width:100%;padding:9px;border-radius:10px;border:1px solid var(--d-line);background:rgba(120,165,220,.05);color:var(--d-dim);font-size:13px;font-weight:700;transition:.18s;}
-.d-agent-toggle:hover{background:rgba(120,165,220,.1);}
-.d-agent-toggle.is-on{background:transparent;}
+.d-agent-toggle{width:100%;padding:9px;border-radius:10px;border:1px solid var(--d-line);background:var(--d-soft);color:var(--d-dim);font-size:13.5px;font-weight:700;transition:background .18s;}
+.d-agent-toggle:hover{background:var(--d-mark);}
+.d-agent-toggle.is-on{background:#fff;}
 
 .d-channel-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;}
 .d-channel{grid-column:span 2;}
@@ -1244,165 +1237,168 @@ const CSS = `
 .d-channel{border:1px solid var(--d-line);border-radius:14px;background:var(--d-panel);padding:16px;}
 .d-channel-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .d-channel-ico{width:38px;height:38px;border-radius:11px;border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-family:var(--d-display);font-weight:800;font-size:17px;}
-.d-channel-on{display:flex;align-items:center;gap:6px;font-size:12px;}
-.d-channel-name{font-weight:700;font-size:14.5px;}
-.d-channel-desc{font-size:12px;color:var(--d-dim);margin-top:4px;line-height:1.4;}
+.d-channel-on{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--d-emerald);}
+.d-channel-on .d-state-dot{background:var(--d-emerald);}
+.d-channel-name{font-family:var(--d-display);font-weight:800;font-size:14.5px;}
+.d-channel-desc{font-size:13px;color:var(--d-dim);margin-top:4px;line-height:1.4;}
 
 .d-inbox{display:flex;flex-direction:column;gap:10px;}
-.d-email{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--d-line);border-radius:13px;background:var(--d-panel);padding:14px 16px;transition:.2s;}
-.d-email.is-done{opacity:.55;}
+.d-email{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--d-line);border-radius:12px;background:var(--d-panel);padding:14px 16px;transition:opacity .2s;}
+.d-email.is-done{opacity:.6;}
 .d-email-l{display:flex;gap:13px;min-width:0;}
 .d-email-tag{flex:none;align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;}
-.d-email-from{font-size:12px;color:var(--d-dim);}
-.d-email-subj{font-size:14px;font-weight:600;margin:2px 0;}
-.d-email-prev{font-size:12.5px;color:var(--d-dim);line-height:1.45;}
+.d-email-from{font-size:12.5px;color:var(--d-dim);}
+.d-email-subj{font-size:14.5px;font-weight:700;margin:2px 0;}
+.d-email-prev{font-size:13px;color:var(--d-dim);line-height:1.45;}
 .d-email-r{flex:none;}
-.d-email-replied{font-size:12.5px;color:var(--d-emerald);font-weight:600;}
+.d-email-replied{font-size:13px;color:var(--d-emerald);font-weight:700;}
 
-.d-mini-btn{padding:8px 13px;border-radius:9px;border:1px solid var(--d-line-bright);background:rgba(34,211,238,.08);color:var(--d-cyan);font-size:12px;font-weight:600;transition:.16s;white-space:nowrap;}
-.d-mini-btn:hover{background:rgba(34,211,238,.16);}
-.d-mini-btn.is-pub{border-color:var(--d-emerald);background:rgba(52,211,153,.12);color:var(--d-emerald);}
+.d-mini-btn{padding:8px 13px;border-radius:9px;border:1.5px solid var(--d-line);background:#fff;color:var(--d-cyan);font-size:12.5px;font-weight:700;transition:border-color .16s,background .16s;white-space:nowrap;}
+.d-mini-btn:hover{border-color:var(--d-cyan);}
+.d-mini-btn.is-pub{border-color:var(--d-emerald);background:var(--d-mark);color:#0f4d2a;}
 
 .d-followups{display:flex;flex-direction:column;gap:10px;}
-.d-fu{display:flex;align-items:center;gap:14px;border:1px solid var(--d-line);border-radius:13px;background:var(--d-panel);padding:13px 16px;transition:.2s;}
-.d-fu.is-done{opacity:.55;}
+.d-fu{display:flex;align-items:center;gap:14px;border:1px solid var(--d-line);border-radius:12px;background:var(--d-panel);padding:13px 16px;transition:opacity .2s;}
+.d-fu.is-done{opacity:.6;}
 .d-fu-ch{flex:none;font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;}
 .d-fu-main{flex:1;min-width:0;}
-.d-fu-name{font-size:14px;font-weight:600;}
-.d-fu-note{font-size:12.5px;color:var(--d-dim);margin-top:2px;}
-.d-fu-due{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);flex:none;}
+.d-fu-name{font-size:14.5px;font-weight:700;}
+.d-fu-note{font-size:13px;color:var(--d-dim);margin-top:2px;}
+.d-fu-due{font-size:12.5px;color:var(--d-faint);flex:none;}
 
 .d-studio{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;}
 .d-studio-panel{position:static;}
-.d-field-label{display:block;font-size:12px;color:var(--d-dim);margin:0 0 8px;font-weight:600;}
-.d-input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--d-line);background:rgba(4,6,13,.6);color:var(--d-text);font-size:14px;font-family:inherit;outline:none;transition:.18s;}
-.d-input:focus{border-color:var(--d-line-bright);box-shadow:0 0 0 3px rgba(34,211,238,.1);}
+.d-field-label{display:block;font-size:13px;color:var(--d-dim);margin:0 0 8px;font-weight:700;}
+.d-input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--d-line-bright);background:#fff;color:var(--d-text);font-size:15px;font-family:inherit;outline:none;transition:box-shadow .18s;}
+.d-input:focus{border-color:var(--d-cyan);box-shadow:0 0 0 3px var(--d-mark);}
 .d-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px;}
-.d-chip{padding:7px 12px;border-radius:20px;border:1px solid var(--d-line);background:rgba(120,165,220,.05);color:var(--d-dim);font-size:12px;transition:.16s;}
-.d-chip:hover{color:var(--d-text);border-color:var(--d-line-bright);}
-.d-chip.is-on{background:rgba(34,211,238,.12);color:var(--d-cyan);border-color:var(--d-line-bright);}
+.d-chip{padding:7px 12px;border-radius:20px;border:1px solid var(--d-line);background:#fff;color:var(--d-dim);font-size:12.5px;transition:border-color .16s;}
+.d-chip:hover{color:var(--d-text);border-color:var(--d-cyan);}
+.d-chip.is-on{background:var(--d-cyan);color:#fff;border-color:var(--d-cyan);}
 .d-seg{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
-.d-seg-btn{flex:1;min-width:78px;padding:9px;border-radius:10px;border:1px solid var(--d-line);background:rgba(120,165,220,.05);color:var(--d-dim);font-size:12.5px;font-weight:600;transition:.16s;}
-.d-seg-btn.is-on{background:rgba(120,165,220,.08);}
+.d-seg-btn{flex:1;min-width:78px;padding:9px;border-radius:10px;border:1px solid var(--d-line);background:#fff;color:var(--d-dim);font-size:13px;font-weight:700;transition:background .16s;}
+.d-seg-btn.is-on{background:var(--d-soft);}
 
 .d-stages{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
-.d-stage{display:flex;align-items:center;gap:11px;font-size:13px;color:var(--d-faint);transition:.2s;}
-.d-stage-dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:12px;font-family:var(--d-mono);flex:none;}
-.d-stage.is-active{color:var(--d-text);}
-.d-stage.is-active .d-stage-dot{border-color:var(--d-cyan);color:var(--d-cyan);box-shadow:0 0 14px rgba(34,211,238,.3);}
+.d-stage{display:flex;align-items:center;gap:11px;font-size:13.5px;color:var(--d-faint);transition:color .2s;}
+.d-stage-dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--d-line-bright);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;}
+.d-stage.is-active{color:var(--d-text);font-weight:700;}
+.d-stage.is-active .d-stage-dot{border-color:var(--d-cyan);color:var(--d-cyan);box-shadow:0 0 0 3px var(--d-mark);}
 .d-stage.is-done{color:var(--d-emerald);}
-.d-stage.is-done .d-stage-dot{border-color:var(--d-emerald);color:var(--d-emerald);background:rgba(52,211,153,.1);}
-.d-stage-spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(34,211,238,.25);border-top-color:var(--d-cyan);animation:dspin .7s linear infinite;flex:none;}
+.d-stage.is-done .d-stage-dot{border-color:var(--d-emerald);color:#fff;background:var(--d-emerald);}
+.d-stage-spin{width:13px;height:13px;border-radius:50%;border:2px solid var(--d-mark);border-top-color:var(--d-cyan);animation:dspin .7s linear infinite;flex:none;}
 
 .d-video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
-.d-video{border:1px solid var(--d-line);border-radius:12px;overflow:hidden;background:rgba(4,6,13,.5);}
-.d-video-thumb{position:relative;height:92px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(34,211,238,.1),rgba(139,92,246,.16));}
-.d-video-play{font-size:26px;color:#fff;opacity:.9;}
-.d-video-len{position:absolute;bottom:7px;right:8px;font-family:var(--d-mono);font-size:12px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:5px;}
-.d-video-title{font-size:13px;font-weight:600;padding:10px 11px 8px;}
+.d-video{border:1px solid var(--d-line);border-radius:12px;overflow:hidden;background:#fff;}
+.d-video-thumb{position:relative;height:92px;display:flex;align-items:center;justify-content:center;background:var(--d-dark);}
+.d-video-play{font-size:26px;color:var(--d-mark);}
+.d-video-len{position:absolute;bottom:7px;right:8px;font-size:12px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.45);color:#fff;padding:2px 6px;border-radius:5px;}
+.d-video-title{font-size:13.5px;font-weight:700;padding:10px 11px 8px;}
 .d-video .d-mini-btn{margin:0 11px 11px;display:block;text-align:center;}
 
 .d-post-list{display:flex;flex-direction:column;gap:12px;}
-.d-post{border:1px solid var(--d-line);border-radius:12px;padding:14px;background:rgba(4,6,13,.5);}
+.d-post{border:1px solid var(--d-line);border-radius:12px;padding:14px;background:#fff;}
 .d-post-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .d-post-net{font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;}
-.d-post-pub{font-size:12px;color:var(--d-emerald);}
-.d-post-text{font-size:13.5px;line-height:1.55;}
+.d-post-pub{font-size:12.5px;color:var(--d-emerald);font-weight:700;}
+.d-post-text{font-size:14px;line-height:1.55;}
 .d-post-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
-.d-post-tags span{font-size:12px;color:var(--d-sky);}
+.d-post-tags span{font-size:12.5px;color:var(--d-sky);}
 .d-post-foot{display:flex;align-items:center;gap:14px;border-top:1px solid var(--d-line);padding-top:10px;}
-.d-post-stat{font-size:12px;color:var(--d-dim);}
+.d-post-stat{font-size:12.5px;color:var(--d-dim);}
 .d-post-foot .d-mini-btn{margin-left:auto;}
 
 .d-ads-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px;}
 .d-ads{display:flex;flex-direction:column;gap:11px;}
-.d-ad{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--d-line);border-radius:13px;background:var(--d-panel);padding:14px 16px;transition:.2s;}
-.d-ad.is-off{opacity:.5;}
+.d-ad{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--d-line);border-radius:12px;background:var(--d-panel);padding:14px 16px;transition:opacity .2s;}
+.d-ad.is-off{opacity:.55;}
 .d-ad-l{display:flex;align-items:center;gap:13px;min-width:0;}
 .d-ad-net{flex:none;font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;}
-.d-ad-name{font-size:14px;font-weight:600;}
-.d-ad-metrics{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;font-size:12px;color:var(--d-dim);}
+.d-ad-name{font-size:14.5px;font-weight:700;}
+.d-ad-metrics{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;font-size:12.5px;color:var(--d-dim);}
 .d-ad-metrics b{color:var(--d-text);}
 .d-ad-r{display:flex;align-items:center;gap:9px;flex:none;}
-.d-toggle-pill{padding:7px 12px;border-radius:20px;border:1px solid var(--d-line);background:transparent;color:var(--d-faint);font-size:12px;font-weight:600;}
+.d-toggle-pill{padding:7px 12px;border-radius:20px;border:1px solid var(--d-line);background:transparent;color:var(--d-faint);font-size:12.5px;font-weight:700;}
 .d-toggle-pill.is-on{border-color:var(--d-emerald);color:var(--d-emerald);}
 
 .d-board{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;}
-.d-col{border:1px solid var(--d-line);border-radius:14px;background:rgba(7,12,24,.4);padding:11px;min-height:300px;}
+.d-col{border:1px solid var(--d-line);border-radius:14px;background:var(--d-soft);padding:11px;min-height:300px;}
 .d-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
-.d-col-name{font-size:12.5px;font-weight:700;}
-.d-col-count{font-family:var(--d-mono);font-size:12px;padding:2px 8px;border-radius:20px;}
+.d-col-name{font-size:13px;font-weight:700;}
+.d-col-count{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;}
 .d-col-body{display:flex;flex-direction:column;gap:9px;}
 .d-col-empty{color:var(--d-faint);text-align:center;padding:10px;font-size:13px;}
 .d-lead{border:1px solid var(--d-line);border-radius:10px;background:var(--d-panel-solid);padding:11px;}
 .d-lead-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
-.d-lead-name{min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:600;}
-.d-lead-val{font-family:var(--d-mono);font-size:12px;color:var(--d-gold);}
-.d-lead-src{font-size:12px;}
-.d-lead-adv{display:block;width:100%;margin-top:9px;padding:6px;border-radius:7px;border:1px solid var(--d-line);background:rgba(120,165,220,.05);color:var(--d-dim);font-size:12px;transition:.16s;}
-.d-lead-adv:hover{color:var(--d-cyan);border-color:var(--d-line-bright);background:rgba(34,211,238,.08);}
-.d-lead-won{display:block;margin-top:9px;font-size:12px;color:var(--d-emerald);text-align:center;}
+.d-lead-name{min-width:0;overflow-wrap:anywhere;font-size:13.5px;font-weight:700;}
+.d-lead-val{font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--d-gold);}
+.d-lead-src{font-size:12.5px;}
+.d-lead-adv{display:block;width:100%;margin-top:9px;padding:6px;border-radius:8px;border:1px solid var(--d-line);background:var(--d-soft);color:var(--d-dim);font-size:12.5px;transition:border-color .16s;}
+.d-lead-adv:hover{color:var(--d-cyan);border-color:var(--d-cyan);}
+.d-lead-won{display:block;margin-top:9px;font-size:12.5px;font-weight:700;color:var(--d-emerald);text-align:center;}
 
 .d-hermes{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start;}
 .d-hermes-chat{display:flex;flex-direction:column;height:540px;padding:0;overflow:hidden;}
 .d-hermes-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:11px;}
-.d-hmsg{max-width:80%;font-size:13.5px;line-height:1.5;padding:11px 14px;border-radius:12px;}
+.d-hmsg{max-width:80%;font-size:14px;line-height:1.5;padding:11px 14px;border-radius:12px;}
 .d-hmsg-text{display:inline;}
-.d-hmsg-user{align-self:flex-end;background:rgba(34,211,238,.14);border:1px solid var(--d-line-bright);color:var(--d-text);border-bottom-right-radius:4px;}
-.d-hmsg-hermes{align-self:flex-start;background:var(--d-panel-solid);border:1px solid var(--d-line);border-bottom-left-radius:4px;}
-.d-hmsg-step{align-self:flex-start;display:flex;align-items:center;gap:9px;background:transparent;color:var(--d-faint);font-family:var(--d-mono);font-size:12px;padding:3px 4px;}
+.d-hmsg-user{align-self:flex-end;background:var(--d-cyan);color:#fff;border-bottom-right-radius:4px;}
+.d-hmsg-hermes{align-self:flex-start;background:var(--d-soft);border:1px solid var(--d-line);border-bottom-left-radius:4px;}
+.d-hmsg-step{align-self:flex-start;display:flex;align-items:center;gap:9px;background:transparent;color:var(--d-faint);font-size:12.5px;padding:3px 4px;}
 .d-hstep-dot{width:6px;height:6px;border-radius:50%;background:var(--d-cyan);animation:dpulse 1.2s infinite;flex:none;}
-.d-hbadge{display:block;font-family:var(--d-mono);font-size:12px;letter-spacing:1px;color:var(--d-cyan);margin-bottom:5px;text-transform:uppercase;}
+.d-hbadge{display:block;font-size:12px;font-weight:700;color:var(--d-cyan);margin-bottom:5px;}
 .d-hermes-input{display:flex;gap:9px;padding:14px;border-top:1px solid var(--d-line);}
 .d-hermes-input .d-input{flex:1;}
 .d-hermes-side{align-self:start;}
 .d-hcmds{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
-.d-hcmd{text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--d-line);background:rgba(120,165,220,.05);color:var(--d-dim);font-size:12.5px;transition:.16s;}
-.d-hcmd:hover:not(:disabled){color:var(--d-cyan);border-color:var(--d-line-bright);background:rgba(34,211,238,.08);}
+.d-hcmd{text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--d-line);background:var(--d-soft);color:var(--d-dim);font-size:13px;transition:border-color .16s;}
+.d-hcmd:hover:not(:disabled){color:var(--d-cyan);border-color:var(--d-cyan);}
 .d-hcmd:disabled{opacity:.5;cursor:not-allowed;}
 .d-hermes-stat{border-top:1px solid var(--d-line);padding-top:14px;display:flex;flex-direction:column;gap:9px;}
-.d-hstat{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--d-dim);}
-.d-hstat b{color:var(--d-text);font-family:var(--d-mono);}
+.d-hstat{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--d-dim);}
+.d-hstat b{color:var(--d-text);font-variant-numeric:tabular-nums;}
 
 .d-roi{display:flex;flex-direction:column;gap:11px;}
 .d-roi-row{display:grid;grid-template-columns:84px 1fr 30px;align-items:center;gap:10px;}
-.d-roi-ch{font-size:12.5px;color:var(--d-dim);}
-.d-roi-track{height:8px;border-radius:4px;background:rgba(120,165,220,.1);overflow:hidden;}
+.d-roi-ch{font-size:13px;color:var(--d-dim);}
+.d-roi-track{height:8px;border-radius:4px;background:var(--d-soft);overflow:hidden;}
 .d-roi-fill{display:block;height:100%;border-radius:4px;transition:width .8s ease;}
-.d-roi-v{font-family:var(--d-mono);font-size:12px;color:var(--d-text);text-align:right;}
-.d-roi-note{margin-top:14px;padding-top:13px;border-top:1px solid var(--d-line);font-size:13px;color:var(--d-dim);}
+.d-roi-v{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--d-text);text-align:right;}
+.d-roi-note{margin-top:14px;padding-top:13px;border-top:1px solid var(--d-line);font-size:13.5px;color:var(--d-dim);}
 .d-insights{display:flex;flex-direction:column;gap:10px;}
-.d-insight{border:1px solid var(--d-line);border-left:3px solid var(--d-cyan);border-radius:0 10px 10px 0;background:rgba(120,165,220,.04);padding:12px 14px;}
-.d-insight-t{font-size:13.5px;font-weight:600;}
-.d-insight-d{font-size:12.5px;color:var(--d-dim);margin-top:4px;line-height:1.45;}
+.d-insight{border:1px solid var(--d-line);border-left:3px solid var(--d-cyan);border-radius:0 10px 10px 0;background:var(--d-soft);padding:12px 14px;}
+.d-insight-t{font-size:14px;font-weight:700;}
+.d-insight-d{font-size:13px;color:var(--d-dim);margin-top:4px;line-height:1.45;}
 
-.d-boot{position:absolute;inset:0;z-index:90;display:flex;align-items:flex-start;padding-top:min(260px,30vh);justify-content:center;background:#04060d;}
+.d-boot{position:absolute;inset:0;z-index:90;display:flex;align-items:flex-start;padding-top:min(260px,30vh);justify-content:center;background:var(--d-bg);}
 .d-boot-inner{text-align:center;}
-.d-boot-logo{font-family:var(--d-display);font-weight:800;font-size:30px;letter-spacing:1px;margin-bottom:24px;}
-.d-boot-bar{width:240px;height:3px;border-radius:3px;background:rgba(120,165,220,.14);overflow:hidden;margin:0 auto;}
-.d-boot-fill{height:100%;background:linear-gradient(90deg,var(--d-cyan),var(--d-violet));}
-.d-boot-text{font-family:var(--d-mono);font-size:12px;color:var(--d-faint);margin-top:16px;letter-spacing:1px;}
+.d-boot-logo{font-family:var(--d-display);font-weight:800;font-size:30px;margin-bottom:24px;}
+.d-boot-logo .d-os{color:var(--d-cyan);}
+.d-boot-bar{width:240px;height:4px;border-radius:3px;background:var(--d-line);overflow:hidden;margin:0 auto;}
+.d-boot-fill{height:100%;background:var(--d-cyan);}
+.d-boot-text{font-size:13px;color:var(--d-faint);margin-top:16px;}
 
-.d-modal-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(4,6,13,.7);backdrop-filter:blur(6px);padding:20px;}
-.d-modal{width:100%;max-width:420px;border:1px solid var(--d-line-bright);border-radius:20px;background:var(--d-panel-solid);padding:32px 26px;text-align:center;box-shadow:0 30px 80px -30px rgba(34,211,238,.4);}
-.d-voice-orb{width:90px;height:90px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--d-cyan);border:1px solid var(--d-line-bright);background:radial-gradient(circle,rgba(99,102,241,.2),transparent 70%);}
+.d-modal-bg{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(18,61,36,.6);padding:20px;}
+.d-modal{width:100%;max-width:420px;border:1px solid var(--d-line);border-radius:18px;background:var(--d-panel-solid);padding:32px 26px;text-align:center;box-shadow:0 30px 70px -30px rgba(15,77,42,.55);}
+.d-voice-orb{width:90px;height:90px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--d-cyan);border:1px solid var(--d-line);background:var(--d-soft);}
 .d-voice-orb.is-listening{animation:dorb 1.2s infinite;}
-.d-voice-status{font-size:16px;font-weight:600;margin-bottom:18px;min-height:24px;}
+.d-voice-status{font-size:16px;font-weight:700;margin-bottom:18px;min-height:24px;}
 .d-voice-cmds{display:flex;flex-direction:column;gap:9px;margin-bottom:18px;}
 .d-voice-cmds .d-chip{text-align:center;}
-.d-modal-close{background:none;border:none;color:var(--d-faint);font-size:12.5px;text-decoration:underline;}
+.d-modal-close{background:none;border:none;color:var(--d-faint);font-size:13px;text-decoration:underline;}
 
-.d-toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:85;padding:13px 22px;border-radius:12px;border:1px solid var(--d-line-bright);background:rgba(7,12,24,.95);color:var(--d-text);font-size:13.5px;font-weight:600;box-shadow:0 16px 40px -16px rgba(0,0,0,.7);}
+.d-toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:85;padding:13px 22px;border-radius:12px;background:#123d24;color:#fff;font-size:14px;font-weight:700;box-shadow:0 16px 40px -18px rgba(15,77,42,.7);}
 
 @keyframes dpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
 @keyframes dspin{to{transform:rotate(360deg)}}
-@keyframes dorb{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4)}50%{box-shadow:0 0 0 16px rgba(99,102,241,0)}}
+@keyframes dorb{0%,100%{box-shadow:0 0 0 0 rgba(23,105,58,.35)}50%{box-shadow:0 0 0 16px rgba(23,105,58,0)}}
+@media(prefers-reduced-motion:reduce){.d-root *{animation:none!important;transition:none!important;}}
 
 @media(max-width:1240px){
   .d-shell{grid-template-columns:64px minmax(0,1fr);}
   .d-rail-label{display:none;}
   .d-rail-cta{font-size:0;padding:12px 0;}
-  .d-rail-cta::after{content:"→";font-size:15px;}
+  .d-rail-cta::after{content:"→";font-size:16px;}
   .d-rail-item{justify-content:center;padding:12px 0;}
   .d-feed{display:none;}
   .d-kpi-grid{grid-template-columns:repeat(4,1fr);}
@@ -1413,7 +1409,7 @@ const CSS = `
 }
 @media(max-width:760px){
   .d-shell{grid-template-columns:minmax(0,1fr);}
-  .d-rail{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--d-line);padding:9px;}
+  .d-rail{flex-direction:row;overflow-x:auto;padding:9px;}
   .d-rail-item{flex-direction:column;gap:4px;font-size:12px;min-width:60px;}
   .d-rail-label{display:block;}
   .d-rail-cta{display:none;}

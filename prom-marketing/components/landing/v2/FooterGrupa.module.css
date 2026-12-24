@@ -1,0 +1,20 @@
+/* Телефон: сгъваема група с тънка черта отгоре. */
+.grupa { border-top: 1px solid var(--v2-line); }
+.grupa > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; cursor: pointer; list-style: none; }
+.grupa > summary::-webkit-details-marker { display: none; }
+.grupa > summary::after { content: "+"; flex: none; font-size: 22px; line-height: 1; color: var(--v2-faint); }
+.grupa[open] > summary::after { content: "\2212"; }
+.grupa > summary:focus-visible { outline: 2px solid var(--v2-cyan); outline-offset: 2px; }
+.grupa[open] { padding-bottom: 14px; }
+
+/* От 768 px: както преди — колона със заглавие и връзки. */
+@media (min-width: 768px) {
+  .grupa { border-top: 0; }
+  .grupa[open] { padding-bottom: 0; }
+  .grupa > summary { display: block; min-height: 0; }
+  .grupa > summary::after { display: none; }
+  @supports selector(::details-content) {
+    .grupa > summary { pointer-events: none; cursor: default; }
+    .grupa::details-content { content-visibility: visible; display: block; }
+  }
+}
