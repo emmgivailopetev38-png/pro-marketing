@@ -38,7 +38,7 @@ describe("roles: кой какво вижда", () => {
     const sales = { role: "sales" as const, permissions: { modules: { zvanene: true, ceni: false } } };
     expect(canSee(sales, "zvanene")).toBe(true);
     expect(canSee(sales, "ceni")).toBe(false);
-    expect(visibleModules(sales)).toEqual(["dashboard", "otchet", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "demota", "avtomatizacii", "oferti", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
+    expect(visibleModules(sales)).toEqual(["dashboard", "otchet", "kalendar", "liidove", "klasacia", "asistent", "uebinar", "zvanene", "prodazhbi", "zadachi", "saobshtenia", "materiali", "demota", "avtomatizacii", "oferti", "dogovori", "komisioni", "napredak", "marketing", "belezhki", "razgovori", "operativki", "trenirovka", "tablo", "napomnyaniya"]);
   });
 
   it("собственикът вижда всичко, каквото и да пише в правата", () => {

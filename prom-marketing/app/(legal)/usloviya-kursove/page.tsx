@@ -39,7 +39,7 @@ export default function UsloviyaKursovePage() {
       <h2>1. Продавач</h2>
       <ul>
         <li><strong>Фирма:</strong> ProMarketing LTD („Продавачът”, „ние”)</li>
-        <li>Седалище: гр. Русе 7000, ул. „Цар Асен I“ № 31, България</li>
+        <li>Седалище: гр. Русе 7000, ул. „Цар Асен I-ви“ № 31, България</li>
         <li>
           Имейл:{" "}
           <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">

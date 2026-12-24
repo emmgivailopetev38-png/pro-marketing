@@ -36,7 +36,7 @@ export default function TermsPage() {
         <li>
           <strong>Фирма:</strong> ProMarketing LTD
         </li>
-        <li>Седалище и адрес на управление: гр. Русе 7000, ул. „Цар Асен I“ № 31, България</li>
+        <li>Седалище и адрес на управление: гр. Русе 7000, ул. „Цар Асен I-ви“ № 31, България</li>
         <li>
           Електронна поща:{" "}
           <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">
