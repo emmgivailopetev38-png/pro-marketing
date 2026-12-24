@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LiniyaNaSreshtata } from "@/app/booking/LiniyaNaSreshtata";
 import { Check, Mail, Phone } from "lucide-react";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -130,7 +131,7 @@ export function BookingStranica({
           </div>
         </section>
       </main>
-      <ConversionSeoBlock {...BOOKING_SEO} />
+      <ConversionSeoBlock {...BOOKING_SEO} stapki={<LiniyaNaSreshtata steps={BOOKING_SEO.steps} />} />
       <FooterV2 light />
     </div>
   );

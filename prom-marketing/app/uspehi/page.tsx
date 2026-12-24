@@ -23,6 +23,7 @@ import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { Galeria } from "@/components/uspehi/Galeria";
 import { GALERIA, SABITIA, VIDEA, redChisla } from "@/lib/site/uspehi";
 import { CRM, REZ_KAM } from "@/lib/site/rezultati";
+import "@/app/v2/drugi.css";
 
 const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((m) => ({ default: m.FooterV2 })));
 
@@ -89,8 +90,12 @@ export default function UspehiPage() {
               <p className="v2-sub">Как AI отговаря на клиентите ти, звъни на новото запитване до минути и ти дава пълен отчет — с глас. Видеата с AI глас са обозначени в самото видео.</p>
               <Panel3D vid="video" className="!mt-6 max-[899px]:!hidden" />
             </div>
-            <div className="pb-red">
-              {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => <VideoKarta key={v.slug} v={v} kade="uspehi" />)}
+            <div className="pb-red dr-red">
+              {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => (
+                <div key={v.slug} className={`dr-video is-${v.format}`}>
+                  <VideoKarta v={v} kade="uspehi" />
+                </div>
+              ))}
             </div>
             <Panel3D vid="video" className="is-samo-tel" />
           </div>

@@ -27,6 +27,8 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
+import { OtzivVideo } from "./OtzivVideo";
+import "@/app/v2/drugi.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/seo/schema";
 import { videaOtOtzivi } from "@/lib/seo/videa";
@@ -117,7 +119,8 @@ export default async function OtziviPage({
             <Glava3D vid="otziv" className="is-geroy is-samo-pk">
               <p className="v2-eyebrow">📍 Реални кадри</p>
               <h1 className="pm-hero-h1">
-                Истински хора · истински резултати
+                {/* неделим интервал: точката не остава в началото на реда */}
+                Истински хора{"\u00a0"}· истински резултати
               </h1>
               <p className="pm-hero-sub">
                 Клиентите ни разказват на видео какво се промени. Натисни ▶ и ги чуй сам, със звука.
@@ -146,7 +149,7 @@ export default async function OtziviPage({
 
               <div className="pb-otziv flex flex-col gap-6">
                 {s.karti.map((k) => (
-                  <OtzivKarta key={k.id} k={k} />
+                  <OtzivKarta key={k.id} k={k} media={<OtzivVideo k={k} />} />
                 ))}
               </div>
 
