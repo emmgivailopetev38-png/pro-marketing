@@ -1,0 +1,144 @@
+/* /booking (24.12.2026): страницата, на която кацат видеата. Променливите --pm-* идват от .pm-zeleno.
+   На телефон заглавието, трите отметки и първите часове се виждат над банера за бисквитки. */
+
+/* ── Горната част ── */
+:global(.pm-zeleno.pm-vatreshna) main > section.geroy.geroy {
+  padding-top: 100px !important;
+  padding-bottom: clamp(48px, 5vw, 80px) !important;
+}
+.geroy h1.h1 { margin: 0; max-width: 21ch; }
+.pod { margin: 14px 0 0; max-width: 66ch; font-size: clamp(17px, 0.4vw + 15.5px, 20px); line-height: 1.5; color: var(--pm-mut); }
+.otmetki { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 18px 0 0; padding: 0; list-style: none; }
+.otmetki li { display: inline-flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 700; line-height: 1.35; color: var(--pm-g-d); }
+.otmetki svg { flex: none; width: 20px; height: 20px; padding: 3px; border-radius: 999px; background: var(--pm-g); color: #fff; stroke-width: 3.5; }
+
+/* ── Календарът и отзивите ── */
+.mreja { display: grid; gap: 20px; margin-top: 28px; }
+.mreja > * { min-width: 0; }
+.karta { overflow: hidden; scroll-margin-top: 92px; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; }
+.shapka { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--pm-line); }
+.shapka img { flex: none; width: 44px; height: 44px; border-radius: 999px; object-fit: cover; object-position: top; }
+.shapka p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--pm-mut); }
+.shapka p:first-child { font-family: var(--pm-display); font-size: 16.5px; font-weight: 800; color: var(--pm-ink); }
+
+.dokazatelstvo { display: grid; gap: 12px; align-content: start; }
+.otzivi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.otzivi > * { height: 100%; }
+.otzivi.otzivi :global(.pm-otz-play) { padding: 8px; }
+.otzivi.otzivi :global(.pm-otz-btn) { padding: 6px 14px 6px 8px; font-size: 15px; white-space: nowrap; }
+.otzivi.otzivi :global(.pm-otz-body) { padding: 14px 14px 16px; }
+.otzivi.otzivi :global(.pm-otz-quote) { font-size: 16px; }
+.otzivi.otzivi :global(.pm-otz-who) { font-size: 14px; }
+.chisla { margin: 0; padding-top: 12px; border-top: 1px solid var(--pm-line); font-size: 14.5px; line-height: 1.5; color: var(--pm-mut); }
+.chisla strong { font-weight: 800; color: var(--pm-g-d); }
+
+/* ── Какво получаваш ── */
+.poluchavash { margin-top: clamp(40px, 5vw, 64px); }
+.poluchavash > h2 { margin: 0; font-family: var(--pm-display); font-size: clamp(26px, 1.6vw + 18px, 38px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; color: var(--pm-ink); }
+.tri { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: st; }
+.tri li { counter-increment: st; padding: 22px 24px 24px; border: 1px solid var(--pm-line); border-radius: 14px; background: #fff; }
+.tri li::before { content: counter(st); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--pm-g); font-family: var(--pm-display); font-size: 16px; font-weight: 800; color: #fff; }
+.tri h3 { margin: 14px 0 0; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--pm-ink); }
+.tri p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--pm-mut); }
+.nyama { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 14px; padding: 20px 24px; border: 1px solid var(--pm-line); border-radius: 14px; background: #fff; }
+.nyama h2 { margin: 0; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+.nyama p { margin: 4px 0 0; font-size: 16.5px; line-height: 1.5; color: var(--pm-mut); }
+.nyama > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── Избор на ден и час ── */
+.obvivka { padding: 20px 24px 26px; }
+.naiBlizak { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 16px; border-radius: 12px; background: var(--pm-mark); }
+.naiBlizak p { margin: 0; font-size: 16px; line-height: 1.35; color: var(--pm-g-d); }
+.naiBlizak strong { font-weight: 800; white-space: nowrap; color: var(--pm-ink); }
+.naiBlizak button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 9px; background: var(--pm-g); font-family: var(--pm-display); font-size: 15px; font-weight: 800; color: #fff; cursor: pointer; transition: background-color 0.15s var(--pm-ease); }
+.naiBlizak button:hover { background: var(--pm-g-d); }
+.stapka { margin: 20px 0 10px; scroll-margin-top: 100px; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--pm-ink); outline: none; }
+.dni { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.den,
+.chas { border: 1.5px solid var(--pm-line); border-radius: 10px; background: #fff; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color 0.15s var(--pm-ease), background-color 0.15s var(--pm-ease); }
+.den { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; height: 66px; color: var(--pm-ink); }
+.den span:first-child { font-size: 14px; font-weight: 600; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.05em; }
+.den span:last-child { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.chasove { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.chasove > p { grid-column: 1 / -1; margin: 0; }
+.chas { min-height: 48px; font-size: 17px; font-weight: 700; color: var(--pm-g); }
+.den:hover, .chas:hover { border-color: var(--pm-g); background: var(--pm-soft); }
+.den[aria-pressed="true"],
+.chas[aria-pressed="true"] { border-color: var(--pm-g); background: var(--pm-g); color: #fff; }
+
+/* ── Формата ── */
+.forma { display: grid; gap: 14px; margin-top: 24px; padding: 20px; border: 1px solid var(--pm-line); border-radius: 14px; background: var(--pm-soft); scroll-margin-top: 92px; }
+.forma > * { min-width: 0; }
+.izbran { display: flex; align-items: center; gap: 12px; }
+.izbran svg { flex: none; width: 28px; height: 28px; color: var(--pm-g); }
+.izbran p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--pm-mut); }
+.izbran strong { display: block; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--pm-ink); }
+.izbran strong::first-letter { text-transform: uppercase; }
+.demoZa { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--pm-mark); font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pm-g-d); }
+.pole { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.pole label { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--pm-ink); }
+.pole label span { font-weight: 500; white-space: nowrap; color: var(--pm-mut); }
+/* рамката 3:1 спрямо фона; трикратният клас надделява над общите полета в zeleno.css */
+.forma.forma.forma .pole.pole.pole input { width: 100%; min-width: 0; border-color: #5f9370 !important; }
+.greshka { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pm-red-d); }
+.danni { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pm-mut); }
+/* Празният календар: само телефон */
+.telForma.telForma { grid-template-columns: minmax(0, 1fr); width: min(100%, 420px); margin-top: 22px; text-align: left; font-weight: 400; }
+.telPrieto { margin: 22px 0 0; padding: 14px 18px; border-radius: 12px; background: var(--pm-mark); font-size: 17px; line-height: 1.45; color: var(--pm-g-d); }
+.sledva { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sledva li { display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; line-height: 1.45; color: var(--pm-mut); }
+.sledva svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--pm-g); }
+.sledva a { font-weight: 700; white-space: nowrap; color: var(--pm-g); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── След запис ── */
+.gotovo { display: flex; flex-direction: column; align-items: center; padding: 48px 24px; scroll-margin-top: 92px; text-align: center; }
+.gotovoZnak { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--pm-g); color: #fff; animation: znak 0.45s var(--pm-ease) both; }
+.gotovoZnak svg { width: 34px; height: 34px; stroke-width: 3; }
+@keyframes znak { from { opacity: 0; transform: scale(0.6); } }
+.gotovo h2 { margin: 18px 0 0; font-family: var(--pm-display); font-size: 28px; font-weight: 800; line-height: 1.15; color: var(--pm-ink); outline: none; }
+.gotovo p { margin: 12px 0 0; max-width: 46ch; font-size: 16.5px; line-height: 1.55; color: var(--pm-mut); }
+.gotovo p.gotovoChas { padding: 8px 18px; border-radius: 10px; background: var(--pm-mark); font-family: var(--pm-display); font-size: 21px; font-weight: 800; line-height: 1.3; color: var(--pm-g-d); }
+.gotovoButoni { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.gotovo p.podgotovka { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--pm-line); border-radius: 12px; background: var(--pm-soft); text-align: left; }
+.podgotovka strong { color: var(--pm-ink); }
+
+@media (min-width: 640px) {
+  .forma { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 24px; }
+  .izbran, .demoZa, .tsyal, .shirok { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) { .tri { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  :global(.pm-zeleno.pm-vatreshna) main > section.geroy.geroy { padding-top: 132px !important; }
+  .mreja { grid-template-columns: minmax(0, 1fr) 364px; }
+  .dokazatelstvo { align-self: start; }
+}
+@media (max-width: 639px) {
+  .geroy h1.h1 { font-size: 27px; line-height: 1.1; }
+  .pod { margin-top: 8px; font-size: 15.5px; line-height: 1.38; text-wrap: wrap !important; }
+  .otmetki { gap: 2px 12px; margin-top: 8px; }
+  .otmetki li { gap: 6px; font-size: 14.5px; }
+  .otmetki svg { width: 17px; height: 17px; }
+  .mreja { margin-top: 12px; }
+  .shapka { padding: 6px 14px; }
+  .shapka p:first-child { font-size: 15.5px; }
+  .shapka p { font-size: 14px; }
+  .obvivka { padding: 10px 14px 18px; }
+  .naiBlizak { gap: 8px; padding: 5px 5px 5px 12px; }
+  .naiBlizak p { min-width: 0; font-size: 14px; }
+  .naiBlizak strong { white-space: normal; }
+  .naiBlizak button { padding: 0 11px; font-size: 14px; }
+  .stapka { margin: 10px 0 6px; font-size: 15.5px; }
+  .dni { display: flex; gap: 8px; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
+  .den { width: 66px; height: 56px; }
+  .den span:last-child { font-size: 17px; }
+  .chasove { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .forma { margin-inline: -4px; padding: 16px 14px; }
+  .izbran strong { font-size: 16px; }
+  .gotovo { padding: 32px 18px; }
+  .gotovo p.gotovoChas { padding: 8px 10px; font-size: 17px; }
+  .gotovoButoni { width: 100%; }
+  .gotovo .gotovoButoni > * { width: 100%; padding-inline: 10px; font-size: 15.5px; }
+
+  .nyama > div:last-child, .nyama > div:last-child > * { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .gotovoZnak { animation: none; } }

@@ -1,0 +1,68 @@
+/* Услугите на телефон (24.12.2026): свито показване под 640 px.
+   От 640 px нагоре нищо тук не важи, освен че бутоните ги няма. */
+
+.buton { display: none; }
+
+@media (max-width: 639.98px) {
+  .razgarni[data-otvoreno="0"] .skrito:not(:target),
+  .razgarni[data-otvoreno="0"] .demo figure + figure { display: none; }
+
+  /* Макетът с камерата повтаря клипа под него: на телефон остава клипът. */
+  .razgarni .samoPk { display: none; }
+
+  .buton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 14px;
+    padding: 10px 16px;
+    border: 1.5px solid var(--pm-line);
+    border-radius: 10px;
+    background: var(--pm-bg);
+    color: var(--pm-g);
+    font-family: var(--pm-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s var(--pm-ease), transform 0.1s var(--pm-ease);
+  }
+  .buton:active { transform: translateY(1px); background: var(--pm-soft); }
+  .buton:focus-visible { outline: 3px solid var(--pm-g-d); outline-offset: 3px; }
+  .butonTamno {
+    min-height: 48px;
+    border-color: rgba(205, 236, 207, 0.38);
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+  }
+  .butonTamno:active { background: rgba(255, 255, 255, 0.12); }
+  .butonTamno:focus-visible { outline-color: var(--pm-mark); }
+
+  .strelka { width: 20px; height: 20px; flex: none; transition: transform 0.25s var(--pm-ease); }
+  .buton[aria-expanded="true"] .strelka { transform: rotate(180deg); }
+}
+
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+  .razgarni[data-otvoreno="1"] .skrito,
+  .razgarni[data-otvoreno="1"] .demo figure + figure {
+    animation: vlez 0.42s var(--pm-ease) backwards;
+    animation-delay: calc(var(--red, 0) * 55ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buton, .strelka { transition: none; }
+}
+@keyframes vlez {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* Без JavaScript няма кой да отвори: показваме всичко. */
+@media (scripting: none) and (max-width: 639.98px) {
+  .razgarni[data-otvoreno="0"] .skrito:not(:target) { display: grid; }
+  .razgarni[data-otvoreno="0"] .demo figure + figure:last-child { display: block; }
+  .buton { display: none; }
+}

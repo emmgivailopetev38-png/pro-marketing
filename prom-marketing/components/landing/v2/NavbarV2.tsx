@@ -30,9 +30,10 @@ import {
 } from "lucide-react";
 import { Logo } from "../Logo";
 import { NeuralCoreLazy } from "./NeuralCoreLazy";
-import { openBookingPopup } from "@/lib/cal/embed";
+import { openBookingPopup, skokDoKalendara } from "@/lib/cal/embed";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
+import { PRIZIV } from "@/lib/site/priziv";
 import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
 
 // „Услуги“ вече сочи към истинска страница, не към котва в началната:
@@ -159,7 +160,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
   const handleBooking = () => {
     setOpen(false);
     track("cta_clicked", { location: "mobile_menu", target: "booking" });
-    void openBookingPopup();
+    if (!skokDoKalendara()) void openBookingPopup();
   };
 
   return (
@@ -172,7 +173,9 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
     >
       <nav
         className={cn(
-          "v2-glow flex w-full max-w-[1240px] items-center justify-between gap-2 rounded-full xl:gap-5 px-3 py-2.5 transition-all duration-300 sm:px-4 md:px-5",
+          "v2-glow flex w-full items-center justify-between gap-2 rounded-full xl:gap-5 px-3 py-2.5 transition-all duration-300 sm:px-4 md:px-5",
+          /* 24.12.2026: лентата е широка колкото героя, за да се събере „Безплатна консултация“ */
+          light ? "max-w-[1296px]" : "max-w-[1240px]",
           light
             ? "border"
             : scrolled || explore
@@ -288,7 +291,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             )}
           </li>
         </ul>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <a
             href={tel.href}
             aria-label={`Обади се: ${tel.display}`}
@@ -307,17 +310,16 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             type="button"
             onClick={() => {
               track("cta_clicked", { location: "navbar", target: "booking" });
-              void openBookingPopup();
+              if (!skokDoKalendara()) void openBookingPopup();
             }}
-            className="v2-btn v2-btn-primary inline-flex !px-3 !py-2.5 !text-xs md:!px-4 md:!py-2 md:!text-sm"
+            className="v2-btn v2-btn-primary inline-flex whitespace-nowrap !px-3 !py-2.5 !text-xs md:!px-4 md:!py-2 md:!text-sm"
           >
-            {/* Кратък надпис под sm — точно тези ~50px липсваха на логото.
+            {/* Под sm целият надпис избутва логото: „Консултация“ от 390 px, „Среща“ под това.
                 py-2.5 вместо py-1.5: беше висок 28px, под минимума от 44px
                 за цел, която се натиска с пръст. */}
-            <span className="sm:hidden">Среща</span>
-            <span className="hidden sm:inline">Запази среща</span>
-            {/* на 360 px стрелката избутваше логото под бутона */}
-            <span aria-hidden className="v2-arrow max-[374px]:hidden">→</span>
+            <span className="min-[390px]:hidden">Среща</span>
+            <span className="hidden min-[390px]:inline sm:hidden">Консултация</span>
+            <span className="hidden sm:inline">{PRIZIV.butonKas}</span>
           </button>
           <button
             type="button"
@@ -445,10 +447,10 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             <button
               type="button"
               onClick={handleBooking}
-              className="v2-btn v2-btn-primary is-lg w-full justify-center !text-base"
+              className="v2-btn v2-btn-primary is-lg w-full justify-center text-center leading-tight min-[360px]:whitespace-nowrap !px-2 !text-[14.5px] min-[390px]:!text-base"
             >
-              Запази среща
-              <span aria-hidden className="v2-arrow">→</span>
+              {PRIZIV.buton}
+              <span aria-hidden className="v2-arrow max-sm:hidden">→</span>
             </button>
             <a
               href={tel.href}

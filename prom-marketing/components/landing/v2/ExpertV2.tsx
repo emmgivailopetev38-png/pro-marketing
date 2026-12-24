@@ -14,6 +14,8 @@
    like WhyUsV2 / IndustriesV2.
    ===================================================================== */
 import Image from "next/image";
+import { PrizivVrazka } from "./PrizivRed";
+import { PRIZIV } from "@/lib/site/priziv";
 import { SectionReveal } from "@/components/effects/SectionReveal";
 import { Scena3D } from "@/components/scena3d/Scena3D";
 import { ZhivoChislo } from "@/components/landing/v2/zhivo/ZhivoChislo";
@@ -135,7 +137,7 @@ export function ExpertV2() {
                 Започнах в маркетинга и минах през платените реклами, имейл кампаниите и CRM системите. Оттогава правя AI агенти за бизнеси: системи, които поемат цели процеси и рутината.
               </p>
               <p className="mt-5 text-base leading-relaxed text-[var(--v2-muted)]">
-                Работя лично с всеки клиент. Без посредници. Говориш директно с човека, който изгражда системата ти.
+                На безплатната консултация говориш с консултант от екипа ми. Системата после я строим аз и екипът.
               </p>
             </SectionReveal>
           </div>
@@ -192,10 +194,13 @@ export function ExpertV2() {
           {/* Contact + CTA */}
           <SectionReveal delay={450}>
             <div className="pm-ekspert-kontakt">
-              <a href="/booking" className="v2-btn v2-btn-primary">
-                <Calendar className="h-4 w-4" />
-                Запази безплатен разговор
-              </a>
+              <PrizivVrazka
+                location="expert"
+                className="v2-btn v2-btn-primary justify-center text-center min-[360px]:whitespace-nowrap max-sm:!px-2 max-sm:!text-[15px]"
+              >
+                <Calendar className="h-4 w-4 max-sm:hidden" aria-hidden />
+                {PRIZIV.buton}
+              </PrizivVrazka>
               <a
                 href="mailto:emmgivailopetev38@gmail.com"
                 className="inline-flex min-h-[44px] items-center gap-2 text-[var(--v2-muted)] transition-colors hover:text-[var(--v2-cyan)]"

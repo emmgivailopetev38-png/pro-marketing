@@ -17,7 +17,9 @@ const SAIT = [
   "components/landing/v2/QuickLeadFormV2.tsx",
   "components/landing/v2/RoiCalculatorV2.tsx",
   "components/landing/v2/ConversionFloats.tsx",
-  "app/booking/page.tsx",
+  // 24.12.2026: /booking е в components/booking; телефонът е в страницата и във формата.
+  "components/booking/BookingStranica.tsx",
+  "components/booking/FormaBooking.tsx",
   "components/audit/AuditLanding.tsx",
   "components/pitch/ClosingCTA.tsx",
   "app/api/chatbot/message/route.ts",

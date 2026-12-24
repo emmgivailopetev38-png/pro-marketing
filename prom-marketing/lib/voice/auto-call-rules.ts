@@ -1,4 +1,5 @@
 import { neSeZvaniZaProdazhba } from "@/lib/leads/bezplatno";
+import { zvaniSamoChovek } from "@/lib/leads/zvani-chovek";
 
 /**
  * Ели звъни сама (28.10.2026). Ивайло: „Като звънне някой — да вдига агентът.
@@ -272,6 +273,8 @@ export function formOtseyan(profile: FormProfile, fieldData: Array<{ name?: stri
   return why.length ? why.join("; ") : null;
 }
 
+/** 24.12.2026: формата обещава обаждане от човек (lib/leads/zvani-chovek.ts). */
+export const BEZ_AI_SAGLASIE = "без съгласие за AI обаждане";
 const LEAD_TYPES = new Set(["meta_lead", "website_form"]);
 /** Картони, на които Ели не звъни: курсистите от Академията, трейдинг фунията,
  *  директната фуния за консултация (/konsultacia, /programa) — там звъни сетърът лично —
@@ -555,6 +558,8 @@ export function decide(
   // Последната заявка е за спряната програма → никакъв повод не важи (нито „нов“, нито „неявил се“).
   const lastFormId = lead && meta(lead).form_id != null ? String(meta(lead).form_id) : null;
   if (lastFormId && SPRYANI_FORMI.has(lastFormId)) return { skip: SPRYANA_PROGRAMA };
+  // Оставил е телефон във форма без съгласие за AI обаждане и запис: звъни човек, какъвто и да е поводът.
+  if (lead && zvaniSamoChovek(meta(lead).message)) return { skip: BEZ_AI_SAGLASIE };
   let reason: AutoReason;
   let trigger: AcAct;
   if (noshow) {

@@ -3,6 +3,7 @@ import "./zeleno.css";
 import "./zeleno-fin.css";
 import "./zhivo.css";
 import "./vatreshni.css";
+import "./ritam.css";
 import { commissionerPm, montserratPm } from "./shrift";
 
 /* 22.12.2026 — една визия за целия сайт (Ивайло: „виж целия ми вебсайт… всяка една секция“).

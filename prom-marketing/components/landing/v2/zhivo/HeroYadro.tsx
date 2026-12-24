@@ -7,18 +7,45 @@
      само когато ядрото е в кадър, и кросфейдва върху нея (NeuralCore).
    - Телефон и таблет: само леката SVG решетка, зад заглавието, бледа.
      Без three (glOt = 1024).
-   - Около него — три малки чипа от истинския поток на агента. Без числа
-     за резултати: само какво се случва (обаждане → записан час).
+   - Около него — четири чипа, пътят на едно обаждане. Светват един след
+     друг по часовниковата стрелка и историята почва отначало (24.12.2026).
+     Без числа за резултати: само какво се случва.
+   - Под 1024 px чиповете ги няма: същите стъпки се сменят в HeroLenta,
+     един тесен ред под обещанието.
+   Движението е само CSS (app/v2/zhivo.css, „24.12.2026 герой“).
    Размерът е фиксиран от CSS (квадрат) — нулев CLS, заглавието не чака.
    ===================================================================== */
-import { CalendarDays, Check, FileText, MessageCircle, Phone } from "lucide-react";
+import { BellRing, CalendarCheck, Phone, UserRound } from "lucide-react";
 import { NeuralCore } from "../NeuralCore";
 
-const CHIPOVE = [
-  { Ikona: Phone, tekst: "Обаждане 21:14", KraiIkona: Check, krai: "записан час" },
-  { Ikona: MessageCircle, tekst: "Viber 07:52", KraiIkona: FileText, krai: "оферта пратена" },
-  { Ikona: CalendarDays, tekst: "Напомняне ден преди", KraiIkona: Check, krai: "потвърдено" },
+/** Пътят на едно обаждане, в реда, в който се случва. */
+const STAPKI = [
+  { Ikona: Phone, tekst: "Обаждане 21:14" },
+  { Ikona: CalendarCheck, tekst: "записан час" },
+  { Ikona: UserRound, tekst: "картон в CRM" },
+  { Ikona: BellRing, tekst: "напомняне ден преди" },
 ];
+
+/** Телефон и таблет: стъпките се сменят една по една в ред от 40 px. */
+export function HeroLenta() {
+  return (
+    <div className="pm-ger-lenta" aria-hidden>
+      <div className="pm-ger-lenta-red">
+        {STAPKI.map((s, i) => (
+          <span key={s.tekst} className={`pm-ger-stapka pm-ger-s${i + 1}`}>
+            <s.Ikona />
+            {s.tekst}
+          </span>
+        ))}
+      </div>
+      <span className="pm-ger-tochki">
+        {STAPKI.map((s, i) => (
+          <i key={s.tekst} className={`pm-ger-s${i + 1}`} />
+        ))}
+      </span>
+    </div>
+  );
+}
 
 export function HeroYadro() {
   return (
@@ -41,18 +68,15 @@ export function HeroYadro() {
             spin={0.8}
           />
         </div>
-        {CHIPOVE.map((c, i) => (
+        {STAPKI.map((c, i) => (
           <span key={c.tekst} className={`pm-chip pm-chip-${i + 1}`}>
-            <span className="pm-chip-tochka" />
-            <span className="pm-chip-del">
-              <c.Ikona className="h-3.5 w-3.5 text-[var(--pm-g)]" />
+            <c.Ikona />
+            {c.tekst}
+            {/* същият чип в зелено отгоре: светва само с opacity */}
+            <span className={`pm-chip-svetna pm-ger-s${i + 1}`}>
+              <c.Ikona />
               {c.tekst}
             </span>
-            <span className="pm-chip-strelka">→</span>
-            <strong className="pm-chip-del">
-              <c.KraiIkona className="h-3.5 w-3.5" strokeWidth={2.6} />
-              {c.krai}
-            </strong>
           </span>
         ))}
       </div>

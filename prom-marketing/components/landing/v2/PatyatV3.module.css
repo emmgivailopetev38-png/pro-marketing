@@ -1,0 +1,184 @@
+/* „Как протича“ (24.12.2026). Телефон: линията е вляво, станциите са една под
+   друга. От 900 px: три колони, линията минава през номерата. Всяка отсечка
+   е отделна и се чертае, когато станцията ѝ минава през средата на екрана. */
+.sekcia {
+  background: var(--pm-bg);
+}
+.pat {
+  --vazel: 44px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stancia {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--vazel) minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 44px;
+}
+.stancia:last-child {
+  padding-bottom: 0;
+}
+.pat .scena {
+  --s3-v: 214px;
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 8px;
+}
+.vazel {
+  font-family: var(--pm-display);
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  width: var(--vazel);
+  height: var(--vazel);
+  border-radius: 50%;
+  background: var(--pm-g);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tekst {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+.ime {
+  font-family: var(--pm-display);
+  display: flex;
+  align-items: center;
+  min-height: var(--vazel);
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--pm-ink);
+}
+.redove {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.red {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.red dt {
+  font-weight: 800;
+  color: var(--pm-g);
+}
+.red dd {
+  margin: 0;
+  color: var(--pm-mut);
+  text-wrap: pretty;
+}
+
+/* ---- линията -------------------------------------------------------- */
+.linia {
+  position: absolute;
+  left: calc(var(--vazel) / 2 - 2px);
+  top: calc(214px + 8px + var(--vazel));
+  /* до номера на следващата станция (сцената ѝ е над него) */
+  bottom: calc(-214px - 8px);
+  width: 4px;
+  background: var(--pm-line);
+}
+.linia i {
+  position: absolute;
+  inset: 0;
+  background: var(--pm-g);
+  transform-origin: 0 0;
+}
+
+@media (min-width: 900px) {
+  .pat {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 36px;
+  }
+  .stancia {
+    display: block;
+    padding-bottom: 0;
+  }
+  .pat .scena {
+    --s3-v: 272px;
+    margin-bottom: 14px;
+  }
+  .ime {
+    min-height: 0;
+    margin: 20px 0 14px;
+    font-size: 23px;
+  }
+  .linia {
+    left: var(--vazel);
+    right: -36px;
+    top: calc(286px + var(--vazel) / 2 - 2px);
+    bottom: auto;
+    width: auto;
+    height: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* body и .v2-scope са с overflow-x: hidden, а това ги прави скрол контейнери:
+       view() би следил тях вместо прозореца и линията нямаше да мърда. clip реже
+       същото отстрани, без да прави контейнер. Важи само на страница с секцията. */
+    body:has(.sekcia),
+    :global(.v2-scope):has(.sekcia) {
+      overflow-x: clip;
+      overflow-y: visible;
+    }
+    .linia i {
+      animation-name: chertai-nadolu;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      /* върхът на линията стои на 60% от екрана, докато човек скролва */
+      animation-timeline: view(block 0% 40%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+    @media (min-width: 900px) {
+      .stancia {
+        view-timeline: --stancia block;
+      }
+      .linia i {
+        animation-name: chertai-nadyasno;
+        animation-timeline: --stancia;
+        animation-range: cover 34% cover 46%;
+      }
+      .stancia:nth-child(2) .linia i {
+        animation-range: cover 46% cover 58%;
+      }
+    }
+  }
+}
+@keyframes chertai-nadolu {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes chertai-nadyasno {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---- краят ---------------------------------------------------------- */
+.krai {
+  margin-top: clamp(36px, 4.5vw, 56px);
+}
+.koi {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--pm-faint);
+  text-wrap: balance;
+}

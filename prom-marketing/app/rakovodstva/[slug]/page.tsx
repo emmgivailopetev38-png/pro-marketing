@@ -1,3 +1,4 @@
+import { PRIZIV } from "@/lib/site/priziv";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
@@ -299,7 +300,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </p>
                 <div className="pmA-butoni is-sreda">
                   <Link href="/booking" className="pm-btn">
-                    Запази безплатна консултация
+                    {PRIZIV.buton}
                   </Link>
                   <Link href={wantsMentor ? "/mentor" : "/automation-audit"} className="pm-btn-sec">
                     {wantsMentor ? "Виж менторството" : "Безплатен одит на процесите"}
