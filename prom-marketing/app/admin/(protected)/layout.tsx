@@ -3,6 +3,7 @@ import "./admin-ghl.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { KotvaSkok } from "@/components/KotvaSkok";
 import { getAdminViewer } from "@/lib/admin/demo-access";
 import { ADMIN_TEMA_COOKIE, adminTemaOt } from "@/lib/admin/tema";
 import { getTeamActor } from "@/lib/team/session";
@@ -25,6 +26,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   return (
     <AdminShell email={viewer.name} demo={viewer.kind === "demo"} tema={tema}>
+      <KotvaSkok />
       {children}
     </AdminShell>
   );
