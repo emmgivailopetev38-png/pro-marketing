@@ -8,6 +8,7 @@ import { homeFor } from "@/lib/team/roles";
 import { dayKey } from "@/lib/contacts/followup";
 import { runEscalations } from "@/lib/team/escalation";
 import { countDueMeetingMessages } from "@/lib/team/sreshti";
+import { dovarshiNezavarsheni } from "@/lib/dogovori/za-stranicite";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -61,5 +62,7 @@ export async function GET(request: Request) {
     const res = await sendMorningDigest({ to: m.email, name: m.full_name.split(/\s+/)[0], overdue, today: todayList, unread, followups, home: homeFor(m), extra });
     out.push({ name: m.full_name, sent: res.sent, overdue: overdue.length, today: todayList.length, unread, followups });
   }
-  return NextResponse.json({ ok: true, members: out, escalations, meetingMsgs });
+  // Подписани договори, чийто PDF или копие не са довършени. Накрая: да не бави писмата.
+  const dogovori = await dovarshiNezavarsheni(10).catch(() => 0);
+  return NextResponse.json({ ok: true, members: out, escalations, meetingMsgs, dogovori });
 }

@@ -20,6 +20,7 @@ const DISALLOW = [
   "/admin",
   "/api/",
   "/oferta/",
+  "/dogovor/",
   "/prezentacia/",
   "/razgovorat/",
   "/pregled/",
