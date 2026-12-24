@@ -119,7 +119,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     }
     case "payment": {
       if (!USLUGI.some((u) => u.id === d.usluga)) return bad("Избери услуга");
-      if (d.suma < MIN_CENA) return bad(`Цената е от ${evro(MIN_CENA)} без ДДС нагоре`);
+      if (d.suma < MIN_CENA) return bad(`Цената е от ${evro(MIN_CENA)} без ДДС нагоре. За уговорка отпреди 24.12.2026 пиши на Ивайло.`);
       if (d.vid === "proforma" && !isEik(d.eik)) return bad("За проформа трябва ЕИК (9 или 13 цифри)");
       const data = {
         firma: chist(d.firma, LIMITI.kratko),

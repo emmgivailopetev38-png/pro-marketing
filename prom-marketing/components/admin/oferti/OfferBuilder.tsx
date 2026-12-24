@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useMemo, useState } from "react";
 import type { OfferItem, OfferModule, OfferTemplate, SellerKey, VatMode } from "@/lib/oferti/katalog";
-import { fmtEur, itemFromModule, totals } from "@/lib/oferti/smetki";
+import { altPasvaNaDds, fmtEur, itemFromModule, rezhimNaOfertata, samoNeutralniRedove, totals } from "@/lib/oferti/smetki";
 import type { OfferFull } from "@/lib/oferti/view";
 import type { BuilderAction, ContactLite } from "@/lib/oferti/builder-types";
 
@@ -173,6 +173,8 @@ export function OfferBuilder(p: OfferBuilderProps) {
 
   const [d, setD] = useState<Draft>(initial);
   const [q, setQ] = useState("");
+  /** ДДС режимът е избран на ръка от менюто; дотогава го определя правилото (rezhimNaOfertata). */
+  const [vatRachno, setVatRachno] = useState(false);
   const [addKey, setAddKey] = useState(p.modules[0]?.key ?? "");
   const [state, formAction, pending] = useActionState(p.build, null);
   const [sendState, sendAction, sending] = useActionState(p.send ?? (async () => null), null);
@@ -188,6 +190,8 @@ export function OfferBuilder(p: OfferBuilderProps) {
   };
   const pickTemplate = (key: string) => {
     const t = p.templates.find((x) => x.key === key);
+    // нов шаблон → режимът за ДДС пак се определя от правилото, не от стар ръчен избор
+    setVatRachno(false);
     setD((x) => (t ? fromTemplate(t, { ...x, template_key: key }) : { ...x, template_key: "" }));
   };
   const pickContact = (id: string) => {
@@ -203,7 +207,29 @@ export function OfferBuilder(p: OfferBuilderProps) {
     return list.slice(0, 80);
   }, [contacts, q]);
 
-  const t = totals(d.items, num(d.discount), d.vat_mode);
+  // ДДС режимът: докато не е избран на ръка, върви по същото правило като на сървъра
+  // (услуга за фирма → без ДДС; обучение → с ДДС; старата оферта пази своя).
+  const izbranShablon = p.templates.find((x) => x.key === d.template_key) ?? null;
+  const stara = isTemplate ? p.initialTemplate : p.initialOffer;
+  const rezhim = rezhimNaOfertata({
+    explicit: vatRachno ? d.vat_mode : null,
+    existing: stara ? { vat_mode: stara.vat_mode, items: stara.items } : null,
+    template: !isTemplate && izbranShablon ? { vat_mode: izbranShablon.vat_mode, items: izbranShablon.items } : null,
+    items: d.items,
+  });
+  const vatMode: VatMode = rezhim.vat_mode;
+  // „за сравнение“ влиза само модул, чиято цена се чете в същия ДДС режим (сървърът отказва другите);
+  // собственикът праща режима изрично, затова при него минава и модул от същия вид като редовете
+  const redoveZaSravnenie = p.canVat === false ? [] : d.items;
+  const pasva = (key: string) => altPasvaNaDds(key, vatMode, redoveZaSravnenie);
+  const alts = d.alternatives.filter(pasva);
+  const zapisaniAlts = (p.initialOffer?.content.alternatives ?? []).map((a) => a.key);
+  // ред „за сравнение“, записан с цена за тази оферта (сайт за 3 000 €), се праща цял: каталогът няма неговата цена
+  const zapisaniAltRedove = new Map((p.initialOffer?.content.alternatives ?? []).map((a) => [a.key, a] as const));
+  // ред с цена от каталога или шаблона, казана в другия режим (услуга за фирма „с ДДС“ или обучение „без ДДС“)
+  const sChuzhdaCena = d.items.filter((i) => rezhim.konflikt.includes(i.key));
+  const staraSamoEli = !isTemplate && vatMode === "incl" && samoNeutralniRedove(p.initialOffer?.items ?? []);
+  const t = totals(d.items, num(d.discount), vatMode);
   const missingPrice = d.items.filter((i) => i.price === null || i.price === undefined);
 
   const payload = isTemplate
@@ -221,7 +247,7 @@ export function OfferBuilder(p: OfferBuilderProps) {
           terms: toLines(d.terms),
           ps: d.ps || undefined,
         },
-        vat_mode: d.vat_mode,
+        vat_mode: vatMode,
         active: d.active,
         sort_order: num(d.sort_order) ?? 50,
       }
@@ -245,10 +271,17 @@ export function OfferBuilder(p: OfferBuilderProps) {
         discount: p.canDiscount === false ? undefined : num(d.discount),
         discount_note: p.canDiscount === false ? undefined : d.discount_note || undefined,
         valid_days: num(d.valid_days) ?? undefined,
-        vat_mode: p.canVat === false ? undefined : d.vat_mode,
+        // собственикът праща режима, който вижда в менюто; за продавача решава сървърът по същото правило
+        vat_mode: p.canVat === false ? undefined : vatMode,
         notes: d.notes || undefined,
         // при промяна без пипане поправките по алтернативите (от асистента) се пазят: пращаме ги само ако списъкът е сменен
-        alternatives: sameKeys(d.alternatives, (p.initialOffer?.content.alternatives ?? []).map((a) => a.key)) && p.initialOffer ? undefined : d.alternatives.map((key) => ({ key })),
+        alternatives:
+          sameKeys(d.alternatives, zapisaniAlts) && p.initialOffer
+            ? undefined
+            : alts.map((key) => {
+                const z = zapisaniAltRedove.get(key);
+                return z ? itemPayload(z) : { key };
+              }),
         about: d.about,
       };
 
@@ -474,14 +507,14 @@ export function OfferBuilder(p: OfferBuilderProps) {
               </span>
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 {p.modules
-                  .filter((m) => m.price !== null && m.key !== "custom" && !d.items.some((i) => i.key === m.key))
+                  .filter((m) => m.price !== null && m.key !== "custom" && !d.items.some((i) => i.key === m.key) && pasva(m.key))
                   .map((m) => (
                     <label key={m.key} className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         checked={d.alternatives.includes(m.key)}
-                        disabled={!d.alternatives.includes(m.key) && d.alternatives.length >= 4}
-                        onChange={(e) => set("alternatives", e.target.checked ? [...d.alternatives, m.key] : d.alternatives.filter((k) => k !== m.key))}
+                        disabled={!d.alternatives.includes(m.key) && alts.length >= 4}
+                        onChange={(e) => set("alternatives", e.target.checked ? [...alts, m.key] : d.alternatives.filter((k) => k !== m.key))}
                       />
                       {m.title} · {fmtEur(m.price)}
                     </label>
@@ -507,7 +540,14 @@ export function OfferBuilder(p: OfferBuilderProps) {
             )}
             {p.canVat !== false && (
               <Field label="ДДС">
-                <select value={d.vat_mode} onChange={(e) => set("vat_mode", e.target.value as VatMode)} className={inputCls}>
+                <select
+                  value={vatMode}
+                  onChange={(e) => {
+                    setVatRachno(true);
+                    set("vat_mode", e.target.value as VatMode);
+                  }}
+                  className={inputCls}
+                >
                   <option value="incl">цените са с ДДС</option>
                   <option value="excl">цените са без ДДС (+20 %)</option>
                   <option value="none">без ред за ДДС</option>
@@ -533,12 +573,20 @@ export function OfferBuilder(p: OfferBuilderProps) {
             {missingPrice.length > 0 && !isTemplate && (
               <span className="text-amber-300">⚠ без цена: {missingPrice.map((m) => m.title).join(", ")} — цената я дава Ивайло</span>
             )}
+            {sChuzhdaCena.length > 0 && (
+              <span className="text-amber-300">
+                ⚠ {sChuzhdaCena.map((m) => m.title).join(", ")}:{" "}
+                {staraSamoEli
+                  ? "тази оферта е само с Ели и е с ДДС. Направи нова оферта с двете: там цените са без ДДС."
+                  : `цената е ${vatMode === "incl" ? "без ДДС, а офертата е с ДДС" : "с ДДС, а офертата е без ДДС"}. Направи отделна оферта.`}
+              </span>
+            )}
           </div>
 
           {state?.error && <p className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{state.error}</p>}
 
           <div className="flex items-center gap-2">
-            <button type="submit" disabled={pending || d.items.length === 0} className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:opacity-60">
+            <button type="submit" disabled={pending || d.items.length === 0 || (!isTemplate && missingPrice.length > 0)} className="rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-emerald-400 disabled:opacity-60">
               {pending ? "Записва се…" : isTemplate ? "Запази шаблона" : p.initialOffer ? "Запази промените" : "Създай офертата (чернова + PDF)"}
             </button>
             {p.onClose && (
@@ -567,7 +615,8 @@ function itemPayload(i: OfferItem) {
     not_included: i.not_included && i.not_included.length > 0 ? i.not_included : undefined,
     price: i.price ?? null,
     unit: i.unit,
-    setup_price: i.setup_price ?? null,
+    // празно поле = без инсталация (0), не „вземи от каталога“: сървърът записва това, което се вижда тук
+    setup_price: i.setup_price ?? 0,
     setup_label: i.setup_label || undefined,
     qty: i.qty ?? 1,
     note: i.note || undefined,

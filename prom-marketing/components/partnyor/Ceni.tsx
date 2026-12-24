@@ -1,4 +1,4 @@
-import { DNI_ZAKRILA, KOMISIONA, KOMISIONA_POVISHENA, MIN_CENA, PAKETI, PRAG_POVISHENA, START, USLUGI, VAPROSI, evro, komisiona, type Usluga } from "@/lib/site/targovci";
+import { DNI_ZAKRILA, KOMISIONA, KOMISIONA_POVISHENA, MIN_CENA, PAKETI, PRAG_POVISHENA, START, TAKSA_MARKETING, USLUGI, VAPROSI, evro, komisiona, type Usluga } from "@/lib/site/targovci";
 import { KOI_VARIANT, SAOBSHTENIE_VARIANT_2, VAPROSI_NUZHDA, imeNaUsluga, zaPartnyor } from "@/lib/partnyor/narachnik";
 import { KopiraiViber } from "./ui";
 
@@ -25,7 +25,9 @@ function Red({ ime, children }: { ime: string; children: React.ReactNode }) {
 
 /** Картата на един вариант на стартовия пакет: какво е, колко трае, нивата и твоите %. */
 function Paket({ u, nomer }: { u: Usluga; nomer: number }) {
-  const podrazhka = u.mesechno;
+  const mesechno = u.mesechno;
+  // Само маркетингът има такса (mesechnoKakvo); при другия вариант месечното е поддръжката.
+  const sTaksa = Boolean(u.mesechnoKakvo);
   return (
     <div className={`pt-item${nomer === 1 ? " hot" : ""}`}>
       <span className="pt-muted" style={{ fontSize: 13 }}>
@@ -42,7 +44,7 @@ function Paket({ u, nomer }: { u: Usluga; nomer: number }) {
         <tbody>
           <Red ime="⏱ Колко трае">{u.srok}</Red>
           {u.obuchenie && <Red ime="🎓 Обучението">{u.obuchenie}</Red>}
-          <Red ime="💶 Цената, еднократно">
+          <Red ime={sTaksa ? "💶 Инсталацията, еднократно" : "💶 Цената, еднократно"}>
             {u.niva?.map((n) => (
               <div key={n.suma} style={{ marginBottom: 8 }}>
                 <b>{evro(n.suma)}</b> <span className="pt-muted">{n.koga}</span>
@@ -56,8 +58,9 @@ function Paket({ u, nomer }: { u: Usluga; nomer: number }) {
           <Red ime="💳 Плащане">{u.plashtane}. Процента си взимаш от двете части.</Red>
           <Red ime="🔁 После, на месец">
             <div>AI планът: 20–100 €, плаща се направо на ChatGPT или Claude. От него комисионна няма.</div>
+            {sTaksa && <div style={{ marginTop: 4 }}>Рекламният бюджет е на клиента и той го плаща направо на рекламната платформа.</div>}
             <div style={{ marginTop: 4 }}>
-              Поддръжката на системата: {evro(podrazhka)}. <span style={ZELENO}>ти: {evro(komisiona(podrazhka))} на месец</span>, докато клиентът плаща.
+              {sTaksa ? "Такса за маркетинга" : "Поддръжката на системата"}: {evro(mesechno)} на месец · <span style={ZELENO}>ти: {evro(komisiona(mesechno))} на месец</span>, докато клиентът плаща.
             </div>
           </Red>
         </tbody>
@@ -79,7 +82,7 @@ export function Ceni() {
           Всички цени са без ДДС. Под {evro(MIN_CENA)} не продаваме. Нагоре вдигаш свободно и твоите проценти растат с цената.
         </p>
         <p>
-          Стартовият пакет има <b>2 варианта</b>. Цената и плащането са едни и същи. Разликата е кой върши работата: в първия учим собственика и екипа, във втория маркетинга го правим ние, а собственикът само снима и одобрява.
+          Стартовият пакет има <b>2 варианта</b>. Започват от една и съща сума, {evro(MIN_CENA)}, и се плащат на 2 части. В първия учим собственика и екипа. Във втория маркетинга го правим ние, а собственикът само снима и одобрява. При „Маркетинг с AI“ тази сума е инсталацията и после има такса {evro(TAKSA_MARKETING)} на месец.
         </p>
 
         {PAKETI.map((u, i) => (
@@ -100,11 +103,11 @@ export function Ceni() {
           </div>
           <div className="pt-q">
             <b>Ако те питат „Еднократно ли е?“</b>
-            <div>Да. Цената от {evro(MIN_CENA)} е за изработката и обучението и се плаща на 2 части. И при двата варианта е същата.</div>
+            <div>Цената от {evro(MIN_CENA)} е еднократна и се плаща на 2 части. При „AI автоматизация на бизнеса“ тя е за изработката и обучението. При „Маркетинг с AI“ е за инсталацията, а за маркетинга има месечна такса.</div>
           </div>
           <div className="pt-q">
             <b>Ако те питат „После на месец има ли нещо?“</b>
-            <div>Да, две неща: AI планът 20–100 € към платформата и поддръжката {evro(podrazhka)} към нас.</div>
+            <div>Да. AI планът е 20–100 € и се плаща към платформата. Към нас при „AI автоматизация на бизнеса“ е поддръжката, {evro(podrazhka)} на месец. При „Маркетинг с AI“ е таксата за маркетинга, {evro(TAKSA_MARKETING)} на месец, а рекламният бюджет се плаща отделно на рекламната платформа.</div>
           </div>
           <div className="pt-q">
             <b>📲 Готово съобщение за клиента, за втория вариант</b>
@@ -130,7 +133,7 @@ export function Ceni() {
         ))}
 
         <p className="pt-muted" style={{ marginBottom: 0 }}>
-          Твоите %: {pct(KOMISIONA)} от всяко плащане, от {PRAG_POVISHENA}-ата платена сделка {pct(KOMISIONA_POVISHENA)}. Иска ли клиентът по-евтино, махаме нещо от обхвата и цената остава от{" "}
+          Твоите %: {pct(KOMISIONA)} от всяко плащане, от {PRAG_POVISHENA}-ата платена сделка {pct(KOMISIONA_POVISHENA)}. От месечното винаги {pct(KOMISIONA)}. Иска ли клиентът по-евтино, махаме нещо от обхвата и цената остава от{" "}
           {evro(MIN_CENA)}.
         </p>
       </section>

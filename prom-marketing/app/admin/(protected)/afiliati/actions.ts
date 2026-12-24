@@ -67,7 +67,7 @@ export async function korekcia(_: Otgovor | null, fd: FormData): Promise<Otgovor
   const id = pole(fd, "id", 40);
   const baza = chislo(fd, "baza");
   const procent = chislo(fd, "procent");
-  if (!ID.test(id) || baza === undefined || procent === undefined || (procent ?? 0) > 100) return { ok: false, tekst: "Напиши число, например 1500 и 10." };
+  if (!ID.test(id) || baza === undefined || procent === undefined || (procent ?? 0) > 100) return { ok: false, tekst: "Напиши число, например 2500 и 10." };
   const { error } = await createServiceClient().from("afiliat_klienti").update({ baza_eur: baza, procent: procent == null ? null : procent / 100 }).eq("id", id);
   return error ? PAK : gotovo("Записано.");
 }

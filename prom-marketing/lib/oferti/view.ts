@@ -19,6 +19,7 @@ import {
   withUnit,
   type CompareTable,
   type Totals,
+  setupKratko,
 } from "./smetki";
 import { kamVie, kamVieAll } from "./vie";
 
@@ -205,7 +206,7 @@ export function viewModel(offer: OfferFull): OfferView {
 /** Кратко описание за Telegram/CRM: редовете + общото. */
 export function shortSummary(v: OfferView): string {
   const rows = v.items.map((i) => {
-    const setup = i.setup_price ? ` + ${fmtEur(i.setup_price)} внедряване` : "";
+    const setup = i.setup_price ? ` + ${fmtEur(i.setup_price)} ${setupKratko(i.setup_label)}` : "";
     return `• ${i.title} — ${withUnit(fmtEur(i.price), i.unit)}${setup}`;
   });
   const tot: string[] = [];

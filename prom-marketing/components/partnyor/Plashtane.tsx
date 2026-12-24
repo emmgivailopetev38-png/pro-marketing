@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { USLUGI, evro } from "@/lib/site/targovci";
+import { MIN_CENA, USLUGI, evro } from "@/lib/site/targovci";
 import { imeNaUsluga } from "@/lib/partnyor/narachnik";
 import { PLASHTANE_VID, type PlashtaneVid } from "@/lib/partnyor/rules";
 import type { PartnerLead } from "@/lib/partnyor/types";
@@ -15,6 +15,8 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
   const [vid, setVid] = useState<PlashtaneVid>("proforma");
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const u = USLUGI.find((x) => x.id === f.usluga);
+  // Маркетингът е инсталация + месечна такса; сумата в полето е само инсталацията.
+  const sTaksa = Boolean(u?.mesechnoKakvo);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,16 +64,16 @@ export function Plashtane({ lead, api, onDone }: { lead: PartnerLead; api: Retur
       </select>
       {u && (
         <p className="pt-muted" style={{ margin: "4px 0 0" }}>
-          Цена: {u.ot ? "от " : ""}
+          {sTaksa ? "Инсталация" : "Цена"}: {u.ot ? "от " : ""}
           {evro(u.cena)} без ДДС{u.primer ? ", по оферта" : ""}
-          {u.mesechno ? ` · после поддръжка ${evro(u.mesechno)}/мес.` : ""}
+          {u.mesechno ? ` · после ${sTaksa ? "такса" : "поддръжка"} ${evro(u.mesechno)} на месец` : ""}
         </p>
       )}
       <p className="pt-muted" style={{ margin: "4px 0 0" }}>
-        Пишеш цялата цена. Ивайло прави първата проформа за 50 %, другите 50 % са след свършената работа.
+        {sTaksa ? "Пишеш цялата инсталация, без месечната такса." : "Пишеш цялата цена."} Ивайло прави първата проформа за 50 %, другите 50 % са след свършената работа.
       </p>
-      <label className="pt-lbl">Цената на сделката в евро, без ДДС *</label>
-      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder="напр. 1 500" />
+      <label className="pt-lbl">{sTaksa ? "Инсталацията в евро, без ДДС *" : "Цената на сделката в евро, без ДДС *"}</label>
+      <input className="pt-in" required inputMode="decimal" value={f.suma} onChange={set("suma")} placeholder={`напр. ${evro(MIN_CENA).replace(" €", "")}`} />
       <label className="pt-lbl">Бележка за Ивайло</label>
       <textarea className="pt-ta" maxLength={2000} value={f.note} onChange={set("note")} />
       <button className="pt-b go full" style={{ marginTop: 10 }} disabled={!!api.busy}>

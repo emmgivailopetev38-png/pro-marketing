@@ -19,7 +19,7 @@ import {
   type SellerKey,
   type VatMode,
 } from "./katalog";
-import { buildAlternatives, buildItems, cleanSections, mergeItems, niceCompany, niceName, offerTitle, summaryLines, totals, validUntilIso, type ItemInput } from "./smetki";
+import { altPasvaNaDds, buildAlternatives, buildItems, cleanSections, mergeItems, niceCompany, paziStaroto, paziVnoskite, rezhimNaOfertata, samoNeutralniRedove, niceName, offerTitle, summaryLines, totals, validUntilIso, type ItemInput } from "./smetki";
 import { emailList } from "./schema";
 import { newToken } from "./token";
 import { offerUrl, shortSummary, viewModel, type OfferContactLite, type OfferFull, type OfferView } from "./view";
@@ -202,7 +202,11 @@ export async function saveTemplate(input: TemplateInput, actor: string): Promise
     description: (input.description ?? existing?.description ?? "").trim(),
     items: items ?? existing?.items ?? [],
     content: { ...(existing?.content ?? {}), ...(input.content ?? {}) },
-    vat_mode: input.vat_mode ?? existing?.vat_mode ?? "incl",
+    vat_mode: rezhimNaOfertata({
+      explicit: input.vat_mode,
+      existing: existing ? { vat_mode: existing.vat_mode, items: existing.items } : null,
+      items: items ?? existing?.items ?? [],
+    }).vat_mode,
     active: input.active ?? existing?.active ?? true,
     sort_order: input.sort_order ?? existing?.sort_order ?? 99,
     updated_by: actor,
@@ -316,24 +320,31 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
   // 3. шаблонът и редовете
   const template = input.template_key ? await getTemplate(input.template_key) : null;
   if (input.template_key && !template) return fail(`няма шаблон „${input.template_key}“`);
+  if (existing && template && input.items_mode === "merge") {
+    return fail("items_mode „merge“ не върви с template_key: поправките по редовете на офертата се подават без шаблон");
+  }
   let itemInputs: ItemInput[];
   if (existing && !template && input.items_mode === "merge" && input.items && input.items.length > 0) {
-    itemInputs = mergeItems(existing.items.map(templateItemInput), input.items);
+    itemInputs = mergeItems(existing.items.map(existingItemInput), input.items);
   } else if (input.items && input.items.length > 0) {
     if (template) {
-      // поправките за човека върху редовете на шаблона: същият key → сливане, нов key → добавя се
+      // поправките за човека върху редовете на шаблона: същият key → сливане, нов key → добавя се.
+      // Ред, който го има и в старата оферта: неказаните цена и инсталация остават нейните, не идват от шаблона.
+      // (Шаблон без подадени редове прави офертата наново, с цените на шаблона.)
       const byKey = new Map(template.items.map((t) => [t.key, t]));
-      itemInputs = input.items.map((i) => {
+      const redove = existing ? paziStaroto(existing.items, input.items) : input.items;
+      itemInputs = redove.map((i) => {
         const base = byKey.get(i.key);
         return base ? { ...templateItemInput(base), ...stripUndefined(i) } : i;
       });
     } else {
-      itemInputs = input.items;
+      // пълен нов списък за стара оферта: неказаните цена и инсталация остават както са били, не идват от каталога
+      itemInputs = existing ? paziStaroto(existing.items, input.items) : input.items;
     }
   } else if (template) {
     itemInputs = template.items.map(templateItemInput);
   } else if (existing) {
-    itemInputs = existing.items.map(templateItemInput);
+    itemInputs = existing.items.map(existingItemInput);
   } else {
     return fail("офертата иска модули (items) или шаблон (template_key)");
   }
@@ -341,7 +352,25 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
   itemInputs = itemInputs.filter((i) => !i.remove);
   const built = buildItems(itemInputs);
   if (built.errors.length > 0) return fail(built.errors.join("; "), built.errors);
-  const items = built.items;
+  // стар ред с непроменена цена пази и вноските си (каталогът вече е с друга цена)
+  const items = existing ? paziVnoskite(existing.items, built.items) : built.items;
+  // ДДС режимът: по това, в кой режим е казана цената на всеки ред (виж rezhimNaOfertata)
+  const rezhim = rezhimNaOfertata({
+    explicit: input.vat_mode,
+    existing: existing ? { vat_mode: existing.vat_mode, items: existing.items } : null,
+    template: template ? { vat_mode: template.vat_mode, items: template.items } : null,
+    items,
+  });
+  const vat_mode: VatMode = rezhim.vat_mode;
+  // Цена от каталога или шаблона, казана в другия режим, не влиза тихо. Изрично избран режим (собственикът) я пуска.
+  if (!input.vat_mode && rezhim.konflikt.length > 0) {
+    const koi = items.filter((i) => rezhim.konflikt.includes(i.key)).map((i) => `„${i.title}“`).join(", ");
+    const msg =
+      vat_mode === "incl" && existing && samoNeutralniRedove(existing.items)
+        ? `${koi}: тази оферта е само с Ели и е с ДДС. Направи нова оферта с двете: там цените са без ДДС.`
+        : `${koi}: цената е ${vat_mode === "incl" ? "без ДДС, а офертата е с ДДС" : "с ДДС, а офертата е без ДДС"}. Цени с ДДС и цени без ДДС не вървят в една оферта: направи отделна.`;
+    return fail(msg, [msg]);
+  }
 
   // 3а. модулите „за сравнение“ — не влизат в сумата; ред, който вече е в офертата, отпада оттам
   const mainKeys = items.map((i) => i.key);
@@ -349,9 +378,22 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
   if (input.alternatives !== undefined) {
     const alt = buildAlternatives(input.alternatives, mainKeys);
     if (alt.errors.length > 0) return fail(alt.errors.join("; "), alt.errors);
-    alternatives = alt.items;
+    // редът за ДДС е един за цялата оферта: модул с цена в другия режим не влиза „за сравнение“.
+    // Изрично избран режим (собственикът) пуска и модул от същия вид като редовете на офертата.
+    const drugRezhim = alt.items.filter((a) => !altPasvaNaDds(a.key, vat_mode, input.vat_mode ? items : []));
+    if (drugRezhim.length > 0) {
+      const msg = `${drugRezhim.map((a) => `„${a.title}“`).join(", ")} не може да е „за сравнение“ в тази оферта: цената е ${vat_mode === "incl" ? "без ДДС, а офертата е с ДДС" : "с ДДС, а офертата е без ДДС"}. Направи отделна оферта.`;
+      return fail(msg, [msg]);
+    }
+    // ред „за сравнение“ със старата си цена пази и вноските си
+    alternatives = paziVnoskite(existing?.content.alternatives ?? [], alt.items);
   } else {
-    alternatives = (existing?.content.alternatives ?? template?.content.alternatives ?? []).filter((a) => !mainKeys.includes(a.key));
+    // записаните в офертата остават, докато режимът ѝ е същият; при сменен режим и за тези от шаблона: само които му пасват
+    const zapisani = existing?.content.alternatives;
+    alternatives =
+      zapisani && existing!.vat_mode === vat_mode
+        ? zapisani.filter((a) => !mainKeys.includes(a.key))
+        : (zapisani ?? template?.content.alternatives ?? []).filter((a) => !mainKeys.includes(a.key) && altPasvaNaDds(a.key, vat_mode, items));
   }
   const sections = cleanSections(input.sections ?? existing?.content.sections ?? template?.content.sections);
   const about = input.about ?? existing?.content.about ?? template?.content.about ?? false;
@@ -379,7 +421,6 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
     about: about ? true : undefined,
     sections: sections.length > 0 ? sections : undefined,
   };
-  const vat_mode: VatMode = input.vat_mode ?? existing?.vat_mode ?? template?.vat_mode ?? "incl";
   const discount = input.discount === undefined ? (existing?.discount ?? null) : input.discount;
   const discount_note = input.discount_note ?? existing?.discount_note ?? null;
   const valid_until = input.valid_until ?? (input.valid_days || !existing ? validUntilIso(input.valid_days ?? 14) : existing.valid_until);
@@ -453,6 +494,11 @@ function pick(...vals: Array<string | undefined>): string | undefined {
 
 function stripUndefined<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)) as Partial<T>;
+}
+
+/** Ред от СТАРА оферта: липсващата инсталация значи „няма“, не „вземи от каталога“ (виж paziStaroto). */
+function existingItemInput(i: OfferItem): ItemInput {
+  return { ...templateItemInput(i), setup_price: i.setup_price ?? 0 };
 }
 
 function templateItemInput(i: OfferItem): ItemInput {

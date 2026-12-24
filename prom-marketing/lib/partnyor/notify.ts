@@ -33,6 +33,8 @@ export function tgIskane(p: PartnerRow, l: PartnerLead, kind: "demo_request" | "
 
 export function tgPlashtane(p: PartnerRow, l: PartnerLead, d: PlashtaneIskane) {
   const u = USLUGI.find((x) => x.id === d.usluga);
+  // Маркетингът има и месечна такса: Ивайло трябва да я фактурира отделно.
+  const taksa = u?.mesechnoKakvo ? ` · и такса ${evro(u.mesechno)}/мес` : "";
   const redove = [
     `💳 <b>${escapeHtml(p.full_name)}</b> иска ${escapeHtml(PLASHTANE_VID[d.vid])}:`,
     `Фирма: <b>${escapeHtml(d.firma)}</b>`,
@@ -40,7 +42,7 @@ export function tgPlashtane(p: PartnerRow, l: PartnerLead, d: PlashtaneIskane) {
     `Адрес: ${escapeHtml(d.adres || "—")}`,
     `Имейл: ${escapeHtml(d.email || "—")} · Тел.: ${escapeHtml(l.phone || "—")}`,
     `Услуга: ${escapeHtml(u?.ime ?? d.usluga)}`,
-    `Цена: <b>${escapeHtml(evro(d.suma))}</b> без ДДС · първата проформа 50 % = ${escapeHtml(evro(Math.round(d.suma * 50) / 100))}`,
+    `Цена: <b>${escapeHtml(evro(d.suma))}</b> без ДДС · първата проформа 50 % = ${escapeHtml(evro(Math.round(d.suma * 50) / 100))}${escapeHtml(taksa)}`,
   ];
   if (d.note) redove.push(`💬 ${escapeHtml(d.note.slice(0, 600))}`);
   return sendTelegram(redove.join("\n"), { ...btn(p), puls: { tema: "pari", vazhnost: "vazhno", zaglavie: `💳 ${p.full_name} иска ${PLASHTANE_VID[d.vid]} · ${d.firma}`.slice(0, 200) } });

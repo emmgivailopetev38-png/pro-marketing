@@ -5,6 +5,14 @@ import { CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import {
   buildAlternatives,
   buildItems,
+  altPasvaNaDds,
+  defaultVatMode,
+  mergeItems,
+  paziStaroto,
+  paziVnoskite,
+  rezhimNaOfertata,
+  samoNeutralniRedove,
+  setupKratko,
   cleanSections,
   compareNote,
   compareTable,
@@ -22,16 +30,305 @@ import {
   validUntilIso,
 } from "./smetki";
 import { newToken } from "./token";
+import { tbiMonthly, tbiSchemeFor } from "@/lib/tbi";
 
 describe("каталогът", () => {
   it("има стълбата с цените от 06.11.2026", () => {
     expect(MODULE_BY_KEY["nivo-1"].price).toBe(3900);
     expect(MODULE_BY_KEY["nivo-2"].price).toBe(6900);
     expect(MODULE_BY_KEY["nivo-3"].price).toBe(9900);
-    expect(MODULE_BY_KEY["nivo-0"].price).toBe(2000);
+    expect(MODULE_BY_KEY["nivo-0"].price).toBe(2500);
     expect(MODULE_BY_KEY["komanden"].price).toBe(7900);
-    expect(MODULE_BY_KEY["eli"]).toMatchObject({ price: 300, unit: "/мес", setup_price: 500 });
+    expect(MODULE_BY_KEY["eli"]).toMatchObject({ price: 300, unit: "/мес", setup_price: 2500 });
     expect(MODULE_BY_KEY["nivo-2"].installments?.map((i) => i.monthly)).toEqual([1211, 632, 344]);
+  });
+  it("маркетингът има цена от 24.12.2026: 2 500 € инсталация и 1 800 € на месец", () => {
+    expect(MODULE_BY_KEY["marketing"]).toMatchObject({ price: 1800, unit: "/мес", setup_price: 2500, setup_label: "инсталация" });
+    expect(MODULE_BY_KEY["marketing"].needs_price).toBeFalsy();
+    const { items, errors } = buildItems([{ key: "marketing" }]);
+    expect(errors).toEqual([]);
+    expect(totals(items, 0, "excl")).toMatchObject({ one_time: 2500, monthly: 1800 });
+    // Услуга за фирма: шаблонът е без ДДС, както цените при търговците. Обученията остават с ДДС.
+    const poKey = (key: string) => DEFAULT_TEMPLATES.find((t) => t.key === key);
+    expect(poKey("marketing")?.vat_mode).toBe("excl");
+    expect(poKey("samoobuchenie")?.vat_mode).toBe("incl");
+    expect(poKey("programa-1")?.vat_mode).toBe("incl");
+  });
+  it("без шаблон: оферта само с услуги за фирма е без ДДС, всичко друго е с ДДС", () => {
+    expect(defaultVatMode([{ key: "marketing" }])).toBe("excl");
+    expect(defaultVatMode([{ key: "sait" }, { key: "avtomatizacia" }, { key: "custom" }])).toBe("excl");
+    expect(defaultVatMode([{ key: "nivo-0" }])).toBe("incl");
+    expect(defaultVatMode([{ key: "programa-1" }, { key: "sait" }])).toBe("incl");
+    expect(defaultVatMode([{ key: "eli" }])).toBe("incl");
+    expect(defaultVatMode([])).toBe("incl");
+    // Ели не решава режима: до услуга за фирма офертата остава без ДДС, до обучение е с ДДС
+    expect(defaultVatMode([{ key: "marketing" }, { key: "eli" }])).toBe("excl");
+    expect(defaultVatMode([{ key: "nivo-2" }, { key: "eli" }])).toBe("incl");
+    expect(defaultVatMode([{ key: "marketing" }, { key: "petevai" }])).toBe("incl");
+  });
+  it("ДДС режимът: решава режимът, в който е казана цената на всеки ред", () => {
+    const r = (key: string, price: number | null = MODULE_BY_KEY[key]?.price ?? null) => ({ key, price });
+    const rez = rezhimNaOfertata;
+    const SH_MARKETING = { vat_mode: "excl" as const, items: [r("marketing")] };
+    const SH_PARI = { vat_mode: "incl" as const, items: [r("nivo-1")] };
+    // казан изрично: печели, а редът с цена в другия режим се показва като предупреждение
+    expect(rez({ explicit: "none", items: [r("marketing")] })).toEqual({ vat_mode: "none", konflikt: [] });
+    expect(rez({ explicit: "incl", template: SH_MARKETING, items: [r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    // нова оферта по шаблон: режимът на шаблона
+    expect(rez({ template: SH_MARKETING, items: [r("marketing")] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ template: SH_PARI, items: [r("nivo-1")] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ template: { vat_mode: "incl", items: [r("eli")] }, items: [r("eli")] }).vat_mode).toBe("incl");
+    expect(rez({ template: { vat_mode: "incl", items: [r("nivo-2"), r("eli")] }, items: [r("eli"), r("nivo-2")] }).vat_mode).toBe("incl");
+    // шаблон, който Ивайло нарочно е направил с друг режим, се уважава за своите редове (и с пипната цена)
+    expect(rez({ template: { vat_mode: "incl", items: [r("custom", 3000)] }, items: [r("custom", 3000)] }).vat_mode).toBe("incl");
+    expect(rez({ template: { vat_mode: "incl", items: [r("custom", 3000)] }, items: [r("custom", 3300)] }).vat_mode).toBe("incl");
+    // старият шаблон „marketing“ в базата (без цена, „с ДДС“): цената идва от каталога и е без ДДС
+    expect(rez({ template: { vat_mode: "incl", items: [r("marketing", null)] }, items: [r("marketing")] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // без шаблон: по цените от каталога
+    expect(rez({ items: [r("marketing")] }).vat_mode).toBe("excl");
+    expect(rez({ items: [r("marketing"), r("eli")] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ items: [r("nivo-0")] }).vat_mode).toBe("incl");
+    expect(rez({ items: [r("eli")] }).vat_mode).toBe("incl");
+    expect(rez({ items: [r("custom", 3000), r("sait", 2500)] }).vat_mode).toBe("excl");
+    expect(rez({ items: [] }).vat_mode).toBe("incl");
+    // услуга за фирма и обучение с каталожни цени в една оферта → конфликт (сървърът отказва, формата предупреждава)
+    expect(rez({ items: [r("nivo-1"), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ template: SH_MARKETING, items: [r("marketing"), r("nivo-1")] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-1"] });
+    expect(rez({ template: SH_PARI, items: [r("nivo-1"), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    // ред с цена, казана за тази оферта, не е конфликт
+    expect(rez({ items: [r("nivo-1"), r("sait", 3000)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ items: [r("nivo-1"), r("marketing", 2000)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // обучение или пакет с ДОГОВОРЕНА цена до маркетинг по каталог: офертата е с ДДС и маркетингът се отказва (не 3 500 → 4 200)
+    expect(rez({ items: [r("nivo-1", 3500), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ items: [r("komanden", 7000), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ template: SH_PARI, items: [r("nivo-1", 3500), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    // обучение с договорена цена в оферта „без ДДС“ също е конфликт: цената му е крайна
+    expect(rez({ template: SH_MARKETING, items: [r("marketing"), r("nivo-1", 3500)] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-1"] });
+    expect(rez({ explicit: "excl", items: [r("nivo-1", 3500)] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-1"] });
+    // шаблон, направен нарочно „без ДДС“ с обучение в него, не се отказва за своите редове
+    expect(rez({ template: { vat_mode: "excl", items: [r("nivo-1"), r("marketing")] }, items: [r("nivo-1"), r("marketing")] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // договорена цена, но инсталацията е от каталога (2 500 € без ДДС) → пак конфликт в оферта „с ДДС“
+    const mk2000 = { key: "marketing", price: 2000, setup_price: MODULE_BY_KEY["marketing"].setup_price };
+    expect(rez({ items: [r("nivo-1"), mk2000] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ items: [r("nivo-1"), { ...mk2000, setup_price: 3000 }] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ items: [r("nivo-1"), { ...mk2000, setup_price: 0 }] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // сама, с договорена цена и каталожна инсталация: услуга за фирма, без ДДС (и при стария шаблон в базата)
+    expect(rez({ items: [mk2000] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ template: { vat_mode: "incl", items: [{ key: "marketing", price: null, setup_price: null }] }, items: [mk2000] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // Ели от шаблон не решава режима: до маркетинг офертата е без ДДС и нищо не се отказва
+    const eli = { key: "eli", price: MODULE_BY_KEY["eli"].price, setup_price: MODULE_BY_KEY["eli"].setup_price };
+    const mkKat = { key: "marketing", price: MODULE_BY_KEY["marketing"].price, setup_price: MODULE_BY_KEY["marketing"].setup_price };
+    expect(rez({ template: { vat_mode: "incl", items: [eli] }, items: [eli, mkKat] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ template: { vat_mode: "incl", items: [eli] }, items: [eli] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ template: { vat_mode: "incl", items: [r("nivo-2"), eli] }, items: [r("nivo-2", 6000), eli] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // сумите: „Пари с AI“ остава 3 900 € крайна цена, маркетингът е 2 500 и 1 800 без ДДС
+    const pari = buildItems([{ key: "nivo-1" }]).items;
+    expect(totals(pari, 0, rez({ template: SH_MARKETING, items: pari }).vat_mode)).toMatchObject({ one_time: 3900, gross: 3900 });
+    const mk = buildItems([{ key: "marketing" }]).items;
+    expect(totals(mk, 0, rez({ existing: SH_PARI, items: mk }).vat_mode)).toMatchObject({ one_time: 2500, monthly: 1800, net: 24100, gross: 28920 });
+  });
+  it("ДДС режимът: старата оферта пази своя, докато в нея стои неин ред", () => {
+    const r = (key: string, price: number | null = MODULE_BY_KEY[key]?.price ?? null) => ({ key, price });
+    const rez = rezhimNaOfertata;
+    const SH_MARKETING = { vat_mode: "excl" as const, items: [r("marketing")] };
+    const N46 = { vat_mode: "incl" as const, items: [r("marketing", 500)] }; // от шаблон „marketing“, преди 24.12
+    const N47 = { vat_mode: "excl" as const, items: [r("marketing", 690)] };
+    const CUSTOM = { vat_mode: "incl" as const, items: [r("custom", 3000)] };
+    // само нов текст или нова цена за нея (формата праща същия шаблон при всяка промяна) → режимът остава
+    expect(rez({ existing: N46, template: SH_MARKETING, items: [r("marketing", 500)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ existing: N46, template: SH_MARKETING, items: [r("marketing", 700)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ existing: N47, items: [r("marketing", 690), r("sait", 3000)] }).vat_mode).toBe("excl");
+    expect(rez({ existing: CUSTOM, items: [r("custom", 3000), r("sait", 2500)] }).vat_mode).toBe("incl");
+    expect(rez({ existing: CUSTOM, items: [r("custom", 4000)] }).vat_mode).toBe("incl");
+    expect(rez({ existing: { vat_mode: "excl", items: [r("eli")] }, template: { vat_mode: "incl", items: [r("eli")] }, items: [r("eli")] }).vat_mode).toBe("excl");
+    // режим, избран на ръка, остава и при следваща промяна от продавач
+    expect(rez({ existing: { vat_mode: "none", items: [r("nivo-1")] }, template: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("nivo-1")] }).vat_mode).toBe("none");
+    expect(rez({ existing: { vat_mode: "incl", items: [r("marketing")] }, template: SH_MARKETING, items: [r("marketing")] }).vat_mode).toBe("incl");
+    // същият шаблон е избран пак, за да дойдат новите му цени → режимът на шаблона (не 2 083 € без ДДС)
+    expect(rez({ existing: N46, template: SH_MARKETING, items: [r("marketing")] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // новата каталожна цена, казана без шаблон → режимът на модула
+    expect(rez({ existing: N46, items: [r("marketing")] }).vat_mode).toBe("excl");
+    // офертата се прави наново по друг шаблон: старият режим не участва
+    expect(rez({ existing: CUSTOM, template: SH_MARKETING, items: [r("marketing")] }).vat_mode).toBe("excl");
+    expect(rez({ existing: CUSTOM, template: SH_MARKETING, items: [r("marketing"), r("eli")] }).vat_mode).toBe("excl");
+    expect(rez({ existing: CUSTOM, template: SH_MARKETING, items: [r("marketing"), r("sait", 3000)] }).vat_mode).toBe("excl");
+    expect(rez({ existing: { vat_mode: "none", items: [r("custom", 900)] }, template: SH_MARKETING, items: [r("marketing")] }).vat_mode).toBe("excl");
+    expect(rez({ existing: N47, template: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("nivo-1")] }).vat_mode).toBe("incl");
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("marketing")] }).vat_mode).toBe("excl");
+    expect(rez({ existing: N47, items: [r("nivo-1")] }).vat_mode).toBe("incl");
+    // друг шаблон, но редът е старият със старата си цена (№ 44: 1 000 € „с ДДС“) → не поскъпва с 20 %
+    expect(rez({ existing: { vat_mode: "incl", items: [r("marketing", 1000)] }, template: SH_MARKETING, items: [r("marketing", 1000)] }).vat_mode).toBe("incl");
+    // нов ред с каталожна цена в другия режим до стар ред → конфликт
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("nivo-1"), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1", 3500)] }, items: [r("nivo-1", 3500), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ existing: N47, items: [r("marketing", 690), r("nivo-1")] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-1"] });
+    expect(rez({ existing: { vat_mode: "incl", items: [r("eli")] }, items: [r("eli"), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    expect(rez({ existing: CUSTOM, items: [r("custom", 3200), r("marketing")] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    // нов маркетинг с договорена цена, но каталожна инсталация, до стар ред „с ДДС“ → конфликт
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("nivo-1"), { key: "marketing", price: 1500, setup_price: 2500 }] })).toEqual({ vat_mode: "incl", konflikt: ["marketing"] });
+    // ново обучение с договорена цена до стар ред „без ДДС“ → конфликт
+    expect(rez({ existing: N47, items: [r("marketing", 690), r("nivo-1", 3500)] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-1"] });
+    // старо обучение в стара оферта „без ДДС“ (режим, избран от Ивайло) не е конфликт
+    expect(rez({ existing: { vat_mode: "excl", items: [r("nivo-1", 3500)] }, items: [r("nivo-1", 3500)] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // с цена, казана за тази оферта, новият ред влиза
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1")] }, items: [r("nivo-1"), r("marketing", 2000)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // оферта „без ред за ДДС“ приема всичко
+    expect(rez({ existing: { vat_mode: "none", items: [r("nivo-1")] }, items: [r("nivo-1"), r("marketing")] })).toEqual({ vat_mode: "none", konflikt: [] });
+    // шаблон (запис на шаблона): старият пази режима си, новият върви по редовете
+    expect(rez({ existing: { vat_mode: "incl", items: [r("marketing", null)] }, items: [r("marketing", null)] }).vat_mode).toBe("incl");
+    expect(rez({ items: [r("sait", null)] }).vat_mode).toBe("excl");
+  });
+  it("за сравнение влиза само модул с цена в режима на офертата", () => {
+    expect(altPasvaNaDds("marketing", "incl")).toBe(false); // 2 500 + 1 800 под „всички цени са с ДДС“ е под минимума
+    expect(altPasvaNaDds("marketing", "excl")).toBe(true);
+    expect(altPasvaNaDds("nivo-1", "excl")).toBe(false); // 3 900 под „цените са без ДДС“ е 4 680
+    expect(altPasvaNaDds("nivo-1", "incl")).toBe(true);
+    expect(altPasvaNaDds("nivo-0", "incl")).toBe(true);
+    expect(altPasvaNaDds("eli", "incl")).toBe(true);
+    expect(altPasvaNaDds("eli", "excl")).toBe(true);
+    expect(altPasvaNaDds("marketing", "none")).toBe(true);
+    expect(altPasvaNaDds("nivo-1", "none")).toBe(true);
+    // режим, избран нарочно за редовете на офертата: модул от същия вид като тях минава
+    expect(altPasvaNaDds("nivo-2", "excl", [{ key: "nivo-1" }])).toBe(true);
+    expect(altPasvaNaDds("marketing", "incl", [{ key: "custom" }, { key: "eli" }])).toBe(true);
+    expect(altPasvaNaDds("nivo-1", "excl", [{ key: "marketing" }])).toBe(false);
+    expect(altPasvaNaDds("marketing", "incl", [{ key: "custom" }, { key: "nivo-1" }])).toBe(false);
+  });
+  it("стара оферта пази цената и инсталацията си: неказаното не идва от каталога", () => {
+    // маркетинг от преди 24.12 без инсталация: каталогът вече има 2 500 €, старата оферта не ги получава
+    const stari = [{ key: "marketing", price: 690, unit: "/мес" as const, setup_price: null }];
+    const bezKazano = paziStaroto(stari, [{ key: "marketing", price: 690 }]);
+    expect(bezKazano).toEqual([{ key: "marketing", price: 690, unit: "/мес", setup_price: 0 }]);
+    expect(totals(buildItems(bezKazano).items, 0, "excl")).toMatchObject({ one_time: 0, monthly: 690 });
+    // без пазенето същият вход взима инсталацията от каталога (нова оферта)
+    expect(totals(buildItems([{ key: "marketing", price: 690 }]).items, 0, "excl")).toMatchObject({ one_time: 2500, monthly: 690 });
+    // само нов текст, без цена: старата цена остава, не идват 1 800 € от каталога
+    const samoTekst = paziStaroto(stari, [{ key: "marketing", title: "Маркетинг за Kosara" }]);
+    expect(totals(buildItems(samoTekst).items, 0, "excl")).toMatchObject({ one_time: 0, monthly: 690 });
+    // № 46: 500 € на месец и 1 000 € инсталация остават и при промяна по същия шаблон
+    const n46 = paziStaroto([{ key: "marketing", price: 500, unit: "/мес" as const, setup_price: 1000, setup_label: "стартиране" }], [{ key: "marketing", price: 700 }]);
+    expect(n46[0]).toMatchObject({ price: 700, setup_price: 1000, setup_label: "стартиране" });
+    // Ниво 0 от преди (2 000 €) не поскъпва на 2 500 €
+    expect(paziStaroto([{ key: "nivo-0", price: 2000, unit: "еднократно" as const }], [{ key: "nivo-0" }])[0].price).toBe(2000);
+    // казана изрично → важи казаното
+    expect(paziStaroto(stari, [{ key: "marketing", setup_price: 2500 }])[0].setup_price).toBe(2500);
+    expect(paziStaroto(stari, [{ key: "marketing", price: 1800 }])[0].price).toBe(1800);
+    // старата инсталация се пази (Ели 500 € от преди)
+    expect(paziStaroto([{ key: "eli", price: 300, unit: "/мес" as const, setup_price: 500 }], [{ key: "eli" }])[0]).toMatchObject({ price: 300, setup_price: 500 });
+    // нов ред върви по каталога
+    expect(paziStaroto(stari, [{ key: "eli" }])[0].setup_price).toBeUndefined();
+    // два свободни реда се хващат по заглавие, не по ред: „Поддръжка“ не взима цената на „Сайт“
+    const dvaStari = [
+      { key: "custom", title: "Сайт", price: 3000, unit: "еднократно" as const },
+      { key: "custom", title: "Поддръжка", price: 200, unit: "/мес" as const },
+    ];
+    expect(paziStaroto(dvaStari, [{ key: "custom", title: "Поддръжка" }])[0]).toMatchObject({ price: 200, unit: "/мес", setup_price: 0 });
+    const obratno = paziStaroto(dvaStari, [{ key: "custom", title: "поддръжка " }, { key: "custom", title: "Сайт" }]);
+    expect(obratno.map((x) => [x.price, x.unit])).toEqual([[200, "/мес"], [3000, "еднократно"]]);
+    // свободен ред без еднозначно заглавие не наследява нищо: цената му се казва наново
+    const neyasni = paziStaroto(dvaStari, [{ key: "custom", title: "а" }, { key: "custom", title: "б" }, { key: "custom", title: "в" }]);
+    expect(neyasni.map((x) => x.price)).toEqual([undefined, undefined, undefined]);
+    expect(buildItems(neyasni).errors.length).toBe(3);
+    // свободен ред с друго заглавие е НОВ ред и при един стар: не взима неговата цена, единица, брой и инсталация
+    const hotel = [{ key: "custom", title: "Хотел", price: 2100, unit: "еднократно" as const, setup_price: 400, qty: 2 }];
+    expect(paziStaroto(hotel, [{ key: "custom", title: "Поддръжка", unit: "/мес" }])[0]).toEqual({ key: "custom", title: "Поддръжка", unit: "/мес" });
+    expect(buildItems(paziStaroto(hotel, [{ key: "custom", title: "Поддръжка", unit: "/мес" }])).errors.length).toBe(1);
+    expect(paziStaroto([dvaStari[1]], [{ key: "custom", title: "Сайт", price: 3000 }])[0].unit).toBeUndefined(); // 3 000 € еднократно, не на месец
+    expect(paziStaroto(hotel, [{ key: "custom", title: "Поддръжка", price: 200, unit: "/мес" }])[0]).toEqual({ key: "custom", title: "Поддръжка", price: 200, unit: "/мес" });
+    // първият ред не „изяжда“ стария: „Поддръжка“ без цена си намира своя и след нов „Сайт“
+    expect(paziStaroto([dvaStari[1]], [{ key: "custom", title: "Сайт", price: 3000 }, { key: "custom", title: "Поддръжка" }])[1]).toMatchObject({ price: 200, unit: "/мес" });
+    // същото заглавие → същият ред, наследява
+    expect(paziStaroto(hotel, [{ key: "custom", title: " хотел" }])[0]).toMatchObject({ price: 2100, unit: "еднократно", setup_price: 400, qty: 2 });
+    // единицата върви с цената: № 44 (1 000 € еднократно) не става 1 000 € на месец, когато цената се каже пак
+    const n44 = [{ key: "marketing", price: 1000, unit: "еднократно" as const, setup_price: null }];
+    expect(totals(buildItems(paziStaroto(n44, [{ key: "marketing", price: 1000 }])).items, 0, "incl")).toMatchObject({ one_time: 1000, monthly: 0 });
+    expect(totals(buildItems(paziStaroto(n44, [{ key: "marketing", price: 1200 }])).items, 0, "incl")).toMatchObject({ one_time: 1200, monthly: 0 });
+    // новата каталожна цена идва с единицата от каталога (1 800 € на месец), казаната единица важи винаги
+    expect(totals(buildItems(paziStaroto(n44, [{ key: "marketing", price: 1800, setup_price: 2500 }])).items, 0, "excl")).toMatchObject({ one_time: 2500, monthly: 1800 });
+    expect(paziStaroto(n44, [{ key: "marketing", price: 1000, unit: "/мес" }])[0].unit).toBe("/мес");
+    // броят се пази: 3 × „Пари с AI“ не става 1 ×
+    const tri = paziStaroto([{ key: "nivo-1", price: 3900, unit: "еднократно" as const, qty: 3 }], [{ key: "nivo-1", title: "Пари с AI за екипа" }]);
+    expect(totals(buildItems(tri).items, 0, "incl")).toMatchObject({ one_time: 11700 });
+    expect(paziStaroto([{ key: "nivo-1", price: 3900, qty: 3 }], [{ key: "nivo-1", qty: 1 }])[0].qty).toBe(1);
+    // формата праща 0 за празно поле: 0 значи „без инсталация“ и не се брои
+    expect(totals(buildItems([{ key: "marketing", setup_price: 0 }]).items, 0, "excl")).toMatchObject({ one_time: 0, monthly: 1800 });
+  });
+  it("поправки по редовете (merge): свободните редове се познават по заглавието", () => {
+    const dva = [
+      { key: "custom", title: "Чатбот", price: 3000, unit: "еднократно" as const, setup_price: 0 },
+      { key: "custom", title: "Отчети", price: 2500, unit: "еднократно" as const, setup_price: 0 },
+    ];
+    // поправка по втория ред не презаписва първия
+    const cena = mergeItems(dva, [{ key: "custom", title: "Отчети", price: 2800 }]);
+    expect(cena.map((x) => [x.title, x.price])).toEqual([["Чатбот", 3000], ["Отчети", 2800]]);
+    // махане по заглавие маха точния ред; без заглавие при два реда не маха нищо
+    expect(mergeItems(dva, [{ key: "custom", title: "Отчети", remove: true }]).map((x) => x.title)).toEqual(["Чатбот"]);
+    expect(mergeItems(dva, [{ key: "custom", remove: true }]).map((x) => x.title)).toEqual(["Чатбот", "Отчети"]);
+    // ново заглавие до други свободни редове е нов ред (без цена → грешка „няма цена“, старите стоят)
+    const nov = mergeItems(dva, [{ key: "custom", title: "Обучение на екипа", price: 900 }]);
+    expect(nov.map((x) => [x.title, x.price])).toEqual([["Чатбот", 3000], ["Отчети", 2500], ["Обучение на екипа", 900]]);
+    expect(buildItems(mergeItems(dva, [{ key: "custom", title: "Друго" }])).errors.length).toBe(1);
+    // единствен свободен ред се преименува: цената и всичко неказано остават
+    expect(mergeItems([dva[0]], [{ key: "custom", title: "AI чатбот" }])[0]).toMatchObject({ title: "AI чатбот", price: 3000, unit: "еднократно" });
+    expect(mergeItems([dva[0]], [{ key: "custom", remove: true }])).toEqual([]);
+    // другите модули: по key, както досега
+    const eli = [{ key: "eli", title: "Ели", price: 300, unit: "/мес" as const, setup_price: 500 }];
+    expect(mergeItems(eli, [{ key: "eli", title: "Гласов агент" }])[0]).toMatchObject({ title: "Гласов агент", price: 300, setup_price: 500 });
+    expect(mergeItems(eli, [{ key: "sait", price: 3000 }]).map((x) => x.key)).toEqual(["eli", "sait"]);
+    // единицата върви с цената: № 44 (1 000 € еднократно) с новата каталожна цена става 1 800 € на месец, с друга остава еднократно
+    const n44 = [{ key: "marketing", price: 1000, unit: "еднократно" as const, setup_price: 0 }];
+    expect(totals(buildItems(mergeItems(n44, [{ key: "marketing", price: 1800 }])).items, 0, "excl")).toMatchObject({ one_time: 0, monthly: 1800 });
+    expect(totals(buildItems(mergeItems(n44, [{ key: "marketing", price: 1200 }])).items, 0, "incl")).toMatchObject({ one_time: 1200, monthly: 0 });
+    expect(mergeItems(n44, [{ key: "marketing", price: 1800, unit: "еднократно" }])[0].unit).toBe("еднократно");
+  });
+  it("ДДС режимът: стара оферта само с Ели и шаблон „без ДДС“ с обучение", () => {
+    const r = (key: string, price: number | null = MODULE_BY_KEY[key]?.price ?? null) => ({ key, price });
+    const rez = rezhimNaOfertata;
+    expect(samoNeutralniRedove([{ key: "eli" }])).toBe(true);
+    expect(samoNeutralniRedove([{ key: "eli" }, { key: "sait" }])).toBe(false);
+    expect(samoNeutralniRedove([])).toBe(false);
+    const ELI = { vat_mode: "incl" as const, items: [r("eli")] };
+    // услуга за фирма с договорена цена към стара оферта само с Ели: не се чете с ДДС (2 500 → 2 083), отказва се
+    expect(rez({ existing: ELI, items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "incl", konflikt: ["sait"] });
+    expect(rez({ existing: ELI, items: [r("eli"), r("custom", 3000)] })).toEqual({ vat_mode: "incl", konflikt: ["custom"] });
+    // обучение към нея минава (и двете са с ДДС); режим, избран от Ивайло, не се спира
+    expect(rez({ existing: ELI, items: [r("eli"), r("nivo-1")] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ explicit: "incl", existing: ELI, items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // нова оферта с двете излиза без ДДС; стара Ели „без ДДС“ приема услугата
+    expect(rez({ items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ existing: { vat_mode: "excl", items: [r("eli")] }, items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // стара оферта с обучение или със свободен ред „с ДДС“ приема услуга с договорена цена, както досега
+    expect(rez({ existing: { vat_mode: "incl", items: [r("nivo-1"), r("eli")] }, items: [r("nivo-1"), r("eli"), r("sait", 2500)] }).konflikt).toEqual([]);
+    expect(rez({ existing: { vat_mode: "incl", items: [r("custom", 5000)] }, items: [r("custom", 5000), r("sait", 2500)] }).konflikt).toEqual([]);
+    // шаблон, направен нарочно „без ДДС“ с обучение: и с друга цена за човека редът не е конфликт
+    const SH = { vat_mode: "excl" as const, items: [r("nivo-1", 3250)] };
+    expect(rez({ template: SH, items: [r("nivo-1", 3250)] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    expect(rez({ template: SH, items: [r("nivo-1", 3000)] })).toEqual({ vat_mode: "excl", konflikt: [] });
+    // но друго обучение, добавено към него, е конфликт
+    expect(rez({ template: SH, items: [r("nivo-1", 3250), r("nivo-2", 6000)] })).toEqual({ vat_mode: "excl", konflikt: ["nivo-2"] });
+  });
+  it("стар ред с непроменена цена пази вноските си", () => {
+    // Ниво 0 от преди: 2 000 € с 12 × 187 €. Каталогът вече е 2 500 €, затова сам не дава вноски за 2 000 €.
+    const stara = { ...buildItems([{ key: "nivo-0", price: 2000 }]).items[0], installments: [{ term: "12 мес.", monthly: 187 }] };
+    const sashtata = buildItems([{ key: "nivo-0", price: 2000 }]).items;
+    expect(sashtata[0].installments).toBeUndefined();
+    expect(paziVnoskite([stara], sashtata)[0].installments).toEqual([{ term: "12 мес.", monthly: 187 }]);
+    // нова цена → по каталога (12 × 229 € за 2 500 €), старите вноски не се пренасят
+    const nova = buildItems([{ key: "nivo-0" }]).items;
+    expect(paziVnoskite([stara], nova)[0].installments).toEqual(nova[0].installments);
+    expect(paziVnoskite([stara], buildItems([{ key: "nivo-0", price: 2200 }]).items)[0].installments).toBeUndefined();
+    // ред без вноски в старата оферта не получава нищо
+    expect(paziVnoskite(buildItems([{ key: "marketing", price: 690 }]).items, buildItems([{ key: "marketing", price: 690 }]).items)[0].installments).toBeUndefined();
+  });
+  it("еднократната част се казва с името си: „инсталация“ при маркетинга, „внедряване“ при Ели", () => {
+    expect(setupKratko(MODULE_BY_KEY["marketing"].setup_label)).toBe("инсталация");
+    expect(setupKratko(MODULE_BY_KEY["eli"].setup_label)).toBe("внедряване");
+    expect(setupKratko(undefined)).toBe("внедряване");
+    expect(setupKratko("")).toBe("внедряване");
+  });
+  it("вноската на Ниво 0 е по калкулатора на TBI", () => {
+    const { price, installments } = MODULE_BY_KEY["nivo-0"];
+    expect(installments).toEqual([{ term: "12 мес.", monthly: Math.round(tbiMonthly(price!, 12, tbiSchemeFor(price!, 12).apr)) }]);
   });
   it("модулите без цена са обявени — цената е от Ивайло", () => {
     for (const m of MODULES) {
@@ -61,9 +358,9 @@ describe("сумите", () => {
   it("Ели: внедряване + месечно → стойност за година", () => {
     const { items } = buildItems([{ key: "eli" }]);
     const t = totals(items, 0, "incl");
-    expect(t.one_time).toBe(500);
+    expect(t.one_time).toBe(2500);
     expect(t.monthly).toBe(300);
-    expect(t.year_value).toBe(500 + 3600);
+    expect(t.year_value).toBe(2500 + 3600);
   });
   it("отстъпката пада върху еднократното; без еднократно — върху месечното", () => {
     const a = totals(buildItems([{ key: "nivo-2" }]).items, 400, "incl");
@@ -82,11 +379,11 @@ describe("сумите", () => {
 
 describe("сглобяването на редовете", () => {
   it("модул без цена спира офертата с ясна грешка", () => {
-    const r = buildItems([{ key: "marketing" }]);
+    const r = buildItems([{ key: "sait" }]);
     expect(r.items).toHaveLength(0);
     expect(r.errors[0]).toMatch(/Ивайло/);
   });
-  it("маркетинг с цена от Ивайло минава", () => {
+  it("маркетинг с друга цена от Ивайло минава", () => {
     const r = buildItems([{ key: "marketing", price: 450 }]);
     expect(r.errors).toEqual([]);
     expect(r.items[0]).toMatchObject({ price: 450, unit: "/мес" });
@@ -105,7 +402,7 @@ describe("сглобяването на редовете", () => {
     const { items } = buildItems([{ key: "nivo-2" }, { key: "eli" }]);
     expect(offerTitle(items)).toBe("Ниво II · Пари с AI + Ели · гласов AI агент");
     expect(summaryLines(items)[0]).toBe("Ниво II · Пари с AI — 6 900 € еднократно");
-    expect(summaryLines(items)[1]).toMatch(/300 €\/мес \+ 500 €/);
+    expect(summaryLines(items)[1]).toMatch(/300 €\/мес \+ 2 500 €/);
   });
 });
 
@@ -199,7 +496,7 @@ describe("за сравнение — другите нива (11.11.2026)", () 
     expect(items.map((i) => i.price)).toEqual([6900, 9900]);
   });
   it("модул без цена и свободен ред не влизат за сравнение", () => {
-    expect(buildAlternatives([{ key: "marketing" }], []).errors[0]).toMatch(/няма цена/);
+    expect(buildAlternatives([{ key: "sait" }], []).errors[0]).toMatch(/няма цена/);
     expect(buildAlternatives([{ key: "custom", title: "Нещо" }], []).errors[0]).toMatch(/свободен ред/);
     expect(buildAlternatives([{ key: "nyama-takav" }], []).errors[0]).toMatch(/непознат/);
     expect(buildAlternatives([{ key: "marketing", price: 900 }], []).items[0].price).toBe(900);
