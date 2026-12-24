@@ -1,6 +1,7 @@
 import { ORG, abs } from "@/lib/seo/site";
 
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 /* Политика за бисквитките.
 
    Тази страница се сочи от долния колонтитул на целия сайт, но досега
@@ -9,12 +10,12 @@ import { PageSchema } from "@/components/seo/PageSchema";
    Console ги показва първи. Плюс това страницата е и задължителна,
    защото на сайта работят Meta Pixel и PostHog. */
 
-export const metadata = {
+export const metadata = withSocial({
   title: "Политика за бисквитките",
   description:
-    "Какви бисквитки използва promarketing.pw, за какво служат и как да ги управляваш от браузъра си.",
+    "Какви бисквитки ползва promarketing.pw, за какво служат, колко време остават на устройството ти и как да ги изтриеш или блокираш от браузъра.",
   alternates: { canonical: abs("/cookies") },
-};
+});
 
 const updatedAt = "22 декември 2026 г.";
 

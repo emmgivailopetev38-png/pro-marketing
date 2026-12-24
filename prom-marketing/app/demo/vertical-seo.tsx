@@ -4,7 +4,7 @@ import { PM_KLAS } from "@/app/v2/pm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { ORG } from "@/lib/seo/site";
-import { VERTICALS, VERTICAL_SEO, VERTICAL_ORDER, type Vertical } from "./verticals";
+import { SEO_DESC, VERTICALS, VERTICAL_SEO, VERTICAL_ORDER, type Vertical } from "./verticals";
 import st from "./hub.module.css";
 
 /* =====================================================================
@@ -46,7 +46,7 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
           webPageSchema({
             path,
             name: seo.h1,
-            description: v.desc,
+            description: SEO_DESC[slug],
             breadcrumbs: [
               { name: "Живо демо", path: "/demo" },
               { name: v.name, path },

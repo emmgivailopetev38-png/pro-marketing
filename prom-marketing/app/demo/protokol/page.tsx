@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PageSchema } from "@/components/seo/PageSchema";
 import { OBSHTA_FIRMA } from "@/lib/protokol/firmi";
 import { ProtokolStranitsa } from "./_ui/ProtokolStranitsa";
 import { withSocial } from "@/lib/seo/social";
@@ -17,5 +18,10 @@ export const metadata: Metadata = withSocial({
 export const viewport: Viewport = { themeColor: OBSHTA_FIRMA.tema.osnoven, colorScheme: "light" };
 
 export default function ProtokolDemoPage() {
-  return <ProtokolStranitsa firma={OBSHTA_FIRMA} />;
+  return (
+    <>
+      <PageSchema path="/demo/protokol" name={TITLE} description={DESCRIPTION} crumb="Протокол за пожароизвестяване" />
+      <ProtokolStranitsa firma={OBSHTA_FIRMA} />
+    </>
+  );
 }

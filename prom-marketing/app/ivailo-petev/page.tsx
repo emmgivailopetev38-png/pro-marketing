@@ -9,6 +9,7 @@ import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/seo/schema";
+import { withSocial } from "@/lib/seo/social";
 import { GUIDES } from "@/lib/seo/guides";
 import { ORG, PETEVAI, SITE_URL, SOCIAL_PROFILES, abs } from "@/lib/seo/site";
 import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
@@ -32,7 +33,7 @@ const DESCRIPTION =
 const PORTRAIT = "/images/ivailo/IMG_7318.jpeg";
 const PERSON_ID = `${SITE_URL}/#ivailo-petev`;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: abs(PATH) },
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     lastName: "Петев",
     images: [{ url: abs(PORTRAIT), width: 1792, height: 2304, alt: "Ивайло Петев" }],
   },
-};
+});
 
 /** ProfilePage по документацията на Google: mainEntity е човекът. */
 function profileSchema() {

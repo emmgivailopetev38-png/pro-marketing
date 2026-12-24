@@ -1,11 +1,12 @@
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata = {
+export const metadata = withSocial({
   alternates: { canonical: "/terms" },
   title: "Общи условия",
   description:
-    "Общи условия за ползване на уебсайта и услугите на ProMarketing LTD съгласно българското законодателство.",
-};
+    "Общите условия за сайта и услугите на ProMarketing: кой е доставчикът, как се сключва договор, цени, плащане, право на отказ и контакти.",
+});
 
 const updatedAt = "26 май 2026 г.";
 
