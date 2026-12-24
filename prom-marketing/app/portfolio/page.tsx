@@ -36,6 +36,7 @@ import { patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/sit
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { DEMOTA_3D } from "@/lib/site/demota3d";
 import { SISTEMI, VIDEA } from "@/lib/site/portfolio";
+import { PRIZIV } from "@/lib/site/priziv";
 import {
   AVTO_OBSHTO,
   AVTOMATIZACII,
@@ -195,7 +196,7 @@ export default function PortfolioPage() {
               </p>
               <div className="pm-cta-row mt-8">
                 <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                  Избери час · 60 минути <span className="v2-arrow">→</span>
+                  {PRIZIV.buton} <span className="v2-arrow max-sm:hidden" aria-hidden>→</span>
                 </Link>
                 <a href="#klientite" className="v2-btn is-lg">
                   ▶ Чуй клиентите
@@ -562,7 +563,7 @@ export default function PortfolioPage() {
             <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Искаш такова за твоята фирма?{" "}
               <Link href={BOOKING} className="inline-flex min-h-[44px] items-center text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
-                Запази безплатен разговор
+                {PRIZIV.buton}
               </Link>
               . Показваме го с твоите продукти.
             </p>
@@ -668,8 +669,9 @@ export default function PortfolioPage() {
                   60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
                 </p>
                 <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                  Избери час <span className="v2-arrow">→</span>
+                  {PRIZIV.buton} <span className="v2-arrow max-sm:hidden" aria-hidden>→</span>
                 </Link>
+                <p className="text-[16px]" style={{ color: "var(--v2-muted)" }}>{PRIZIV.obeshtanie}</p>
                 <p className="text-[14.5px]" style={{ color: "var(--v2-faint)" }}>
                   Резултатите зависят от фирмата и от работата с нас. Не обещаваме числа, показваме какво вече сме направили.
                 </p>
