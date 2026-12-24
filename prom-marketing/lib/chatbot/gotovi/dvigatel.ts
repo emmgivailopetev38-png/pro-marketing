@@ -77,6 +77,14 @@ const POVECHE_INFO = /(?:повече|pove(?:che|4e))\s+(?:информация|
 const IMA_NE = new RegExp(String.raw`(?:^|[^\p{L}])(?:не|ne)${KRAY}`, "iu");
 const DUMA_ZA_OTKAZ = /повече|никога|спрете|престан|изтри|залич|отпиш|pove(?:che|4e)|nikoga|sprete|prestan|iztri|zali(?:ch|4)|otpi(?:sh|6|s)/iu;
 
+/**
+ * „Не искам имейли, 0888…“: дава телефон и отказва само писмата. С имейл вместо телефон си е отказ,
+ * а „не искам повече имейли“ казва, че вече му пишем, и също остава отказ.
+ */
+const BEZ_PISMA = /^(?:molya )?ne (?:iskame?|jela(?:ya|ia|em)) i?me[yi]li(?: molya)?$/;
+const otkazvaSamoPismata = (kontakt: { telefon?: string; imeil?: string }, tekst: string): boolean =>
+  !!kontakt.telefon && !kontakt.imeil && BEZ_PISMA.test(skelet(tekst));
+
 export function napraviDvigatel(baza: Baza) {
   const podgotveni = baza.namereniya.map(podgotvi);
   const poKluch = new Map<string, Podgotveno>(podgotveni.map((p) => [p.n.kluch, p]));
@@ -195,7 +203,7 @@ export function napraviDvigatel(baza: Baza) {
 
     // „не ми звънете на 0888…“ и „търся работа, тел. 0888…“: важи намерението, а не формата
     const sigurno = red.length > 0 && red[0].tochki >= SIGURNO ? red[0].p : null;
-    const predi = kontakt && sigurno && vazhiPredKontakta(sigurno, tekst) ? sigurno.n.predKontakt : undefined;
+    const predi = kontakt && sigurno && vazhiPredKontakta(sigurno, tekst) && !otkazvaSamoPismata(kontakt, tekst) ? sigurno.n.predKontakt : undefined;
     if (kontakt && !predi) {
       return {
         namerenie: KLUCH_KONTAKT,

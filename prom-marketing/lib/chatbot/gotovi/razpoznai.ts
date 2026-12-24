@@ -56,6 +56,16 @@ const ISKA_NESHTO = /^(?:iska|jela|predpo4ita|moje|dobre|tryabva|ne$)/;
 /** „Не бих искал“ е учтивото „не искам“. */
 const BIH = /^bih(?:me)?$/;
 const USLOVNO: Record<string, string> = { iskal: "iskam", iskala: "iskam", iskali: "iskame", jelal: "jelaya", jelala: "jelaya", jelali: "jelaem" };
+/** „Недейте вечер да ми звъните“: кога, казано между забраната и „да“. Важи само там, не и пред глагола. */
+const KOGA_PRED_DA = new Set(
+  dumi("вечер вечерта сутрин сутринта нощем денем следобед обед сега днес утре често рядко всяка всяко всеки в през неделя събота уикенда почивните празниците седмицата деня нощта без нужда причина повод за напред занапред"),
+);
+/** След „не искам, благодаря“: кани ни, пита или иска друго. „Намерих друг“ и „вече имам“ само обясняват отказа. */
+const KANI_ILI_PITA =
+  /^(?:zv[auy]n(?:ete|i)|obad(?:ete|i)|(?:na)?pi6(?:ete|i)|(?:iz)?prat(?:ete|i)|(?:iz)?pra6ta(?:yte|y)|(?:po)?t[auy]rs(?:ete|i)|kolko|kak|kakvo|kakva|kakvi|kak[auy]v|koga|k[auy]de|koy|koya|za6to|li|ofert\w*|cen[ai]\w*|sre6t\w*|demo|konsultaci\w*|v[auy]pros\w*)$/;
+const ISKA_DRUGO = /^(?:iska\w*|jela\w*|predpo4ita\w*|interesuva\w*|tr(?:ya|ia|a)bva\w*)$/;
+const iskaOshte = (d: string[]): boolean =>
+  d.some((t, i) => KANI_ILI_PITA.test(t) || (ISKA_DRUGO.test(t) && d[i - 1] !== NE && d[i - 2] !== NE));
 /** „Не искам, благодаря“: благодарността накрая не се отрича, а затваря отказа. */
 const UCHTIVO = /^(?:blagodarya|mersi)$/;
 /** „Не искам, благодаря, приятен ден“: след благодарността може да има само сбогуване. */
@@ -221,6 +231,12 @@ function otrichaTova(prozorec: string[], nomer: number[], zaeti: Set<number>, ot
   const vazhi = (i: number): boolean => {
     let j = i + 1;
     while (j < prozorec.length && PALNEZH.has(prozorec[j])) j++;
+    if (sDa && i === ot) {
+      // „недейте вечер да ми звъните“: обстоятелството пред „да“ не сменя какво се забранява
+      let q = j;
+      while (q < prozorec.length && (KOGA_PRED_DA.has(prozorec[q]) || PALNEZH.has(prozorec[q]))) q++;
+      if (prozorec[q] === DA && zaeti.has(q)) j = q;
+    }
     const sled = mesta.filter((m) => m > i);
     // „недейте да ми“: след „да“ във фразата има само местоимение, то трябва да е преди глагола
     return sled.length === 0 || (sled.some((m) => !PALNEZH.has(prozorec[m])) ? zaeti.has(j) : sled[0] < j);
@@ -284,9 +300,10 @@ export function sila(pr: Priznak, { tokeni, nomer }: Izrechenie, stroga: boolean
       sbor += q;
     }
     if (ima && uchtivo) {
-      // „не искам, благодаря, звъннете ми“ продължава с друго
+      // „не искам, благодаря, звъннете ми“ продължава с друго, а „…, благодаря, намерих друг“ само обяснява отказа
       const n = nomer[ot + posledna];
-      if (tokeni.some((t, i) => nomer[i] > n && !SBOGUVANE.has(t))) continue;
+      const ostatak = tokeni.filter((_, i) => nomer[i] > n);
+      if (ostatak.some((t) => !SBOGUVANE.has(t)) && iskaOshte(ostatak)) continue;
       // „не работи линкът, благодаря“ е проблем, а „не знам какво ми трябва, благодаря“ не е „не ми трябва“
       let j = otrichane + 1;
       while (PALNEZH.has(prozorec[j])) j++;
@@ -319,7 +336,7 @@ function ocheni(p: Podgotveno, izr: Izrechenie): number {
 /* „Клиент ми каза не ми звънете повече“, „ако клиентът напише спрете“: чужди думи, а не отказ към нас. */
 const KLIENT = /^(?:klient|pacient|kupuva4|potrebitel|posetitel)\w*$/;
 const NYAKOY = /^(?:4ovek(?:at|a)?|nyakoy|horata?|lii?d\w*)$/;
-const KAZVA = /^(?:kaj(?:e|at)|kaz(?:a|va|vat|aha|al[aio]?)|pi6(?:e|at)|napi6(?:e|at)|napisa(?:ha|l[aio]?)?)$/;
+const KAZVA = /^(?:kaj(?:e|at)|kaz(?:a|va|vat|aha|al[aio]?)|pi6(?:e|at)|pisa(?:ha|l[aio]?)?|napi6(?:e|at)|napisa(?:ha|l[aio]?)?)$/;
 /** За „някой“ само предположение: „някой ми каза да не ви вярвам, спрете“ си е отказ. */
 const BI_KAZAL = /^(?:kaj(?:e|at)|napi6(?:e|at))$/;
 
