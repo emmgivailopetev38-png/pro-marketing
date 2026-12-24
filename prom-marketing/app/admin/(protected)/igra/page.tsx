@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/service";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { IgraGrafiki } from "@/components/admin/viz-ekip/IgraGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -139,6 +141,8 @@ export default async function IgraPage() {
           </Link>
         </p>
       </header>
+
+      <Pazi chast="Топ 5 кандидати">{() => <IgraGrafiki candidates={candidates} />}</Pazi>
 
       <section className="cc-panel p-5">
         <h2 className="mb-3 font-display text-base font-semibold">

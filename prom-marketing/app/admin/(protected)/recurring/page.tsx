@@ -1,6 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { RecurringServiceRow } from "@/lib/crm/types";
 import { RecurringManager, type EnrichedService } from "@/components/admin/RecurringManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { AbonamentiViz } from "@/components/admin/viz-pari/AbonamentiViz";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,8 @@ export default async function RecurringPage() {
           {active} активни от {services.length} · GPS, CRM, поддръжка и др.
         </p>
       </header>
+
+      <Pazi chast="Абонаментите в графики">{() => <AbonamentiViz services={services} />}</Pazi>
 
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         {'💡 „Авто-фактури: ВКЛ" значи Hermes праща месечните фактури автоматично. За приключени клиенти (напр. Borima Trans след май 2026) сложи „ИЗКЛ" — историята остава, но нови фактури не се пращат.'}

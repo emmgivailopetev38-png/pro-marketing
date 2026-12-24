@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Новият /admin · „Реката“ (24.12.2026)
+
+   Трети слой над admin.css (тъмният команден център) и admin-ghl.css (светлият
+   изглед). Двата стари файла не се пипат: по тях продължават гледащите „Демо“,
+   тъмните острови (.cc-stage), /ekip/tablo и /razgovorat.
+
+   Всичко тук е под клас .adm3, който обвивката слага върху корена .admin-v2
+   само за собственика, и под data-tema="tamna|svetla" върху същия корен.
+
+   Два слоя токени:
+   1) новите имена (--adm-*, --viz-*, --reka-*, --iz-*, --top-*, --dno-*) важат
+      навсякъде под .adm3, за да работят обвивката и новите графики;
+   2) старите имена (--color-*, --cc-*, --ghl-*, --tb-*) се пренасочват само извън
+      островите: …:not(:has(.cc-stage)). Внимание: :has() не може да се влага в :has().
+   ========================================================================== */
+
+/* ---------- 1) нови имена · тъмно ----------
+   Вторият избирач: на страница-остров (.cc-stage) обвивката е винаги в тъмните си цветове.
+   Третият: нарисуваните тъмни сцени в „Разговорът“ (skript/Flight, StageScene) остават нощни и в светлото. */
+.adm3[data-tema="tamna"],
+.adm3[data-tema="svetla"]:has(.cc-stage),
+.adm3 :is([style*="#05050e"], [style*="rgb(5, 5, 14)"], [style*="#04040c 72%"], [style*="rgb(4, 4, 12) 72%"]) {
+  color-scheme: dark;
+  --adm-platno: #051a21;
+  --adm-panel: #0c2b35;
+  --adm-povdignato: #153e4b;
+  --adm-posochvane: #184553;
+  --adm-linia: #2a5a6866;
+  --adm-linia-silna: #5f8993;
+  --adm-tekst: #eef7f5;
+  --adm-tekst-2: #b4cdd0;
+  --adm-tekst-3: #93b3b8;
+  --adm-akcent: #3fd0c6;
+  --adm-deistvie: #c5f7ee;
+  --adm-na-deistvie: #062029;
+  --adm-zlato: #ffc04d;
+  --adm-zlato-tekst: #ffc04d;
+  --adm-na-zlato: #2b1c00;
+  --adm-trevoga: #ff7f6b;
+  --adm-trevoga-tekst: #ff9a8a;
+  --adm-trevoga-fon: #4a2a2b;
+  --adm-na-trevoga: #2c0a05;
+  --adm-ok: #7ddc8a;
+  --adm-ok-fon: #1b4a3d;
+  /* добавени: вдлъбнато място в панел, поле за писане, мастило върху плътен цвят */
+  --adm-vdlab: #08222b;
+  --adm-pole: #051a21;
+  --adm-varhu-cviat: #062029;
+  /* добавени: текстове с цвят за старите Tailwind класове (amber, violet, sky, fuchsia) */
+  --adm-red-posochen: #123744;
+  --adm-deistvie-hover: #a5ecdf;
+  --adm-vnimanie: #eda06f;
+  --adm-vnimanie-tekst: #f4b993;
+  --adm-lilav-tekst: #c6adf6;
+  --adm-sin-tekst: #93bdf8;
+  --adm-ciklama-tekst: #eaa6dd;
+  --adm-senka: 0 18px 60px #00131ab0;
+  --adm-shvarc: #031318b8;
+
+  --reka-1: #22b5b0;
+  --reka-2: #58c495;
+  --reka-3: #b3cc6a;
+  --reka-4: #ffc04d;
+  --reka-razhod: #b29d6c;
+  --reka-kapka: #f3fffc;
+  --reka-struya: #ffffff22;
+
+  --dno-1: #07212a;
+  --dno-2: #0a2933;
+  --dno-3: #0d323d;
+  --dno-4: #113c49;
+  --dno-lin: #1f525f80;
+
+  --iz-meta: #4a90f0;
+  --iz-sait: #17a583;
+  --iz-akademia: #a878ee;
+  --iz-cal: #e0713a;
+  --iz-rachno: #86a4aa;
+  --iz-afiliat: #d25cc0;
+  --iz-drugo: #6f8f96;
+
+  --top-0: #133a46;
+  --top-1: #17545f;
+  --top-2: #1a7379;
+  --top-3: #1f9795;
+  --top-4: #4fc3b6;
+  --top-5: #b9f0dd;
+
+  --viz-voda: var(--reka-1);
+  --viz-zlato: var(--adm-zlato);
+  --viz-zlato-linia: #ffc04d;
+  --viz-razhod: var(--reka-razhod);
+  --viz-razhod-linia: #b29d6c;
+  --viz-trevoga: var(--adm-trevoga);
+  --viz-ok: var(--adm-ok);
+  --viz-neutral: #86a4aa;
+  --viz-ink: var(--adm-tekst);
+  --viz-ink-2: var(--adm-tekst-2);
+  --viz-os: var(--adm-tekst-3);
+  --viz-mrezha: var(--adm-linia);
+  --viz-fon: var(--adm-panel);
+}
+
+/* ---------- 1) нови имена · светло ---------- */
+.adm3[data-tema="svetla"] {
+  color-scheme: light;
+  --adm-platno: #dcebeb;
+  --adm-panel: #f6fbfa;
+  --adm-povdignato: #ffffff;
+  --adm-posochvane: #e4f0ef;
+  --adm-linia: #b9d3d480;
+  --adm-linia-silna: #64868e;
+  --adm-tekst: #08303b;
+  --adm-tekst-2: #2c535d;
+  --adm-tekst-3: #3e5f66;
+  --adm-akcent: #006463;
+  --adm-deistvie: #08303b;
+  --adm-na-deistvie: #ffffff;
+  --adm-zlato: #f0a823;
+  --adm-zlato-tekst: #7d4e00;
+  --adm-na-zlato: #2b1c00;
+  --adm-trevoga: #d1452f;
+  --adm-trevoga-tekst: #a42a18;
+  --adm-trevoga-fon: #fbdcd5;
+  --adm-na-trevoga: #ffffff;
+  --adm-ok: #176733;
+  --adm-ok-fon: #cfebd6;
+  --adm-vdlab: #e6f0ef;
+  --adm-pole: #ffffff;
+  --adm-varhu-cviat: #ffffff;
+  --adm-red-posochen: #e4f0ef;
+  --adm-deistvie-hover: #17505f;
+  --adm-vnimanie: #b4572a;
+  --adm-vnimanie-tekst: #8f3f14;
+  --adm-lilav-tekst: #6335b3;
+  --adm-sin-tekst: #1b55b0;
+  --adm-ciklama-tekst: #96277f;
+  --adm-senka: 0 18px 60px #0b3a4640;
+  --adm-shvarc: #0b2f3a66;
+
+  --reka-1: #12938f;
+  --reka-2: #3f9a72;
+  --reka-3: #7f8a2a;
+  --reka-4: #c98a10;
+  --reka-razhod: #a8915a;
+  --reka-kapka: #ffffff;
+  --reka-struya: #ffffff40;
+
+  --dno-1: #d3e7e8;
+  --dno-2: #c7e1e3;
+  --dno-3: #b8d9dc;
+  --dno-4: #a6cfd3;
+  --dno-lin: #8fbcc199;
+
+  --iz-meta: #2169d6;
+  --iz-sait: #0b8f78;
+  --iz-akademia: #8450d8;
+  --iz-cal: #c65a1e;
+  --iz-rachno: #5f7f86;
+  --iz-afiliat: #b8389f;
+  --iz-drugo: #6a868c;
+
+  --top-0: #dfeceb;
+  --top-1: #bfdedd;
+  --top-2: #90c8c6;
+  --top-3: #4fa8a6;
+  --top-4: #17807f;
+  --top-5: #064f52;
+
+  --viz-voda: var(--reka-1);
+  --viz-zlato: var(--adm-zlato);
+  --viz-zlato-linia: #b06f00;
+  --viz-razhod: var(--reka-razhod);
+  --viz-razhod-linia: #857040;
+  --viz-trevoga: var(--adm-trevoga);
+  --viz-ok: var(--adm-ok);
+  --viz-neutral: #5f7f86;
+  --viz-ink: var(--adm-tekst);
+  --viz-ink-2: var(--adm-tekst-2);
+  --viz-os: var(--adm-tekst-3);
+  --viz-mrezha: var(--adm-linia);
+  --viz-fon: var(--adm-panel);
+}
+
+/* ---------- 2) старите имена, само извън островите ----------
+   admin.css и admin-ghl.css задават част от променливите направо върху платното (.cc-bg),
+   затова новите стойности стоят и върху корена (менюто, прозорците), и върху самото платно. */
+.adm3[data-tema]:not(:has(.cc-stage)),
+.adm3[data-tema] .cc-bg:not(:has(.cc-stage)),
+.adm3[data-tema] .cc-bg:not(:has(.cc-stage)) :is([style*="#05050e"], [style*="rgb(5, 5, 14)"], [style*="#04040c 72%"], [style*="rgb(4, 4, 12) 72%"]) {
+  /* повърхности и линии */
+  --color-bg-void: var(--adm-platno);
+  --color-bg-deep: var(--adm-panel);
+  --color-bg-secondary: var(--adm-vdlab);
+  --color-bg-glass: var(--adm-panel);
+  --color-bg-raised: var(--adm-povdignato);
+  --color-bg-hover: var(--adm-posochvane);
+  --color-border-default: var(--adm-linia);
+  --color-border-bright: var(--adm-linia-silna);
+  --color-border-strong: var(--adm-linia-silna);
+  /* текст и акценти */
+  --color-text-primary: var(--adm-tekst);
+  --color-text-secondary: var(--adm-tekst-2);
+  --color-text-tertiary: var(--adm-tekst-3);
+  --color-accent-cyan: var(--adm-akcent);
+  --color-accent-violet: var(--adm-tekst-2);
+  --color-accent-magenta: var(--adm-ciklama-tekst);
+  --color-accent-amber: var(--adm-vnimanie-tekst);
+  --color-accent-red: var(--adm-trevoga-tekst);
+  --color-accent-green: var(--adm-ok);
+  --color-zlato: var(--adm-zlato);
+  --color-zlato-tekst: var(--adm-zlato-tekst);
+  --color-trevoga: var(--adm-trevoga);
+  --color-trevoga-tekst: var(--adm-trevoga-tekst);
+  --color-trevoga-fon: var(--adm-trevoga-fon);
+  --color-ok: var(--adm-ok);
+  --color-ok-fon: var(--adm-ok-fon);
+
+  /* палитрата на командния център: златото вече значи само пари */
+  --cc-gold: var(--adm-zlato-tekst);
+  --cc-gold2: var(--adm-zlato-tekst);
+  --cc-steel: var(--adm-tekst-3);
+  --cc-jade: var(--adm-ok);
+  --cc-ember: var(--adm-trevoga-tekst);
+  --cc-red: var(--adm-trevoga-tekst);
+
+  /* shadcn */
+  --color-background: var(--adm-platno);
+  --color-foreground: var(--adm-tekst);
+  --color-card: var(--adm-panel);
+  --color-card-foreground: var(--adm-tekst);
+  --color-popover: var(--adm-panel);
+  --color-popover-foreground: var(--adm-tekst);
+  --color-primary: var(--adm-deistvie);
+  --color-primary-foreground: var(--adm-na-deistvie);
+  --color-secondary: var(--adm-povdignato);
+  --color-secondary-foreground: var(--adm-tekst);
+  --color-muted: var(--adm-vdlab);
+  --color-muted-foreground: var(--adm-tekst-2);
+  --color-accent: var(--adm-posochvane);
+  --color-accent-foreground: var(--adm-tekst);
+  --color-destructive: var(--adm-trevoga);
+  --color-destructive-foreground: var(--adm-na-trevoga);
+  --color-border: var(--adm-linia);
+  --color-input: var(--adm-linia-silna);
+  --color-ring: var(--adm-akcent);
+
+  /* светлият изглед по GoHighLevel: същите имена, новите цветове */
+  --ghl-canvas: var(--adm-platno);
+  --ghl-surface: var(--adm-panel);
+  --ghl-sunken: var(--adm-vdlab);
+  --ghl-ink: var(--adm-tekst);
+  --ghl-ink-2: var(--adm-tekst-2);
+  --ghl-ink-3: var(--adm-tekst-3);
+  --ghl-line: var(--adm-linia);
+  --ghl-line-strong: var(--adm-linia-silna);
+  --ghl-blue: var(--adm-akcent);
+  --ghl-blue-dark: var(--adm-akcent);
+  --ghl-blue-soft: var(--adm-posochvane);
+  --ghl-green: var(--adm-ok);
+  --ghl-green-ink: var(--adm-ok);
+  --ghl-green-soft: var(--adm-ok-fon);
+  --ghl-red: var(--adm-trevoga);
+  --ghl-red-ink: var(--adm-trevoga-tekst);
+  --ghl-red-soft: var(--adm-trevoga-fon);
+  --ghl-amber: var(--adm-vnimanie);
+  --ghl-amber-ink: var(--adm-vnimanie-tekst);
+  --ghl-amber-soft: var(--adm-trevoga-fon);
+  --ghl-shadow-xs: none;
+  --ghl-shadow-sm: none;
+
+  /* графиките от „Табло“ */
+  --tb-s1: var(--viz-voda);
+  --tb-s2: var(--iz-cal);
+  --tb-good: var(--adm-ok);
+  --tb-good-ink: var(--adm-ok);
+  --tb-warn: var(--adm-vnimanie);
+  --tb-serious: var(--adm-vnimanie);
+  --tb-crit: var(--adm-trevoga);
+  --tb-crit-ink: var(--adm-trevoga-tekst);
+  --tb-neutral: var(--viz-neutral);
+  --tb-track: var(--adm-vdlab);
+  --tb-gap: var(--adm-panel);
+
+  /* шрифтовете: font-display, font-body и font-mono в старите страници дават новия род */
+  --font-display: var(--font-adm), system-ui, sans-serif;
+  --font-body: var(--font-adm), system-ui, sans-serif;
+  --font-mono: var(--font-adm), system-ui, sans-serif;
+  --font-editorial: var(--font-adm-tesen), var(--font-adm), sans-serif;
+  --hud: var(--font-adm), system-ui, sans-serif;
+  --data: var(--font-adm), system-ui, sans-serif;
+
+  /* стъпалата на Tailwind: Sofia Sans е по-дребен от Inter, най-малкото е 13 px */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-lg: 1.1875rem;
+
+  /* „бялото“ на тъмната тема (рамки, разделители, посочване) е цветът на текста */
+  --color-white: var(--adm-tekst);
+}
+
+/* пастелите и плътните цветове на Tailwind, сведени до шест смисъла */
+.adm3[data-tema]:not(:has(.cc-stage)),
+.adm3[data-tema] .cc-bg:not(:has(.cc-stage)),
+.adm3[data-tema] .cc-bg:not(:has(.cc-stage)) :is([style*="#05050e"], [style*="rgb(5, 5, 14)"], [style*="#04040c 72%"], [style*="rgb(4, 4, 12) 72%"]) {
+  --color-emerald-50: var(--adm-ok); --color-emerald-100: var(--adm-ok); --color-emerald-200: var(--adm-ok); --color-emerald-300: var(--adm-ok); --color-emerald-400: var(--adm-ok);
+  --color-emerald-500: var(--adm-ok); --color-emerald-600: var(--adm-ok); --color-emerald-700: var(--adm-ok);
+  --color-green-50: var(--adm-ok); --color-green-100: var(--adm-ok); --color-green-200: var(--adm-ok); --color-green-300: var(--adm-ok); --color-green-400: var(--adm-ok);
+  --color-green-500: var(--adm-ok); --color-green-600: var(--adm-ok); --color-green-700: var(--adm-ok);
+  --color-teal-50: var(--adm-ok); --color-teal-100: var(--adm-ok); --color-teal-200: var(--adm-ok); --color-teal-300: var(--adm-ok); --color-teal-400: var(--adm-ok);
+  --color-teal-500: var(--adm-ok); --color-teal-600: var(--adm-ok); --color-teal-700: var(--adm-ok);
+  --color-lime-50: var(--adm-ok); --color-lime-100: var(--adm-ok); --color-lime-200: var(--adm-ok); --color-lime-300: var(--adm-ok); --color-lime-400: var(--adm-ok);
+  --color-lime-500: var(--adm-ok); --color-lime-600: var(--adm-ok); --color-lime-700: var(--adm-ok);
+  --color-amber-50: var(--adm-vnimanie-tekst); --color-amber-100: var(--adm-vnimanie-tekst); --color-amber-200: var(--adm-vnimanie-tekst); --color-amber-300: var(--adm-vnimanie-tekst); --color-amber-400: var(--adm-vnimanie-tekst);
+  --color-amber-500: var(--adm-vnimanie); --color-amber-600: var(--adm-vnimanie); --color-amber-700: var(--adm-vnimanie);
+  --color-yellow-50: var(--adm-vnimanie-tekst); --color-yellow-100: var(--adm-vnimanie-tekst); --color-yellow-200: var(--adm-vnimanie-tekst); --color-yellow-300: var(--adm-vnimanie-tekst); --color-yellow-400: var(--adm-vnimanie-tekst);
+  --color-yellow-500: var(--adm-vnimanie); --color-yellow-600: var(--adm-vnimanie); --color-yellow-700: var(--adm-vnimanie);
+  --color-orange-50: var(--adm-vnimanie-tekst); --color-orange-100: var(--adm-vnimanie-tekst); --color-orange-200: var(--adm-vnimanie-tekst); --color-orange-300: var(--adm-vnimanie-tekst); --color-orange-400: var(--adm-vnimanie-tekst);
+  --color-orange-500: var(--adm-vnimanie); --color-orange-600: var(--adm-vnimanie); --color-orange-700: var(--adm-vnimanie);
+  --color-red-50: var(--adm-trevoga-tekst); --color-red-100: var(--adm-trevoga-tekst); --color-red-200: var(--adm-trevoga-tekst); --color-red-300: var(--adm-trevoga-tekst); --color-red-400: var(--adm-trevoga-tekst);
+  --color-red-500: var(--adm-trevoga); --color-red-600: var(--adm-trevoga); --color-red-700: var(--adm-trevoga);
+  --color-rose-50: var(--adm-trevoga-tekst); --color-rose-100: var(--adm-trevoga-tekst); --color-rose-200: var(--adm-trevoga-tekst); --color-rose-300: var(--adm-trevoga-tekst); --color-rose-400: var(--adm-trevoga-tekst);
+  --color-rose-500: var(--adm-trevoga); --color-rose-600: var(--adm-trevoga); --color-rose-700: var(--adm-trevoga);
+  --color-cyan-50: var(--adm-akcent); --color-cyan-100: var(--adm-akcent); --color-cyan-200: var(--adm-akcent); --color-cyan-300: var(--adm-akcent); --color-cyan-400: var(--adm-akcent);
+  --color-cyan-500: var(--adm-akcent); --color-cyan-600: var(--adm-akcent); --color-cyan-700: var(--adm-akcent);
+  --color-sky-50: var(--adm-sin-tekst); --color-sky-100: var(--adm-sin-tekst); --color-sky-200: var(--adm-sin-tekst); --color-sky-300: var(--adm-sin-tekst); --color-sky-400: var(--adm-sin-tekst);
+  --color-sky-500: var(--iz-meta); --color-sky-600: var(--iz-meta); --color-sky-700: var(--iz-meta);
+  --color-blue-50: var(--adm-sin-tekst); --color-blue-100: var(--adm-sin-tekst); --color-blue-200: var(--adm-sin-tekst); --color-blue-300: var(--adm-sin-tekst); --color-blue-400: var(--adm-sin-tekst);
+  --color-blue-500: var(--iz-meta); --color-blue-600: var(--iz-meta); --color-blue-700: var(--iz-meta);
+  --color-violet-50: var(--adm-lilav-tekst); --color-violet-100: var(--adm-lilav-tekst); --color-violet-200: var(--adm-lilav-tekst); --color-violet-300: var(--adm-lilav-tekst); --color-violet-400: var(--adm-lilav-tekst);
+  --color-violet-500: var(--iz-akademia); --color-violet-600: var(--iz-akademia); --color-violet-700: var(--iz-akademia);
+  --color-purple-50: var(--adm-lilav-tekst); --color-purple-100: var(--adm-lilav-tekst); --color-purple-200: var(--adm-lilav-tekst); --color-purple-300: var(--adm-lilav-tekst); --color-purple-400: var(--adm-lilav-tekst);
+  --color-purple-500: var(--iz-akademia); --color-purple-600: var(--iz-akademia); --color-purple-700: var(--iz-akademia);
+  --color-indigo-50: var(--adm-lilav-tekst); --color-indigo-100: var(--adm-lilav-tekst); --color-indigo-200: var(--adm-lilav-tekst); --color-indigo-300: var(--adm-lilav-tekst); --color-indigo-400: var(--adm-lilav-tekst);
+  --color-indigo-500: var(--iz-akademia); --color-indigo-600: var(--iz-akademia); --color-indigo-700: var(--iz-akademia);
+  --color-fuchsia-50: var(--adm-ciklama-tekst); --color-fuchsia-100: var(--adm-ciklama-tekst); --color-fuchsia-200: var(--adm-ciklama-tekst); --color-fuchsia-300: var(--adm-ciklama-tekst); --color-fuchsia-400: var(--adm-ciklama-tekst);
+  --color-fuchsia-500: var(--iz-afiliat); --color-fuchsia-600: var(--iz-afiliat); --color-fuchsia-700: var(--iz-afiliat);
+  --color-pink-50: var(--adm-ciklama-tekst); --color-pink-100: var(--adm-ciklama-tekst); --color-pink-200: var(--adm-ciklama-tekst); --color-pink-300: var(--adm-ciklama-tekst); --color-pink-400: var(--adm-ciklama-tekst);
+  --color-pink-500: var(--iz-afiliat); --color-pink-600: var(--iz-afiliat); --color-pink-700: var(--iz-afiliat);
+  --color-slate-50: var(--adm-tekst); --color-slate-100: var(--adm-tekst); --color-slate-200: var(--adm-tekst-2); --color-slate-300: var(--adm-tekst-2); --color-slate-400: var(--adm-tekst-3); --color-slate-500: var(--adm-linia-silna); --color-slate-600: var(--adm-linia-silna); --color-slate-700: var(--adm-linia); --color-slate-800: var(--adm-povdignato); --color-slate-900: var(--adm-vdlab); --color-slate-950: var(--adm-panel);
+  --color-gray-50: var(--adm-tekst); --color-gray-100: var(--adm-tekst); --color-gray-200: var(--adm-tekst-2); --color-gray-300: var(--adm-tekst-2); --color-gray-400: var(--adm-tekst-3); --color-gray-500: var(--adm-linia-silna); --color-gray-600: var(--adm-linia-silna); --color-gray-700: var(--adm-linia); --color-gray-800: var(--adm-povdignato); --color-gray-900: var(--adm-vdlab); --color-gray-950: var(--adm-panel);
+  --color-zinc-50: var(--adm-tekst); --color-zinc-100: var(--adm-tekst); --color-zinc-200: var(--adm-tekst-2); --color-zinc-300: var(--adm-tekst-2); --color-zinc-400: var(--adm-tekst-3); --color-zinc-500: var(--adm-linia-silna); --color-zinc-600: var(--adm-linia-silna); --color-zinc-700: var(--adm-linia); --color-zinc-800: var(--adm-povdignato); --color-zinc-900: var(--adm-vdlab); --color-zinc-950: var(--adm-panel);
+}
+
+/* мястото зад страницата при превъртане отвъд края (токените са по-навътре, затова стойности) */
+html:has(.adm3[data-tema="tamna"]) body { background: #051a21; }
+html:has(.adm3[data-tema="svetla"]):not(:has(.cc-stage)) body { background: #dcebeb; }

@@ -75,8 +75,8 @@ function matchesFilter(inv: InvoiceRow, f: FilterKey): boolean {
 const inputCls =
   "w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent-cyan)]/60";
 
-export function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
-  const [filter, setFilter] = useState<FilterKey>("all");
+export function InvoicesTable({ rows, initialFilter = "all" }: { rows: InvoiceRow[]; initialFilter?: FilterKey }) {
+  const [filter, setFilter] = useState<FilterKey>(initialFilter);
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [payFor, setPayFor] = useState<string | null>(null);

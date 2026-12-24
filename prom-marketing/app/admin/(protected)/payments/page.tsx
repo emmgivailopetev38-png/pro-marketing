@@ -1,6 +1,10 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { PaymentRow, InvoiceRow } from "@/lib/crm/types";
 import { PaymentsManager, type EnrichedPayment, type InvoiceOption } from "@/components/admin/PaymentsManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { PlashtaniaViz } from "@/components/admin/viz-pari/PlashtaniaViz";
+import { tekusht } from "@/lib/admin/viz-pari/obshto";
+import type { PaymentLike } from "@/lib/crm/accounting-metrics";
 import { formatMoney } from "@/lib/crm/labels";
 
 export const dynamic = "force-dynamic";
@@ -57,11 +61,17 @@ export default async function PaymentsPage() {
         </p>
       </header>
 
+      <Pazi chast="Плащанията по месеци">
+        {() => <PlashtaniaViz payments={payments as unknown as PaymentLike[]} mesec={tekusht(new Date())} />}
+      </Pazi>
+
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         {'💡 Hermes добавя плащания от банковите извлечения и имейли, но маркира фактура като платена само при сигурно съвпадение (≥2 сигнала). Несигурните идват тук като „незасечени" — свържи ги ръчно с фактура с един клик.'}
       </p>
 
-      <PaymentsManager payments={enriched} openInvoices={openInvoices} />
+      <div id="plashtania" className="scroll-mt-24">
+        <PaymentsManager payments={enriched} openInvoices={openInvoices} />
+      </div>
     </div>
   );
 }

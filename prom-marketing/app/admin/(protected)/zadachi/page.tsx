@@ -3,6 +3,9 @@ import { loadAllTasks } from "@/lib/team/tasks";
 import { buildBoard } from "@/lib/team/tasks-rules";
 import { listActiveMembers } from "@/lib/team/repository";
 import { TaskBoard } from "@/components/ekip/TaskBoard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ZadachiSektsia } from "@/components/admin/viz-rabota/EkipSektsii";
+import { chiyaZadacha, zadachiPoHora } from "@/lib/admin/viz-rabota/ekip";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +18,12 @@ export default async function AdminZadachiPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const [rows, members] = await Promise.all([loadAllTasks(), listActiveMembers()]);
   const who = sp.who ?? "";
-  const filtered = who === "owner" ? rows.filter((r) => !r.assignee_id && !r.project_id) : who ? rows.filter((r) => r.assignee_id === who) : rows;
+  const chiya = chiyaZadacha(members);
+  const filtered = who ? rows.filter((r) => chiya(r) === who) : rows;
   const board = buildBoard(filtered);
 
   const perPerson = [{ id: "", name: "всички" }, { id: "owner", name: "Ивайло" }, ...members.map((m) => ({ id: m.id, name: m.full_name }))].map((p) => {
-    const list = p.id === "" ? rows : p.id === "owner" ? rows.filter((r) => !r.assignee_id && !r.project_id) : rows.filter((r) => r.assignee_id === p.id);
+    const list = p.id === "" ? rows : rows.filter((r) => chiya(r) === p.id);
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Sofia" });
     return {
       ...p,
@@ -53,6 +57,7 @@ export default async function AdminZadachiPage({ searchParams }: { searchParams:
             ))}
           </div>
         </header>
+        <Pazi chast="Задачите по човек">{() => <ZadachiSektsia danni={zadachiPoHora(perPerson)} />}</Pazi>
         <TaskBoard
           board={board}
           isOwner={actor.kind === "owner"}

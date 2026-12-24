@@ -1,0 +1,398 @@
+/* ==========================================================================
+   Новият /admin · „Реката“ · твърдо изписаните цветове в страниците (24.12.2026)
+
+   Страниците и admin компонентите носят Tailwind класове и style цветове, писани за
+   тъмния команден център (злато, неон, почти черно). Тук те се сменят с токените,
+   без да се пипа кодът на страниците. Самите палитри (emerald, amber, cyan…) са
+   пренасочени в admin-vizia.css; тук са повърхностите, мастилото и style атрибутите.
+
+   Скорост: дългите списъци са :where([style]):is(…). Така браузърът сверява само елементите,
+   които имат този атрибут, а :where не променя тежестта на правилото. Не ги слагай, когато
+   в същия списък има и [class…].
+   ========================================================================== */
+
+.adm3[data-tema]:not(:has(.cc-stage)) {
+  /* ---------- 1) повърхности ---------- */
+  /* почти прозрачно бяло или черно: върху платното е панел, вътре в панел е вдлъбнато място */
+  & :is([class~="bg-white/[0.015]"], [class~="bg-white/[0.02]"], [class~="bg-white/[0.03]"], [class~="bg-white/[0.04]"]) { background-color: var(--adm-panel); }
+  & :is([class~="bg-[var(--color-bg-deep)]/20"], [class~="bg-[var(--color-bg-deep)]/40"], [class~="bg-[var(--color-bg-deep)]/50"]) { background-color: var(--adm-panel); }
+  & :is([class~="bg-white/[0.05]"], [class~="bg-white/[0.06]"], [class~="bg-white/[0.07]"]) { background-color: var(--adm-vdlab); }
+  & :is([class~="bg-black/20"], [class~="bg-black/25"], [class~="bg-black/30"], [class~="bg-black/40"], [class~="bg-black/50"]):not(.fixed, input, select, textarea) { background-color: var(--adm-vdlab); }
+  & .cc-panel :is([class~="bg-white/[0.015]"], [class~="bg-white/[0.02]"], [class~="bg-white/[0.03]"], [class~="bg-white/[0.04]"], [class~="bg-[var(--color-bg-deep)]/40"]) { background-color: var(--adm-vdlab); }
+  /* закованите почти черни кутии (Разговорът, Съветникът, историята на тренировките) */
+  & :is([class~="bg-[#05050f]"], [class~="bg-[#0a0a1f]"], [class~="bg-[#0b0510]"], [class~="bg-[#050b10]"]) { background-color: var(--adm-panel); }
+  & [class~="bg-[#0b1220]"] { background-color: var(--adm-povdignato); }
+  & [class~="bg-[rgba(3,3,8,0.9)]"] { background-color: var(--adm-platno); }
+  & :where([style]):is([style*="rgba(13,18,33,0.4)"], [style*="rgba(13, 18, 33, 0.4)"]) { background: var(--adm-panel) !important; }
+  & .cc-panel :where([style]):is([style*="rgba(13,18,33,0.4)"], [style*="rgba(13, 18, 33, 0.4)"]) { background: var(--adm-vdlab) !important; }
+  /* неоновите подложки: тих тон на акцента */
+  & :is([style*="background:rgba(0,212,255,"], [style*="background: rgba(0, 212, 255,"], [class*="bg-[rgba(6,182,212,"], [class*="bg-[rgba(34,211,238,"]) { background-color: color-mix(in oklab, var(--adm-akcent) 13%, transparent) !important; }
+  & [class*="border-[rgba(6,182,212,"] { border-color: color-mix(in oklab, var(--adm-akcent) 45%, transparent); }
+  & [class~="bg-[rgba(217,167,74,0.15)]"] { background-color: color-mix(in oklab, var(--adm-zlato) 16%, transparent); }
+  /* нарисуваните тъмни сцени в „Разговорът“: нощни и в двата режима */
+  & :where([style]):is([style*="#05050e"], [style*="rgb(5, 5, 14)"], [style*="#04040c 72%"], [style*="rgb(4, 4, 12) 72%"]) { background-color: var(--adm-platno) !important; background-image: none !important; color: var(--adm-tekst); }
+  & :where([fill]):is([fill="#05050e"], [fill="#0b0b1c"]) { fill: var(--adm-panel); }
+  & [fill="#4c0519"] { fill: var(--adm-trevoga-fon); fill-opacity: 1; }
+  /* воалът зад прозорците */
+  & .fixed.inset-0[class*="bg-black/"] { background-color: var(--adm-shvarc); backdrop-filter: none; }
+
+  /* ---------- 2) мастило ---------- */
+  /* бяло с прозрачност: три стъпала текст, всичките четими */
+  & :is([class~="text-white/40"], [class~="text-white/45"], [class~="text-white/50"]) { color: var(--adm-tekst-3); }
+  & :is([class~="text-white/55"], [class~="text-white/60"], [class~="text-white/65"], [class~="text-white/70"]) { color: var(--adm-tekst-2); }
+  & :is([class~="text-white/75"], [class~="text-white/80"], [class~="text-white/85"], [class~="text-white/90"]) { color: var(--adm-tekst); }
+  & :is([class~="text-[var(--color-text-tertiary)]/60"], [class~="text-[#4a5070]"], [class~="text-[#5a6889]"]) { color: var(--adm-tekst-3); }
+  & :is([class~="text-[#f5f7ff]"], [class~="text-[#e8edfb]"], [class~="text-[#c7d0e8]"]) { color: var(--adm-tekst); }
+  & :is([class~="text-[#d9a74a]"], [class~="hover:text-[#d9a74a]"]:hover, [class~="text-[var(--cc-gold,#d9a74a)]"]) { color: var(--adm-zlato-tekst); }
+  & :is([class~="text-[#e5c069]"], [class~="text-[#fde68a]"]) { color: var(--adm-vnimanie-tekst); }
+  & [class~="border-[#e5c069]/30"] { border-color: color-mix(in oklab, var(--adm-vnimanie) 40%, transparent); }
+  & [class~="bg-[#e5c069]/5"] { background-color: color-mix(in oklab, var(--adm-vnimanie) 8%, transparent); }
+  & :is([class~="text-[#35c08c]"], [class~="text-[#bbf7d0]"], [class~="text-[#a7f3d0]"], [class~="text-[#86efac]"]) { color: var(--adm-ok); }
+  & [class~="text-[#fda4af]"] { color: var(--adm-trevoga-tekst); }
+  & [class~="text-[#a5f3fc]"] { color: var(--adm-akcent); }
+  & :is([class~="text-[#d8b4fe]"], [class~="text-[#c4b5fd]"]) { color: var(--adm-lilav-tekst); }
+  & :is([class~="text-[#f5d0fe]"], [class~="text-[#f0abfc]"]) { color: var(--adm-ciklama-tekst); }
+  /* избледнелият цветен текст се вдига до пълния си цвят */
+  & :is([class~="text-amber-300/80"], [class~="text-amber-200/90"]) { color: var(--adm-vnimanie-tekst); }
+
+  /* „бяло“ заглавие (Съветникът) следва режима; върху плътен цвят е мастилото за него */
+  & .text-white { color: var(--adm-tekst); }
+  & [class~="bg-[#1877F2]"] { background-color: var(--iz-meta); color: var(--adm-varhu-cviat); }
+  & [class~="border-[#1877F2]/30"] { border-color: color-mix(in oklab, var(--iz-meta) 40%, transparent); }
+  & [class~="bg-[rgba(255,255,255,.05)]"] { background-color: var(--adm-vdlab); }
+
+  /* мастило върху плътен цвят */
+  & :is(.bg-emerald-400, .bg-emerald-500, .bg-cyan-300, .bg-cyan-400, .bg-cyan-500, .bg-amber-200, .bg-amber-400, .bg-red-500, .bg-red-600, .bg-rose-500, .bg-blue-600, .bg-slate-500):is(.text-black, .text-white, .text-slate-950),
+  & [class~="text-[#030308]"] { color: var(--adm-varhu-cviat); }
+
+  /* главният бутон на страницата, писан направо с Tailwind или style: един и същ навсякъде */
+  & :is(button, a, label, [role="button"]):is(.bg-emerald-400, .bg-emerald-500, .bg-cyan-400, .bg-cyan-500, [class~="bg-[var(--color-accent-cyan)]"], .bg-primary) {
+    border-color: transparent;
+    background-color: var(--adm-deistvie);
+    color: var(--adm-na-deistvie);
+  }
+  & :is(button, a, label, [role="button"]):is(.bg-emerald-400, .bg-emerald-500, .bg-cyan-400, .bg-cyan-500, [class~="bg-[var(--color-accent-cyan)]"], .bg-primary):hover { background-color: var(--adm-deistvie-hover); }
+  & :is(button, a, label)[style*="var(--color-accent-cyan)"][style*="var(--color-bg-void)"] { background-color: var(--adm-deistvie) !important; color: var(--adm-na-deistvie) !important; }
+  /* пояснението в бутона („Старт“ в Съветника): черното с прозрачност следва мастилото на бутона */
+  & :is(button, a) [class~="text-black/70"] { color: inherit; opacity: 0.85; }
+  & [class~="bg-[var(--color-accent-cyan)]"]:not(button, a, label) { color: var(--adm-varhu-cviat); background-color: var(--adm-akcent); }
+
+  /* бяло мастило от style или SVG върху бледа подложка: цветът на текста */
+  & :where([style]):is([style^="color:#fff" i], [style*=";color:#fff" i], [style^="color: rgb(255, 255, 255)"], [style*="; color: rgb(255, 255, 255)"]) { color: var(--adm-tekst) !important; filter: none; }
+  & text:where([fill]):is([fill="#fff" i], [fill="#ffffff" i], [fill="#f5f7ff" i]) { fill: var(--adm-tekst); }
+  /* почти черно мастило: стои върху плътен цвят */
+  & :where([style]):is([style*="color:#04040c" i], [style*="color: rgb(4, 4, 12)"]) { color: var(--adm-varhu-cviat) !important; filter: none; }
+  /* бутонът „Говори с агента“ (VoiceButton) */
+  & button:where([style]):is([style*="background:#2563eb" i], [style*="background: rgb(37, 99, 235)"]) { background: var(--adm-deistvie) !important; color: var(--adm-na-deistvie) !important; }
+  & button:where([style]):is([style*="background:#7f1d1d" i], [style*="background: rgb(127, 29, 29)"]) { background: var(--adm-trevoga) !important; color: var(--adm-na-trevoga) !important; }
+  /* в тъмните сцени старото потъмняване (filter) не е нужно */
+  & :where([style]):is([style*="#05050e"], [style*="rgb(5, 5, 14)"], [style*="#04040c 72%"], [style*="rgb(4, 4, 12) 72%"]) [style*="color:"] { filter: none; }
+
+  /* мрежите в старите графики */
+  & [stroke^="rgba(255,255,255"] { stroke: var(--adm-linia); }
+
+  /* преливките от неон в главите на прозорците */
+  & [class*="bg-gradient-to-"][class*="/15"] { background-image: none; }
+}
+
+/* ---------- 3) цвят, зададен направо в елемента ----------
+   Всеки цвят е записан по два начина: #hex идва от сървъра, rgb(…) го пише браузърът.
+   В светлото старото правило потъмнява такива елементи с filter; тук цветът вече е верен
+   и филтърът пада. Непознат цвят остава на старото правило. */
+.adm3[data-tema]:not(:has(.cc-stage)) {
+  /* пари */
+  & :where([style]):is(
+    [style^="color:#d9a74a" i], [style*=";color:#d9a74a" i], [style^="color: rgb(217, 167, 74)"], [style*="; color: rgb(217, 167, 74)"],
+    [style^="color:#f0c87a" i], [style*=";color:#f0c87a" i], [style^="color: rgb(240, 200, 122)"], [style*="; color: rgb(240, 200, 122)"],
+    [style^="color:#b8862f" i], [style*=";color:#b8862f" i], [style^="color: rgb(184, 134, 47)"], [style*="; color: rgb(184, 134, 47)"],
+    [style^="color:#b7791f" i], [style*=";color:#b7791f" i], [style^="color: rgb(183, 121, 31)"], [style*="; color: rgb(183, 121, 31)"],
+    [style^="color:#ecc879" i], [style*=";color:#ecc879" i], [style^="color: rgb(236, 200, 121)"], [style*="; color: rgb(236, 200, 121)"],
+    [style^="color:#d9a441" i], [style*=";color:#d9a441" i], [style^="color: rgb(217, 164, 65)"], [style*="; color: rgb(217, 164, 65)"]
+  ) {
+    color: var(--adm-zlato-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#d9a74a;" i], [style$="background:#d9a74a" i], [style*="background: rgb(217, 167, 74)"], [style*="background-color:#d9a74a;" i], [style$="background-color:#d9a74a" i],
+    [style*="background-color: rgb(217, 167, 74)"], [style*="background:#f0c87a;" i], [style$="background:#f0c87a" i], [style*="background: rgb(240, 200, 122)"], [style*="background-color:#f0c87a;" i],
+    [style$="background-color:#f0c87a" i], [style*="background-color: rgb(240, 200, 122)"], [style*="background:#b8862f;" i], [style$="background:#b8862f" i], [style*="background: rgb(184, 134, 47)"],
+    [style*="background-color:#b8862f;" i], [style$="background-color:#b8862f" i], [style*="background-color: rgb(184, 134, 47)"], [style*="background:#b7791f;" i], [style$="background:#b7791f" i],
+    [style*="background: rgb(183, 121, 31)"], [style*="background-color:#b7791f;" i], [style$="background-color:#b7791f" i], [style*="background-color: rgb(183, 121, 31)"], [style*="background:#ecc879;" i],
+    [style$="background:#ecc879" i], [style*="background: rgb(236, 200, 121)"], [style*="background-color:#ecc879;" i], [style$="background-color:#ecc879" i], [style*="background-color: rgb(236, 200, 121)"],
+    [style*="background:#d9a441;" i], [style$="background:#d9a441" i], [style*="background: rgb(217, 164, 65)"], [style*="background-color:#d9a441;" i], [style$="background-color:#d9a441" i],
+    [style*="background-color: rgb(217, 164, 65)"]
+  ) { background-color: var(--adm-zlato) !important; }
+  & :where([stroke]):is([stroke="#d9a74a" i], [stroke="#f0c87a" i], [stroke="#b8862f" i], [stroke="#b7791f" i], [stroke="#ecc879" i], [stroke="#d9a441" i]) { stroke: var(--viz-zlato-linia); }
+  & :where([fill]):is([fill="#d9a74a" i], [fill="#f0c87a" i], [fill="#b8862f" i], [fill="#b7791f" i], [fill="#ecc879" i], [fill="#d9a441" i]) { fill: var(--adm-zlato); }
+  & text:where([fill]):is([fill="#d9a74a" i], [fill="#f0c87a" i], [fill="#b8862f" i], [fill="#b7791f" i], [fill="#ecc879" i], [fill="#d9a441" i]) { fill: var(--adm-zlato-tekst); }
+  & :where([style]):is([style*="--kpi:#d9a74a" i], [style*="--kpi: #d9a74a" i], [style*="--kpi:#f0c87a" i], [style*="--kpi: #f0c87a" i], [style*="--kpi:#b8862f" i], [style*="--kpi: #b8862f" i], [style*="--kpi:#b7791f" i], [style*="--kpi: #b7791f" i], [style*="--kpi:#ecc879" i], [style*="--kpi: #ecc879" i], [style*="--kpi:#d9a441" i], [style*="--kpi: #d9a441" i]) { --kpi: var(--adm-linia-silna) !important; --tb-s1: var(--viz-voda) !important; }
+  & :where([style]):is([style*="--fb:#d9a74a" i], [style*="--fb: #d9a74a" i], [style*="--fb:#f0c87a" i], [style*="--fb: #f0c87a" i], [style*="--fb:#b8862f" i], [style*="--fb: #b8862f" i], [style*="--fb:#b7791f" i], [style*="--fb: #b7791f" i], [style*="--fb:#ecc879" i], [style*="--fb: #ecc879" i], [style*="--fb:#d9a441" i], [style*="--fb: #d9a441" i]) { --fb: var(--adm-zlato) !important; }
+  /* внимание */
+  & :where([style]):is(
+    [style^="color:#e5c069" i], [style*=";color:#e5c069" i], [style^="color: rgb(229, 192, 105)"], [style*="; color: rgb(229, 192, 105)"],
+    [style^="color:#e08a3c" i], [style*=";color:#e08a3c" i], [style^="color: rgb(224, 138, 60)"], [style*="; color: rgb(224, 138, 60)"],
+    [style^="color:#c98e5a" i], [style*=";color:#c98e5a" i], [style^="color: rgb(201, 142, 90)"], [style*="; color: rgb(201, 142, 90)"],
+    [style^="color:#f97316" i], [style*=";color:#f97316" i], [style^="color: rgb(249, 115, 22)"], [style*="; color: rgb(249, 115, 22)"],
+    [style^="color:#f59e0b" i], [style*=";color:#f59e0b" i], [style^="color: rgb(245, 158, 11)"], [style*="; color: rgb(245, 158, 11)"],
+    [style^="color:#fbbf24" i], [style*=";color:#fbbf24" i], [style^="color: rgb(251, 191, 36)"], [style*="; color: rgb(251, 191, 36)"],
+    [style^="color:#fb923c" i], [style*=";color:#fb923c" i], [style^="color: rgb(251, 146, 60)"], [style*="; color: rgb(251, 146, 60)"],
+    [style^="color:#facc15" i], [style*=";color:#facc15" i], [style^="color: rgb(250, 204, 21)"], [style*="; color: rgb(250, 204, 21)"],
+    [style^="color:#fde68a" i], [style*=";color:#fde68a" i], [style^="color: rgb(253, 230, 138)"], [style*="; color: rgb(253, 230, 138)"],
+    [style^="color:#fcd34d" i], [style*=";color:#fcd34d" i], [style^="color: rgb(252, 211, 77)"], [style*="; color: rgb(252, 211, 77)"],
+    [style^="color:#b45309" i], [style*=";color:#b45309" i], [style^="color: rgb(180, 83, 9)"], [style*="; color: rgb(180, 83, 9)"],
+    [style^="color:#ffb800" i], [style*=";color:#ffb800" i], [style^="color: rgb(255, 184, 0)"], [style*="; color: rgb(255, 184, 0)"]
+  ) {
+    color: var(--adm-vnimanie-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#e5c069;" i], [style$="background:#e5c069" i], [style*="background: rgb(229, 192, 105)"], [style*="background-color:#e5c069;" i], [style$="background-color:#e5c069" i],
+    [style*="background-color: rgb(229, 192, 105)"], [style*="background:#e08a3c;" i], [style$="background:#e08a3c" i], [style*="background: rgb(224, 138, 60)"], [style*="background-color:#e08a3c;" i],
+    [style$="background-color:#e08a3c" i], [style*="background-color: rgb(224, 138, 60)"], [style*="background:#c98e5a;" i], [style$="background:#c98e5a" i], [style*="background: rgb(201, 142, 90)"],
+    [style*="background-color:#c98e5a;" i], [style$="background-color:#c98e5a" i], [style*="background-color: rgb(201, 142, 90)"], [style*="background:#f97316;" i], [style$="background:#f97316" i],
+    [style*="background: rgb(249, 115, 22)"], [style*="background-color:#f97316;" i], [style$="background-color:#f97316" i], [style*="background-color: rgb(249, 115, 22)"], [style*="background:#f59e0b;" i],
+    [style$="background:#f59e0b" i], [style*="background: rgb(245, 158, 11)"], [style*="background-color:#f59e0b;" i], [style$="background-color:#f59e0b" i], [style*="background-color: rgb(245, 158, 11)"],
+    [style*="background:#fbbf24;" i], [style$="background:#fbbf24" i], [style*="background: rgb(251, 191, 36)"], [style*="background-color:#fbbf24;" i], [style$="background-color:#fbbf24" i],
+    [style*="background-color: rgb(251, 191, 36)"], [style*="background:#fb923c;" i], [style$="background:#fb923c" i], [style*="background: rgb(251, 146, 60)"], [style*="background-color:#fb923c;" i],
+    [style$="background-color:#fb923c" i], [style*="background-color: rgb(251, 146, 60)"], [style*="background:#facc15;" i], [style$="background:#facc15" i], [style*="background: rgb(250, 204, 21)"],
+    [style*="background-color:#facc15;" i], [style$="background-color:#facc15" i], [style*="background-color: rgb(250, 204, 21)"], [style*="background:#fde68a;" i], [style$="background:#fde68a" i],
+    [style*="background: rgb(253, 230, 138)"], [style*="background-color:#fde68a;" i], [style$="background-color:#fde68a" i], [style*="background-color: rgb(253, 230, 138)"], [style*="background:#fcd34d;" i],
+    [style$="background:#fcd34d" i], [style*="background: rgb(252, 211, 77)"], [style*="background-color:#fcd34d;" i], [style$="background-color:#fcd34d" i], [style*="background-color: rgb(252, 211, 77)"],
+    [style*="background:#b45309;" i], [style$="background:#b45309" i], [style*="background: rgb(180, 83, 9)"], [style*="background-color:#b45309;" i], [style$="background-color:#b45309" i],
+    [style*="background-color: rgb(180, 83, 9)"], [style*="background:#ffb800;" i], [style$="background:#ffb800" i], [style*="background: rgb(255, 184, 0)"], [style*="background-color:#ffb800;" i],
+    [style$="background-color:#ffb800" i], [style*="background-color: rgb(255, 184, 0)"]
+  ) { background-color: var(--adm-vnimanie) !important; }
+  & :where([stroke]):is([stroke="#e5c069" i], [stroke="#e08a3c" i], [stroke="#c98e5a" i], [stroke="#f97316" i], [stroke="#f59e0b" i], [stroke="#fbbf24" i], [stroke="#fb923c" i], [stroke="#facc15" i], [stroke="#fde68a" i], [stroke="#fcd34d" i], [stroke="#b45309" i], [stroke="#ffb800" i]) { stroke: var(--adm-vnimanie); }
+  & :where([fill]):is([fill="#e5c069" i], [fill="#e08a3c" i], [fill="#c98e5a" i], [fill="#f97316" i], [fill="#f59e0b" i], [fill="#fbbf24" i], [fill="#fb923c" i], [fill="#facc15" i], [fill="#fde68a" i], [fill="#fcd34d" i], [fill="#b45309" i], [fill="#ffb800" i]) { fill: var(--adm-vnimanie); }
+  & text:where([fill]):is([fill="#e5c069" i], [fill="#e08a3c" i], [fill="#c98e5a" i], [fill="#f97316" i], [fill="#f59e0b" i], [fill="#fbbf24" i], [fill="#fb923c" i], [fill="#facc15" i], [fill="#fde68a" i], [fill="#fcd34d" i], [fill="#b45309" i], [fill="#ffb800" i]) { fill: var(--adm-vnimanie-tekst); }
+  & :where([style]):is([style*="--kpi:#e5c069" i], [style*="--kpi: #e5c069" i], [style*="--kpi:#e08a3c" i], [style*="--kpi: #e08a3c" i], [style*="--kpi:#c98e5a" i], [style*="--kpi: #c98e5a" i], [style*="--kpi:#f97316" i], [style*="--kpi: #f97316" i], [style*="--kpi:#f59e0b" i], [style*="--kpi: #f59e0b" i], [style*="--kpi:#fbbf24" i], [style*="--kpi: #fbbf24" i], [style*="--kpi:#fb923c" i], [style*="--kpi: #fb923c" i], [style*="--kpi:#facc15" i], [style*="--kpi: #facc15" i], [style*="--kpi:#fde68a" i], [style*="--kpi: #fde68a" i], [style*="--kpi:#fcd34d" i], [style*="--kpi: #fcd34d" i], [style*="--kpi:#b45309" i], [style*="--kpi: #b45309" i], [style*="--kpi:#ffb800" i], [style*="--kpi: #ffb800" i]) { --kpi: var(--adm-vnimanie) !important; --tb-s1: var(--adm-vnimanie) !important; }
+  & :where([style]):is([style*="--fb:#e5c069" i], [style*="--fb: #e5c069" i], [style*="--fb:#e08a3c" i], [style*="--fb: #e08a3c" i], [style*="--fb:#c98e5a" i], [style*="--fb: #c98e5a" i], [style*="--fb:#f97316" i], [style*="--fb: #f97316" i], [style*="--fb:#f59e0b" i], [style*="--fb: #f59e0b" i], [style*="--fb:#fbbf24" i], [style*="--fb: #fbbf24" i], [style*="--fb:#fb923c" i], [style*="--fb: #fb923c" i], [style*="--fb:#facc15" i], [style*="--fb: #facc15" i], [style*="--fb:#fde68a" i], [style*="--fb: #fde68a" i], [style*="--fb:#fcd34d" i], [style*="--fb: #fcd34d" i], [style*="--fb:#b45309" i], [style*="--fb: #b45309" i], [style*="--fb:#ffb800" i], [style*="--fb: #ffb800" i]) { --fb: var(--adm-vnimanie) !important; }
+  /* добре */
+  & :where([style]):is(
+    [style^="color:#35c08c" i], [style*=";color:#35c08c" i], [style^="color: rgb(53, 192, 140)"], [style*="; color: rgb(53, 192, 140)"],
+    [style^="color:#34d399" i], [style*=";color:#34d399" i], [style^="color: rgb(52, 211, 153)"], [style*="; color: rgb(52, 211, 153)"],
+    [style^="color:#4ade80" i], [style*=";color:#4ade80" i], [style^="color: rgb(74, 222, 128)"], [style*="; color: rgb(74, 222, 128)"],
+    [style^="color:#86efac" i], [style*=";color:#86efac" i], [style^="color: rgb(134, 239, 172)"], [style*="; color: rgb(134, 239, 172)"],
+    [style^="color:#a7f3d0" i], [style*=";color:#a7f3d0" i], [style^="color: rgb(167, 243, 208)"], [style*="; color: rgb(167, 243, 208)"],
+    [style^="color:#bbf7d0" i], [style*=";color:#bbf7d0" i], [style^="color: rgb(187, 247, 208)"], [style*="; color: rgb(187, 247, 208)"],
+    [style^="color:#22c55e" i], [style*=";color:#22c55e" i], [style^="color: rgb(34, 197, 94)"], [style*="; color: rgb(34, 197, 94)"],
+    [style^="color:#10b981" i], [style*=";color:#10b981" i], [style^="color: rgb(16, 185, 129)"], [style*="; color: rgb(16, 185, 129)"]
+  ) {
+    color: var(--adm-ok) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#35c08c;" i], [style$="background:#35c08c" i], [style*="background: rgb(53, 192, 140)"], [style*="background-color:#35c08c;" i], [style$="background-color:#35c08c" i],
+    [style*="background-color: rgb(53, 192, 140)"], [style*="background:#34d399;" i], [style$="background:#34d399" i], [style*="background: rgb(52, 211, 153)"], [style*="background-color:#34d399;" i],
+    [style$="background-color:#34d399" i], [style*="background-color: rgb(52, 211, 153)"], [style*="background:#4ade80;" i], [style$="background:#4ade80" i], [style*="background: rgb(74, 222, 128)"],
+    [style*="background-color:#4ade80;" i], [style$="background-color:#4ade80" i], [style*="background-color: rgb(74, 222, 128)"], [style*="background:#86efac;" i], [style$="background:#86efac" i],
+    [style*="background: rgb(134, 239, 172)"], [style*="background-color:#86efac;" i], [style$="background-color:#86efac" i], [style*="background-color: rgb(134, 239, 172)"], [style*="background:#a7f3d0;" i],
+    [style$="background:#a7f3d0" i], [style*="background: rgb(167, 243, 208)"], [style*="background-color:#a7f3d0;" i], [style$="background-color:#a7f3d0" i], [style*="background-color: rgb(167, 243, 208)"],
+    [style*="background:#bbf7d0;" i], [style$="background:#bbf7d0" i], [style*="background: rgb(187, 247, 208)"], [style*="background-color:#bbf7d0;" i], [style$="background-color:#bbf7d0" i],
+    [style*="background-color: rgb(187, 247, 208)"], [style*="background:#22c55e;" i], [style$="background:#22c55e" i], [style*="background: rgb(34, 197, 94)"], [style*="background-color:#22c55e;" i],
+    [style$="background-color:#22c55e" i], [style*="background-color: rgb(34, 197, 94)"], [style*="background:#10b981;" i], [style$="background:#10b981" i], [style*="background: rgb(16, 185, 129)"],
+    [style*="background-color:#10b981;" i], [style$="background-color:#10b981" i], [style*="background-color: rgb(16, 185, 129)"]
+  ) { background-color: var(--adm-ok) !important; }
+  & :where([stroke]):is([stroke="#35c08c" i], [stroke="#34d399" i], [stroke="#4ade80" i], [stroke="#86efac" i], [stroke="#a7f3d0" i], [stroke="#bbf7d0" i], [stroke="#22c55e" i], [stroke="#10b981" i]) { stroke: var(--adm-ok); }
+  & :where([fill]):is([fill="#35c08c" i], [fill="#34d399" i], [fill="#4ade80" i], [fill="#86efac" i], [fill="#a7f3d0" i], [fill="#bbf7d0" i], [fill="#22c55e" i], [fill="#10b981" i]) { fill: var(--adm-ok); }
+  & text:where([fill]):is([fill="#35c08c" i], [fill="#34d399" i], [fill="#4ade80" i], [fill="#86efac" i], [fill="#a7f3d0" i], [fill="#bbf7d0" i], [fill="#22c55e" i], [fill="#10b981" i]) { fill: var(--adm-ok); }
+  & :where([style]):is([style*="--kpi:#35c08c" i], [style*="--kpi: #35c08c" i], [style*="--kpi:#34d399" i], [style*="--kpi: #34d399" i], [style*="--kpi:#4ade80" i], [style*="--kpi: #4ade80" i], [style*="--kpi:#86efac" i], [style*="--kpi: #86efac" i], [style*="--kpi:#a7f3d0" i], [style*="--kpi: #a7f3d0" i], [style*="--kpi:#bbf7d0" i], [style*="--kpi: #bbf7d0" i], [style*="--kpi:#22c55e" i], [style*="--kpi: #22c55e" i], [style*="--kpi:#10b981" i], [style*="--kpi: #10b981" i]) { --kpi: var(--adm-ok) !important; --tb-s1: var(--adm-ok) !important; }
+  & :where([style]):is([style*="--fb:#35c08c" i], [style*="--fb: #35c08c" i], [style*="--fb:#34d399" i], [style*="--fb: #34d399" i], [style*="--fb:#4ade80" i], [style*="--fb: #4ade80" i], [style*="--fb:#86efac" i], [style*="--fb: #86efac" i], [style*="--fb:#a7f3d0" i], [style*="--fb: #a7f3d0" i], [style*="--fb:#bbf7d0" i], [style*="--fb: #bbf7d0" i], [style*="--fb:#22c55e" i], [style*="--fb: #22c55e" i], [style*="--fb:#10b981" i], [style*="--fb: #10b981" i]) { --fb: var(--adm-ok) !important; }
+  /* проблем */
+  & :where([style]):is(
+    [style^="color:#e2574e" i], [style*=";color:#e2574e" i], [style^="color: rgb(226, 87, 78)"], [style*="; color: rgb(226, 87, 78)"],
+    [style^="color:#f43f5e" i], [style*=";color:#f43f5e" i], [style^="color: rgb(244, 63, 94)"], [style*="; color: rgb(244, 63, 94)"],
+    [style^="color:#e11d48" i], [style*=";color:#e11d48" i], [style^="color: rgb(225, 29, 72)"], [style*="; color: rgb(225, 29, 72)"],
+    [style^="color:#f87171" i], [style*=";color:#f87171" i], [style^="color: rgb(248, 113, 113)"], [style*="; color: rgb(248, 113, 113)"],
+    [style^="color:#fca5a5" i], [style*=";color:#fca5a5" i], [style^="color: rgb(252, 165, 165)"], [style*="; color: rgb(252, 165, 165)"],
+    [style^="color:#fda4af" i], [style*=";color:#fda4af" i], [style^="color: rgb(253, 164, 175)"], [style*="; color: rgb(253, 164, 175)"],
+    [style^="color:#e0675b" i], [style*=";color:#e0675b" i], [style^="color: rgb(224, 103, 91)"], [style*="; color: rgb(224, 103, 91)"],
+    [style^="color:#d23a2c" i], [style*=";color:#d23a2c" i], [style^="color: rgb(210, 58, 44)"], [style*="; color: rgb(210, 58, 44)"],
+    [style^="color:#b8322a" i], [style*=";color:#b8322a" i], [style^="color: rgb(184, 50, 42)"], [style*="; color: rgb(184, 50, 42)"],
+    [style^="color:#b91c1c" i], [style*=";color:#b91c1c" i], [style^="color: rgb(185, 28, 28)"], [style*="; color: rgb(185, 28, 28)"],
+    [style^="color:#fecdd3" i], [style*=";color:#fecdd3" i], [style^="color: rgb(254, 205, 211)"], [style*="; color: rgb(254, 205, 211)"]
+  ) {
+    color: var(--adm-trevoga-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#e2574e;" i], [style$="background:#e2574e" i], [style*="background: rgb(226, 87, 78)"], [style*="background-color:#e2574e;" i], [style$="background-color:#e2574e" i],
+    [style*="background-color: rgb(226, 87, 78)"], [style*="background:#f43f5e;" i], [style$="background:#f43f5e" i], [style*="background: rgb(244, 63, 94)"], [style*="background-color:#f43f5e;" i],
+    [style$="background-color:#f43f5e" i], [style*="background-color: rgb(244, 63, 94)"], [style*="background:#e11d48;" i], [style$="background:#e11d48" i], [style*="background: rgb(225, 29, 72)"],
+    [style*="background-color:#e11d48;" i], [style$="background-color:#e11d48" i], [style*="background-color: rgb(225, 29, 72)"], [style*="background:#f87171;" i], [style$="background:#f87171" i],
+    [style*="background: rgb(248, 113, 113)"], [style*="background-color:#f87171;" i], [style$="background-color:#f87171" i], [style*="background-color: rgb(248, 113, 113)"], [style*="background:#fca5a5;" i],
+    [style$="background:#fca5a5" i], [style*="background: rgb(252, 165, 165)"], [style*="background-color:#fca5a5;" i], [style$="background-color:#fca5a5" i], [style*="background-color: rgb(252, 165, 165)"],
+    [style*="background:#fda4af;" i], [style$="background:#fda4af" i], [style*="background: rgb(253, 164, 175)"], [style*="background-color:#fda4af;" i], [style$="background-color:#fda4af" i],
+    [style*="background-color: rgb(253, 164, 175)"], [style*="background:#e0675b;" i], [style$="background:#e0675b" i], [style*="background: rgb(224, 103, 91)"], [style*="background-color:#e0675b;" i],
+    [style$="background-color:#e0675b" i], [style*="background-color: rgb(224, 103, 91)"], [style*="background:#d23a2c;" i], [style$="background:#d23a2c" i], [style*="background: rgb(210, 58, 44)"],
+    [style*="background-color:#d23a2c;" i], [style$="background-color:#d23a2c" i], [style*="background-color: rgb(210, 58, 44)"], [style*="background:#b8322a;" i], [style$="background:#b8322a" i],
+    [style*="background: rgb(184, 50, 42)"], [style*="background-color:#b8322a;" i], [style$="background-color:#b8322a" i], [style*="background-color: rgb(184, 50, 42)"], [style*="background:#b91c1c;" i],
+    [style$="background:#b91c1c" i], [style*="background: rgb(185, 28, 28)"], [style*="background-color:#b91c1c;" i], [style$="background-color:#b91c1c" i], [style*="background-color: rgb(185, 28, 28)"],
+    [style*="background:#fecdd3;" i], [style$="background:#fecdd3" i], [style*="background: rgb(254, 205, 211)"], [style*="background-color:#fecdd3;" i], [style$="background-color:#fecdd3" i],
+    [style*="background-color: rgb(254, 205, 211)"]
+  ) { background-color: var(--adm-trevoga) !important; }
+  & :where([stroke]):is([stroke="#e2574e" i], [stroke="#f43f5e" i], [stroke="#e11d48" i], [stroke="#f87171" i], [stroke="#fca5a5" i], [stroke="#fda4af" i], [stroke="#e0675b" i], [stroke="#d23a2c" i], [stroke="#b8322a" i], [stroke="#b91c1c" i], [stroke="#fecdd3" i]) { stroke: var(--adm-trevoga); }
+  & :where([fill]):is([fill="#e2574e" i], [fill="#f43f5e" i], [fill="#e11d48" i], [fill="#f87171" i], [fill="#fca5a5" i], [fill="#fda4af" i], [fill="#e0675b" i], [fill="#d23a2c" i], [fill="#b8322a" i], [fill="#b91c1c" i], [fill="#fecdd3" i]) { fill: var(--adm-trevoga); }
+  & text:where([fill]):is([fill="#e2574e" i], [fill="#f43f5e" i], [fill="#e11d48" i], [fill="#f87171" i], [fill="#fca5a5" i], [fill="#fda4af" i], [fill="#e0675b" i], [fill="#d23a2c" i], [fill="#b8322a" i], [fill="#b91c1c" i], [fill="#fecdd3" i]) { fill: var(--adm-trevoga-tekst); }
+  & :where([style]):is([style*="--kpi:#e2574e" i], [style*="--kpi: #e2574e" i], [style*="--kpi:#f43f5e" i], [style*="--kpi: #f43f5e" i], [style*="--kpi:#e11d48" i], [style*="--kpi: #e11d48" i], [style*="--kpi:#f87171" i], [style*="--kpi: #f87171" i], [style*="--kpi:#fca5a5" i], [style*="--kpi: #fca5a5" i], [style*="--kpi:#fda4af" i], [style*="--kpi: #fda4af" i], [style*="--kpi:#e0675b" i], [style*="--kpi: #e0675b" i], [style*="--kpi:#d23a2c" i], [style*="--kpi: #d23a2c" i], [style*="--kpi:#b8322a" i], [style*="--kpi: #b8322a" i], [style*="--kpi:#b91c1c" i], [style*="--kpi: #b91c1c" i], [style*="--kpi:#fecdd3" i], [style*="--kpi: #fecdd3" i]) { --kpi: var(--adm-trevoga) !important; --tb-s1: var(--adm-trevoga) !important; }
+  & :where([style]):is([style*="--fb:#e2574e" i], [style*="--fb: #e2574e" i], [style*="--fb:#f43f5e" i], [style*="--fb: #f43f5e" i], [style*="--fb:#e11d48" i], [style*="--fb: #e11d48" i], [style*="--fb:#f87171" i], [style*="--fb: #f87171" i], [style*="--fb:#fca5a5" i], [style*="--fb: #fca5a5" i], [style*="--fb:#fda4af" i], [style*="--fb: #fda4af" i], [style*="--fb:#e0675b" i], [style*="--fb: #e0675b" i], [style*="--fb:#d23a2c" i], [style*="--fb: #d23a2c" i], [style*="--fb:#b8322a" i], [style*="--fb: #b8322a" i], [style*="--fb:#b91c1c" i], [style*="--fb: #b91c1c" i], [style*="--fb:#fecdd3" i], [style*="--fb: #fecdd3" i]) { --fb: var(--adm-trevoga) !important; }
+  /* хора, активно */
+  & :where([style]):is(
+    [style^="color:#4fb8c9" i], [style*=";color:#4fb8c9" i], [style^="color: rgb(79, 184, 201)"], [style*="; color: rgb(79, 184, 201)"],
+    [style^="color:#00d4ff" i], [style*=";color:#00d4ff" i], [style^="color: rgb(0, 212, 255)"], [style*="; color: rgb(0, 212, 255)"],
+    [style^="color:#22d3ee" i], [style*=";color:#22d3ee" i], [style^="color: rgb(34, 211, 238)"], [style*="; color: rgb(34, 211, 238)"],
+    [style^="color:#67e8f9" i], [style*=";color:#67e8f9" i], [style^="color: rgb(103, 232, 249)"], [style*="; color: rgb(103, 232, 249)"],
+    [style^="color:#38bdf8" i], [style*=";color:#38bdf8" i], [style^="color: rgb(56, 189, 248)"], [style*="; color: rgb(56, 189, 248)"],
+    [style^="color:#a5f3fc" i], [style*=";color:#a5f3fc" i], [style^="color: rgb(165, 243, 252)"], [style*="; color: rgb(165, 243, 252)"],
+    [style^="color:#2dd4bf" i], [style*=";color:#2dd4bf" i], [style^="color: rgb(45, 212, 191)"], [style*="; color: rgb(45, 212, 191)"],
+    [style^="color:#34e7e4" i], [style*=";color:#34e7e4" i], [style^="color: rgb(52, 231, 228)"], [style*="; color: rgb(52, 231, 228)"],
+    [style^="color:#06b6d4" i], [style*=";color:#06b6d4" i], [style^="color: rgb(6, 182, 212)"], [style*="; color: rgb(6, 182, 212)"]
+  ) {
+    color: var(--adm-akcent) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#4fb8c9;" i], [style$="background:#4fb8c9" i], [style*="background: rgb(79, 184, 201)"], [style*="background-color:#4fb8c9;" i], [style$="background-color:#4fb8c9" i],
+    [style*="background-color: rgb(79, 184, 201)"], [style*="background:#00d4ff;" i], [style$="background:#00d4ff" i], [style*="background: rgb(0, 212, 255)"], [style*="background-color:#00d4ff;" i],
+    [style$="background-color:#00d4ff" i], [style*="background-color: rgb(0, 212, 255)"], [style*="background:#22d3ee;" i], [style$="background:#22d3ee" i], [style*="background: rgb(34, 211, 238)"],
+    [style*="background-color:#22d3ee;" i], [style$="background-color:#22d3ee" i], [style*="background-color: rgb(34, 211, 238)"], [style*="background:#67e8f9;" i], [style$="background:#67e8f9" i],
+    [style*="background: rgb(103, 232, 249)"], [style*="background-color:#67e8f9;" i], [style$="background-color:#67e8f9" i], [style*="background-color: rgb(103, 232, 249)"], [style*="background:#38bdf8;" i],
+    [style$="background:#38bdf8" i], [style*="background: rgb(56, 189, 248)"], [style*="background-color:#38bdf8;" i], [style$="background-color:#38bdf8" i], [style*="background-color: rgb(56, 189, 248)"],
+    [style*="background:#a5f3fc;" i], [style$="background:#a5f3fc" i], [style*="background: rgb(165, 243, 252)"], [style*="background-color:#a5f3fc;" i], [style$="background-color:#a5f3fc" i],
+    [style*="background-color: rgb(165, 243, 252)"], [style*="background:#2dd4bf;" i], [style$="background:#2dd4bf" i], [style*="background: rgb(45, 212, 191)"], [style*="background-color:#2dd4bf;" i],
+    [style$="background-color:#2dd4bf" i], [style*="background-color: rgb(45, 212, 191)"], [style*="background:#34e7e4;" i], [style$="background:#34e7e4" i], [style*="background: rgb(52, 231, 228)"],
+    [style*="background-color:#34e7e4;" i], [style$="background-color:#34e7e4" i], [style*="background-color: rgb(52, 231, 228)"], [style*="background:#06b6d4;" i], [style$="background:#06b6d4" i],
+    [style*="background: rgb(6, 182, 212)"], [style*="background-color:#06b6d4;" i], [style$="background-color:#06b6d4" i], [style*="background-color: rgb(6, 182, 212)"]
+  ) { background-color: var(--viz-voda) !important; }
+  & :where([stroke]):is([stroke="#4fb8c9" i], [stroke="#00d4ff" i], [stroke="#22d3ee" i], [stroke="#67e8f9" i], [stroke="#38bdf8" i], [stroke="#a5f3fc" i], [stroke="#2dd4bf" i], [stroke="#34e7e4" i], [stroke="#06b6d4" i]) { stroke: var(--viz-voda); }
+  & :where([fill]):is([fill="#4fb8c9" i], [fill="#00d4ff" i], [fill="#22d3ee" i], [fill="#67e8f9" i], [fill="#38bdf8" i], [fill="#a5f3fc" i], [fill="#2dd4bf" i], [fill="#34e7e4" i], [fill="#06b6d4" i]) { fill: var(--viz-voda); }
+  & text:where([fill]):is([fill="#4fb8c9" i], [fill="#00d4ff" i], [fill="#22d3ee" i], [fill="#67e8f9" i], [fill="#38bdf8" i], [fill="#a5f3fc" i], [fill="#2dd4bf" i], [fill="#34e7e4" i], [fill="#06b6d4" i]) { fill: var(--adm-akcent); }
+  & :where([style]):is([style*="--kpi:#4fb8c9" i], [style*="--kpi: #4fb8c9" i], [style*="--kpi:#00d4ff" i], [style*="--kpi: #00d4ff" i], [style*="--kpi:#22d3ee" i], [style*="--kpi: #22d3ee" i], [style*="--kpi:#67e8f9" i], [style*="--kpi: #67e8f9" i], [style*="--kpi:#38bdf8" i], [style*="--kpi: #38bdf8" i], [style*="--kpi:#a5f3fc" i], [style*="--kpi: #a5f3fc" i], [style*="--kpi:#2dd4bf" i], [style*="--kpi: #2dd4bf" i], [style*="--kpi:#34e7e4" i], [style*="--kpi: #34e7e4" i], [style*="--kpi:#06b6d4" i], [style*="--kpi: #06b6d4" i]) { --kpi: var(--viz-voda) !important; --tb-s1: var(--viz-voda) !important; }
+  & :where([style]):is([style*="--fb:#4fb8c9" i], [style*="--fb: #4fb8c9" i], [style*="--fb:#00d4ff" i], [style*="--fb: #00d4ff" i], [style*="--fb:#22d3ee" i], [style*="--fb: #22d3ee" i], [style*="--fb:#67e8f9" i], [style*="--fb: #67e8f9" i], [style*="--fb:#38bdf8" i], [style*="--fb: #38bdf8" i], [style*="--fb:#a5f3fc" i], [style*="--fb: #a5f3fc" i], [style*="--fb:#2dd4bf" i], [style*="--fb: #2dd4bf" i], [style*="--fb:#34e7e4" i], [style*="--fb: #34e7e4" i], [style*="--fb:#06b6d4" i], [style*="--fb: #06b6d4" i]) { --fb: var(--viz-voda) !important; }
+  /* лилаво (Академия) */
+  & :where([style]):is(
+    [style^="color:#9b8ec9" i], [style*=";color:#9b8ec9" i], [style^="color: rgb(155, 142, 201)"], [style*="; color: rgb(155, 142, 201)"],
+    [style^="color:#a855f7" i], [style*=";color:#a855f7" i], [style^="color: rgb(168, 85, 247)"], [style*="; color: rgb(168, 85, 247)"],
+    [style^="color:#9b7bff" i], [style*=";color:#9b7bff" i], [style^="color: rgb(155, 123, 255)"], [style*="; color: rgb(155, 123, 255)"],
+    [style^="color:#d8b4fe" i], [style*=";color:#d8b4fe" i], [style^="color: rgb(216, 180, 254)"], [style*="; color: rgb(216, 180, 254)"],
+    [style^="color:#c4b5fd" i], [style*=";color:#c4b5fd" i], [style^="color: rgb(196, 181, 253)"], [style*="; color: rgb(196, 181, 253)"],
+    [style^="color:#a78bfa" i], [style*=";color:#a78bfa" i], [style^="color: rgb(167, 139, 250)"], [style*="; color: rgb(167, 139, 250)"]
+  ) {
+    color: var(--adm-lilav-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#9b8ec9;" i], [style$="background:#9b8ec9" i], [style*="background: rgb(155, 142, 201)"], [style*="background-color:#9b8ec9;" i], [style$="background-color:#9b8ec9" i],
+    [style*="background-color: rgb(155, 142, 201)"], [style*="background:#a855f7;" i], [style$="background:#a855f7" i], [style*="background: rgb(168, 85, 247)"], [style*="background-color:#a855f7;" i],
+    [style$="background-color:#a855f7" i], [style*="background-color: rgb(168, 85, 247)"], [style*="background:#9b7bff;" i], [style$="background:#9b7bff" i], [style*="background: rgb(155, 123, 255)"],
+    [style*="background-color:#9b7bff;" i], [style$="background-color:#9b7bff" i], [style*="background-color: rgb(155, 123, 255)"], [style*="background:#d8b4fe;" i], [style$="background:#d8b4fe" i],
+    [style*="background: rgb(216, 180, 254)"], [style*="background-color:#d8b4fe;" i], [style$="background-color:#d8b4fe" i], [style*="background-color: rgb(216, 180, 254)"], [style*="background:#c4b5fd;" i],
+    [style$="background:#c4b5fd" i], [style*="background: rgb(196, 181, 253)"], [style*="background-color:#c4b5fd;" i], [style$="background-color:#c4b5fd" i], [style*="background-color: rgb(196, 181, 253)"],
+    [style*="background:#a78bfa;" i], [style$="background:#a78bfa" i], [style*="background: rgb(167, 139, 250)"], [style*="background-color:#a78bfa;" i], [style$="background-color:#a78bfa" i],
+    [style*="background-color: rgb(167, 139, 250)"]
+  ) { background-color: var(--iz-akademia) !important; }
+  & :where([stroke]):is([stroke="#9b8ec9" i], [stroke="#a855f7" i], [stroke="#9b7bff" i], [stroke="#d8b4fe" i], [stroke="#c4b5fd" i], [stroke="#a78bfa" i]) { stroke: var(--iz-akademia); }
+  & :where([fill]):is([fill="#9b8ec9" i], [fill="#a855f7" i], [fill="#9b7bff" i], [fill="#d8b4fe" i], [fill="#c4b5fd" i], [fill="#a78bfa" i]) { fill: var(--iz-akademia); }
+  & text:where([fill]):is([fill="#9b8ec9" i], [fill="#a855f7" i], [fill="#9b7bff" i], [fill="#d8b4fe" i], [fill="#c4b5fd" i], [fill="#a78bfa" i]) { fill: var(--adm-lilav-tekst); }
+  & :where([style]):is([style*="--kpi:#9b8ec9" i], [style*="--kpi: #9b8ec9" i], [style*="--kpi:#a855f7" i], [style*="--kpi: #a855f7" i], [style*="--kpi:#9b7bff" i], [style*="--kpi: #9b7bff" i], [style*="--kpi:#d8b4fe" i], [style*="--kpi: #d8b4fe" i], [style*="--kpi:#c4b5fd" i], [style*="--kpi: #c4b5fd" i], [style*="--kpi:#a78bfa" i], [style*="--kpi: #a78bfa" i]) { --kpi: var(--iz-akademia) !important; --tb-s1: var(--iz-akademia) !important; }
+  & :where([style]):is([style*="--fb:#9b8ec9" i], [style*="--fb: #9b8ec9" i], [style*="--fb:#a855f7" i], [style*="--fb: #a855f7" i], [style*="--fb:#9b7bff" i], [style*="--fb: #9b7bff" i], [style*="--fb:#d8b4fe" i], [style*="--fb: #d8b4fe" i], [style*="--fb:#c4b5fd" i], [style*="--fb: #c4b5fd" i], [style*="--fb:#a78bfa" i], [style*="--fb: #a78bfa" i]) { --fb: var(--iz-akademia) !important; }
+  /* синьо (Meta) */
+  & :where([style]):is(
+    [style^="color:#1877f2" i], [style*=";color:#1877f2" i], [style^="color: rgb(24, 119, 242)"], [style*="; color: rgb(24, 119, 242)"],
+    [style^="color:#5b7cfa" i], [style*=";color:#5b7cfa" i], [style^="color: rgb(91, 124, 250)"], [style*="; color: rgb(91, 124, 250)"],
+    [style^="color:#60a5fa" i], [style*=";color:#60a5fa" i], [style^="color: rgb(96, 165, 250)"], [style*="; color: rgb(96, 165, 250)"],
+    [style^="color:#0a7ea4" i], [style*=";color:#0a7ea4" i], [style^="color: rgb(10, 126, 164)"], [style*="; color: rgb(10, 126, 164)"],
+    [style^="color:#2563eb" i], [style*=";color:#2563eb" i], [style^="color: rgb(37, 99, 235)"], [style*="; color: rgb(37, 99, 235)"],
+    [style^="color:#0066cc" i], [style*=";color:#0066cc" i], [style^="color: rgb(0, 102, 204)"], [style*="; color: rgb(0, 102, 204)"]
+  ) {
+    color: var(--adm-sin-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([stroke]):is([stroke="#1877f2" i], [stroke="#5b7cfa" i], [stroke="#60a5fa" i], [stroke="#0a7ea4" i], [stroke="#2563eb" i], [stroke="#0066cc" i]) { stroke: var(--iz-meta); }
+  & :where([fill]):is([fill="#1877f2" i], [fill="#5b7cfa" i], [fill="#60a5fa" i], [fill="#0a7ea4" i], [fill="#2563eb" i], [fill="#0066cc" i]) { fill: var(--iz-meta); }
+  & text:where([fill]):is([fill="#1877f2" i], [fill="#5b7cfa" i], [fill="#60a5fa" i], [fill="#0a7ea4" i], [fill="#2563eb" i], [fill="#0066cc" i]) { fill: var(--adm-sin-tekst); }
+  & :where([style]):is([style*="--kpi:#1877f2" i], [style*="--kpi: #1877f2" i], [style*="--kpi:#5b7cfa" i], [style*="--kpi: #5b7cfa" i], [style*="--kpi:#60a5fa" i], [style*="--kpi: #60a5fa" i], [style*="--kpi:#0a7ea4" i], [style*="--kpi: #0a7ea4" i], [style*="--kpi:#2563eb" i], [style*="--kpi: #2563eb" i], [style*="--kpi:#0066cc" i], [style*="--kpi: #0066cc" i]) { --kpi: var(--iz-meta) !important; --tb-s1: var(--iz-meta) !important; }
+  & :where([style]):is([style*="--fb:#1877f2" i], [style*="--fb: #1877f2" i], [style*="--fb:#5b7cfa" i], [style*="--fb: #5b7cfa" i], [style*="--fb:#60a5fa" i], [style*="--fb: #60a5fa" i], [style*="--fb:#0a7ea4" i], [style*="--fb: #0a7ea4" i], [style*="--fb:#2563eb" i], [style*="--fb: #2563eb" i], [style*="--fb:#0066cc" i], [style*="--fb: #0066cc" i]) { --fb: var(--iz-meta) !important; }
+  /* циклама (афилиейти) */
+  & :where([style]):is(
+    [style^="color:#f0abfc" i], [style*=";color:#f0abfc" i], [style^="color: rgb(240, 171, 252)"], [style*="; color: rgb(240, 171, 252)"],
+    [style^="color:#f5d0fe" i], [style*=";color:#f5d0fe" i], [style^="color: rgb(245, 208, 254)"], [style*="; color: rgb(245, 208, 254)"],
+    [style^="color:#f472b6" i], [style*=";color:#f472b6" i], [style^="color: rgb(244, 114, 182)"], [style*="; color: rgb(244, 114, 182)"],
+    [style^="color:#c98ee0" i], [style*=";color:#c98ee0" i], [style^="color: rgb(201, 142, 224)"], [style*="; color: rgb(201, 142, 224)"],
+    [style^="color:#c861f7" i], [style*=";color:#c861f7" i], [style^="color: rgb(200, 97, 247)"], [style*="; color: rgb(200, 97, 247)"],
+    [style^="color:#ec4899" i], [style*=";color:#ec4899" i], [style^="color: rgb(236, 72, 153)"], [style*="; color: rgb(236, 72, 153)"],
+    [style^="color:#e1306c" i], [style*=";color:#e1306c" i], [style^="color: rgb(225, 48, 108)"], [style*="; color: rgb(225, 48, 108)"]
+  ) {
+    color: var(--adm-ciklama-tekst) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#f0abfc;" i], [style$="background:#f0abfc" i], [style*="background: rgb(240, 171, 252)"], [style*="background-color:#f0abfc;" i], [style$="background-color:#f0abfc" i],
+    [style*="background-color: rgb(240, 171, 252)"], [style*="background:#f5d0fe;" i], [style$="background:#f5d0fe" i], [style*="background: rgb(245, 208, 254)"], [style*="background-color:#f5d0fe;" i],
+    [style$="background-color:#f5d0fe" i], [style*="background-color: rgb(245, 208, 254)"], [style*="background:#f472b6;" i], [style$="background:#f472b6" i], [style*="background: rgb(244, 114, 182)"],
+    [style*="background-color:#f472b6;" i], [style$="background-color:#f472b6" i], [style*="background-color: rgb(244, 114, 182)"], [style*="background:#c98ee0;" i], [style$="background:#c98ee0" i],
+    [style*="background: rgb(201, 142, 224)"], [style*="background-color:#c98ee0;" i], [style$="background-color:#c98ee0" i], [style*="background-color: rgb(201, 142, 224)"], [style*="background:#c861f7;" i],
+    [style$="background:#c861f7" i], [style*="background: rgb(200, 97, 247)"], [style*="background-color:#c861f7;" i], [style$="background-color:#c861f7" i], [style*="background-color: rgb(200, 97, 247)"],
+    [style*="background:#ec4899;" i], [style$="background:#ec4899" i], [style*="background: rgb(236, 72, 153)"], [style*="background-color:#ec4899;" i], [style$="background-color:#ec4899" i],
+    [style*="background-color: rgb(236, 72, 153)"], [style*="background:#e1306c;" i], [style$="background:#e1306c" i], [style*="background: rgb(225, 48, 108)"], [style*="background-color:#e1306c;" i],
+    [style$="background-color:#e1306c" i], [style*="background-color: rgb(225, 48, 108)"]
+  ) { background-color: var(--iz-afiliat) !important; }
+  & :where([stroke]):is([stroke="#f0abfc" i], [stroke="#f5d0fe" i], [stroke="#f472b6" i], [stroke="#c98ee0" i], [stroke="#c861f7" i], [stroke="#ec4899" i], [stroke="#e1306c" i]) { stroke: var(--iz-afiliat); }
+  & :where([fill]):is([fill="#f0abfc" i], [fill="#f5d0fe" i], [fill="#f472b6" i], [fill="#c98ee0" i], [fill="#c861f7" i], [fill="#ec4899" i], [fill="#e1306c" i]) { fill: var(--iz-afiliat); }
+  & text:where([fill]):is([fill="#f0abfc" i], [fill="#f5d0fe" i], [fill="#f472b6" i], [fill="#c98ee0" i], [fill="#c861f7" i], [fill="#ec4899" i], [fill="#e1306c" i]) { fill: var(--adm-ciklama-tekst); }
+  & :where([style]):is([style*="--kpi:#f0abfc" i], [style*="--kpi: #f0abfc" i], [style*="--kpi:#f5d0fe" i], [style*="--kpi: #f5d0fe" i], [style*="--kpi:#f472b6" i], [style*="--kpi: #f472b6" i], [style*="--kpi:#c98ee0" i], [style*="--kpi: #c98ee0" i], [style*="--kpi:#c861f7" i], [style*="--kpi: #c861f7" i], [style*="--kpi:#ec4899" i], [style*="--kpi: #ec4899" i], [style*="--kpi:#e1306c" i], [style*="--kpi: #e1306c" i]) { --kpi: var(--iz-afiliat) !important; --tb-s1: var(--iz-afiliat) !important; }
+  & :where([style]):is([style*="--fb:#f0abfc" i], [style*="--fb: #f0abfc" i], [style*="--fb:#f5d0fe" i], [style*="--fb: #f5d0fe" i], [style*="--fb:#f472b6" i], [style*="--fb: #f472b6" i], [style*="--fb:#c98ee0" i], [style*="--fb: #c98ee0" i], [style*="--fb:#c861f7" i], [style*="--fb: #c861f7" i], [style*="--fb:#ec4899" i], [style*="--fb: #ec4899" i], [style*="--fb:#e1306c" i], [style*="--fb: #e1306c" i]) { --fb: var(--iz-afiliat) !important; }
+  /* неутрално */
+  & :where([style]):is(
+    [style^="color:#879cba" i], [style*=";color:#879cba" i], [style^="color: rgb(135, 156, 186)"], [style*="; color: rgb(135, 156, 186)"],
+    [style^="color:#8ea3c4" i], [style*=";color:#8ea3c4" i], [style^="color: rgb(142, 163, 196)"], [style*="; color: rgb(142, 163, 196)"],
+    [style^="color:#94a3b8" i], [style*=";color:#94a3b8" i], [style^="color: rgb(148, 163, 184)"], [style*="; color: rgb(148, 163, 184)"],
+    [style^="color:#64748b" i], [style*=";color:#64748b" i], [style^="color: rgb(100, 116, 139)"], [style*="; color: rgb(100, 116, 139)"],
+    [style^="color:#5c6470" i], [style*=";color:#5c6470" i], [style^="color: rgb(92, 100, 112)"], [style*="; color: rgb(92, 100, 112)"],
+    [style^="color:#9ca3af" i], [style*=";color:#9ca3af" i], [style^="color: rgb(156, 163, 175)"], [style*="; color: rgb(156, 163, 175)"],
+    [style^="color:#9aa4bd" i], [style*=";color:#9aa4bd" i], [style^="color: rgb(154, 164, 189)"], [style*="; color: rgb(154, 164, 189)"],
+    [style^="color:#8891ad" i], [style*=";color:#8891ad" i], [style^="color: rgb(136, 145, 173)"], [style*="; color: rgb(136, 145, 173)"],
+    [style^="color:#a3a3a3" i], [style*=";color:#a3a3a3" i], [style^="color: rgb(163, 163, 163)"], [style*="; color: rgb(163, 163, 163)"],
+    [style^="color:#cbd5e1" i], [style*=";color:#cbd5e1" i], [style^="color: rgb(203, 213, 225)"], [style*="; color: rgb(203, 213, 225)"]
+  ) {
+    color: var(--adm-tekst-3) !important;
+    filter: none;
+    &[style*="background"] { background-color: color-mix(in oklab, currentColor 14%, transparent) !important; }
+    &[style*="border-color"] { border-color: color-mix(in oklab, currentColor 45%, transparent) !important; }
+  }
+  & :where([style]):is(
+    [style*="background:#879cba;" i], [style$="background:#879cba" i], [style*="background: rgb(135, 156, 186)"], [style*="background-color:#879cba;" i], [style$="background-color:#879cba" i],
+    [style*="background-color: rgb(135, 156, 186)"], [style*="background:#8ea3c4;" i], [style$="background:#8ea3c4" i], [style*="background: rgb(142, 163, 196)"], [style*="background-color:#8ea3c4;" i],
+    [style$="background-color:#8ea3c4" i], [style*="background-color: rgb(142, 163, 196)"], [style*="background:#94a3b8;" i], [style$="background:#94a3b8" i], [style*="background: rgb(148, 163, 184)"],
+    [style*="background-color:#94a3b8;" i], [style$="background-color:#94a3b8" i], [style*="background-color: rgb(148, 163, 184)"], [style*="background:#64748b;" i], [style$="background:#64748b" i],
+    [style*="background: rgb(100, 116, 139)"], [style*="background-color:#64748b;" i], [style$="background-color:#64748b" i], [style*="background-color: rgb(100, 116, 139)"], [style*="background:#5c6470;" i],
+    [style$="background:#5c6470" i], [style*="background: rgb(92, 100, 112)"], [style*="background-color:#5c6470;" i], [style$="background-color:#5c6470" i], [style*="background-color: rgb(92, 100, 112)"],
+    [style*="background:#9ca3af;" i], [style$="background:#9ca3af" i], [style*="background: rgb(156, 163, 175)"], [style*="background-color:#9ca3af;" i], [style$="background-color:#9ca3af" i],
+    [style*="background-color: rgb(156, 163, 175)"], [style*="background:#9aa4bd;" i], [style$="background:#9aa4bd" i], [style*="background: rgb(154, 164, 189)"], [style*="background-color:#9aa4bd;" i],
+    [style$="background-color:#9aa4bd" i], [style*="background-color: rgb(154, 164, 189)"], [style*="background:#8891ad;" i], [style$="background:#8891ad" i], [style*="background: rgb(136, 145, 173)"],
+    [style*="background-color:#8891ad;" i], [style$="background-color:#8891ad" i], [style*="background-color: rgb(136, 145, 173)"], [style*="background:#a3a3a3;" i], [style$="background:#a3a3a3" i],
+    [style*="background: rgb(163, 163, 163)"], [style*="background-color:#a3a3a3;" i], [style$="background-color:#a3a3a3" i], [style*="background-color: rgb(163, 163, 163)"], [style*="background:#cbd5e1;" i],
+    [style$="background:#cbd5e1" i], [style*="background: rgb(203, 213, 225)"], [style*="background-color:#cbd5e1;" i], [style$="background-color:#cbd5e1" i], [style*="background-color: rgb(203, 213, 225)"]
+  ) { background-color: var(--viz-neutral) !important; }
+  & :where([stroke]):is([stroke="#879cba" i], [stroke="#8ea3c4" i], [stroke="#94a3b8" i], [stroke="#64748b" i], [stroke="#5c6470" i], [stroke="#9ca3af" i], [stroke="#9aa4bd" i], [stroke="#8891ad" i], [stroke="#a3a3a3" i], [stroke="#cbd5e1" i]) { stroke: var(--viz-neutral); }
+  & :where([fill]):is([fill="#879cba" i], [fill="#8ea3c4" i], [fill="#94a3b8" i], [fill="#64748b" i], [fill="#5c6470" i], [fill="#9ca3af" i], [fill="#9aa4bd" i], [fill="#8891ad" i], [fill="#a3a3a3" i], [fill="#cbd5e1" i]) { fill: var(--viz-neutral); }
+  & text:where([fill]):is([fill="#879cba" i], [fill="#8ea3c4" i], [fill="#94a3b8" i], [fill="#64748b" i], [fill="#5c6470" i], [fill="#9ca3af" i], [fill="#9aa4bd" i], [fill="#8891ad" i], [fill="#a3a3a3" i], [fill="#cbd5e1" i]) { fill: var(--adm-tekst-3); }
+  & :where([style]):is([style*="--kpi:#879cba" i], [style*="--kpi: #879cba" i], [style*="--kpi:#8ea3c4" i], [style*="--kpi: #8ea3c4" i], [style*="--kpi:#94a3b8" i], [style*="--kpi: #94a3b8" i], [style*="--kpi:#64748b" i], [style*="--kpi: #64748b" i], [style*="--kpi:#5c6470" i], [style*="--kpi: #5c6470" i], [style*="--kpi:#9ca3af" i], [style*="--kpi: #9ca3af" i], [style*="--kpi:#9aa4bd" i], [style*="--kpi: #9aa4bd" i], [style*="--kpi:#8891ad" i], [style*="--kpi: #8891ad" i], [style*="--kpi:#a3a3a3" i], [style*="--kpi: #a3a3a3" i], [style*="--kpi:#cbd5e1" i], [style*="--kpi: #cbd5e1" i]) { --kpi: var(--viz-neutral) !important; --tb-s1: var(--viz-neutral) !important; }
+  & :where([style]):is([style*="--fb:#879cba" i], [style*="--fb: #879cba" i], [style*="--fb:#8ea3c4" i], [style*="--fb: #8ea3c4" i], [style*="--fb:#94a3b8" i], [style*="--fb: #94a3b8" i], [style*="--fb:#64748b" i], [style*="--fb: #64748b" i], [style*="--fb:#5c6470" i], [style*="--fb: #5c6470" i], [style*="--fb:#9ca3af" i], [style*="--fb: #9ca3af" i], [style*="--fb:#9aa4bd" i], [style*="--fb: #9aa4bd" i], [style*="--fb:#8891ad" i], [style*="--fb: #8891ad" i], [style*="--fb:#a3a3a3" i], [style*="--fb: #a3a3a3" i], [style*="--fb:#cbd5e1" i], [style*="--fb: #cbd5e1" i]) { --fb: var(--viz-neutral) !important; }
+}

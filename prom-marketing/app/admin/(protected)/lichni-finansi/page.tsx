@@ -1,5 +1,7 @@
 import { loadFinance } from "@/lib/crm/personal-finance-data";
 import { PersonalFinanceManager } from "@/components/admin/PersonalFinanceManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { LichniViz } from "@/components/admin/viz-pari/LichniViz";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ export default async function LichniFinansiPage() {
             стои сравнението месец по месец. Всичко се следи, нищо не се смесва.
           </p>
         </header>
+        <Pazi chast="Личните пари по месеци">{() => <LichniViz data={data} />}</Pazi>
         <PersonalFinanceManager data={data} />
       </div>
     </div>

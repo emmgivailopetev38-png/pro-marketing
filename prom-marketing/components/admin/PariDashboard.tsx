@@ -87,7 +87,7 @@ export function PariDashboard({ data }: { data: PariOverview }) {
         </ul>
       </section>
 
-      <section className="cc-panel overflow-x-auto p-5">
+      <section id="padezhi" className="cc-panel scroll-mt-24 overflow-x-auto p-5">
         <h2 className="font-display text-lg font-bold">Плащания · следващите 31 дни</h2>
         <table className="mt-3 w-full text-sm">
           <thead className="text-left text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Dvizhenie, Korekcia, NovaParola, Prevklyuchi, Priznai } from "@/components/afiliat/AdminFormi";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
 import { requireAdmin } from "@/lib/admin/require-admin";
+import { afiliatiKlasaciya } from "@/lib/admin/viz-pari/ostanali";
 import { PRAZEN, zarediPregled, type KlientPalen, type Pregled } from "@/lib/afiliat/pregled";
 import { dataSofia, dnesSofia } from "@/lib/afiliat/rules";
 import { evro } from "@/lib/site/targovci";
@@ -49,7 +52,7 @@ function AfiliatRed({ a, p, dnes }: { a: Red; p: Pregled; dnes: string }) {
   const zatvoreni = p.klienti.filter((k) => k.status === "zatvoren").length;
   const chakat = p.klienti.filter((k) => k.sastoyanie === "dublikat").length;
   return (
-    <details className="cc-panel p-4">
+    <details id={`afiliat-${a.id}`} className="cc-panel scroll-mt-24 p-4">
       <summary className="cursor-pointer">
         <span className="font-semibold">
           {a.test ? "🧪 " : ""}
@@ -121,6 +124,21 @@ export default async function AfiliatiPage() {
           . Сумата в картона е с ДДС, комисионната се смята без ДДС. Общо за изплащане: <b>{evro(zaIzplashtane)}</b>
         </p>
       </header>
+      {pregled && !r.error && redove.length > 0 ? (
+        <Pazi chast="Афилиейтите по препоръки">
+          {() => (
+            <LentiPanel
+              ime="afiliati"
+              smetni={() =>
+                afiliatiKlasaciya(
+                  redove.filter((x) => !x.a.test).map(({ a, p }) => ({ id: a.id, ime: a.full_name, zapisani: p.klienti.length, zatvoreni: p.klienti.filter((k) => k.status === "zatvoren").length, zaIzplashtane: p.smetka.zaIzplashtane })),
+                )
+              }
+              prazno="Когато някой стане афилиейт, ще се види тук"
+            />
+          )}
+        </Pazi>
+      ) : null}
       {r.error || !pregled ? (
         <p className="cc-panel p-4 text-sm text-rose-300">Данните не се заредиха. Ако миграцията 20261222160000_afiliati.sql още не е пусната, таблиците ги няма.</p>
       ) : redove.length === 0 ? (

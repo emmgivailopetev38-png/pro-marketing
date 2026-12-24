@@ -5,11 +5,14 @@ import { createClient } from "@/lib/supabase/client";
 import {
   CONTACT_STAGES,
   STAGE_COLOR,
-  STAGE_LABEL,
   type ContactRow,
   type ContactStage,
 } from "@/lib/contacts/types";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { EtapSPrasten, KlientiSektsia, TishinaKletka } from "@/components/admin/viz-rabota/KlientiSektsia";
+import { granicaNaAktivnostite, type Aktivnosti } from "@/lib/admin/viz-rabota/klienti";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
 
 const SOURCE_LABEL: Record<string, string> = {
   meta_lead: "Meta",
@@ -39,14 +42,28 @@ interface ActivityCounts {
   lastTitle: string | null;
   lastAt: string | null;
   lastType: string | null;
+  /** Последната, която вече е минала (бъдеща среща не е чуване). За „Тишина“. */
+  lastPastAt: string | null;
 }
 
-export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
+export function ClientsTable({
+  initialRows,
+  nowIso,
+  samoSImeil,
+  nachalenEtap = "all",
+}: {
+  initialRows: ContactRow[];
+  nowIso: string;
+  samoSImeil?: boolean;
+  /** Филтърът от адреса (`?stage=lead`). */
+  nachalenEtap?: ContactStage | "all";
+}) {
   const [rows, setRows] = useState<ContactRow[]>(initialRows);
-  const [stageFilter, setStageFilter] = useState<ContactStage | "all">("all");
+  const [stageFilter, setStageFilter] = useState<ContactStage | "all">(nachalenEtap);
   const [search, setSearch] = useState("");
   const [activityByContact, setActivityByContact] = useState<Map<string, ActivityCounts>>(new Map());
   const [filesByContact, setFilesByContact] = useState<Map<string, number>>(new Map());
+  const [zapisi, setZapisi] = useState<{ zaredeni: boolean; naiStara: string | null }>({ zaredeni: false, naiStara: null });
 
   // Initial fetch of activity + file aggregates, then realtime live updates.
   useEffect(() => {
@@ -63,22 +80,26 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
       ]);
 
       const am = new Map<string, ActivityCounts>();
+      const sega = new Date().toISOString();
       for (const a of (acts ?? []) as Array<{
         contact_id: string;
         title: string;
         occurred_at: string;
         activity_type: string;
       }>) {
-        const prev = am.get(a.contact_id) ?? { total: 0, lastTitle: null, lastAt: null, lastType: null };
+        const prev = am.get(a.contact_id) ?? { total: 0, lastTitle: null, lastAt: null, lastType: null, lastPastAt: null };
         prev.total += 1;
         if (!prev.lastAt) {
           prev.lastTitle = a.title;
           prev.lastAt = a.occurred_at;
           prev.lastType = a.activity_type;
         }
+        if (!prev.lastPastAt && new Date(a.occurred_at) <= new Date(sega)) prev.lastPastAt = a.occurred_at;
         am.set(a.contact_id, prev);
       }
       setActivityByContact(am);
+      // Паднала заявка не е тишина: без записи колоната остава „…“.
+      if (acts) setZapisi({ zaredeni: true, naiStara: granicaNaAktivnostite(acts) });
 
       const fm = new Map<string, number>();
       for (const f of (files ?? []) as Array<{ contact_id: string }>) {
@@ -126,12 +147,13 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
           };
           setActivityByContact((prev) => {
             const next = new Map(prev);
-            const cur = next.get(a.contact_id) ?? { total: 0, lastTitle: null, lastAt: null, lastType: null };
+            const cur = next.get(a.contact_id) ?? { total: 0, lastTitle: null, lastAt: null, lastType: null, lastPastAt: null };
             next.set(a.contact_id, {
               total: cur.total + 1,
               lastTitle: a.title,
               lastAt: a.occurred_at,
               lastType: a.activity_type,
+              lastPastAt: new Date(a.occurred_at) <= new Date() && a.occurred_at > (cur.lastPastAt ?? "") ? a.occurred_at : cur.lastPastAt,
             });
             return next;
           });
@@ -197,8 +219,30 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
     return counts;
   }, [rows]);
 
+  const dnes = dnesNomer(nowIso);
+  const aktivnosti = useMemo<Aktivnosti>(() => {
+    const posledni = new Map<string, string>();
+    for (const [id, a] of activityByContact) if (a.lastPastAt) posledni.set(id, a.lastPastAt);
+    return { posledni, ...zapisi };
+  }, [activityByContact, zapisi]);
+
   return (
     <div>
+      <div className="mb-6">
+        <Pazi chast="Клиентите по етапи">
+          {() => (
+            <KlientiSektsia
+              rows={rows}
+              aktivnosti={aktivnosti}
+              dnes={dnes}
+              etap={stageFilter}
+              naEtap={(k) => setStageFilter(k as ContactStage | "all")}
+              samoSImeil={samoSImeil}
+            />
+          )}
+        </Pazi>
+      </div>
+
       {/* Filters */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <input
@@ -219,7 +263,7 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
           {STAGE_ORDER.map((s) => (
             <StageChip
               key={s}
-              label={STAGE_LABEL[s]}
+              label={<EtapSPrasten stage={s} />}
               count={stageCounts[s]}
               active={stageFilter === s}
               color={STAGE_COLOR[s]}
@@ -237,6 +281,7 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
               <th className="px-4 py-3 font-medium">Име · Фирма</th>
               <th className="px-4 py-3 font-medium">Контакти</th>
               <th className="px-4 py-3 font-medium">Статус</th>
+              <th className="px-4 py-3 font-medium" title="Дни от последния запис в картона">Тишина</th>
               <th className="px-4 py-3 font-medium">Източник</th>
               <th className="px-4 py-3 font-medium" title="Файлове · Активности">📎 · 📊</th>
               <th className="px-4 py-3 font-medium">Последна активност</th>
@@ -271,8 +316,11 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
                         color: STAGE_COLOR[r.stage],
                       }}
                     >
-                      {STAGE_LABEL[r.stage]}
+                      <EtapSPrasten stage={r.stage} />
                     </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <TishinaKletka red={r} aktivnosti={aktivnosti} dnes={dnes} />
                   </td>
                   <td className="px-4 py-3 text-xs text-[var(--color-text-tertiary)]">
                     {r.source?.startsWith("uebinar") ? LEAD_OFFERS.uebinar.label : SOURCE_LABEL[r.source] ?? r.source}
@@ -315,7 +363,7 @@ export function ClientsTable({ initialRows }: { initialRows: ContactRow[] }) {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-12 text-center text-sm text-[var(--color-text-tertiary)]">
+                <td colSpan={7} className="px-4 py-12 text-center text-sm text-[var(--color-text-tertiary)]">
                   Няма контакти, отговарящи на филтрите.
                 </td>
               </tr>
@@ -338,7 +386,7 @@ function StageChip({
   color,
   onClick,
 }: {
-  label: string;
+  label: React.ReactNode;
   count: number;
   active: boolean;
   color: string;

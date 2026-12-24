@@ -32,9 +32,9 @@ function Funnel({ f, prev }: { f: FunnelCounts; prev?: FunnelCounts }) {
         const fromPrev = i === 0 ? null : pct(v, f[STEPS[i - 1].key]);
         const p = prev ? prev[s.key] : null;
         return (
-          <div key={s.key} className="flex items-center gap-3">
-            <span className="w-44 shrink-0 text-xs text-[var(--color-text-secondary)]">{s.label}</span>
-            <div className="h-6 flex-1 overflow-hidden rounded-md bg-white/5">
+          <div key={s.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+            <span className="w-full shrink-0 text-xs sm:w-44 text-[var(--color-text-secondary)]">{s.label}</span>
+            <div className="h-6 min-w-0 flex-1 overflow-hidden rounded-md bg-white/5">
               <div className="flex h-full items-center justify-end rounded-md px-2" style={{ width: `${Math.max(width, 3)}%`, background: `${s.color}55` }}>
                 <span className="text-[11px] font-bold" style={{ color: s.color }}>
                   {v}

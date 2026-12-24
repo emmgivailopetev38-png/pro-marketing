@@ -1,5 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import { BookingsTable, type BookingRow } from "@/components/admin/BookingsTable";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { SreshtiSektsia } from "@/components/admin/viz-rabota/SreshtiSektsia";
+import { dnesPoChasove, sedmicaNapred } from "@/lib/admin/viz-rabota/sreshti";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +43,11 @@ export default async function BookingsPage() {
           Заявки от Cal.com webhook · {upcoming.length} предстоящи · {past.length} приключени
         </p>
       </header>
+      <div className="mb-8">
+        <Pazi chast="Срещите днес и напред">
+          {() => <SreshtiSektsia den={dnesPoChasove(rows, new Date(nowIso))} sedmica={sedmicaNapred(rows, new Date(nowIso))} />}
+        </Pazi>
+      </div>
       <BookingsTable upcoming={upcoming} past={past} />
     </div>
   );

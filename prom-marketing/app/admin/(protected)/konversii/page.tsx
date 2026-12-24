@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { loadKonversii } from "@/lib/crm/konversii-data";
 import { KonversiiBoard } from "@/components/admin/KonversiiBoard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { KonversiiGrafiki } from "@/components/admin/viz-ekip/KonversiiGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,7 @@ export default async function KonversiiPage({ searchParams }: { searchParams: Pr
             ))}
           </div>
         </header>
+        <Pazi chast="Конверсиите по стъпки">{() => <KonversiiGrafiki funnel={data.funnel} bySource={data.bySource} days={data.days} />}</Pazi>
         <KonversiiBoard d={data} />
       </div>
     </div>

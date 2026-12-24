@@ -4,6 +4,10 @@ import { bg } from "date-fns/locale";
 import { LeadsActions } from "@/components/admin/LeadsActions";
 import { LeadSourcesForm } from "@/components/admin/LeadSourcesForm";
 import { LeadCsvUpload } from "@/components/admin/LeadCsvUpload";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { MetaLiidoveSektsia } from "@/components/admin/viz-rabota/LiidoveSektsii";
+import { metaPoDni, metaPoForma } from "@/lib/admin/viz-rabota/liidove";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +64,10 @@ export default async function LeadsPage() {
         <LeadsActions />
       </header>
 
+      <Pazi chast="Лийдовете от Meta">
+        {() => <MetaLiidoveSektsia poDni={metaPoDni(leadRows, dnesNomer(new Date()))} poForma={metaPoForma(leadRows)} />}
+      </Pazi>
+
       <section className="glass rounded-xl p-6">
         <h2 className="mb-1 font-display text-xl font-bold">Източници (Google Sheets)</h2>
         <p className="mb-5 text-xs text-[var(--color-text-tertiary)]">
@@ -113,7 +121,7 @@ export default async function LeadsPage() {
         </div>
       </section>
 
-      <section>
+      <section id="posledni-liidove" className="scroll-mt-20">
         <h2 className="mb-4 font-display text-xl font-bold">
           Последни 200 лийда
         </h2>

@@ -17,7 +17,7 @@ const modes: Array<{ id: TrainingMode; title: string; description: string }> = [
   { id: "tekst", title: "✍️ Без глас (безплатно)", description: "Напиши или продиктувай. Сравни с оригинала." },
 ];
 
-export function TrainingDashboard({ data }: { data: DashboardData }) {
+export function TrainingDashboard({ data, grafiki }: { data: DashboardData; grafiki?: React.ReactNode }) {
   const router = useRouter();
   const [topic, setTopic] = useState<TopicProgress | null>(null);
   const [mode, setMode] = useState<TrainingMode | null>(null);
@@ -103,6 +103,8 @@ export function TrainingDashboard({ data }: { data: DashboardData }) {
         </section>
       ) : (
         <>
+          {grafiki}
+
           <section className="rounded-2xl border border-cyan-300/30 bg-cyan-300/5 p-5 sm:p-7" aria-labelledby="training-focus">
             <h2 id="training-focus" className="text-xl font-semibold text-cyan-200">Днес фокус</h2>
             <p className="mt-3 text-xl leading-relaxed">{data.focus.zaglavie}</p>
@@ -118,7 +120,7 @@ export function TrainingDashboard({ data }: { data: DashboardData }) {
               {data.topics.map((item) => (
                 <button key={item.id} type="button" disabled={busy} onClick={() => selectTopic(item)} className={`${trainingButton} flex min-h-44 flex-col items-start gap-3 bg-[var(--color-bg-secondary)] px-4 text-left`}>
                   <span aria-hidden="true" className="text-3xl">{item.emoji}</span>
-                  <span className="text-lg leading-snug [overflow-wrap:anywhere]">{item.label}</span>
+                  <span className="text-base leading-snug [overflow-wrap:anywhere] sm:text-lg">{item.label}</span>
                   <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 text-base font-normal text-[var(--color-text-secondary)]"><span>{item.mastery}%</span><span>{item.total} карти</span></span>
                   <span aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-cyan-300" style={{ width: `${item.mastery}%` }} /></span>
                 </button>

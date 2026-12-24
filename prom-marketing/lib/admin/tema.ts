@@ -17,3 +17,16 @@ export const ADMIN_TEMA_PO_PODRAZBIRANE: Tema = "svetla";
 export function adminTemaOt(stoinost: string | null | undefined): Tema {
   return temaOt(stoinost, ADMIN_TEMA_PO_PODRAZBIRANE);
 }
+
+/**
+ * Новият изглед на собственика („Реката“, 24.12.2026) помни избора си отделно: по старата
+ * бисквитка продължава гледащият „Демо“, а собственикът може да има в нея стар светъл избор
+ * и да не види новото. Без избор е тъмен.
+ */
+export const ADMIN_TEMA3_COOKIE = "admin_tema3";
+export const ADMIN_TEMA3_PO_PODRAZBIRANE: Tema = "tamna";
+
+/** Бисквитката на собственика → изгледът; непознатото пада на тъмния. */
+export function adminTema3Ot(stoinost: string | null | undefined): Tema {
+  return temaOt(stoinost, ADMIN_TEMA3_PO_PODRAZBIRANE);
+}
