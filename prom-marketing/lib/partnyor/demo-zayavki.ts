@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/resend";
 import { escapeHtml } from "@/lib/text/escape";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { imeilDoSobstvenika } from "@/lib/notifications/sobstvenik-imeil";
 import { OBSHTI_COLS, eDublikat, smeniStatus, vzemiRed, type ZayavkaObshto } from "@/lib/demo/zayavki-db";
 import {
   BELEZHKA_MAX,
@@ -72,7 +73,29 @@ export async function sazdaiPartnerZayavka(p: PartnerRow, leadId: string, zadani
   if (error || !data) return { ok: false, error: "Не се записа. Опитай пак." };
   const red = data as PartnerDemoZayavka;
   const kratko = red.zadanie.length > 300 ? `${red.zadanie.slice(0, 299)}…` : red.zadanie;
-  await sendTelegram(`🎁 <b>${escapeHtml(p.full_name)}</b> поръча демо за <b>${escapeHtml(lead.company)}</b>\n<i>${escapeHtml(kratko)}</i>`, adminBtn(p.id)).catch(() => false);
+  // Telegram и писмо САМО до Ивайло (24.12.2026): нищо към екипа, нищо в общия CRM.
+  await Promise.all([
+    sendTelegram(`🎁 <b>${escapeHtml(p.full_name)}</b> поръча демо за <b>${escapeHtml(lead.company)}</b>\n<i>${escapeHtml(kratko)}</i>`, adminBtn(p.id)).catch(() => false),
+    imeilDoSobstvenika(
+      {
+        tema: `🎁 ${p.full_name} поръча демо · ${lead.company}`,
+        zaglavie: `${p.full_name} поръча демо за ${lead.company}.`,
+        redove: [
+          { etiket: "Поръча", stoinost: `${p.full_name} (партньор)` },
+          { etiket: "Фирма", stoinost: lead.company },
+          { etiket: "Човек", stoinost: lead.person },
+          { etiket: "Телефон", stoinost: lead.phone },
+          { etiket: "Град", stoinost: lead.city },
+          { etiket: "Бранш", stoinost: lead.industry },
+          { etiket: "Запис на срещата", stoinost: red.zapis_url },
+        ],
+        tekstEtiket: "Заданието",
+        tekst: red.zadanie,
+        butoni: [{ text: "Партньорът в админа", url: `${SITE}/admin/partnyori/${p.id}` }],
+      },
+      { vid: "demo-partnyor", idempotencyKey: `partner-demo-zayavka-${red.id}` }
+    ),
+  ]);
   return { ok: true, data: { red, lead } };
 }
 
