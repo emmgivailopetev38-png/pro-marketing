@@ -48,7 +48,9 @@ export function isOwnOrigin(request: Request): boolean {
     .map((s) => s.trim().replace(/\/+$/, ""))
     .filter(Boolean);
   if (extra.includes(o)) return true;
-  return /^https:\/\/prom-marketing[a-z0-9-]*\.vercel\.app$/i.test(o);
+  // Само пробните деплои на НАШИЯ екип: „prom-marketing-нещо.vercel.app“ може да си
+  // направи всеки, а суфиксът на екипа се дава от Vercel.
+  return /^https:\/\/pro-marketing-[a-z0-9-]+-petur-s-projects1\.vercel\.app$/i.test(o);
 }
 
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|info|xyz|top|ru|cn|io|link|click|biz|site|online|shop)\b)/i;

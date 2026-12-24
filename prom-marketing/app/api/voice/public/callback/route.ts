@@ -6,6 +6,7 @@ import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { escapeHtml } from "@/lib/email/escape";
 import { sendEmail } from "@/lib/email/resend";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { bgMobileE164 } from "@/lib/voice/auto-call-rules";
 import { isOutboundConfigured, outboundNumberSpoken, placeOutboundCall } from "@/lib/voice/outbound";
 import { checkVoiceBudget, isPublicVoiceEnabled } from "@/lib/voice/public-auth";
 import { clientIp, openVoiceSession } from "@/lib/voice/quota";
@@ -155,9 +156,17 @@ export async function POST(request: Request) {
   let mode: Mode = "manual";
   let detail: string | null = null;
 
-  if (isOutboundConfigured()) {
+  // Агентът набира сам само български мобилен (чужд или платен номер е наша сметка)
+  // и само когато таваните са преброени. Иначе лийдът остава и Ивайло звъни лично.
+  const nabiraem = bgMobileE164(d.phone);
+
+  if (!nabiraem) {
+    detail = "номерът не е български мобилен — агентът не го набира сам";
+  } else if (budget.blind || seat.usage.blind) {
+    detail = "броячът на разговорите не отговори — агентът не набира без таван";
+  } else if (isOutboundConfigured()) {
     const call = await placeOutboundCall({
-      toNumber: to,
+      toNumber: nabiraem,
       variables: {
         ime: d.name,
         imeil: d.email,
