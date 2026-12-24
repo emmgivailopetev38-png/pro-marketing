@@ -279,8 +279,8 @@ export async function POST(request: Request) {
     {
       ok: true,
       spoken: ti
-        ? `Готово, линкът е на имейла ти. ${speakEur(product.priceEur).replace(/^./, (c) => c.toUpperCase())} за ${speakProduct(d.produkt)}. Отвори го, когато ти е удобно — валиден е две седмици. В момента, в който споразумението е финализирано, Ивайло ти пише още същия ден с първите въпроси и започва работа.`
-        : `Готово, линкът е на имейла ви. ${speakEur(product.priceEur).replace(/^./, (c) => c.toUpperCase())} за ${speakProduct(d.produkt)}. Отворете го, когато ви е удобно — валиден е две седмици. В момента, в който споразумението е финализирано, Ивайло ви пише още същия ден с първите въпроси и започва работа.`,
+        ? `Готово, линкът е на имейла ти. ${speakEur(product.priceEur).replace(/^./, (c) => c.toUpperCase())} с ДДС за ${speakProduct(d.produkt)}. Отвори го, когато ти е удобно — валиден е две седмици. В момента, в който споразумението е финализирано, Ивайло ти пише още същия ден с първите въпроси и започва работа.`
+        : `Готово, линкът е на имейла ви. ${speakEur(product.priceEur).replace(/^./, (c) => c.toUpperCase())} с ДДС за ${speakProduct(d.produkt)}. Отворете го, когато ви е удобно — валиден е две седмици. В момента, в който споразумението е финализирано, Ивайло ви пише още същия ден с първите въпроси и започва работа.`,
     },
     { status: 200 }
   );
@@ -334,7 +334,7 @@ function personEmailHtml(a: {
 <div style="border:1px solid #d9e3de;border-radius:12px;padding:16px 18px;margin:0 0 18px">
 <p style="margin:0 0 4px;font-weight:600">${escapeHtml(a.product)}</p>
 <p style="margin:0 0 10px;color:#4b5852">${escapeHtml(a.description)}</p>
-<p style="margin:0;font-size:22px;font-weight:700">${a.priceEur.toLocaleString("bg-BG")} €</p>
+<p style="margin:0;font-size:22px;font-weight:700">${a.priceEur.toLocaleString("bg-BG")} € <span style="font-size:13px;font-weight:400;color:#4b5852">с ДДС</span></p>
 </div>
 <p style="margin:0 0 22px"><a href="${a.url}" style="display:inline-block;background:#0b6b4a;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:13px 24px">${escapeHtml(you.cta)} →</a></p>
 <p style="margin:0 0 14px">${escapeHtml(you.after)}</p>
@@ -346,8 +346,8 @@ function personEmailHtml(a: {
 function personEmailText(a: { name: string; ti: boolean; product: string; priceEur: number; url: string; validUntil: string }): string {
   const first = a.name.split(/\s+/)[0] ?? a.name;
   return a.ti
-    ? `Здравей, ${first},\n\nРадвам се, че говорихме преди малко с Коста и че решението е „да“. Ето следващата стъпка — простата:\n\n${a.product} — ${a.priceEur} €\nФинализирай споразумението: ${a.url}\n\nВ момента, в който споразумението е финализирано, ти пиша още същия ден с първите въпроси и започвам работа.\nЛинкът е валиден до ${a.validUntil}. Ако предпочиташ банков превод или имаш въпрос — отговори на този имейл.\n\nДо скоро,\nИвайло Петев · Про Маркетинг · +359 877 399 963`
-    : `Здравейте, ${first},\n\nРадвам се, че говорихте преди малко с Коста и че решението е „да“. Ето следващата стъпка — простата:\n\n${a.product} — ${a.priceEur} €\nФинализирайте споразумението: ${a.url}\n\nВ момента, в който споразумението е финализирано, Ви пиша още същия ден с първите въпроси и започвам работа.\nЛинкът е валиден до ${a.validUntil}. Ако предпочитате банков превод или имате въпрос — отговорете на този имейл.\n\nДо скоро,\nИвайло Петев · Про Маркетинг · +359 877 399 963`;
+    ? `Здравей, ${first},\n\nРадвам се, че говорихме преди малко с Коста и че решението е „да“. Ето следващата стъпка — простата:\n\n${a.product} — ${a.priceEur} € с ДДС\nФинализирай споразумението: ${a.url}\n\nВ момента, в който споразумението е финализирано, ти пиша още същия ден с първите въпроси и започвам работа.\nЛинкът е валиден до ${a.validUntil}. Ако предпочиташ банков превод или имаш въпрос — отговори на този имейл.\n\nДо скоро,\nИвайло Петев · Про Маркетинг · +359 877 399 963`
+    : `Здравейте, ${first},\n\nРадвам се, че говорихте преди малко с Коста и че решението е „да“. Ето следващата стъпка — простата:\n\n${a.product} — ${a.priceEur} € с ДДС\nФинализирайте споразумението: ${a.url}\n\nВ момента, в който споразумението е финализирано, Ви пиша още същия ден с първите въпроси и започвам работа.\nЛинкът е валиден до ${a.validUntil}. Ако предпочитате банков превод или имате въпрос — отговорете на този имейл.\n\nДо скоро,\nИвайло Петев · Про Маркетинг · +359 877 399 963`;
 }
 
 async function notifyOwner(a: {

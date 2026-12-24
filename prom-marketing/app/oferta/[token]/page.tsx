@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getOfferByToken } from "@/lib/oferti/repository";
 import type { OfferItem } from "@/lib/oferti/katalog";
-import { fmtEur, isToken, withUnit } from "@/lib/oferti/smetki";
+import { fmtEur, isToken, setupKratko, withUnit } from "@/lib/oferti/smetki";
 import { viewModel } from "@/lib/oferti/view";
 import { OFFER_CSS } from "@/lib/oferti/page-css";
 
@@ -125,7 +125,7 @@ export default async function OfertaPage({ params }: Params) {
               <tr key={i}>
                 <td>
                   {it.title}
-                  {it.setup_price ? <small>+ внедряване {fmtEur(it.setup_price)} еднократно</small> : null}
+                  {it.setup_price ? <small>+ {setupKratko(it.setup_label)} {fmtEur(it.setup_price)} еднократно</small> : null}
                 </td>
                 <td className="r">
                   {withUnit(fmtEur((it.price ?? 0) * (it.qty && it.qty > 0 ? it.qty : 1)), it.unit)}

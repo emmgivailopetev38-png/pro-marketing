@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { PAKETI, USLUGI } from "@/lib/site/targovci";
+import { PAKETI, PODDRAZHKA_MESECHNO, TAKSA_MARKETING, USLUGI } from "@/lib/site/targovci";
 import * as N from "./narachnik";
 import { VERTICAL_ORDER } from "@/app/demo/verticals";
 import { readFileSync } from "node:fs";
@@ -95,9 +95,9 @@ describe("наръчникът на партньора", () => {
     expect(ksr).toMatch(/kontakt \? \(/);
   });
 
-  it("цената в каталога: стартовият пакет или по оферта, все от 1 500 € без ДДС", () => {
-    expect(N.cenaZaKatalog({ id: "telefon", cena: "start" })).toBe("В стартовия пакет, от 1 500 € без ДДС.");
-    expect(N.cenaZaKatalog({ id: "sait", cena: "oshte" })).toBe("По оферта, от 1 500 € без ДДС.");
+  it("цената в каталога: стартовият пакет или по оферта, все от 2 500 € без ДДС", () => {
+    expect(N.cenaZaKatalog({ id: "telefon", cena: "start" })).toBe("В стартовия пакет, от 2 500 € без ДДС.");
+    expect(N.cenaZaKatalog({ id: "sait", cena: "oshte" })).toBe("По оферта, от 2 500 € без ДДС.");
     expect(N.cenaZaKatalog({ id: "x", cena: null })).toBe("По оферта, след разговор с Ивайло.");
     expect(N.zaPartnyor("софтуерът Petev.ai — нещо")).toBe("софтуерът petevai.com, нещо");
     // Каталогът: автоматизациите са в стартовия пакет, сайтът и приложението са „след това“.
@@ -108,18 +108,23 @@ describe("наръчникът на партньора", () => {
     expect(N.AVTOMATIZACII.filter((a) => a.cena === "start").length).toBeGreaterThanOrEqual(8);
   });
 
-  it("стартовият пакет има 2 варианта на една и съща цена (18.12.2026)", () => {
+  it("2-та варианта започват от една и съща сума, а маркетингът има и месечна такса (24.12.2026)", () => {
     const start = USLUGI.find((u) => u.id === "start")!;
     const mk = USLUGI.find((u) => u.id === "marketing")!;
     expect(mk.niva?.map((n) => n.suma)).toEqual(start.niva?.map((n) => n.suma));
-    expect([mk.minimum, mk.mesechno, mk.srok, mk.plashtane, mk.sledTova]).toEqual([start.minimum, start.mesechno, start.srok, start.plashtane, start.sledTova]);
+    expect([mk.minimum, mk.srok, mk.plashtane]).toEqual([start.minimum, start.srok, start.plashtane]);
+    expect([start.mesechno, mk.mesechno]).toEqual([PODDRAZHKA_MESECHNO, TAKSA_MARKETING]);
+    expect([PODDRAZHKA_MESECHNO, TAKSA_MARKETING]).toEqual([50, 1800]);
+    expect(mk.sledTova).not.toBe(start.sledTova);
+    expect(N.KOI_VARIANT.map((k) => k.predlagash).join(" ")).toMatch(/Започват от една и съща сума\. При „Маркетинг с AI“ после има такса 1 800 € на месец\./);
+    expect(N.PROCES.find((s) => s.zaglavie.includes("Твоите проценти"))!.tekst).toMatch(/10 %, това са 180 € на месец/);
     expect(mk.obuchenie).toMatch(/Уроци всяка седмица няма/);
     // Готовото съобщение към клиента: на „Вие“, с подписа, без наши стари цени и без линк към екипа.
     expect(N.SAOBSHTENIE_VARIANT_2).toMatch(/Вие/);
     expect(N.SAOBSHTENIE_VARIANT_2).toMatch(/🌐 promarketing\.pw$/);
     expect(N.SAOBSHTENIE_VARIANT_2).not.toMatch(/booking|petevai|€/);
-    expect(vidZaUsluga("marketing")).toBe("izrabotka");
-    expect(N.cenaZaKatalog({ id: "marketing", cena: "marketing" })).toBe("В стартовия пакет „Маркетинг с AI“, от 1 500 € без ДДС.");
+    expect(vidZaUsluga("marketing")).toBe("marketing");
+    expect(N.cenaZaKatalog({ id: "marketing", cena: "marketing" })).toBe("В стартовия пакет „Маркетинг с AI“, от 2 500 € без ДДС и 1 800 € на месец.");
   });
 
   it("⛔ няма стари цени и продукти, които вече не продаваме", () => {
@@ -166,6 +171,33 @@ describe("бързите договори", () => {
       expect(tekst(vid), vid).toMatch(/Забава на плащане/);
       expect(tekst(vid), vid).toMatch(/чл\. 28/);
       expect(tekst(vid), vid).toMatch(/[Пп]рекратяване/);
+    }
+  });
+
+  it("договорът за маркетинга е инсталация и месечна такса 1 800, без поддръжката от 50 евро (24.12.2026)", () => {
+    const dogovor = (id: string) => dogovorChlenove({ ...v, suma: "2 500", usluga: N.imeNaUsluga(USLUGI.find((u) => u.id === id)!) }, vidZaUsluga(id));
+    const mk = dogovor("marketing");
+    const taksa = mk.find((c) => c.zaglavie.includes("Месечна такса"));
+    expect(taksa?.tekst).toContain("месечна такса 1 800 евро без ДДС");
+    expect(taksa?.tekst).toMatch(/Рекламният бюджет се плаща от Възложителя/);
+    expect(mk.find((c) => c.zaglavie.includes("Цена"))?.tekst).toBe("Цената на инсталацията е 2 500 евро без ДДС. ДДС се начислява по закон.");
+    expect(mk.map((c) => c.zaglavie + " " + c.tekst).join(" ")).not.toMatch(/месечна такса 50 евро|[Пп]оддръжка/);
+    // началото и срокът не се измислят: стоят в офертата; таксата има изход с предизвестие
+    expect(taksa?.tekst).toMatch(/Началото на таксата и минималният срок, ако има такъв, са според офертата/);
+    expect(taksa?.tekst).toMatch(/писмено предизвестие от 30 дни/);
+    expect(taksa?.tekst).not.toMatch(/След приемането/);
+    expect(vidZaUsluga("marketing")).toBe("marketing");
+    expect(DOGOVOR_VIDOVE.marketing.zaglavie).toBe("ДОГОВОР ЗА ИНСТАЛАЦИЯ И МЕСЕЧЕН МАРКЕТИНГ");
+    expect(DOGOVOR_VIDOVE.izrabotka.uslugi).toEqual(["start", "oshte"]);
+    // празен договор за маркетинг (без искане за проформа) също е с таксата, не с поддръжката
+    const prazenMk = dogovorChlenove({ ...v, usluga: "", suma: "" }, "marketing").map((c) => c.zaglavie + " " + c.tekst).join(" ");
+    expect(prazenMk).toContain("месечна такса 1 800 евро без ДДС");
+    expect(prazenMk).not.toMatch(/месечна такса 50 евро/);
+    for (const id of ["start", "oshte"]) {
+      const t = dogovor(id).map((c) => c.zaglavie + " " + c.tekst).join(" ");
+      expect(t, id).toMatch(/Поддръжка .*месечна такса 50 евро без ДДС/);
+      expect(t, id).toContain("Цената е 2 500 евро без ДДС.");
+      expect(t, id).not.toMatch(/Месечна такса|1 800/);
     }
   });
 

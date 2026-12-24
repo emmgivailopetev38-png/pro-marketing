@@ -4,7 +4,7 @@
    Сметката е в lib/site/targovci.ts (smetka), тук е само екранът. */
 
 import { useState } from "react";
-import { PRIMER, USLUGI, evro, komisiona, smetka, type Izbor } from "@/lib/site/targovci";
+import { MIN_CENA, PODDRAZHKA_MESECHNO, PRIMER, TAKSA_MARKETING, USLUGI, evro, komisiona, smetka, type Izbor } from "@/lib/site/targovci";
 
 const MESECI = 6;
 
@@ -64,7 +64,7 @@ export function Kalkulator() {
           <p className="pb-chislo e-xl tabular-nums">{evro(r.ednokratno)}</p>
         </div>
         <div>
-          <p className="mb-1.5 text-[16px] leading-snug text-[var(--v2-muted)]">От поддръжката, трупа се с всеки нов клиент</p>
+          <p className="mb-1.5 text-[16px] leading-snug text-[var(--v2-muted)]">От месечното, трупа се с всеки нов клиент</p>
           <p className="pb-chislo e-m tabular-nums">
             + {evro(r.mesechnoNaMesec)} <span className="text-base font-semibold tracking-normal text-[var(--v2-muted)]">всеки месец</span>
           </p>
@@ -76,7 +76,7 @@ export function Kalkulator() {
           </p>
         </div>
         <p className="text-[14px] leading-relaxed text-[var(--v2-faint)]">
-          Това е сметка по най-ниската цена (1 500 € без ДДС), без обещание за сделки. 10 % от цената и от поддръжката 50 € на месец. От 5-ата сделка ставаш на 12 %, тук не е включено. По-високата цена носи повече.
+          Това е сметка по най-ниската цена ({evro(MIN_CENA)} без ДДС), без обещание за сделки. Смятаме 10 % от цената и 10 % от месечното: поддръжка {evro(PODDRAZHKA_MESECHNO)} или такса за маркетинга {evro(TAKSA_MARKETING)}. Месечното е сметнато от третия месец на всеки клиент, след двата месеца изработка. От 5-ата сделка ставаш на 12 % от цената, тук не е включено. По-високата цена носи повече.
         </p>
       </div>
     </div>

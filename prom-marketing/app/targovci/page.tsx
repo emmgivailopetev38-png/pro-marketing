@@ -4,6 +4,8 @@
    пращаме и на други“. Линкът се праща лично (Viber), затова страницата НЕ е в
    търсачките и в картата на сайта. Данните: lib/site/targovci.ts.
    17.12.2026: продаваме стартовия пакет (от 1 500 € без ДДС) и „след това“.
+   24.12.2026: минимумът е 2 500 € без ДДС, а „Маркетинг с AI“ е инсталация от
+   2 500 € и такса 1 800 € на месец (Ивайло).
    20.12.2026: Ивайло: „на обявата… добави кои са ни потенциалните клиенти…
    бизнеси, които вече сме работили… всичко за бизнеса, където питат всички…
    всички неща, които са ме питали, ги служи като готови отговори“. Затова:
@@ -32,6 +34,7 @@ import {
   POLUCHAVASH,
   STAPKI,
   START,
+  TAKSA_MARKETING,
   TARGOVCI_TEL_DISPLAY,
   TARGOVCI_VIBER,
   USLUGI,
@@ -224,6 +227,7 @@ export default function TargovciPage() {
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-line)] pt-3">
                   <span className="text-[14px] text-[var(--v2-faint)]">
                     {PAKET_IME[b.paket]} · от {evro(MIN_CENA)}
+                    {b.paket === "marketing" ? ` и ${evro(TAKSA_MARKETING)} на месец` : ""}
                   </span>
                   {b.demo ? (
                     <Link href={b.demo} className="pm-link">
@@ -247,7 +251,7 @@ export default function TargovciPage() {
               Един пакет, който всяка фирма разбира. <span className="v2-grad">И какво идва после.</span>
             </>
           }
-          sub="Цените са без ДДС, така ги казваме на фирмите. Нагоре ги вдигаш ти. Под 1 500 € не продаваме. До всяка цена е колко получаваш ти."
+          sub={`Цените са без ДДС, така ги казваме на фирмите. Нагоре ги вдигаш ти. Под ${evro(MIN_CENA).replaceAll(" ", "\u00a0")} не продаваме. До всяка цена е колко получаваш ти.`}
         >
           <div className="pb-dve">
             {USLUGI.map((u) => (
@@ -275,9 +279,20 @@ export default function TargovciPage() {
                       </p>
                     </div>
                   ))}
+                  {u.mesechnoKakvo ? (
+                    <div>
+                      <p className="text-[14px] text-[var(--v2-faint)]">
+                        и {evro(u.mesechno)} на месец · {u.mesechnoKakvo}
+                      </p>
+                      <p className="text-[20px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
+                        твоите {evro(komisiona(u.mesechno))} на месец
+                      </p>
+                    </div>
+                  ) : null}
                   {u.sledTova ? (
                     <p className="text-[14.5px] leading-snug text-[var(--v2-faint)]">
-                      После: {u.sledTova} Твоите {evro(komisiona(u.mesechno))} на месец от поддръжката.
+                      После: {u.sledTova}
+                      {u.mesechnoKakvo ? "" : ` Твоите ${evro(komisiona(u.mesechno))} на месец от поддръжката.`}
                     </p>
                   ) : null}
                 </div>
@@ -296,7 +311,7 @@ export default function TargovciPage() {
               Сметни си сам. <span className="v2-grad">Натисни + и −.</span>
             </>
           }
-          sub="Еднократните комисионни идват с всяка нова сделка. Месечните се трупат: от всеки клиент взимаш 10 % от поддръжката, докато плаща."
+          sub="Еднократните комисионни идват с всяка нова сделка. Месечните се трупат: от всеки клиент взимаш 10 % от поддръжката или от таксата за маркетинга, докато плаща."
         >
           <Kalkulator />
         </Sekcia>

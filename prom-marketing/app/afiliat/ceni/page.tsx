@@ -24,6 +24,16 @@ export default async function CeniPage() {
                   </p>
                 </li>
               ))}
+              {u.mesechnoKakvo ? (
+                <li>
+                  <p className="text-[15px] font-semibold">
+                    и {evro(u.mesechno)} на месец <span className="font-normal text-[var(--v2-muted)]">· {u.mesechnoKakvo}</span>
+                  </p>
+                  <p className="text-[16px] font-extrabold" style={{ color: "var(--v2-mint)" }}>
+                    твоите {evro(komisiona(u.mesechno))} на месец, докато клиентът плаща
+                  </p>
+                </li>
+              ) : null}
             </ul>
             <p className="mt-4 text-[14px] leading-relaxed text-[var(--v2-muted)]">
               Срок: {u.srok}. Плащане: {u.plashtane}. {u.sledTova}

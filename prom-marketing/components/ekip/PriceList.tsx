@@ -1,4 +1,4 @@
-import { PRICES_UPDATED, PRICE_RULES, SERVICES } from "@/components/admin/skript/pricing-data";
+import { DOWNSELL, PRICES_UPDATED, PRICE_RULES, SERVICES } from "@/components/admin/skript/pricing-data";
 import { PriceLadder } from "@/components/ekip/PriceLadder";
 import { OneOffer } from "@/components/ekip/OneOffer";
 
@@ -23,7 +23,7 @@ export function PriceList() {
 
         <p className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-100">
           Цените са с ДДС и се казват на глас точно така, както са тук. Не се дава отстъпка без размяна — „искам курса, не
-          срещи“ значи Ниво 0 за 2 000 €, „не сега“ значи Petev.ai 199 €/мес, „ще си помисля“ значи депозит 200 €, възстановим.
+          срещи“ значи Ниво 0 за {DOWNSELL.price}, „не сега“ значи Petev.ai 199 €/мес, „ще си помисля“ значи депозит 200 €, възстановим.
           Ако нещо липсва, питаш Ивайло в съобщенията, не измисляш. Сверени: {PRICES_UPDATED}.
         </p>
 

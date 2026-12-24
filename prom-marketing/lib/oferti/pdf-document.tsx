@@ -5,7 +5,7 @@
  */
 import { Document, Page, Text, View, StyleSheet, Font, Link } from "@react-pdf/renderer";
 import type { OfferItem } from "./katalog";
-import { fmtEur, withUnit } from "./smetki";
+import { fmtEur, setupKratko, withUnit } from "./smetki";
 import type { OfferView } from "./view";
 
 const FONT_HOST = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://promarketing.pw";
@@ -206,7 +206,7 @@ export function OfferPdf({ v }: { v: OfferView }) {
                   <Text>{it.title}</Text>
                   {it.setup_price ? (
                     <Text style={s.tdSub}>
-                      + внедряване {fmtEur(it.setup_price)} еднократно
+                      + {setupKratko(it.setup_label)} {fmtEur(it.setup_price)} еднократно
                     </Text>
                   ) : null}
                 </View>

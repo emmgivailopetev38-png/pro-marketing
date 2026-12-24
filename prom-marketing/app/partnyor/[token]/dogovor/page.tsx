@@ -50,6 +50,10 @@ export default async function DogovorPage({ params, searchParams }: { params: Pr
     const str = (k: string) => (typeof plat?.[k] === "string" ? (plat[k] as string) : "");
     const usl = USLUGI.find((u) => u.id === str("usluga"));
     if (!eDogovorVid(vidParam) && usl) vid = vidZaUsluga(usl.id);
+    // Маркетингът е с месечна такса 1 800 €: не излиза с члена „Поддръжка 50 €“, дори видът да е избран на ръка.
+    if (usl?.id === "marketing" && vid === "izrabotka") vid = "marketing";
+    // И обратното: искане за друга услуга не излиза с таксата за маркетинга.
+    if (usl && usl.id !== "marketing" && vid === "marketing") vid = vidZaUsluga(usl.id);
     const suma = typeof plat?.suma === "number" ? plat.suma : lead.deal_value_eur;
     const plVid = str("vid") as PlashtaneVid;
     v = {
