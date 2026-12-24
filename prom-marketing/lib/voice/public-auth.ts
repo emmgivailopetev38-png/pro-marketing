@@ -71,7 +71,7 @@ function limit(name: string, fallback: number): number {
 }
 
 export type Budget =
-  | { ok: true; today: number; month: number }
+  | { ok: true; today: number; month: number; /** Броенето падна: числата не са истински. */ blind: boolean }
   | { ok: false; reason: "day" | "month"; spoken: string };
 
 export async function checkVoiceBudget(): Promise<Budget> {
@@ -106,11 +106,13 @@ export async function checkVoiceBudget(): Promise<Budget> {
         .eq("activity_type", VOICE_WEB_ACTIVITY)
         .gte("created_at", since(30 * 24 * 3600_000)),
     ]);
+    // Supabase не хвърля при грешка, а я връща — без тази проверка счупеното броене е „нула“.
+    if (day.error || month.error) throw day.error ?? month.error;
     today = day.count ?? 0;
     monthly = month.count ?? 0;
   } catch (err) {
     console.error("[voice/budget] броенето падна, пускам разговора", err);
-    return { ok: true, today: 0, month: 0 };
+    return { ok: true, today: 0, month: 0, blind: true };
   }
 
   if (monthly >= monthCap) {
@@ -129,5 +131,5 @@ export async function checkVoiceBudget(): Promise<Budget> {
         "За днес гласовото демо е изчерпано. Утре е свободно отново, а час можеш да запазиш и направо от календара.",
     };
   }
-  return { ok: true, today, month: monthly };
+  return { ok: true, today, month: monthly, blind: false };
 }

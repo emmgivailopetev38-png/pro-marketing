@@ -26,6 +26,13 @@ describe("form-guard", () => {
     expect(isOwnOrigin(req({ origin: "https://evil.example" }))).toBe(false);
     expect(isOwnOrigin(req({}))).toBe(false);
   });
+  it("от vercel.app пуска само пробните деплои на нашия екип", () => {
+    expect(isOwnOrigin(req({ origin: "https://pro-marketing-qqz7640ks-petur-s-projects1.vercel.app" }))).toBe(true);
+    expect(isOwnOrigin(req({ origin: "https://pro-marketing-git-main-petur-s-projects1.vercel.app" }))).toBe(true);
+    expect(isOwnOrigin(req({ origin: "https://prom-marketing-evil.vercel.app" }))).toBe(false);
+    expect(isOwnOrigin(req({ origin: "https://pro-marketing-evil.vercel.app" }))).toBe(false);
+    expect(isOwnOrigin(req({ origin: "https://pro-marketing-x-petur-s-projects1.vercel.app.evil.example" }))).toBe(false);
+  });
   it("реже връзките от текста към непознат адрес", () => {
     expect(hasLink("Иван Петров")).toBe(false);
     expect(hasLink("Win $$$ http://spam.xyz")).toBe(true);

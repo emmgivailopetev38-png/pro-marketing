@@ -3,6 +3,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { chatRequestSchema, chatReplySchema } from "@/lib/chatbot/types";
 import { callChatProvider, type ProviderMessage } from "@/lib/chatbot/providers";
 import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
+import { CHAT_NA_DEN, CHAT_PROZOREC_MIN, chatSpryan } from "@/lib/chatbot/limit";
+import { isOwnOrigin } from "@/lib/security/form-guard";
+import { clientIp } from "@/lib/voice/quota";
 import { zakachiOtLink } from "@/lib/afiliat/zakachi";
 import { upsertContactAndLog } from "@/lib/contacts/repository";
 import { SAIT_TEL_INTL } from "@/lib/site/kontakt";
@@ -52,6 +55,16 @@ const SYSTEM_PROMPT = `Ти си AI асистентът на ProMarketing — �
 - Ако не знаеш — предложи да се свърже на телефона или имейла.`;
 
 export async function POST(request: Request) {
+  // Преди всичко друго: отказаната заявка не пише в базата и не харчи модел.
+  if (!isOwnOrigin(request)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+  if (chatSpryan(clientIp(request))) {
+    return NextResponse.json(
+      { error: "too_many" },
+      { status: 429, headers: { "Retry-After": String(CHAT_PROZOREC_MIN * 60) } }
+    );
+  }
   const rawBody = await request.json().catch(() => null);
   const parsed = chatRequestSchema.safeParse(rawBody);
   if (!parsed.success) {
@@ -61,6 +74,16 @@ export async function POST(request: Request) {
 
   const supabase = createServiceClient();
   const nowIso = new Date().toISOString();
+
+  // Общ дневен таван. Нов sessionId не го заобикаля. При счупено броене пускаме.
+  const { count: dnes } = await supabase
+    .from("chatbot_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("role", "user")
+    .gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString());
+  if ((dnes ?? 0) >= CHAT_NA_DEN) {
+    return NextResponse.json({ error: "daily_limit" }, { status: 429, headers: { "Retry-After": "3600" } });
+  }
 
   // Pull or extract identity. Inline matches inside the user message take
   // priority over older client-supplied state — visitors often type their
