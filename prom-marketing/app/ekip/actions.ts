@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { LATE_NOTE, canBookLate, fitsGrafik, fitsGrafikOrLate, grafikMessage, grafikMessageAll, readGrafik } from "@/lib/team/grafik-rules";
 import { freeSlotsByCloser } from "@/lib/team/kalendar";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -175,11 +176,12 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   const note = str(formData, "note");
 
   const sb = createServiceClient();
-  const { data: c } = await sb
-    .from("contacts")
-    .select("id, full_name, email, phone, stage, business, owner_id")
-    .eq("id", contactId)
-    .maybeSingle();
+  // Скорост (24.12.2026): картонът и броят на досегашните опити се четат заедно, не един след друг.
+  const broiOpiti = ["no_answer", "callback", "talked", "will_call"].includes(action);
+  const [{ data: c }, opitiPredi] = await Promise.all([
+    sb.from("contacts").select("id, full_name, email, phone, stage, business, owner_id").eq("id", contactId).maybeSingle(),
+    broiOpiti ? opitiDosega(sb, contactId) : Promise.resolve(0),
+  ]);
   if (!c) return { ok: false, error: "Картонът не е намерен" };
 
   const stage = (c.stage ?? "lead") as ContactStage;
@@ -207,7 +209,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   /** „7 опита без отговор“ — маркерът се пише след обаждането (opiti-rules.ts) */
   let izcherpan = false;
   // Номерът на ТОВА обаждане в серията (до 7) — само за изходите, след които се звъни пак.
-  const napraven = ["no_answer", "callback", "talked", "will_call"].includes(action) ? (await opitiDosega(sb, contactId)) + 1 : 0;
+  const napraven = broiOpiti ? opitiPredi + 1 : 0;
   if (napraven) meta.opit = napraven;
 
   try {
@@ -779,7 +781,10 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   }
 
   // 🎥 Линк от записа / „не се яви“ / „отложихме“ в бележката → срещата се отбелязва на мига (15.12.2026).
-  await syncContactNotes(contactId);
+  // Скорост (24.12.2026): бутонът чака синхрона само когато е написана бележка — тя е, която може
+  // да носи линк. Без бележка синхронът пак минава, но след отговора (бутонът е с ≈ 3 заявки по-бърз).
+  if (note) await syncContactNotes(contactId);
+  else after(() => syncContactNotes(contactId).then(() => undefined));
   revalidateAll(contactId);
   return { ok: true, message, keep: action === "note", ...(hanging?.length ? { hanging } : {}) };
 }

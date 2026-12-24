@@ -3,7 +3,7 @@ import { allRows } from "@/lib/supabase/all-rows";
 import { bookingOutcome, outcomesByBooking } from "./izhodi-rules";
 import { createServiceClient } from "@/lib/supabase/service";
 import { listActiveMembers, slugify } from "./repository";
-import { loadTasksFor } from "./tasks";
+import { loadTasksForMany } from "./tasks";
 import { napredakOutcome } from "./prospects-rules";
 import { phoneKey9 } from "./manager-rules";
 import { readZamrazenCloser, zapisaOt } from "./sreshta-closer-rules";
@@ -177,18 +177,19 @@ async function loadPool(days: number, now: Date): Promise<{ pool: NapredakPool; 
 /** Задачите на всеки: своите + по проектите, на които е отговорник; на Ивайло — ничиите. */
 async function loadTasksByKey(persons: PersonRef[], members: TeamMember[]): Promise<Map<string, NapredakTask[]>> {
   const byId = new Map(members.map((m) => [m.id, m]));
-  const entries = await Promise.all(
-    persons.map(async (p): Promise<[string, NapredakTask[]]> => {
-      if (p.kind === "owner") {
-        const { rows } = await loadTasksFor(OWNER_ACTOR);
-        return [p.key, ownerTasksOf(rows)];
-      }
-      const m = p.memberId ? byId.get(p.memberId) : undefined;
-      if (!m) return [p.key, []];
-      const { rows } = await loadTasksFor(actorOf(m));
-      return [p.key, rows];
-    })
-  );
+  // Едно общо четене за всички (24.12.2026) — преди беше по 3–4 заявки на човек.
+  const actors = persons.map((p): TeamActor | null => {
+    if (p.kind === "owner") return OWNER_ACTOR;
+    const m = p.memberId ? byId.get(p.memberId) : undefined;
+    return m ? actorOf(m) : null;
+  });
+  const loaded = await loadTasksForMany(actors.filter((a): a is TeamActor => a !== null));
+  let i = 0;
+  const entries = persons.map((p, idx): [string, NapredakTask[]] => {
+    if (!actors[idx]) return [p.key, []];
+    const { rows } = loaded[i++];
+    return [p.key, p.kind === "owner" ? ownerTasksOf(rows) : rows];
+  });
   return new Map(entries);
 }
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { TeamActor } from "./session";
-import { buildBoard, isPriority, type TaskBoard, type TaskLite, type TaskPriority, defaultDueDate } from "./tasks-rules";
+import { buildBoard, isPriority, zadachiNa, type TaskBoard, type TaskLite, type TaskPriority, defaultDueDate } from "./tasks-rules";
 
 /**
  * Задачите — четене и писане. Правилата (купчини, ред) са в tasks-rules.ts.
@@ -70,7 +70,7 @@ async function decorate(sb: Sb, rows: TaskRow[]): Promise<TaskRow[]> {
  */
 export async function loadTasksFor(actor: TeamActor): Promise<{ board: TaskBoard; rows: TaskRow[] }> {
   const sb = createServiceClient();
-  let query = sb.from("project_tasks").select(COLS).order("due_date", { ascending: true, nullsFirst: false }).limit(800);
+  let query = sb.from("project_tasks").select(COLS).order("due_date", { ascending: true, nullsFirst: false }).limit(TASKS_LIMIT);
   if (actor.kind === "member") {
     const { data: mine } = await sb.from("projects").select("id").eq("owner_id", actor.member.id);
     const projectIds = ((mine ?? []) as Array<{ id: string }>).map((p) => p.id);
@@ -81,6 +81,37 @@ export async function loadTasksFor(actor: TeamActor): Promise<{ board: TaskBoard
   const { data } = await query;
   const rows = await decorate(sb, (data ?? []) as TaskRow[]);
   return { board: buildBoard(rows), rows };
+}
+
+/** Таванът на едно четене на loadTasksFor — пази се и при общото четене. */
+const TASKS_LIMIT = 800;
+/** Една страница на PostgREST: над нея общото четене не вижда всичко и отстъпва на стария път. */
+const TASKS_PAGE = 1000;
+
+/**
+ * Задачите на няколко души наведнъж — същият резултат като loadTasksFor за всеки поотделно,
+ * но с ЕДНО четене на задачите и ЕДНО на проектите (24.12.2026). Преди лентата „Моят напредък“
+ * и „Напредък“ питаха базата по 3–4 пъти НА ЧОВЕК (≈ 35 заявки на отваряне на „Звънене“).
+ * Ако задачите не се събират в една страница (или четенето падне), всеки се чете по стария път.
+ */
+export async function loadTasksForMany(actors: TeamActor[]): Promise<Array<{ board: TaskBoard; rows: TaskRow[] }>> {
+  if (actors.length <= 1) return Promise.all(actors.map((a) => loadTasksFor(a)));
+  const sb = createServiceClient();
+  const [tasksRes, projectsRes] = await Promise.all([
+    sb.from("project_tasks").select(COLS).order("due_date", { ascending: true, nullsFirst: false }).limit(TASKS_PAGE),
+    sb.from("projects").select("id, owner_id").limit(TASKS_PAGE),
+  ]);
+  const data = (tasksRes.data ?? null) as TaskRow[] | null;
+  const projects = (projectsRes.data ?? null) as Array<{ id: string; owner_id: string | null }> | null;
+  if (tasksRes.error || projectsRes.error || !data || !projects || data.length >= TASKS_PAGE || projects.length >= TASKS_PAGE) {
+    return Promise.all(actors.map((a) => loadTasksFor(a)));
+  }
+  const all = await decorate(sb, data);
+  const ownerOf = new Map(projects.map((p) => [p.id, p.owner_id]));
+  return actors.map((actor) => {
+    const rows = zadachiNa(all, ownerOf, actor.kind === "member" ? actor.member.id : null).slice(0, TASKS_LIMIT);
+    return { board: buildBoard(rows), rows };
+  });
 }
 
 /** Всички отворени + скорошни готови — за таблото на Ивайло по хора. */
