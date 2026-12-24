@@ -96,3 +96,33 @@ describe("tasks-rules: срокът е задължителен и най-мно
     expect(dueTone(task({ id: "g" }), NOW)).toBe("none");
   });
 });
+
+describe("tasks-rules: задачите на един човек от общия списък (zadachiNa)", () => {
+  const all = [
+    { id: "a", assignee_id: "m1", project_id: null },
+    { id: "b", assignee_id: null, project_id: "p1" },
+    { id: "c", assignee_id: "m2", project_id: "p1" },
+    { id: "d", assignee_id: null, project_id: "p2" },
+    { id: "e", assignee_id: null, project_id: null },
+  ];
+  const ownerOf = new Map<string, string | null>([
+    ["p1", "m1"],
+    ["p2", null],
+  ]);
+
+  it("собственикът вижда всички, в същия ред", async () => {
+    const { zadachiNa } = await import("./tasks-rules");
+    expect(zadachiNa(all, ownerOf, null).map((t) => t.id)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("човекът вижда своите + ничиите по проект, на който е отговорник", async () => {
+    const { zadachiNa } = await import("./tasks-rules");
+    expect(zadachiNa(all, ownerOf, "m1").map((t) => t.id)).toEqual(["a", "b"]);
+  });
+
+  it("чужда задача по негов проект не е негова; ничия без проект — също", async () => {
+    const { zadachiNa } = await import("./tasks-rules");
+    expect(zadachiNa(all, ownerOf, "m2").map((t) => t.id)).toEqual(["c"]);
+    expect(zadachiNa(all, ownerOf, "m3")).toEqual([]);
+  });
+});
