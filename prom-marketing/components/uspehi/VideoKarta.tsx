@@ -8,10 +8,12 @@ import { useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import type { Video } from "@/lib/site/uspehi";
+import { useBlizo } from "@/lib/ui/use-blizo";
 
 export function VideoKarta({ v, kade }: { v: Video; kade: string }) {
   const [on, setOn] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
+  const blizo = useBlizo(ref);
   const play = () => {
     setOn(true);
     track("uspehi_video_play", { clip: v.slug, kade });
@@ -22,7 +24,7 @@ export function VideoKarta({ v, kade }: { v: Video; kade: string }) {
       <div className="relative w-full overflow-hidden" style={{ aspectRatio: v.format === "4x5" ? "4 / 5" : "9 / 16", background: "var(--v2-void)" }}>
         <video
           ref={ref}
-          poster={`/videa/${v.slug}.jpg`}
+          poster={blizo ? `/videa/${v.slug}.jpg` : undefined}
           preload="none"
           playsInline
           controls={on}

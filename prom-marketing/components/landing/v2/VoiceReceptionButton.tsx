@@ -30,6 +30,7 @@ import {
   VOICE_EXPIRED_TITLE,
   type VoiceLimit,
 } from "@/components/voice/use-voice-limit";
+import { zaklyuchiSkrola } from "@/lib/ui/zaklyuchi-skrol";
 
 const WIDGET_SRC = "https://unpkg.com/@elevenlabs/convai-widget-embed";
 
@@ -106,11 +107,10 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
       if (e.key === "Escape" && (step === "form" || step === "closed")) close();
     };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const otklyuchi = zaklyuchiSkrola();
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      otklyuchi();
     };
   }, [open, step]);
 

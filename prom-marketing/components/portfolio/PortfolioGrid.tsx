@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2, Pause, Play, X } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import type { PortfolioSistema, PortfolioVideo } from "@/lib/site/portfolio";
+import { zaklyuchiSkrola } from "@/lib/ui/zaklyuchi-skrol";
+import { useBlizo } from "@/lib/ui/use-blizo";
 
 type Filtar = "vsichko" | "klient" | "proba" | "sistemi";
 
@@ -38,6 +40,7 @@ function VideoKartaPortfolio({ v, onOpen, reduced }: { v: PortfolioVideo; onOpen
   const ref = useRef<HTMLVideoElement>(null);
   const [vyrvi, setVyrvi] = useState(false);
   const [rachnoSpryano, setRachnoSpryano] = useState(false);
+  const blizo = useBlizo(ref);
 
   useEffect(() => {
     const el = ref.current;
@@ -77,7 +80,7 @@ function VideoKartaPortfolio({ v, onOpen, reduced }: { v: PortfolioVideo; onOpen
       <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "9 / 16", background: "var(--pm-dark)" }}>
         <video
           ref={ref}
-          poster={`/portfolio/${v.id}.jpg`}
+          poster={blizo ? `/portfolio/${v.id}.jpg` : undefined}
           preload="none"
           muted
           loop
@@ -150,11 +153,10 @@ export function PortfolioGrid({ videa, sistemi }: { videa: PortfolioVideo[]; sis
     if (!otvoreno) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOtvoreno(null);
     window.addEventListener("keydown", esc);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const otklyuchi = zaklyuchiSkrola();
     return () => {
       window.removeEventListener("keydown", esc);
-      document.body.style.overflow = prev;
+      otklyuchi();
     };
   }, [otvoreno]);
 

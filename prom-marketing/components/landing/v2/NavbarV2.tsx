@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics/track";
 import { PRIZIV } from "@/lib/site/priziv";
 import { SAIT_KONTAKT, type TelKontakt } from "@/lib/site/kontakt";
+import { sledZaklyuchvaniyata, zaklyuchiSkrola } from "@/lib/ui/zaklyuchi-skrol";
 
 // „Услуги“ вече сочи към истинска страница, не към котва в началната:
 // котвата не е адрес, Google не я брои за отделна страница и авторитетът
@@ -125,16 +126,18 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // и чуждите заключвания (прозорецът на Cal.com на /partneri) стигат до <html>
+  useEffect(() => sledZaklyuchvaniyata(), []);
+
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const otklyuchi = zaklyuchiSkrola();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      otklyuchi();
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);

@@ -26,6 +26,7 @@ import { Broyach } from "@/components/portfolio/Broyach";
 import { LepkavButon } from "@/components/portfolio/LepkavButon";
 import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
+import { VideoSPlakat } from "@/components/media/VideoSPlakat";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
@@ -243,9 +244,9 @@ export default function PortfolioPage() {
                     <p className="pb-pod mt-1.5">{pod}</p>
                   </div>
                   <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "9 / 16", background: "#000" }}>
-                    <video controls playsInline preload="none" poster={k.poster} className="h-full w-full object-cover" aria-label={`Видео отзив: ${k.who}, ${k.role}`}>
+                    <VideoSPlakat controls playsInline preload="none" poster={k.poster} className="h-full w-full object-cover" aria-label={`Видео отзив: ${k.who}, ${k.role}`}>
                       <source src={k.video} type="video/mp4" />
-                    </video>
+                    </VideoSPlakat>
                   </div>
                   <p className="text-[16.5px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{k.quote}“</p>
                   <p className="mt-auto text-[14.5px] leading-snug" style={{ color: "var(--v2-muted)" }}>
