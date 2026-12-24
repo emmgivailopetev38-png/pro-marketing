@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     // е един от трите показателя, по които Google мери страницата.
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Плакатите на филмите в /video идват от YouTube (lib/seo/filmi.ts).
+    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
   },
 
   async redirects() {
