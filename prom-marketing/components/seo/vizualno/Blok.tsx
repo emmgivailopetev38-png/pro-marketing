@@ -1,6 +1,5 @@
 /* Един блок от ръководство → HTML. Сървърен: целият текст, числата и връзките
    са в страницата без JavaScript (само плейърът на видеото има клиентска част). */
-import { Fragment, type ReactNode } from "react";
 import { Tekst } from "@/components/seo/Tekst";
 import { VrazkaKamFilm } from "@/components/seo/video/VrazkaKamFilm";
 import type { GuideBlock } from "@/lib/seo/guides";
@@ -14,22 +13,23 @@ const dataBg = (d: string) =>
 
 const domejn = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
-/** Карта по средата на висока таблица. Вижда се само на телефон, където редовете са един под друг. */
-export type VTablica = { predRed: number; karta: ReactNode };
+type Tabl = Extract<GuideBlock, { type: "table" }>;
 
-function Tablica({ head, rows, vTablica }: { head: string[]; rows: string[][]; vTablica?: VTablica }) {
+function Tablica({ head, rows, grafikaZaglavie }: Omit<Tabl, "type">) {
   const ch = chislovaKolona(head, rows);
+  // Етикет + число: графиката вече казва всичко, освен ако в клетка има връзка.
+  const dubl = Boolean(ch) && head.length === 2 && !rows.flat().some((c) => c.includes("]("));
   return (
     <>
       {ch ? (
         <Grafika
-          zaglavie={head[ch.kolona]}
+          zaglavie={grafikaZaglavie ?? `${head[ch.kolona]}: ${head[0].toLowerCase()}`}
           edinica={ch.edinica}
           redove={ch.redove}
-          iztochnik="Числата са от таблицата отдолу."
+          iztochnik={dubl ? <span className="is-pk">Числата са от таблицата отдолу.</span> : "Числата са от таблицата отдолу."}
         />
       ) : null}
-      <div className="pmA-tablica rk-tablica" tabIndex={0} role="group" aria-label={head.filter(Boolean).join(", ")}>
+      <div className={`pmA-tablica rk-tablica${dubl ? " is-dubl" : ""}`} tabIndex={0} role="group" aria-label={head.filter(Boolean).join(", ")}>
         <table>
           <thead>
             <tr>
@@ -41,21 +41,14 @@ function Tablica({ head, rows, vTablica }: { head: string[]; rows: string[][]; v
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, n) => (
-              <Fragment key={r.join("|")}>
-                {vTablica?.predRed === n ? (
-                  <tr className="rk-red-karta">
-                    <td colSpan={head.length}>{vTablica.karta}</td>
-                  </tr>
-                ) : null}
-                <tr>
-                  {r.map((c, i) => (
-                    <td key={`${i}-${c}`} data-et={head[i]}>
-                      <Tekst text={c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")} />
-                    </td>
-                  ))}
-                </tr>
-              </Fragment>
+            {rows.map((r) => (
+              <tr key={r.join("|")}>
+                {r.map((c, i) => (
+                  <td key={`${i}-${c}`} data-et={head[i]}>
+                    <Tekst text={c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")} />
+                  </td>
+                ))}
+              </tr>
             ))}
           </tbody>
         </table>
@@ -64,7 +57,7 @@ function Tablica({ head, rows, vTablica }: { head: string[]; rows: string[][]; v
   );
 }
 
-export function Blok({ b, vTablica }: { b: GuideBlock; vTablica?: VTablica }) {
+export function Blok({ b }: { b: GuideBlock }) {
   switch (b.type) {
     case "p":
       return (
@@ -107,7 +100,7 @@ export function Blok({ b, vTablica }: { b: GuideBlock; vTablica?: VTablica }) {
         </blockquote>
       );
     case "table":
-      return <Tablica head={b.head} rows={b.rows} vTablica={vTablica} />;
+      return <Tablica head={b.head} rows={b.rows} grafikaZaglavie={b.grafikaZaglavie} />;
     case "grafika":
       return (
         <Grafika

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GUIDES } from "@/lib/seo/guides";
-import { mestaZaKarti, sredaNaTablica } from "./pauzi";
+import { mestaZaKarti, visokaTablica } from "./pauzi";
 import { viziiZa } from "./vizii";
 
 const p = (n: number) => ({ type: "p" as const, text: "а".repeat(n) });
@@ -25,12 +25,12 @@ describe("картите в дългия текст", () => {
     }
   });
 
-  it("само висока таблица без графика получава карта по средата", () => {
+  it("само висока таблица без графика получава карта след себе си", () => {
     const red = (n: number) => ["а".repeat(20), "б".repeat(n), "в".repeat(n)];
     const tab = (rows: string[][]) => ({ type: "table" as const, head: ["А", "Б", "В"], rows });
-    expect(sredaNaTablica(tab([red(40), red(40)]))).toBeNull();
-    expect(sredaNaTablica(tab(Array.from({ length: 7 }, () => red(100))))).toBe(4);
-    expect(sredaNaTablica(p(5000))).toBeNull();
+    expect(visokaTablica(tab([red(40), red(40)]))).toBe(false);
+    expect(visokaTablica(tab(Array.from({ length: 7 }, () => red(100))))).toBe(true);
+    expect(visokaTablica(p(5000))).toBe(false);
   });
 
   it("спазва тавана за брой карти", () => {

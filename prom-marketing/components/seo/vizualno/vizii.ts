@@ -70,6 +70,8 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
     "kade-e-problemat": "k:gosti",
     "koeto-ai-poema": "glas",
     "koeto-ne-biva": "vapros",
+    "primeren-razgovor": "chat",
+    "premeri-parvo": "smetka",
     "otkade-se-zapochva": "protses",
   },
   "ai-za-imoten-broker": {
@@ -118,6 +120,7 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
   "ai-za-schetovodna-kantora": {
     "kade-otiva-vremeto": "k:dokumenti",
     "koeto-se-avtomatizira": "poshta",
+    "mesetsat-po-dati": "protses",
     "koeto-ne-biva": "vapros",
     "danni-i-gdpr": "spisak",
     "otkade-se-zapochva": "integracii",
@@ -199,7 +202,9 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
   },
   "optimizacia-za-ai-tarsachki": {
     "kakvo-se-promeni": "vapros",
+    "koi-roboti": "integracii",
     "osemte-neshta": "sadarjanie",
+    "primer-prepravka": "filtar",
     "kakvo-ostava-ot-seo": "sait",
     "kak-se-proverqva": "uspeh",
   },
@@ -216,6 +221,8 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
     "zashto-ne-se-vizhda": "vapros",
     smetkata: "smetka",
     "trite-nachina": "glas",
+    "gotovi-saobshtenia": "poshta",
+    "kakvo-kazva-agentat": "chat",
     "kakvo-da-napravish-dnes": "spisak",
   },
 };

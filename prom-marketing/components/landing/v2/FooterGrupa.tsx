@@ -31,7 +31,7 @@ export function FooterGrupa({ ime, className = "", children }: { ime: string; cl
     <details ref={ref} className={`${s.grupa} ${className}`}>
       {/* на компютър заглавието не сгъва нищо, и в браузър без ::details-content */}
       <summary onClick={(e) => { if (window.matchMedia("(min-width: 768px)").matches) e.preventDefault(); }}>
-        <h4 className="v2-mono text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)] md:mb-3">{ime}</h4>
+        <h3 className="v2-mono text-xs uppercase tracking-[0.2em] text-[var(--v2-faint)] md:mb-3">{ime}</h3>
       </summary>
       {children}
     </details>

@@ -83,7 +83,7 @@ function Cta({ className = "" }: { className?: string }) {
   return (
     <div className={className}>
       <a href="#forma" className="v2-btn v2-btn-primary is-lg w-full justify-center sm:w-auto">
-        Провери дали фирмата ти е допустима
+        Провери допустимостта
         <span aria-hidden className="v2-arrow">
           →
         </span>
@@ -232,7 +232,7 @@ export default function ObuchenieAzPage() {
               <Glava3D vid="crm" className="is-kolona">
                 <p className="pmA-etiket">Защо ProMarketing</p>
                 <p className="!mt-0 !text-[19px] font-medium !text-[var(--v2-ink)]">
-                  Строим AI системи за български фирми всеки ден: Ели звъни на новите клиенти до минути, CRM с автоматични отчети,
+                  Строим AI системи за български фирми всеки ден: гласов агент, който звъни и записва час, CRM с автоматични отчети,
                   агенти за запитвания и оферти.
                 </p>
                 <p className="!mt-4">

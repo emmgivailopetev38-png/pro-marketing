@@ -13,13 +13,13 @@ import { FilmiLenta } from "@/components/seo/video/FilmiLenta";
 import { Blok } from "@/components/seo/vizualno/Blok";
 import { DemoKarta } from "@/components/seo/vizualno/DemoKarta";
 import { KartaRakovodstvo } from "@/components/seo/vizualno/KartaRakovodstvo";
-import { mestaZaKarti, sredaNaTablica } from "@/components/seo/vizualno/pauzi";
+import { mestaZaKarti, visokaTablica } from "@/components/seo/vizualno/pauzi";
 import { RazdelGlava } from "@/components/seo/vizualno/RazdelGlava";
 import { kartiVTeksta, prodalzhava } from "@/components/seo/vizualno/sasedi";
 import { articleSchema, sKartinka, videaShema } from "@/components/seo/vizualno/shema";
 import { viziiZa } from "@/components/seo/vizualno/vizii";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
-import { GUIDES, getGuide, type Guide, type GuideBlock } from "@/lib/seo/guides";
+import { GUIDES, getGuide, type Guide } from "@/lib/seo/guides";
 import { filmiZaRakovodstvo } from "@/lib/seo/filmi";
 import { klasterZa, stalbZa } from "@/lib/seo/klasteri";
 import { koricaZa } from "@/lib/seo/korici";
@@ -107,14 +107,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const mesta = mestaZaKarti(g, vizii, MAX_KARTI);
   const klyuchove = g.sections.flatMap((s) => [
     ...(mesta[s.id] ?? []).map((i) => `${s.id}:${i}`),
-    ...s.blocks.flatMap((b, i) => (sredaNaTablica(b) === null ? [] : [`${s.id}:${i}:tablica`])),
+    ...s.blocks.flatMap((b, i) => (visokaTablica(b) ? [`${s.id}:${i}:tablica`] : [])),
   ]);
   const vTeksta = kartiVTeksta(g.slug, klyuchove.length);
   const kartaPred = new Map(klyuchove.map((k, n) => [k, vTeksta[n]] as const));
-  const vTablica = (b: GuideBlock, k: string) => {
-    const predRed = sredaNaTablica(b);
-    return predRed !== null && kartaPred.get(k) ? { predRed, karta: <VTekst g={kartaPred.get(k)} /> } : undefined;
-  };
   const nakraya = prodalzhava(g.slug, vTeksta);
   // Филм по темата, ако вече не е пуснат вътре в текста.
   const vgradeni = new Set(g.sections.flatMap((s) => s.blocks).map((b) => (b.type === "video" ? b.youtubeId : "")));
@@ -235,7 +231,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     {s.blocks.map((b, n) => (
                       <Fragment key={n}>
                         <VTekst g={kartaPred.get(`${s.id}:${n}`)} />
-                        <Blok b={b} vTablica={vTablica(b, `${s.id}:${n}:tablica`)} />
+                        <Blok b={b} />
+                        {/* След висока таблица: само на телефон */}
+                        {kartaPred.get(`${s.id}:${n}:tablica`) ? (
+                          <div className="rk-samo-tel">
+                            <VTekst g={kartaPred.get(`${s.id}:${n}:tablica`)} />
+                          </div>
+                        ) : null}
                       </Fragment>
                     ))}
                     <VTekst g={kartaPred.get(`${s.id}:${s.blocks.length}`)} />

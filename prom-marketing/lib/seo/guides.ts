@@ -68,7 +68,8 @@ export type GuideBlock =
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "quote"; text: string }
-  | { type: "table"; head: string[]; rows: string[][] }
+  /** `grafikaZaglavie`: какво мери автоматичната графика над таблица с една числова колона. */
+  | { type: "table"; head: string[]; rows: string[][]; grafikaZaglavie?: string }
   /**
    * Графика от числа: хоризонтални ленти, сървърен SVG/CSS (без JavaScript).
    * Ред с `ot` е диапазон от–до (напр. пазарна цена 300–800 €).

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIZIV } from "@/lib/site/priziv";
 import Link from "next/link";
 import {
   Bot,
@@ -208,7 +209,7 @@ export default function MagazinPage() {
                           <>
                             <OrderDialog service={a.name} className={i === 0 ? undefined : "pm-btn dr-zelen w-full"} />
                             <Link href="/booking" className="pm-btn-sec">
-                              Или първо разговор →
+                              {PRIZIV.butonKas}
                             </Link>
                           </>
                         )}
@@ -299,9 +300,10 @@ export default function MagazinPage() {
                   60 минути разговор — казваме ти честно откъде да започнеш (често отговорът е
                   безплатното обучение).
                 </p>
-                <Link href="/booking" className="pm-btn mt-8">
-                  <Calendar className="h-5 w-5" aria-hidden /> Запази 60-мин разговор
+                <Link href="/booking" className="pm-btn mt-8 max-sm:whitespace-nowrap max-sm:!px-3 max-[389px]:!text-[14px]">
+                  <Calendar className="h-5 w-5 max-sm:hidden" aria-hidden /> {PRIZIV.buton}
                 </Link>
+                <p className="v2-sub mx-auto mt-4 !text-[16px]">{PRIZIV.obeshtanie}</p>
               </SectionReveal>
               <p className="mt-9 text-[16px] leading-relaxed text-[var(--v2-muted)]">
                 <ShieldCheck className="mr-2 inline-block h-5 w-5 align-[-4px] text-[var(--v2-cyan)]" aria-hidden />

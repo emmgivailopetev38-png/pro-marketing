@@ -58,10 +58,10 @@ export default async function DemoNaTargovec({ params }: { params: Promise<{ slu
       {bransh === PROTOKOL ? (
         <ProtokolStranitsa firma={OBSHTA_FIRMA} kontakt={kontakt} />
       ) : (
-        <>
+        <main id="top">
           <h1 style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Демо: {VERTICALS[bransh].name}</h1>
           <VerticalDemo vertical={bransh} kontakt={kontakt} />
-        </>
+        </main>
       )}
     </DemoShell>
   );

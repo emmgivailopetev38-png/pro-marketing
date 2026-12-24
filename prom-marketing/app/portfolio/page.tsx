@@ -123,7 +123,7 @@ const CSS = `
 .pf-marquee-track{display:flex;width:max-content;gap:12px;animation:pf-skrol 48s linear infinite}
 .pf-marquee:hover .pf-marquee-track{animation-play-state:paused}
 @keyframes pf-skrol{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion: reduce){.pf-marquee-track{animation:none;flex-wrap:wrap;width:auto}}
+@media (prefers-reduced-motion: reduce){.pf-marquee-track{animation:none;flex-wrap:wrap;width:auto}.pf-marquee-track .pf-marquee-dubl{display:none!important}}
 .pf-dumi{columns:1;column-gap:16px}
 @media (min-width:640px){.pf-dumi{columns:2}.pf-dumi>*{break-inside:avoid;margin-bottom:16px}}
 @media (min-width:1024px){.pf-dumi{columns:3}}
@@ -232,7 +232,7 @@ export default function PortfolioPage() {
                 <span
                   key={`${s}-${i}`}
                   aria-hidden={i >= SFERI.length}
-                  className="pb-hap e-stat whitespace-nowrap"
+                  className={`pb-hap e-stat whitespace-nowrap${i >= SFERI.length ? " pf-marquee-dubl" : ""}`}
                 >
                   {s}
                 </span>

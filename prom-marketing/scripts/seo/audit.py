@@ -261,8 +261,10 @@ for r, h in sorted(pages.items()):
     v = vrazki(telo) - {r}
     if len(v) < 2:
         bad("високо","връзки в статията", f"{r}: {len(v)} вътрешни връзки в тялото (трябват 2)")
-    # Думите в разделите: без въпросите и без подзаглавията (както broiDumi).
-    dumi = len(tekst(re.sub(r"<h2\b.*?</h2>", " ", telo, flags=re.S)).split())
+    # Думите в разделите: wordCount от Article (broiDumi). Броенето на <article> включва и
+    # картите към други ръководства, и надписите в макетите; то остава само като резерва.
+    wc = re.search(r'"wordCount":(\d+)', h)
+    dumi = int(wc.group(1)) if wc else len(tekst(re.sub(r"<h2\b.*?</h2>", " ", telo, flags=re.S)).split())
     if dumi < 700:
         bad("средно","късо ръководство", f"{r}: {dumi} думи в разделите (под 700)")
 

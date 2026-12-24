@@ -17,7 +17,7 @@ const PRAG = 1300;
 const BLIZO = 300;
 /** Под корицата стоят „Накратко“ и съдържанието: и те са текст без картинка. */
 const GEROY = 1000;
-/** Таблица, по-висока от толкова, получава карта и по средата си (само на телефон). */
+/** Таблица, по-висока от толкова, получава карта и веднага след себе си (само на телефон). */
 const VISOKA_TABLICA = 1250;
 /** Заглавие на раздел без сцена, с отстъпите. */
 const ZAGLAVIE = 130;
@@ -51,10 +51,9 @@ export function visochina(b: GuideBlock): number {
 const eKartinka = (b: GuideBlock) =>
   b.type === "grafika" || b.type === "video" || (b.type === "table" && chislovaKolona(b.head, b.rows) !== null);
 
-/** Преди кой ред на висока таблица да застане карта; null, ако таблицата е къса или вече има графика. */
-export function sredaNaTablica(b: GuideBlock): number | null {
-  if (b.type !== "table" || eKartinka(b) || visochina(b) <= VISOKA_TABLICA) return null;
-  return Math.ceil(b.rows.length / 2);
+/** Висока таблица без графика: след нея застава карта. Вътре между редовете картата прекъсваше сравнението. */
+export function visokaTablica(b: GuideBlock): boolean {
+  return b.type === "table" && !eKartinka(b) && visochina(b) > VISOKA_TABLICA;
 }
 
 /** Подзаглавие или изречение с двоеточие води към следващия блок: двата не се делят. */
@@ -78,14 +77,8 @@ export function mestaZaKarti(
     t.push({ razdel: s.id, i: -1, h: scena ? 0 : ZAGLAVIE, kartinka: scena, mozhe: false });
     s.blocks.forEach((b, i) => {
       const mozhe = i > 0 && !vodiKum(s.blocks[i - 1]);
-      if (sredaNaTablica(b) === null) {
-        t.push({ razdel: s.id, i, h: visochina(b), kartinka: eKartinka(b), mozhe });
-        return;
-      }
-      // Двете половини на високата таблица, с картата между тях.
-      const pol = visochina(b) / 2;
-      t.push({ razdel: s.id, i, h: pol, kartinka: false, mozhe });
-      t.push({ razdel: s.id, i, h: pol, kartinka: true, mozhe: false });
+      t.push({ razdel: s.id, i, h: visochina(b), kartinka: eKartinka(b), mozhe });
+      if (visokaTablica(b)) t.push({ razdel: s.id, i, h: 0, kartinka: true, mozhe: false });
     });
     // Краят на раздел е добро място, освен след последния: там идват въпросите със своя сцена.
     if (n < g.sections.length - 1) t.push({ razdel: s.id, i: s.blocks.length, h: 60, kartinka: false, mozhe: true });

@@ -397,7 +397,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
         </div>
       </nav>
 
-      <main className="vd-main">
+      <div className="vd-main">
         <DemoDiorama tema={TEMA_BRANSH[vertical]} kade="desktop" className={dk.plava} />
         {!kontakt && (
           <nav aria-label="Трохи" className="vd-trohi">
@@ -490,8 +490,8 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
           ) : (
             <div className="vd-studio-grid">
               <div className="vd-studio-panel">
-                <label className="vd-label">{cfg.studio === "shop" ? "Тема за продуктов пост" : "Тема за съдържание"}</label>
-                <input className="vd-input" value={topic} onChange={(e) => setTopic(e.target.value)} />
+                <label className="vd-label" htmlFor="vd-tema">{cfg.studio === "shop" ? "Тема за продуктов пост" : "Тема за съдържание"}</label>
+                <input id="vd-tema" className="vd-input" value={topic} onChange={(e) => setTopic(e.target.value)} />
                 <div className="vd-gen-row">
                   <button className="vd-btn" disabled={busy} onClick={() => genCard("Пост")}>{busy ? "…" : "✎ Пост"}</button>
                   <button className="vd-btn" disabled={busy} onClick={() => genCard(cfg.studio === "shop" ? "Видео" : "Reel")}>{busy ? "…" : (cfg.studio === "shop" ? "▷ Видео" : "▷ Reel")}</button>
@@ -542,7 +542,7 @@ export function VerticalDemo({ vertical, kontakt }: { vertical: Vertical; kontak
             <p className="vd-obeshtanie">{PRIZIV.obeshtanie}</p>
           </>
         )}
-      </main>
+      </div>
 
       <AnimatePresence>
         {toast && <motion.div className="vd-toast" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}>{toast}</motion.div>}
@@ -612,8 +612,10 @@ const CSS = `
 .vd-pulse{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:vdp 1.8s infinite;}
 
 .vd-autos{display:flex;flex-direction:column;gap:8px;}
-.vd-auto{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 15px;border-radius:12px;border:1px solid var(--d-line);background:#fff;transition:background .2s,border-color .2s;opacity:.68;}
-.vd-auto.is-on{opacity:1;border-color:var(--d-line-bright);background:var(--vd-tint);}
+.vd-auto{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 15px;border-radius:12px;border:1px solid var(--d-line);background:#fff;transition:background .2s,border-color .2s;}
+/* изключеният агент бледнее само в иконата и ключа: текстът остава четим */
+.vd-auto:not(.is-on) :is(.vd-auto-ico,.vd-auto-sw){opacity:.6;}
+.vd-auto.is-on{border-color:var(--d-line-bright);background:var(--vd-tint);}
 .vd-auto-ico{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--d-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ac-ink);}
 .vd-auto-main{flex:1;min-width:0;display:flex;flex-direction:column;}
 .vd-auto-name{font-size:14.5px;font-weight:700;}

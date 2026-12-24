@@ -96,7 +96,7 @@ export default function Page() {
           остава тъмно в рамка: то е демото. Заглавието е над него, а текстът „Демото отгоре…“ под него. */}
       <div data-v2 className={PM_KLAS}>
         <NavbarV2 light />
-        <main data-v2>
+        <main id="top" data-v2>
           <section className={st.geroy}>
             <div className="v2-wrap">
               <DemoDiorama tema="b2b" kade="desktop" className={dk.plava} />

@@ -52,6 +52,14 @@ export function traeneIso(sekundi: number): string {
   return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s || (!h && !m) ? `${s}S` : ""}`;
 }
 
+/** Само ден → DateTime със зона (Google го иска така): обяд българско време. Точният час е в kachenoV. */
+export function denSChas(den: string): string {
+  const chas = new Intl.DateTimeFormat("en", { timeZone: "Europe/Sofia", timeZoneName: "longOffset" })
+    .formatToParts(new Date(`${den}T12:00:00Z`))
+    .find((p) => p.type === "timeZoneName")!.value;
+  return `${den}T12:00:00${chas.replace("GMT", "")}`;
+}
+
 type BlokVideo = Extract<GuideBlock, { type: "video" }>;
 
 export function videaShema(g: Pick<Guide, "slug" | "sections">): Vuzel[] {
@@ -68,7 +76,7 @@ export function videaShema(g: Pick<Guide, "slug" | "sections">): Vuzel[] {
       name: b.zaglavie,
       description: b.opisanie,
       thumbnailUrl: `https://i.ytimg.com/vi/${b.youtubeId}/hqdefault.jpg`,
-      uploadDate: b.kacheno,
+      uploadDate: film?.kachenoV ?? denSChas(b.kacheno),
       ...(b.sekundi ? { duration: traeneIso(b.sekundi) } : {}),
       embedUrl: `https://www.youtube.com/embed/${b.youtubeId}`,
       url: film ? abs(patFilm(film)) : url,

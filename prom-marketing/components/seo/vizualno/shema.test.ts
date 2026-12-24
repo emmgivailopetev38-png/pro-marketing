@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GUIDES } from "@/lib/seo/guides";
 import { webPageSchema } from "@/lib/seo/schema";
 import { chisloBg } from "./Grafika";
-import { articleSchema, sKartinka, traeneIso, videaShema } from "./shema";
+import { articleSchema, denSChas, sKartinka, traeneIso, videaShema } from "./shema";
 
 describe("схемата на ръководствата", () => {
   it("Article има корица с абсолютен адрес и размери", () => {
@@ -31,7 +31,8 @@ describe("схемата на ръководствата", () => {
         },
       ],
     });
-    expect(v).toMatchObject({ "@type": "VideoObject", uploadDate: "2026-12-01", duration: "PT12M34S" });
+    expect(v).toMatchObject({ "@type": "VideoObject", uploadDate: "2026-12-01T12:00:00+02:00", duration: "PT12M34S" });
+    expect(denSChas("2026-08-18")).toBe("2026-08-18T12:00:00+03:00");
     expect(traeneIso(60)).toBe("PT1M");
     expect(traeneIso(3600)).toBe("PT1H");
   });

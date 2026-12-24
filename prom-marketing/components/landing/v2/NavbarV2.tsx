@@ -61,6 +61,29 @@ const NAV: { href: string; label: string; isNew?: boolean; soon?: boolean }[] = 
   { href: "/#kontakti", label: "Контакти" },
 ];
 
+/** Менюто на /en: само главните страници. Останалите са на български и там биха объркали. */
+const NAV_EN: typeof NAV = [
+  { href: "/ai-avtomatizacia", label: "Services" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/uspehi", label: "Results" },
+  { href: "https://petevai.com", label: "petevai.com" },
+  { href: "mailto:emmgivailopetev38@gmail.com", label: "Contact" },
+  { href: "/", label: "Български" },
+];
+
+const NADPISI = {
+  bg: {
+    nachalo: "ProMarketing начало", obadi: "Обади се", sreshta: "Среща", konsultacia: "Консултация",
+    bezplatna: PRIZIV.butonKas, buton: PRIZIV.buton, otvori: "Отвори меню", zatvori: "Затвори меню",
+    dialog: "Мобилна навигация", grupa: "Начало",
+  },
+  en: {
+    nachalo: "ProMarketing home", obadi: "Call", sreshta: "Call", konsultacia: "Consultation",
+    bezplatna: "Free consultation", buton: "Book a free consultation", otvori: "Open menu", zatvori: "Close menu",
+    dialog: "Mobile navigation", grupa: "Menu",
+  },
+} as const;
+
 type ExploreItem = {
   href: string;
   label: string;
@@ -117,8 +140,12 @@ function NewDot() {
 
 /** `light` — светлата зелена гама на началната страница (app/v2/zeleno.css, 20.12.2026).
  *  Без него навбарът е тъмният v2 (другите страници не се променят).
- *  `tel` — телефонът в лентата и в мобилното меню (SAIT_KONTAKT по подразбиране). */
-export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKontakt; light?: boolean } = {}) {
+ *  `tel` — телефонът в лентата и в мобилното меню (SAIT_KONTAKT по подразбиране).
+ *  `lang="en"` — менюто на английската страница: без „Разгледай“. */
+export function NavbarV2({ tel = SAIT_KONTAKT, light = false, lang = "bg" }: { tel?: TelKontakt; light?: boolean; lang?: "bg" | "en" } = {}) {
+  const en = lang === "en";
+  const nav = en ? NAV_EN : NAV;
+  const n = NADPISI[lang];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [explore, setExplore] = useState(false);
@@ -173,6 +200,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
 
   return (
     <header
+      lang={en ? "en" : undefined}
       className={cn(
         "fixed inset-x-0 top-0 z-40 flex justify-center px-4 transition-all duration-300",
         scrolled ? "pt-2" : "pt-4"
@@ -203,7 +231,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             : undefined
         }
       >
-        <a href="/" aria-label="ProMarketing начало" className="min-w-0 shrink lg:shrink-0">
+        <a href="/" aria-label={n.nachalo} className="min-w-0 shrink lg:shrink-0">
           <Logo markId="pm-nav" />
         </a>
         <ul
@@ -214,7 +242,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           )}
           style={{ color: "var(--v2-muted)" }}
         >
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <li key={item.href}>
               <a href={item.href} className="v2-navlink whitespace-nowrap transition-colors">
                 {item.label}
@@ -224,7 +252,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             </li>
           ))}
           <li
-            className="relative"
+            className={cn("relative", en && "hidden")}
             onMouseEnter={openExplore}
             onMouseLeave={scheduleCloseExplore}
           >
@@ -302,7 +330,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <a
             href={tel.href}
-            aria-label={`Обади се: ${tel.display}`}
+            aria-label={`${n.obadi}: ${tel.display}`}
             className="v2-phone-pill hidden items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors xl:inline-flex"
             style={{
               border: "1px solid var(--v2-line)",
@@ -325,13 +353,13 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             {/* Под sm целият надпис избутва логото: „Консултация“ от 390 px, „Среща“ под това.
                 py-2.5 вместо py-1.5: беше висок 28px, под минимума от 44px
                 за цел, която се натиска с пръст. */}
-            <span className="min-[390px]:hidden">Среща</span>
-            <span className="hidden min-[390px]:inline sm:hidden">Консултация</span>
-            <span className="hidden sm:inline">{PRIZIV.butonKas}</span>
+            <span className="min-[390px]:hidden">{n.sreshta}</span>
+            <span className="hidden min-[390px]:inline sm:hidden">{n.konsultacia}</span>
+            <span className="hidden sm:inline">{n.bezplatna}</span>
           </button>
           <button
             type="button"
-            aria-label="Отвори меню"
+            aria-label={n.otvori}
             aria-expanded={open}
             onClick={() => setOpen(true)}
             className={cn(
@@ -353,7 +381,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           )}
           role="dialog"
           aria-modal="true"
-          aria-label="Мобилна навигация"
+          aria-label={n.dialog}
           style={{ background: light ? "#ffffff" : "var(--v2-grad-surface)" }}
         >
           {/* Atmospheric 2050 backdrop — faint NeuralCore + aurora glow */}
@@ -370,12 +398,12 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
           )}
 
           <div className="relative z-[2] flex items-center justify-between">
-            <a href="/" aria-label="ProMarketing начало" onClick={() => setOpen(false)}>
+            <a href="/" aria-label={n.nachalo} onClick={() => setOpen(false)}>
               <Logo markId="pm-nav-menu" />
             </a>
             <button
               type="button"
-              aria-label="Затвори меню"
+              aria-label={n.zatvori}
               onClick={() => setOpen(false)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/5"
               style={{ color: "var(--v2-ink)" }}
@@ -389,13 +417,13 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               className="v2-mono mb-2 px-2 text-[10px] uppercase tracking-[0.24em]"
               style={{ color: "var(--v2-faint)" }}
             >
-              // Начало
+              {`// ${n.grupa}`}
             </p>
             <ul
               className="flex flex-col text-lg font-medium"
               style={{ color: "var(--v2-ink)" }}
             >
-              {NAV.map((item) => (
+              {nav.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
@@ -411,12 +439,13 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
             </ul>
 
             <p
+              hidden={en}
               className="v2-mono mb-2 mt-6 px-2 text-[10px] uppercase tracking-[0.24em]"
               style={{ color: "var(--v2-faint)" }}
             >
               // Разгледай всичко
             </p>
-            <ul className="grid grid-cols-1 gap-1">
+            <ul className={en ? "hidden" : "grid grid-cols-1 gap-1"}>
               {EXPLORE.map((it) => (
                 <li key={it.href}>
                   <a
@@ -457,7 +486,7 @@ export function NavbarV2({ tel = SAIT_KONTAKT, light = false }: { tel?: TelKonta
               onClick={handleBooking}
               className="v2-btn v2-btn-primary is-lg w-full justify-center text-center leading-tight min-[360px]:whitespace-nowrap !px-2 !text-[14.5px] min-[390px]:!text-base"
             >
-              {PRIZIV.buton}
+              {n.buton}
               <span aria-hidden className="v2-arrow max-sm:hidden">→</span>
             </button>
             <a

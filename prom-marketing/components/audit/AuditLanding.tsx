@@ -111,8 +111,8 @@ export function AuditLanding({ scenaNamirame, scenaKrai, sadarzhanie }: { scenaN
               кои процеси ти <span className="v2-grad">губят пари?</span>
             </h1>
             <p className="pm-hero-sub">
-              Не продаваме софтуер на сляпо. Първо намираме процесите, които ти ядат време и
-              клиенти — и ти казваме кои се автоматизират първи и какво ще ти върнат.
+              Намираме процесите, които ти ядат време и клиенти, и ти казваме кои се
+              автоматизират първи и какво ще ти върнат. За софтуер говорим чак след това.
             </p>
             <ul className="vc-spisak !mt-7">
               {[
@@ -131,7 +131,7 @@ export function AuditLanding({ scenaNamirame, scenaKrai, sadarzhanie }: { scenaN
           <div id="kontakti" className="scroll-mt-28 rounded-[16px] p-[clamp(22px,2.4vw,36px)]">
             <p className="vc-etiket">Остави телефон — ние звъним</p>
             <h2 className="v2-title-plain !mb-6 !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">
-              Одитът е безплатен. Загубеното време не е.
+              Одитът е безплатен и трае 60 минути
             </h2>
             <PhoneForm location="hero" />
           </div>

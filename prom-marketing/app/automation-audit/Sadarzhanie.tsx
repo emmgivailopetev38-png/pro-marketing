@@ -170,15 +170,11 @@ export function Sadarzhanie() {
           </div>
 
           <p className="pmA-malko">
-            Още преди разговора:{" "}
-            <Link href="/ai-avtomatizacia" className="pmA-vrazka">
-              какво е AI автоматизация
-            </Link>
-            ,{" "}
+            Още преди разговора виж{" "}
             <Link href="/rakovodstva/kolko-struva-ai-avtomatizacia" className="pmA-vrazka">
-              колко струва на пазара
-            </Link>{" "}
-            и{" "}
+              колко струва AI автоматизацията на пазара
+            </Link>
+            . Ако искаш да я пробваш, отвори{" "}
             <Link href="/demo" className="pmA-vrazka">
               живото демо
             </Link>

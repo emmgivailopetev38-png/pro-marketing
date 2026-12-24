@@ -40,7 +40,7 @@ const SKIN = {
   },
 } as const;
 
-export function SocialLinks({ skin = "v2" }: { skin?: Skin }) {
+export function SocialLinks({ skin = "v2", etiket = "Последвай ме" }: { skin?: Skin; etiket?: string }) {
   const s = SKIN[skin];
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -48,7 +48,7 @@ export function SocialLinks({ skin = "v2" }: { skin?: Skin }) {
       aria-label="Социални мрежи — Ивайло Петев"
       className="flex w-full flex-wrap items-center gap-x-5 gap-y-3 sm:w-auto"
     >
-      <span className={s.label}>Последвай ме</span>
+      <span className={s.label}>{etiket}</span>
       <ul className="flex w-full items-center justify-between sm:w-auto sm:flex-wrap sm:justify-start sm:gap-2.5">
         {SOCIAL_PROFILES.map((p) => {
           const { Icon, color } = BRANDS[p.brand];
@@ -70,6 +70,7 @@ export function SocialLinks({ skin = "v2" }: { skin?: Skin }) {
         })}
       </ul>
     </nav>
+    {/* На телефон адресът стои на последния ред на FooterV2, затова там бутонът се скрива. */}
     <a
       href={PETEVAI.href}
       target="_blank"
@@ -77,7 +78,7 @@ export function SocialLinks({ skin = "v2" }: { skin?: Skin }) {
       aria-label={`${PETEVAI.label} — ${PETEVAI.tagline}`}
       title={`${PETEVAI.label} — ${PETEVAI.tagline}`}
       style={{ ["--social-c" as string]: s.accent }}
-      className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-[color,border-color,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${s.chip}`}
+      className={`${skin === "v2" ? "hidden sm:inline-flex" : "inline-flex"} h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-[color,border-color,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${s.chip}`}
     >
       <Sparkles className="h-[16px] w-[16px]" aria-hidden />
       {PETEVAI.label}

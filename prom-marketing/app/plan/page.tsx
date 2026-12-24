@@ -9,20 +9,25 @@ import { AICore } from "./AICore";
 
 const EASE: [number, number, number, number] = [0.2, 0.7, 0.2, 1];
 
+/* Крайното състояние се подава винаги: сървърът не знае за „намали движението“ и праща
+   opacity:0, затова при намалено движение отпада само времето. `data-razkriy` показва
+   текста и без JavaScript (noscript в app/layout.tsx). */
 function rise(reduced: boolean, delay = 0) {
   return {
-    initial: reduced ? false : { opacity: 0, y: 26 },
-    whileInView: reduced ? undefined : { opacity: 1, y: 0 },
+    "data-razkriy": "",
+    initial: { opacity: 0, y: 26 },
+    whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, amount: 0.2 },
-    transition: reduced ? undefined : { duration: 0.8, ease: EASE, delay },
+    transition: reduced ? { duration: 0 } : { duration: 0.8, ease: EASE, delay },
   };
 }
 
 function load(reduced: boolean, delay = 0) {
   return {
-    initial: reduced ? false : { opacity: 0, y: 22 },
-    animate: reduced ? undefined : { opacity: 1, y: 0 },
-    transition: reduced ? undefined : { duration: 0.9, ease: EASE, delay },
+    "data-razkriy": "",
+    initial: { opacity: 0, y: 22 },
+    animate: { opacity: 1, y: 0 },
+    transition: reduced ? { duration: 0 } : { duration: 0.9, ease: EASE, delay },
   };
 }
 

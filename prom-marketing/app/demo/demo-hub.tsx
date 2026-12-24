@@ -393,10 +393,10 @@ export function DemoHub() {
               <span className="d-rail-label">{n.label}</span>
             </button>
           ))}
-          <a className="d-rail-cta" href="/booking" target="_blank" rel="noreferrer" title={PRIZIV.butonKas}><span>{PRIZIV.butonKas}</span></a>
+          <a className="d-rail-cta" href="/booking" target="_blank" rel="noreferrer" title={PRIZIV.butonKas}><span>Консултация</span></a>
         </nav>
 
-        <main className="d-main">
+        <div className="d-main">
           <div className="d-view-swap">
             <motion.div key={view} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}>
               {view === "overview" && <Overview kpi={kpi} feed={feed} running={running} loads={loads} onAllOn={allOn} onAllOff={allOff} go={setView} />}
@@ -413,7 +413,7 @@ export function DemoHub() {
               {view === "verticals" && <VerticalsView />}
             </motion.div>
           </div>
-        </main>
+        </div>
 
         <aside className="d-feed">
           <div className="d-feed-head"><span className="d-feed-title">Жив поток</span><span className="d-feed-live"><span className="d-pulse-dot" /> live</span></div>
@@ -1205,10 +1205,11 @@ const CSS = `
 .d-card-title{font-family:var(--d-display);font-weight:800;font-size:15px;}
 
 .d-mini-agents{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;max-height:360px;overflow-y:auto;}
-.d-mini-agent{display:grid;grid-template-columns:28px 1fr 54px;align-items:center;gap:9px;opacity:.55;transition:opacity .2s;}
-.d-mini-agent.is-on{opacity:1;}
+.d-mini-agent{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;gap:9px;}
+/* изключеният агент бледнее само в иконата: името остава четимо */
+.d-mini-agent:not(.is-on) .d-mini-ico{opacity:.55;}
 .d-mini-ico{width:28px;height:28px;border-radius:8px;border:1px solid var(--d-line);display:flex;align-items:center;justify-content:center;font-size:13px;}
-.d-mini-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.d-mini-name{font-size:13px;font-weight:600;line-height:1.2;}
 .d-mini-load{height:5px;border-radius:3px;background:var(--d-soft);overflow:hidden;}
 .d-mini-load-fill{display:block;height:100%;border-radius:3px;transition:width .6s ease;}
 .d-mini-feed{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;}

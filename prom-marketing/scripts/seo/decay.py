@@ -84,6 +84,15 @@ STOP = {"и", "на", "за", "с", "в", "от", "който", "която", "�
         "промаркетинг", "promarketing", "—", "·", "|", "-"}
 
 
+# Двойки с близки заглавия, но различна заявка. Прегледани на ръка; нова се добавя
+# само с причина, иначе скриптът спира да върши работа.
+RAZLICHNI = {
+    # „колко струва AI автоматизация“ (процеси) срещу „колко струва чатбот“ (един продукт):
+    # отделни ценоразписи и отделни таблици, а всяка сочи към другата.
+    frozenset({"/rakovodstva/kolko-struva-ai-avtomatizacia", "/rakovodstva/kolko-struva-chatbot"}),
+}
+
+
 def keyify(s):
     words = re.findall(r"[a-zA-Zа-яА-Я0-9]+", s.lower())
     return {w for w in words if w not in STOP and len(w) > 2}
@@ -100,6 +109,8 @@ for r, h in pages.items():
 routes = sorted(r for r in pages if r not in LEGAL)
 for i, a in enumerate(routes):
     for b in routes[i + 1:]:
+        if frozenset({a, b}) in RAZLICHNI:
+            continue
         ka, kb = sig[a], sig[b]
         # Под четири значещи думи сравнението лъже: две страници с по три
         # думи в заглавието се припокриват „на 100%" от една обща дума.

@@ -54,7 +54,8 @@ a.sKorica:hover .korica img { transform: translateY(-3px) scale(1.03); }
 .pokana .pod { margin-inline: auto; }
 .butoni > * { justify-content: center; text-align: center; }
 .butoni { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
-@media (max-width: 559px) { .butoni > * { width: 100%; } }
+/* Телефон: призивът стои на един ред (двойният .butoni надделява над .pm-zeleno .v2-btn) */
+@media (max-width: 559px) { .butoni.butoni > a { width: 100%; padding-inline: 12px; font-size: clamp(12.5px, 3.6vw, 15px); white-space: nowrap; } }
 .kontakt { margin: 18px 0 0; font-size: 15px; color: var(--pm-faint); }
 .oshte { margin: 32px 0 0; font-size: 15px; line-height: 2; color: var(--pm-faint); }
 .oshte a { color: var(--pm-g); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

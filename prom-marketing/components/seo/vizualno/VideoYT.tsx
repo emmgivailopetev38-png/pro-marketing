@@ -4,12 +4,16 @@
    връзка към видеото, затова нищо не се губи. */
 import { useState } from "react";
 
+/** Връзката изчезва при пускане: фокусът влиза в плейъра, за да не падне в началото на страницата. */
+const fokusirai = (el: HTMLIFrameElement | null) => el?.focus({ preventScroll: true });
+
 export function VideoYT({ youtubeId, zaglavie }: { youtubeId: string; zaglavie: string }) {
   const [pusnato, setPusnato] = useState(false);
   if (pusnato) {
     return (
       <div className="rk-video-kadar">
         <iframe
+          ref={fokusirai}
           src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
           title={zaglavie}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"

@@ -5,6 +5,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { VrazkaKamFilm } from "@/components/seo/video/VrazkaKamFilm";
+import { denSChas } from "@/components/seo/vizualno/shema";
 import { VideoYT } from "@/components/seo/vizualno/VideoYT";
 import { GALERIA } from "@/lib/site/uspehi";
 import { filmPoYoutube, patFilm } from "@/lib/seo/filmi";
@@ -67,7 +68,7 @@ export function filmiShema(path: string) {
     name: f.zaglavie,
     description: f.ai ? `${f.opisanie} ${f.ai}` : f.opisanie,
     thumbnailUrl: `https://i.ytimg.com/vi/${f.id}/hqdefault.jpg`,
-    uploadDate: f.kacheno,
+    uploadDate: filmPoYoutube(f.id)?.kachenoV ?? denSChas(f.kacheno),
     duration: f.traene,
     embedUrl: `https://www.youtube.com/embed/${f.id}`,
     url: abs(stranicaNa(f.id) ?? path),

@@ -27,6 +27,7 @@ export function SectionReveal({ children, className, delay = 0, as: Tag = "div" 
   return (
     <Tag
       ref={ref as never}
+      data-razkriy=""
       style={style}
       className={cn(
         reduced ? "" : visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6",

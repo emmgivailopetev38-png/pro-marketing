@@ -130,6 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${unbounded.variable} ${interTight.variable} ${jetbrains.variable}`}
     >
       <body>
+        {/* Без JavaScript нищо не маха opacity:0, с което секциите се появяват при скрол
+            (SectionReveal, /plan): тук текстът се показва направо. */}
+        <noscript>
+          <style>{`[data-razkriy]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {/* Фирмата, сайтът, човекът и локалният бизнес — един граф, валиден
             за целия сайт. Излиза в първоначалния HTML, значи го четат и
             роботите, които не изпълняват JavaScript — а това са почти

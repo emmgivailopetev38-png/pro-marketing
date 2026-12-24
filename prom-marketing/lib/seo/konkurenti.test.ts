@@ -35,10 +35,9 @@ describe("конкурентите в текстовете", () => {
 });
 
 describe("валутата", () => {
-  // Изключението е цитат: Gemini върна стария праг за ДДС, написан в левове.
   it("в ръководствата сумите са в евро", () => {
     for (const g of GUIDES) {
-      const t = JSON.stringify(g).replace(/върна старото, 100\s000\sлева/, "");
+      const t = JSON.stringify(g);
       expect(t.match(/\d\s?лв|(?<!\p{L})лева?(?!\p{L})|BGN/u)?.[0], g.slug).toBeUndefined();
     }
   });

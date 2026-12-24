@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { PM_KLAS } from "@/app/v2/pm";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { FooterV2 } from "@/components/landing/v2/FooterV2";
-import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
 import { TEMA_BRANSH } from "@/components/scena3d/demo/raztvorki";
 import { korica } from "@/lib/seo/korici";
@@ -32,8 +30,9 @@ import st from "./hub.module.css";
 
    22.12.2026: текстът под демото мина от старата тъмна гама в светлата на
    сайта.
-   24.12.2026: и самото демо е в зелената гама; страницата има общото меню и
-   футър, а H1 и трохите са горе, в демото (рендират се на сървъра).
+   24.12.2026: и самото демо е в зелената гама, а H1 и трохите са горе, в
+   демото (рендират се на сървъра). Редът меню → демо → този текст → футър
+   е в bransh-stranitsa.tsx.
    ===================================================================== */
 
 /** Карта към браншово демо с корица от готовите 3D кадри (и в хъба /demo). */
@@ -88,10 +87,8 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
       />
 
       {/* Секцията е в нормалния поток след .vd-root (min-height:100vh),
-          тоест се стига със скролване и не пипа оформлението на демото.
-          Менюто е фиксирано горе; .vd-sait оставя място за него. */}
+          тоест се стига със скролване и не пипа оформлението на демото. */}
       <div data-v2 className={PM_KLAS} style={{ minHeight: 0 }}>
-        <NavbarV2 light />
         <section className={`${st.tyalo} ${st.podDemo}`}>
           <div className="v2-wrap">
             <div className={st.nakratko}>
@@ -161,7 +158,6 @@ export function VerticalSeo({ slug }: { slug: Vertical }) {
             </p>
           </div>
         </section>
-        <FooterV2 light />
       </div>
     </>
   );

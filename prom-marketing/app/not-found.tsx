@@ -22,7 +22,7 @@ const PATISHTA = [
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#10231a]">
+    <div className="flex min-h-screen flex-col bg-[#f0f7f1] text-[#10231a]">
       <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <Link href="/" className="inline-flex min-h-11 items-center font-display text-lg font-bold text-[#0f4d2a]">
           ProMarketing
@@ -51,7 +51,7 @@ export default function NotFound() {
             <Link href="/" className="inline-flex min-h-12 items-center rounded-xl bg-[#0f4d2a] px-6 font-bold text-white hover:bg-[#0b3a20]">
               Към началото
             </Link>
-            <Link href="/booking" className="inline-flex min-h-12 items-center rounded-xl border-2 border-[#0f4d2a] px-6 font-bold text-[#0f4d2a] hover:bg-[#eef6ef]">
+            <Link href="/booking" className="inline-flex min-h-12 items-center rounded-xl bg-[#e3122a] px-6 font-bold text-white hover:bg-[#b90d20]">
               {PRIZIV.butonKas}
             </Link>
           </div>
