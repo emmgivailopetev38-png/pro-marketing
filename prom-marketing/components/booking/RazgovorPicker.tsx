@@ -1,7 +1,14 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { trackBookingSuccess } from "@/lib/cal/embed";
+import { track } from "@/lib/analytics/track";
+import { DEMO_FIRMA_KLUCH, type DemoBransh } from "@/lib/site/priziv";
 import type { PickerCloser } from "./CloserSlotPicker";
+import { belezhkaZa, denIChas, naiBlizakChas } from "./booking-pomosht";
+import { FormaBooking, PRAZNI_POLETA, type Poleta } from "./FormaBooking";
+import { GotovoBooking } from "./GotovoBooking";
+import { TEXT, VID } from "./razgovor-vid";
+import st from "./booking.module.css";
 
 const fmtDay = (day: string) => {
   const d = new Date(`${day}T12:00:00Z`);
@@ -11,85 +18,6 @@ const fmtDay = (day: string) => {
 
 const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString("bg-BG", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-
-/** Текстовете на „Вие“ (/razgovor) и на „ти“ (/booking). */
-const TEXT = {
-  vie: {
-    done: "Записахте се!",
-    invite: "Поканата с линка за срещата е на имейла ви — добавете я в календара си.",
-    empty: "Свободните часове за тази седмица се изчерпаха. Пишете ни — ще намерим час.",
-    taken: "Този час току-що беше зает. Изберете друг.",
-    retry: "Записът не мина. Опитайте пак.",
-    offline: "Няма връзка. Опитайте пак.",
-    day: "1 · Изберете ден",
-    hour: "изберете час",
-    submit: "Запазете часа",
-  },
-  ti: {
-    done: "Записан си!",
-    invite: "Поканата с линка за срещата е на имейла ти — добави я в календара си.",
-    empty: "Свободните часове за следващите дни се изчерпаха. Пиши ни — ще намерим час.",
-    taken: "Този час току-що беше зает. Избери друг.",
-    retry: "Записът не мина. Опитай пак.",
-    offline: "Няма връзка. Опитай пак.",
-    day: "1 · Избери ден",
-    hour: "избери час",
-    submit: "Запази часа",
-  },
-} as const;
-
-/** Видът: тъмният е на /na-zhivo/razgovor, светлият (зелената гама) на /booking от 22.12.2026. */
-const VID = {
-  tamen: {
-    gotovo: "px-4 py-14 text-center md:px-10",
-    gotovoH: "mt-4 font-display text-2xl font-bold",
-    mut: "text-[#a5b0c8]",
-    ink: "text-[#f5f7ff]",
-    link: "text-cyan-300 underline",
-    prazno: "px-4 py-14 text-center text-[#a5b0c8]",
-    obvivka: "px-2 py-4 md:px-6 md:py-6",
-    stapka: "text-sm text-[#a5b0c8]",
-    dni: "-mx-1 flex gap-2 overflow-x-auto px-1 pb-2",
-    den: "flex min-w-[84px] shrink-0 flex-col items-center rounded-xl border px-4 py-3 transition",
-    denOn: "border-cyan-300 bg-cyan-300 text-[#030308]",
-    denOff: "border-cyan-500/20 text-[#f5f7ff] hover:border-cyan-300/60",
-    denSed: "text-xs uppercase",
-    denData: "text-lg font-bold",
-    chas: "rounded-lg border px-3 py-3 text-base font-semibold transition",
-    chasOn: "border-cyan-300 bg-cyan-300 text-[#030308]",
-    chasOff: "border-cyan-500/25 text-cyan-200 hover:border-cyan-300",
-    forma: "mt-6 grid gap-3 rounded-xl border border-cyan-500/15 bg-[#030308]/60 p-4 md:grid-cols-2",
-    izbrano: "md:col-span-2 text-sm text-[#f5f7ff]",
-    pole: "rounded-lg border border-cyan-500/20 bg-transparent px-3 py-3 text-[#f5f7ff] placeholder:text-[#5a6480]",
-    greshka: "text-sm text-red-300",
-    buton:
-      "md:col-span-2 rounded-full bg-cyan-300 px-6 py-3.5 text-lg font-bold text-[#030308] transition hover:bg-cyan-200 disabled:opacity-60",
-  },
-  svetal: {
-    gotovo: "px-4 py-14 text-center md:px-10",
-    gotovoH: "mt-4 text-[26px] font-extrabold leading-tight text-[var(--pm-ink)]",
-    mut: "text-[17px] text-[var(--pm-mut)]",
-    ink: "text-[var(--pm-ink)]",
-    link: "pm-link",
-    prazno: "mx-auto flex max-w-xl flex-1 flex-col items-center justify-center px-5 py-12 text-center text-[19px] font-semibold leading-normal text-[var(--pm-ink)]",
-    obvivka: "px-4 py-5 md:px-7 md:py-7",
-    stapka: "text-[17px] font-bold text-[var(--pm-ink)]",
-    dni: "-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-3 pt-1 md:flex-wrap md:overflow-visible",
-    den: "flex min-h-[72px] min-w-[84px] shrink-0 flex-col items-center justify-center rounded-[10px] border-[1.5px] px-4 py-2.5 transition-colors",
-    denOn: "border-[var(--pm-g)] bg-[var(--pm-g)] text-white",
-    denOff: "border-[var(--pm-line)] bg-white text-[var(--pm-ink)] hover:border-[var(--pm-g)]",
-    denSed: "text-[13px] font-semibold uppercase tracking-[0.06em]",
-    denData: "text-[20px] font-extrabold leading-tight tabular-nums",
-    chas: "min-h-[50px] rounded-[10px] border-[1.5px] px-2 py-2.5 text-[17px] font-bold tabular-nums transition-colors",
-    chasOn: "border-[var(--pm-g)] bg-[var(--pm-g)] text-white",
-    chasOff: "border-[var(--pm-line)] bg-white text-[var(--pm-g)] hover:border-[var(--pm-g)] hover:bg-[var(--pm-soft)]",
-    forma: "mt-7 grid gap-3.5 rounded-[14px] border border-[var(--pm-line)] bg-[var(--pm-soft)] p-4 md:grid-cols-2 md:p-6",
-    izbrano: "md:col-span-2 text-[16.5px] leading-normal text-[var(--pm-mut)] [&_strong]:text-[var(--pm-ink)] [&_strong]:first-letter:uppercase",
-    pole: "w-full min-w-0",
-    greshka: "text-[16px] font-semibold text-[var(--pm-red-d)]",
-    buton: "pm-btn md:col-span-2 disabled:opacity-60",
-  },
-} as const;
 
 /**
  * Единият календар на /razgovor (Стефчо, 29.11: „нека автоматично им избира
@@ -106,6 +34,9 @@ export function RazgovorPicker({
   ti = false,
   svetla = false,
   prazno,
+  nov = false,
+  za = null,
+  greshka = false,
 }: {
   closers: PickerCloser[];
   /** Официалното име на консултацията. Без него — „с <консултанта> от екипа“. */
@@ -116,6 +47,12 @@ export function RazgovorPicker({
   svetla?: boolean;
   /** какво стои под „часовете се изчерпаха“ (телефонът и имейлът на /booking) */
   prazno?: React.ReactNode;
+  /** /booking от 24.12.2026: най-близкият час, формата идва в кадър, пита за фирмата, нов екран след запис */
+  nov?: boolean;
+  /** браншът от живото демо на началната (/booking?za=…), вече проверен през branshOtZa */
+  za?: DemoBransh | null;
+  /** часовете не са се заредили (грешка), вместо да са изчерпани */
+  greshka?: boolean;
 }) {
   const t = ti ? TEXT.ti : TEXT.vie;
   const v = svetla ? VID.svetal : VID.tamen;
@@ -140,7 +77,58 @@ export function RazgovorPicker({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [taken, setTaken] = useState<Set<string>>(new Set());
-  const [done, setDone] = useState<{ when: string; who: string; meetUrl: string | null } | null>(null);
+  const [done, setDone] = useState<{ when: string; who: string; meetUrl: string | null; slot: string } | null>(null);
+
+  // Само при `nov`: написаното живее тук, за да не се губи при смяна на деня или при зает час.
+  const [poleta, setPoleta] = useState<Poleta>(PRAZNI_POLETA);
+  const [kam, setKam] = useState<{ kade: "forma" | "chasove" | "gotovo" } | null>(null);
+  const zapochnata = useRef(false);
+  const formaRef = useRef<HTMLFormElement>(null);
+  const imeRef = useRef<HTMLInputElement>(null);
+  const chasoveRef = useRef<HTMLParagraphElement>(null);
+  const gotovoRef = useRef<HTMLHeadingElement>(null);
+  const naiBlizak = useMemo(() => (nov ? naiBlizakChas(bySlot.keys(), taken) : null), [nov, bySlot, taken]);
+
+  // След избор на час формата идва в кадър и курсорът е на името; след запис идва потвърждението.
+  useEffect(() => {
+    if (!kam) return;
+    const tiho = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fokus = { forma: imeRef, chasove: chasoveRef, gotovo: gotovoRef }[kam.kade].current;
+    const kadar = { forma: formaRef.current, chasove: chasoveRef.current, gotovo: gotovoRef.current?.parentElement }[kam.kade];
+    fokus?.focus({ preventScroll: true });
+    kadar?.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
+  }, [kam]);
+
+  function izberiChas(izbran: string, otkade: "reshetka" | "nai_blizak") {
+    setSlot(izbran);
+    setError(null);
+    if (!nov) return;
+    setDay(izbran.slice(0, 10));
+    track(otkade === "nai_blizak" ? "booking_nai_blizak_chas" : "booking_chas_izbran", {
+      den: izbran.slice(0, 10),
+      chas: izbran.slice(11, 16),
+    });
+    // Името на фирмата, написано в демото на началната (само в тази сесия на браузъра).
+    if (!poleta.business && !zapochnata.current) {
+      try {
+        const firma = (sessionStorage.getItem(DEMO_FIRMA_KLUCH) ?? "").trim().slice(0, 200);
+        if (firma) setPoleta((p) => ({ ...p, business: firma }));
+      } catch {
+        /* без sessionStorage полето остава празно */
+      }
+    }
+    setKam({ kade: "forma" });
+  }
+
+  function smeniPole(ime: keyof Poleta, stoinost: string) {
+    if (!zapochnata.current) {
+      zapochnata.current = true;
+      track("booking_forma_zapochnata", { parvo_pole: ime });
+    }
+    setPoleta((p) => ({ ...p, [ime]: stoinost }));
+  }
+
+  if (done && nov) return <GotovoBooking slot={done.slot} meetUrl={done.meetUrl} zaglavieRef={gotovoRef} />;
 
   if (done) {
     return (
@@ -165,7 +153,7 @@ export function RazgovorPicker({
   if (!days.length) {
     return (
       <div className={v.prazno}>
-        {t.empty}
+        {greshka ? t.neSeZaredi : t.empty}
         {prazno}
       </div>
     );
@@ -187,6 +175,7 @@ export function RazgovorPicker({
         [ids[i], ids[j]] = [ids[j], ids[i]];
       }
       let lastError: string = t.retry;
+      let zaet = false;
       for (const closerId of ids) {
         const res = await fetch("/api/booking/kloozar", {
           method: "POST",
@@ -198,6 +187,7 @@ export function RazgovorPicker({
             email: String(f.get("email") ?? ""),
             phone: String(f.get("phone") ?? ""),
             website: String(f.get("website") ?? ""),
+            ...(nov ? { business: poleta.business.trim() || null, note: za ? belezhkaZa(za) : null } : {}),
             source_url: window.location.href,
           }),
         });
@@ -212,20 +202,33 @@ export function RazgovorPicker({
             /* аналитиката никога не чупи записването */
           }
           // Кой води решава сървърът (балансът по седмицата) — името идва от отговора.
-          setDone({ when: j.when, who: j.closer || closers.find((c) => c.id === closerId)?.name || "консултант", meetUrl: j.meetUrl });
+          setDone({ when: j.when, who: j.closer || closers.find((c) => c.id === closerId)?.name || "консултант", meetUrl: j.meetUrl, slot });
+          if (nov) setKam({ kade: "gotovo" });
           return;
         }
         if (j && !j.ok && j.code === "taken") {
           lastError = t.taken;
+          zaet = true;
           continue;
         }
+        zaet = false;
         lastError = j && !j.ok ? j.error : lastError;
         break;
+      }
+      if (nov) {
+        track("booking_forma_greshka", { vid: zaet ? "zaet_chas" : "otkazan_zapis" });
+        // Грешка в поле или в сървъра не изхвърля часа и написаното: поправя се и се праща пак.
+        if (!zaet) {
+          setError(lastError);
+          return;
+        }
+        setKam({ kade: "chasove" });
       }
       setTaken((t) => new Set(t).add(slot));
       setSlot(null);
       setError(lastError);
     } catch {
+      if (nov) track("booking_forma_greshka", { vid: "vrazka" });
       setError(t.offline);
     } finally {
       setBusy(false);
@@ -233,9 +236,19 @@ export function RazgovorPicker({
   }
 
   return (
-    <div className={v.obvivka}>
-      <p className={`mb-3 ${v.stapka}`}>{t.day}</p>
-      <div className={v.dni}>
+    <div className={nov ? st.obvivka : v.obvivka}>
+      {naiBlizak ? (
+        <div className={st.naiBlizak}>
+          <p>
+            Най-близък свободен час: <strong>{denIChas(naiBlizak)}</strong>
+          </p>
+          <button type="button" onClick={() => izberiChas(naiBlizak, "nai_blizak")} aria-label={`Избери го: ${denIChas(naiBlizak)}`}>
+            Избери го
+          </button>
+        </div>
+      ) : null}
+      <p className={nov ? st.stapka : `mb-3 ${v.stapka}`}>{t.day}</p>
+      <div className={nov ? st.dni : v.dni}>
         {days.map(([d]) => {
           const { wd, dm } = fmtDay(d);
           const on = d === day;
@@ -247,9 +260,10 @@ export function RazgovorPicker({
                 setDay(d);
                 setSlot(null);
                 setError(null);
+                if (nov) track("booking_den_izbran", { den: d });
               }}
               aria-pressed={on}
-              className={`${v.den} ${on ? v.denOn : v.denOff}`}
+              className={nov ? st.den : `${v.den} ${on ? v.denOn : v.denOff}`}
             >
               <span className={v.denSed}>{wd}</span>
               <span className={v.denData}>{dm}</span>
@@ -260,18 +274,21 @@ export function RazgovorPicker({
 
       {day ? (
         <>
-          <p className={`mb-3 mt-5 ${v.stapka} first-letter:uppercase`}>2 · {longDay(day)} — {t.hour}</p>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {nov ? (
+            <p ref={chasoveRef} tabIndex={-1} className={st.stapka}>
+              2 · Избери час за {longDay(day)}
+            </p>
+          ) : (
+            <p className={`mb-3 mt-5 ${v.stapka} first-letter:uppercase`}>2 · {longDay(day)} — {t.hour}</p>
+          )}
+          <div className={nov ? st.chasove : "grid grid-cols-3 gap-2 sm:grid-cols-6"}>
             {daySlots.map((s) => (
               <button
                 key={s}
                 type="button"
-                onClick={() => {
-                  setSlot(s);
-                  setError(null);
-                }}
+                onClick={() => izberiChas(s, "reshetka")}
                 aria-pressed={s === slot}
-                className={`${v.chas} ${s === slot ? v.chasOn : v.chasOff}`}
+                className={nov ? st.chas : `${v.chas} ${s === slot ? v.chasOn : v.chasOff}`}
               >
                 {s.slice(11, 16)}
               </button>
@@ -281,8 +298,21 @@ export function RazgovorPicker({
         </>
       ) : null}
 
-      {slot ? (
-        <form onSubmit={submit} className={v.forma}>
+      {slot && nov ? (
+        <FormaBooking
+          slot={slot}
+          za={za}
+          poleta={poleta}
+          onPole={smeniPole}
+          onSubmit={submit}
+          busy={busy}
+          error={error}
+          formaRef={formaRef}
+          imeRef={imeRef}
+        />
+      ) : slot ? (
+        <form
+ onSubmit={submit} className={v.forma}>
           <p className={v.izbrano}>
             <strong>
               {longDay(slot.slice(0, 10))}, {slot.slice(11, 16)}

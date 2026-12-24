@@ -1,0 +1,98 @@
+/* =====================================================================
+   РИТЪМ — финото движение на бутоните и главите на секциите (24.12.2026).
+   Върви след zeleno.css, zeleno-fin.css, zhivo.css (и vatreshni.css).
+   Само .pm-zeleno, само transform/цветове: размерите не се променят (CLS 0).
+
+   Вече го има другаде и тук НЕ се повтаря:
+   - потъването с 1 px при натискане (zeleno-fin.css, :active);
+   - наклонът на картите (zhivo.css, data-zh-tilt);
+   - .v2-reveal, translate-y-* (SectionReveal) и motion.div (Framer пише в style): имат своя поява, затова главите с
+     тези класове са извадени от появата при скрол по-долу.
+   ===================================================================== */
+
+/* ---- Червеният бутон: стрелка + един отблясък -------------------------- */
+.pm-zeleno .pm-btn {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-zeleno .pm-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 255, 255, 0.26) 50%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  transform: translateX(-101%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pm-zeleno .pm-strelka { transition: transform 0.24s var(--pm-ease); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pm-zeleno .pm-btn:hover .pm-strelka { transform: translateX(4px); }
+  /* Преходът е само при посочване: минава веднъж, а при излизане се връща невидимо. */
+  .pm-zeleno .pm-btn:hover::after {
+    transform: translateX(101%);
+    transition: transform 0.8s cubic-bezier(0.45, 0, 0.4, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pm-zeleno .pm-btn:focus-visible .pm-strelka { transform: translateX(4px); }
+}
+.pm-zeleno .pm-btn:disabled::after { display: none; }
+
+/* ---- Вторичният бутон: тих зелен фон ----------------------------------- */
+@media (hover: hover) {
+  .pm-zeleno .pm-btn-sec:not(.pm-btn):hover { background-color: var(--pm-soft); border-color: var(--pm-g); }
+}
+.pm-zeleno .pm-btn-sec:not(.pm-btn):active { background-color: var(--pm-soft); }
+
+/* ---- Фокус от клавиатурата: бяла междина + зелен пръстен, вижда се и на
+        светло, и на тъмнозелено ------------------------------------------- */
+.pm-zeleno :is(.pm-btn, .pm-btn-sec):focus-visible {
+  outline: 3px solid var(--pm-g-d);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.pm-zeleno :is(.pm-tamno, .pm-nova, #uspehi, #kontakti, footer) :is(.pm-btn, .pm-btn-sec):focus-visible {
+  outline-color: var(--pm-mark);
+  box-shadow: 0 0 0 3px var(--pm-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-zeleno .pm-btn:hover .pm-strelka,
+  .pm-zeleno :is(.pm-btn, .pm-btn-sec):active { transform: none; }
+}
+
+/* ---- Отворено меню или прозорец: страницата отзад стои -------------------
+   Кодът заключва body, но html има свой overflow-x и браузърът не взема
+   заключването от body. scrollbar-gutter пази мястото на лентата за скрол. */
+html:has(.pm-zeleno):has(body[style*="overflow: hidden"]) { overflow: hidden; scrollbar-gutter: stable; }
+
+/* ---- Главите на секциите: повдигане с 24 px, докато влизат в екрана -----
+   Само transform, без opacity: текстът се вижда винаги. Без поддръжка на
+   view() главата просто си стои. Героят (h1) не се движи.
+   ⚠️ html, body и .v2-scope са с overflow-x: hidden и така стават „скролери“, които
+   не скролват: view() стои на място. clip реже по същия начин, без да е скролер
+   (същото вече правят статиите във vatreshni.css). */
+@supports (animation-timeline: view()) and (overflow: clip) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.pm-zeleno),
+    html:has(.pm-zeleno) body,
+    .v2-scope.pm-zeleno { overflow-x: clip; }
+    .pm-zeleno .v2-section .v2-head:not(.v2-reveal, [class*="translate-y"], [style*="opacity"], [style*="transform"], :has(h1), [class*="translate-y"] *, .v2-reveal *) {
+      animation: pmrPovdigni cubic-bezier(0.33, 0.4, 0.4, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+@keyframes pmrPovdigni {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}

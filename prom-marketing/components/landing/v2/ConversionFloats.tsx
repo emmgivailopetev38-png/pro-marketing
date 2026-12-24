@@ -18,6 +18,8 @@ import { useEffect, useRef, useState } from "react";
 import { Phone, ArrowRight, Check, Loader2, X, MessageCircle } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
+import { IZHOD_LIID } from "@/lib/leads/zvani-chovek";
+import { LichniDanni } from "./LichniDanni";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "@/lib/site/kontakt";
 
 const EXIT_FLAG = "pm_v2_exit_intent_shown"; // sessionStorage: показвай само веднъж/сесия
@@ -89,6 +91,11 @@ export function ConversionFloats() {
     };
   }, []);
 
+  const close = () => {
+    setOpen(false);
+    track("exit_intent_close", {});
+  };
+
   /* --- Достъпност на модала: фокус, Escape, заключен скрол --------------- */
   useEffect(() => {
     if (!open) return;
@@ -112,13 +119,7 @@ export function ConversionFloats() {
       document.body.style.overflow = prevOverflow;
       lastFocus.current?.focus?.();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, status]);
-
-  const close = () => {
-    setOpen(false);
-    track("exit_intent_close", {});
-  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,7 +132,7 @@ export function ConversionFloats() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone,
-          message: "Exit-intent лийд · напусна сайта → остави телефон (/v2)",
+          message: `${IZHOD_LIID} · напусна сайта → остави телефон (/v2)`,
         }),
       });
       const json = await res.json();
@@ -177,7 +178,7 @@ export function ConversionFloats() {
               type="button"
               onClick={close}
               aria-label="Затвори"
-              className="absolute right-3.5 top-3.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--v2-line)] bg-[var(--v2-void)]/50 text-[var(--v2-muted)] transition hover:border-[var(--v2-line-bright)] hover:text-[var(--v2-ink)]"
+              className="absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--v2-line)] bg-[var(--v2-void)]/50 text-[var(--v2-muted)] transition hover:border-[var(--v2-line-bright)] hover:text-[var(--v2-ink)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -195,12 +196,11 @@ export function ConversionFloats() {
                   className="text-xl font-bold text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)" }}
                 >
-                  Прието — Ели ти звъни до минути.
+                  Прието. Ще ти се обадим.
                 </h3>
-                <p id="pm-exit-desc" className="mt-2 text-sm text-[var(--v2-muted)]">
-                  Ели, AI асистентката ни, ще ти се обади до няколко минути (делник 9–18 ч.),
-                  за да ти запише кратка безплатна среща с Ивайло. Извън часовете — на
-                  следващата работна сутрин.
+                <p id="pm-exit-desc" className="mt-2 text-[15px] leading-relaxed text-[var(--v2-muted)]">
+                  Звъним в работно време, от понеделник до петък. На телефона избираме час за безплатната
+                  ти консултация с демо за фирмата ти. Ако сега е почивка, чакай ни на следващия работен ден.
                 </p>
               </div>
             ) : (
@@ -211,12 +211,12 @@ export function ConversionFloats() {
                   className="mt-3 text-[1.55rem] font-bold leading-[1.12] text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)", letterSpacing: "-0.02em" }}
                 >
-                  Тръгваш? Остави телефон и{" "}
-                  <span className="v2-grad">запазваме ти среща.</span>
+                  Остави телефон и ти записваме{" "}
+                  <span className="v2-grad">безплатна консултация.</span>
                 </h3>
-                <p id="pm-exit-desc" className="mt-2.5 text-sm leading-relaxed text-[var(--v2-muted)]">
-                  Ели, нашата AI асистентка, ти звъни до няколко минути и ти записва кратка
-                  безплатна среща с Ивайло — показва ти точно какво AI може да автоматизира при теб.
+                <p id="pm-exit-desc" className="mt-2.5 text-[15px] leading-relaxed text-[var(--v2-muted)]">
+                  Обаждаме ти се в работно време и избираме удобен за теб час. След консултацията ти
+                  правим безплатно демо за фирмата ти.
                 </p>
 
                 <form onSubmit={submit} className="mt-5">
@@ -253,15 +253,17 @@ export function ConversionFloats() {
                     )}
                   </button>
 
-                  {/* Съгласието за AI обаждането (EU AI Act чл. 50 / ЗЕС) — видимо, до бутона. */}
-                  <p className="mt-2.5 text-center text-[11px] leading-snug text-[var(--v2-faint)]">
-                    🤖 С „Обадете ми се“ се съгласяваш AI асистентка да ти звънне на този номер за
-                    записване на среща; разговорът се записва. Делник 9–18 ч.
+                  {/* Съгласието за обаждането — видимо, до бутона. Звъни човек: AI агентът
+                      прескача тези лийдове (lib/leads/zvani-chovek.ts), дори да е пуснат. Ще звъни ли той,
+                      тук се връща съгласието за AI обаждане и запис (EU AI Act чл. 50 / ЗЕС). */}
+                  <p className="mt-2.5 text-center text-[14px] leading-snug text-[var(--v2-muted)]">
+                    С „Обадете ми се“ се съгласяваш да ти звъннем на този номер, за да ти запишем час.
                   </p>
+                  <LichniDanni className="mt-1.5 text-center text-[14px] leading-snug text-[var(--v2-muted)]" />
 
                   {status === "error" && (
-                    <p className="mt-2.5 text-[12px] text-[var(--v2-err,#fca5a5)]">
-                      Грешка — опитай пак или звънни на{" "}
+                    <p className="mt-2.5 text-[14px] text-[var(--v2-err,#fca5a5)]">
+                      Не се изпрати. Опитай пак или звънни на{" "}
                       <a href={SAIT_TEL_HREF} className="underline">
                         {SAIT_TEL_INTL}
                       </a>
@@ -272,7 +274,7 @@ export function ConversionFloats() {
                   <button
                     type="button"
                     onClick={close}
-                    className="mt-3 block w-full text-center text-[12px] text-[var(--v2-faint)] transition hover:text-[var(--v2-muted)]"
+                    className="mt-1 block min-h-11 w-full text-center text-[14px] text-[var(--v2-muted)] transition hover:text-[var(--v2-muted)]"
                   >
                     Не сега, благодаря
                   </button>

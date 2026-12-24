@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { KotvaSkok } from "@/components/KotvaSkok";
 import { TEMA_COOKIE, temaOt } from "@/lib/team/tema";
 import "./ekip-ghl.css";
 
@@ -30,6 +31,8 @@ export default async function EkipLayout({ children }: { children: React.ReactNo
       data-tema={tema}
       className={`ekip-zona ${tema === "svetla" ? "ekip-ghl " : ""}min-h-screen overflow-x-clip [overflow-wrap:break-word] bg-[var(--color-bg-void)] text-[var(--color-text-primary)] lg:has-[.ekip-sidebar]:pl-60`}
     >
+      {/* Линк с котва (#demo, #b-…) стига до мястото си и когато страницата идва на части. */}
+      <KotvaSkok />
       {children}
     </div>
   );

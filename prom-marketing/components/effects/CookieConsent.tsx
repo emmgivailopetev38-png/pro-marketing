@@ -48,6 +48,11 @@ export function CookieConsent() {
     writeConsent(choice); // fires CONSENT_CHANGE_EVENT → the banner closes
   };
 
+  return <CookieBanner choose={choose} />;
+}
+
+/** Самият банер, без логиката кога се показва. */
+export function CookieBanner({ choose }: { choose: (choice: ConsentChoice) => void }) {
   return (
     <div
       role="region"
@@ -55,9 +60,18 @@ export function CookieConsent() {
       data-cookie-banner
       className="fixed inset-x-0 bottom-[var(--pm-sticky-cta-h,0px)] z-[115] border-t border-[#cfe5d3] bg-white shadow-[0_-10px_30px_-18px_rgba(18,61,36,0.45)] transition-[bottom] duration-300 md:bottom-0"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-        <p className="text-[13px] leading-snug text-[#3f3b38]">
-          ПроМаркетинг ЕООД ползва бисквитки на Google за измерване и реклама — само ако ги
+      {/* Телефон: плаващите Viber и чат бутони чакат, докато човек избере. Иначе стърчат наполовина над банера. */}
+      <style>{`@media (max-width: 767px) { .pm-viber-fab, button[aria-label="Отвори чата"] { opacity: 0; pointer-events: none; visibility: hidden; } }`}</style>
+      <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-3">
+        {/* Телефон: най-много два реда, за да остане бутонът в героя над банера (24.12.2026). */}
+        <p className="text-[14px] leading-[1.25] text-[#3f3b38] sm:hidden">
+          Ползваме бисквитки на Google за измерване и реклама, само ако ги приемеш.{" "}
+          <Link href="/cookies" className="text-[#17693a] underline underline-offset-2">
+            Повече
+          </Link>
+        </p>
+        <p className="hidden text-[13px] leading-snug text-[#3f3b38] sm:block">
+          ПроМаркетинг ЕООД ползва бисквитки на Google за измерване и реклама, само ако ги
           приемеш.{" "}
           <Link
             href="/cookies"

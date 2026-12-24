@@ -190,3 +190,19 @@ export function dueLabel(task: Pick<TaskLite, "status" | "due_date">, now: Date 
   if (diff === 1) return "утре";
   return `след ${diff} дни`;
 }
+
+/**
+ * Задачите на един човек от общия списък — същото правило като заявката в loadTasksFor:
+ * изрично негови, плюс ничиите по проект, на който е отговорник. Без човек (собственикът) — всички.
+ * Редът на списъка се пази.
+ */
+export function zadachiNa<T extends { assignee_id: string | null; project_id: string | null }>(
+  all: T[],
+  ownerOfProject: Map<string, string | null>,
+  memberId: string | null
+): T[] {
+  if (!memberId) return all;
+  return all.filter(
+    (t) => t.assignee_id === memberId || (t.assignee_id === null && !!t.project_id && ownerOfProject.get(t.project_id) === memberId)
+  );
+}

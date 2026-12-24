@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
 import { SAIT_TEL_HREF, SAIT_VIBER } from "@/lib/site/kontakt";
+import { PRIZIV } from "@/lib/site/priziv";
 
 // Mobile-only bottom-fixed CTA that appears after the user scrolls past the
 // hero. Keeps booking 1 tap away on phones without taking up screen on desktop.
@@ -69,10 +70,10 @@ export function StickyMobileCTA() {
               track("cta_clicked", { location: "mobile_sticky", target: "booking" });
               void openBookingPopup();
             }}
-            className="pm-lepkav-buton flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#e3122a] px-4 py-3 text-[15px] font-extrabold text-white hover:bg-[#b90d20]"
+            className="pm-lepkav-buton flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-[#e3122a] px-1.5 py-3 text-[14px] min-[390px]:text-[15px] font-extrabold text-white hover:bg-[#b90d20]"
           >
-            Безплатен разговор
-            <span aria-hidden>→</span>
+            {PRIZIV.butonKas}
+            <span aria-hidden className="max-[389px]:hidden">→</span>
           </button>
         </div>
       </div>

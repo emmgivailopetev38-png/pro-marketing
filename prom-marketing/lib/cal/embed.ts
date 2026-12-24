@@ -40,11 +40,26 @@ let bookingListenerRegistered = false;
  * Ивайло. Хората с оферта от Ивайло (офертите, /partneri) остават при него —
  * те ползват openIvailoCalendar().
  */
-export async function openBookingPopup() {
+export async function openBookingPopup(adres: string = "/booking") {
   track("InitiateCheckout", {
     params: { content_name: "booking page", content_category: "consultation" },
   });
-  window.location.assign("/booking");
+  // 24.12.2026: живото демо на началната носи бранша си до календара (/booking?za=<ключ>,
+  // lib/site/priziv.ts bookingAdres). Друг адрес не се приема.
+  window.location.assign(adres.startsWith("/booking") ? adres : "/booking");
+}
+
+/**
+ * На самата /booking бутоните за записване само свалят до календара: презареждането губи
+ * избрания час, написаното във формата и ?za=, и праща излишен InitiateCheckout (24.12.2026).
+ */
+export function skokDoKalendara(): boolean {
+  if (window.location.pathname !== "/booking") return false;
+  const kal = document.getElementById("kalendar");
+  if (!kal) return false;
+  const tiho = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  kal.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
+  return true;
 }
 
 /** Cal.com календарът на Ивайло (събитието consultation) — за хората с оферта от него. */

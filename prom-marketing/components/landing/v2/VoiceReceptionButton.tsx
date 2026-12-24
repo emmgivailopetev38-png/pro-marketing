@@ -4,7 +4,7 @@
    VoiceReceptionButton — „Говори с агента и си запиши час“.
    ---------------------------------------------------------------------------
    Бутонът, който показва услугата, вместо да я описва: човекът натиска,
-   говори на български и излиза с час в календара на Ивайло.
+   говори на български и излиза със записан час за безплатна консултация.
 
    Редът е форма → разговор, а не обратното, и това е нарочно на две места:
 
@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mic, Phone, User, Mail, Building2, Loader2, X, ArrowRight, CalendarCheck } from "lucide-react";
 import { track } from "@/lib/analytics/track";
+import { PRIZIV } from "@/lib/site/priziv";
 import {
   useVoiceLimit,
   VOICE_EXPIRED_TEXT,
@@ -206,7 +207,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
         setError(
           data.spoken ??
             (data.error === "invalid"
-              ? "Провери имейла и телефона — нещо не се получи."
+              ? "Нещо не се получи. Провери имейла и телефона."
               : "Точно сега линията не се отваря. Пробвай пак след минута.")
         );
         return;
@@ -296,7 +297,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                   href="/booking"
                   className="mt-5 inline-flex w-full items-center justify-center gap-2 pm-cta rounded-[var(--v2-r-pill)] bg-[var(--v2-cyan)] py-3.5 text-sm font-bold text-[#04060d]"
                 >
-                  Запази час с Ивайло <ArrowRight className="h-4 w-4" />
+                  {PRIZIV.buton} <ArrowRight className="h-4 w-4" />
                 </a>
                 <button
                   type="button"
@@ -319,8 +320,8 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                   Натисни микрофона и <span className="v2-grad">говори</span>
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--v2-muted)]">
-                  Коста знае кой си — не му диктувай имейл. Кажи му с какво се занимаваш и
-                  го помоли да ти запише час. Прекъсни го насред изречение: спира и слуша.
+                  Коста вече има имейла ти. Кажи му с какво се занимаваш и го помоли да ти
+                  запише час. Прекъсни го насред изречение: спира и слуша.
                 </p>
 
                 {clock.left !== null && (
@@ -333,8 +334,8 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                   >
                     <span>
                       {clock.warning
-                        ? "Остава малко — помоли го да ти запише часа."
-                        : "Демото е по десет минути на човек."}
+                        ? "Остава малко. Помоли го да ти запише часа."
+                        : "Демото е по 10 минути на човек."}
                     </span>
                     <span className="font-mono tabular-nums text-base">{clock.label}</span>
                   </div>
@@ -347,8 +348,8 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                     Пробвай с
                   </strong>
                   <ul className="mt-2 space-y-1 text-sm text-[var(--v2-muted)]">
-                    <li>„Имам сервиз и изпускам обаждания — какво може да се направи?“</li>
-                    <li>„Кога е свободен Ивайло тази седмица?“</li>
+                    <li>„Имам сервиз и изпускам обаждания, какво може да се направи?“</li>
+                    <li>„Кога имате свободен час тази седмица?“</li>
                     <li>„Запиши ме за четвъртък сутринта.“</li>
                   </ul>
                 </div>
@@ -371,11 +372,11 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                   className="mt-3 text-[1.5rem] font-bold leading-[1.12] text-[var(--v2-ink)]"
                   style={{ fontFamily: "var(--v2-font-display)" }}
                 >
-                  Говори с агента — той ти <span className="v2-grad">запазва часа</span>
+                  Говори с агента и той ти <span className="v2-grad">запазва час</span>
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--v2-muted)]">
                   Същият агент, който може да вдига твоя телефон. Пита те няколко неща и
-                  сам ти записва час при Ивайло — в истинския календар.
+                  сам ти записва час за безплатна консултация, направо в истинския календар.
                 </p>
 
                 <form onSubmit={submit} className="mt-5 space-y-2.5">
@@ -396,7 +397,7 @@ export function VoiceReceptionButton({ variant = "hero" }: { variant?: "hero" | 
                       onChange={(e) => setEmail(e.target.value)}
                       type="email"
                       inputMode="email"
-                      placeholder="Имейл — там отива потвърждението за часа"
+                      placeholder="Имейл за потвърждението на часа"
                       autoComplete="email"
                       required
                       className="w-full bg-transparent py-3.5 text-sm text-[var(--v2-ink)] outline-none placeholder:text-[var(--v2-faint)]"

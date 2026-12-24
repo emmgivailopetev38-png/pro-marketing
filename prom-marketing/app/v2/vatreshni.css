@@ -65,17 +65,10 @@
 .vc-scena.s3 { border: 1px solid var(--pm-line); border-radius: 16px; background: radial-gradient(110% 90% at 50% 25%, #ffffff 0%, #f8fcf9 100%); }
 @media (min-width: 1024px) { .vc-scena.s3--golyama { --s3-v: 420px; } }
 
-/* /booking: календарът и колоната до него */
-.vc-kal { display: grid; gap: 20px; }
-.vc-kal > * { min-width: 0; }
-@media (min-width: 1024px) { .vc-kal { grid-template-columns: minmax(0, 1fr) 340px; } }
-.vc-kal-shapka { display: flex; align-items: center; gap: 16px; padding: 18px clamp(16px, 2.4vw, 28px); border-bottom: 1px solid var(--pm-line); }
-.vc-stranich { display: grid; gap: 12px; }
 /* Cal.com слага на своя документ color-scheme: dark; щом рамката е светла, браузърът я подлага с черно */
 .pm-vatreshna .vc-cal iframe { color-scheme: dark !important; }
 .vc-vrazka { font-weight: 700; color: var(--pm-g); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--pm-line); text-underline-offset: 4px; }
 .vc-vrazka:hover { text-decoration-color: var(--pm-g); }
-@media (min-width: 640px) and (max-width: 1023px) { .vc-stranich { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* три тесни карти: бутонът остава на един ред */
 @media (min-width: 900px) and (max-width: 1199px) {
   .pm-vatreshna .vc-r3 .pm-btn, .pm-vatreshna .vc-r3 .pm-btn-sec { padding-inline: 8px; font-size: 15px; white-space: nowrap; }

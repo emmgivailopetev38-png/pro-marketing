@@ -1,4 +1,5 @@
 import { Panel3D } from "@/components/scena3d/Glava3D";
+import type { CSSProperties } from "react";
 import {
   Bot,
   Mail,
@@ -14,6 +15,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { KameriDemo, type KameriVideo } from "./KameriDemo";
+import { Razgarni, RazgarniButon } from "./Razgarni";
+import st from "./ServicesV2.module.css";
 import { nb } from "@/lib/site/tipografia";
 import { Scena3D, type Vid3D } from "@/components/scena3d/Scena3D";
 
@@ -138,6 +141,13 @@ const KAMERI_DEMO: KameriVideo[] = [
   },
 ];
 
+/* 24.12.2026 — на телефон (под 640 px) секцията е свита: виждат се първите неща, останалите
+   се отварят с бутон (Razgarni.tsx + ServicesV2.module.css). Всичко е в HTML-а. */
+const KAMERI_VIDIMI = 2;
+const USLUGI_VIDIMI = 4;
+const skrito = (i: number, vidimi: number) =>
+  i < vidimi ? {} : { "data-skrito": "", style: { "--red": i - vidimi } as CSSProperties };
+
 const KAMERI = [
   "Сверява касата с видеото: сторно, анулирани бележки, отстъпки и отворено чекмедже без продажба.",
   "Хваща подозрително поведение и възможни кражби в залата.",
@@ -167,7 +177,7 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
         </div>
 
         {/* Новата услуга: AI за камерите и касата */}
-        <article id="kameri" className="pm-nova scroll-mt-24" aria-labelledby="kameri-title">
+        <Razgarni kato="article" id="kameri" className="pm-nova scroll-mt-24" aria-labelledby="kameri-title">
           <div>
             <span className="pm-pill">Ново · за магазини</span>
             <h3 id="kameri-title">
@@ -179,44 +189,65 @@ export function ServicesV2({ kameriKlipove = KAMERI_DEMO }: { kameriKlipove?: Ka
             <p className="pm-nova-note mt-4">
               Настройваме системата съобразно правилата за видеонаблюдение и лични данни (GDPR).
             </p>
-            <Panel3D vid="kameri" ton="noshtno" className="mt-6" />
+            <Panel3D vid="kameri" ton="noshtno" className={`mt-6 ${st.samoPk}`} />
           </div>
           <div>
-            <ul>
-              {KAMERI.map((t) => (
-                <li key={t}>
+            <ul id="kameri-spisak">
+              {KAMERI.map((t, i) => (
+                <li key={t} className={i < KAMERI_VIDIMI ? undefined : st.skrito} {...skrito(i, KAMERI_VIDIMI)}>
                   <Check aria-hidden className="h-5 w-5" />
                   <span>{nb(t)}</span>
                 </li>
               ))}
             </ul>
+            <RazgarniButon
+              ton="tamno"
+              pokazhi="Виж всичко"
+              skriy="Покажи по-малко"
+              oshte={KAMERI.length - KAMERI_VIDIMI}
+              upravlyava="kameri-spisak"
+            />
           </div>
           {kameriKlipove.length > 0 && (
-            <div style={{ gridColumn: "1 / -1" }}>
+            <div className={st.demo} style={{ gridColumn: "1 / -1" }}>
               <KameriDemo klipove={kameriKlipove} />
             </div>
           )}
-        </article>
+        </Razgarni>
 
-        <div className="pm-usl-grid">
-          {SERVICES.map((s) => {
-            const Icon = s.icon;
-            return (
-              <article key={s.title} className="pm-usl pm-usl-3d" data-zh-tilt="4">
-                <span aria-hidden className="pm-zh-blyasak" />
-                <Scena3D vid={s.vid} razmer="karta" className="pm-usl-scena" />
-                <div className="pm-usl-red">
-                  <span aria-hidden className="pm-usl-ikona">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3>{nb(s.title)}</h3>
-                </div>
-                <p aria-hidden>{nb(s.kratko)}</p>
-                <p className="sr-only">{s.body}</p>
-              </article>
-            );
-          })}
-        </div>
+        <Razgarni>
+          <div className="pm-usl-grid" id="uslugi-spisak">
+            {SERVICES.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <article
+                  key={s.title}
+                  id={`usluga-${s.vid}`}
+                  className={`pm-usl pm-usl-3d scroll-mt-24 ${i < USLUGI_VIDIMI ? "" : st.skrito}`}
+                  data-zh-tilt="4"
+                  {...skrito(i, USLUGI_VIDIMI)}
+                >
+                  <span aria-hidden className="pm-zh-blyasak" />
+                  <Scena3D vid={s.vid} razmer="karta" className="pm-usl-scena" />
+                  <div className="pm-usl-red">
+                    <span aria-hidden className="pm-usl-ikona">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3>{nb(s.title)}</h3>
+                  </div>
+                  <p aria-hidden>{nb(s.kratko)}</p>
+                  <p className="sr-only">{s.body}</p>
+                </article>
+              );
+            })}
+          </div>
+          <RazgarniButon
+            pokazhi="Покажи всички услуги"
+            skriy="Покажи по-малко услуги"
+            oshte={SERVICES.length - USLUGI_VIDIMI}
+            upravlyava="uslugi-spisak"
+          />
+        </Razgarni>
       </div>
     </section>
   );

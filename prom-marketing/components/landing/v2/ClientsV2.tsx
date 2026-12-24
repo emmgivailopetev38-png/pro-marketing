@@ -8,6 +8,8 @@
 
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
+import { PRIZIV } from "@/lib/site/priziv";
+import { PrizivVrazka } from "./PrizivRed";
 import { nb } from "@/lib/site/tipografia";
 
 export function ClientsV2() {
@@ -69,12 +71,15 @@ export function ClientsV2() {
               </h3>
               <p className="mt-3 text-[15px] leading-relaxed text-[var(--v2-muted)]">
                 Телефонът, записванията, офертите, постовете или рекламите. Казваш кое боли най-много,
-                казвам ти честно какво може и за колко време.
+                а ние ти казваме честно какво може и за колко време.
               </p>
             </div>
-            <a href="/booking" className="v2-btn v2-btn-primary inline-flex w-fit items-center gap-2">
-              Безплатен разговор <span className="v2-arrow" aria-hidden>→</span>
-            </a>
+            <PrizivVrazka
+              location="clients"
+              className="v2-btn v2-btn-primary inline-flex w-fit items-center gap-2 whitespace-nowrap !px-4 !text-[15px]"
+            >
+              {PRIZIV.butonKas} <span className="v2-arrow" aria-hidden>→</span>
+            </PrizivVrazka>
           </article>
         </div>
       </div>

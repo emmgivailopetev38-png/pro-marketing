@@ -1,0 +1,12 @@
+/* Форми на сайта, в които пише „ще ти звъннем“, без съгласие за AI обаждане и запис
+   (EU AI Act чл. 50, ЗЕС). Съобщението им започва с един от тези низове; Ели прескача
+   такъв лийд в decide() (lib/voice/auto-call-rules.ts), дори автоматичното звънене да е пуснато. */
+export const IZHOD_LIID = "Exit-intent лийд";
+export const BOOKING_BEZ_CHASOVE = "/booking без свободни часове";
+export const BOOKING_BEZ_KALENDAR = "/booking, календарът не се зареди";
+
+const NACHALA = [IZHOD_LIID, BOOKING_BEZ_CHASOVE, BOOKING_BEZ_KALENDAR];
+
+export function zvaniSamoChovek(saobshtenie: unknown): boolean {
+  return typeof saobshtenie === "string" && NACHALA.some((n) => saobshtenie.startsWith(n));
+}

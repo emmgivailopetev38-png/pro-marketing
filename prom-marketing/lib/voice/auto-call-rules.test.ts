@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
+import { BEZ_AI_SAGLASIE, SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
   SKIP_SOURCES,
   AUTO_LOG_TYPE,
   DEFAULT_OPTIONS,
@@ -18,6 +18,7 @@ import { SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
   type AcContact,
   type AcOptions,
 } from "./auto-call-rules";
+import { BOOKING_BEZ_CHASOVE, IZHOD_LIID } from "@/lib/leads/zvani-chovek";
 import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
 
 const ELI = "agent_eli";
@@ -440,5 +441,22 @@ describe("търси само безплатно (16.12.2026)", () => {
   it("неявил се (имал е час) — Ели звъни за нов час", () => {
     const noshow = act("note", "2026-10-27T12:00:00Z", { title: "🙈 Не се яви на срещата", metadata: { kind: "noshow", missed_at: "2026-10-27T09:00:00Z" } });
     expect("call" in decide(contact(), [noshow], false, NOW, bez)).toBe(true);
+  });
+});
+
+describe("форми без съгласие за AI обаждане (24.12.2026)", () => {
+  const forma = (message: string, at = "2026-10-28T07:30:00Z") => act("website_form", at, { metadata: { message } });
+  it("прозорецът при напускане и празният календар: Ели не звъни", () => {
+    for (const m of [IZHOD_LIID + " · напусна сайта", BOOKING_BEZ_CHASOVE]) {
+      expect(decide(contact(), [forma(m)], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
+    }
+  });
+  it("и когато после не се е явил на среща", () => {
+    const noshow = act("note", "2026-10-28T08:00:00Z", { metadata: { kind: "noshow" } });
+    expect(decide(contact(), [forma(IZHOD_LIID), noshow], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
+  });
+  it("обикновената форма и по-нова заявка от Meta минават както преди", () => {
+    expect(decide(contact(), [forma("Искам оферта")], false, NOW, opts)).toHaveProperty("call");
+    expect(decide(contact(), [forma(IZHOD_LIID, "2026-10-27T07:30:00Z"), lead()], false, NOW, opts)).toHaveProperty("call");
   });
 });

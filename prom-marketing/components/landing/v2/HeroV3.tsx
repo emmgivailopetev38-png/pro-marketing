@@ -11,80 +11,52 @@
      Плакат, preload="none", тръгват с натискане, звукът го пуска човекът.
      На телефон и таблет се плъзгат с палец (хоризонтален скрол със спиране).
    - Клипът на Ивайло „Прав, в лобито“ е в галерията по-долу (VideoGalleryV2).
+   24.12.2026 — бутонът и редът под него идват от lib/site/priziv.ts (същото
+   предложение като във видеата), връзка към демото с името на фирмата, а
+   пътят на едно обаждане светва стъпка по стъпка: чипове около ядрото на
+   десктоп, един тесен ред на телефон. Спира, когато героят е извън екрана.
    (20.12.2026 — свалена „30 дни гаранция или не плащаш“: нямаме такова условие.)
 --------------------------------------------------------------------------- */
 
-import { useRef, useState } from "react";
-import { Check, Phone, Play } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Check, Phone } from "lucide-react";
 import { openBookingPopup } from "@/lib/cal/embed";
 import { track } from "@/lib/analytics/track";
 import { CLIENT_BRANCHES, CLIENT_CASES, SHOW_CLIENT_NAMES } from "@/lib/site/clients";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
+import { VideoOtziv } from "./VideoOtziv";
 import { VoiceReceptionButton } from "./VoiceReceptionButton";
-import { HeroYadro } from "./zhivo/HeroYadro";
+import { HeroLenta, HeroYadro } from "./zhivo/HeroYadro";
 import { CRM } from "@/lib/site/rezultati";
 import { SAIT_KONTAKT } from "@/lib/site/kontakt";
+import { PRIZIV } from "@/lib/site/priziv";
 import { nb } from "@/lib/site/tipografia";
 
 const PROOF = [
   `${CRM.klienti} клиента досега`,
-  "На български, денонощно",
+  `${CRM.sreshti} проведени срещи`,
 ];
 
 /* Редът: двама собственици с открито лице, строителят, после Кати. */
 const OTZIVI_VIDEO: Karta[] = [IVO, NELI_FIRMI, STROITEL, KATI];
 
-function VideoOtziv({ k }: { k: Karta }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  const play = () => {
-    const v = ref.current;
-    if (!v) return;
-    track("video_play", { location: "hero_otzivi", clip: k.id });
-    setPlaying(true);
-    void v.play().catch(() => setPlaying(false));
-  };
-
-  return (
-    <figure className="pm-otz m-0" data-zh-tilt="4">
-      <span aria-hidden className="pm-zh-blyasak" />
-      <div className="pm-otz-media">
-        <video
-          ref={ref}
-          poster={k.poster}
-          preload="none"
-          playsInline
-          controls={playing}
-          onEnded={() => setPlaying(false)}
-          aria-label={`Видео отзив: ${k.who}, ${k.role}`}
-        >
-          <source src={k.video} type="video/mp4" />
-        </video>
-        {!playing && (
-          <button type="button" className="pm-otz-play" onClick={play} aria-label={`Пусни отзива на ${k.who}`}>
-            <span className="pm-otz-btn">
-              <span aria-hidden>
-                <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-              </span>
-              <span>Пусни · {k.len}</span>
-            </span>
-          </button>
-        )}
-      </div>
-      <figcaption className="pm-otz-body">
-        <p className="pm-otz-quote">„{nb(k.quote)}“</p>
-        <p className="pm-otz-who">
-          <strong>{k.who}</strong>, {k.role}
-        </p>
-      </figcaption>
-    </figure>
-  );
-}
-
 export function HeroV3() {
+  const sekciya = useRef<HTMLElement>(null);
+
+  // Извън екрана анимациите на героя спират (app/v2/zhivo.css, data-izvan).
+  useEffect(() => {
+    const el = sekciya.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([z]) => {
+      if (z.isIntersecting) delete el.dataset.izvan;
+      else el.dataset.izvan = "1";
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section id="top" ref={sekciya} className="relative overflow-hidden">
       {/* На телефон редът е: обещание и бутон → видео отзивите → гласовият агент и
           верните редове. Така отзивите излизат още при първото плъзгане. */}
       <div className="v2-wrap pm-hero-wrap flex flex-col pb-12 pt-28 sm:pt-32 lg:pb-16">
@@ -103,8 +75,7 @@ export function HeroV3() {
           </h1>
 
           <p className="pm-hero-sub max-w-[680px]">
-            {nb("Гласов и чат агент на български поема обажданията, записва часове и праща оферти. Денонощно.")}{" "}
-            <strong className="font-semibold text-[var(--pm-ink)]">Ти виждаш само резултата.</strong>
+            {nb("Гласов и чат агент на български поема обажданията, записва часове и праща оферти. Денонощно.")}
           </p>
 
           {/* Главният път (среща) и тихият втори (обаждане). Еднаква височина. */}
@@ -117,7 +88,7 @@ export function HeroV3() {
               }}
               className="pm-btn"
             >
-              Безплатен разговор с Ивайло
+              {PRIZIV.buton}
               <span aria-hidden className="pm-strelka">→</span>
             </button>
             <a
@@ -130,6 +101,21 @@ export function HeroV3() {
               <span className="pm-tab-num">{SAIT_KONTAKT.display}</span>
             </a>
           </div>
+
+          {/* Какво получаваш, връзката към демото и (под 1024 px) пътят на обаждането. */}
+          <p className="pm-ger-ob">
+            <Check aria-hidden strokeWidth={3} />
+            {nb(PRIZIV.obeshtanie)}
+          </p>
+          <a
+            href="#demo-firma"
+            onClick={() => track("cta_clicked", { location: "hero_v3", target: "demo_firma" })}
+            className="pm-ger-demo"
+          >
+            <span>Виж го с името на твоята фирма</span>
+            <span aria-hidden className="pm-ger-dolu">↓</span>
+          </a>
+          <HeroLenta />
         </div>
         </div>
 

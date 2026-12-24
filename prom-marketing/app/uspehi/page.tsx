@@ -13,6 +13,8 @@ import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { ChislaRed } from "@/components/landing/v2/UspehiV3";
 import { DovolniKlientiV3 } from "@/components/landing/v2/DovolniKlientiV3";
 import { ClientsV2 } from "@/components/landing/v2/ClientsV2";
+import { PrizivVrazka } from "@/components/landing/v2/PrizivRed";
+import { PRIZIV } from "@/lib/site/priziv";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { Galeria } from "@/components/uspehi/Galeria";
 import { GALERIA, SABITIA, VIDEA, redChisla } from "@/lib/site/uspehi";
@@ -103,13 +105,17 @@ export default function UspehiPage() {
             <div className="pm-tamno pb-panel">
               <Glava3D vid="sreshta" ton="noshtno" className="is-krai">
                 <p className="v2-eyebrow">Следващата стъпка</p>
-                <h2 className="v2-title-plain">Безплатен AI одит · 60 минути</h2>
+                <h2 className="v2-title-plain">Безплатна консултация и демо за фирмата ти</h2>
                 <p className="v2-sub">
-                  Показваме ти на живо какво ще поеме AI във твоята фирма — отговорите на клиенти, обажданията, рекламите и отчетите. За фирми с екип и поток от клиенти.
+                  За 60 минути онлайн намираме какво да поеме AI във фирмата ти: отговорите на клиенти, обажданията, рекламите или отчетите. После ти правим безплатно демо.
                 </p>
-                <Link href="/booking?utm_source=site&utm_medium=uspehi" className="v2-btn v2-btn-primary is-lg">
-                  Избери час <span className="v2-arrow">→</span>
-                </Link>
+                <PrizivVrazka
+                  location="uspehi"
+                  adres="/booking?utm_source=site&utm_medium=uspehi"
+                  className="v2-btn v2-btn-primary is-lg justify-center text-center min-[390px]:whitespace-nowrap max-sm:!px-1 max-sm:!text-[14px]"
+                >
+                  {PRIZIV.buton} <span className="v2-arrow max-sm:hidden" aria-hidden>→</span>
+                </PrizivVrazka>
               </Glava3D>
             </div>
           </div>
