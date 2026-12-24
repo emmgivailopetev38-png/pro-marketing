@@ -52,13 +52,13 @@ const ok = <T extends { ok: boolean }>(r: T) => {
   return r as Extract<T, { ok: true }>;
 };
 const html = async (x: Promise<React.ReactElement>) => renderToStaticMarkup(await x);
-const spisak = () => html(Spisak());
+const spisak = (contact?: string) => html(Spisak({ searchParams: Promise.resolve({ contact }) }));
 const edin = (id: string) => html(Edin({ params: Promise.resolve({ id }) }));
 const klient = (token: unknown) => html(Klient({ params: Promise.resolve({ token: String(token) }) }));
 const red = (id: string) => h.baza.t.dogovori.find((x) => x.id === id)!;
 const odobri = async () => ok(await b.odobri(SHEF, { tekst: (await b.sastoyanieOdobrenie()).tekst, ...OT }));
-async function chernova(vid: "ai_instalacia" | "akademia_fl" = "ai_instalacia") {
-  const d = primerDanni(obrazec(vid), vid === "akademia_fl" ? "fizichesko_lice" : "targovec");
+async function chernova(vid: "ai_instalacia" | "akademia_fl" = "ai_instalacia", oshte: Record<string, string> = {}) {
+  const d = primerDanni(obrazec(vid), vid === "akademia_fl" ? "fizichesko_lice" : "targovec", oshte);
   return ok(await b.zapaziChernova(kato("p1"), { vid, poleta: d.poleta, spisaci: d.spisaci })).id;
 }
 async function izpraten(vid?: "ai_instalacia" | "akademia_fl") {
@@ -99,6 +99,44 @@ describe("„Договори“ в екипа", () => {
     for (const x of ["Одобрявам образците и упълномощавам екипа", "Петър Примеров", obrazec("sistema").versia, "Решения по подразбиране", "УПЪЛНОМОЩАВАМ"]) expect(predi).toContain(x);
     await odobri();
     expect(await spisak()).not.toContain("Одобрявам образците и упълномощавам екипа");
+  });
+  it("от картона на лийда: новият договор тръгва с неговите данни", async () => {
+    const k = "11111111-1111-4111-8111-111111111111";
+    expect(await spisak(k)).toContain(`/ekip/dogovori/nov?vid=sistema&amp;contact=${k}`);
+    expect(await spisak('"><b>')).not.toContain("contact=");
+  });
+  it("сменен образец: преди одобрението Ивайло вижда колко договора ще спрат, после линкът се маха", async () => {
+    const id = await izpraten();
+    expect(await edin(id)).toContain("Копирай линка");
+    // изпратен по предишна версия на текста
+    const staro = h.baza.t.dogovor_odobrenia.find((o) => o.id === red(id).odobrenie_id)!;
+    const sha = staro.obrazec_sha256;
+    staro.obrazec_sha256 = "a".repeat(64);
+    h.actor = SHEF;
+    expect(await spisak()).toContain("Изпратени и неподписани договори по стария текст: 1.");
+    staro.spryan_at = new Date().toISOString();
+    h.baza.t.dogovor_odobrenia.push({ ...staro, id: "novo", obrazec_sha256: sha, spryan_at: null });
+    h.actor = kato("p1");
+    for (const x of [await edin(id), await spisak()]) {
+      expect(x).toContain("Образецът е сменен. Този линк вече не работи");
+      expect(x).not.toContain(`/dogovor/${red(id).token}`);
+    }
+  });
+  it("„само заедно“: екипът вижда „на хартия“ вместо линка, а клиентът няма форма за код", async () => {
+    await odobri();
+    const id = await chernova("ai_instalacia", { klient_predstavlyavasht: "Иван Петров Примеров, Мария Иванова Примерова" });
+    ok(await b.predai(kato("p1"), id, "zaedno"));
+    h.actor = SHEF;
+    expect(await edin(id)).toMatch(/Предаден от Петър Примеров на [^<]*Управителите представляват само заедно/);
+    ok(await b.izprati(SHEF, id, { ...IZP, proverka: { ...IZP.proverka, registar: { data: denSofia(), nachin: "zaedno" } } }));
+    h.actor = kato("p1");
+    const x = await edin(id);
+    expect(x).toContain("Само за подпис на хартия");
+    expect(x).not.toContain("Копирай линка");
+    const k = await klient(red(id).token);
+    expect(k).toContain("подписва на хартия от всички управители");
+    expect(k).toContain("Чл. 1.");
+    expect(k).not.toContain("Код за подпис");
   });
   it("чужд договор: няма го в списъка и дава 404", async () => {
     const id = await izpraten();
@@ -215,10 +253,13 @@ describe("страницата на клиента", () => {
     };
     r.valid_until = "2020-01-01";
     expect(bez(await klient(r.token))).toContain("Срокът за подписване изтече");
+    h.chlenove = [{ ...chlen("p1"), phone: "0888 000 001" }];
     r.status = "otkazan";
     expect(bez(await klient(r.token))).toContain("върнат без подпис");
+    expect(await klient(r.token)).toContain('href="tel:0888000001"');
     r.status = "anuliran";
     expect(bez(await klient(r.token))).toContain("вече не е активен");
+    expect(await klient(r.token)).toContain('href="tel:0888000001"');
     h.baza.t.dogovori.push({ ...r, id: "nov", token: "drug", zamestva_id: id });
     expect(bez(await klient(r.token))).toContain("заменен с нов");
   });

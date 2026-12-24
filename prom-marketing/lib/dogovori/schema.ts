@@ -109,6 +109,9 @@ function pole(p: Pole, v: Stoinost): { v: Stoinost } | { greshka: string } {
   }
 }
 
+/** Кодът на държавата в ДДС номера по VIES. Гърция е EL, а XI (Северна Ирландия) е само за стоки. */
+const DDS_ES = new Set("AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" "));
+
 /** Проверките между полетата, които важат и за собственика. */
 function vrazki(o: Obrazec, d: Danni): Record<string, string> {
   const g: Record<string, string> = {};
@@ -127,8 +130,11 @@ function vrazki(o: Obrazec, d: Danni): Record<string, string> {
   if (typeof d.klient_dds_nomer === "string") {
     const bg = d.klient_dds_nomer.startsWith("BG");
     if (d.klient_vid === "firma_es" && bg) g.klient_dds_nomer = "Фирма с български ДДС номер се вписва като българска";
+    else if (d.klient_vid === "firma_es" && d.klient_dds_nomer.startsWith("GR")) g.klient_dds_nomer = "Гръцкият ДДС номер започва с EL, а не с GR";
+    else if (d.klient_vid === "firma_es" && !DDS_ES.has(d.klient_dds_nomer.slice(0, 2))) g.klient_dds_nomer = "Номерът не е от държава в ЕС. За фирма извън ЕС избери друг вид клиент";
     if (typeof d.klient_eik === "string" && (!bg || d.klient_dds_nomer.slice(2) !== d.klient_eik.slice(0, 9))) g.klient_dds_nomer = "ДДС номерът не съвпада с ЕИК";
   }
+  if (typeof d.vies_data === "string" && d.vies_data > denSofia()) g.vies_data = "Датата е в бъдещето";
   if (d.klient_vid === "firma_izvan_es" && typeof d.shema_plashtane === "string" && d.shema_plashtane !== "predvaritelno") g.shema_plashtane = "Извън ЕС: само 100 % предварително";
   return g;
 }

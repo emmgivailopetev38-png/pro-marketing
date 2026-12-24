@@ -3,17 +3,30 @@ import { useId, useRef, useState } from "react";
 import { izpratiAction } from "@/app/ekip/dogovori/actions";
 import { LINK_VALIDEN_DNI } from "@/lib/dogovori/stoinosti";
 import type { ProverkaVhod } from "@/app/ekip/dogovori/actions";
+import { PredaiNaIvailo } from "./PredaiNaIvailo";
 import { DE_BUTON, DE_GRESHKA, DE_POLE, DE_SIVO, NYAMA_VRAZKA } from "./vid";
 
 type Kanal = NonNullable<ProverkaVhod["kanal_link"]>;
 const KANALI: Kanal[] = ["Viber", "WhatsApp", "имейл", "телефон", "лично"];
-const ZAEDNO = "Ако управителите представляват само заедно, договорът не се подписва онлайн. Кажи на Ивайло.";
 
 /**
  * „Готов за подпис“: замразява текста и отваря линка. Нищо не тръгва към клиента само.
  * Преди това търговецът отбелязва кого е видял в регистъра и откъде има имейла, на който ще дойде кодът.
  */
-export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes }: { id: string; prechka: string | null; predstavlyavasht: string | null; imeil: string; sverka: "savpada" | "razlichen" | "nyama"; dnes: string }) {
+export function Izprashtane(p: {
+  id: string;
+  /** updated_at на черновата, показана долу: друга версия не тръгва */
+  versia: string;
+  prechka: string | null;
+  predstavlyavasht: string | null;
+  imeil: string;
+  sverka: "savpada" | "razlichen" | "nyama";
+  dnes: string;
+  eSobstvenik: boolean;
+  /** кога търговецът я е предал на Ивайло */
+  predaden_na: string | null;
+}) {
+  const { id, versia, prechka, predstavlyavasht, imeil, sverka, dnes, eSobstvenik, predaden_na } = p;
   const [reg, setReg] = useState(false);
   const [regData, setRegData] = useState(dnes);
   const [nachin, setNachin] = useState("");
@@ -23,6 +36,7 @@ export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes
   const [kanal, setKanal] = useState("");
   const iskaReg = predstavlyavasht !== null;
   const iskaAdr = sverka !== "savpada";
+  const zaedno = iskaReg && nachin === "zaedno";
   const uid = useId();
   const [dni, setDni] = useState(LINK_VALIDEN_DNI);
   const [prochetoh, setProchetoh] = useState(false);
@@ -44,7 +58,7 @@ export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes
   async function prati() {
     if (zaet) return;
     setNatisnat(true);
-    if (nachin === "zaedno") return setGreshka(ZAEDNO);
+    if (zaedno && !eSobstvenik) return; // при търговеца на мястото на бутона стои „Предай на Ивайло“
     if (ostava.length) {
       forma.current?.querySelector<HTMLElement>(`[data-pole="${ostava[0].pole}"]`)?.focus();
       return;
@@ -53,10 +67,10 @@ export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes
     setGreshka(null);
     try {
       const r = await izpratiAction(id, dni, {
-        registar: iskaReg ? { data: regData, nachin: nachin === "zaedno" ? "zaedno" : "podelno" } : null,
+        registar: iskaReg ? { data: regData, nachin: zaedno ? "zaedno" : "podelno" } : null,
         adres: iskaAdr ? { data: adrData, kanal: adrKanal as Kanal } : null,
         kanal_link: (kanal || null) as Kanal | null,
-      });
+      }, versia);
       if (r.ok) return; // страницата се обновява сама и показва линка
       setGreshka(r.greshka);
     } catch {
@@ -106,9 +120,13 @@ export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes
               </select>
             </div>
           </div>
-          {nachin === "zaedno" && <p className="text-sm text-amber-200">{ZAEDNO}</p>}
+          {zaedno && eSobstvenik && <p className="text-sm text-amber-200">Договорът ще е само за подпис на хартия, от всички управители. След „Готов за подпис“ свали PDF-а, а после качи скана.</p>}
         </fieldset>
       )}
+      {zaedno && !eSobstvenik ? (
+        <PredaiNaIvailo id={id} prichina="zaedno" zashto="Управителите представляват само заедно. Договорът се подписва на хартия и го изпраща Ивайло." predaden_na={predaden_na} />
+      ) : (
+        <>
       {iskaAdr && (
         <fieldset className="space-y-2 rounded-xl border border-white/15 p-3">
           <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -170,6 +188,8 @@ export function Izprashtane({ id, prechka, predstavlyavasht, imeil, sverka, dnes
         {natisnat && ostava.length > 0 && `Остава: ${ostava.map((x) => x.kakvo).join(", ")}.`}
       </p>
       <p className={`text-xs ${DE_SIVO}`}>След това текстът не се променя и получаваш линк. Клиентът не получава нищо, докато ти не му го пратиш.</p>
+        </>
+      )}
       <p role="alert" className={greshka ? DE_GRESHKA : "sr-only"}>
         {greshka}
       </p>

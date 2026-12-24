@@ -1,12 +1,12 @@
 /** „Решения по подразбиране“ на човешки език за бутона на Ивайло (24.12.2026). Числата идват от stoinosti.ts. */
 import { pariDogovor } from "@/lib/dogovori/pari-rules";
-import { GRANICI, GRANICI_HOSTING, GRANICI_MESECHNO, GRANICI_VNEDRYAVANE, GRANICI_ZAPIS_DNI, LINK_VALIDEN_DNI, MINIMALEN_SROK_PO_PODRAZBIRANE, PODDRAZHKA_CENI, ST_AI, ST_AKADEMIA, ST_MESECHNI, ST_OBUCHENIE, ST_SISTEMA, STOINOSTI_TEKST as T, broi } from "@/lib/dogovori/stoinosti";
+import { AKADEMIA_PROGRAMI, GRANICI, GRANICI_HOSTING, GRANICI_MESECHNO, GRANICI_VNEDRYAVANE, GRANICI_ZAPIS_DNI, LINK_VALIDEN_DNI, MINIMALEN_SROK_IZBOR, MINIMALEN_SROK_PO_PODRAZBIRANE, PODDRAZHKA_CENI, ST_AI, ST_AKADEMIA, ST_MESECHNI, ST_OBUCHENIE, ST_SISTEMA, STOINOSTI_TEKST as T, broi } from "@/lib/dogovori/stoinosti";
 
 const ot = (g: { min: number; max: number }) => `от ${pariDogovor(g.min)} до ${pariDogovor(g.max)}`;
 
 export const RESHENIA: { grupa: string; redove: [string, string][] }[] = [
   {
-    grupa: "Цени, които екипът изпраща сам (без ДДС)",
+    grupa: "Цени, които екипът изпраща сам (за фирми без ДДС)",
     redove: [
       ["AI инсталация", ot(GRANICI.ai_instalacia)],
       ["Система по поръчка", ot(GRANICI.sistema)],
@@ -16,7 +16,7 @@ export const RESHENIA: { grupa: string; redove: [string, string][] }[] = [
       ["Еднократно внедряване към месечен договор", ot(GRANICI_VNEDRYAVANE)],
       ["Поддръжка на месец", `${pariDogovor(PODDRAZHKA_CENI.osnovna)}, а с киберсигурност ${pariDogovor(PODDRAZHKA_CENI.s_kibersigurnost)}`],
       ["Хостинг при нас", `${ot(GRANICI_HOSTING)} на месец, изпраща го само Ивайло`],
-      ["Академията", "само цените от каталога, с ДДС"],
+      ...Object.values(AKADEMIA_PROGRAMI).map((p): [string, string] => [`Академията: ${p.ime}`, `${pariDogovor(p.cena)} с ДДС, ${broi(p.meseci, "месец", "месеца")}, ${p.grupovi} групови и ${p.lichni} лични срещи`]),
     ],
   },
   {
@@ -46,7 +46,7 @@ export const RESHENIA: { grupa: string; redove: [string, string][] }[] = [
     redove: [
       ["Предизвестие при проект", T.st_predizvestie_proekt],
       ["Предизвестие при месечни услуги", T.st_predizvestie_mesechni],
-      ["Минимален срок на месечните, ако не е избран друг", broi(MINIMALEN_SROK_PO_PODRAZBIRANE, "месец", "месеца")],
+      ["Минимален срок на месечните", `${broi(MINIMALEN_SROK_PO_PODRAZBIRANE, "месец", "месеца")}; търговецът може да избере ${MINIMALEN_SROK_IZBOR.slice(0, -1).join(", ")} или ${MINIMALEN_SROK_IZBOR.at(-1)}`],
       ["Месечната цена може да расте най-много с", `${T.st_indeksacia_max}, с предизвестие ${T.st_indeksacia_predizvestie}`],
       ["Срок за изпълнение след писмено напомняне", T.st_srok_izpalnenie],
       ["Уреждаме сметките след края до", T.st_urezhdane],

@@ -91,7 +91,7 @@ export interface AkademiaPrograma {
 
 const SOFTUER = (m: string) => ({ kakvo: "Софтуер Petev.ai", opisanie: `Включен в цената за ${m}. След това се ползва само по отделен договор или план, без автоматично подновяване` });
 
-/** Програмите на Академията. Цените и обемът се сверяват с каталога от теста (stoinosti.test.ts). */
+/** Програмите на Академията. Цените, груповите и личните срещи се сверяват с каталога от теста (stoinosti.test.ts). */
 export const AKADEMIA_PROGRAMI = {
   pari_s_ai: {
     ime: "Пари с AI",
@@ -109,7 +109,7 @@ export const AKADEMIA_PROGRAMI = {
   },
   samoobuchenie: {
     ime: "Самообучение",
-    cena: 2000,
+    cena: 2500,
     meseci: 12,
     grupovi: 24,
     lichni: 0,

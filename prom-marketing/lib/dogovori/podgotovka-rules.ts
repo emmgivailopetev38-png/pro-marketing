@@ -5,12 +5,13 @@
 import { dataBg, dniVklyuchitelno, eData, krayNaSrok, plusMeseci } from "./dati-rules";
 import { FIRMA } from "./firma";
 import { type DdsRezhim, type Suma, eShema, otKraina, otNeto, pariCenta, razdeli, razdeliSuma, sDumiCenta, vCentove } from "./pari-rules";
+import { imenaPredstavlyavashti } from "./kachestvo-rules";
 import { DogovorGreshka, type Opcii, PRAZNO, prazna, sglobi, vyarno } from "./sglobi-rules";
 import { PODDRAZHKA_CENI, STOINOSTI, STOINOSTI_TEKST, akademiaPrograma, broi } from "./stoinosti";
 import { KLIENTI_ORGANIZACIA, type Danni, type DogovorDanni, type GotovDogovor, type KlientVid, type Obrazec, type SpisakKlyuch } from "./tipove";
 
 /** Сменя се при всяка промяна на ТЕКСТ в този файл или в sglobi-rules: влиза в одобрявания хеш. */
-export const SGLOBI_VERSIA = "2026-12-24.2";
+export const SGLOBI_VERSIA = "2026-12-24.3";
 
 export interface Kontekst {
   /** „Д-2026-017“ */
@@ -136,6 +137,9 @@ export function podgotvi(o: Obrazec, vhod: DogovorDanni, k: Kontekst): Opcii {
     else if (p.tip === "izbor") t[p.klyuch] = p.izbor?.find((x) => x.v === v)?.etiket ?? "";
     else t[p.klyuch] = String(v);
   }
+
+  // на ръка тук се пише най-много: мястото е двойно
+  if (blanka) for (const kl of ["klient_ime", "klient_adres", "obuchaemi", "dop_ugovorki"]) if (!t[kl] && o.poleta.some((p) => p.klyuch === kl)) t[kl] = `${PRAZNO} ${PRAZNO}`;
 
   // 2) договорът и двете страни
   const klient = (d.klient_vid ?? o.klienti[0]) as KlientVid;
@@ -276,7 +280,14 @@ function nieStrana(targovec: string | null): string {
 function klientStrana(vid: KlientVid, f: (k: string) => string, dds: string | undefined): string {
   const vrazka = `телефон ${f("klient_telefon")}, имейл ${f("klient_imeil")}`;
   const sDds = dds ? `, ДДС № ${dds}` : "";
-  const predst = () => `представлявано от ${f("klient_predstavlyavasht")} в качеството на ${f("klient_dlazhnost")}`;
+  const predst = () => {
+    const koi = f("klient_predstavlyavasht");
+    const kato = f("klient_dlazhnost");
+    const imena = imenaPredstavlyavashti(koi);
+    // двама или повече се вписват само когато представляват заедно: пази го izprati()
+    if (imena.length < 2) return `представлявано от ${koi} в качеството на ${kato}`;
+    return `представлявано заедно от ${imena.slice(0, -1).join(", ")} и ${imena.at(-1)} в качеството им на ${/^управител$/i.test(kato) ? "управители" : kato}`;
+  };
   switch (vid) {
     case "fizichesko_lice":
       return `${f("klient_ime")}, с адрес ${f("klient_adres")}, ${vrazka}`;

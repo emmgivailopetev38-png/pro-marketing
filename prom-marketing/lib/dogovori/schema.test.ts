@@ -20,6 +20,14 @@ describe("номерата", () => {
     expect(validenDdsNomer("DE123456789")).toBe(true);
     for (const x of ["BG207223553", "BG1234567890", "123456789", "DEABC"]) expect(validenDdsNomer(x), x).toBe(false);
   });
+  it("фирма от ЕС: само номер по VIES, а проверката не е в бъдещето", () => {
+    const es = (klient_dds_nomer: string, oshte: Danni = {}) => pochisti(o, primerDanni(o, "firma_es", { klient_dds_nomer, ...oshte })).greshki;
+    for (const x of ["DE123456789", "EL123456789", "NL123456789B01"]) expect(es(x), x).toEqual({});
+    for (const x of ["GB123456789", "US123456789", "CH123456789"]) expect(es(x).klient_dds_nomer, x).toContain("не е от държава в ЕС");
+    expect(es("GR123456789").klient_dds_nomer).toContain("EL");
+    expect(es("BG207223552").klient_dds_nomer).toContain("като българска");
+    expect(es("DE123456789", { vies_data: "2999-01-01" }).vies_data).toContain("бъдещето");
+  });
   it("ЕГН се познава, телефонът не е ЕГН", () => {
     expect(imaEgn("ЕГН 7523169263 на лицето")).toBe(true);
     expect(imaEgn("тел. 0888123456, 0877000000")).toBe(false);

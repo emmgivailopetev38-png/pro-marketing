@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <li>
           <strong>„ПроМаркетинг“ ЕООД</strong> (ProMarketing LTD), ЕИК 207223552
         </li>
-        <li>Седалище и адрес на управление: гр. Русе 7000, ул. „Цар Асен I“ № 31, България</li>
+        <li>Седалище и адрес на управление: гр. Русе 7000, ул. „Цар Асен I-ви“ № 31, България</li>
         <li>
           Електронна поща за връзка:{" "}
           <a className="text-[var(--color-accent-cyan)]" href="mailto:emmgivailopetev38@gmail.com">

@@ -1,18 +1,28 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { DOWNSELL, LEVELS, MAIN_OFFER } from "@/components/admin/skript/pricing-data";
 import { RESHENIA } from "@/components/ekip/dogovori/reshenia-rules";
+import { MIN_CENA, TAKSA_MARKETING } from "@/lib/site/targovci";
 import { AKADEMIA_PROGRAMI, GRANICI, GRANICI_MESECHNO, GRANICI_VNEDRYAVANE, ST_AI, ST_AKADEMIA, ST_MESECHNI, ST_OBUCHENIE, ST_SISTEMA } from "./stoinosti";
 
-it("програмите на Академията са с цените от каталога на екипа", () => {
-  const katalog = readFileSync(new URL("../../components/admin/skript/pricing-data.ts", import.meta.url), "utf8");
-  const ceni = new Set([...katalog.matchAll(/^\s+price: "([\d ]+) €"/gm)].map((m) => Number(m[1].replace(/\D/g, ""))));
-  for (const p of Object.values(AKADEMIA_PROGRAMI)) expect(ceni, p.ime).toContain(p.cena);
+it("всяка програма на Академията е с цената и срещите на своето ниво от каталога на екипа", () => {
+  const katalog = Object.fromEntries([MAIN_OFFER, DOWNSELL, ...LEVELS].map((x) => [x.id, x]));
+  // нива II и III носят груповите от I („Всичко от Ниво I“)
+  const nivo = { pari_s_ai: "pari-s-ai-4m", samoobuchenie: "nivo-0", nivo_1: "nivo-1", nivo_2: "nivo-2", nivo_3: "nivo-3" } as const;
+  expect(Object.keys(AKADEMIA_PROGRAMI).sort()).toEqual(Object.keys(nivo).sort());
+  for (const [k, p] of Object.entries(AKADEMIA_PROGRAMI)) {
+    const x = katalog[nivo[k as keyof typeof nivo]];
+    const broi = (duma: RegExp, red: readonly string[]) => Number(red.map((r) => r.match(duma)?.[1]).find(Boolean) ?? 0);
+    expect(Number(x.price.replace(/\D/g, "")), p.ime).toBe(p.cena);
+    expect(broi(/(\d+) (?:живи |групови )/, k === "nivo_3" ? katalog["nivo-1"].includes : x.includes), p.ime).toBe(p.grupovi);
+    expect(broi(/(\d+) лични срещи/, x.includes), p.ime).toBe(p.lichni);
+  }
 });
 
-it("минимумите от 24.12.2026: 2 500 € за услуга и внедряване, 1 800 € на месец за маркетинг", () => {
-  for (const g of [...Object.values(GRANICI), GRANICI_VNEDRYAVANE]) expect(g.min).toBe(2500);
-  expect(GRANICI_MESECHNO.marketing.min).toBe(1800);
+it("минимумите са тези от ценоразписа на търговците", () => {
+  for (const g of [...Object.values(GRANICI), GRANICI_VNEDRYAVANE]) expect(g.min).toBe(MIN_CENA);
+  expect(GRANICI_MESECHNO.marketing.min).toBe(TAKSA_MARKETING);
   for (const g of [...Object.values(GRANICI), ...Object.values(GRANICI_MESECHNO), GRANICI_VNEDRYAVANE]) expect(g.max).toBeGreaterThan(g.min);
 });
 

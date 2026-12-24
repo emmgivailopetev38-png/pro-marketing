@@ -26,7 +26,7 @@ export function poletaKlient(klienti: readonly KlientVid[]): Pole[] {
     { ...g, klyuch: "vies_proveren", etiket: "Проверих номера във VIES и е валиден", tip: "da_ne", ako: { i: [vidE("firma_es"), { pole: "klient_dds_nomer", popalneno: true }] }, podskazka: "Без проверка се начислява български ДДС" },
     { ...g, klyuch: "vies_data", etiket: "Дата на проверката във VIES", tip: "data", zadalzhitelno: true, ako: { i: [vidE("firma_es"), { pole: "vies_proveren", e: true }] } },
     { ...g, klyuch: "klient_adres", etiket: "Адрес", tip: "tekst", zadalzhitelno: true, max: 200, podskazka: "Фирма: седалище и адрес на управление" },
-    { ...g, klyuch: "klient_predstavlyavasht", etiket: "Кой представлява клиента", tip: "tekst", zadalzhitelno: true, max: 160, ako: ORGANIZACIA, podskazka: "Три имена, както е в регистъра. Ако управителите представляват само заедно, договорът не се подписва онлайн. Кажи на Ивайло." },
+    { ...g, klyuch: "klient_predstavlyavasht", etiket: "Кой представлява клиента", tip: "tekst", zadalzhitelno: true, max: 300, ako: ORGANIZACIA, podskazka: "Три имена, както е в регистъра. Ако управителите представляват само заедно, впиши имената на всички, разделени със запетая. Договорът се подписва на хартия и го изпраща Ивайло." },
     { ...g, klyuch: "klient_dlazhnost", etiket: "В качеството на", tip: "tekst", zadalzhitelno: true, max: 120, ako: ORGANIZACIA, po_podrazbirane: "управител", podskazka: "Управител, председател, пълномощник с пълномощно от дата" },
     { ...g, klyuch: "klient_imeil", etiket: "Имейл", tip: "imeil", zadalzhitelno: true, max: 160, podskazka: "Тук идва кодът за подпис" },
     { ...g, klyuch: "klient_telefon", etiket: "Телефон", tip: "telefon", zadalzhitelno: true, max: 30 },
@@ -74,7 +74,7 @@ export const POLETA_MESECHNI: Pole[] = [
   { grupa: "cena", klyuch: "cena_poddrazhka", etiket: "Поддръжка, без ДДС", tip: "izbor", zadalzhitelno: true, ako: { pole: "usluga_poddrazhka", e: true }, izbor: IZBOR_PODDRAZHKA, po_podrazbirane: IZBOR_PODDRAZHKA[0].v },
   { grupa: "cena", klyuch: "cena_agent", etiket: "Гласов агент, € на месец без ДДС", tip: "pari", zadalzhitelno: true, min: 1, max: 100_000, ako: { pole: "usluga_agent", e: true } },
   { grupa: "cena", klyuch: "cena_marketing", etiket: "Маркетинг, € на месец без ДДС", tip: "pari", zadalzhitelno: true, min: 1, max: 100_000, ako: { pole: "usluga_marketing", e: true } },
-  { grupa: "cena", klyuch: "cena_vnedryavane", etiket: "Еднократно внедряване, € без ДДС", tip: "pari", min: 1, max: 100_000, podskazka: "По желание" },
+  { grupa: "cena", klyuch: "cena_vnedryavane", etiket: "Еднократно внедряване, € без ДДС", tip: "pari", min: 1, max: 100_000, podskazka: "По желание. Гласов агент или маркетинг без внедряване минава през Ивайло" },
   { grupa: "srok", klyuch: "nachalo", etiket: "Начало на услугите", tip: "data", zadalzhitelno: true },
   { grupa: "srok", klyuch: "minimalen_srok", etiket: "Минимален срок", tip: "izbor", zadalzhitelno: true, izbor: MINIMALEN_SROK_IZBOR.map((n) => ({ v: String(n), etiket: broi(n, "месец", "месеца") })), po_podrazbirane: String(MINIMALEN_SROK_PO_PODRAZBIRANE) },
 ];

@@ -231,7 +231,7 @@ const NE_VLIZAT: Red[] = [
 
 export const AI_INSTALACIA: Obrazec = {
   vid: "ai_instalacia",
-  versia: "2026-12-24.4",
+  versia: "2026-12-24.6",
   ime: "Договор за AI инсталация, автоматизации и обучение",
   za_kogo: "фирма, ЕТ, свободна професия, НПО, фирма от ЕС",
   klienti: KLIENTI,

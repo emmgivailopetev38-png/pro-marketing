@@ -33,6 +33,13 @@ export function sashtotoIme(vpisano: string, vDogovora: string, klient_vid?: Kli
   });
 }
 
+/** Вписаните представляващи: „Иван Петров Примеров, Петър Иванов Пробен“ или с „и“. Част, която не е име („с пълномощно от…“), не се брои. */
+export const imenaPredstavlyavashti = (s: string): string[] =>
+  s
+    .split(/\s*[,;]\s*|\s+и\s+/u)
+    .map((x) => x.trim())
+    .filter((x) => /^(?:\p{Ll}[\p{L}-]{0,4}\.?\s*)?\p{Lu}[\p{L}.-]*\s+\p{Lu}/u.test(x));
+
 export const KACHESTVO_IZBOR = [
   { v: "zakonen", etiket: "законен представител" },
   { v: "palnomoshtnik", etiket: "пълномощник с пълномощно" },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { proveriPodpisvasht, sashtotoIme } from "./kachestvo-rules";
+import { imenaPredstavlyavashti, proveriPodpisvasht, sashtotoIme } from "./kachestvo-rules";
 
 describe("същото име", () => {
   const D = "Иван Петров Примеров";
@@ -12,6 +12,14 @@ describe("същото име", () => {
     expect(sashtotoIme("Пример Примеров", "ЕТ „Пример – Иван Примеров“", "et")).toBe(false);
     expect(sashtotoIme("Примеров Иван", "ЕТ „Пример – Иван Примеров“", "et")).toBe(false);
   });
+});
+
+it("имената на представляващите се броят само като имена", () => {
+  const dvama = ["Иван Петров Примеров", "Мария Иванова Примерова"];
+  for (const x of ["Иван Петров Примеров, Мария Иванова Примерова", "Иван Петров Примеров и Мария Иванова Примерова", "Иван Петров Примеров;Мария Иванова Примерова,"]) expect(imenaPredstavlyavashti(x), x).toEqual(dvama);
+  expect(imenaPredstavlyavashti("Иван Петров Примеров, инж. Мария Примерова")).toHaveLength(2);
+  for (const x of ["Иван Петров Примеров", "Иван Петров Примеров, управител", "Иван Петров Примеров, с пълномощно от 01.12.2026"]) expect(imenaPredstavlyavashti(x), x).toHaveLength(1);
+  expect(imenaPredstavlyavashti("")).toEqual([]);
 });
 
 it("бъдещата дата на пълномощното има свой текст", () => {

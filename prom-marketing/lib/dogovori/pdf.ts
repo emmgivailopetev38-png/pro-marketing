@@ -10,10 +10,10 @@ import type { TeamActor } from "@/lib/team/session";
 import { nomerNa, pregledChernova, sabitia, vidSkan } from "./baza";
 import { obrazec } from "./obrazci";
 import { type PdfKontekst, dogovorPdf } from "./pdf-document";
-import { type Kachestvo, kachestvoTekst } from "./kachestvo-rules";
+import { type Kachestvo, imenaPredstavlyavashti, kachestvoTekst } from "./kachestvo-rules";
 import { sglobiDogovor } from "./podgotovka-rules";
 import { signali } from "./signali";
-import type { DogovorRed, DogovorVid, KlientVid } from "./tipove";
+import type { Danni, DogovorRed, DogovorVid, KlientVid } from "./tipove";
 
 export const pdfIme = (d: Pick<DogovorRed, "nomer" | "created_at">) => `Dogovor-${nomerNa(d).replace("Д", "D")}.pdf`;
 export const shaBuf = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -22,6 +22,18 @@ const klyuch = (id: string) => `dogovori/${id}/podpisan.pdf`;
 async function svali(path: string): Promise<Buffer | null> {
   const { data, error } = await createServiceClient().storage.from(CRM_DOCS_BUCKET).download(path);
   return error || !data ? null : Buffer.from(await data.arrayBuffer());
+}
+
+/** „Иван Примеров, управител“ за графата на клиента; физическото лице подписва само с името си. */
+export function redPredstavlyavasht(d: Danni): string | null {
+  if (d.klient_vid === "fizichesko_lice" || typeof d.klient_predstavlyavasht !== "string" || !d.klient_predstavlyavasht) return null;
+  return [d.klient_predstavlyavasht, d.klient_dlazhnost].filter((x) => typeof x === "string" && x).join(", ");
+}
+
+/** Кои подписват заедно на хартия; празно, когато подписва един. */
+export function podpisvatZaedno(d: Danni): string[] {
+  const imena = redPredstavlyavasht(d) ? imenaPredstavlyavashti(String(d.klient_predstavlyavasht)) : [];
+  return imena.length > 1 ? imena : [];
 }
 
 async function konteksti(d: DogovorRed): Promise<PdfKontekst> {
@@ -47,6 +59,8 @@ async function konteksti(d: DogovorRed): Promise<PdfKontekst> {
     nomer: nomerNa(d),
     sha: d.tekst_sha256,
     klient: d.klient_ime,
+    predstavlyavasht: redPredstavlyavasht(d.danni.poleta),
+    zaedno: podpisvatZaedno(d.danni.poleta),
     prez: typeof prez === "string" ? prez : null,
     podpis:
       d.podpisal_ime && d.podpisan_at
@@ -111,7 +125,7 @@ export async function pdfZaDogovor(d: DogovorRed, actor?: TeamActor): Promise<Bu
   if (d.tekst_gotov) return dogovorPdf(d.tekst_gotov, await konteksti(d));
   if (!actor) return null;
   const { g } = pregledChernova(actor, d);
-  return dogovorPdf(g, { nomer: nomerNa(d), sha: null, klient: d.klient_ime || null, prez: actor.member?.full_name ?? null, podpis: null, nadpis: "ЧЕРНОВА, НЕ Е ЗА ПОДПИС" });
+  return dogovorPdf(g, { nomer: nomerNa(d), sha: null, klient: d.klient_ime || null, predstavlyavasht: redPredstavlyavasht(d.danni.poleta), zaedno: podpisvatZaedno(d.danni.poleta), prez: actor.member?.full_name ?? null, podpis: null, nadpis: "ЧЕРНОВА, НЕ Е ЗА ПОДПИС" });
 }
 
 /** Сканът на подписания на хартия, сверен с отпечатъка. */

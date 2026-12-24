@@ -358,7 +358,7 @@ const SAGLASIA_POTREBITEL: Saglasie[] = [
 
 export const AKADEMIA_FL: Obrazec = {
   vid: "akademia_fl",
-  versia: "2026-12-24.4",
+  versia: "2026-12-24.6",
   ime: "Договор за участие в обучителна програма на Академията",
   za_kogo: "физическо лице (потребител)",
   klienti: KLIENTI,

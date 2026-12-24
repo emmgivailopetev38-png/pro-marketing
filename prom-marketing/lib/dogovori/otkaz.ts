@@ -8,11 +8,11 @@ import { nadLimit } from "@/lib/afiliat/limiti";
 import { sendEmail } from "@/lib/email/resend";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { TeamActor } from "@/lib/team/session";
-import { dogovorPoId, dogovorPoToken, nomerNa, sabitia, sabitie, zapishiVKartona } from "./baza";
+import { dogovorPoId, dogovorPoToken, nomerNa, sabitia, sabitie, targovecZaKlienta, zapishiVKartona } from "./baza";
 import { dataBg, denSofia, plusDni } from "./dati-rules";
 import { pismoOtkaz, pismoZayavenOtkaz } from "./imeili";
 import { FIRMA } from "./firma";
-import { izvestiOtkazPotrebitel, izvestiZayavenOtkaz } from "./izvestia";
+import { izvestiOtkazPotrebitel, izvestiReshenOtkaz, izvestiZayavenOtkaz } from "./izvestia";
 import { sashtotoIme } from "./kachestvo-rules";
 import { otkazPotrebitelSchema } from "./schema";
 import { type Otkade, type Rez, logGreshka, ne } from "./sreda";
@@ -97,7 +97,10 @@ export async function reshiOtkaz(actor: TeamActor, id: string, priema: boolean):
   }
   if (data !== "ok") return ne("Няма отказ, който чака решение. Презареди страницата.");
   const d = await dogovorPoId(id).catch(() => null);
-  if (d) await zapishiVKartona(d, { vid: priema ? "dogovor_otkaz_potrebitel" : "dogovor_otkaz_varnat", title: priema ? `Отказ от договор № ${nomerNa(d)}, приет от Ивайло` : `Отказът от договор № ${nomerNa(d)} е върнат, договорът важи`, koi: actor.name });
+  if (d) {
+    await zapishiVKartona(d, { vid: priema ? "dogovor_otkaz_potrebitel" : "dogovor_otkaz_varnat", title: priema ? `Отказ от договор № ${nomerNa(d)}, приет от Ивайло` : `Отказът от договор № ${nomerNa(d)} е върнат, договорът важи`, koi: actor.name });
+    await izvestiReshenOtkaz(d, priema);
+  }
   if (priema) await dovarshiOtkaz(id);
   return { ok: true };
 }
@@ -115,9 +118,10 @@ export async function dovarshiOtkaz(id: string): Promise<boolean> {
     if (d.otkaz_potvarden_at) return true;
     const zapisan = !!d.otkaz_potrebitel_at;
     const zaglavie = d.tekst_gotov?.zaglavie ?? "";
+    const vrazka = await targovecZaKlienta(d.owner_id);
     const p = zapisan
-      ? pismoOtkaz({ nomer: nomerNa(d), ime: d.otkaz_potrebitel_ime ?? "", zaglavie, podpisan_at: d.podpisan_at, otkaz_at: at })
-      : pismoZayavenOtkaz({ nomer: nomerNa(d), ime: d.otkaz_zayaven_ime ?? "", zaglavie, zayaven_at: at });
+      ? pismoOtkaz({ nomer: nomerNa(d), ime: d.otkaz_potrebitel_ime ?? "", zaglavie, podpisan_at: d.podpisan_at, otkaz_at: at, vrazka })
+      : pismoZayavenOtkaz({ nomer: nomerNa(d), ime: d.otkaz_zayaven_ime ?? "", zaglavie, zayaven_at: at, vrazka });
     const prati = async (to: string, koy: string): Promise<boolean> => {
       const r = await sendEmail({ to, ...p, ...(FIRMA.imeil ? { replyTo: FIRMA.imeil } : {}), tags: [{ name: "potok", value: "dogovor-otkaz" }], idempotencyKey: `dogovor-otkaz:${id}:${zapisan ? "zapisan" : "zayaven"}:${koy}:${Date.parse(at)}` });
       if (r.error) logGreshka(`потвърждение за отказ, ${koy}`, id, r.error);

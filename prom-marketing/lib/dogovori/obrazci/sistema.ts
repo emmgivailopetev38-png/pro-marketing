@@ -241,7 +241,7 @@ const CHLEN_PREDMET = chlen("predmet", "Предмет", [
   al("Възложителят възлага, а Изпълнителят приема да изработи и внедри срещу възнаграждение: {{ime_sistema}} (наричано по-долу „системата“)."),
   al("Системата включва:", {
     ako: modul(...MODULI.map((m) => m.klyuch)),
-    tochki: MODULI.map((m, i): Red => ({ tekst: `${m.tekst}${i === MODULI.length - 1 ? "." : ";"}`, ako: modul(m.klyuch) })),
+    tochki: MODULI.map((m): Red => ({ tekst: m.tekst, ako: modul(m.klyuch) })),
   }),
   { vid: "abzac", tekst: "Ненужните модули се зачертават.", ako: BLANKA },
   al("Функциите, количествата и проверките при приемането са описани в {{pril:specifikacia}} („Спецификацията“). Изпълнителят отговаря системата да работи така, както е описана там. Уговореното в членовете на договора, например обучение, връзки с други програми, пренасяне на данни, хостинг и поддръжка, също е част от обхвата."),
@@ -432,7 +432,7 @@ const CHLEN_POSLEDICI_SISTEMA = oshte(
 
 export const SISTEMA: Obrazec = {
   vid: "sistema",
-  versia: "2026-12-24.4",
+  versia: "2026-12-24.6",
   ime: "Договор за изработка и внедряване на система по поръчка",
   za_kogo: "фирма, ЕТ, свободна професия, НПО, фирма от ЕС",
   klienti: KLIENTI,

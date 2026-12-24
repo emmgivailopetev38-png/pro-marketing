@@ -50,14 +50,15 @@ const proverka = z.object({
   kanal_link: kanal.nullish(),
 });
 export type ProverkaVhod = z.input<typeof proverka>;
-export async function izpratiAction(dogovorId: string, validen_dni?: number, pr?: ProverkaVhod): Promise<Rez<{ adres: string; valid_until: string; nomer: string }>> {
-  return deistvie(z.object({ id, dni: z.number().int().optional(), pr: proverka.optional() }), { id: dogovorId, dni: validen_dni, pr }, async (a, x) => izprati(a, x.id, { validen_dni: x.dni, proverka: x.pr, ...(await otkade()) }));
+/** versia = updated_at на черновата, която човекът е прочел: променена ли е междувременно, не тръгва. */
+export async function izpratiAction(dogovorId: string, validen_dni: number | undefined, pr: ProverkaVhod | undefined, versia: string): Promise<Rez<{ adres: string; valid_until: string; nomer: string }>> {
+  return deistvie(z.object({ id, dni: z.number().int().optional(), pr: proverka.optional(), versia: z.string().max(60) }), { id: dogovorId, dni: validen_dni, pr, versia }, async (a, x) => izprati(a, x.id, { validen_dni: x.dni, proverka: x.pr, versia: x.versia, ...(await otkade()) }));
 }
 export async function udalzhiAction(dogovorId: string): Promise<Rez<{ valid_until: string }>> {
   return deistvie(id, dogovorId, (a, x) => udalzhi(a, x));
 }
-export async function predaiAction(dogovorId: string): Promise<Rez> {
-  return deistvie(id, dogovorId, (a, x) => predai(a, x));
+export async function predaiAction(dogovorId: string, prichina?: "zaedno"): Promise<Rez> {
+  return deistvie(z.object({ id, prichina: z.literal("zaedno").optional() }), { id: dogovorId, prichina }, (a, x) => predai(a, x.id, x.prichina));
 }
 export async function reshiOtkazAction(dogovorId: string, priema: boolean): Promise<Rez> {
   return deistvie(z.object({ id, priema: z.boolean() }), { id: dogovorId, priema }, (a, x) => reshiOtkaz(a, x.id, x.priema));

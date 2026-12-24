@@ -53,7 +53,7 @@ export function Odobrenie({ s, odobren_na }: { s: SastoyanieOdobrenie; odobren_n
                 {o.ime} <span className={`text-xs ${DE_SIVO}`}>версия {o.versia}</span>
               </span>
               <span className="flex items-center gap-2">
-                <a href={`/ekip/dogovori/obrazec/${o.vid}/pdf`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center text-xs font-semibold underline" aria-label={`Прочети PDF: ${o.ime}`}>
+                <a href={`/ekip/dogovori/obrazec/${o.vid}/pdf`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs font-semibold underline" aria-label={`Прочети PDF: ${o.ime}`}>
                   Прочети PDF
                 </a>
                 <span className={ekBadge(o.odobren ? "emerald" : "amber")}>{o.odobren ? "одобрен" : "чака"}</span>
@@ -69,7 +69,7 @@ export function Odobrenie({ s, odobren_na }: { s: SastoyanieOdobrenie; odobren_n
       </div>
 
       <details open={s.nuzhno} className="rounded-xl border border-white/10 p-3">
-        <summary className="min-h-9 cursor-pointer text-sm font-semibold">Решения по подразбиране</summary>
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Решения по подразбиране</summary>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {RESHENIA.map((g) => (
             <div key={g.grupa}>
@@ -88,7 +88,7 @@ export function Odobrenie({ s, odobren_na }: { s: SastoyanieOdobrenie; odobren_n
       </details>
 
       <details className="rounded-xl border border-white/10 p-3">
-        <summary className="min-h-9 cursor-pointer text-sm font-semibold">Текстът на упълномощаването</summary>
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Текстът на упълномощаването</summary>
         <p className="mt-2 whitespace-pre-line text-sm leading-6 [overflow-wrap:anywhere]">{s.tekst}</p>
       </details>
 
@@ -99,6 +99,11 @@ export function Odobrenie({ s, odobren_na }: { s: SastoyanieOdobrenie; odobren_n
       ))}
       {s.nuzhno && (
         <div className="space-y-2">
+          {s.shte_sprat > 0 && (
+            <p className="rounded-xl border border-amber-400/45 bg-amber-400/10 p-3 text-sm text-amber-200">
+              Изпратени и неподписани договори по стария текст: {s.shte_sprat}. След одобрението те не могат да се подпишат, търговецът ги прави наново с „Анулирай и направи нов“.
+            </p>
+          )}
           <button type="button" onClick={() => void natisni()} disabled={zaet || s.prechki.length > 0} className={`${DE_BUTON} w-full sm:w-auto`}>
             {zaet ? "Записва…" : "Одобрявам образците и упълномощавам екипа"}
           </button>

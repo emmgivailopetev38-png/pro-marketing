@@ -13,8 +13,8 @@ import { denSofia, eData, plusDni } from "./dati-rules";
 import { NYAMA, UUID, kartonDostapen, mozheDaPishe, mozheDaVizhda, pravoDogovori, vidimiSobstvenici } from "./dostap";
 import { proveriGranici } from "./granici-rules";
 import { sha256Tekst } from "./hesh";
-import { izvestiPodpisanHarti, izvestiPredaden } from "./izvestia";
-import { eOrganizacia } from "./kachestvo-rules";
+import { izvestiIzpratenOtSobstvenika, izvestiPodpisanHarti, izvestiPredaden } from "./izvestia";
+import { eOrganizacia, imenaPredstavlyavashti } from "./kachestvo-rules";
 import { skritImeil } from "./kod-rules";
 import { obrazec } from "./obrazci";
 import { odobrenieZaIzprashtane } from "./odobrenie";
@@ -26,7 +26,7 @@ import { type DogovorDeistvie, type EfektivenStatus, dogovorNomer, eDogovorToken
 import { LINK_VALIDEN_DNI } from "./stoinosti";
 import { kakvoSledva } from "./zapochvane";
 import { novDogovorToken } from "./token";
-import { DOGOVOR_VIDOVE, type DogovorRed, type DogovorVid, type GotovDogovor, type GotovoSaglasie, type KlientVid, type Spisaci, type Stoinost } from "./tipove";
+import { DOGOVOR_VIDOVE, type DogovorRed, type DogovorVid, type Danni, type GotovDogovor, type GotovoSaglasie, type KlientVid, type Spisaci, type Stoinost } from "./tipove";
 
 const OPITAI_PAK = "Не се записа. Опитай пак след минута.";
 export const LINK_NAI_MNOGO_DNI = 60;
@@ -61,11 +61,11 @@ export async function dogovorZaEkipa(actor: TeamActor, id: string): Promise<Rez<
 }
 
 const KOLONI_SPISAK =
-  "id, nomer, token, obrazec_vid, klient_vid, klient_ime, status, owner_id, contact_id, zamestva_id, cena_neto, cena_kraina, cena_mesechno, valid_until, izpraten_at, otvoren_at, podpisan_at, chaka_sobstvenik_at, otkaz_zayaven_at, created_at, updated_at";
+  "id, nomer, token, obrazec_vid, klient_vid, klient_ime, status, owner_id, contact_id, zamestva_id, cena_neto, cena_kraina, cena_mesechno, valid_until, izpraten_at, otvoren_at, podpisan_at, chaka_sobstvenik_at, otkaz_zayaven_at, odobrenie_id, created_at, updated_at";
 export type DogovorVSpisak = Pick<
   DogovorRed,
   | "id" | "nomer" | "token" | "obrazec_vid" | "klient_vid" | "klient_ime" | "status" | "owner_id" | "contact_id" | "zamestva_id" | "cena_neto" | "cena_kraina"
-  | "cena_mesechno" | "valid_until" | "izpraten_at" | "otvoren_at" | "podpisan_at" | "chaka_sobstvenik_at" | "otkaz_zayaven_at" | "created_at" | "updated_at"
+  | "cena_mesechno" | "valid_until" | "izpraten_at" | "otvoren_at" | "podpisan_at" | "chaka_sobstvenik_at" | "otkaz_zayaven_at" | "odobrenie_id" | "created_at" | "updated_at"
 >;
 
 /** Последните 500, които този човек вижда. Без права: празен списък. */
@@ -78,6 +78,14 @@ export async function spisak(actor: TeamActor, f: { contact_id?: string } = {}):
   const { data, error } = await q;
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as DogovorVSpisak[];
+}
+
+/** За сутрешното писмо: договорите на този човек без подпис, чийто линк изтича до 2 дни или изтече вчера. */
+export async function broiIztichashti(owner_id: string): Promise<number> {
+  const dnes = denSofia();
+  const { data, error } = await createServiceClient().from("dogovori").select("id").eq("owner_id", owner_id).in("status", ["izpraten", "otvoren"]).gte("valid_until", plusDni(dnes, -1)).lte("valid_until", plusDni(dnes, 2));
+  if (error) throw new Error(error.message);
+  return data?.length ?? 0;
 }
 
 /** Кои от тези чернови са попълнени докрай. Не хвърля: без отговор се показва „Довърши“. */
@@ -112,6 +120,19 @@ export async function sabitia(dogovorId: string): Promise<Sabitie[]> {
   const { data, error } = await createServiceClient().from("dogovor_sabitia").select("id, vid, koi, ip, user_agent, danni, at").eq("dogovor_id", dogovorId).order("at").order("id");
   if (error) throw new Error(error.message);
   return (data ?? []) as Sabitie[];
+}
+
+/**
+ * Управителите представляват само заедно: един код не ги обвързва, затова договорът се подписва на хартия.
+ * Източникът е проверката в регистъра, записана при изпращането.
+ */
+export function eSamoHarti(s: Pick<Sabitie, "vid" | "danni">[]): boolean {
+  const r = s.filter((x) => x.vid === "izpraten").at(-1)?.danni.registar as { nachin?: string } | null | undefined;
+  return r?.nachin === "zaedno";
+}
+/** Хвърля при паднала база: „може онлайн“ и „не знам“ са различни неща. */
+export async function samoHarti(d: Pick<DogovorRed, "id" | "klient_vid">): Promise<boolean> {
+  return d.klient_vid !== "fizichesko_lice" && eSamoHarti(await sabitia(d.id));
 }
 
 /** Ред в хронологията на картона. Без картон няма къде. */
@@ -248,7 +269,7 @@ export interface ProverkaPredi {
   /** по какво ще прати линка */
   kanal_link?: Kanal | null;
 }
-export const ZAEDNO = "Ако управителите представляват само заедно, договорът не се подписва онлайн. Кажи на Ивайло.";
+export const ZAEDNO = "Управителите представляват само заедно: договорът се подписва на хартия и го изпраща Ивайло. Натисни „Предай на Ивайло“.";
 
 /** Имейлът за кода срещу този в картона. Каквото не съвпада, търговецът потвърждава откъде го има. */
 export async function sverkaImeil(d: Pick<DogovorRed, "contact_id" | "klient_imeil">): Promise<"savpada" | "razlichen" | "nyama"> {
@@ -261,15 +282,25 @@ export async function sverkaImeil(d: Pick<DogovorRed, "contact_id" | "klient_ime
 /** Договорите, в които началото е дата в текста: изпратен с минала дата, той лъже от първия ден. */
 const NACHALO_NAPRED: readonly DogovorVid[] = ["akademia_fl", "mesechni", "obuchenie_firma"];
 
+/** Изборът „само заедно“ и вписаните имена вървят заедно: по имената се правят титулът и графите за подпис. */
+export const VPISHI_VSICHKI = "Впиши трите имена на всички, които представляват заедно, разделени със запетая. Например: Иван Петров Примеров, Петър Иванов Пробен.";
+const VPISANI_NYAKOLKO = "Вписан е повече от един представляващ. Ако може да подпише и сам, остави само него. Ако представляват само заедно, избери „само заедно с друг“.";
+function greshkaImena(d: Danni, zaedno: boolean): string | null {
+  if (!eOrganizacia(d.klient_vid as KlientVid)) return null;
+  const nyakolko = imenaPredstavlyavashti(String(d.klient_predstavlyavasht ?? "")).length > 1;
+  return zaedno === nyakolko ? null : zaedno ? VPISHI_VSICHKI : VPISANI_NYAKOLKO;
+}
+
 const dnesIliPredi = (x: unknown) => eData(x) && x <= denSofia();
 
 /**
  * Замразява текста и отваря линка. Не праща нищо: търговецът копира `adres` и го праща сам.
  */
-export async function izprati(actor: TeamActor, id: string, a: { validen_dni?: number; proverka?: ProverkaPredi } & Otkade): Promise<Rez<{ adres: string; valid_until: string; nomer: string }>> {
+export async function izprati(actor: TeamActor, id: string, a: { validen_dni?: number; proverka?: ProverkaPredi; /** updated_at на черновата, която човекът е прочел */ versia?: string } & Otkade): Promise<Rez<{ adres: string; valid_until: string; nomer: string }>> {
   const r = await zaPisane(actor, id, "izprati");
   if (!r.ok) return r;
   const { d } = r;
+  if (a.versia !== undefined && a.versia !== d.updated_at) return ne("Черновата е променена, откакто я отвори. Презареди страницата и я прегледай пак.");
   const dni = a.validen_dni ?? LINK_VALIDEN_DNI;
   if (!Number.isInteger(dni) || dni < 1 || dni > LINK_NAI_MNOGO_DNI) return ne(`Линкът важи от 1 до ${LINK_NAI_MNOGO_DNI} дни.`);
 
@@ -278,15 +309,17 @@ export async function izprati(actor: TeamActor, id: string, a: { validen_dni?: n
   if (Object.keys(greshki).length) return ne("Договорът още не е попълнен.", greshki);
   if (NACHALO_NAPRED.includes(d.obrazec_vid) && typeof danni.poleta.nachalo === "string" && danni.poleta.nachalo < denSofia())
     return ne("Началото е минало. Избери нова дата.", { nachalo: "Датата е минала" });
-  const granica = proveriGranici(d.obrazec_vid, danni.poleta, actor.kind === "owner");
+  const granica = proveriGranici(d.obrazec_vid, danni.poleta, actor.kind === "owner", danni.spisaci);
   if (granica) return ne(granica);
   const od = await odobrenieZaIzprashtane(actor, d.obrazec_vid);
   if (!od.ok) return od;
   const { registar, adres, kanal_link } = a.proverka ?? {};
   const vid = danni.poleta.klient_vid as KlientVid;
   if (vid !== "fizichesko_lice") {
-    if (registar?.nachin === "zaedno") return ne(ZAEDNO, { registar: ZAEDNO });
-    if (registar?.nachin !== "podelno" || !dnesIliPredi(registar.data)) return ne("Провери кой представлява клиента в регистъра и отбележи датата.", { registar: "Отбележи проверката" });
+    if (registar?.nachin === "zaedno" && actor.kind !== "owner") return ne(ZAEDNO, { registar: ZAEDNO });
+    if (!registar || !["podelno", "zaedno"].includes(registar.nachin) || !dnesIliPredi(registar.data)) return ne("Провери кой представлява клиента в регистъра и отбележи датата.", { registar: "Отбележи проверката" });
+    const imena = greshkaImena(danni.poleta, registar.nachin === "zaedno");
+    if (imena) return ne(imena, { klient_predstavlyavasht: imena });
   }
   const imeil = await sverkaImeil({ contact_id: d.contact_id, klient_imeil: String(danni.poleta.klient_imeil) });
   if (imeil !== "savpada" && (!adres || !KANALI.includes(adres.kanal) || !dnesIliPredi(adres.data)))
@@ -336,7 +369,7 @@ export async function izprati(actor: TeamActor, id: string, a: { validen_dni?: n
     return ne(error ? OPITAI_PAK : "Договорът е променен или вече е изпратен. Презареди страницата.");
   }
   const sleda = { dogovor_id: id, vid: "izpraten", koi: actor.name, ip: a.ip, ua: a.ua, danni: { prez: targovec, chlen_id: actor.member?.id ?? null, tekst_sha256, versia: o.versia, valid_until,
-      registar: vid === "fizichesko_lice" ? null : { data: registar!.data, nachin: "podelno", ime: predstavlyavasht, proveril: actor.name },
+      registar: vid === "fizichesko_lice" ? null : { data: registar!.data, nachin: registar!.nachin, ime: predstavlyavasht, proveril: actor.name },
       imeil: { sverka: imeil, ...(imeil === "savpada" ? {} : { data: adres!.data, kanal: adres!.kanal }) },
       kanal_link: kanal_link && KANALI.includes(kanal_link) ? kanal_link : null,
     },
@@ -347,6 +380,7 @@ export async function izprati(actor: TeamActor, id: string, a: { validen_dni?: n
     return ne("Договорът не се изпрати, защото проверките не се записаха. Отвори го и натисни „Анулирай и направи нов“, данните са запазени.");
   }
   await zapishiVKartona(d, { vid: "dogovor_izpraten", title: `Договор № ${nomerNa(d)} е готов за подпис`, koi: actor.name });
+  if (actor.kind === "owner") await izvestiIzpratenOtSobstvenika({ ...d, klient_ime: String(danni.poleta.klient_ime) }, vid !== "fizichesko_lice" && registar?.nachin === "zaedno");
   return { ok: true, adres: dogovorAdres(d.token), valid_until, nomer: nomerNa(d) };
 }
 
@@ -359,6 +393,9 @@ export async function udalzhi(actor: TeamActor, id: string, dni: number = LINK_V
   const od = await odobrenieZaIzprashtane(actor, r.d.obrazec_vid);
   if (!od.ok) return od;
   if (!(await sashtotoOdobrenie(r.d.odobrenie_id, od.odobrenie.obrazec_sha256))) return ne("Образецът е сменен, откакто договорът е изпратен. Натисни „Анулирай и направи нов“, данните се пренасят.");
+  // извън границите го изпраща само собственикът, значи и само той го удължава
+  const granica = proveriGranici(r.d.obrazec_vid, r.d.danni.poleta, actor.kind === "owner", r.d.danni.spisaci);
+  if (granica) return ne(granica);
   const valid_until = plusDni(denSofia(), dni);
   if (!(await smeni(id, ["izpraten", "otvoren"], { valid_until }, "удължаване"))) return ne("Договорът вече не чака подпис. Презареди страницата.");
   await sabitie({ dogovor_id: id, vid: "udalzhen", koi: actor.name, danni: { valid_until } });
@@ -373,13 +410,18 @@ async function sashtotoOdobrenie(odobrenie_id: string | null, sha: string): Prom
   return (data as { obrazec_sha256?: string } | null)?.obrazec_sha256 === sha;
 }
 
+/** Причина, която не личи от полетата: търговецът я е видял в регистъра. */
+export const PRICHINI_PREDAVANE = { zaedno: "Управителите представляват само заедно, договорът се подписва на хартия." } as const;
+
 /** „Предай на Ивайло“: черновата остава на търговеца, а Ивайло я вижда като чакаща него. */
-export async function predai(actor: TeamActor, id: string): Promise<Rez> {
+export async function predai(actor: TeamActor, id: string, prichina?: keyof typeof PRICHINI_PREDAVANE): Promise<Rez> {
   const r = await zaPisane(actor, id, "redaktirai");
   if (!r.ok) return r;
   if (actor.kind === "owner") return ne("Договорът вече е при теб.");
   const { danni } = pochisti(obrazec(r.d.obrazec_vid), r.d.danni, { chernova: true });
-  const zashto = proveriGranici(r.d.obrazec_vid, danni.poleta, false) ?? "Търговецът иска ти да го изпратиш.";
+  const imena = prichina === "zaedno" ? greshkaImena(danni.poleta, true) : null;
+  if (imena) return ne(imena, { klient_predstavlyavasht: imena });
+  const zashto = [proveriGranici(r.d.obrazec_vid, danni.poleta, false, danni.spisaci), prichina && PRICHINI_PREDAVANE[prichina]].filter(Boolean).join(" ") || "Търговецът иска ти да го изпратиш.";
   if (!(await smeni(id, ["chernova"], { chaka_sobstvenik_at: new Date().toISOString() }, "предаване"))) return ne(OPITAI_PAK);
   await sabitie({ dogovor_id: id, vid: "predaden", koi: actor.name, danni: { zashto } });
   await izvestiPredaden(r.d, { koi: actor.name, zashto });
@@ -537,6 +579,8 @@ export interface DogovorZaKlient {
   tekst: GotovDogovor | null;
   tekst_sha256: string | null;
   saglasia: GotovoSaglasie[];
+  /** управителите представляват само заедно: без форма за онлайн подпис */
+  samo_harti: boolean;
   valid_until: string | null;
   /** „i***@firma.bg“ */
   imeil: string;
@@ -555,7 +599,8 @@ export interface DogovorZaKlient {
   otkaz: { mozhe: boolean; /** подписал е на хартия, която още не сме отбелязали */ harti: boolean; posleden_den: string | null; napraven_at: string | null; /** получено изявление, което още се сверява */ zayaven_at: string | null };
 }
 
-async function targovecZaKlienta(owner_id: string | null): Promise<DogovorZaKlient["targovec"]> {
+/** Не хвърля: без търговец стои общият телефон. */
+export async function targovecZaKlienta(owner_id: string | null): Promise<DogovorZaKlient["targovec"]> {
   if (!owner_id) return null;
   const m = await listMembers().then((x) => x.find((y) => y.id === owner_id && y.active)).catch(() => undefined);
   const telefon = m?.phone?.replace(/[^\d+ ]/g, "").trim();
@@ -583,6 +628,7 @@ export async function dogovorZaKlienta(token: string): Promise<DogovorZaKlient |
     tekst: vizhda ? d.tekst_gotov : null,
     tekst_sha256: vizhda ? d.tekst_sha256 : null,
     saglasia: vizhda ? d.tekst_gotov.saglasia : [],
+    samo_harti: status === "izpraten" || status === "otvoren" ? await samoHarti(d) : false,
     valid_until: d.valid_until,
     imeil: skritImeil(d.klient_imeil),
     potrebitel,
@@ -590,7 +636,7 @@ export async function dogovorZaKlienta(token: string): Promise<DogovorZaKlient |
     predlozhi: vizhda ? { ime: String((organizacia ? p.klient_predstavlyavasht : potrebitel ? p.klient_ime : "") ?? ""), dlazhnost: organizacia ? String(p.klient_dlazhnost ?? "") : "" } : { ime: "", dlazhnost: "" },
     podpisan_at: d.podpisan_at,
     podpisal_ime: d.podpisal_ime,
-    targovec: vizhda || status === "iztekal" ? await targovecZaKlienta(d.owner_id) : null,
+    targovec: await targovecZaKlienta(d.owner_id),
     sledva: vizhda && (status === "podpisan" || status === "podpisan_harti") ? kakvoSledva(d) : [],
     otkaz: {
       mozhe: mozheOtkazPotrebitel(d),

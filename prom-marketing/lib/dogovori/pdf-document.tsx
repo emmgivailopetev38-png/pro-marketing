@@ -13,7 +13,7 @@ import { FIRMA } from "./firma";
 import { obrazec } from "./obrazci";
 import { chuzhdZnak } from "./schema";
 import { PRAZNO } from "./sglobi-rules";
-import type { GotovBlok, GotovDogovor, Kolona, PrietoSaglasie } from "./tipove";
+import type { DogovorVid, GotovBlok, GotovDogovor, Kolona, PrietoSaglasie } from "./tipove";
 
 export interface PodpisDanni {
   ime: string;
@@ -58,6 +58,10 @@ export interface PdfKontekst {
   prez: string | null;
   podpis: PodpisDanni | null;
   blanka?: boolean;
+  /** кой подписва за клиента и длъжността му: ред под името на фирмата в графата за подпис на ръка */
+  predstavlyavasht?: string | null;
+  /** представляват само заедно: всеки има своя линия за подпис */
+  zaedno?: string[];
   /** надпис най-горе, например „ЧЕРНОВА“ */
   nadpis?: string;
 }
@@ -69,6 +73,14 @@ const SIVO = "#64748b";
 const LINIA = "#cbd5e1";
 const FON = "#ecfeff";
 const PREDUPREZHDENIE = "#b45309";
+/** Видът на договора за шапката: разпечатаните страници да се различават. */
+const KRATKO: Record<DogovorVid, string> = {
+  ai_instalacia: "AI инсталация и автоматизации",
+  sistema: "Система по поръчка",
+  mesechni: "Месечни услуги",
+  akademia_fl: "Обучение в Академията",
+  obuchenie_firma: "Обучение на фирма",
+};
 /** Полето отляво и отдясно; широчината на А4 в пунктове. */
 const POLE = 44;
 const A4 = 595.28;
@@ -80,7 +92,7 @@ const A4 = 595.28;
 const NE_SE_SVIVA = 0.0001;
 
 const s = StyleSheet.create({
-  page: { fontSize: 10, color: INK, paddingTop: 50, paddingHorizontal: POLE, paddingBottom: 62 },
+  page: { fontSize: 10, color: INK, paddingTop: 50, paddingHorizontal: POLE, paddingBottom: 58 },
   lenta: { position: "absolute", top: 0, left: 0, width: A4, height: 5 },
   shapka: { position: "absolute", top: 18, left: POLE, right: POLE, height: 18, flexDirection: "row", alignItems: "center" },
   malkaMarka: { fontSize: 9.5, fontWeight: 700 },
@@ -99,12 +111,12 @@ const s = StyleSheet.create({
   h2: { flexShrink: NE_SE_SVIVA, fontSize: 10.5, lineHeight: 1.35, fontWeight: 700, marginTop: 8, marginBottom: 3 },
   chlen: { flexShrink: NE_SE_SVIVA, fontSize: 10.5, lineHeight: 1.35, fontWeight: 700, marginTop: 10, marginBottom: 2 },
   p: { flexShrink: NE_SE_SVIVA, fontSize: 10, lineHeight: 1.42, marginBottom: 4 },
-  tochka: { flexDirection: "row", flexShrink: NE_SE_SVIVA, paddingLeft: 14, marginBottom: 3 },
+  tochka: { flexDirection: "row", flexShrink: NE_SE_SVIVA, paddingLeft: 14, marginBottom: 0.6 },
   tochkaNomer: { width: 18, fontSize: 10, lineHeight: 1.42 },
   tochkaTekst: { flex: 1, fontSize: 10, lineHeight: 1.42 },
   red: { flexDirection: "row", flexShrink: NE_SE_SVIVA, borderLeftWidth: 0.7, borderColor: LINIA },
-  kletka: { borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: LINIA, paddingVertical: 3, paddingHorizontal: 5 },
-  kletkaTekst: { fontSize: 8.8, lineHeight: 1.4 },
+  kletka: { borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: LINIA, paddingVertical: 1.8, paddingHorizontal: 5 },
+  kletkaTekst: { fontSize: 8.8, lineHeight: 1.35 },
   podpisi: { flexDirection: "row", flexShrink: NE_SE_SVIVA, marginTop: 16, borderWidth: 0.7, borderColor: LINIA },
   strana: { flex: 1, padding: 8 },
   stranaZaglavie: { fontSize: 9, lineHeight: 1.4, fontWeight: 700, color: TYURKOAZ, backgroundColor: FON, marginTop: -8, marginHorizontal: -8, marginBottom: 6, paddingVertical: 4, paddingHorizontal: 8, borderBottomWidth: 0.7, borderColor: LINIA },
@@ -203,9 +215,34 @@ function Lenta() {
   );
 }
 
+/** Редът за подпис на ръка в протоколите. */
+const VISOCHINA_PODPIS = 28;
+const zaPodpis = (r: string[]) => r.some((x) => /^Подпис:/.test(x));
+
+/** Колко реда заема текстът, с малко в повече: служи само да се прецени дали блокът ще се събере на страницата. */
+const broiRedove = (tekst: string, shirina: number, shrift: number) => Math.max(1, Math.ceil((tekst.length * shrift * 0.56) / shirina));
+
+/**
+ * Колко място трябва след заглавния ред: малка таблица (вноски, графи за подпис) стои цяла на една страница;
+ * при дълга заглавният ред не остава сам долу, а последният ред не отива сам на нова страница.
+ */
+function visochiniTablica(koloni: Kolona[], redove: string[][]): { red: (n: number) => number; sledZaglavnia: number } {
+  const obshto = koloni.reduce((x, k) => x + k.dyal, 0);
+  const shirina = A4 - 2 * POLE;
+  const visochina = (r: string[]) => zaPodpis(r) ? VISOCHINA_PODPIS : 8 + 12.4 * Math.max(...koloni.map((k, i) => broiRedove(r[i] ?? "", (k.dyal / obshto) * shirina - 11, 8.8)));
+  const red = (n: number) => (n >= 0 && n === redove.length - 2 ? visochina(redove[n + 1]) : 0);
+  const vsichko = redove.reduce((x, r) => x + visochina(r), 0);
+  return { red, sledZaglavnia: redove.length <= 5 && vsichko <= 160 ? vsichko : redove.length ? visochina(redove[0]) + red(0) : 0 };
+}
+
+/** Мястото, което трябва под заглавие или под изречението преди таблица: не остават сами в края на страницата. */
+const myastoPod = (sledvasht: GotovBlok | undefined) =>
+  sledvasht?.vid === "chlen" ? 125 : sledvasht?.vid === "tablica" ? Math.max(82, 26 + visochiniTablica(sledvasht.koloni, sledvasht.redove).sledZaglavnia) : 82;
+
 /** Редовете стоят направо в страницата, както при подписите. */
 function Tablica({ koloni, redove, nova }: { koloni: Kolona[]; redove: string[][]; nova: boolean }) {
   const obshto = koloni.reduce((x, k) => x + k.dyal, 0);
+  const v = visochiniTablica(koloni, redove);
   const kletka = (k: Kolona, tekst: string, i: number, debel = false) => (
     <View key={i} style={[s.kletka, { width: `${(k.dyal / obshto) * 100}%` }]}>
       <Text style={[s.kletkaTekst, { textAlign: k.dyasno ? "right" : "left", fontWeight: debel ? 700 : 400, color: debel ? TYURKOAZ : INK }]} hyphenationCallback={cyalo}>
@@ -215,11 +252,11 @@ function Tablica({ koloni, redove, nova }: { koloni: Kolona[]; redove: string[][
   );
   return (
     <>
-      <View style={[s.red, { marginTop: 4, borderTopWidth: 0.7, backgroundColor: FON }]} wrap={false} break={nova} minPresenceAhead={30}>
+      <View style={[s.red, { marginTop: 4, borderTopWidth: 0.7, backgroundColor: FON }]} wrap={false} break={nova} minPresenceAhead={v.sledZaglavnia}>
         {koloni.map((k, i) => kletka(k, k.tekst, i, true))}
       </View>
       {redove.map((r, n) => (
-        <View key={n} style={[s.red, n === redove.length - 1 ? { marginBottom: 8 } : {}]} wrap={false}>
+        <View key={n} style={[s.red, zaPodpis(r) ? { minHeight: VISOCHINA_PODPIS } : {}, n === redove.length - 1 ? { marginBottom: 5 } : {}]} wrap={false} minPresenceAhead={v.red(n)}>
           {koloni.map((k, i) => kletka(k, r[i] ?? "", i))}
         </View>
       ))}
@@ -231,21 +268,31 @@ function Tablica({ koloni, redove, nova }: { koloni: Kolona[]; redove: string[][
  * Редовете стоят направо в страницата (Fragment): сложени в общ View, накрая на страницата
  * се свиват и се застъпват.
  */
+const VISOCHINA_PODPISI = 135;
+/** Още една линия с името под нея, при „само заедно“ и в бланката. */
+const VISOCHINA_OSHTE = 56;
+const oshtePodpisi = (g: GotovDogovor, k: PdfKontekst) => (k.podpis || g.vid === "akademia_fl" ? 0 : k.blanka ? 1 : (k.zaedno?.length ?? 0));
+/** Изявленията, които на хартия се отмятат на ръка; при Академията съгласията по избор си имат приложение с графа за подпис. */
+const naHartia = (g: GotovDogovor, k: PdfKontekst) => (k.podpis ? [] : g.saglasia.filter((x) => x.klyuch !== "elektronna_forma" && (g.vid !== "akademia_fl" || x.zadalzhitelno)));
+/** Изявленията и графите за подпис вървят заедно, с последната алинея: подпис на празна страница не личи към какво е. */
+const visochinaPodpisi = (g: GotovDogovor, k: PdfKontekst) => naHartia(g, k).reduce((x, y) => x + 4 + 13.1 * broiRedove(y.tekst, A4 - 2 * POLE - 16, 9), VISOCHINA_PODPISI + VISOCHINA_OSHTE * oshtePodpisi(g, k));
+
 function Podpisi({ g, k, nova }: { g: GotovDogovor; k: PdfKontekst; nova: boolean }) {
-  // при Академията съгласията по избор си имат приложение с графа за подпис
-  const naHartia = g.saglasia.filter((x) => x.klyuch !== "elektronna_forma" && (g.vid !== "akademia_fl" || x.zadalzhitelno));
+  const izyavlenia = naHartia(g, k);
   const p = k.podpis;
-  const otmetki = !p && naHartia.length > 0;
+  const otmetki = izyavlenia.length > 0;
+  const zaedno = p || k.blanka || g.vid === "akademia_fl" ? [] : (k.zaedno ?? []);
+  const zaKlienta = p || zaedno.length || g.vid === "akademia_fl" ? null : k.blanka ? `представлявано от ${PRAZNO}` : (k.predstavlyavasht ?? null);
   return (
     <>
       {/* на хартия отметките се слагат на ръка, преди подписа */}
       {otmetki ? (
-        <Text style={[s.h2, { marginTop: 16 }]} break={nova} minPresenceAhead={60}>
+        <Text style={[s.h2, { marginTop: 16 }]} break={nova} minPresenceAhead={visochinaPodpisi(g, k)}>
           Изявления на клиента (отбелязват се на ръка)
         </Text>
       ) : null}
       {otmetki
-        ? naHartia.map((x) => (
+        ? izyavlenia.map((x) => (
             <View key={x.klyuch} style={s.otmetka} wrap={false}>
               <Kutia slozhena={false} />
               <Text style={s.otmetkaTekst} hyphenationCallback={cyalo}>
@@ -264,8 +311,25 @@ function Podpisi({ g, k, nova }: { g: GotovDogovor; k: PdfKontekst; nova: boolea
         </View>
         <View style={[s.strana, { borderLeftWidth: 0.7, borderColor: LINIA }]}>
           <Text style={s.stranaZaglavie}>{g.vid === "akademia_fl" ? "Участник" : "За Възложителя"}</Text>
-          {p ? null : <View style={s.podpisLinia} />}
-          <Redove stil={s.stranaIme} redove={[k.klient && k.klient === p?.ime ? null : k.klient || PRAZNO, p ? `${p.ime}${p.dlazhnost ? `, ${p.dlazhnost}` : ""}` : null]} />
+          {p || zaedno.length ? null : <View style={s.podpisLinia} />}
+          <Redove stil={s.stranaIme} redove={[k.klient && k.klient === p?.ime ? null : k.klient || PRAZNO, p ? `${p.ime}${p.dlazhnost ? `, ${p.dlazhnost}` : ""}` : null, zaKlienta]} />
+          {k.blanka && g.vid !== "akademia_fl" ? (
+            <>
+              <View style={s.podpisLinia} />
+              <Redove stil={s.stranaIme} redove={[PRAZNO, "(втори управител, ако представляват заедно)"]} />
+            </>
+          ) : null}
+          {zaedno.map((ime) => (
+            <View key={ime}>
+              <View style={s.podpisLinia} />
+              <Redove stil={s.stranaIme} redove={[ime]} />
+            </View>
+          ))}
+          {zaedno.length ? (
+            <Text style={[s.malko, { marginTop: 5 }]} hyphenationCallback={cyalo}>
+              Договорът е сключен, когато го подпишат всички посочени представляващи.
+            </Text>
+          ) : null}
           {p ? <Text style={s.malko}>Подписано електронно с еднократен код на {vremeZaList(p.podpisan_at)}</Text> : null}
         </View>
       </View>
@@ -273,11 +337,11 @@ function Podpisi({ g, k, nova }: { g: GotovDogovor; k: PdfKontekst; nova: boolea
   );
 }
 
-function Blokche({ b, g, k, nova }: { b: Exclude<GotovBlok, { vid: "nova_stranica" }>; g: GotovDogovor; k: PdfKontekst; nova: boolean }) {
+function Blokche({ b, g, k, nova, sledvasht }: { b: Exclude<GotovBlok, { vid: "nova_stranica" }>; g: GotovDogovor; k: PdfKontekst; nova: boolean; sledvasht: GotovBlok | undefined }) {
   switch (b.vid) {
     case "zaglavie":
       return (
-        <Text style={b.nivo === 1 ? s.h1 : s.h2} break={nova} minPresenceAhead={82} hyphenationCallback={cyalo}>
+        <Text style={[b.nivo === 1 ? s.h1 : s.h2, nova ? { marginTop: 0 } : {}]} break={nova} minPresenceAhead={myastoPod(sledvasht)} hyphenationCallback={cyalo}>
           {b.tekst}
         </Text>
       );
@@ -290,13 +354,13 @@ function Blokche({ b, g, k, nova }: { b: Exclude<GotovBlok, { vid: "nova_stranic
     case "abzac":
     case "alineya":
       return (
-        <Text style={[s.p, b.vid === "abzac" && b.debel ? { fontWeight: 700 } : {}]} break={nova} orphans={2} widows={2} minPresenceAhead={b.tekst.endsWith(":") ? 34 : 0} hyphenationCallback={cyalo}>
+        <Text style={[s.p, b.vid === "abzac" && b.debel ? { fontWeight: 700 } : {}]} break={nova} orphans={2} widows={2} minPresenceAhead={sledvasht?.vid === "podpisi" ? visochinaPodpisi(g, k) + (k.podpis ? 0 : 34) : sledvasht?.vid === "tablica" ? myastoPod(sledvasht) : b.tekst.endsWith(":") ? 34 : 0} hyphenationCallback={cyalo}>
           {b.vid === "alineya" && b.nomer ? `${b.nomer} ${b.tekst}` : b.tekst}
         </Text>
       );
     case "tochka":
       return (
-        <View style={s.tochka} break={nova}>
+        <View style={s.tochka} break={nova} wrap={b.tekst.length > 700}>
           <Text style={s.tochkaNomer}>{b.nomer}</Text>
           <Text style={s.tochkaTekst} orphans={2} widows={2} hyphenationCallback={cyalo}>
             {b.tekst}
@@ -336,6 +400,15 @@ function List({ g, k, p }: { g: GotovDogovor; k: PdfKontekst; p: PodpisDanni }) 
     ["Копие", ["Изпраща се по имейл на двете страни веднага след подписа."]],
     ...(p.signali.length ? [["Отбелязано от системата", p.signali.map(bezChuzhdi)] as [string, (string | null)[]]] : []),
   ];
+  const otmetki = p.saglasia.map((x) => (
+    <View key={x.klyuch} style={s.otmetka} wrap={false}>
+      <Kutia slozhena={x.prieto} />
+      <Text style={s.otmetkaTekst} hyphenationCallback={cyalo}>
+        {x.tekst}
+        {x.prieto ? "" : " (не е отбелязана)"}
+      </Text>
+    </View>
+  ));
   return (
     <View break>
       <Text style={[s.h1, { marginTop: 0 }]}>Удостоверителен лист</Text>
@@ -348,18 +421,12 @@ function List({ g, k, p }: { g: GotovDogovor; k: PdfKontekst; p: PodpisDanni }) 
           </View>
         </View>
       ))}
-      <Text style={[s.h2, { marginTop: 12 }]} minPresenceAhead={40}>
-        Отметките на клиента преди подписа
-      </Text>
-      {p.saglasia.map((x) => (
-        <View key={x.klyuch} style={s.otmetka} wrap={false}>
-          <Kutia slozhena={x.prieto} />
-          <Text style={s.otmetkaTekst} hyphenationCallback={cyalo}>
-            {x.tekst}
-            {x.prieto ? "" : " (не е отбелязана)"}
-          </Text>
-        </View>
-      ))}
+      {/* заглавието стои с първата отметка: minPresenceAhead не го задържа */}
+      <View style={{ flexShrink: NE_SE_SVIVA }} wrap={false}>
+        <Text style={[s.h2, { marginTop: 12 }]}>Отметките на клиента преди подписа</Text>
+        {otmetki.slice(0, 1)}
+      </View>
+      {otmetki.slice(1)}
       <Text style={[s.malko, { marginTop: 8 }]} hyphenationCallback={cyalo}>
         Отпечатъкът SHA-256 е изчислен върху целия текст на договора, приложенията и отметките преди подписа. Кодът е еднократен, валиден е ограничено време и се проверява от системата в момента на подписването. Записите за подписването не могат да се променят след него.
       </Text>
@@ -369,9 +436,10 @@ function List({ g, k, p }: { g: GotovDogovor; k: PdfKontekst; p: PodpisDanni }) 
 
 function DogovorDocument({ g, k, shrift }: { g: GotovDogovor; k: PdfKontekst; shrift: string }) {
   const nomer = k.nomer ? `№ ${k.nomer}` : k.blanka ? "№ ………………" : "";
-  const vdyasno = k.blanka ? `Образец · версия ${g.versia}` : `Договор ${nomer}`.trim();
-  const dolu = [vdyasno, k.blanka ? "" : `версия ${g.versia}`, k.sha ? `SHA-256 ${k.sha.slice(0, 8)}…${k.sha.slice(-8)}` : ""].filter(Boolean).join(" · ");
-  const blokove = g.blokove.flatMap((b, i) => (b.vid === "nova_stranica" ? [] : [<Blokche key={i} b={b} g={g} k={k} nova={g.blokove[i - 1]?.vid === "nova_stranica"} />]));
+  const ime = k.blanka ? `Образец · версия ${g.versia}` : `Договор ${nomer}`.trim();
+  const vdyasno = `${ime} · ${KRATKO[g.vid]}`;
+  const dolu = [ime, k.blanka ? "" : `версия ${g.versia}`, k.sha ? `SHA-256 ${k.sha.slice(0, 8)}…${k.sha.slice(-8)}` : ""].filter(Boolean).join(" · ");
+  const blokove = g.blokove.flatMap((b, i) => (b.vid === "nova_stranica" ? [] : [<Blokche key={i} b={b} g={g} k={k} nova={g.blokove[i - 1]?.vid === "nova_stranica"} sledvasht={g.blokove[i + 1]} />]));
   return (
     <Document title={`${g.zaglavie} ${nomer}`.trim()} author={FIRMA.ime} language="bg">
       <Page size="A4" style={[s.page, { fontFamily: shrift }]}>

@@ -11,7 +11,7 @@ import { dataBg, denSofia } from "@/lib/dogovori/dati-rules";
 import { OBRAZCI, obrazec } from "@/lib/dogovori/obrazci";
 import { logGreshka } from "@/lib/dogovori/sreda";
 import { STATUS_ETIKET } from "@/lib/dogovori/status-rules";
-import { type DogovorVSpisak, dogovorAdres, dovarshiNezavarsheni, gotoviChernovi, nomerNa, sastoyanieOdobrenie, spisak, statusNa } from "@/lib/dogovori/za-stranicite";
+import { type DogovorVSpisak, dogovorAdres, dovarshiNezavarsheni, gotoviChernovi, nomerNa, sasSmenenObrazec, sastoyanieOdobrenie, spisak, statusNa } from "@/lib/dogovori/za-stranicite";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { listMembers } from "@/lib/team/repository";
 import { homeFor } from "@/lib/team/roles";
@@ -32,10 +32,13 @@ function koga(d: DogovorVSpisak): string {
 }
 
 /** „Договори“ (24.12.2026): образците, моите договори и одобрението на Ивайло. */
-export default async function DogovoriPage() {
+export default async function DogovoriPage({ searchParams }: { searchParams: Promise<{ contact?: string }> }) {
   const actor = await getTeamActor();
   if (!actor) redirect("/ekip/login");
   if (!allowed(actor, "dogovori")) redirect(homeFor(actor.member));
+  // от картона на лийда: новият договор се отваря с неговите данни (достъпът се проверява във формата)
+  const { contact } = await searchParams;
+  const kamKarton = typeof contact === "string" && /^[0-9a-f-]{36}$/i.test(contact) ? `&contact=${contact}` : "";
   const eSobstvenik = actor.kind === "owner";
   const vizhdaDrugi = eSobstvenik || actor.member.role === "manager";
   const greshka = (kakvo: string) => (e: unknown) => (logGreshka(kakvo, null, e), null);
@@ -47,7 +50,10 @@ export default async function DogovoriPage() {
   ]);
   after(() => dovarshiNezavarsheni().catch(greshka("довършване")));
 
-  const gotovi = await gotoviChernovi((dogovori ?? []).filter((d) => d.status === "chernova").map((d) => d.id));
+  const [gotovi, smeneni] = await Promise.all([
+    gotoviChernovi((dogovori ?? []).filter((d) => d.status === "chernova").map((d) => d.id)),
+    sasSmenenObrazec((dogovori ?? []).filter((d) => ["izpraten", "otvoren"].includes(statusNa(d)))),
+  ]);
   const imena = new Map(hora.map((m) => [m.id, m.full_name]));
   const zameneni = new Set((dogovori ?? []).map((d) => d.zamestva_id));
   const redove: RedSpisak[] = (dogovori ?? []).map((d) => {
@@ -65,6 +71,7 @@ export default async function DogovoriPage() {
       cena_mesechno: chislo(d.cena_mesechno),
       chaka_ivailo: status === "chernova" && !!d.chaka_sobstvenik_at,
       otkaz_chaka: !!d.otkaz_zayaven_at && status !== "otkaz_potrebitel",
+      smenen: smeneni.has(d.id),
       adres: moga && ["izpraten", "otvoren", "podpisan", "podpisan_harti"].includes(status) ? dogovorAdres(d.token) : null,
       data: koga(d),
       chiy: vizhdaDrugi ? (d.owner_id ? (imena.get(d.owner_id) ?? "бивш колега") : "Ивайло") : null,
@@ -126,6 +133,7 @@ export default async function DogovoriPage() {
           <h2 id="obrazci-z" className={EK_H2}>
             Образците
           </h2>
+          {kamKarton && <p className="text-sm">Избери вида. Данните на клиента се попълват от картона му.</p>}
           <ul className="grid gap-3 sm:grid-cols-2">
             {Object.values(OBRAZCI).map((o) => (
               <li key={o.vid} className={`${EK_CARD} flex flex-col justify-between gap-3`}>
@@ -134,7 +142,7 @@ export default async function DogovoriPage() {
                   <p className={`mt-1 text-sm ${DE_SIVO}`}>За: {o.za_kogo}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={`/ekip/dogovori/nov?vid=${o.vid}`} aria-label={`Нов договор: ${o.ime}`} className={DE_BUTON}>
+                  <Link href={`/ekip/dogovori/nov?vid=${o.vid}${kamKarton}`} aria-label={`Нов договор: ${o.ime}`} className={DE_BUTON}>
                     Нов договор
                   </Link>
                   <a href={`/ekip/dogovori/obrazec/${o.vid}/pdf`} target="_blank" rel="noopener noreferrer" aria-label={`Празна бланка PDF: ${o.ime}`} className={DE_BUTON_2}>
@@ -152,7 +160,7 @@ export default async function DogovoriPage() {
             {eSobstvenik ? "Всички договори" : vizhdaDrugi ? "Договорите на екипа" : "Моите договори"}
           </h2>
           {broyach.length > 0 && <p className={`text-sm ${DE_SIVO}`}>{broyach.map(([s, x]) => `${STATUS_ETIKET[s as keyof typeof STATUS_ETIKET]}: ${x?.length ?? 0}`).join(", ")}</p>}
-          {dogovori ? <Spisak redove={redove} dnes={denSofia()} /> : <p className="text-sm text-rose-300">Списъкът не се зареди. Презареди след минута.</p>}
+          {dogovori ? <Spisak redove={redove} dnes={denSofia()} eSobstvenik={eSobstvenik} /> : <p className="text-sm text-rose-300">Списъкът не се зареди. Презареди след минута.</p>}
         </section>
       </main>
     </div>

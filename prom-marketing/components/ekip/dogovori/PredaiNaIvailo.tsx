@@ -4,7 +4,7 @@ import { predaiAction } from "@/app/ekip/dogovori/actions";
 import { DE_BUTON, DE_GRESHKA, NYAMA_VRAZKA } from "./vid";
 
 /** Готов договор извън границите на търговеца (24.12.2026): едно натискане вместо „пиши му“. */
-export function PredaiNaIvailo({ id, zashto, predaden_na }: { id: string; zashto: string; predaden_na: string | null }) {
+export function PredaiNaIvailo({ id, zashto, prichina, predaden_na }: { id: string; zashto: string; /** когато причината не личи от полетата */ prichina?: "zaedno"; predaden_na: string | null }) {
   const [zaet, setZaet] = useState(false);
   const [greshka, setGreshka] = useState<string | null>(null);
   return (
@@ -22,7 +22,7 @@ export function PredaiNaIvailo({ id, zashto, predaden_na }: { id: string; zashto
             setZaet(true);
             setGreshka(null);
             try {
-              const r = await predaiAction(id);
+              const r = await predaiAction(id, prichina);
               if (!r.ok) setGreshka(r.greshka);
             } catch {
               setGreshka(NYAMA_VRAZKA);

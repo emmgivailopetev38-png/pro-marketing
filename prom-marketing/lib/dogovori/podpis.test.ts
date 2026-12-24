@@ -94,6 +94,7 @@ async function izpraten(vid: DogovorVid = "ai_instalacia", klient: KlientVid = "
   ok(await baza.izprati(koi, id, IZP));
   return id;
 }
+const tyalo = () => (h.izvestia.at(-1) as unknown as { body: string } | undefined)?.body;
 const kodOtPismoto = () => h.pisma.at(-1)!.text.match(/^\d{6}$/m)![0];
 const vhod = (id: string, kod: string, oshte: Record<string, unknown> = {}) => {
   const d = red(id) as unknown as { token: string; tekst_sha256: string; klient_ime: string; klient_vid: string; tekst_gotov: { saglasia: { klyuch: string }[] } };
@@ -279,9 +280,9 @@ describe("съгласието преди кода и кой подписва", 
 });
 
 describe("проверките на търговеца преди изпращане", () => {
-  const chernova = async () => {
+  const chernova = async (imena?: string) => {
     ok(await odobriVsichko());
-    return ok(await baza.zapaziChernova(tArgovec(), { vid: "ai_instalacia", ...primerDanni(obrazec("ai_instalacia"), "targovec") })).id;
+    return ok(await baza.zapaziChernova(tArgovec(), { vid: "ai_instalacia", ...primerDanni(obrazec("ai_instalacia"), "targovec", imena ? { klient_predstavlyavasht: imena } : {}) })).id;
   };
   it("без регистър, при „само заедно“ и без произход на имейла не тръгва", async () => {
     const id = await chernova();
@@ -291,6 +292,31 @@ describe("проверките на търговеца преди изпраща
     expect(red(id).status).toBe("chernova");
     ok(await baza.izprati(tArgovec(), id, IZP));
     expect(sabitia(id, "izpraten")[0].danni).toMatchObject({ registar: { nachin: "podelno" } });
+  });
+  it("„само заедно“ иска имената на всички още от търговеца, а „може и сам“ не минава с две имена", async () => {
+    const id = await chernova();
+    const zaedno = { ...PROVERKA, registar: { data: denSofia(), nachin: "zaedno" as const } };
+    for (const r of [await baza.predai(tArgovec(), id, "zaedno"), await baza.izprati(SHEF, id, { ...OT, proverka: zaedno })]) expect(r).toMatchObject({ ok: false, greshka: expect.stringContaining("имена на всички") });
+    const dvama = await chernova("Иван Петров Примеров, Мария Иванова Примерова");
+    expect(await baza.izprati(tArgovec(), dvama, IZP)).toMatchObject({ ok: false, greshka: expect.stringContaining("повече от един представляващ") });
+    expect(red(dvama).status).toBe("chernova");
+  });
+  it("„само заедно“: предава се с причината, изпраща го Ивайло и онлайн подпис няма", async () => {
+    const id = await chernova("Иван Петров Примеров, Мария Иванова Примерова");
+    h.pisma.length = 0;
+    ok(await baza.predai(tArgovec(), id, "zaedno"));
+    expect(h.pisma[0].text).toContain("само заедно");
+    ok(await baza.izprati(SHEF, id, { ...OT, proverka: { ...PROVERKA, registar: { data: denSofia(), nachin: "zaedno" } } }));
+    expect(sabitia(id, "izpraten")[0].danni).toMatchObject({ registar: { nachin: "zaedno" } });
+    expect(JSON.stringify(red(id).tekst_gotov)).toContain("представлявано заедно от Иван Петров Примеров и Мария Иванова Примерова в качеството им на управители");
+    expect(tyalo()).toContain("на хартия");
+    expect(tyalo()).not.toContain("копирай линка");
+    expect(await iskamKod(id)).toMatchObject({ ok: false, greshka: expect.stringContaining("на хартия от всички управители") });
+    expect((await podpis.podpishi(vhod(id, "123456"), OT)).ok).toBe(false);
+    expect(h.baza.t.dogovor_kodove).toHaveLength(0);
+    // не се ли прочете следата, код пак няма
+    h.baza.padat.add("select:dogovor_sabitia");
+    expect((await iskamKod(id)).ok).toBe(false);
   });
 });
 
@@ -437,9 +463,11 @@ describe("заявен отказ: линкът може да е у друг ч�
   it("решава само собственикът; погрешно записаният отказ се връща и договорът пак важи", async () => {
     const id = await podpisan("akademia_fl", "fizichesko_lice");
     ok(await otkaz.otkazhiPotrebitel(chuzhd(id), OT));
+    expect(tyalo()).toContain("Не започвай нова работа");
     expect((await otkaz.reshiOtkaz(tArgovec(), id, true)).ok).toBe(false);
     ok(await otkaz.reshiOtkaz(SHEF, id, false));
     expect(red(id)).toMatchObject({ status: "podpisan", otkaz_zayaven_at: null });
+    expect(tyalo()).toContain("отказът е върнат, договорът важи");
     expect((await otkaz.reshiOtkaz(SHEF, id, true)).ok).toBe(false);
     ok(await otkaz.otkazhiPotrebitel({ ...chuzhd(id), ime: "Мария Иванова Примерова" }, OT));
     ok(await otkaz.reshiOtkaz(SHEF, id, false));
@@ -596,6 +624,44 @@ describe("изпращането", () => {
     expect(h.pisma[0].text).toContain("уговорки");
     ok(await baza.izprati(SHEF, id, IZP));
     expect(red(id).chaka_sobstvenik_at).toBeNull();
+    expect(tyalo()).toContain("копирай линка и го прати на клиента");
+  });
+  it("променена черновата, след като е прочетена, не тръгва", async () => {
+    const id = await chernova("ai_instalacia", "targovec", { cena_neto: 100 });
+    ok(await baza.predai(tArgovec(), id));
+    red(id).updated_at = "2026-12-24T10:00:00.000Z";
+    const versia = String(red(id).updated_at);
+    ok(await baza.zapaziChernova(tArgovec(), { vid: "ai_instalacia", ...primerDanni(obrazec("ai_instalacia"), "targovec", { cena_neto: 50 }) }, id));
+    expect(red(id).updated_at).not.toBe(versia);
+    expect(await baza.izprati(SHEF, id, { ...IZP, versia })).toMatchObject({ ok: false, greshka: expect.stringContaining("променена") });
+    expect(red(id).status).toBe("chernova");
+    ok(await baza.izprati(SHEF, id, { ...IZP, versia: String(red(id).updated_at) }));
+  });
+  it("под минимума: търговецът нито изпраща, нито удължава; Ивайло може и двете", async () => {
+    const id = await chernova("ai_instalacia", "targovec", { cena_neto: 100 });
+    expect(await baza.izprati(tArgovec(), id, IZP)).toMatchObject({ ok: false, greshka: expect.stringContaining("само Ивайло") });
+    expect(red(id).status).toBe("chernova");
+    ok(await baza.izprati(SHEF, id, IZP));
+    expect(red(id).status).toBe("izpraten");
+    expect(await baza.udalzhi(tArgovec(), id)).toMatchObject({ ok: false, greshka: expect.stringContaining("само Ивайло") });
+    ok(await baza.udalzhi(SHEF, id));
+  });
+  it("обещание в обхвата спира и изпращането, а не само формата", async () => {
+    const id = await chernova("ai_instalacia", "targovec");
+    (red(id).danni as { spisaci: Record<string, unknown[]> }).spisaci.obhvat = [{ kakvo: "Бонус", opisanie: "Безплатна поддръжка" }];
+    expect(await baza.izprati(tArgovec(), id, IZP)).toMatchObject({ ok: false, greshka: expect.stringContaining("Обещанието „Бонус: Безплатна поддръжка“") });
+  });
+  it("за сутрешното писмо: брои само неподписаните с изтичащ линк", async () => {
+    const id = await izpraten();
+    const den = (n: number) => new Date(Date.parse(denSofia()) + n * 86_400_000).toISOString().slice(0, 10);
+    for (const [n, broi] of [[-2, 0], [-1, 1], [0, 1], [2, 1], [3, 0]] as const) {
+      red(id).valid_until = den(n);
+      expect(await baza.broiIztichashti("p1"), String(n)).toBe(broi);
+    }
+    red(id).valid_until = den(1);
+    expect(await baza.broiIztichashti("p2")).toBe(0);
+    red(id).status = "podpisan";
+    expect(await baza.broiIztichashti("p1")).toBe(0);
   });
 });
 

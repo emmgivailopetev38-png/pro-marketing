@@ -22,7 +22,7 @@ import { odobrenieZaIzprashtane } from "@/lib/dogovori/odobrenie";
 import { logGreshka } from "@/lib/dogovori/sreda";
 import { STATUS_ETIKET, STATUS_TON } from "@/lib/dogovori/status-rules";
 import { LINK_VALIDEN_DNI } from "@/lib/dogovori/stoinosti";
-import { dogovorAdres, dogovorZaEkipa, nomerNa, pregledChernova, sabitia, spisak, statusNa, sverkaImeil, zapochvane } from "@/lib/dogovori/za-stranicite";
+import { dogovorAdres, dogovorZaEkipa, eSamoHarti, nomerNa, pregledChernova, sabitia, sasSmenenObrazec, spisak, statusNa, sverkaImeil, zapochvane } from "@/lib/dogovori/za-stranicite";
 import { allowed, ekipNav } from "@/lib/team/nav";
 import { homeFor } from "@/lib/team/roles";
 import { getTeamActor } from "@/lib/team/session";
@@ -48,23 +48,27 @@ export default async function EkipDogovorPage({ params }: { params: Promise<{ id
   // договорът на Академията съдържа линка за отказ: в чужд договор тайната му част не излиза на екрана
   const tekst = surov && !mozhe_da_pishe ? (JSON.parse(JSON.stringify(surov).replaceAll(d.token, "…")) as typeof surov) : surov;
   const lipsvat = pregled ? ostava(o, pregled.greshki) : [];
-  const [nav, sledi, odob, drugi, sverka] = await Promise.all([
+  const chaka = status === "izpraten" || status === "otvoren";
+  const [nav, sledi, odob, drugi, sverka, smeneni] = await Promise.all([
     ekipNav(actor),
     sabitia(d.id).catch((e) => (logGreshka("следа", d.id, e), [])),
     chernova && mozhe_da_pishe && pregled?.pulna ? odobrenieZaIzprashtane(actor, d.obrazec_vid) : null,
     status === "anuliran" || status === "otkazan" ? spisak(actor).catch(() => []) : [],
     chernova && mozhe_da_pishe && pregled?.pulna ? sverkaImeil(d).catch(() => "nyama" as const) : ("nyama" as const),
+    chaka ? sasSmenenObrazec([d]) : new Set<string>(),
   ]);
+  const smenen = smeneni.has(d.id);
+  const samoHarti = chaka && eSamoHarti(sledi);
+  const predaden = d.chaka_sobstvenik_at ? sledi.filter((s) => s.vid === "predaden").at(-1) : undefined;
   const p = d.danni.poleta;
   const podpisva = String((eOrganizacia(d.klient_vid) ? p.klient_predstavlyavasht : p.klient_ime) ?? "");
   const redZapochvane = zapochvane(d);
   const nov = drugi.find((x) => x.zamestva_id === d.id);
-  const granica = pregled?.pulna ? proveriGranici(d.obrazec_vid, d.danni.poleta, eSobstvenik) : null;
+  const granica = pregled?.pulna ? proveriGranici(d.obrazec_vid, d.danni.poleta, eSobstvenik, d.danni.spisaci) : null;
   const prechka = odob && !odob.ok ? odob.greshka : null;
   // който има линка, може да върне или откаже договора от името на клиента: чужд линк не се показва
   const adres = mozhe_da_pishe ? dogovorAdres(d.token) : null;
   const otkazChaka = !!d.otkaz_zayaven_at && !d.otkaz_potrebitel_at;
-  const chaka = status === "izpraten" || status === "otvoren";
 
   return (
     <div className="mx-auto max-w-3xl pb-24">
@@ -92,6 +96,12 @@ export default async function EkipDogovorPage({ params }: { params: Promise<{ id
                 {lipsvat.length ? "Довърши формата" : "Поправи данните"}
               </Link>
             </div>
+            {eSobstvenik && predaden && (
+              <p className="text-sm text-amber-200">
+                Предаден от {predaden.koi} на {fmtSofia(predaden.at)}. Защо: {String(predaden.danni.zashto ?? "")}
+              </p>
+            )}
+            {!eSobstvenik && d.chaka_sobstvenik_at && !lipsvat.length && !granica && <p className="text-sm text-amber-200">Предаден е на Ивайло на {fmtSofia(d.chaka_sobstvenik_at)}. Щом го изпрати, ще видиш тук как продължаваш.</p>}
             {lipsvat.length ? (
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {lipsvat.map((x) => (
@@ -104,7 +114,7 @@ export default async function EkipDogovorPage({ params }: { params: Promise<{ id
             ) : granica ? (
               <PredaiNaIvailo id={d.id} zashto={granica} predaden_na={d.chaka_sobstvenik_at ? fmtSofia(d.chaka_sobstvenik_at) : null} />
             ) : (
-              <Izprashtane id={d.id} prechka={prechka} predstavlyavasht={d.klient_vid === "fizichesko_lice" ? null : podpisva} imeil={d.klient_imeil} sverka={sverka} dnes={denSofia()} />
+              <Izprashtane key={d.updated_at} id={d.id} versia={d.updated_at} eSobstvenik={eSobstvenik} predaden_na={d.chaka_sobstvenik_at ? fmtSofia(d.chaka_sobstvenik_at) : null} prechka={prechka} predstavlyavasht={d.klient_vid === "fizichesko_lice" ? null : podpisva} imeil={d.klient_imeil} sverka={sverka} dnes={denSofia()} />
             )}
             {!lipsvat.length && d.obrazec_vid === "akademia_fl" && typeof p.nachalo === "string" && p.nachalo < plusDni(denSofia(), LINK_VALIDEN_DNI) && (
               <p className="text-sm text-amber-200">Програмата започва на {dataBg(p.nachalo)} Линкът важи {LINK_VALIDEN_DNI} дни: ако клиентът подпише след началото, губи дни. Избери по-късна дата или го подпишете преди това.</p>
@@ -116,9 +126,13 @@ export default async function EkipDogovorPage({ params }: { params: Promise<{ id
         {(chaka || status === "iztekal") && (
           <section aria-labelledby="link-z" className={`${EK_CARD} space-y-3`}>
             <h2 id="link-z" className={EK_H2}>
-              Линкът за клиента
+              {samoHarti ? "Подпис на хартия" : "Линкът за клиента"}
             </h2>
-            {chaka && !adres ? (
+            {smenen ? (
+              <p className="text-sm text-amber-200">Образецът е сменен. Този линк вече не работи, {mozhe_da_pishe ? "натисни „Анулирай и направи нов“." : "търговецът прави нов договор."}</p>
+            ) : samoHarti ? (
+              <p className="text-sm">Само за подпис на хартия: свали PDF-а и качи скана. Подписват всички управители. Срок до {dataBg(d.valid_until ?? "")}</p>
+            ) : chaka && !adres ? (
               <p className="text-sm">Чака подпис до {dataBg(d.valid_until ?? "")} Линкът е при търговеца, който води клиента.</p>
             ) : chaka && adres ? (
               <>

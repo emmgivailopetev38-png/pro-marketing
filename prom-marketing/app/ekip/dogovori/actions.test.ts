@@ -60,6 +60,7 @@ beforeEach(() => {
   vi.stubEnv("DOGOVOR_KOD_SECRET", "proba-".repeat(8));
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
+const versia = (id: string) => String(red(id).updated_at);
 const chernova = async () => ok(await a.zapaziChernovaAction(vhod())).id;
 async function izpraten() {
   const id = await chernova();
@@ -67,7 +68,7 @@ async function izpraten() {
   h.actor = SHEF;
   ok(await a.odobriAction((await sastoyanieOdobrenie()).tekst));
   h.actor = predi;
-  ok(await a.izpratiAction(id, undefined, PROVERKA));
+  ok(await a.izpratiAction(id, undefined, PROVERKA, versia(id)));
   return id;
 }
 
@@ -78,7 +79,7 @@ describe("действията на екипа", () => {
     h.actor = null;
     for (const r of [
       await a.zapaziChernovaAction(vhod()),
-      await a.izpratiAction(id),
+      await a.izpratiAction(id, undefined, undefined, "x"),
       await a.udalzhiAction(id),
       await a.anuliraiAction(id),
       await a.zameniAction(id),
@@ -95,7 +96,7 @@ describe("действията на екипа", () => {
     const id = await izpraten();
     h.actor = kato("p2");
     const predi = JSON.stringify(red(id));
-    for (const r of [await a.zapaziChernovaAction(vhod(), id), await a.izpratiAction(id), await a.udalzhiAction(id), await a.anuliraiAction(id), await a.zameniAction(id), await (await pratiHarti(id)).json()])
+    for (const r of [await a.zapaziChernovaAction(vhod(), id), await a.izpratiAction(id, undefined, undefined, "x"), await a.udalzhiAction(id), await a.anuliraiAction(id), await a.zameniAction(id), await (await pratiHarti(id)).json()])
       expect(r).toMatchObject({ ok: false, greshka: "Няма такъв договор." });
     expect(JSON.stringify(red(id))).toBe(predi);
   });
@@ -110,7 +111,7 @@ describe("действията на екипа", () => {
 
   it("одобрява само собственикът; без одобрение не се изпраща", async () => {
     const id = await chernova();
-    expect(await a.izpratiAction(id, undefined, PROVERKA)).toMatchObject({ ok: false, greshka: expect.stringContaining("одобрение") });
+    expect(await a.izpratiAction(id, undefined, PROVERKA, versia(id))).toMatchObject({ ok: false, greshka: expect.stringContaining("одобрение") });
     expect(await a.odobriAction((await sastoyanieOdobrenie()).tekst)).toMatchObject({ ok: false, greshka: expect.stringContaining("само Ивайло") });
     expect(red(id).status).toBe("chernova");
   });

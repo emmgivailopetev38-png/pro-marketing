@@ -27,6 +27,8 @@ export interface RedSpisak {
   otkaz_chaka: boolean;
   /** линкът за подпис; null при чернова, при спрян договор и при чужд: с него може да се откаже договорът */
   adres: string | null;
+  /** чака подпис, но образецът е сменен: линкът вече не работи */
+  smenen: boolean;
   /** „подписан на 24.12.2026 г.“ */
   data: string;
   /** чий е; само за собственика и мениджъра */
@@ -36,7 +38,7 @@ export interface RedSpisak {
 
 const NAVEDNAZH = 100;
 
-export function Spisak({ redove, dnes }: { redove: RedSpisak[]; dnes: string }) {
+export function Spisak({ redove, dnes, eSobstvenik }: { redove: RedSpisak[]; dnes: string; eSobstvenik: boolean }) {
   const uid = useId();
   const [q, setQ] = useState("");
   const [vsichki, setVsichki] = useState(false);
@@ -86,11 +88,12 @@ export function Spisak({ redove, dnes }: { redove: RedSpisak[]; dnes: string }) 
                 {r.cena_mesechno !== null && <span className="text-xs tabular-nums">{pariDogovor(r.cena_mesechno)} на месец без ДДС</span>}
               </div>
             </div>
+            {r.smenen && <p className="text-sm text-amber-200">Образецът е сменен. Този линк вече не работи, {r.moga ? "натисни „Анулирай и направи нов“ от „Още действия“." : "търговецът прави нов договор."}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              {r.adres && <CopyLink url={r.adres} label="Копирай линка" />}
+              {r.adres && !r.smenen && <CopyLink url={r.adres} label="Копирай линка" />}
               {r.status === "chernova" && r.moga && (
                 <Link href={r.gotova ? `/ekip/dogovori/${r.id}` : `/ekip/dogovori/nov?id=${r.id}`} className={DE_BUTON_2}>
-                  {r.gotova ? "Изпрати" : "Довърши"}
+                  {!r.gotova ? "Довърши" : r.chaka_ivailo && !eSobstvenik ? "Отвори" : "Изпрати"}
                 </Link>
               )}
               <a href={`/ekip/dogovori/${r.id}/pdf`} target="_blank" rel="noopener noreferrer" className={DE_BUTON_2}>
@@ -99,7 +102,7 @@ export function Spisak({ redove, dnes }: { redove: RedSpisak[]; dnes: string }) 
             </div>
             {r.moga && imaDeistvia(r.status, r.zamenen) && (
               <details>
-                <summary className={`min-h-9 cursor-pointer text-sm ${DE_SIVO}`}>Още действия</summary>
+                <summary className={`min-h-11 cursor-pointer py-3 text-sm ${DE_SIVO}`}>Още действия</summary>
                 <div className="mt-2">
                   <Deistvia id={r.id} status={r.status} zamenen={r.zamenen} dnes={dnes} />
                 </div>

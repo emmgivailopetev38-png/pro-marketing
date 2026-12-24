@@ -48,6 +48,8 @@ export interface SastoyanieOdobrenie {
   obrazci: { vid: DogovorVid; ime: string; versia: string; sha256: string; odobren: boolean }[];
   /** хората с модула сега; `upalnomoshten` = влиза ли в действащото одобрение */
   hora: (Upalnomoshten & { upalnomoshten: boolean })[];
+  /** изпратени и неподписани договори по друг текст: след одобрението не могат да се подпишат */
+  shte_sprat: number;
   /** точният текст, който се записва при натискане */
   tekst: string;
 }
@@ -57,6 +59,35 @@ async function deistvashti(): Promise<Map<DogovorVid, OdobrenieRed>> {
   const { data, error } = await createServiceClient().from("dogovor_odobrenia").select("*").is("spryan_at", null);
   if (error) throw new Error(error.message);
   return new Map(((data ?? []) as OdobrenieRed[]).map((r) => [r.obrazec_vid, r]));
+}
+
+type SOdobrenie = { id: string; obrazec_vid: DogovorVid; odobrenie_id: string | null };
+/** Кои договори са изпратени по друг текст от този за вида им: само със същия хеш клиентът може да подпише. */
+async function poDrugTekst(redove: SOdobrenie[], tekushti: (vid: DogovorVid) => string | undefined): Promise<Set<string>> {
+  const ids = [...new Set(redove.map((d) => d.odobrenie_id).filter((x) => x !== null))];
+  if (!ids.length) return new Set();
+  const { data, error } = await createServiceClient().from("dogovor_odobrenia").select("id, obrazec_sha256").in("id", ids);
+  if (error) throw new Error(error.message);
+  const sha = new Map(((data ?? []) as Pick<OdobrenieRed, "id" | "obrazec_sha256">[]).map((x) => [x.id, x.obrazec_sha256]));
+  return new Set(redove.filter((d) => d.odobrenie_id && sha.get(d.odobrenie_id) !== tekushti(d.obrazec_vid)).map((d) => d.id));
+}
+
+/** Чакащите подпис, чийто образец вече е сменен и одобрен наново: линкът им не работи. Не хвърля: базата пак ги спира. */
+export async function sasSmenenObrazec(redove: SOdobrenie[]): Promise<Set<string>> {
+  if (!redove.length) return new Set();
+  try {
+    const d = await deistvashti();
+    return await poDrugTekst(redove, (vid) => d.get(vid)?.obrazec_sha256);
+  } catch (e) {
+    logGreshka("сменен образец", null, e);
+    return new Set();
+  }
+}
+
+async function shteSprat(sha: Map<DogovorVid, string>): Promise<number> {
+  const { data, error } = await createServiceClient().from("dogovori").select("id, obrazec_vid, odobrenie_id").in("status", ["izpraten", "otvoren"]).gte("valid_until", denSofia());
+  if (error) throw new Error(error.message);
+  return (await poDrugTekst((data ?? []) as SOdobrenie[], (vid) => sha.get(vid))).size;
 }
 
 /** Хората, които влизат в упълномощаването: активните с модула. */
@@ -83,7 +114,7 @@ export function tekstUpalnomoshtavane(a: { data: string; obrazci: { ime: string;
     "III. УПЪЛНОМОЩЕНИТЕ НЯМАТ ПРАВО:",
     "1. да променят текста на образците и да дават обещания извън него;",
     "2. да получават плащания в брой или по лична сметка;",
-    "3. да сключват договори с бюджетни организации, с европейско или друго публично финансиране, с фирми извън Европейския съюз, с потребители в чужбина, с клиенти с чувствителни данни, с допълнителни уговорки, с посочена сума, платена преди подписването, с хостинг при дружеството, с гласов агент на акаунт на дружеството или със запис на разговори;",
+    "3. да сключват договори с бюджетни организации, с европейско или друго публично финансиране, с фирми извън Европейския съюз, с потребители в чужбина, с клиенти с чувствителни данни, с допълнителни уговорки, с посочена сума, платена преди подписването, с хостинг при дружеството, с гласов агент на акаунт на дружеството, със запис на разговори, с поддръжка, включена в цената, с гласов агент или маркетинг без еднократно внедряване, с обещание за гаранция, връщане на пари, отстъпка или безплатна работа, което не е част от утвърдения образец, или с клиенти, чиито управители представляват само заедно;",
     "4. да преупълномощават и да договарят сами със себе си или със свързани с тях лица.",
     "Договорите извън тези граници ги сключва само управителят.",
     "",
@@ -98,6 +129,7 @@ export async function sastoyanieOdobrenie(): Promise<SastoyanieOdobrenie> {
     const sha256 = heshNaObrazec(o);
     return { vid, ime: o.ime, versia: o.versia, sha256, odobren: d.get(vid)?.obrazec_sha256 === sha256 };
   });
+  const shte_sprat = await shteSprat(new Map(obrazci.map((o) => [o.vid, o.sha256])));
   const vklyucheni = new Set([...d.values()][0]?.hora.map((h) => h.id) ?? []);
   const seg = hora.map((h) => ({ ...h, upalnomoshten: vklyucheni.has(h.id) }));
   const prichini = [
@@ -117,6 +149,7 @@ export async function sastoyanieOdobrenie(): Promise<SastoyanieOdobrenie> {
     odobren_at: [...d.values()][0]?.odobren_at ?? null,
     obrazci,
     hora: seg,
+    shte_sprat,
     tekst: tekstUpalnomoshtavane({ data: denSofia(), obrazci, hora }),
   };
 }

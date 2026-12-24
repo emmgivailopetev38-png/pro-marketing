@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { OBRAZCI } from "./obrazci";
 import { PRIMEREN_KONTEKST, primerDanni } from "./obrazci/primer";
 import { dogovorPdf, vremeZaList, type PdfKontekst } from "./pdf-document";
+import { podpisvatZaedno } from "./pdf";
 import { sglobiDogovor } from "./podgotovka-rules";
 import { DOGOVOR_VIDOVE } from "./tipove";
+
+vi.mock("server-only", () => ({}));
 
 const K: PdfKontekst = { nomer: "Д-2026-000", sha: "ab".repeat(32), klient: "„Примерна фирма“ ООД", prez: "Петър Примеров", podpis: null };
 const stranici = (b: Buffer) => (b.toString("latin1").match(/\/Type \/Page\b(?!s)/g) ?? []).length;
@@ -35,6 +38,20 @@ describe("PDF на договора", () => {
     // листът е поне една страница отгоре; свие ли се текстът (застъпени редове), страниците стават по-малко
     expect(stranici(p)).toBeGreaterThan(stranici(await dogovorPdf(g, K)));
     expect(chuzhdShrift(p)).toBe(false);
+  }, 30_000);
+
+  it("„само заедно“: всеки вписан има линия за подпис, при един управител нищо не се мени", async () => {
+    const o = OBRAZCI.ai_instalacia;
+    const d = primerDanni(o, "targovec", { klient_predstavlyavasht: "Иван Петров Примеров, Мария Иванова Примерова" });
+    const imena = ["Иван Петров Примеров", "Мария Иванова Примерова"];
+    expect(podpisvatZaedno(d.poleta)).toEqual(imena);
+    expect(podpisvatZaedno(primerDanni(o, "targovec").poleta)).toEqual([]);
+    const f = primerDanni(OBRAZCI.akademia_fl, "fizichesko_lice").poleta;
+    expect(podpisvatZaedno(f)).toEqual([]);
+    const g = sglobiDogovor(o, d, PRIMEREN_KONTEKST);
+    const p = await dogovorPdf(g, { ...K, predstavlyavasht: imena.join(", "), zaedno: imena });
+    expect(chuzhdShrift(p)).toBe(false);
+    expect(p.length).toBeGreaterThan((await dogovorPdf(g, K)).length);
   }, 30_000);
 
   it("нищо не се свива: в стиловете няма „flexShrink: 0“ (библиотеката го прави 1), а „render“ има само в шапката и долния ред", () => {

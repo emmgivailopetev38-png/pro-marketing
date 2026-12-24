@@ -32,12 +32,26 @@ const PO_KLYUCH: Danni = {
   cena_neto: 2500,
   cena_agent: 300,
   cena_marketing: 1800,
+  cena_vnedryavane: 2500,
   usluga_poddrazhka: true,
   usluga_marketing: true,
   sreden_etap: "предаване на работна версия",
   garancia: "nyama",
   plateno_predi_data: "2026-12-21",
+  ime_sistema: "Система за заявки и график на екипа",
+  grafik: "вторник и четвъртък, 10:00 ч.",
+  broi_obuchaemi: 8,
+  softuer_plan: "основен план, 8 профила",
+  mk_publikacii: 12,
+  mk_videa: 4,
+  mk_kampanii: 2,
 };
+
+/** Редовете за списък, който образецът оставя празен. */
+const REDOVE = [
+  { kakvo: "Форма за заявки", opisanie: "1 брой, на сайта на клиента" },
+  { kakvo: "Табло с графика", opisanie: "1 брой, до 5 потребители" },
+];
 
 function stoinost(p: Pole): Stoinost {
   switch (p.tip) {
@@ -78,6 +92,6 @@ export function primerDanni(o: Obrazec, klient: KlientVid, promeni: Danni = {}):
   const spisaci = { ...n.spisaci };
   for (const s of o.spisaci)
     if (!spisaci[s.klyuch]?.length)
-      spisaci[s.klyuch] = Array.from({ length: Math.max(2, s.min) }, (_, i) => ({ kakvo: `Примерен ред ${i + 1}`, opisanie: s.klyuch === "kriterii" ? "" : "Описание, 1 брой" }));
+      spisaci[s.klyuch] = REDOVE.map((r) => ({ ...r, opisanie: s.klyuch === "kriterii" ? "" : r.opisanie }));
   return { poleta: d, spisaci };
 }

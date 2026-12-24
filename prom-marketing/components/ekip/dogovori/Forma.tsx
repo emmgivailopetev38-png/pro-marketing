@@ -7,7 +7,7 @@ import { obrazec } from "@/lib/dogovori/obrazci";
 import type { DogovorDanni, DogovorVid, Pole, PoleGrupa, SpisakPole, SpisakRed, Stoinost } from "@/lib/dogovori/tipove";
 import { EK_CARD, EK_H2 } from "../ui";
 import { KartonIzbor } from "./KartonIzbor";
-import { otKarton, sastoyanie } from "./forma-rules";
+import { sastoyanie, smeniKarton } from "./forma-rules";
 import { DE_BUTON, DE_BUTON_2, DE_GRESHKA, DE_POLE, DE_SIVO, NYAMA_VRAZKA } from "./vid";
 
 const GRUPI: [PoleGrupa, string][] = [
@@ -62,9 +62,10 @@ export function Forma({ vid, id, nachalo, karton: nachalenKarton, offer_id, eSob
     chistiSarvar(k);
   }
   function izberi(k: KartonZaForma | null) {
+    // същият картон, избран пак: вписаното стои
+    if (k && k.id === karton?.id) return;
+    const novi = smeniKarton(karton, k, d.poleta);
     setKarton(k);
-    if (!k) return;
-    const novi = otKarton(k, d.poleta);
     setD((x) => ({ ...x, poleta: { ...x.poleta, ...novi } }));
     setPipnati((p) => ({ ...p, ...Object.fromEntries(Object.keys(novi).map((x) => [x, true])) }));
   }
@@ -256,11 +257,11 @@ export function Forma({ vid, id, nachalo, karton: nachalenKarton, offer_id, eSob
       </p>
       {s.ostava.length > 0 && (
         <details className={`${EK_CARD} text-sm`}>
-          <summary className="min-h-9 cursor-pointer font-semibold">Остават още {s.ostava.length}</summary>
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Остават още {s.ostava.length}</summary>
           <ul className="mt-2 space-y-1">
             {s.ostava.map((x) => (
               <li key={x.klyuch}>
-                <button type="button" onClick={() => kam(x.klyuch)} className="min-h-9 text-left underline">
+                <button type="button" onClick={() => kam(x.klyuch)} className="min-h-11 text-left underline">
                   {x.etiket}
                 </button>
               </li>

@@ -11,12 +11,13 @@
  *   dogovorZaEkipa(actor, id) → Rez<{ d: DogovorRed; mozhe_da_pishe }>  винаги преди sabitia(id) и PDF
  *   zapaziChernova(actor, { vid, poleta, spisaci?, contact_id?, offer_id? }, id?) → Rez<{ id }>
  *   pregledChernova(actor, d) → { g: GotovDogovor; pulna; greshki }   само за чернова
- *   izprati(actor, id, { validen_dni?, proverka: { registar?, adres?, kanal_link? }, ip, ua }) → Rez<{ adres; valid_until; nomer }>
+ *   izprati(actor, id, { validen_dni?, proverka: { registar?, adres?, kanal_link? }, versia, ip, ua }) → Rez<{ adres; valid_until; nomer }>
+ *        versia = d.updated_at на прочетената чернова; „само заедно“ минава само от собственика и е само за хартия
  *        не праща нищо; registar се иска винаги освен за потребител, adres когато sverkaImeil(d) не е „savpada“
  *   udalzhi(actor, id, dni?) → Rez<{ valid_until }>
  *   anulirai(actor, id, prichina?) → Rez
  *        иска действащо одобрение със същия хеш; отваря наново и подпис, спрян след 15 грешни кода
- *   predai(actor, id) → Rez                                           „Предай на Ивайло“: само чернова
+ *   predai(actor, id, "zaedno"?) → Rez                                „Предай на Ивайло“: само чернова
  *   reshiOtkaz(actor, id, priema) → Rez                               само собственикът: заявен или погрешно записан отказ
  *   zameni(actor, id) → Rez<{ id }>                                   новата чернова
  *   otbelezhiHarti(actor, id, HartiVhod, skan: Buffer) → Rez             само със скан; през /ekip/dogovori/<id>/harti
@@ -57,9 +58,11 @@ export {
   type Sabitie,
   type VhodChernova,
   anulirai,
+  broiIztichashti,
   dogovorPoToken,
   dogovorZaEkipa,
   dogovorZaKlienta,
+  eSamoHarti,
   gotoviChernovi,
   izprati,
   nomerNa,
@@ -74,7 +77,7 @@ export {
   zameni,
   zapaziChernova,
 } from "./baza";
-export { type SastoyanieOdobrenie, odobri, sastoyanieOdobrenie } from "./odobrenie";
+export { type SastoyanieOdobrenie, odobri, sasSmenenObrazec, sastoyanieOdobrenie } from "./odobrenie";
 export { BUTON_OTKAZ, type OtkazRezultat, otkazhiPotrebitel, reshiOtkaz } from "./otkaz";
 export { pdfBlanka, pdfIme, pdfZaDogovor, skanZaEkipa } from "./pdf";
 export { BUTON_PODPIS, dovarshi, dovarshiNezavarsheni, nePodpisvam, podpishi, poiskaiKod } from "./podpis";

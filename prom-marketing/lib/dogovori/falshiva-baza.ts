@@ -40,6 +40,8 @@ export function falshivaBaza() {
       update: (r: Red) => ((vid = "update"), (polya = r), q),
       delete: () => ((vid = "delete"), q),
       eq: (k: string, v: unknown) => (f.push((r) => r[k] === v), q),
+      gte: (k: string, v: string) => (f.push((r) => String(r[k] ?? "") >= v), q),
+      lte: (k: string, v: string) => (f.push((r) => r[k] != null && String(r[k]) <= v), q),
       in: (k: string, v: unknown[]) => (f.push((r) => v.includes(r[k])), q),
       is: (k: string, v: unknown) => (f.push((r) => (r[k] ?? null) === v), q),
       not: (k: string) => (f.push((r) => (r[k] ?? null) !== null), q),

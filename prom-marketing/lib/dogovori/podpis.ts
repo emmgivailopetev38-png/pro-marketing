@@ -7,7 +7,7 @@ import { nadLimit } from "@/lib/afiliat/limiti";
 import { upsertDocument } from "@/lib/crm/repository";
 import { type SendAttachment, sendEmail } from "@/lib/email/resend";
 import { createServiceClient } from "@/lib/supabase/service";
-import { dogovorPoId, dogovorPoToken, nomerNa, sabitia, sabitie, statusNa, zapishiVKartona } from "./baza";
+import { dogovorPoId, dogovorPoToken, nomerNa, sabitia, sabitie, samoHarti, statusNa, targovecZaKlienta, zapishiVKartona } from "./baza";
 import { sha256Tekst } from "./hesh";
 import { pismoKod, pismoKopie } from "./imeili";
 import { izvestiBezPdf, izvestiOtkazan, izvestiPodpisan, izvestiSpryan, pratiKopieNie } from "./izvestia";
@@ -28,8 +28,9 @@ import type { DogovorRed, PrietoSaglasie } from "./tipove";
 /** Надписите на бутона. За потребителя е по чл. 49, ал. 2 ЗЗП: друг текст прави договора необвързващ. */
 export const BUTON_PODPIS = { potrebitel: "Подписвам – поръчка със задължение за плащане", firma: "Подписвам договора" } as const;
 
-const OBADETE = `ни се обадете на ${FIRMA.telefon}`;
-const S_GLAVNA = `Обадете ни се на ${FIRMA.telefon}`;
+const OBADETE = `се обадете на човека, който Ви изпрати договора, или на ${FIRMA.telefon}`;
+const S_GLAVNA = `Обадете се на човека, който Ви изпрати договора, или на ${FIRMA.telefon}`;
+const NA_HARTIA = `Този договор се подписва на хартия от всички управители. ${S_GLAVNA}.`;
 const STARA = "Страницата е остаряла. Презаредете я и прочетете договора отново.";
 const NE_CHAKA = "Договорът вече не чака подпис.";
 const IZTEKAL = `Срокът за подписване е изтекъл. За нов линк ${OBADETE}.`;
@@ -54,6 +55,12 @@ async function chakashtPodpis(token: string, sha: string): Promise<Rez<{ d: Dogo
   if (status === "iztekal") return ne(IZTEKAL);
   if (!mozheDa(status, "podpishi")) return ne(status === "podpisan" || status === "podpisan_harti" ? "Договорът вече е подписан." : NE_CHAKA);
   if (d.tekst_sha256 !== sha) return ne(STARA);
+  try {
+    if (await samoHarti(d)) return ne(NA_HARTIA);
+  } catch (e) {
+    logGreshka("начин на представляване", d.id, e);
+    return ne(PO_KASNO);
+  }
   return { ok: true, d };
 }
 
@@ -115,7 +122,7 @@ export async function poiskaiKod(vhod: unknown, a: Otkade): Promise<Rez<{ imeil:
   if (data === "limit") return ne(`Поискани са твърде много кодове. Опитайте отново по-късно или ${OBADETE}.`);
   if (data === "spryan") return ne(SPRYAN);
   if (data !== "ok") return ne(NEVALIDEN);
-  const e = await sendEmail({ to: d.klient_imeil, ...pismoKod({ nomer: nomerNa(d), kod, tekst_sha256: d.tekst_sha256! }), tags: [{ name: "potok", value: "dogovor-kod" }] });
+  const e = await sendEmail({ to: d.klient_imeil, ...pismoKod({ nomer: nomerNa(d), kod, tekst_sha256: d.tekst_sha256!, vrazka: await targovecZaKlienta(d.owner_id) }), tags: [{ name: "potok", value: "dogovor-kod" }] });
   if (e.error) {
     logGreshka("писмо с код", d.id, e.error);
     await sabitie({ dogovor_id: d.id, vid: "kod_ne_trugna", koi: "sistema" });
@@ -239,7 +246,7 @@ export async function dovarshi(id: string): Promise<{ gotovo: boolean }> {
   if (!d.kopie_klient_at) {
     const e = await sendEmail({
       to: d.klient_imeil,
-      ...pismoKopie({ nomer: nomerNa(d), ime: podpisal_ime, podpisan_at, potrebitel, posledenDen: potrebitel ? posledenDenZaOtkaz(podpisan_at) : null, pdf_sha256: shaBuf(pdf), adres: dogovorAdres(d.token) }),
+      ...pismoKopie({ nomer: nomerNa(d), ime: podpisal_ime, podpisan_at, potrebitel, posledenDen: potrebitel ? posledenDenZaOtkaz(podpisan_at) : null, pdf_sha256: shaBuf(pdf), adres: dogovorAdres(d.token), vrazka: await targovecZaKlienta(d.owner_id) }),
       attachments: [fail],
       ...(FIRMA.imeil ? { replyTo: FIRMA.imeil } : {}),
       tags: [{ name: "potok", value: "dogovor-kopie" }],

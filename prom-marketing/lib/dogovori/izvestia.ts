@@ -102,6 +102,17 @@ export async function izvestiPredaden(d: D, a: { koi: string; zashto: string }):
   await imeilDoSobstvenika(pismo(d, `Договор № ${nomer(d)} чака теб · ${d.klient_ime || "без име"}`, `${a.koi} подготви договора и ти го предава за изпращане.`, [{ etiket: "Защо", stoinost: a.zashto }]), { vid: "dogovor", idempotencyKey: `dogovor-predaden:${d.id}:${chas}` });
 }
 
+/** Ивайло изпрати предадената чернова: търговецът поема линка. */
+export async function izvestiIzpratenOtSobstvenika(d: D, samoHarti: boolean): Promise<void> {
+  const kakvo = `Ивайло изпрати договор № ${nomer(d)} (${d.klient_ime}).`;
+  await targovec(d, samoHarti ? `${kakvo} Подписва се само на хартия, от всички управители. Отвори го, свали PDF-а и качи скана след подписа.` : `${kakvo} Отвори го, копирай линка и го прати на клиента.`);
+}
+
+/** Решението на Ивайло по заявения отказ. */
+export async function izvestiReshenOtkaz(d: D, priet: boolean): Promise<void> {
+  await targovec(d, `По договор № ${nomer(d)} (${d.klient_ime}): ${priet ? "отказът е приет, спри работата." : "отказът е върнат, договорът важи."}`);
+}
+
 /** Заявен отказ, който чака решението на собственика. Статусът на договора НЕ е сменен. */
 export async function izvestiZayavenOtkaz(d: D & Pick<DogovorRed, "otkaz_zayaven_at">, a: { ime: string; imeil: string; zashto: string; potvarden: boolean; vrashtane_do: string }): Promise<void> {
   await puls(d, { vid: "zayaven-otkaz", zaglavie: `Заявен отказ от договор № ${nomer(d)}: реши го`, vazhno: true });
@@ -121,6 +132,7 @@ export async function izvestiZayavenOtkaz(d: D & Pick<DogovorRed, "otkaz_zayaven
     ),
     { vid: "dogovor", idempotencyKey: `dogovor-zayaven-otkaz:${d.id}:${d.otkaz_zayaven_at}` },
   );
+  await targovec(d, `По договор № ${nomer(d)} (${d.klient_ime}) има заявен отказ. Не започвай нова работа, докато Ивайло не реши.`);
 }
 
 export async function izvestiPodpisanHarti(d: D & Pick<DogovorRed, "podpisan_at" | "danni" | "saglasia" | "harti_zapochni_vednaga">, koi: string): Promise<void> {

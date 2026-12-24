@@ -119,20 +119,30 @@ function Lenta({ d }: { d: DogovorZaKlient }) {
       return d.zamenen ? (
         <Sastoyanie status={d.status} ton="zhalto" zaglavie="Този договор е заменен с нов">
           <p>Отворете последния линк, който сте получили от нас. Ако го няма, обадете ни се.</p>
+          {d.targovec && <Obadete d={d} />}
           <Vrazka />
         </Sastoyanie>
       ) : d.status === "otkazan" ? (
         <Sastoyanie status={d.status} ton="sivo" zaglavie="Договорът е върнат без подпис">
           <p>Получихме бележката Ви. Ще се свържем с Вас и ще изпратим нов линк, ако е нужен.</p>
+          {d.targovec && <Obadete d={d} />}
           <Vrazka />
         </Sastoyanie>
       ) : (
         <Sastoyanie status={d.status} ton="sivo" zaglavie="Този договор вече не е активен">
           <p>Не е нужно да правите нищо. При въпрос сме насреща.</p>
+          {d.targovec && <Obadete d={d} />}
           <Vrazka />
         </Sastoyanie>
       );
     default:
+      if (d.samo_harti)
+        return (
+          <Sastoyanie status="chaka" ton="sivo" zaglavie="Прочетете договора тук и го подпишете на хартия">
+            <p>Договорът се подписва на хартия от всички управители. Изтеглете PDF файла или се обадете и ще уговорим подписването.</p>
+            <Obadete d={d} />
+          </Sastoyanie>
+        );
       return (
         <Sastoyanie status="chaka" ton="sivo" zaglavie="Прочетете договора и го подпишете тук">
           <p>
@@ -188,7 +198,7 @@ export default async function DogovorPage({ params }: { params: Promise<{ token:
             <a href={`/dogovor/${token}/pdf`} target="_blank" rel="noopener noreferrer" className={DG_BUTON_2}>
               Изтегли PDF
             </a>
-            {chaka && (
+            {chaka && !d.samo_harti && (
               <a href="#podpis" className={DG_BUTON_2}>
                 Към подписа
               </a>
@@ -211,7 +221,7 @@ export default async function DogovorPage({ params }: { params: Promise<{ token:
               blokove={d.tekst.blokove}
               podpisi={
                 <p className="rounded-lg bg-[#f4f6f8] p-3.5">
-                  {d.podpisal_ime && d.podpisan_at ? `Подписано електронно от ${d.podpisal_ime} на ${koga(d.podpisan_at)}` : chaka ? "Подписвате електронно, във формата под договора." : "Подписите са на хартиения екземпляр."}
+                  {d.podpisal_ime && d.podpisan_at ? `Подписано електронно от ${d.podpisal_ime} на ${koga(d.podpisan_at)}` : chaka && !d.samo_harti ? "Подписвате електронно, във формата под договора." : "Подписите са на хартиения екземпляр."}
                 </p>
               }
             />
@@ -220,6 +230,7 @@ export default async function DogovorPage({ params }: { params: Promise<{ token:
 
         {chaka && d.tekst && d.tekst_sha256 && (
           <>
+            {!d.samo_harti && (
             <section id="podpis" aria-labelledby="podpis-z" className={`scroll-mt-4 ${DG_KARTA}`}>
               <h2 id="podpis-z" className="mb-5 text-xl font-bold">
                 Подпис
@@ -244,6 +255,7 @@ export default async function DogovorPage({ params }: { params: Promise<{ token:
                 }
               />
             </section>
+            )}
             <section aria-labelledby="greshka-z" className={DG_KARTA}>
               <h2 id="greshka-z" className="text-xl font-bold">
                 Нещо не е вярно?

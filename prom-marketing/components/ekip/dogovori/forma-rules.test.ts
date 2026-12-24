@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nachalniDanni } from "@/lib/dogovori/podgotovka-rules";
 import { obrazec } from "@/lib/dogovori/obrazci";
 import { STOINOSTI_TEKST } from "@/lib/dogovori/stoinosti";
-import { otKarton, sastoyanie } from "./forma-rules";
+import { otKarton, sastoyanie, smeniKarton } from "./forma-rules";
 import { RESHENIA } from "./reshenia-rules";
 
 const s = (vid: Parameters<typeof obrazec>[0], poleta: Record<string, string | number | boolean>, shef = false) => {
@@ -36,6 +36,7 @@ describe("живата сметка", () => {
   });
   it("месечните: редът на всяка услуга и общото", () => {
     const r = s("mesechni", { usluga_agent: true, cena_agent: "300", usluga_marketing: true, cena_marketing: "1800" });
+    expect(r.granica).toContain("без еднократно внедряване");
     expect(r.smetka!.redove.at(-1)).toMatchObject({ etiket: "Общо на месец", glaven: true });
     expect(r.smetka!.redove).toHaveLength(4);
   });
@@ -69,4 +70,19 @@ it("картонът попълва само празното", () => {
 it("„Решения по подразбиране“ показва всяко число, което влиза в договорите", () => {
   const vsichko = JSON.stringify(RESHENIA);
   for (const [k, v] of Object.entries(STOINOSTI_TEKST)) expect(vsichko, k).toContain(v);
+});
+
+it("друг картон: от стария клиент не остава нищо, и вписаното на ръка", () => {
+  const a = { ime: "Иван Примеров", firma: "„Първа“ ЕООД", imeil: "a@example.com", telefon: "0888 000 000" };
+  const b = { ime: "Мария Примерова", firma: "„Втора“ ООД", imeil: "", telefon: "0888 000 001" };
+  const d = { klient_vid: "targovec", ...otKarton(a, { klient_vid: "targovec" }), klient_adres: "Русе", klient_eik: "000000001", klient_dds_nomer: "BG000000001", vies_proveren: true, vies_data: "2026-12-20", klient_dlazhnost: "изпълнителен директор", lice_kontakt: "Иван", cena_neto: 2500 };
+  expect({ ...d, ...smeniKarton(a, b, d) }).toEqual({ klient_vid: "targovec", klient_ime: "„Втора“ ООД", klient_predstavlyavasht: "Мария Примерова", klient_imeil: "", klient_telefon: "0888 000 001", klient_adres: "", klient_eik: "", klient_dds_nomer: "", vies_proveren: false, vies_data: "", klient_dlazhnost: "управител", lice_kontakt: "", cena_neto: 2500 });
+  expect({ ...d, ...smeniKarton(a, null, d) }).toMatchObject({ klient_ime: "", klient_imeil: "", klient_adres: "", klient_eik: "", cena_neto: 2500 });
+  expect(smeniKarton(a, b, { ...d, klient_imeil: "na-raka@example.com" })).toMatchObject({ klient_imeil: "" });
+  // само каквото има: непознато поле сървърът отхвърля
+  expect(smeniKarton(a, null, { klient_vid: "targovec" })).toEqual({});
+  // видът е сменен след закачането
+  expect(smeniKarton(a, null, { ...d, klient_vid: "fizichesko_lice" })).toMatchObject({ klient_ime: "" });
+  // първо закачане: вписаното преди това стои
+  expect(smeniKarton(null, a, { klient_vid: "targovec", klient_eik: "000000001" })).toEqual(otKarton(a, { klient_vid: "targovec" }));
 });
