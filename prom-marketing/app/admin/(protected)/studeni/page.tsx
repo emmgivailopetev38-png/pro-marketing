@@ -4,6 +4,9 @@ import { listProspects, prospectStats, recentProspectCalls } from "@/lib/team/pr
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, phoneDisplay, type ProspectStatus } from "@/lib/team/prospects-rules";
 import { ProspectAssignForm } from "@/components/admin/ProspectAssignForm";
 import { unassignAction } from "./actions";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { StudeniSektsia } from "@/components/admin/viz-rabota/EkipSektsii";
+import { studeni } from "@/lib/admin/viz-rabota/ekip";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +82,8 @@ export default async function AdminStudeniPage({
           </p>
         ) : (
           <>
+            <Pazi chast="Студените фирми по стъпки">{() => <StudeniSektsia danni={studeni(s)} />}</Pazi>
+
             <section className="cc-panel space-y-4 p-5">
               <h2 className="font-display text-lg font-bold">Раздаване</h2>
               <ProspectAssignForm members={assignable} cities={s.byCity} />

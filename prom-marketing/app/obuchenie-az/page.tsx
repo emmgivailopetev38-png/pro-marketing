@@ -19,10 +19,11 @@ import { Logo } from "@/components/landing/Logo";
 import { Countdown } from "@/components/obuchenie-az/Countdown";
 import { ObuchenieAzForm } from "@/components/obuchenie-az/ObuchenieAzForm";
 import { withSocial } from "@/lib/seo/social";
+import { PageSchema } from "@/components/seo/PageSchema";
 
-const TITLE = "AI обучение за екипа ти — платено от държавата · ProMarketing";
+const TITLE = "AI обучение за фирми: курс по изкуствен интелект";
 const DESCRIPTION =
-  "AI обучение за екипа, платено от държавата: до 1 278,23 € на човек. Последният прием приключи на 16.11.2026, остави телефон за следващия.";
+  "AI обучение за екипа, платено от държавата: до 1 278,23 € на човек. Последният прием приключи на 16 ноември, остави телефон за следващия.";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
@@ -82,7 +83,7 @@ function Cta({ className = "" }: { className?: string }) {
   return (
     <div className={className}>
       <a href="#forma" className="v2-btn v2-btn-primary is-lg w-full justify-center sm:w-auto">
-        Провери дали фирмата ти е допустима
+        Провери допустимостта
         <span aria-hidden className="v2-arrow">
           →
         </span>
@@ -101,6 +102,7 @@ function Cta({ className = "" }: { className?: string }) {
 export default function ObuchenieAzPage() {
   return (
     <div data-v2 className={PM_KLAS} style={{ overflowX: "clip" }}>
+      <PageSchema path="/obuchenie-az" name={TITLE} description={DESCRIPTION} crumb="AI обучение за фирми" />
       {/* overflow-x: clip (не hidden от .v2-scope) — иначе лепкавата лента със срока не лепне. */}
       {/* v2-design.css слага overflow-x: hidden на html/body — това чупи лепкавата лента; clip пази същото без скрол контейнер. */}
       <style>{"html{scroll-behavior:smooth}html,body{overflow-x:clip}"}</style>
@@ -230,7 +232,7 @@ export default function ObuchenieAzPage() {
               <Glava3D vid="crm" className="is-kolona">
                 <p className="pmA-etiket">Защо ProMarketing</p>
                 <p className="!mt-0 !text-[19px] font-medium !text-[var(--v2-ink)]">
-                  Строим AI системи за български фирми всеки ден: Ели звъни на новите клиенти до минути, CRM с автоматични отчети,
+                  Строим AI системи за български фирми всеки ден: гласов агент, който звъни и записва час, CRM с автоматични отчети,
                   агенти за запитвания и оферти.
                 </p>
                 <p className="!mt-4">

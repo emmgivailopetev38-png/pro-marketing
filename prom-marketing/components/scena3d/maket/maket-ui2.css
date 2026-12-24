@@ -89,7 +89,7 @@
 .mk-lice.mk-kan-yt { display: grid; place-items: center; background: linear-gradient(160deg, #ff4a4a, #c4061c); }
 .mk-lice.mk-kan-ig .mk-ik, .mk-lice.mk-kan-web .mk-ik { stroke-width: 2.2; }
 .mk-feed { display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; border-radius: 0 0 8px 8px; }
-.mk-feed > span { display: grid; flex: none; gap: 4px; animation: mkFeed var(--T) infinite; }
+.mk-feed > span { display: grid; flex: none; gap: 4px; animation: mkFeed 14s infinite; }
 .mk-feed .mk-snimka { height: 58px; }
 .mk-feed .mk-post-r { display: flex; }
 
@@ -188,14 +188,14 @@
 
 /* ---- движенията -------------------------------------------------------- */
 @keyframes mkFeed { 0%, 38% { translate: 0 0; animation-timing-function: var(--e); } 50%, 90% { translate: 0 -89px; animation-timing-function: var(--e); } 100% { translate: 0 0; } }
-.mk-napr-a::after { animation: mkNapr var(--T) linear infinite; }
+.mk-napr-a::after { animation: mkNapr var(--T) linear backwards; }
 @keyframes mkNapr { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.mk-krivata { animation: mkKriva var(--T) infinite; }
+.mk-krivata { animation: mkKriva var(--T) backwards; }
 @keyframes mkKriva { 0%, 8% { stroke-dashoffset: 160; animation-timing-function: ease-in-out; } 52%, 100% { stroke-dashoffset: 0; } }
-.mk-podpis { animation: mkPodpis var(--T) infinite; }
+.mk-podpis { animation: mkPodpis var(--T) backwards; }
 .mk-podpis-2 { animation-name: mkPodpis2; }
-@keyframes mkPodpis { 0%, 18% { stroke-dashoffset: 64; } 38%, 96% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 64; } }
-@keyframes mkPodpis2 { 0%, 46% { stroke-dashoffset: 64; } 66%, 96% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 64; } }
+@keyframes mkPodpis { 0%, 18% { stroke-dashoffset: 64; } 38%, 100% { stroke-dashoffset: 0; } }
+@keyframes mkPodpis2 { 0%, 46% { stroke-dashoffset: 64; } 66%, 100% { stroke-dashoffset: 0; } }
 .mk-himikal { rotate: 24deg; }
 .mk-kola { animation: mkKola 9s ease-in-out infinite alternate; }
 @keyframes mkKola { from { translate: -40px 0 0; } to { translate: 190px 0 0; } }

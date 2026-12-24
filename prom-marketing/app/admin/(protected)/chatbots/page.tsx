@@ -9,6 +9,9 @@ import {
 } from "@/lib/chatbot/types";
 import { KLUCH_NERAZBRAN } from "@/lib/chatbot/gotovi";
 import { NerazbraniVaprosi, type NerazbranVapros } from "./NerazbraniVaprosi";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ChatbotiGrafiki } from "@/components/admin/viz-marketing/ChatbotiGrafiki";
+import { chatPoChasove, chatPotok, type Sreshta } from "@/lib/admin/viz-marketing/chatbots";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +43,7 @@ export default async function ChatbotsPage({
   const supabase = createServiceClient();
   const predi30Dni = new Date();
   predi30Dni.setDate(predi30Dni.getDate() - 30);
-  const [convRes, knowRes, msgCountRes, nerazbraniRes] = await Promise.all([
+  const [convRes, knowRes, msgCountRes, nerazbraniRes, sreshtiRes] = await Promise.all([
     supabase
       .from("chatbot_conversations")
       .select("id, scope, channel, status, qualification_score, visitor_name, visitor_email, visitor_phone, source_url, started_at, last_message_at, contact_id")
@@ -56,6 +59,13 @@ export default async function ChatbotsPage({
       .gte("created_at", predi30Dni.toISOString())
       .order("created_at", { ascending: false })
       .limit(30),
+    // само за графиката: след кои разговори има записана среща
+    supabase
+      .from("bookings")
+      .select("attendee_email, attendee_phone, created_at, status")
+      .neq("status", "cancelled")
+      .order("created_at", { ascending: false })
+      .limit(1000),
   ]);
 
   const all = (convRes.data ?? []) as Array<{
@@ -111,6 +121,15 @@ export default async function ChatbotsPage({
           + Управление на знания · {knowledge.length}
         </Link>
       </header>
+
+      <Pazi chast="Разговорите в графики">
+        {() => (
+          <ChatbotiGrafiki
+            potok={chatPotok(all, sreshtiRes.error ? null : ((sreshtiRes.data ?? []) as Sreshta[]))}
+            chasove={chatPoChasove(all)}
+          />
+        )}
+      </Pazi>
 
       {/* Stats */}
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">

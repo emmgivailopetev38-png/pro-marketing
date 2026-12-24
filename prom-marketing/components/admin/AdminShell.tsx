@@ -42,11 +42,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/landing/Logo";
 import { cn } from "@/lib/utils";
-import { ADMIN_TEMA_COOKIE, ADMIN_TEMA_PO_PODRAZBIRANE, adminTemaOt, drugataTema, type Tema } from "@/lib/admin/tema";
+import { ADMIN_TEMA3_PO_PODRAZBIRANE, ADMIN_TEMA_COOKIE, ADMIN_TEMA_PO_PODRAZBIRANE, adminTemaOt, drugataTema, type Tema } from "@/lib/admin/tema";
 import { CopilotWidget } from "@/components/admin/CopilotWidget";
 import { QuickAddContact } from "@/components/admin/QuickAddContact";
 import { CommandPalette } from "@/components/admin/CommandPalette";
 import { CommandBar } from "@/components/admin/CommandBar";
+import { Obvivka } from "@/components/admin/obvivka/Obvivka";
 
 type LinkItem = { href: string; label: string; icon: LucideIcon };
 type LinkGroup = { label: string; items: LinkItem[] };
@@ -255,17 +256,22 @@ function SidebarFooter({ email, onSignOut }: { email: string; onSignOut: () => v
   );
 }
 
-export function AdminShell({
-  children,
-  email,
-  demo = false,
-  tema = ADMIN_TEMA_PO_PODRAZBIRANE,
-}: {
-  children: React.ReactNode;
-  email: string;
-  demo?: boolean;
-  tema?: Tema;
-}) {
+type ShellProps = { children: React.ReactNode; email: string; demo?: boolean; tema?: Tema };
+
+/**
+ * Собственикът вижда новата обвивка („Реката“, components/admin/obvivka, 24.12.2026).
+ * Човекът от екипа с модул „Демо“ остава на старата, без промяна.
+ */
+export function AdminShell(props: ShellProps) {
+  if (props.demo) return <StaraObvivka {...props} />;
+  return (
+    <Obvivka email={props.email} tema={props.tema ?? ADMIN_TEMA3_PO_PODRAZBIRANE} grupi={LINK_GROUPS}>
+      {props.children}
+    </Obvivka>
+  );
+}
+
+function StaraObvivka({ children, email, demo = false, tema = ADMIN_TEMA_PO_PODRAZBIRANE }: ShellProps) {
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);

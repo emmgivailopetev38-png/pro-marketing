@@ -9,9 +9,12 @@ import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/seo/schema";
+import { withSocial } from "@/lib/seo/social";
 import { GUIDES } from "@/lib/seo/guides";
 import { ORG, PETEVAI, SITE_URL, SOCIAL_PROFILES, abs } from "@/lib/seo/site";
 import { IVAILO_KONTAKT } from "@/lib/site/kontakt";
+import { VizhMe, filmiShema } from "./VizhMe";
+import "@/app/v2/drugi.css";
 
 /* =====================================================================
    /ivailo-petev — профилът на автора (17.12.2026).
@@ -32,7 +35,7 @@ const DESCRIPTION =
 const PORTRAIT = "/images/ivailo/IMG_7318.jpeg";
 const PERSON_ID = `${SITE_URL}/#ivailo-petev`;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: abs(PATH) },
@@ -46,7 +49,7 @@ export const metadata: Metadata = {
     lastName: "Петев",
     images: [{ url: abs(PORTRAIT), width: 1792, height: 2304, alt: "Ивайло Петев" }],
   },
-};
+});
 
 /** ProfilePage по документацията на Google: mainEntity е човекът. */
 function profileSchema() {
@@ -56,7 +59,7 @@ function profileSchema() {
     url: abs(PATH),
     name: TITLE,
     inLanguage: "bg-BG",
-    dateModified: "2026-12-17",
+    dateModified: "2026-12-24",
     mainEntity: {
       "@id": PERSON_ID,
       "@type": "Person",
@@ -93,6 +96,7 @@ export default function Page() {
             breadcrumbs: [{ name: "Ивайло Петев", path: PATH }],
           }),
           profileSchema(),
+          filmiShema(PATH),
         )}
       />
 
@@ -136,7 +140,9 @@ export default function Page() {
             </div>
           </section>
 
-          <section className="v2-section">
+          <VizhMe />
+
+          <section className="v2-section pmA-meko">
             <div className="v2-wrap">
               <div className="pmA-dva is-gore">
                 <Glava3D vid="lichnost" className="is-kolona">
@@ -149,8 +155,8 @@ export default function Page() {
                     отговаря до минути, вместо на другия ден, и оферта, която тръгва в същия час.
                   </p>
                   <p className="pmA-tekst">
-                    В нашия бизнес Ели, гласовата AI асистентка, звъни на новите запитвания до
-                    минути и записва час. CRM системата събира срещите, офертите и плащанията на едно
+                    За нашия бизнес построих Ели, гласова AI асистентка, която звъни на запитвания и
+                    записва час. CRM системата събира срещите, офертите и плащанията на едно
                     място. Рекламите и видеата минават през автоматизации, които сам съм построил и
                     тествал. Видеата с примери са в{" "}
                     <Link href="/uspehi" className="pmA-vrazka">
@@ -203,7 +209,8 @@ export default function Page() {
               <Glava3D vid="narachnik">
                 <h2 className="v2-title-plain">Как пиша ръководствата</h2>
                 <p className="pmA-tekst">
-                  Всяко ръководство тръгва от проект или тест, който съм правил. Има числа и срокове,
+                  Ръководствата тръгват от мои проекти и тестове, а цените и законите са с връзка
+                  към източника. Има числа и срокове,
                   раздел за случаите, в които решението не върши работа, и видима дата на последното
                   обновяване. Когато фактите се сменят (цени, закони като EU AI Act), текстът се
                   обновява и датата се мести. Иначе остава.

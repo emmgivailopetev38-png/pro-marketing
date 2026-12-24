@@ -1,9 +1,11 @@
 import { PRIZIV } from "@/lib/site/priziv";
+import { withSocial } from "@/lib/seo/social";
 import Link from "next/link";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { DemoHub } from "./demo-hub";
+import { BranshKarta } from "./vertical-seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, serviceSchema, webPageSchema } from "@/lib/seo/schema";
 import { VERTICALS, VERTICAL_ORDER } from "./verticals";
@@ -14,6 +16,7 @@ import dk from "@/components/scena3d/demo/zakachane.module.css";
 
 /* =====================================================================
    Хъбът на живото демо.
+   24.12.2026: таблото е в зелената гама; десетте бранша имат корици.
 
    До 27.08.2026 `/demo` беше изцяло клиентска страница: сървърът връщаше
    празен екран, а вътре имаше ДЕСЕТ H1 наведнъж, които се появяваха едва
@@ -32,11 +35,11 @@ const DESCRIPTION =
   "Интерактивно демо на AI система за бизнес: CRM, чат, обаждания, документи и отчети " +
   "в движение. Отделно демо за десет бранша, без регистрация.";
 
-export const metadata = {
+export const metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-};
+});
 
 const FAQ = [
   {
@@ -93,7 +96,7 @@ export default function Page() {
           остава тъмно в рамка: то е демото. Заглавието е над него, а текстът „Демото отгоре…“ под него. */}
       <div data-v2 className={PM_KLAS}>
         <NavbarV2 light />
-        <main data-v2>
+        <main id="top" data-v2>
           <section className={st.geroy}>
             <div className="v2-wrap">
               <DemoDiorama tema="b2b" kade="desktop" className={dk.plava} />
@@ -134,12 +137,7 @@ export default function Page() {
                   тях — със сцените, които реално се случват в този бизнес.
                 </p>
                 <div className={`${st.karti} ${st.pet}`}>
-                  {VERTICAL_ORDER.map((k) => (
-                    <Link key={k} href={`/demo/${k}`} className={st.karta}>
-                      <span className={st.ime}>{VERTICALS[k].name}</span>
-                      <span className={st.opis}>{VERTICALS[k].card}</span>
-                    </Link>
-                  ))}
+                  {VERTICAL_ORDER.map((k) => <BranshKarta key={k} slug={k} />)}
                 </div>
               </section>
 
@@ -169,6 +167,7 @@ export default function Page() {
                     Виж услугата
                   </Link>
                 </div>
+                <p className={st.kontakt}>{PRIZIV.obeshtanie}</p>
                 <p className={st.kontakt}>
                   {ORG.city}, България · {ORG.phoneDisplay}
                 </p>

@@ -8,12 +8,12 @@ import { GOOGLE_TAG_ENABLED } from "@/lib/google/gtag-client";
  * (not even the <li>) when no Google id is configured, so the footer is
  * unchanged until the tag is on.
  */
-export function CookieSettingsItem({ className }: { className?: string }) {
+export function CookieSettingsItem({ className, etiket = "Настройки на бисквитките" }: { className?: string; etiket?: string }) {
   if (!GOOGLE_TAG_ENABLED) return null;
   return (
     <li>
       <button type="button" className={className} onClick={clearConsent}>
-        Настройки на бисквитките
+        {etiket}
       </button>
     </li>
   );

@@ -13,6 +13,9 @@ import { summarizeThreads } from "@/lib/team/messages-rules";
 import { templatesFor } from "@/lib/team/service-types";
 import { fundingForContact } from "@/lib/finansirane/repository";
 import { ContactFundingBlock } from "@/components/admin/finansirane/ContactFundingBlock";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { PulsNaKlienta } from "@/components/admin/viz-rabota/PulsNaKlienta";
+import { pulsNaKlienta } from "@/lib/admin/viz-rabota/puls";
 import type { ActivityRow, ContactRow } from "@/lib/contacts/types";
 import type {
   InvoiceRow,
@@ -92,6 +95,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
     ? await supabase.from("project_tasks").select("*").in("project_id", projectIds)
     : { data: [] as ProjectTaskRow[] };
 
+  const now = new Date();
+
   return (
     <div className="px-4 py-8 md:px-10 md:py-12">
       <Link
@@ -105,7 +110,22 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         initialActivities={(activities ?? []) as ActivityRow[]}
         photoSrc={photo}
         promises={promises}
-        nowIso={new Date().toISOString()}
+        nowIso={now.toISOString()}
+        puls={
+          <Pazi chast="Пулс на клиента">
+            {() => (
+              <PulsNaKlienta
+                danni={pulsNaKlienta({
+                  contact: contact as ContactRow,
+                  activities: (activities ?? []) as ActivityRow[],
+                  payments: (payments ?? []) as PaymentRow[],
+                  offers: (offers ?? []) as OfferRow[],
+                  now,
+                })}
+              />
+            )}
+          </Pazi>
+        }
       />
       <ContactFundingBlock rows={funding} />
       <ContactTeamPanel
@@ -124,7 +144,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         me="owner"
         templates={templatesFor(latestProject?.service_type ?? null).map((t) => ({ id: t.id, label: t.label, text: t.text }))}
       />
-      <div className="mt-8">
+      <div className="mt-8 scroll-mt-20" id="smetki">
         <ContactLedger
           invoices={(invoices ?? []) as InvoiceRow[]}
           payments={(payments ?? []) as PaymentRow[]}

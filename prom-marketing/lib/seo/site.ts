@@ -180,6 +180,8 @@ export const KW = {
     "автоматизация на бизнес процеси",
     "автоматизация с изкуствен интелект",
     "AI автоматизация за бизнес",
+    "изкуствен интелект за бизнеса",
+    "изкуствен интелект за фирми",
   ],
   agents: [
     "AI агенти",
@@ -207,6 +209,9 @@ export const KW = {
     "гласов AI агент",
     "AI глас на български",
     "AI рецепционист",
+    "AI рецепционист за клиника",
+    "рецепционист с изкуствен интелект",
+    "телефонен секретар",
     "гласов асистент на български",
     "AI за телефонни обаждания",
   ],
@@ -223,9 +228,13 @@ export const KW = {
     "AI за малък бизнес",
     "AI за онлайн магазин",
     "AI за транспортна фирма",
+    "изкуствен интелект за юристи",
+    "изкуствен интелект за счетоводители",
   ],
+  training: ["курс по изкуствен интелект", "AI обучение за фирми"],
   marketing: [
     "AI маркетинг",
+    "AI маркетинг агенция",
     "AI реклами",
     "AI видео реклама",
     "маркетинг агенция",
@@ -251,6 +260,7 @@ export const ALL_KEYWORDS: string[] = [
   ...KW.local,
   ...KW.vertical,
   ...KW.marketing,
+  ...KW.training,
 ];
 
 /* ---------------------------------------------------------------------
@@ -284,9 +294,7 @@ export const SUPPORTING_PAGES: SitemapEntry[] = [
   { path: "/ai-reshenia", priority: 0.8, changeFrequency: "weekly" },
   { path: "/kurs", priority: 0.7, changeFrequency: "monthly" },
   { path: "/mentor", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/jarvis", priority: 0.7, changeFrequency: "monthly" },
   { path: "/ivailo-petev", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/robot", priority: 0.6, changeFrequency: "weekly" },
   { path: "/plan", priority: 0.6, changeFrequency: "monthly" },
   { path: "/partneri", priority: 0.6, changeFrequency: "monthly" },
   { path: "/booking", priority: 0.6, changeFrequency: "monthly" },

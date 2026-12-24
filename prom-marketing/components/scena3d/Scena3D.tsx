@@ -19,6 +19,7 @@ import "./maket/maket-ui.css";
 import "./maket/maket-dvijenie.css";
 import "./maket/maket-istorii.css";
 import "./maket/maket-ui2.css";
+import "./maket/maket-stalb.css";
 import "./maket/maket-tonove.css";
 import "./glava3d.css";
 import { SCENI, type Vid3D } from "./sceni";

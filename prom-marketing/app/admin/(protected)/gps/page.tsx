@@ -3,6 +3,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import type { GpsDeviceRow, GpsEventRow, InvoiceRow } from "@/lib/crm/types";
 import { GpsManager, type GpsDeviceWithContact } from "@/components/admin/GpsManager";
 import { KpiCard } from "@/components/admin/KpiCard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
+import { gpsPark } from "@/lib/admin/viz-pari/ostanali";
 import { INVOICE_STATUS_COLOR, INVOICE_STATUS_LABEL, formatDate, formatMoney } from "@/lib/crm/labels";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +69,10 @@ export default async function GpsPage() {
           Устройства по клиент и автомобил, с история на монтаж/демонтаж/преместване.
         </p>
       </header>
+
+      <Pazi chast="Устройствата по клиент">
+        {() => <LentiPanel ime="gps" smetni={() => gpsPark(withContact, gpsMrrFromSubscriptions)} cvyat="var(--viz-voda)" prazno="Активните устройства ще се наредят тук по клиент" />}
+      </Pazi>
 
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Това е операционният регистър (отделно от продажбите). Месечното фактуриране е в „Абонаменти". Приключени клиенти (напр. Borima Trans) → сложи устройствата „Демонтирано" и абонамента „Авто-фактури: ИЗКЛ".

@@ -1,6 +1,9 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { ExpenseRow } from "@/lib/crm/types";
 import { ExpensesManager } from "@/components/admin/ExpensesManager";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { RazhodiViz } from "@/components/admin/viz-pari/RazhodiViz";
+import { tekusht } from "@/lib/admin/viz-pari/obshto";
 import { formatMoney } from "@/lib/crm/labels";
 
 export const dynamic = "force-dynamic";
@@ -30,11 +33,13 @@ export default async function ExpensesPage({
         </p>
       </header>
 
+      <Pazi chast="Разходите в графики">{() => <RazhodiViz rows={rows} lichni={initialView === "personal"} mesec={tekusht(new Date())} />}</Pazi>
+
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Hermes добавя разходи от фактурите на доставчиците (счетоводител, хостинг, реклами, GPS хардуер). Ти можеш да добавиш ръчно с „+ Нов разход". Бизнес разходите влизат в печалбата на счетоводното табло; личните покупки се водят отделно.
       </p>
 
-      <ExpensesManager rows={rows} initialView={initialView} />
+      <ExpensesManager key={initialView} rows={rows} initialView={initialView} />
     </div>
   );
 }

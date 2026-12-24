@@ -111,7 +111,7 @@ export default function Page() {
       />
 
       <div data-v2 className={PM_KLAS}>
-        <NavbarV2 tel={IVAILO_KONTAKT} light />
+        <NavbarV2 tel={IVAILO_KONTAKT} light lang="en" />
 
         <main data-v2 id="top" lang="en" className="pmA">
           <section className="v2-section pmA-geroy pmA-meko">
@@ -222,7 +222,7 @@ export default function Page() {
           </section>
         </main>
 
-        <FooterV2 tel={IVAILO_KONTAKT} light />
+        <FooterV2 tel={IVAILO_KONTAKT} light lang="en" />
       </div>
     </>
   );

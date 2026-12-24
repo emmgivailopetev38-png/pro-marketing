@@ -7,10 +7,12 @@ export const display = Literata({
   subsets: ["cyrillic", "latin"],
   variable: "--d-zaglavie",
   display: "swap",
+  preload: false,
 });
 
 export const tekst = Geologica({
   subsets: ["cyrillic", "latin"],
   variable: "--d-tekst",
   display: "swap",
+  preload: false,
 });

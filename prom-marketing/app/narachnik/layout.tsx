@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import { PageSchema } from "@/components/seo/PageSchema";
 import { commissionerPm, montserratPm } from "@/app/v2/shrift";
 import { SITE_URL } from "@/lib/seo/site";
 import { withSocial } from "@/lib/seo/social";
@@ -28,7 +29,6 @@ export const metadata: Metadata = withSocial({
     title: TITLE,
     description: DESCRIPTION,
   },
-  robots: { index: true, follow: true },
 });
 
 export default function NarachnikLayout({ children }: { children: React.ReactNode }) {
@@ -37,6 +37,7 @@ export default function NarachnikLayout({ children }: { children: React.ReactNod
       className={`${montserratPm.variable} ${commissionerPm.variable} nr-doc`}
       style={{ "--nr-ui": "var(--font-pm-text)", "--nr-head": "var(--font-pm)" } as CSSProperties}
     >
+      <PageSchema path="/narachnik" name={TITLE} description={DESCRIPTION} crumb="AI наръчник" />
       {children}
     </div>
   );

@@ -63,12 +63,15 @@ export function ContactDetail({
   photoSrc = null,
   promises = [],
   nowIso,
+  puls,
 }: {
   contact: ContactRow;
   initialActivities: ActivityRow[];
   photoSrc?: string | null;
   promises?: PromiseRow[];
   nowIso?: string;
+  /** „Пулс на клиента“: готова сървърна графика, стои под числата в главата. */
+  puls?: React.ReactNode;
 }) {
   const [stage, setStage] = useState<ContactStage>(contact.stage);
   const [activities, setActivities] = useState<ActivityRow[]>(initialActivities);
@@ -224,6 +227,8 @@ export function ContactDetail({
           />
         </div>
 
+        {puls ? <div className="mb-8">{puls}</div> : null}
+
         {/* Дневникът на връзката */}
         <section
           className="mb-6 rounded-lg border border-[var(--color-border-default)] p-4"
@@ -253,7 +258,7 @@ export function ContactDetail({
         </details>
 
         {/* Timeline header + filters */}
-        <div className="mt-12 mb-4 flex flex-wrap items-baseline justify-between gap-3">
+        <div id="istoriya" className="mt-12 mb-4 flex scroll-mt-20 flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.3em] text-[var(--color-accent-violet)]">
             История · {activities.length} събития
           </h2>

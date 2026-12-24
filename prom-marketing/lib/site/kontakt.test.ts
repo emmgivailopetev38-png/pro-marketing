@@ -92,8 +92,8 @@ describe("телефонът на сайта", () => {
   it("⛔ /targovci, /en и /ivailo-petev подават номера на Ивайло на общата навигация и футъра", () => {
     for (const f of ["app/targovci/page.tsx", "app/en/page.tsx", "app/ivailo-petev/page.tsx"]) {
       const src = readFileSync(path.join(ROOT, f), "utf8");
-      expect(src, f).toMatch(/<NavbarV2 tel=\{IVAILO_KONTAKT\} light \/>/);
-      expect(src, f).toMatch(/<FooterV2 tel=\{IVAILO_KONTAKT\} light \/>/);
+      expect(src, f).toMatch(/<NavbarV2 tel=\{IVAILO_KONTAKT\} light( lang="en")? \/>/);
+      expect(src, f).toMatch(/<FooterV2 tel=\{IVAILO_KONTAKT\} light( lang="en")? \/>/);
       expect(src, f).not.toMatch(SEZER);
     }
     expect(IVAILO_KONTAKT.href).toBe("tel:+359877399963");

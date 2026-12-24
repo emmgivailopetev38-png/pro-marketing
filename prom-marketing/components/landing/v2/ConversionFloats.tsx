@@ -21,6 +21,7 @@ import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { IZHOD_LIID } from "@/lib/leads/zvani-chovek";
 import { LichniDanni } from "./LichniDanni";
 import { SAIT_TEL_HREF, SAIT_TEL_INTL, SAIT_VIBER } from "@/lib/site/kontakt";
+import { zaklyuchiSkrola } from "@/lib/ui/zaklyuchi-skrol";
 
 const EXIT_FLAG = "pm_v2_exit_intent_shown"; // sessionStorage: показвай само веднъж/сесия
 
@@ -110,13 +111,12 @@ export function ConversionFloats() {
     };
     document.addEventListener("keydown", onKey);
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const otklyuchi = zaklyuchiSkrola();
 
     return () => {
       window.clearTimeout(fid);
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      otklyuchi();
       lastFocus.current?.focus?.();
     };
   }, [open, status]);

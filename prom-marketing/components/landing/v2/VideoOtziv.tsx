@@ -8,15 +8,17 @@
    звукът го пуска човекът. Стиловете са .pm-otz* в app/v2/zeleno.css.
 --------------------------------------------------------------------------- */
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Play } from "lucide-react";
 import { track } from "@/lib/analytics/track";
 import type { Karta } from "@/lib/site/otzivi-videa";
 import { nb } from "@/lib/site/tipografia";
+import { useBlizo } from "@/lib/ui/use-blizo";
 
 export function VideoOtziv({ k, location = "hero_otzivi" }: { k: Karta; location?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const blizo = useBlizo(ref);
 
   const play = () => {
     const v = ref.current;
@@ -32,7 +34,9 @@ export function VideoOtziv({ k, location = "hero_otzivi" }: { k: Karta; location
       <div className="pm-otz-media">
         <video
           ref={ref}
-          poster={k.poster}
+          poster={blizo ? k.poster : undefined}
+          // на компютър отзивите са в първия екран: там плакатът идва с HTML-а (ritam.css)
+          style={{ "--pm-plakat": `url("${k.poster}")` } as CSSProperties}
           preload="none"
           playsInline
           controls={playing}

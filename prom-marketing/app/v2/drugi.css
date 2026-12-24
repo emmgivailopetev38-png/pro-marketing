@@ -1,0 +1,147 @@
+/* =====================================================================
+   Вълна 2 · писта „drugi“ (24.12.2026): визуалните ходове по останалите
+   страници (/ivailo-petev, /booking, /otzivi, /ai-reshenia, /uspehi,
+   /automation-audit). Всички класове започват с .dr-; цветовете и
+   шрифтовете са тези на обвивката PM_KLAS (zeleno.css).
+   ===================================================================== */
+
+/* == Бутон в зелено: на един ред има най-много един червен ============ */
+.pm-zeleno .pm-btn.dr-zelen { background: var(--pm-g); }
+.pm-zeleno .pm-btn.dr-zelen:hover,
+.pm-zeleno .pm-btn.dr-zelen:active { background: var(--pm-g-d); }
+
+/* == /ivailo-petev: видеата и кадрите ================================= */
+.dr-filmi { display: grid; gap: 28px; margin: clamp(28px, 3vw, 44px) 0 0; padding: 0; list-style: none; }
+.dr-filmi > li { min-width: 0; }
+.dr-filmi .rk-video { margin: 0; }
+.dr-ai { display: block; margin-top: 2px; font-size: 14px; color: var(--pm-faint); }
+/* Широк екран: първият филм е на цял ред (кадър и текст един до друг),
+   другите два са под него. Така няма празна колона. */
+@media (min-width: 900px) {
+  .dr-filmi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+  .dr-filmi > li:first-child { grid-column: 1 / -1; }
+  .dr-filmi > li:first-child .rk-video { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .dr-filmi > li:first-child figcaption { margin: 0; gap: 12px; font-size: 18px; }
+  .dr-filmi > li:first-child figcaption b { font-size: clamp(24px, 1.2vw + 14px, 32px); line-height: 1.2; }
+}
+
+.dr-kadri { display: grid; gap: 14px; margin: clamp(36px, 4vw, 56px) 0 0; padding: 0; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dr-kadri figure { margin: 0; }
+.dr-kadar { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 16px; background: var(--pm-soft); }
+.dr-kadar img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.dr-kadar span { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); font-family: var(--pm-display); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--pm-ink); }
+.dr-kadri figcaption { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--pm-ink); }
+@media (max-width: 699px) {
+  .dr-kadri { display: flex; overflow-x: auto; margin-inline: -18px; padding: 0 18px 8px; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: thin; scrollbar-color: var(--pm-line) transparent; }
+  .dr-kadri > li { flex: 0 0 64vw; scroll-snap-align: start; }
+}
+
+/* == /booking: часът като линийка и стъпките с линия ================== */
+.dr-sreshta { margin-top: 34px; }
+.dr-lineika { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dr-lineika > li { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; flex: var(--min) 1 0; min-width: 0; min-height: 96px; padding: 10px 6px; border-radius: 8px; background: var(--pm-mark); color: var(--pm-ink); }
+.dr-lineika > li:first-child { border-radius: 16px 8px 8px 16px; }
+.dr-lineika > li:last-child { border-radius: 8px 16px 16px 8px; }
+.dr-lineika > li:nth-child(2) { background: var(--pm-g); color: #fff; }
+.dr-lineika > li:nth-child(3) { background: #a6d6ac; }
+.dr-lineika > li:nth-child(4) { background: var(--pm-dark); color: #fff; }
+.dr-lineika b { font-family: var(--pm-display); font-size: clamp(14px, 2.6vw + 4px, 26px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dr-lineika span { display: none; font-size: 14px; font-weight: 700; line-height: 1.25; }
+@media (min-width: 700px) {
+  .dr-lineika > li { min-height: 118px; padding: 14px 12px; }
+  .dr-lineika span { display: block; }
+}
+.dr-deleniya { position: relative; height: 26px; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--pm-faint); font-variant-numeric: tabular-nums; }
+.dr-deleniya span { position: absolute; top: 0; transform: translateX(-50%); }
+.dr-deleniya span:first-child { transform: none; }
+.dr-deleniya span:last-child { transform: translateX(-100%); white-space: nowrap; }
+
+.dr-stapki { margin: 30px 0 0; padding: 0; list-style: none; }
+.dr-stapki > li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding-bottom: 28px; }
+.dr-stapki > li:last-child { padding-bottom: 0; }
+.dr-stapki > li > b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pm-g); color: #fff; font-family: var(--pm-display); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dr-stapki > li.is-sled > b { background: var(--pm-bg); color: var(--pm-g); box-shadow: inset 0 0 0 3px var(--pm-g); }
+.dr-stapki > li:last-child > i { display: none; }
+.dr-stapki > li:not(:last-child) > i { position: absolute; left: 20px; top: 44px; bottom: 0; width: 4px; background: var(--pm-line); }
+.dr-stapki > li > i::after { content: ""; position: absolute; inset: 0; background: var(--pm-g); transform-origin: 0 0; }
+.dr-stapki h3 { display: flex; align-items: center; min-height: 44px; margin: 0; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.28; color: var(--pm-ink); }
+.dr-stapki p { max-width: 62ch; margin: 4px 0 0; font-size: 16.5px; line-height: 1.62; color: var(--pm-mut); }
+.dr-stapki > li > div { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* body и .v2-scope са с overflow-x: clip (ritam.css), затова view() следи прозореца */
+    .dr-stapki > li > i::after { animation: drChertai linear both; animation-timeline: view(block 0% 40%); animation-range: entry-crossing 0% entry-crossing 100%; }
+  }
+}
+@keyframes drChertai { from { transform: scaleY(0); } to { transform: none; } }
+
+/* == /ai-reshenia: нивата като стълба ================================= */
+.dr-stalba { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dr-stalba > li { display: flex; flex-direction: column; min-width: 0; margin-left: calc(var(--i) * 12px); }
+.dr-stapalo { display: none; }
+.pm-vatreshna .dr-stalba .vc-karta { flex: 1; border-left: 8px solid var(--ton); }
+@media (min-width: 1024px) {
+  .dr-stalba { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .dr-stalba > li { margin-left: 0; padding-top: calc((3 - var(--i)) * 44px); }
+  .pm-vatreshna .dr-stalba .vc-karta { height: auto; padding: 22px 20px; border-left: 1px solid var(--v2-line); border-radius: 16px 16px 0 0; border-bottom: 0; }
+  .pm-vatreshna .dr-stalba .vc-karta.is-glavna { border-left: 2px solid var(--pm-g); }
+  .dr-stalba .pm-btn-sec { width: 100%; padding-inline: 10px; font-size: 16px; }
+  .dr-stapalo { display: flex; align-items: center; justify-content: center; height: calc((var(--i) + 1) * 44px); background: var(--ton); color: var(--ton-tekst); font-family: var(--pm-display); font-size: 24px; font-weight: 800; border-radius: 0 0 6px 6px; }
+}
+
+/* == /uspehi на телефон: двата формата с еднаква височина ============= */
+.dr-video > figure { height: 100%; }
+@media (max-width: 767.98px) {
+  .pb .pb-red.dr-red { align-items: stretch; }
+  /* 4:5 и 9:16 с еднакво високо видео: ширината на 9:16 е 0.5625 / 0.8 от другата */
+  .pb .pb-red.dr-red > .dr-video.is-9x16 { flex-basis: calc(min(74vw, 300px) * 0.703); }
+}
+
+/* == /automation-audit ================================================ */
+.dr-gledame { display: grid; gap: 14px; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+.dr-gledame > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: start; padding: 18px; border: 1px solid var(--pm-line); border-radius: 16px; background: var(--pm-bg); }
+.dr-gledame i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--pm-mark); color: var(--pm-g-d); }
+.dr-gledame h3 { margin: 0; font-family: var(--pm-display); font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+.dr-gledame p { margin: 4px 0 0; font-size: 16px; line-height: 1.55; color: var(--pm-mut); }
+@media (min-width: 700px) { .dr-gledame { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .dr-gledame { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.dr-vreme { display: grid; margin: clamp(28px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+.dr-vreme > li { position: relative; padding: 0 0 28px 30px; }
+.dr-vreme > li:last-child { padding-bottom: 0; }
+.dr-vreme > li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--pm-g); }
+.dr-vreme > li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 24px; bottom: -4px; width: 4px; background: var(--pm-line); }
+.dr-vreme b { display: block; font-family: var(--pm-display); font-size: clamp(24px, 2vw + 16px, 38px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--pm-g); }
+.dr-vreme h3 { margin: 8px 0 0; font-family: var(--pm-display); font-size: 19px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+.dr-vreme p { margin: 6px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--pm-mut); }
+@media (min-width: 900px) {
+  .dr-vreme { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .dr-vreme > li { padding: 34px 0 0; }
+  .dr-vreme > li::before { top: 0; }
+  .dr-vreme > li:not(:last-child)::after { left: 24px; right: -20px; top: 6px; bottom: auto; width: auto; height: 4px; }
+}
+
+.dr-list { margin: 0; border: 1px solid var(--pm-line); border-radius: 16px; background: var(--pm-bg); overflow: hidden; }
+.dr-list table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; color: var(--pm-ink); }
+.dr-list th { padding: 12px 14px; background: var(--pm-dark); color: #fff; font-family: var(--pm-display); font-size: 13px; font-weight: 800; text-align: left; }
+.dr-list th:first-child { width: 52%; }
+.dr-list td { padding: 14px; border-top: 1px solid var(--pm-line); vertical-align: middle; }
+.dr-list td:nth-child(2) i { display: block; width: 100%; max-width: 72px; border-bottom: 2px dashed var(--pm-faint); }
+.dr-list em { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--pm-mark); color: var(--pm-dark); font-style: normal; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.dr-list tr:first-child em { background: var(--pm-g); color: #fff; }
+.dr-list tr:last-child em { background: transparent; border: 1px solid var(--pm-line); color: var(--pm-faint); }
+.dr-list figcaption { padding: 12px 14px; border-top: 1px solid var(--pm-line); background: var(--pm-soft); font-size: 14px; line-height: 1.5; color: var(--pm-mut); }
+@media (max-width: 479px) {
+  .dr-list table { font-size: 14.5px; }
+  .dr-list th, .dr-list td { padding-inline: 9px; }
+}
+
+.dr-koy { display: grid; gap: 16px; margin: clamp(28px, 3vw, 40px) 0 0; }
+@media (min-width: 800px) { .dr-koy { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dr-koy > div { padding: clamp(20px, 2vw, 28px); border-radius: 16px; border: 1px solid var(--pm-line); background: var(--pm-bg); }
+.dr-koy > div.is-da { border: 2px solid var(--pm-g); }
+.dr-koy h3 { margin: 0 0 14px; font-family: var(--pm-display); font-size: 20px; font-weight: 800; line-height: 1.3; color: var(--pm-ink); }
+.dr-koy ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dr-koy li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 16.5px; line-height: 1.55; color: var(--pm-ink); }
+.dr-koy li svg { width: 22px; height: 22px; margin-top: 2px; color: var(--pm-g); }
+.dr-koy .is-ne li svg { color: var(--pm-faint); }

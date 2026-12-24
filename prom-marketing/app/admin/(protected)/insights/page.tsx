@@ -1,6 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { InsightRow } from "@/lib/crm/types";
 import { InsightsBoard } from "@/components/admin/InsightsBoard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { InsightsGrafiki } from "@/components/admin/viz-ekip/InsightsGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +24,15 @@ export default async function InsightsPage() {
         </p>
       </header>
 
+      <Pazi chast="Предложенията в графики">{() => <InsightsGrafiki rows={rows} now={new Date()} />}</Pazi>
+
       <p className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-bg-deep)]/40 px-4 py-3 text-xs text-[var(--color-text-secondary)]">
         💡 Тук Хермес Одиторът (нощем) и седмичният AI одит събират какво да се подобри в целия бизнес — подредено по приоритет. Маркирай „В ход" / „Готова", докато работиш по тях.
       </p>
 
-      <InsightsBoard rows={rows} />
+      <div id="spisak" className="scroll-mt-20">
+        <InsightsBoard rows={rows} />
+      </div>
     </div>
   );
 }

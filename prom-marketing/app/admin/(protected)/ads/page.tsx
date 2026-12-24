@@ -1,4 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ReklamiGrafiki } from "@/components/admin/viz-marketing/ReklamiGrafiki";
+import { lentiPoValuti, reklamenPotok } from "@/lib/admin/viz-marketing/ads";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +88,14 @@ export default async function MetaAdsPage() {
         </div>
       </header>
 
+      {campaigns.length > 0 && (
+        <div className="mb-8">
+          <Pazi chast="Рекламите в графики">
+            {() => <ReklamiGrafiki lenti={lentiPoValuti(campaigns)} potok={reklamenPotok(campaigns)} />}
+          </Pazi>
+        </div>
+      )}
+
       {/* Top stats */}
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
         <StatCard label="Активни кампании" value={`${active.length}`} hint={`+ ${paused.length} паузирани`} color="#35c08c" />
@@ -115,7 +126,7 @@ export default async function MetaAdsPage() {
       </div>
 
       {/* Active campaigns */}
-      <section className="mb-10">
+      <section id="aktivni" className="mb-10 scroll-mt-24">
         <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-bold">
           <span>🟢</span> Активни ({active.length})
         </h2>
@@ -124,7 +135,7 @@ export default async function MetaAdsPage() {
 
       {/* Paused campaigns */}
       {paused.length > 0 && (
-        <section>
+        <section id="pauzirani" className="scroll-mt-24">
           <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-bold">
             <span>⏸️</span> Паузирани ({paused.length})
           </h2>

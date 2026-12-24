@@ -2,6 +2,10 @@ import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/service";
 import { STAGE_COLOR, STAGE_LABEL, type ContactRow } from "@/lib/contacts/types";
 import { izvorEtiket } from "@/lib/leads/produkt";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { NoviSektsia } from "@/components/admin/viz-rabota/LiidoveSektsii";
+import { noviPoDni } from "@/lib/admin/viz-rabota/liidove";
+import { dnesNomer } from "@/lib/admin/viz-rabota/obshto";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +75,10 @@ export default async function NewLeadsPage() {
           <p className="text-2xl font-bold text-[#e5c069]">{enriched.length}</p>
         </div>
       </header>
+
+      <div className="mb-8">
+        <Pazi chast="Новите лийдове по дни">{() => <NoviSektsia danni={noviPoDni(leads, dnesNomer(new Date(nowMs)), sevenDaysAgo)} />}</Pazi>
+      </div>
 
       {today.length > 0 && (
         <Section title="🔥 Днес" count={today.length} color="#e5c069" leads={today} />

@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Новият /admin · „Реката“ · обвивката на собственика (24.12.2026)
+   components/admin/obvivka/*. Само новите имена (--adm-*), за да е същата и около
+   тъмните острови, където старите променливи остават старите.
+   ========================================================================== */
+
+.adm3 :is(.obv-menu, .obv-lenta, .obv-mgore, .obv-mdolu) {
+  font-family: var(--font-adm), system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--adm-tekst);
+}
+.adm3 :is(.obv-menu, .obv-lenta, .obv-mgore, .obv-mdolu) :is(a, button, summary):focus-visible { outline: 3px solid var(--adm-akcent); outline-offset: 2px; border-radius: 8px; }
+.adm3 .obv-i { width: 18px; height: 18px; flex: none; }
+
+/* ---------- менюто ---------- */
+.adm3 .obv-menu {
+  position: fixed; inset: 0 auto 0 0; z-index: 30;
+  display: flex; flex-direction: column;
+  width: 236px; padding: 16px 0 12px 14px;
+  background: var(--adm-platno);
+}
+.adm3 .obv-znak { display: inline-flex; align-items: center; gap: 9px; padding: 2px 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--adm-tekst); white-space: nowrap; }
+.adm3 .obv-znak b { font-weight: 700; color: var(--adm-akcent); }
+.adm3 .obv-znak svg { width: 34px; height: 34px; }
+/* истинският знак, в цветовете на реката: водата расте към злато */
+.adm3 .obv-znak stop { stop-color: var(--adm-akcent); }
+.adm3 .obv-znak g + g rect { fill: var(--reka-2); }
+.adm3 .obv-znak g + g rect + rect { fill: var(--reka-3); }
+.adm3 .obv-znak g + g rect + rect + rect { fill: var(--viz-zlato-linia); }
+.adm3 .obv-menu-gore { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 14px 0; }
+.adm3 .obv-zatvori { display: none; }
+
+.adm3 .obv-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 24px 0; scrollbar-width: thin; scrollbar-color: var(--adm-povdignato) transparent; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.adm3 .obv-grupa { margin-bottom: 2px; }
+.adm3 .obv-grupa > summary { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 10px; border-radius: 8px; list-style: none; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--adm-tekst-2); }
+.adm3 .obv-grupa > summary::-webkit-details-marker { display: none; }
+.adm3 .obv-grupa > summary .obv-i { width: 15px; height: 15px; color: var(--adm-tekst-3); transition: transform 0.16s ease; }
+.adm3 .obv-grupa[open] > summary .obv-i { transform: rotate(90deg); }
+.adm3 .obv-grupa ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.adm3 .obv-grupa a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 8px; font-size: 15px; color: var(--adm-tekst-2); text-decoration: none; }
+.adm3 .obv-grupa a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm3 .obv-grupa a .obv-i { color: var(--adm-tekst-3); }
+.adm3 .obv-grupa a[aria-current] { background: var(--adm-povdignato); color: var(--adm-tekst); font-weight: 600; }
+.adm3 .obv-grupa a[aria-current] .obv-i { color: var(--adm-akcent); }
+.adm3 .obv-grupa a[aria-current]::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--adm-akcent); }
+.adm3 .obv-dolu { display: grid; gap: 2px; padding: 10px 10px 0 0; }
+.adm3 .obv-dolu p { margin: 0; padding: 0 10px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--adm-tekst-3); }
+.adm3 .obv-dolu button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; font-size: 15px; text-align: left; color: var(--adm-tekst-2); cursor: pointer; }
+@media (hover: hover) {
+  .adm3 .obv-grupa > summary:hover,
+  .adm3 .obv-grupa a:not([aria-current]):hover,
+  .adm3 .obv-dolu button:hover { background: var(--adm-panel); color: var(--adm-tekst); }
+}
+
+/* ---------- дясната част и горната лента ---------- */
+.adm3 .obv-glavno { min-width: 0; padding-left: 236px; }
+.adm3 .obv-lenta { position: relative; z-index: 20; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 28px; background: var(--adm-platno); }
+.adm3 .obv-data { margin: 0 auto 0 0; font-size: 15px; color: var(--adm-tekst-2); }
+.adm3 .obv-data b { font-weight: 600; color: var(--adm-tekst); }
+.adm3 .obv-tarsi { display: flex; align-items: center; gap: 10px; width: min(340px, 34vw); height: 40px; padding: 0 8px 0 12px; border-radius: 10px; background: var(--adm-panel); box-shadow: inset 0 0 0 1px var(--adm-linia); font-size: 15px; color: var(--adm-tekst-3); cursor: pointer; }
+.adm3 .obv-tarsi span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm3 .obv-tarsi kbd { padding: 2px 7px; border-radius: 6px; background: var(--adm-platno); font: 600 13px/1.4 var(--font-adm), system-ui, sans-serif; color: var(--adm-tekst-2); }
+.adm3 .obv-tarsi:hover { background: var(--adm-povdignato); }
+.adm3 .obv-nov { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: var(--adm-deistvie); font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--adm-na-deistvie); cursor: pointer; }
+.adm3 .obv-nov:hover { background: var(--adm-deistvie-hover); }
+
+/* платното: на остров старата тъмна сцена заема целия екран под лентата */
+.adm3 .obv-platno { min-height: calc(100dvh - 60px); overflow-x: clip; }
+
+.adm3 .obv-mgore,
+.adm3 .obv-mdolu { display: none; }
+.adm3 .obv-pokriv { position: fixed; inset: 0; z-index: 64; background: var(--adm-shvarc); opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease; }
+
+/* ---------- помощникът долу вдясно ---------- */
+.adm3 .obv-pomoshtnik > button { bottom: 20px; right: 20px; width: 48px; height: 48px; border: 1px solid var(--adm-linia-silna); background: var(--adm-povdignato); box-shadow: var(--adm-senka); font-size: 22px; color: var(--adm-tekst); }
+.adm3 .obv-pomoshtnik > button:hover { transform: none; background: var(--adm-posochvane); }
+.adm3 .obv-pomoshtnik [class*="bg-gradient-to-br"]:not(button) { background: var(--adm-povdignato); }
+/* широк екран: тясна дръжка в полето вдясно (28 px), така че не стои върху бутон или колона */
+@media (min-width: 1100px) {
+  .adm3 .obv-pomoshtnik > button { right: 0; width: 26px; height: 52px; border-right: 0; border-radius: 12px 0 0 12px; font-size: 15px; }
+}
+/* между телефона и широкия екран той е над съдържанието: последният ред се превърта над него */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .adm3:not(:has(.cc-stage)) .obv-platno { padding-bottom: 40px; }
+}
+
+/* ---------- телефон и тесен екран ---------- */
+@media (max-width: 899px) {
+  .adm3 .obv-glavno { padding-left: 0; }
+  .adm3 .obv-lenta { display: none; }
+  .adm3 .obv-pokriv[data-otvoren="true"] { opacity: 1; visibility: visible; }
+
+  .adm3 .obv-menu { z-index: 65; width: min(310px, 88vw); padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)) 12px; background: var(--adm-panel); transform: translateX(-102%); visibility: hidden; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.24s; }
+  .adm3 .obv-menu[data-otvoren="true"] { transform: none; visibility: visible; box-shadow: var(--adm-senka); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .adm3 .obv-zatvori { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--adm-tekst-2); }
+  .adm3 .obv-grupa > summary { min-height: 44px; font-size: 16px; }
+  .adm3 .obv-grupa a { min-height: 44px; font-size: 16px; }
+  .adm3 .obv-dolu button { min-height: 44px; font-size: 16px; }
+
+  .adm3 .obv-mgore { position: relative; z-index: 20; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 12px 0 6px; background: var(--adm-platno); }
+  .adm3 .obv-mgore > a { margin-right: auto; }
+  .adm3 .obv-ikona { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--adm-tekst-2); }
+  .adm3 .obv-mgore .obv-nov { width: 44px; height: 44px; padding: 0; }
+
+  .adm3 .obv-mdolu { position: fixed; inset: auto 0 0 0; z-index: 45; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--adm-panel); box-shadow: 0 -1px 0 var(--adm-linia); }
+  .adm3 .obv-mdolu :is(a, button) { display: grid; justify-items: center; gap: 3px; padding: 7px 0 5px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--adm-tekst-2); }
+  .adm3 .obv-mdolu .obv-i { width: 22px; height: 22px; }
+  .adm3 .obv-mdolu [aria-current] { background: var(--adm-povdignato); color: var(--adm-akcent); }
+
+  .adm3 .obv-platno { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  .adm3 .obv-pomoshtnik > button { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm3 .obv-menu, .adm3 .obv-pokriv, .adm3 .obv-grupa > summary .obv-i { transition: none; }
+}
+@media print {
+  .adm3 :is(.obv-menu, .obv-lenta, .obv-mgore, .obv-mdolu, .obv-pomoshtnik) { display: none; }
+  .adm3 .obv-glavno { padding-left: 0; }
+}

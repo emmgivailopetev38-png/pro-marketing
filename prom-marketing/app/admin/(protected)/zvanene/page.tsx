@@ -2,6 +2,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
 import { ZV_ACTIVITY_TYPES, classify, type ZvAct, type ZvContact, type ZvRow } from "@/lib/zvanene/rules";
 import { ZvaneneList } from "@/components/admin/ZvaneneList";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { ZvaneneSektsia } from "@/components/admin/viz-rabota/EkipSektsii";
+import { obazhdaniya } from "@/lib/admin/viz-rabota/zvanene";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +68,8 @@ export default async function ZvanenePage() {
           </p>
           {error ? <p className="mt-2 text-sm text-rose-300">⚠️ Част от данните не се заредиха: {error}</p> : null}
         </header>
+
+        <Pazi chast="Обажданията по дни">{() => <ZvaneneSektsia danni={obazhdaniya(acts.rows, now)} />}</Pazi>
 
         <ZvaneneList rows={rows} />
       </div>

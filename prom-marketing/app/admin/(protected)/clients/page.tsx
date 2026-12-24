@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ClientsTable } from "@/components/admin/clients/ClientsTable";
+import { etapOtAdres } from "@/lib/admin/viz-rabota/klienti";
 import type { ContactRow } from "@/lib/contacts/types";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +10,10 @@ export const dynamic = "force-dynamic";
 export default async function ClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; stage?: string | string[] }>;
 }) {
-  const { view } = await searchParams;
+  const { view, stage } = await searchParams;
+  const etap = etapOtAdres(stage);
   // Default: всички контакти (по-полезно за CRM преглед). 'emailed' филтрира само тези с изпратен имейл.
   const showAll = view !== "emailed";
 
@@ -78,7 +80,8 @@ export default async function ClientsPage({
           </div>
         )}
 
-        <ClientsTable initialRows={rows} />
+        {/* key: смяната на изгледа или етапа в адреса започва списъка отначало, иначе старият филтър и редове остават. */}
+        <ClientsTable key={`${showAll}-${etap}`} initialRows={rows} nachalenEtap={etap} nowIso={new Date().toISOString()} samoSImeil={!showAll} />
       </div>
     </div>
   );

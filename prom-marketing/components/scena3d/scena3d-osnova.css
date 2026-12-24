@@ -30,13 +30,21 @@
 }
 
 /* ---- кога се движи: само в кадър --------------------------------------
-   Извън кадъра анимациите са махнати: сцената стои в крайния си кадър
-   (не празна) и не товари браузъра; при влизане тръгват отначало. */
-.s3[data-s3-nabl]:not([data-v-kadar]),
-.s3[data-s3-nabl]:not([data-v-kadar]) *,
-.s3[data-s3-nabl]:not([data-v-kadar]) *::before,
-.s3[data-s3-nabl]:not([data-v-kadar]) *::after {
+   Докато човек не е стигнал до сцената, анимациите са махнати: тя стои в
+   крайния си кадър (не празна). При първото влизане се строи веднъж
+   (data-s3-stroi остава завинаги). Излезе ли от екрана, движението спира на
+   място и после продължава оттам: готовият макет не се строи втори път. */
+.s3[data-s3-nabl]:not([data-s3-stroi]),
+.s3[data-s3-nabl]:not([data-s3-stroi]) *,
+.s3[data-s3-nabl]:not([data-s3-stroi]) *::before,
+.s3[data-s3-nabl]:not([data-s3-stroi]) *::after {
   animation: none !important;
+}
+.s3[data-s3-stroi]:not([data-v-kadar]),
+.s3[data-s3-stroi]:not([data-v-kadar]) *,
+.s3[data-s3-stroi]:not([data-v-kadar]) *::before,
+.s3[data-s3-stroi]:not([data-v-kadar]) *::after {
+  animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .s3,

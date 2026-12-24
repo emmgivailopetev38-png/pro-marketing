@@ -28,6 +28,8 @@ export interface PariOverview {
   upcoming: Upcoming[];
   signals: Signal[];
   movements: Movement[];
+  /** true = някоя от заявките върна грешка: празният списък не значи „няма“. */
+  greshka?: boolean;
 }
 
 const NUM_DEBT = ["original_amount", "balance", "credit_limit", "installment", "interest_rate"] as const;
@@ -42,7 +44,7 @@ export async function loadPari(monthsBack = 6, now: Date = new Date()): Promise<
   const sb = createServiceClient();
   const today = now.toISOString().slice(0, 10);
   const months = lastMonths(monthsBack, now);
-  const [{ data: debts }, { data: mov }] = await Promise.all([
+  const [{ data: debts, error: debtsError }, { data: mov, error: movError }] = await Promise.all([
     sb.from("debts").select("*").neq("status", "closed").order("direction").order("owner").order("balance", { ascending: false, nullsFirst: false }),
     sb.from("cash_movements").select("*").gte("occurred_on", `${months[0]}-01`).order("occurred_on", { ascending: false }).limit(5000),
   ]);
@@ -57,6 +59,7 @@ export async function loadPari(monthsBack = 6, now: Date = new Date()): Promise<
     upcoming: upcomingPayments(debtRows, today, 31),
     signals: optimizationSignals(debtRows, movements, today),
     movements,
+    ...(debtsError || movError ? { greshka: true } : {}),
   };
 }
 

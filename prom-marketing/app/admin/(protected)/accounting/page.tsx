@@ -2,6 +2,9 @@ import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { InvoiceRow, PaymentRow } from "@/lib/crm/types";
 import { KpiCard } from "@/components/admin/KpiCard";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { SchetovodnoViz } from "@/components/admin/viz-pari/SchetovodnoViz";
+import { tekusht } from "@/lib/admin/viz-pari/obshto";
 import { INVOICE_STATUS_COLOR, INVOICE_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatMoney, formatDate } from "@/lib/crm/labels";
 import {
   computeAccountingMetrics,
@@ -153,6 +156,17 @@ export default async function AccountingPage({
           })}
         </div>
       </header>
+
+      <Pazi chast="Парите за месеца">
+        {() => (
+          <SchetovodnoViz
+            invoices={invoices as unknown as InvoiceLike[]}
+            payments={payments as unknown as PaymentLike[]}
+            expenses={(exp ?? []) as unknown as ExpenseLike[]}
+            mesec={tekusht(now)}
+          />
+        )}
+      </Pazi>
 
       {/* Requires attention */}
       {attention > 0 && (

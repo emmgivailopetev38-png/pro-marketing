@@ -1,26 +1,20 @@
 "use client";
 /* =====================================================================
    FAQV2 — "2050" redesign of components/landing/FAQ.tsx.
-   Same seven Q&A pairs (texts preserved 1:1), the same Radix accordion
-   interactivity (type="single" collapsible) — only reskinned to the
-   "Luminescent Depth" language via v2-* classes.
+   Въпросите са native <details>/<summary>, а не Radix акордеон: той не
+   слагаше затворените отговори в HTML-а и ботовете без JavaScript (AI
+   търсачките) не ги виждаха, макар че са в FAQPage схемата (24.12.2026).
+   Поведението е същото: един клик отваря, втори затваря, отворен е най-много
+   един (общото `name` на <details>).
 
-   "use client" because the Radix Accordion is interactive (open/close
-   state). Each item is a depth-glass card with a rotating conic neon
-   edge (alternating cyan / violet); the header carries a holographic
-   title and a NeuralCore as the signature centerpiece. A lightweight
-   IntersectionObserver toggles `.is-in` on the .v2-reveal nodes
-   (matches the PainPointsV2 pattern).
+   "use client" заради IntersectionObserver-а за `.is-in` на .v2-reveal
+   възлите (като в PainPointsV2) и `data-state`, по който zhivo.css
+   оцветява отворената карта.
 
    No currency strings present → nothing to convert.
    ===================================================================== */
-import { type ReactNode, useEffect } from "react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { type ReactNode, type SyntheticEvent, useEffect } from "react";
+import { ChevronDown } from "lucide-react";
 import { HOME_FAQ } from "@/lib/seo/home-content";
 import { nb } from "@/lib/site/tipografia";
 
@@ -30,9 +24,17 @@ import { nb } from "@/lib/site/tipografia";
    между маркиране и видим текст е нарушение, не дребна грешка. */
 const QA = HOME_FAQ;
 
+/* Картата чете състоянието си от data-state (zhivo.css), както при акордеона. */
+const sverSastoyanieto = (d: HTMLDetailsElement) => {
+  d.dataset.state = d.open ? "open" : "closed";
+};
+const priPrevklyuchvane = (e: SyntheticEvent<HTMLDetailsElement>) => sverSastoyanieto(e.currentTarget);
+
 export function FAQV2({ scena }: { scena?: ReactNode }) {
   // Lightweight reveal: toggle .is-in on .v2-reveal nodes as they enter.
   useEffect(() => {
+    // Отворено преди да се зареди JavaScript-ът: догонваме.
+    document.querySelectorAll<HTMLDetailsElement>(".v2-faq details").forEach(sverSastoyanieto);
     if (typeof IntersectionObserver === "undefined") return;
     const nodes = document.querySelectorAll<HTMLElement>(".v2-faq .v2-reveal");
     const io = new IntersectionObserver(
@@ -81,7 +83,7 @@ export function FAQV2({ scena }: { scena?: ReactNode }) {
             </div>
           </div>
 
-          <Accordion type="single" collapsible className="mt-10 space-y-3">
+          <div className="mt-10 space-y-3">
             {QA.map((item, i) => {
               // alternate the conic-edge hue: cyan / violet
               const hue = i % 2 === 0 ? "var(--v2-cyan)" : "var(--v2-violet)";
@@ -91,28 +93,37 @@ export function FAQV2({ scena }: { scena?: ReactNode }) {
                   className="v2-reveal"
                   style={{ ["--d" as string]: `${i * 0.05}s` }}
                 >
-                  <AccordionItem
-                    value={`item-${i}`}
-                    className="v2-card v2-glow border-0 px-5 py-0"
+                  {/* Плавното отваряне е само където браузърът го може
+                      (::details-content); другаде се отваря веднага. */}
+                  <details
+                    name="vaprosi-nachalo"
+                    data-state="closed"
+                    onToggle={priPrevklyuchvane}
+                    className="group v2-card v2-glow border-0 px-5 py-0 [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:[transition:height_0.2s_ease-out,content-visibility_0.2s_allow-discrete] [&[open]::details-content]:h-auto motion-reduce:[&::details-content]:[transition:none]"
                     style={{ ["--v2-c" as string]: hue }}
                   >
-                    <AccordionTrigger
-                      className="py-5 text-left text-lg font-semibold hover:no-underline"
-                      style={{ fontFamily: "var(--v2-font-display)", color: "var(--v2-ink)" }}
-                    >
-                      {nb(item.q)}
-                    </AccordionTrigger>
-                    <AccordionContent
-                      className="pb-5 text-[0.95rem] leading-relaxed"
-                      style={{ color: "var(--v2-muted)" }}
-                    >
+                    <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 text-left outline-none [&::-webkit-details-marker]:hidden">
+                      <h3 className="m-0 flex-1">
+                        <span
+                          className="block text-lg font-semibold"
+                          style={{ fontFamily: "var(--v2-font-display)", color: "var(--v2-ink)" }}
+                        >
+                          {nb(item.q)}
+                        </span>
+                      </h3>
+                      <ChevronDown
+                        aria-hidden
+                        className="pointer-events-none size-5 shrink-0 translate-y-0.5 text-[var(--pm-g)] transition-transform duration-200 group-open:rotate-180"
+                      />
+                    </summary>
+                    <div className="pb-5 text-[0.95rem] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
                       {nb(item.a)}
-                    </AccordionContent>
-                  </AccordionItem>
+                    </div>
+                  </details>
                 </div>
               );
             })}
-          </Accordion>
+          </div>
         </div>
       </div>
     </section>

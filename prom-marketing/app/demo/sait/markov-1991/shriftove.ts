@@ -6,6 +6,7 @@ export const zaglavie = Yeseva_One({
   weight: "400",
   variable: "--m-zaglavie",
   display: "swap",
+  preload: false,
 });
 
 export const etiket = Oswald({
@@ -13,6 +14,7 @@ export const etiket = Oswald({
   weight: ["400", "500", "600"],
   variable: "--m-etiket",
   display: "swap",
+  preload: false,
 });
 
 export const tekst = Onest({
@@ -20,6 +22,7 @@ export const tekst = Onest({
   weight: ["400", "500", "600", "700"],
   variable: "--m-tekst",
   display: "swap",
+  preload: false,
 });
 
 export const shriftKlasove = `${zaglavie.variable} ${etiket.variable} ${tekst.variable}`;

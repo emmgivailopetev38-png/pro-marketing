@@ -1,11 +1,12 @@
 import { PageSchema } from "@/components/seo/PageSchema";
+import { withSocial } from "@/lib/seo/social";
 
-export const metadata = {
+export const metadata = withSocial({
   alternates: { canonical: "/usloviya-kursove" },
   title: "Общи условия за онлайн курсове и обучения",
   description:
     "Условия за покупка на онлайн курсове и менторски програми: цени, плащане, право на отказ и гаранция за връщане на парите.",
-};
+});
 
 const updatedAt = "6 юли 2026 г.";
 

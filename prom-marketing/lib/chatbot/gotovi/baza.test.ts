@@ -54,7 +54,9 @@ function imaStranica(put: string): boolean {
   const chasti = put.split("/").filter(Boolean);
   if (existsSync(path.join(KOREN, "app", ...chasti, "page.tsx")) || existsSync(path.join(KOREN, "app/(legal)", ...chasti, "page.tsx"))) return true;
   if (chasti[0] !== "rakovodstva" || chasti.length !== 2) return false;
-  return readFileSync(path.join(KOREN, "lib/seo/guides.ts"), "utf8").includes(`slug: "${chasti[1]}"`);
+  // ръководствата са по един файл в lib/seo/rakovodstva, а guides.ts само ги събира
+  const fayl = path.join(KOREN, "lib/seo/rakovodstva", `${chasti[1]}.ts`);
+  return readFileSync(existsSync(fayl) ? fayl : path.join(KOREN, "lib/seo/guides.ts"), "utf8").includes(`slug: "${chasti[1]}"`);
 }
 
 describe("строеж на базата", () => {

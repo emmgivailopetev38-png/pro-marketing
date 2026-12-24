@@ -4,6 +4,7 @@
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import "../../v2/v2-design.css";
+import { PRIZIV } from "@/lib/site/priziv";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
@@ -85,9 +86,9 @@ export function Zapishi() {
     <section className="v2-section">
       <div className="v2-wrap">
         <div className="pm-tamno pb-panel">
-          <p className="v2-sub">Безплатен разговор за процесите във фирмата ти и какво от тях може да поеме AI.</p>
-          <Link href={`/booking?v=${SRESHTI_V}`} className="v2-btn v2-btn-primary is-lg">
-            Избери си час · 60 минути <span className="v2-arrow">→</span>
+          <p className="v2-sub">{PRIZIV.obeshtanie}. Минаваме през процесите ти и казваме какво от тях може да поеме AI.</p>
+          <Link href={`/booking?v=${SRESHTI_V}`} className="v2-btn v2-btn-primary is-lg max-sm:whitespace-nowrap max-sm:!px-3 max-[389px]:!text-[14px]">
+            {PRIZIV.buton} <span className="v2-arrow max-sm:hidden">→</span>
           </Link>
         </div>
       </div>

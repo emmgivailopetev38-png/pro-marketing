@@ -6,6 +6,7 @@ export const display = Unbounded({
   weight: ["500", "700"],
   variable: "--f-display",
   display: "swap",
+  preload: false,
 });
 
 export const tekst = Golos_Text({
@@ -13,4 +14,5 @@ export const tekst = Golos_Text({
   weight: ["400", "500", "600", "700"],
   variable: "--f-tekst",
   display: "swap",
+  preload: false,
 });

@@ -132,7 +132,7 @@ export function ProjectsManager({
           const pt = tasksByProject.get(p.id) ?? [];
           const doneCount = pt.filter((t) => t.status === "done").length;
           return (
-            <section key={p.id} className="cc-panel p-5" style={{ ["--cc" as string]: PROJECT_STATUS_COLOR[p.status] }}>
+            <section key={p.id} id={`proekt-${p.id}`} className="cc-panel scroll-mt-20 p-5" style={{ ["--cc" as string]: PROJECT_STATUS_COLOR[p.status] }}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-display text-base font-semibold text-[var(--color-text-primary)]">{p.title}</h3>
@@ -193,7 +193,7 @@ export function ProjectsManager({
               </form>
 
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <form action={setProjectServiceAction} className="flex items-center gap-2">
+                <form action={setProjectServiceAction} className="flex min-w-0 max-w-full items-center gap-2">
                   <input type="hidden" name="project_id" value={p.id} />
                   <input type="hidden" name="started_at" value={p.started_at ?? ""} />
                   <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--color-text-tertiary)]">вид</span>
@@ -201,7 +201,7 @@ export function ProjectsManager({
                     name="service_type"
                     defaultValue={p.service_type ?? ""}
                     onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                    className="rounded-md border border-white/10 bg-black/30 px-2 py-1 text-[11px] text-[var(--color-text-secondary)] outline-none"
+                    className="min-w-0 rounded-md border border-white/10 bg-black/30 px-2 py-1 text-[11px] text-[var(--color-text-secondary)] outline-none"
                   >
                     <option value="">—</option>
                     {SERVICE_TYPES.map((t) => (
@@ -211,7 +211,7 @@ export function ProjectsManager({
                     ))}
                   </select>
                   {p.service_type && pt.length === 0 && (
-                    <button type="submit" name="with_tasks" value="1" className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-[var(--color-accent-cyan)]">
+                    <button type="submit" name="with_tasks" value="1" className="shrink-0 rounded-md border border-white/10 px-2 py-1 text-[11px] text-[var(--color-accent-cyan)]">
                       + чеклист ({SERVICE_TEMPLATES[p.service_type as ServiceType]?.length ?? 0})
                     </button>
                   )}

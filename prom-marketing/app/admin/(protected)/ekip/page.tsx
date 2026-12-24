@@ -8,6 +8,8 @@ import { intakePool } from "@/lib/team/routing-rules";
 import { TEAM_MODULE_HREF, TEAM_MODULE_LABEL } from "@/lib/team/types";
 import { navFor } from "@/lib/team/roles";
 import { rotationPool } from "@/lib/team/routing-rules";
+import { Pazi } from "@/components/admin/predpazitel/Pazi";
+import { EkipGrafiki } from "@/components/admin/viz-ekip/EkipGrafiki";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,8 @@ export default async function EkipAdminPage() {
             <Link href="/admin/materiali" className="cc-btn">📚 Материали</Link>
           </div>
         </header>
+
+        <Pazi chast="Екипът в графики">{() => <EkipGrafiki members={members} taskCounts={taskCounts} pool={pool} intake={intake} />}</Pazi>
 
         <section className="grid gap-3 md:grid-cols-3">
           {members

@@ -1,11 +1,13 @@
 "use client";
 
-/* Бутонът „Избери час“, който се залепва долу на телефона, щом човекът
-   превърти след героя, и се скрива над последния призив (да не са два). */
+/* Бутонът за консултация, който се залепва долу на телефона, щом човекът
+   превърти след героя, и се скрива над последния призив (да не са два).
+   Надписът идва от общия призив (lib/site/priziv.ts). */
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics/track";
+import { PRIZIV } from "@/lib/site/priziv";
 
 export function LepkavButon({ href, skriiNad }: { href: string; skriiNad: string }) {
   const [vidim, setVidim] = useState(false);
@@ -43,7 +45,7 @@ export function LepkavButon({ href, skriiNad }: { href: string; skriiNad: string
         className="v2-btn v2-btn-primary w-full justify-center"
         style={{ minHeight: 52 }}
       >
-        Избери час · 60 минути <span className="v2-arrow">→</span>
+        {PRIZIV.butonKas} <span className="v2-arrow">→</span>
       </Link>
     </div>
   );

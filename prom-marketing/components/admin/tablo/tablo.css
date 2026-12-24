@@ -1,0 +1,255 @@
+/* ==========================================================================
+   Таблото на /admin („Реката“). Само подредба и дребните части: фигурите са от
+   комплекта (.viz-, .reka-, .lenta-, .zatam-). Цветовете идват от токените.
+   ========================================================================== */
+.tbl { display: grid; gap: 12px; min-width: 0; font-variant-numeric: tabular-nums lining-nums; color: var(--adm-tekst); }
+.tbl > * { min-width: 0; }
+.tbl p { margin: 0; }
+.tbl :is(a, summary, button):focus-visible { outline: 3px solid var(--adm-akcent); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- общи части ---------- */
+.tbl .tbl-h2 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--adm-tekst); }
+.tbl .tbl-h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--adm-tekst); text-wrap: balance; }
+.tbl-sekcia { display: grid; gap: 8px; margin-top: 8px; min-width: 0; }
+.tbl-sekcia > * { min-width: 0; }
+.tbl-sekcia-glava, .tbl-glava { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.tbl-sekcia-glava { min-height: 32px; }
+.tbl .tbl-vrazka { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; font-size: 14px; font-weight: 600; color: var(--adm-akcent); text-decoration: none; white-space: nowrap; }
+.tbl .tbl-vrazka:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tbl-drebno { font-size: 14px; line-height: 1.4; color: var(--adm-tekst-2); }
+.tbl-sredata { text-align: center; }
+.tbl .tbl-prazno { margin-top: 12px; padding: 18px 16px; border: 1.5px dashed var(--adm-linia-silna); border-radius: 12px; text-align: center; font-size: 15px; color: var(--adm-tekst-2); }
+.tbl-mrezha { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.tbl-mrezha > * { grid-column: span 12; min-width: 0; }
+.tbl-dve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+
+/* малките числа в ред */
+.tbl-red { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 14px 20px; }
+.tbl-chislo { display: block; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--adm-tekst-2); text-decoration: none; }
+.tbl-chislo > * { display: block; }
+.tbl-chislo-ime { font-weight: 600; }
+.tbl-chislo > .tbl-chislo-red { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.tbl-chislo-red > b { font-size: 28px; line-height: 1.15; color: var(--adm-tekst); white-space: nowrap; }
+.tbl-chislo > small { font-size: 13px; line-height: 1.35; color: var(--adm-tekst-2); }
+.tbl a.tbl-chislo:hover .tbl-chislo-ime { color: var(--adm-akcent); text-decoration: underline; text-underline-offset: 3px; }
+.tbl [data-ton="zlato"] { color: var(--adm-zlato-tekst); }
+.tbl [data-ton="trevoga"], .tbl [data-losho] { color: var(--adm-trevoga-tekst); }
+.tbl-chislo .tbl-promyana, .tbl-promyana { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--adm-tekst-2); }
+.tbl-promyana[data-dobre="da"] { color: var(--adm-ok); }
+.tbl-promyana[data-dobre="ne"] { color: var(--adm-trevoga-tekst); }
+
+/* ---------- героят ---------- */
+.tbl-geroy { position: relative; min-width: 0; }
+.tbl .tbl-h1 { margin: 0; font-size: 44px; line-height: 1.08; font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+.tbl-geroy-tekst > p { margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--adm-tekst-2); text-wrap: pretty; }
+.tbl-geroy .viz-ramka, /* не се ли зареди реката, предпазителят е на нейно място */ .tbl-geroy > [role="status"] { margin-top: 14px; }
+
+/* ---------- пултът ---------- */
+.tbl .tbl-pult { display: grid; grid-template-columns: 278px minmax(0, 1fr) 360px; padding: 16px 0; }
+.tbl-pult > section { min-width: 0; padding: 0 18px; }
+.tbl-pult > section + section { border-left: 1px solid var(--adm-linia); }
+/* около орбитата в рисунката има празно поле; прибира се, за да е пултът нисък */
+.tbl-pult-cel .zatam { margin-top: -10px; }
+.tbl-pult-cel .zatam svg { margin-bottom: -14px; }
+.tbl-pult-den .viz-pole { margin-top: 8px; }
+/* името на минала среща минава пред чертата „сега“ върху плътен фон; сянката на миналото е най-отгоре, за да не личи подложката */
+.tbl .viz-den-sreshta[data-minala] { z-index: 4; }
+.tbl .viz-den-sreshta[data-minala] > :is(b, span, small) { width: fit-content; max-width: 100%; padding-right: 4px; background: var(--viz-fon); }
+.tbl .viz-den-minalo { z-index: 5; pointer-events: none; }
+.tbl-den-krak { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; }
+.tbl-den-krak > details { margin: 0; }
+.tbl-den-krak > details[open] { flex: 1 1 100%; }
+.tbl-oshte { margin-top: 10px; }
+.tbl-oshte > summary, .tbl-sgunato > summary { list-style: none; cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.tbl-oshte > summary { min-height: 36px; font-size: 14px; font-weight: 600; }
+.tbl-oshte > summary > span + span::before { content: "· "; color: var(--adm-tekst-2); }
+.tbl summary::-webkit-details-marker { display: none; }
+.tbl summary > svg { flex: none; color: var(--adm-tekst-2); transform: rotate(-90deg); transition: transform 0.14s ease; }
+.tbl details[open] > summary > svg { transform: none; }
+.tbl summary:hover { color: var(--adm-akcent); }
+.tbl-oshte-telo { padding-top: 4px; }
+.tbl .tbl-oshte-telo h3 { margin: 10px 0 2px; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--adm-tekst-2); }
+.tbl-spisak { list-style: none; margin: 0; padding: 0; }
+.tbl-spisak li { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--adm-linia); font-size: 14px; }
+.tbl-spisak li > a:first-child { flex: 1; min-width: 0; padding: 5px 0; color: var(--adm-tekst); text-decoration: none; }
+.tbl-spisak li > a:first-child:hover b { color: var(--adm-akcent); }
+.tbl-spisak :is(b, small) { display: block; overflow-wrap: anywhere; }
+.tbl-spisak b { font-size: 15px; font-weight: 600; }
+.tbl-spisak small { font-size: 13px; color: var(--adm-tekst-2); }
+.tbl-spisak li > span { flex: none; font-weight: 600; }
+
+.tbl-purvo { list-style: none; margin: 6px 0 0; padding: 0; }
+.tbl-purvo > li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 3px 0; }
+.tbl-purvo > li + li { border-top: 1px solid var(--adm-linia); }
+.tbl-purvo > li > b { font-size: 26px; line-height: 1; text-align: right; }
+.tbl-purvo strong { display: block; font-size: 15px; line-height: 1.25; font-weight: 600; }
+.tbl-purvo small { display: block; font-size: 13px; line-height: 1.3; color: var(--adm-tekst-2); }
+.tbl .tbl-purvo .cc-btn { min-height: 34px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.tbl-purvo-tochki { grid-column: 2 / -1; min-width: 0; }
+.tbl .tbl-purvo-bez { margin-top: 8px; }
+
+/* ---------- парите ---------- */
+.tbl-pari { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 36px; }
+.tbl-pari > * { min-width: 0; }
+.tbl-pari-gore { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 30px; margin-bottom: 14px; }
+.tbl-golyamo { color: var(--adm-tekst-2); text-decoration: none; }
+.tbl-golyamo b { display: block; font-size: 56px; line-height: 1; white-space: nowrap; }
+.tbl-golyamo span { font-size: 15px; font-weight: 600; }
+.tbl-golyamo { max-width: 270px; }
+.tbl-golyamo span { display: block; line-height: 1.3; margin-top: 2px; }
+.tbl .tbl-pari-belezhka { margin: -4px 0 14px; }
+.tbl-pari-belezhka a { font-weight: 600; color: var(--adm-akcent); }
+.tbl-pari-dyasno { display: grid; gap: 20px; align-content: start; }
+.tbl .tbl-pari + .tbl-red, .tbl-dostavka > .tbl-red, .tbl .viz-ramka + .tbl-red { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--adm-linia); }
+.tbl .tbl-trevoga { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; padding: 8px 14px; border-radius: 12px; background: var(--adm-trevoga-fon); font-size: 15px; color: var(--adm-trevoga-tekst); }
+.tbl-trevoga svg { flex: none; margin-top: 1px; }
+.tbl-trevoga a { font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- продажбите ---------- */
+.tbl-blizo { list-style: none; margin: 0; padding: 0; }
+.tbl-blizo a { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 46px; padding: 2px 0 7px; color: var(--adm-tekst); text-decoration: none; }
+.tbl-blizo a:hover b { color: var(--adm-akcent); }
+.tbl-blizo :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbl-blizo b { font-size: 15px; font-weight: 600; }
+.tbl-blizo small { font-size: 13px; color: var(--adm-tekst-2); }
+.tbl-blizo em { font-style: normal; font-size: 21px; color: var(--adm-zlato-tekst); white-space: nowrap; }
+.tbl-blizo i { position: absolute; left: 0; bottom: 3px; height: 3px; border-radius: 2px; background: var(--viz-zlato-linia); }
+.tbl .tbl-dostavka > .tbl-red { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tbl .tbl-pet { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tbl .lenta-tekst { padding-inline: 0; }
+.tbl .lenta-etap { padding-inline: 4px; }
+@container (min-width: 700px) { .tbl .lenta-etap { padding: 106px 4px 0; } }
+.tbl .lenta-tekst > span { font-size: 14px; letter-spacing: -0.02em; }
+.tbl-reklama { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; }
+.tbl-reklama > div { min-width: 0; }
+.tbl-reklama p { margin-bottom: 10px; }
+.tbl-reklama :is(.viz-os-x, .viz-os-y) { font-family: var(--font-adm-tesen), sans-serif; font-size: 14px; letter-spacing: 0.02em; }
+/* трите графики са тесни: надписват се първата и последната седмица, всички са в подсказката и в „Числата“ */
+.tbl-reklama .viz-os-x > :not(:first-child, :last-child) { visibility: hidden; }
+.tbl-reklama p b { display: block; font-size: 30px; line-height: 1.1; white-space: nowrap; }
+.tbl-reklama p span { font-size: 14px; font-weight: 600; color: var(--adm-tekst-2); }
+.tbl .tbl-sgunato > summary { min-height: 48px; padding: 6px 20px; font-size: 16px; font-weight: 700; }
+.tbl-sgunato > summary small { font-size: 14px; font-weight: 400; color: var(--adm-tekst-2); }
+.tbl-sgunato-telo { display: grid; gap: 24px; padding: 4px 20px 20px; }
+
+/* ---------- екипът ---------- */
+/* искрите стоят на една линия, дори промяната да е слязла на нов ред */
+.tbl-pet > .tbl-chislo { display: flex; flex-direction: column; }
+.tbl-pet .viz-iskra { margin-top: auto; padding-top: 4px; }
+.tbl-hora ul { list-style: none; margin: 0; padding: 0; }
+.tbl-hora-glava { display: grid; grid-template-columns: 118px repeat(6, minmax(0, 1fr)); font-size: 13px; color: var(--adm-tekst-2); padding-bottom: 4px; }
+.tbl-hora-glava > span { min-width: 0; padding-right: 6px; }
+.tbl-hora li { border-top: 1px solid var(--adm-linia); }
+.tbl-hora li > a { display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: center; min-height: 48px; color: var(--adm-tekst); text-decoration: none; }
+.tbl-hora li > a:hover { background: var(--adm-posochvane); }
+.tbl-hora-ime { min-width: 0; padding-right: 10px; }
+.tbl-hora-ime b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.tbl-hora-ime small { display: block; font-size: 13px; line-height: 1.25; color: var(--adm-tekst-2); }
+.tbl-hora-reka { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 2px 0; }
+.tbl-hora-reka svg { grid-area: 2 / 1 / auto / -1; width: 100%; height: 22px; display: block; }
+.tbl-hora-reka > span { grid-row: 1; font-size: 20px; line-height: 22px; }
+.tbl-hora-reka > span small { display: none; }
+.tbl-hora-reka [data-nula] { color: var(--adm-tekst-2); }
+.tbl-suho { stroke: var(--viz-os); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tbl .tbl-eli .tbl-red { margin-top: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@container (min-width: 440px) and (max-width: 560px) {
+  .tbl-dostavka .viz-srok-red { grid-template-columns: 138px minmax(0, 1fr) 116px; min-height: 38px; }
+  .tbl-dostavka .viz-srok-red .viz-lenta-ime { padding-block: 5px; }
+  /* оста е тясна: стоят „днес“ и последната дата, точните срокове са в реда и в „Числата“ */
+  .tbl-dostavka .viz-vreme-os > :not([data-dnes], :last-child) { visibility: hidden; }
+}
+
+/* ---------- сгънатите части на телефона ---------- */
+.tbl .tbl-sguv-buton { display: none; }
+@media (max-width: 719px) {
+  .tbl .tbl-sguv-buton { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.35; text-align: left; color: var(--adm-tekst); cursor: pointer; }
+  .tbl-sguv-buton > svg { flex: none; margin-top: 2px; color: var(--adm-tekst-2); transform: rotate(-90deg); transition: transform 0.14s ease; }
+  .tbl-sguv-buton[aria-expanded="true"] > svg { transform: none; }
+  .tbl-sguv-buton small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--adm-tekst-2); }
+  .tbl-sguv-telo:not([data-otvoreno]) { display: none; }
+}
+
+/* ---------- бързо към ---------- */
+.tbl-barzo { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 16px; }
+.tbl .tbl-barzo h3 { margin: 6px 0 0; font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--adm-tekst); }
+.tbl-barzo > div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- широчините ---------- */
+@media (min-width: 900px) {
+  /* „Числата“ стоят горе вдясно в рамката, под връзката ѝ, вместо да държат цял ред отдолу */
+  .tbl .viz-ramka, .tbl-pari-godina { position: relative; }
+  .tbl .viz-chisla { margin: 0; }
+  .tbl .viz-chisla > summary { position: absolute; z-index: 3; top: 27px; right: 0; margin: 0; min-height: 28px; padding: 0 0 0 8px; }
+  .tbl .viz-ramka:has(> .viz-chisla) .viz-pod { padding-right: 12px; }
+  .tbl .viz-ramka:not(:has(.viz-deistvie)) > .viz-chisla > summary { top: 0; }
+  .tbl .viz-ramka:not(:has(.viz-deistvie)):has(> .viz-chisla) .viz-glava-tekst { padding-right: 96px; }
+  .tbl-pari-godina > .viz-ramka { position: static; }
+  .tbl-pari-godina .viz-chisla > summary { top: 0; }
+  .tbl .viz-glava { margin-bottom: 12px; }
+  .tbl .viz-legenda { gap: 4px 10px; margin-bottom: 6px; }
+  .tbl .cc-panel.p-5 { padding: 16px 20px; }
+  .tbl-pult-den .viz-den { --red-vis: 75px; --blok: 12px; }
+  .tbl .tbl-purvo .cc-btn.cc-btn { min-height: 32px; padding-block: 0; }
+  .tbl-hora li > a { min-height: 45px; }
+  .tbl-pari .tbl-trevoga { margin-top: 10px; }
+  .tbl-pari-red { grid-template-columns: 1.1fr 1.2fr 0.9fr 1.1fr 1.5fr 1.1fr; }
+  .tbl .viz-ramka + .tbl-red { gap: 12px 14px; }
+}
+@media (min-width: 1200px) {
+  /* отворена сгъната част заема целия ред */
+  .tbl-mrezha > .tbl-sgunato:not([open]) { grid-column: span 6; }
+  /* делението е такова, че лентите на проектите да се съберат на един ред */
+  .tbl .tbl-ekip-red { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .tbl .tbl-ekip-red > * { grid-column: auto; }
+  .tbl-shir-8 { grid-column: span 8; }
+  .tbl-shir-7 { grid-column: span 7; }
+  .tbl-shir-5 { grid-column: span 5; }
+  .tbl-shir-4 { grid-column: span 4; }
+  /* главата на реката се качва вдясно до голямото изречение, за да се събере пултът на първия екран */
+  .tbl-geroy-tekst { padding-right: 316px; min-height: 74px; }
+  .tbl-geroy-tekst > p { font-size: 16px; }
+  /* долният край на дъното е празен и пултът ляга върху него */
+  .tbl-geroy + .tbl-pult { margin-top: -10px; }
+  .tbl-geroy .viz-ramka { margin-top: 0; }
+  .tbl-geroy .viz-glava { position: absolute; top: 2px; right: 0; width: 310px; margin: 0; justify-content: flex-end; text-align: right; gap: 2px 14px; }
+  .tbl .tbl-geroy .viz-ramka { position: static; }
+  .tbl .tbl-geroy .viz-chisla > summary { position: static; padding: 0 10px 0 0; }
+  .tbl-geroy .viz-chisla { position: absolute; left: 0; bottom: 12px; }
+  .tbl-geroy .viz-chisla[open], .tbl-geroy .tbl-reka-prazna .viz-chisla { position: static; }
+  .tbl-geroy .tbl-reka-prazna { margin-top: 12px; }
+  .tbl-geroy .viz-glava-tekst { flex: 1 1 100%; }
+  .tbl-geroy .viz-ramka .viz-zaglavie { font-size: 15px; }
+  .tbl .tbl-geroy .viz-ramka .viz-pod { margin: 0; padding: 0; font-size: 14px; max-width: none; }
+}
+/* тесните колони на екипа: думите над числата са в тесния шрифт, за да не се допират */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .tbl-hora-glava { font-family: var(--font-adm-tesen), sans-serif; font-size: 15px; letter-spacing: 0.02em; }
+}
+@media (max-width: 1199px) {
+  .tbl .tbl-pult { grid-template-columns: 278px minmax(0, 1fr); row-gap: 20px; }
+  .tbl-pult > .tbl-pult-purvo { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--adm-linia); padding-top: 18px; }
+  .tbl-pari { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .tbl .tbl-h1 { font-size: 34px; }
+  .tbl-geroy-tekst > p { font-size: 16px; }
+  .tbl .tbl-pult { grid-template-columns: minmax(0, 1fr); padding: 0; row-gap: 0; }
+  .tbl-pult > section { padding: 18px 16px; }
+  .tbl-pult > section + section { border-left: 0; border-top: 1px solid var(--adm-linia); }
+  .tbl-pult > .tbl-pult-purvo { order: -1; border-top: 0; }
+  .tbl-pult > .tbl-pult-cel { border-top: 1px solid var(--adm-linia); order: 1; }
+  .tbl .cc-panel.p-5 { padding: 16px; }
+  .tbl-red, .tbl .tbl-pet, .tbl .tbl-dostavka > .tbl-red { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tbl-golyamo { flex: 1 1 100%; }
+  .tbl-pari-gore { gap: 14px 24px; }
+  .tbl-dve { grid-template-columns: minmax(0, 1fr); }
+  .tbl-reklama { grid-template-columns: minmax(0, 1fr); }
+  .tbl-reklama > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; }
+  .tbl-hora-glava { display: none; }
+  .tbl-hora li > a { grid-template-columns: minmax(0, 1fr); padding: 10px 0; }
+  .tbl-hora-reka > span { font-size: 19px; }
+  .tbl-hora-reka > span small { display: block; font-family: var(--font-adm-tesen), sans-serif; font-size: 15px; line-height: 1.15; color: var(--adm-tekst-2); }
+  .tbl-barzo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .tbl :is(summary, .tbl-sguv-buton) > svg { transition: none; } }

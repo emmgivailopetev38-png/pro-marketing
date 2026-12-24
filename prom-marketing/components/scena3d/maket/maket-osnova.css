@@ -8,7 +8,7 @@
 .s3.s3-mk {
   --mrx: 58deg;
   --mrz: 21deg;
-  --T: 7s;
+  --T: 5s;
   --e: cubic-bezier(0.3, 0.7, 0.2, 1);
   container-type: size;
   perspective: 2600px;

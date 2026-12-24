@@ -1,0 +1,20 @@
+/* =====================================================================
+   Повърхностите в макетите на стълбовете (maketi-s.tsx).
+   ===================================================================== */
+.mk-nadpis { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.4px; letter-spacing: -0.015em; }
+.mk-nadpis > b { display: grid; flex: none; place-items: center; width: 14px; height: 14px; border-radius: 4px; font-size: 10px; font-weight: 900; line-height: 1; color: #fff; background: var(--a2); }
+.mk-a > .mk-nadpis > b { color: var(--a2); background: #fff; }
+.mk-gore-ai.mk-gore-m { inset: 2px; font-size: 8px; border-radius: 3px; }
+.mk-kanal { display: grid; place-items: center; }
+.mk-kanal .mk-ik { stroke-width: 3; }
+.mk-kanal-s { color: var(--a2) !important; }
+.mk-excel { display: grid; grid-template: repeat(5, 1fr) / 0.7fr 1fr 1fr; gap: 1px; padding: 3px; background: var(--red2) !important; }
+.mk-excel > i { background: var(--karta1); }
+.mk-excel > i:nth-child(-n + 3) { background: var(--a1); }
+.mk-excel > i:nth-child(3n + 1):not(:nth-child(-n + 3)) { background: var(--m1); }
+.mk-odit { display: flex; flex-direction: column; justify-content: space-evenly; padding: 13px 7px 5px; }
+.mk-odit > u { display: flex; align-items: center; gap: 4px; color: var(--a2); }
+.mk-odit > u > .mk-ik { stroke-width: 4.4; }
+.mk-odit > .mk-shtipka { width: 24px; height: 10px; margin-left: -12px; }
+.mk-test { display: grid; align-content: center; gap: 5px; padding: 0 7px; }
+.mk-gishe { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
