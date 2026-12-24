@@ -21,7 +21,7 @@ import { withSocial } from "@/lib/seo/social";
 
 const PATH = "/ai-chatbot";
 
-const TITLE = "AI чатбот за сайт на български — отговаря 24/7";
+const TITLE = "Чатбот за сайт с изкуствен интелект, на български";
 const DESCRIPTION =
   "AI чатбот за сайт, Messenger, Instagram и Viber на естествен български — " +
   "квалифицира клиента и подава готовото запитване на теб. Пуска се за 7-10 дни.";

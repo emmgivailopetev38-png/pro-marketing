@@ -19,10 +19,11 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { Scena3D } from "@/components/scena3d/Scena3D";
 import { withSocial } from "@/lib/seo/social";
+import { PageSchema } from "@/components/seo/PageSchema";
 
-const TITLE = "Обучения с ваучер от Агенцията по заетостта · ProMarketing";
+const TITLE = "Обучения с ваучери за заети лица: AI и цифрови умения";
 const DESCRIPTION =
-  "Безплатни обучения с ваучер: „Изкуствен интелект в работата“ (30 учебни часа) и „Цифрова компетентност“ по DigComp, онлайн на живо, с изпит и документ.";
+  "Обучения с ваучер от Агенцията по заетостта: „Изкуствен интелект в работата“ и „Цифрова компетентност“ по DigComp, онлайн на живо, с изпит.";
 
 export const metadata: Metadata = withSocial({
   title: { absolute: TITLE },
@@ -77,6 +78,7 @@ const HOW = [
 export default function ObucheniaSVaucherPage() {
   return (
     <div data-v2 className={PM_KLAS}>
+      <PageSchema path="/obuchenia-s-vaucher" name={TITLE} description={DESCRIPTION} crumb="Обучения с ваучер" />
       <NavbarV2 light />
 
       <main className="pmA">

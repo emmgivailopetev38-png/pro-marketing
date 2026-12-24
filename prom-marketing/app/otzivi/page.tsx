@@ -27,17 +27,20 @@ import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, webPageSchema } from "@/lib/seo/schema";
+import { videaOtOtzivi } from "@/lib/seo/videa";
+import { withSocial } from "@/lib/seo/social";
 import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 
 const TITLE = "Видео отзиви · истински хора и резултати";
 const DESCRIPTION =
   "Видео отзиви от клиенти на ProMarketing: строител, кредитен консултант, основател на B2B платформа и терапевт, която прави видеата си с AI. С техните думи.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/otzivi" },
-  robots: { index: true, follow: true },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -45,7 +48,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/otzivi/email/ivo.jpg", width: 1040, height: 585 }],
   },
-};
+});
 
 type Sekcia = {
   key: "firmi" | "hora";
@@ -100,6 +103,12 @@ export default async function OtziviPage({
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
       <DemoViewTracker />
+      <JsonLd
+        json={graph(
+          webPageSchema({ path: "/otzivi", name: TITLE, description: DESCRIPTION, breadcrumbs: [{ name: "Видео отзиви", path: "/otzivi" }] }),
+          videaOtOtzivi(sekcii.flatMap((s) => s.karti)),
+        )}
+      />
       <NavbarV2 light />
 
       <main data-v2>

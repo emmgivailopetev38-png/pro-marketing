@@ -65,25 +65,13 @@ export const HOME_SERVICES = [
 export const HOME_VIDEOS = [
   // 20.12.2026: само видеата, които наистина се виждат на началната (схемата
   // трябва да съвпада с видимото). Рекламите на Alinée и Сигма вече ги няма там.
+  // 24.12.2026: без стоковите кадри от камерите (Pexels) — не са наши видеа.
   {
     name: "Ивайло Петев за AI автоматизацията в бизнеса",
     description: "Кратко представяне на това какво поема AI автоматизацията в един малък бизнес.",
     contentPath: "/videa/ivo-lobi-30sek.mp4",
     thumbnailPath: "/videa/ivo-lobi-30sek.jpg",
     uploadDate: "2026-08-18",
-  },
-  {
-    name: "AI следи опашката на касата в магазин",
-    description: "Реален кадър от магазин (стоково видео, Pexels) с AI анализ: брои хората на опашката и праща известие да се отвори втора каса.",
-    contentPath: "/videa/ai-kameri-opashka.mp4",
-    thumbnailPath: "/videa/ai-kameri-opashka.jpg",
-    uploadDate: "2026-12-20",
-  },
-  {
-    name: "AI анализ на камерата над касите",
-    description: "Реален кадър от магазин (стоково видео, Pexels) с AI анализ: разпознава хората и ръцете в зоната на касите.",
-    contentPath: "/videa/ai-kameri-kasa.mp4",
-    thumbnailPath: "/videa/ai-kameri-kasa.jpg",
-    uploadDate: "2026-12-20",
+    duration: "PT32S",
   },
 ] as const;

@@ -1,4 +1,5 @@
 import { PRIZIV } from "@/lib/site/priziv";
+import { withSocial } from "@/lib/seo/social";
 import Link from "next/link";
 import { PM_KLAS } from "@/app/v2/pm";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
@@ -32,11 +33,11 @@ const DESCRIPTION =
   "Интерактивно демо на AI система за бизнес: CRM, чат, обаждания, документи и отчети " +
   "в движение. Отделно демо за десет бранша, без регистрация.";
 
-export const metadata = {
+export const metadata = withSocial({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-};
+});
 
 const FAQ = [
   {

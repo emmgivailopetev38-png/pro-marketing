@@ -21,6 +21,10 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, webPageSchema } from "@/lib/seo/schema";
+import { videaOtOtzivi, videaOtPortfolio, videaOtSistemata } from "@/lib/seo/videa";
+import { withSocial } from "@/lib/seo/social";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { Broyach } from "@/components/portfolio/Broyach";
 import { LepkavButon } from "@/components/portfolio/LepkavButon";
@@ -54,8 +58,10 @@ const BOOKING = "/booking?utm_source=site&utm_medium=portfolio";
 
 const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
 
-export const metadata: Metadata = {
-  title: "Портфолио: видео отзиви, казуси и резултати",
+const TITLE = "Портфолио: AI видеа, видео отзиви и казуси";
+
+export const metadata: Metadata = withSocial({
+  title: TITLE,
   description: OPISANIE,
   alternates: { canonical: "/portfolio" },
   openGraph: {
@@ -64,7 +70,7 @@ export const metadata: Metadata = {
     url: "/portfolio",
     images: [{ url: "/portfolio/og.jpg", width: 1200, height: 630 }],
   },
-};
+});
 
 /* Сферите на клиентите (само дейността, без имена). */
 const SFERI = [
@@ -164,6 +170,14 @@ export default function PortfolioPage() {
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <JsonLd
+        json={graph(
+          webPageSchema({ path: "/portfolio", name: TITLE, description: OPISANIE, breadcrumbs: [{ name: "Портфолио", path: "/portfolio" }] }),
+          videaOtPortfolio(VIDEA),
+          videaOtSistemata(vDeistvie),
+          videaOtOtzivi(VIDEO_OTZIVI.map((v) => v.k)),
+        )}
+      />
       <NavbarV2 light />
       <main data-v2>
         {/* ── 1. Числата ─────────────────────────────────────────────────── */}
