@@ -14,6 +14,7 @@ import {
   novRazgovor,
   zapaziPosetitel,
   zapaziRazgovor,
+  type FormaDanni,
   type Razgovor,
   type Saobshtenie,
 } from "./chat-pamet";
@@ -41,12 +42,20 @@ export function butoniZa(r: Pick<Rezultat, "butoni" | "deistvie">): Buton[] {
   return [glaven, ...drugi].slice(0, 4);
 }
 
+/** Новият номер или имейл от чата влиза във формата, а вече хванатото остава. */
+const slei = (stara: FormaDanni | null, nova: FormaDanni): FormaDanni => ({
+  telefon: nova.telefon ?? stara?.telefon,
+  imeil: nova.imeil ?? stara?.imeil,
+});
+
 const bezDvizhenie = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function useChat() {
   const [razgovor, setRazgovor] = useState<Razgovor>(() => chetiRazgovor() ?? novRazgovor());
   const [pishe, setPishe] = useState(false);
   const [prashta, setPrashta] = useState(false);
+  /** Последното изпращане на формата не е стигнало: грешката стои в самата форма, под бутона. */
+  const [neuspeh, setNeuspeh] = useState(false);
   // Огледало на разговора: две бързи съобщения трябва да стъпят едно върху друго,
   // без да чакат прерисуване.
   const sega = useRef(razgovor);
@@ -72,12 +81,15 @@ export function useChat() {
       const r = sega.current;
       const vhod: Vhod = kam ? { kam } : { tekst };
       const otg = chat.otgovori(vhod, r.sastoyanie);
+      const d = otg.deistvie;
+      setNeuspeh(false);
       setPishe(!bezDvizhenie());
       smeni({
         saobshteniya: dobavi(r.saobshteniya, { ot: "chovek", tekst }, { ot: "bot", tekst: otg.tekst }),
         butoni: butoniZa(otg),
         sastoyanie: otg.sastoyanie,
-        forma: otg.deistvie?.vid === "forma" ? { telefon: otg.deistvie.telefon, imeil: otg.deistvie.imeil } : null,
+        // Отворената форма остава и при следващ въпрос: написаното в нея не се губи. Прибира я само отказ.
+        forma: d?.vid === "forma" ? slei(r.forma, d) : otg.bezForma ? null : r.forma,
       });
       track("chat_message", { namerenie: otg.namerenie, ot });
       vDnevnika({ message: tekst, kam, sastoyanie: r.sastoyanie });
@@ -91,34 +103,40 @@ export function useChat() {
       const r = sega.current;
       track("chat_cta", { vid: d.vid, location: "chat" });
       vDnevnika({ message: b.tekst, sabitie: d.vid, sastoyanie: r.sastoyanie });
-      if (d.vid === "forma") smeni({ ...r, forma: { telefon: d.telefon, imeil: d.imeil } });
+      if (d.vid !== "forma") return;
+      setNeuspeh(false);
+      smeni({ ...r, forma: slei(r.forma, d) });
     },
     [smeni],
   );
 
-  const zatvoriForma = useCallback(() => smeni({ ...sega.current, forma: null }), [smeni]);
+  const zatvoriForma = useCallback(() => {
+    setNeuspeh(false);
+    smeni({ ...sega.current, forma: null });
+  }, [smeni]);
 
+  /** true само когато лийдът е стигнал до сървъра. */
   const ostaviTelefon = useCallback(
-    async (l: Liid) => {
+    async (l: Liid): Promise<boolean> => {
       // ref, а не състояние: вторият от двоен клик идва преди прерисуването
-      if (liidVarvi.current) return;
+      if (liidVarvi.current) return false;
       liidVarvi.current = true;
       setPrashta(true);
+      setNeuspeh(false);
       const stana = await pratiLiid(l, sega.current.saobshteniya);
       liidVarvi.current = false;
       setPrashta(false);
 
       const r = sega.current;
       if (!stana) {
+        // Грешката излиза във формата (ChatForma). Балон в разговора оставаше над нея, извън видимото.
+        setNeuspeh(true);
         smeni({
           ...r,
-          saobshteniya: dobavi(r.saobshteniya, {
-            ot: "bot",
-            tekst: `Не се изпрати. Опитай пак или ни звънни на ${SAIT_TEL_DISPLAY}.`,
-          }),
+          forma: r.forma ?? { telefon: l.telefon, imeil: l.imeil },
           butoni: [{ tekst: `Звънни на ${SAIT_TEL_DISPLAY}`, deistvie: { vid: "vrazka", adres: SAIT_TEL_HREF } }],
         });
-        return;
+        return false;
       }
       const posetitel = chistPosetitel({ name: l.ime, phone: l.telefon, email: l.imeil });
       zapaziPosetitel(posetitel);
@@ -136,9 +154,10 @@ export function useChat() {
       gadsConversion("lead");
       ga4Event("generate_lead", { form: "ChatWidget" });
       vDnevnika({ message: "Остави телефон", sabitie: "liid", sastoyanie: r.sastoyanie, visitor: posetitel });
+      return true;
     },
     [smeni],
   );
 
-  return { razgovor, pishe, prashta, kazhi, deistvai, zatvoriForma, ostaviTelefon };
+  return { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon };
 }

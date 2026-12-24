@@ -21,6 +21,8 @@ export const SIGURNO = 1;
 
 const TOCHNO = 1;
 const S_GRESHKA = 0.7;
+/** Скелетът на „не“. */
+const NE = "ne";
 
 interface Koren {
   s: string;
@@ -105,6 +107,8 @@ function sravni(k: Koren, duma: string): number {
  * При `stroga` думите трябва да са една след друга, в същия ред („не искам“), и без
  * правописна грешка: иначе забраната „рекламации“ сваля и „реклами“.
  * Една дума от съобщението брои само веднъж: „съм“ не е „сам съм“.
+ * „Не“ отрича това, което идва след него: фраза, която започва с „не“, се търси от самото „не“
+ * нататък. Иначе „сега не ползвам CRM“ се чете като „не сега“.
  * Признак с „=“ иска съобщението да е точно тези думи и нищо друго.
  */
 function sila(pr: Priznak, tokeni: string[], stroga: boolean): number {
@@ -119,6 +123,7 @@ function sila(pr: Priznak, tokeni: string[], stroga: boolean): number {
   for (let ot = 0; ot < tokeni.length; ot++) {
     const prozorec = tokeni.slice(ot, ot + shirina);
     if (prozorec.length < k) break;
+    if (!stroga && k > 1 && pr.koreni[0].s === NE && prozorec[0] !== NE) continue;
     const zaeti = new Set<number>();
     let sbor = 0;
     let ima = true;

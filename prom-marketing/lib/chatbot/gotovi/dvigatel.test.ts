@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SAIT_TEL, SAIT_TEL_DISPLAY, SAIT_TEL_INTL } from "@/lib/site/kontakt";
 import { izvadiKontakt, napraviDvigatel } from "./dvigatel";
 import { KLUCH_KONTAKT, KLUCH_NERAZBRAN, NACHALO, type Baza } from "./tipove";
 
@@ -190,7 +191,7 @@ describe("състоянието на разговора", () => {
 
 describe("телефон или имейл в съобщението", () => {
   it.each([
-    ["0877 399 963", { telefon: "0877399963" }],
+    ["0879 399 963", { telefon: "0879399963" }],
     ["звъннете ми на +359 888 123 456 след 5", { telefon: "+359888123456" }],
     ["tel 0888-123-456", { telefon: "0888123456" }],
     ["пишете на Ivan.Petrov@Firma.bg", { imeil: "ivan.petrov@firma.bg" }],
@@ -203,6 +204,34 @@ describe("телефон или имейл в съобщението", () => {
     ["(0888) 123 456", { telefon: "0888123456" }],
     ["+44 20 7946 0958", { telefon: "+442079460958" }],
     ["на 28.12.2026 звъннете на 0888 123 456", { telefon: "0888123456" }],
+    // номер и час, втори номер или години до него
+    ["0888 123 456 14:00", { telefon: "0888123456" }],
+    ["0888123456 10-12 ч", { telefon: "0888123456" }],
+    ["0888123456 (18 часа)", { telefon: "0888123456" }],
+    ["0888 123 456 18 часа", { telefon: "0888123456" }],
+    ["звъннете ми на 0888123456 15ч", { telefon: "0888123456" }],
+    ["утре в 15 0888 123 456", { telefon: "0888123456" }],
+    ["обадете ми се утре 10-12 0888123456", { telefon: "0888123456" }],
+    ["в 10:00 0888 123 456", { telefon: "0888123456" }],
+    ["звъннете в 18:00 0888123456", { telefon: "0888123456" }],
+    ["Иван 45 0888123456", { telefon: "0888123456" }],
+    ["888 123 456 14:00", { telefon: "0888123456" }],
+    ["032 123 456 14:00", { telefon: "032123456" }],
+    ["02 987 65 43 18 часа", { telefon: "029876543" }],
+    ["(02) 987 65 43", { telefon: "029876543" }],
+    ["0879399963 0888123456", { telefon: "0879399963" }],
+    ["0879 399 963 / 0888 123 456", { telefon: "0879399963" }],
+    ["0888123456/032123456", { telefon: "0888123456" }],
+    ["0888123456-0899123456", { telefon: "0888123456" }],
+    ["0888123456 05-01-2027", { telefon: "0888123456" }],
+    ["тел 0888 123 456 2 бр", { telefon: "0888123456" }],
+    // кодът на държавата
+    ["+359 (0) 888 123 456", { telefon: "+359888123456" }],
+    ["+359 0888123456", { telefon: "+359888123456" }],
+    ["00359 0888 123 456", { telefon: "+359888123456" }],
+    ["+359 888 123 456 14:00", { telefon: "+359888123456" }],
+    ["+359888123456 18ч", { telefon: "+359888123456" }],
+    ["+359 2 987 6543", { telefon: "+35929876543" }],
   ])("„%s“", (tekst, ochakvano) => {
     expect(izvadiKontakt(tekst)).toEqual(ochakvano);
   });
@@ -221,8 +250,42 @@ describe("телефон или имейл в съобщението", () => {
     "от 2020 - 2025 - 1000 клиента",
     "поръчка 1234567890",
     "ЕИК 205123456",
+    // дата с тирета или с интервали и час след нея
+    "на 05-01-2027 10 часа",
+    "05-01-2027 10:30",
+    "на 12 05 2026 14 00",
+    "на 02 05 2026 14 00",
+    "поръчка 20261224001",
+    "имаме 15 000 000 оборот",
   ])("„%s“ не е телефон", (tekst) => {
     expect(izvadiKontakt(tekst)).toBeNull();
+  });
+
+  describe("нашият номер не е контакт на посетителя", () => {
+    const BEZ_INTERVALI = SAIT_TEL_DISPLAY.replace(/\s/g, "");
+
+    it.each([SAIT_TEL_DISPLAY, SAIT_TEL_INTL, SAIT_TEL, BEZ_INTERVALI, `00${SAIT_TEL.slice(1)}`, `звънях на ${SAIT_TEL_DISPLAY} и никой не вдига`])(
+      "„%s“ → нищо",
+      (tekst) => expect(izvadiKontakt(tekst)).toBeNull(),
+    );
+
+    it.each([
+      `звънях на ${SAIT_TEL_DISPLAY}, моят е 0888 123 456`,
+      `${BEZ_INTERVALI} 0888123456`,
+      `${SAIT_TEL_DISPLAY} / 0888 123 456`,
+      `${BEZ_INTERVALI}-0888123456`,
+      `0888 123 456, а не ${SAIT_TEL_INTL}`,
+    ])("„%s“ → неговият номер", (tekst) => expect(izvadiKontakt(tekst)).toEqual({ telefon: "0888123456" }));
+
+    it("имейлът до нашия номер си остава", () => {
+      expect(izvadiKontakt(`${SAIT_TEL_DISPLAY} ivan@firma.bg`)).toEqual({ imeil: "ivan@firma.bg" });
+    });
+  });
+
+  it("намира номера и в края на дълго съобщение", () => {
+    const r = pita(`${"Имаме малък сервиз и не смогваме с обажданията. ".repeat(20)}Звъннете ми на 0888 123 456`);
+    expect(r.namerenie).toBe(KLUCH_KONTAKT);
+    expect(r.deistvie).toEqual({ vid: "forma", telefon: "0888123456" });
   });
 
   it("отваря формата попълнена и не брои това за неразбран въпрос", () => {
@@ -350,5 +413,83 @@ describe("„да“ след отговор с главен бутон", () => 
     const r = pita2("да");
     expect(r.tekst).toBe("Добре");
     expect(r.deistvie).toBeUndefined();
+  });
+});
+
+/* „Не“ по средата, мекото „ок“, браншът и отказът: поправките след независимата проверка. */
+const BAZA3: Baza = {
+  ...BAZA2,
+  namereniya: [
+    ...BAZA2.namereniya,
+    { kluch: "dobre", etiket: "Добре", tezhest: 0, saglasie: "forma", priznaci: ["ок", "добре"], otgovor: "Добре, питай", butoni: [] },
+    { kluch: "otkaz", etiket: "Отказ", tezhest: 3, bezForma: true, priznaci: ["не сега", "не ме интересува*"], otgovor: "Няма проблем", butoni: [] },
+    { kluch: "crm", etiket: "CRM", tezhest: 1, priznaci: ["crm"], otgovor: "CRM система", butoni: [] },
+    { kluch: "salon", etiket: "Салон", tezhest: 1, priznaci: ["салон*"], otgovor: "За салони", butoni: [], bransh: "salon" },
+    { kluch: "advokat", etiket: "Адвокат", tezhest: 1, bezBransh: true, priznaci: ["адвокат*", "~кантора"], otgovor: "За кантори", butoni: [] },
+  ],
+};
+const dv3 = napraviDvigatel(BAZA3);
+const pita3 = (tekst: string, s = NACHALO) => dv3.otgovori({ tekst }, s);
+
+describe("„не“ отрича това, което идва след него", () => {
+  it.each(["не сега", "не точно сега", "ами не, сега не става", "не ме интересува"])("„%s“ е отказ", (tekst) => {
+    expect(pita3(tekst).namerenie).toBe("otkaz");
+  });
+
+  it.each(["сега не ползвам CRM", "интересува ме CRM, не реклами", "сега CRM не ползваме"])("„%s“ не е отказ", (tekst) => {
+    expect(pita3(tekst).namerenie).toBe("crm");
+  });
+});
+
+describe("мекото съгласие („ок“, „добре“)", () => {
+  it("след покана за телефон отваря формата", () => {
+    const predi = pita3("искам човек");
+    const r = pita3("ок", predi.sastoyanie);
+    expect(r.namerenie).toBe("dobre");
+    expect(r.deistvie).toEqual({ vid: "forma" });
+    expect(r.tekst).toBe("Потвърди номера");
+  });
+
+  it("след отговор с бутон за час не води към календара", () => {
+    const predi = pita3("колко струва");
+    const r = pita3("добре", predi.sastoyanie);
+    expect(r.namerenie).toBe("dobre");
+    expect(r.tekst).toBe("Добре, питай");
+    expect(r.deistvie).toBeUndefined();
+  });
+
+  it("в по-дълго изречение е обикновен отговор", () => {
+    const predi = pita3("искам човек");
+    const r = pita3("добре, ще си помисля още малко", predi.sastoyanie);
+    expect(r.namerenie).toBe("dobre");
+    expect(r.deistvie).toBeUndefined();
+  });
+
+  it("твърдото „да“ още води към записването", () => {
+    const predi = pita3("колко струва");
+    expect(pita3("да", predi.sastoyanie).namerenie).toBe("sreshta");
+  });
+});
+
+describe("тема без демо за бранша", () => {
+  it("сигурно позната, изчиства стария бранш", () => {
+    const salon = pita3("имам салон");
+    expect(salon.sastoyanie.bransh).toBe("salon");
+    expect(pita3("адвокат съм", salon.sastoyanie).sastoyanie.bransh).toBeNull();
+  });
+
+  it("другите въпроси пазят бранша", () => {
+    const salon = pita3("имам салон");
+    expect(pita3("колко струва", salon.sastoyanie).sastoyanie.bransh).toBe("salon");
+    expect(pita3("баница", salon.sastoyanie).sastoyanie.bransh).toBe("salon");
+  });
+});
+
+describe("отказът прибира формата", () => {
+  it("само отказът носи знака", () => {
+    expect(pita3("не сега").bezForma).toBe(true);
+    expect(pita3("колко струва").bezForma).toBeUndefined();
+    expect(pita3("баница").bezForma).toBeUndefined();
+    expect(pita3("0888 123 456").bezForma).toBeUndefined();
   });
 });

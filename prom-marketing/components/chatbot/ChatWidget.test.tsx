@@ -36,6 +36,7 @@ vi.mock("@/lib/chatbot/gotovi/baza", () => ({
         butoni: [{ tekst: "Оставям номер", deistvie: { vid: "forma" }, glaven: true }],
       },
       { kluch: "da", etiket: "Да", tezhest: 0, saglasie: true, priznaci: ["=да"], otgovor: "Добре.", butoni: [] },
+      { kluch: "otkaz", etiket: "Не", tezhest: 3, bezForma: true, priznaci: ["=не"], otgovor: "Няма проблем.", butoni: [] },
     ],
   },
 }));
@@ -261,6 +262,103 @@ describe("„остави телефон“", () => {
     pitai("звъннете ми на 0888 123 456");
     expect(await screen.findByLabelText("Телефон")).toHaveValue("0888123456");
     expect(screen.getByLabelText("Име")).toHaveFocus();
+    // имейл не е писан: поле за него няма
+    expect(screen.queryByLabelText(/Имейл/)).toBeNull();
+  });
+
+  it("въпрос при отворена форма не я затваря и не трие написаното", async () => {
+    await doForma();
+    await popalniForma("Мария", "0888 123 456");
+    pitai("полза");
+    // формата стои и докато отговорът „се пише“
+    expect(screen.getByLabelText("Телефон")).toHaveValue("0888 123 456");
+    expect(await screen.findByText("Връща ти време.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Име")).toHaveValue("Мария");
+    expect(screen.getByLabelText("Телефон")).toHaveValue("0888 123 456");
+    // човекът пише долу: фокусът не му се взима
+    expect(screen.getByLabelText("Напиши въпрос")).toHaveFocus();
+  });
+
+  it("„Не сега“ пази написаното за следващия път, а отказът в чата прибира формата", async () => {
+    await doForma();
+    await popalniForma("Мария", "0888 123 456");
+    fireEvent.click(screen.getByRole("button", { name: "Не сега" }));
+    expect(screen.queryByLabelText("Телефон")).toBeNull();
+    pitai("цена");
+    fireEvent.click(await screen.findByRole("button", { name: "Остави телефон" }));
+    expect(await screen.findByLabelText("Телефон")).toHaveValue("0888 123 456");
+    expect(screen.getByLabelText("Име")).toHaveValue("Мария");
+    pitai("не");
+    expect(screen.queryByLabelText("Телефон")).toBeNull();
+    expect(await screen.findByText("Няма проблем.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Телефон")).toBeNull();
+  });
+
+  it("нов номер в чата влиза в отворената форма, името остава", async () => {
+    await doForma();
+    await popalniForma("Мария", "0888 111 111");
+    pitai("по-добре на 0899 222 333");
+    await waitFor(() => expect(screen.getByLabelText("Телефон")).toHaveValue("0899222333"));
+    expect(screen.getByLabelText("Име")).toHaveValue("Мария");
+    // името вече го има: фокусът отива на телефона, за да го провери
+    expect(screen.getByLabelText("Телефон")).toHaveFocus();
+  });
+
+  it("имейл от чата се вижда във формата; изтрие ли го човекът, не се праща", async () => {
+    await otvori();
+    pitai("пишете ми на Ivan@Firma.bg");
+    const imeil = await screen.findByLabelText("Имейл (по желание)");
+    expect(imeil).toHaveValue("ivan@firma.bg");
+    expect(imeil).toHaveAccessibleDescription(/ще ти пишем и на него/);
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+    fireEvent.change(imeil, { target: { value: "ivan@" } });
+    fireEvent.click(await popalniForma("Иван", "0888 123 456"));
+    expect(imeil).toHaveAccessibleDescription(/Провери имейла/);
+    expect(zayavki(LIID)).toHaveLength(0);
+    fireEvent.change(imeil, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Обадете ми се" }));
+    expect(await screen.findByText(/Благодаря, Иван/)).toBeInTheDocument();
+    expect(zayavki(LIID)).toHaveLength(1);
+    expect(zayavki(LIID)[0]).not.toHaveProperty("email");
+  });
+
+  it("оставен имейл тръгва с лийда", async () => {
+    await otvori();
+    pitai("ivan@firma.bg");
+    await screen.findByLabelText("Имейл (по желание)");
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+    fireEvent.click(await popalniForma("Иван", "0888 123 456"));
+    expect(await screen.findByText(/Благодаря, Иван/)).toBeInTheDocument();
+    expect(zayavki(LIID)[0]).toMatchObject({ full_name: "Иван", phone: "0888 123 456", email: "ivan@firma.bg" });
+  });
+
+  it("неуспехът се казва във формата, под бутона, и изчезва при нов опит", async () => {
+    await doForma();
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: "x" }) });
+    const b = await popalniForma("Мария", "0888123456");
+    fireEvent.click(b);
+    const greshka = await screen.findByText(/Не се изпрати/);
+    expect(greshka).toHaveAttribute("role", "alert");
+    expect(greshka.closest("form")).toHaveAccessibleName("Остави телефон");
+    expect(within(greshka).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^tel:/));
+    // балон в разговора няма: той оставаше над формата, извън видимото
+    expect(within(screen.getByRole("log")).queryByText(/Не се изпрати/)).toBeNull();
+    let potvardi!: (r: unknown) => void;
+    fetchMock.mockImplementation((a: string) => new Promise((r) => { if (a === LIID) potvardi = r; }));
+    fireEvent.click(b);
+    expect(screen.queryByText(/Не се изпрати/)).toBeNull();
+    await act(async () => potvardi({ ok: true, json: async () => ({ ok: true }) }));
+    expect(await screen.findByText(/Благодаря, Мария/)).toBeInTheDocument();
+  });
+
+  it("след изпратен телефон фокусът остава в чата", async () => {
+    await doForma();
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+    const b = await popalniForma("Мария", "0888123456");
+    b.focus();
+    fireEvent.click(b);
+    expect(await screen.findByText(/Благодаря, Мария/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("region", { name: "Съобщения и бързи отговори" })).toHaveFocus());
   });
 });
 
@@ -272,6 +370,13 @@ describe("отваряне и памет", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("button", { name: "Отвори чата" })).toHaveFocus();
     expect(track.mock.calls.filter(([e]) => e === "chat_opened")).toHaveLength(1);
+  });
+
+  it("с пръст фокусът отива в списъка, а не в полето: клавиатурата не закрива въпросите", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("pointer: coarse"), addEventListener() {}, removeEventListener() {} }));
+    await otvori();
+    await waitFor(() => expect(screen.getByRole("region", { name: "Съобщения и бързи отговори" })).toHaveFocus());
+    expect(screen.getByLabelText("Напиши въпрос")).not.toHaveFocus();
   });
 
   it("сървърният изглед е затворен, дори браузърът да помни отворен чат", () => {

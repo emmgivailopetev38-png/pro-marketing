@@ -4,5 +4,7 @@ import { napraviDvigatel } from "./dvigatel";
 
 export const chat = napraviDvigatel(BAZA);
 
+export { izvadiKontakt, NAI_DALAG_ZA_KONTAKT } from "./dvigatel";
+
 export { NACHALO, KLUCH_NERAZBRAN, KLUCH_KONTAKT } from "./tipove";
 export type { Buton, Deistvie, Rezultat, Sastoyanie, Vhod } from "./tipove";

@@ -19,6 +19,8 @@ const BRANSHOVE = Object.keys(DEMO_BRANSHOVE) as [DemoBransh, ...DemoBransh[]];
 export const SABITIYA = ["zapisvane", "forma", "vrazka", "liid"] as const;
 export type Sabitie = (typeof SABITIYA)[number];
 
+const NAI_DALAG_ADRES = 2000;
+
 export const sastoyanieSchema = z.object({
   posledno: z.string().max(60).nullable(),
   bransh: z.enum(BRANSHOVE).nullable(),
@@ -42,7 +44,17 @@ export const chatZapisSchema = z.object({
       phone: z.string().max(40).optional(),
     })
     .optional(),
-  sourceUrl: z.string().url().max(2000).optional(),
+  /**
+   * Само за справка, затова никога не отхвърля съобщението: кешираният стар прозорец праща целия
+   * адрес, а рекламните опашки минават 2000 знака. Каквото не е http(s), се изхвърля.
+   */
+  sourceUrl: z
+    .string()
+    .optional()
+    .transform((u) => {
+      if (!u || !/^https?:\/\//i.test(u)) return undefined;
+      return u.length <= NAI_DALAG_ADRES ? u : u.split(/[?#]/)[0].slice(0, NAI_DALAG_ADRES);
+    }),
 });
 export type ChatZapis = z.infer<typeof chatZapisSchema>;
 

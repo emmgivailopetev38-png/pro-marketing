@@ -9,18 +9,30 @@
 import { after, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { chatReplySchema, type ChatReply } from "@/lib/chatbot/types";
-import { chat, NACHALO, type Deistvie, type Rezultat } from "@/lib/chatbot/gotovi";
+import { chat, izvadiKontakt, NACHALO, NAI_DALAG_ZA_KONTAKT, type Buton, type Deistvie, type Rezultat } from "@/lib/chatbot/gotovi";
 import { chatZapisSchema, MODEL_GOTOVI, type ChatZapis } from "@/lib/chatbot/gotovi/zapis";
-import { qualifyTurn, extractIdentity } from "@/lib/chatbot/qualifier";
+import { qualifyTurn } from "@/lib/chatbot/qualifier";
 import { CHAT_NA_DEN, CHAT_PROZOREC_MIN, chatSpryan } from "@/lib/chatbot/limit";
 import { isOwnOrigin } from "@/lib/security/form-guard";
 import { clientIp } from "@/lib/voice/quota";
 import { zakachiOtLink } from "@/lib/afiliat/zakachi";
-import { phoneVariants, upsertContactAndLog } from "@/lib/contacts/repository";
+import { upsertContactAndLog } from "@/lib/contacts/repository";
+import { CHAT_LIID } from "@/lib/leads/zvani-chovek";
+import { zapishiPuls } from "@/lib/puls/zapis";
+import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
 export const dynamic = "force-dynamic";
 
 const SCOPE = "site_chatbot";
+/** Колко назад търсим изпратената форма: заявката за дневника тръгва веднага след нея. */
+const FORMA_PREDI_MS = 15 * 60_000;
+/** Таван на известията „написа контакт в чата“ за денонощие: чужд скрипт не бива да залее телефона на Ивайло. */
+const IZVESTIYA_NA_DEN = 20;
+/**
+ * Формата на кеширания стар прозорец не праща нищо към сървъра. Вместо нея човекът получава
+ * два пътя, които работят.
+ */
+const VMESTO_STARATA_FORMA = `Звънни ни на ${SAIT_TEL_DISPLAY} или си запиши безплатна консултация: https://promarketing.pw/booking`;
 type Baza = ReturnType<typeof createServiceClient>;
 type Posetitel = { name: string | null; email: string | null; phone: string | null };
 
@@ -59,10 +71,13 @@ export async function POST(request: Request) {
     ? null
     : chat.otgovori(zapis.kam ? { kam: zapis.kam } : { tekst: zapis.message }, zapis.sastoyanie ?? NACHALO);
 
+  const staraForma = starUidzhet && rezultat?.deistvie?.vid === "forma";
+  const tekst = staraForma ? VMESTO_STARATA_FORMA : (rezultat?.tekst ?? "");
+
   const polucheno = new Date();
   after(async () => {
     try {
-      await zapishi(zapis, rezultat, polucheno, starUidzhet);
+      await zapishi(zapis, rezultat, tekst, polucheno, starUidzhet);
     } catch (e) {
       // Само видът на грешката: в текста ѝ може да има данни на човека.
       console.error("[chatbot] дневникът не се записа:", e instanceof Error ? e.name : "грешка");
@@ -71,13 +86,14 @@ export async function POST(request: Request) {
 
   const posetitel = posetitelOt(zapis);
   const body: ChatReply = {
-    reply: rezultat?.tekst ?? "",
+    reply: tekst,
     qualified:
       zapis.sabitie === "liid" ||
       qualifyTurn({ scope: SCOPE, message: zapis.message, userTurns: 1, visitor: bezNull(posetitel) }).qualified,
-    suggestions: (rezultat?.butoni ?? []).slice(0, 4).map((b) => b.tekst),
+    // Новият прозорец не чете отговора: бутоните му идват от двигателя в браузъра.
+    suggestions: starUidzhet ? (rezultat?.butoni ?? []).filter(stavaKatoTekst).slice(0, 4).map((b) => b.tekst) : [],
     collect: [],
-    action: starDeistvie(rezultat?.deistvie),
+    action: staraForma ? "none" : starDeistvie(rezultat?.deistvie),
     namerenie: rezultat?.namerenie ?? null,
   };
   return NextResponse.json(chatReplySchema.parse(body));
@@ -90,16 +106,34 @@ function starDeistvie(d: Deistvie | undefined): ChatReply["action"] {
   return "none";
 }
 
+/**
+ * Кешираният стар прозорец праща натиснатия бутон като текст. Получава само бутоните, които
+ * и така водят където трябва: връзките и формата като текст дават „не разбрах“.
+ */
+function stavaKatoTekst(b: Buton): boolean {
+  const r = chat.otgovori({ tekst: b.tekst });
+  return b.kam ? r.namerenie === b.kam : b.deistvie?.vid === "zapisvane" && r.deistvie?.vid === "zapisvane";
+}
+
+/**
+ * Телефонът и имейлът, написани в самото съобщение, със същия код, с който отговаря чатът:
+ * преди дневникът пропускаше „0888.123.456“, а записваше ЕИК и дата като телефон.
+ * Бутоните не се гледат: в текста им е НАШИЯТ телефон („Обади се: 0877 399 963“).
+ */
+function kontaktVTeksta(z: ChatZapis): { telefon?: string; imeil?: string } | null {
+  return z.sabitie || z.kam ? null : izvadiKontakt(z.message.slice(0, NAI_DALAG_ZA_KONTAKT));
+}
+
 function posetitelOt(z: ChatZapis): Posetitel {
-  const vTeksta = extractIdentity(z.message);
+  const vTeksta = kontaktVTeksta(z);
   // Човек често пише имейла си насред разговора: написаното сега е по-ново от запомненото.
   // При изпратена форма е обратно: там полето е потвърденото.
   const parvoPoleto = z.sabitie === "liid";
   const izberi = (pole?: string, tekst?: string) => (parvoPoleto ? pole || tekst : tekst || pole)?.trim() || null;
   return {
     name: z.visitor?.name?.trim() || null,
-    email: izberi(z.visitor?.email, vTeksta.email)?.toLowerCase() ?? null,
-    phone: izberi(z.visitor?.phone, vTeksta.phone),
+    email: izberi(z.visitor?.email, vTeksta?.imeil)?.toLowerCase() ?? null,
+    phone: izberi(z.visitor?.phone, vTeksta?.telefon),
   };
 }
 
@@ -112,7 +146,7 @@ function proveri(kade: string, error: { code?: string } | null): void {
   if (error) throw Object.assign(new Error(kade), { name: `${kade} (${error.code ?? "?"})` });
 }
 
-async function zapishi(z: ChatZapis, r: Rezultat | null, polucheno: Date, starUidzhet: boolean): Promise<void> {
+async function zapishi(z: ChatZapis, r: Rezultat | null, tekst: string, polucheno: Date, starUidzhet: boolean): Promise<void> {
   const sb = createServiceClient();
   const sega = polucheno.toISOString();
 
@@ -122,7 +156,11 @@ async function zapishi(z: ChatZapis, r: Rezultat | null, polucheno: Date, starUi
     .select("id", { count: "exact", head: true })
     .eq("role", "user")
     .gte("created_at", new Date(polucheno.getTime() - 24 * 3600_000).toISOString());
-  if ((dnes ?? 0) >= CHAT_NA_DEN) return;
+  if ((dnes ?? 0) >= CHAT_NA_DEN) {
+    // Без този ред пълният дневник изглеждаше като ден без въпроси.
+    console.error(`[chatbot] дневният таван (${CHAT_NA_DEN}) е стигнат, съобщението не е записано`);
+    return;
+  }
 
   const nov = posetitelOt(z);
   const razgovor = await nameriIliSazdai(sb, z, nov, sega);
@@ -153,7 +191,8 @@ async function zapishi(z: ChatZapis, r: Rezultat | null, polucheno: Date, starUi
     redove.push({
       conversation_id: razgovor.id,
       role: "assistant",
-      content: r.tekst,
+      // каквото човекът е видял: за стария прозорец текстът може да е друг
+      content: tekst,
       model: MODEL_GOTOVI,
       latency_ms: 0,
       metadata: { namerenie: r.namerenie },
@@ -172,28 +211,76 @@ async function zapishi(z: ChatZapis, r: Rezultat | null, polucheno: Date, starUi
   const liid = z.sabitie === "liid";
 
   let kartonId = razgovor.contact_id;
-  if (liid && !kartonId) kartonId = await zakachiKamKartona(sb, razgovor.id, posetitel.phone, sega);
+  const napisan = kontaktVTeksta(z);
+  if (liid && !kartonId) kartonId = await zakachiKamKartona(sb, razgovor.id, posetitel.phone, polucheno);
   // Новият прозорец прави картон само през формата с телефон. Старият няма такава форма.
   else if (starUidzhet && ocenka.qualified && posetitel.email && !kartonId) {
     kartonId = await kartonOtStariya(z, razgovor.id, posetitel, ocenka.score, sega);
+  } else if (!starUidzhet && napisan && !kartonId) {
+    await izvestiZaKontakt(sb, razgovor.id, napisan, z.message, polucheno);
   }
 
   const sast = r?.sastoyanie ?? z.sastoyanie;
+  const novaOcenka = liid ? 100 : ocenka.score;
+  const predi = razgovor.qualification_score;
+  // Записва се само това, което носи тази заявка. Две почти едновременни заявки четат един и същ
+  // стар ред и втората не бива да изтрие телефона, картона или статуса, записани от първата.
   const { error: obnoviGreshka } = await sb
     .from("chatbot_conversations")
     .update({
       last_message_at: sega,
-      visitor_name: posetitel.name,
-      visitor_email: posetitel.email,
-      visitor_phone: posetitel.phone,
+      ...(nov.name ? { visitor_name: nov.name } : {}),
+      ...(nov.email ? { visitor_email: nov.email } : {}),
+      ...(nov.phone ? { visitor_phone: nov.phone } : {}),
+      // стар ред без оценка: няма какво да пазим
+      ...(predi == null ? { qualification_score: novaOcenka } : {}),
       // Само нагоре: следващ въпрос не бива да върне оставил телефон в „отворен“.
-      qualification_score: liid ? 100 : Math.max(ocenka.score, razgovor.qualification_score ?? 0),
-      status: razgovor.status === "open" && (liid || ocenka.qualified) ? "qualified" : razgovor.status,
-      contact_id: kartonId,
+      ...(razgovor.status === "open" && (liid || ocenka.qualified) ? { status: "qualified" } : {}),
+      ...(kartonId && kartonId !== razgovor.contact_id ? { contact_id: kartonId } : {}),
       ...(sast ? { meta: { ...(razgovor.meta ?? {}), bransh: sast.bransh, posledno: sast.posledno } } : {}),
     })
     .eq("id", razgovor.id);
   proveri("разговорът", obnoviGreshka);
+  // Оценката само расте, и то с условие в базата, а не според прочетеното в началото.
+  if (predi != null && novaOcenka > predi) {
+    const { error } = await sb
+      .from("chatbot_conversations")
+      .update({ qualification_score: novaOcenka })
+      .eq("id", razgovor.id)
+      .lt("qualification_score", novaOcenka);
+    proveri("оценката", error);
+  }
+}
+
+/**
+ * Човек написа телефон или имейл в чата. Картон се прави чак с изпратената форма, затова дотогава
+ * Ивайло получава известие в Пулс: оставеният контакт не остава само в дневника. Едно на разговор.
+ */
+async function izvestiZaKontakt(
+  sb: Baza,
+  razgovorId: string,
+  k: { telefon?: string; imeil?: string },
+  saobshtenie: string,
+  polucheno: Date,
+): Promise<void> {
+  const { count } = await sb
+    .from("puls_sabitia")
+    .select("id", { count: "exact", head: true })
+    .ilike("dedupe_key", "chat-kontakt:%")
+    .gte("created_at", new Date(polucheno.getTime() - 24 * 3600_000).toISOString());
+  if ((count ?? 0) >= IZVESTIYA_NA_DEN) return;
+  await zapishiPuls({
+    tema: "zapitvane",
+    vazhnost: "normalno",
+    zaglavie: `Чат на сайта: написа ${k.telefon ? "телефон" : "имейл"} в разговора`,
+    tekst: [
+      [k.telefon, k.imeil].filter(Boolean).join(" · "),
+      `„${saobshtenie.replace(/\s+/g, " ").trim().slice(0, 300)}“`,
+      "Картон има чак след изпратена форма.",
+    ].join("\n"),
+    url: `/admin/chatbots/${razgovorId}`,
+    dedupe_key: `chat-kontakt:${razgovorId}`,
+  });
 }
 
 /** Разговорът по session_id (уникален): две заявки в един миг правят един ред. */
@@ -221,6 +308,9 @@ async function nameriIliSazdai(sb: Baza, z: ChatZapis, p: Posetitel, sega: strin
       visitor_phone: p.phone,
       source_url: z.sourceUrl ?? null,
       status: "open",
+      // изрично: оценката после само расте (виж zapishi), а „няма картон“ е null, не липсващо поле
+      qualification_score: 0,
+      contact_id: null,
       started_at: sega,
       last_message_at: sega,
     })
@@ -235,13 +325,34 @@ async function nameriIliSazdai(sb: Baza, z: ChatZapis, p: Posetitel, sega: strin
 
 /**
  * Картонът вече е създаден от /api/leads/submit, с известието. Тук само добавяме въпросите
- * към него. upsertContactAndLog прави нов картон, ако не намери човека, затова първо
- * гледаме има ли го (същото търсене по телефон като в двата файла) и без него не я викаме.
+ * към него. Търсим го по следата, която формата на чата току-що е оставила (website_form със
+ * съобщение, което започва с CHAT_LIID), а не по телефон: иначе всеки, който знае нечий номер,
+ * можеше да допише свой текст в чужд картон, а при имейл от друг картон въпросите отиваха другаде.
  */
-async function zakachiKamKartona(sb: Baza, razgovorId: string, telefon: string | null, sega: string): Promise<string | null> {
+async function zakachiKamKartona(sb: Baza, razgovorId: string, telefon: string | null, polucheno: Date): Promise<string | null> {
   if (!telefon) return null;
-  const { data: karton, error } = await sb.from("contacts").select("id").in("phone", phoneVariants(telefon)).limit(1);
-  if (error || !karton?.length) return null;
+  const sega = polucheno.toISOString();
+  const { data: zayavki, error } = await sb
+    .from("contact_activities")
+    .select("contact_id")
+    .eq("activity_type", "website_form")
+    .eq("metadata->>phone", telefon)
+    .ilike("metadata->>message", `${CHAT_LIID}%`)
+    .gte("created_at", new Date(polucheno.getTime() - FORMA_PREDI_MS).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const kartonId = (zayavki as Array<{ contact_id: string | null }> | null)?.[0]?.contact_id;
+  if (error || !kartonId) return null;
+
+  const dedupe = `chatbot:${razgovorId}`;
+  const { data: veche } = await sb
+    .from("contact_activities")
+    .select("id")
+    .eq("contact_id", kartonId)
+    .eq("activity_type", "chatbot")
+    .contains("metadata", { dedupe_key: dedupe })
+    .limit(1);
+  if (veche?.length) return kartonId;
 
   const { data: redove } = await sb
     .from("chatbot_messages")
@@ -255,20 +366,21 @@ async function zakachiKamKartona(sb: Baza, razgovorId: string, telefon: string |
     .map((v) => `• ${v.content.slice(0, 300)}`)
     .reverse();
 
-  const res = await upsertContactAndLog({
-    phone: telefon,
-    source: SCOPE,
-    activity: {
-      type: "chatbot",
-      title: "Чат на сайта · разговор",
-      body: vaprosi.length ? `Попита в чата:\n${vaprosi.join("\n")}` : "Остави телефон, без да пита нещо.",
-      occurred_at: sega,
-      metadata: { conversation_id: razgovorId },
-      created_by: "website",
-      dedupe_key: `chatbot:${razgovorId}`,
-    },
+  const { error: g } = await sb.from("contact_activities").insert({
+    contact_id: kartonId,
+    activity_type: "chatbot",
+    title: "Чат на сайта · разговор",
+    body: vaprosi.length ? `Попита в чата:\n${vaprosi.join("\n")}` : "Остави телефон, без да пита нещо.",
+    occurred_at: sega,
+    created_by: "website",
+    metadata: { conversation_id: razgovorId, dedupe_key: dedupe },
   });
-  return res.contact_id;
+  if (g) {
+    // Не хвърляме: лийдът вече е в картона, а телефонът и статусът на разговора трябва да се запишат.
+    console.error("[chatbot] въпросите не се закачиха:", g.code ?? "?");
+    return null;
+  }
+  return kartonId;
 }
 
 /** Правилото на стария прозорец: картон при имейл и оценка от 60 нагоре. Отпада с кеша. */

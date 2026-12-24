@@ -21,7 +21,7 @@ export function NerazbraniVaprosi({ vaprosi, greshka }: { vaprosi: NerazbranVapr
         <p className="text-sm text-amber-300">Въпросите не се заредиха. Презареди страницата.</p>
       ) : vaprosi.length === 0 ? (
         <p className="text-sm text-[var(--color-text-secondary)]">
-          Няма. Чатът на сайта е имал отговор на всеки въпрос.
+          Няма записани въпроси без отговор за последните 30 дни.
         </p>
       ) : (
         <ul className="space-y-1.5">

@@ -4,7 +4,7 @@
 import { chat, NACHALO, type Buton, type Deistvie, type Sastoyanie } from "@/lib/chatbot/gotovi";
 import type { ChatZapis } from "@/lib/chatbot/gotovi/zapis";
 import { branshOtZa } from "@/lib/site/priziv";
-import { RAZGOVOR_KEY, SESSION_KEY, VISITOR_KEY } from "./chat-klyuchove";
+import { OT_KEY, RAZGOVOR_KEY, SESSION_KEY, VISITOR_KEY } from "./chat-klyuchove";
 
 export const NAI_MNOGO_SAOBSHTENIYA = 40;
 
@@ -42,9 +42,9 @@ export function novRazgovor(): Razgovor {
 const obekt = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const niz = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 
-/** Само наши страници, телефон, Viber и имейл. */
+/** Само наши страници, телефон, Viber и имейл. Без интервали и обратни черти: браузърът ги маха и „/\t/zlo.bg“ става чужд сайт. */
 export const pozvolenAdres = (adres: unknown): adres is string =>
-  niz(adres) && /^(\/(?![/\\])|tel:|viber:|mailto:)/.test(adres);
+  niz(adres) && /^(?:\/(?![/\\])|tel:|viber:|mailto:)[^\s\\]*$/.test(adres);
 
 function chetiDeistvie(v: unknown): Deistvie | null {
   if (!obekt(v)) return null;
@@ -117,18 +117,41 @@ export function zapaziRazgovor(r: Razgovor): void {
 
 /** Същото изискване като z.email() в zapis.ts: негоден имейл би отхвърлил целия запис. */
 const IMEIL = /^(?!\.)(?!.*\.\.)[\w'+.-]*[\w+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i;
+/** Едно правило за целия чат: каквото формата приеме за имейл, това влиза и в дневника. */
+export const imeilStava = (imeil: string): boolean => IMEIL.test(imeil);
 
 export function chistPosetitel(v: unknown): Posetitel {
   if (!obekt(v)) return {};
   return {
     ...(niz(v.name) ? { name: v.name.slice(0, 120) } : {}),
-    ...(niz(v.email) && IMEIL.test(v.email) ? { email: v.email } : {}),
+    ...(niz(v.email) && imeilStava(v.email) ? { email: v.email } : {}),
     ...(niz(v.phone) ? { phone: v.phone.slice(0, 40) } : {}),
   };
 }
 
+/** Колко стоят името, телефонът и номерът на разговора в браузъра (политиката, раздел 2б). */
+export const SROK_MS = 365 * 24 * 3600_000;
+
+let sesiyaBezPamet: string | null = null;
+
+/**
+ * Изтеклото се маха при следващото ползване на чата. Датата е една обща: записите от стария чат
+ * нямат своя и започват да броят от първото отваряне на новия.
+ */
+function izchistiStaro(): void {
+  const ot = Number(window.localStorage.getItem(OT_KEY));
+  if (ot > 0 && Date.now() - ot <= SROK_MS) return;
+  if (ot > 0) {
+    window.localStorage.removeItem(VISITOR_KEY);
+    window.localStorage.removeItem(SESSION_KEY);
+    sesiyaBezPamet = null;
+  }
+  window.localStorage.setItem(OT_KEY, String(Date.now()));
+}
+
 export function chetiPosetitel(): Posetitel {
   try {
+    izchistiStaro();
     return chistPosetitel(JSON.parse(window.localStorage.getItem(VISITOR_KEY) ?? "null"));
   } catch {
     return {};
@@ -143,10 +166,9 @@ export function zapaziPosetitel(p: Posetitel): void {
   }
 }
 
-let sesiyaBezPamet: string | null = null;
-
 export function sesiya(): string {
   try {
+    izchistiStaro();
     const stara = window.localStorage.getItem(SESSION_KEY);
     if (stara && stara.length >= 8 && stara.length <= 64) return stara;
   } catch {

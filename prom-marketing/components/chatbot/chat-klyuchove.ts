@@ -4,6 +4,8 @@
 export const SESSION_KEY = "pm_chat_session_v1";
 export const VISITOR_KEY = "pm_chat_visitor_v1";
 export const STATE_KEY = "pm_chat_open_v1";
+/** localStorage: откога броим срока на името, телефона и номера на разговора (виж chat-pamet.ts). */
+export const OT_KEY = "pm_chat_ot_v1";
 /** sessionStorage: самият разговор. Живее, докато е отворен разделът. */
 export const RAZGOVOR_KEY = "pm_chat_razgovor_v1";
 
