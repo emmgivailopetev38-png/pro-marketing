@@ -1,11 +1,14 @@
 import { Exo_2, Manrope, JetBrains_Mono } from "next/font/google";
 
-/* Шрифтовете и цветовете на демотата: общи за /demo и за версията на търговец (/t/<slug>/demo/<бранш>). */
+/* Шрифтовете и цветовете на демотата: общи за /demo и за версията на търговец (/t/<slug>/demo/<бранш>).
+   preload: false (24.12.2026, скорост): Turbopack слива CSS-а на всички демота и /demo предзареждаше
+   24 шрифта (676 KB). Шрифтът на таблото идва миг по-късно (display: swap), видът е същият. */
 const display = Exo_2({
   subsets: ["latin", "cyrillic"],
   weight: ["500", "600", "700", "800"],
   variable: "--d-display",
   display: "swap",
+  preload: false,
 });
 
 const body = Manrope({
@@ -13,6 +16,7 @@ const body = Manrope({
   weight: ["400", "500", "600", "700", "800"],
   variable: "--d-body",
   display: "swap",
+  preload: false,
 });
 
 const mono = JetBrains_Mono({
@@ -20,6 +24,7 @@ const mono = JetBrains_Mono({
   weight: ["400", "500", "700"],
   variable: "--d-mono",
   display: "swap",
+  preload: false,
 });
 
 export function DemoShell({ children }: { children: React.ReactNode }) {

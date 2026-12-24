@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics/track";
 import { PRIZIV } from "@/lib/site/priziv";
 import { PrizivVrazka } from "./PrizivRed";
 import { nb } from "@/lib/site/tipografia";
+import { useBlizo } from "@/lib/ui/use-blizo";
 
 type Clip = {
   slug: string;
@@ -53,6 +54,8 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const scenaRef = useRef<HTMLDivElement>(null);
+  const blizo = useBlizo(scenaRef);
   const clip = CLIPS[active];
 
   const play = () => {
@@ -83,13 +86,13 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
           <div className="v2-reveal mx-auto w-full max-w-[260px]" style={{ ["--d" as string]: "0.05s" }}>
             {/* 20.12.2026 — 3D сцена: телефонът е наклонен в перспектива, зад него
                 стоят другите два клипа като слоеве в дълбочина. Пуснеш ли — изправя се. */}
-            <div className="pm-zh-scena" data-zh-tilt="9" data-pusnato={started ? "1" : undefined}>
+            <div ref={scenaRef} className="pm-zh-scena" data-zh-tilt="9" data-pusnato={started ? "1" : undefined}>
             {CLIPS.filter((_, i) => i !== active).map((c, i) => (
               <span
                 key={c.slug}
                 aria-hidden
                 className={`pm-zh-sloy pm-zh-sloy-${i + 1}`}
-                style={{ backgroundImage: `url(/videa/${c.slug}.jpg)` }}
+                style={blizo ? { backgroundImage: `url(/videa/${c.slug}.jpg)` } : undefined}
               />
             ))}
             <div
@@ -104,7 +107,7 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
               <video
                 ref={videoRef}
                 key={clip.slug}
-                poster={`/videa/${clip.slug}.jpg`}
+                poster={blizo ? `/videa/${clip.slug}.jpg` : undefined}
                 preload="none"
                 playsInline
                 controls={started}

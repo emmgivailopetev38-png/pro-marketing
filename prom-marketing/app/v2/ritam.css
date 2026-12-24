@@ -71,8 +71,10 @@
 
 /* ---- Отворено меню или прозорец: страницата отзад стои -------------------
    Кодът заключва body, но html има свой overflow-x и браузърът не взема
-   заключването от body. scrollbar-gutter пази мястото на лентата за скрол. */
-html:has(.pm-zeleno):has(body[style*="overflow: hidden"]) { overflow: hidden; scrollbar-gutter: stable; }
+   заключването от body. scrollbar-gutter пази мястото на лентата за скрол.
+   Атрибутът идва от lib/ui/zaklyuchi-skrol.ts; :has() по style на body преизчисляваше
+   целия документ при всяка промяна на style (24.12.2026, скорост). */
+html[data-pm-zaklyucheno]:has(.pm-zeleno) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ---- Главите на секциите: повдигане с 24 px, докато влизат в екрана -----
    Само transform, без opacity: текстът се вижда винаги. Без поддръжка на
@@ -95,4 +97,65 @@ html:has(.pm-zeleno):has(body[style*="overflow: hidden"]) { overflow: hidden; sc
 @keyframes pmrPovdigni {
   from { transform: translateY(24px); }
   to { transform: none; }
+}
+
+/* ---- Видео отзивите в първия екран на компютър (24.12.2026, скорост) ------
+   VideoOtziv слага poster чак когато видеото наближи екрана (lib/ui/use-blizo.ts).
+   На широк екран отзивите се виждат веднага, затова същият кадър идва и като фон
+   с HTML-а: няма черни карти, докато кодът се зареди. На телефон не се тегли. */
+@media (min-width: 1024px) {
+  .pm-zeleno .pm-otz-media video { background: var(--pm-plakat) center / cover no-repeat; }
+}
+
+/* ---- Началната: секциите под първите две се рисуват, когато наближат -------
+   (24.12.2026, скорост: TBT на телефон 487 → 94 ms). Само на началната:
+   вътрешните страници носят pm-vatreshna. Числата са измерените височини без
+   отстъпите (телефон / таблет / компютър), за да не подскачат котвите и лентата
+   за скрол; „auto“ помни истинската височина след първото рисуване.
+   ⚠️ content-visibility реже всичко, което стърчи извън секцията, и прави
+   position: fixed вътре в нея спрямо секцията: прозорец на цял екран в тези
+   секции трябва да е с createPortal. */
+.pm-zeleno:not(.pm-vatreshna) > main > section:nth-of-type(n + 3) { content-visibility: auto; contain-intrinsic-height: auto 1400px; }
+/* .v2-reveal без JS се показва с анимация 1,4 s след зареждането. В отложена секция тя тръгва чак
+   при доскролване и човек гледа празно място, затова тук съдържанието си е видимо от самото начало. */
+.pm-zeleno:not(.pm-vatreshna) > main > section:nth-of-type(n + 3) .v2-reveal { opacity: 1; transform: none; animation: none; }
+.pm-zeleno:not(.pm-vatreshna) > main > #patyat { contain-intrinsic-height: auto 1720px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #otzivi { contain-intrinsic-height: auto 2130px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #uspehi { contain-intrinsic-height: auto 2200px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 2240px; }
+.pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1000px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 2150px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1400px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 2080px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 2360px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 1230px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #kontakti { contain-intrinsic-height: auto 1430px; }
+.pm-zeleno:not(.pm-vatreshna) > main > #sledvai { contain-intrinsic-height: auto 1220px; }
+@media (min-width: 640px) {
+  .pm-zeleno:not(.pm-vatreshna) > main > #patyat { contain-intrinsic-height: auto 1450px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #otzivi { contain-intrinsic-height: auto 2180px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #uspehi { contain-intrinsic-height: auto 1440px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 1200px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1080px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 3750px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 1050px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 1420px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 1790px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 870px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #kontakti { contain-intrinsic-height: auto 790px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #sledvai { contain-intrinsic-height: auto 690px; }
+}
+@media (min-width: 1024px) {
+  .pm-zeleno:not(.pm-vatreshna) > main > #patyat { contain-intrinsic-height: auto 960px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #otzivi { contain-intrinsic-height: auto 1240px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #uspehi { contain-intrinsic-height: auto 1080px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #klienti { contain-intrinsic-height: auto 1040px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > section[id="3d-demota"] { contain-intrinsic-height: auto 1030px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #services { contain-intrinsic-height: auto 3100px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #video { contain-intrinsic-height: auto 520px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #ekspert { contain-intrinsic-height: auto 1110px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #roi { contain-intrinsic-height: auto 1330px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #faq { contain-intrinsic-height: auto 870px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #kontakti { contain-intrinsic-height: auto 750px; }
+  .pm-zeleno:not(.pm-vatreshna) > main > #sledvai { contain-intrinsic-height: auto 720px; }
 }
