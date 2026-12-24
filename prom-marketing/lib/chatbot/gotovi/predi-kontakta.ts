@@ -7,8 +7,7 @@
    само при строго съвпадение и без покана или условие в същото съобщение.
 --------------------------------------------------------------------------- */
 
-import { razcheti, sila, type Priznak } from "./razpoznai";
-import { dumi } from "./skelet";
+import { razcheti, razdeli, sila, type Izrechenie, type Priznak } from "./razpoznai";
 import type { Namerenie } from "./tipove";
 
 export interface PrediKontakta {
@@ -102,11 +101,48 @@ function bezRazkaz(tokeni: string[]): string[] {
   });
 }
 
+/**
+ * „Повече“ и „вече“ стоят където и да е: „не звънете на 0888… повече“, „недейте повече да ми звъните“.
+ * Затова се сравнява и без тях. Има ли ги в самата фраза, трябва да ги има и до нея: без „повече“
+ * „не ми звъните вече два дни“ е оплакване.
+ */
+const POVECHE = "pove4e";
+const PLAVASHTI = new Set([POVECHE, "ve4e", "molya", "izob6to", "nikoga"]);
+/** „Не звънете на … повече“: най-много толкова думи между фразата и нейното „повече“. */
+const DO_POVECHE = 2;
+
+function bezPlavashti({ tokeni, nomer }: Izrechenie): Izrechenie & { mesta: number[] } {
+  const mesta = tokeni.map((_, i) => i).filter((i) => !PLAVASHTI.has(tokeni[i]));
+  return { tokeni: mesta.map((i) => tokeni[i]), nomer: mesta.map((i) => nomer[i]), mesta };
+}
+
+/** Строгата фраза в съобщението, без значение къде стоят „повече“ и „вече“. */
+function imaYa(pr: Priznak, izr: Izrechenie, bez: ReturnType<typeof bezPlavashti>): boolean {
+  if (sila(pr, izr, true) > 0) return true;
+  // цялото съобщение е по-дълго от фразата: бързо „не“, защото такива фрази са хиляди
+  if (pr.cyal && bez.tokeni.length > pr.koreni.length) return false;
+  const koreni = pr.koreni.filter((k) => !PLAVASHTI.has(k.s));
+  if (koreni.length < 2) return false;
+  const gola: Priznak = { ...pr, koreni };
+  if (koreni.length === pr.koreni.length) return sila(gola, bez, true) > 0;
+  if (!pr.koreni.some((k) => k.s === POVECHE)) return false;
+  const k = koreni.length;
+  return bez.tokeni.some((_, ot) => {
+    if (pr.cyal && (ot > 0 || bez.tokeni.length !== k)) return false;
+    const parche = { tokeni: bez.tokeni.slice(ot, ot + k), nomer: bez.nomer.slice(ot, ot + k) };
+    if (parche.tokeni.length < k || sila(gola, parche, true) === 0) return false;
+    // „за повече информация“ не е „повече не звънете“
+    return izr.tokeni.some((t, i) => t === POVECHE && izr.tokeni[i - 1] !== "za" && i >= bez.mesta[ot] - DO_POVECHE && i <= bez.mesta[ot + k - 1] + DO_POVECHE);
+  });
+}
+
 /** Важи ли намерението, макар в съобщението да има телефон или имейл. `tekst` е без контактите. */
 export function pecheliPrediKontakta(p: PrediKontakta | null, tekst: string): boolean {
   if (!p) return false;
-  const tokeni = dumi(tekst);
-  if (p.strogo && !p.strogo.some((pr) => sila(pr, tokeni, true) > 0)) return false;
-  const uslovie = bezRazkaz(tokeni);
+  const izr = razdeli(tekst);
+  const bez = bezPlavashti(izr);
+  if (p.strogo && !p.strogo.some((pr) => imaYa(pr, izr, bez))) return false;
+  const tokeni = bezRazkaz(izr.tokeni);
+  const uslovie: Izrechenie = { tokeni, nomer: tokeni.map(() => 0) };
   return !p.bez.some((pr) => sila(pr, uslovie, true) > 0);
 }

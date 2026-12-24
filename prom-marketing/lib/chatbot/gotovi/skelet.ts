@@ -20,6 +20,8 @@ const KIRILICA: Record<string, string> = {
  */
 export const SAM_GLAGOL = "sum";
 const SAM_DUMA = /(^|[^\p{L}\p{N}])съм(?![\p{L}\p{N}])/gu;
+/** „Неискам“, „незвънете“: слятото „не“ е честа грешка и без разделяне отказът се чете обратно. */
+const SLYATO_NE = /(^| )ne(iskame?|jela(?:ya|ia|em)|zv[auy]n[ei]te|pi6ete|t[auy]rsete)(?= |$)/g;
 
 /**
  * Целият текст в скелет: малки латински букви и цифри, думите през един интервал.
@@ -50,6 +52,7 @@ export function skelet(tekst: string): string {
       .replace(/[^a-z0-9]+/g, " ")
       // „здравеййй“ и „оооо“: повторената буква е една
       .replace(/([a-z])\1+/g, "$1")
+      .replace(SLYATO_NE, "$1ne $2")
       .trim()
   );
 }

@@ -44,13 +44,15 @@ function samoOtPriznaci(p: Podgotveno, tekst: string): boolean {
    Гледа се суровият текст. Знак е и новият ред; наклонената черта не е: „не/звънете“ е отказ. */
 const ZNACI = String.raw`,.;:!?…()\n–—-`;
 const KRAY = String.raw`(?![\p{L}\d])`;
+/** „Ами не, звъннете ми“. */
+const UVOD = String.raw`(?:(?:ами|ама|абе|ami|ama|abe)[\s,]+)?`;
 /** „Не, не ми звънете“: първото „не“ само подсилва второто. */
-const NE_I_NE = new RegExp(String.raw`^(\s*)(?:не|ne)[^\S\n]*[${ZNACI}][\s${ZNACI}]*(?=(?:не|ne)${KRAY})`, "iu");
+const NE_I_NE = new RegExp(String.raw`^(\s*)${UVOD}(?:не|ne)[^\S\n]*[${ZNACI}][\s${ZNACI}]*(?=(?:не|ne)${KRAY})`, "iu");
 /**
  * „Не“ и знак в началото. Кратките „ми“, „ме“, „ни“, „се“, „ви“, „го“ не започват изречение:
  * „не, ми звънете“ е „не ми звънете“ с излишна запетая.
  */
-const NE_SAMO = new RegExp(String.raw`^\s*(?:не|ne)[^\S\n]*[${ZNACI}](?![\s${ZNACI}]*(?:ми|ме|ни|се|ви|го|я|mi|me|ni|se|vi|go)${KRAY})[\s${ZNACI}]*`, "iu");
+const NE_SAMO = new RegExp(String.raw`^\s*${UVOD}(?:не|ne)[^\S\n]*[${ZNACI}](?![\s${ZNACI}]*(?:ми|ме|ни|се|ви|го|я|mi|me|ni|se|vi|go)${KRAY})[\s${ZNACI}]*`, "iu");
 /** Покана веднага след „не“: важи и без намерение зад нея („не, звъннете на 0888…“). */
 const POKANA = new RegExp(
   String.raw`^(?:(?:моля|по-добре|просто|направо|molya|po-dobre|prosto|napravo)[\s,]+)?(?:(?:ми|ме|ни|mi|me|ni)\s+)?(?:звънн?ете|звънни|пишете|пиши|обадете|обади|потърсете|потърси|търсете|наберете|набери|zv[auy]nn?ete|zv[auy]nni|pi(?:sh|6|s)ete|pi(?:sh|6|s)i|obadete|obadi|pot[auy]rsete|pot[auy]rsi|t[auy]rsete|naberete|naberi)${KRAY}`,
@@ -61,6 +63,8 @@ const ISKA_DA = new RegExp(
   String.raw`^(?:искам|желая|може|iskam|jelaya|zhelaya|moje|mozhe)\s+(?:да|da)\s+(?:ми|ме|ни|mi|me|ni)\s+(?:търсите|потърсите|пишете|t[auy]rsite|pot[auy]rsite|pi(?:sh|6|s)ete)${KRAY}`,
   "iu",
 );
+/** „Не, интересува ме“ не е „не ме интересува“. */
+const INTERESUVA = new RegExp(String.raw`^(?:интересува\s+(?:ме|ни)|interesuva\s+(?:me|ni))${KRAY}`, "iu");
 /**
  * „Не, звънете ми не искам“, „не, обаждания не желая“: отричането е накрая, веднага след обаждането, без знак
  * помежду им. „Не, звъннете ми, имейли не искам“ не е такова. Гледа се в скелет.
@@ -97,7 +101,7 @@ export function napraviDvigatel(baza: Baza) {
       const yasno = red.length > 0 && red[0].tochki >= SIGURNO && red[0].p.n.tezhest > 0;
       // „за повече информация“ не е „повече не“, стига в остатъка да няма друго „не“
       const zaOtkaz = DUMA_ZA_OTKAZ.test(IMA_NE.test(ostatak) ? cyal : cyal.replace(POVECHE_INFO, ""));
-      const stava = zaOtkaz ? yasno && red[0].p.n.spri === true : yasno || POKANA.test(ostatak) || ISKA_DA.test(ostatak);
+      const stava = zaOtkaz ? yasno && red[0].p.n.spri === true : yasno || POKANA.test(ostatak) || ISKA_DA.test(ostatak) || INTERESUVA.test(ostatak);
       const obarnato = BEZ_ZNAK.test(ostatak) && OTREKA_NAKRAYA.test(skelet(ostatak)) && klasirai(cyal, podgotveni)[0]?.p.n.spri === true;
       if (stava && !obarnato) return { tekst: ostatak, red };
     }

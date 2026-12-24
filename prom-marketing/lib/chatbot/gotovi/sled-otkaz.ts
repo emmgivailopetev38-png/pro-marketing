@@ -81,6 +81,36 @@ const YASNO = 2;
 /** „Искам чатбот“, „трябва ми CRM“. „Искам да махнете…“ и „не искам реклами“ не са такива. */
 const ISKA = /(?:^| )(?:iskame?|interesuva (?:me|ni)|tryabva (?:mi|ni)) (?!da )/;
 const NE_ISKA = /(?:^| )ne (?:iskame?|(?:mi|me|ni) )/;
+/** „Интересува ме, 0888…“, „готов съм да говорим“: вече иска да го потърсим. */
+const INTERES =
+  /(?:^| )(?:interesuva (?:me|ni)|(?:me|ni) interesuva|(?:(?:gotov[aio]?|s[auy]glas(?:en|na|ni)) (?:s[auy]m|sme)|(?:s[auy]m|sme) (?:gotov[aio]?|s[auy]glas(?:en|na|ni)))(?: za razgovor| da (?:po|raz)?govor\w*| da se 4uem| da zapo4n\w*| da opita\w*| da (?:pro|iz)bvam\w*|$))(?: |$)/;
+/** „Промених си мнението“, „размислих“: важи, ако до него няма ново „не искам“. */
+const RAZMISLI = /(?:^| )(?:promeni(?:h|hme) (?:si )?(?:mnenieto|re6enieto)|(?:raz|pre)misli(?:h|hme))(?: |$)/;
+/**
+ * „Размислих, не искам“, „размислих, недейте“, „размислих, няма нужда“: отказът е в съседното изречение.
+ * „Размислих, не искам да чакам“ и „размислих, не е лоша идея“ не са отказ.
+ */
+const PAK_NE =
+  /(?:^| )(?:ne (?:(?:mi|me|ni|ve4e|pove4e|sega|vi) )*(?:iskame?|jela(?:ya|ia|em)|tr(?:ya|ia|a)bva|interesuva)(?! da (?:pi6|4aka|gub|izpus|propus|otlaga|otlaja))|ne (?:to4no )?sega|ne moga$|ne (?:s[auy]m|sme) zainteresovan\w*|ne se interesuvam|nyama (?:nujda|smis[auy]l)|nyamame? (?:nujda|interes)|nede(?:y|i)(?:te)?|nemo(?:y|i)(?:te)?|otkazva(?:m|me)|stiga|zabravete)(?: |$)/;
+/** „Размислих, не“, „размислих, по-добре не“. */
+const SAMO_NE = /(?:^| )ne$/;
+const ISKA_RAZGOVOR = /(?:^| )(?:iskame?|predpo4itame?) da (?:(?:po|raz)?govor|se 4uem)/;
+/** „Не ме интересува“ и „размислих и не искам“ не са такива. Гледа се в простото изречение: „не, интересува ме“ кани. */
+const OTRECHENO = /(?:^| )(?:ne|nito|nikak|ni6to)(?: |$)/;
+
+function razmisli(tekst: string): boolean {
+  const s = sasZapetai(tekst);
+  if (VSE_PAK_OTKAZ.test(s)) return false;
+  const c = s.split(" , ");
+  if (c.some((x) => INTERES.test(x) && !OTRECHENO.test(x))) return true;
+  const i = c.findIndex((x) => RAZMISLI.test(x) && !OTRECHENO.test(x));
+  if (i < 0) return false;
+  // „размислих, не искам чатбот, искам сайт“ иска нещо
+  if (c.some((x) => (ISKA.test(x) || ISKA_RAZGOVOR.test(x)) && !NE_ISKA.test(x))) return true;
+  // „не искам, но размислих“: важи казаното след „размислих“
+  return !c.slice(i + 1).some((x) => PAK_NE.test(x) || SAMO_NE.test(x));
+}
+
 const ZA_KONTAKTA = new Set(["telefon", "kontakt"]);
 
 /** Поиска ли услуга заедно с номера, формата се отваря и при слабо познато желание: без нея лийдът се губи. */
@@ -100,8 +130,9 @@ export function eOtkazSledOtkaz(tekst: string, r: Rezultat): boolean {
   if (r.namerenie !== KLUCH_KONTAKT) return false;
   const bez = bezKontakti(tekst);
   if (ePokana(bez)) return false;
-  if (opisvaObazhdaniyata(bez)) return true;
   const samo = chat.otgovori({ tekst: bez });
+  if (razmisli(bez) && !samo.bezForma) return false;
+  if (opisvaObazhdaniyata(bez)) return true;
   // „не ме интересува“ след „спрете“ само потвърждава отказа
   return samo.bezForma === true || (samo.tochki < YASNO && !iskaUsluga(bez, samo));
 }
