@@ -101,7 +101,17 @@ export async function sazdaiZayavka(z: NovaZayavka): Promise<R<DemoZayavka>> {
   if (eDublikat(error)) return { ok: false, greshka: "Вече има отворена поръчка. Добави към нея." };
   if (error || !data) return { ok: false, greshka: "Не се записа. Опитай пак." };
   const red = data as DemoZayavka;
-  await izvestiNovaZayavka({ kontaktIme: kontakt.ime, contactId: red.contact_id, poruchal: red.poruchal_ime, zadanie: red.zadanie, vid: red.vid }).catch(() => null);
+  await izvestiNovaZayavka({
+    zayavkaId: red.id,
+    kontaktIme: kontakt.ime,
+    contactId: red.contact_id,
+    poruchal: red.poruchal_ime,
+    poruchalKey: red.poruchal_key,
+    zadanie: red.zadanie,
+    vid: red.vid,
+    zapisUrl: red.zapis_url,
+    vtoriRazgovorAt: red.vtori_razgovor_at,
+  }).catch(() => null);
   return { ok: true, data: red };
 }
 

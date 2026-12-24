@@ -1,15 +1,18 @@
 import "server-only";
 import { escapeHtml } from "@/lib/text/escape";
 import { sendTelegram } from "@/lib/notifications/telegram";
+import { imeilDoSobstvenika } from "@/lib/notifications/sobstvenik-imeil";
 import { directKey } from "@/lib/team/messages-rules";
 import { postMessage } from "@/lib/team/messages";
 import { notifyMessage } from "@/lib/team/notify";
+import { fmtSofia } from "@/lib/team/time";
 import type { DemoZayavka } from "./zayavki";
 
 /**
  * Известията за поръчките на екипа (17.12.2026). Съобщението до търговеца е в личната
  * нишка Ивайло ↔ търговеца в CRM-а (postMessage от „owner“), писмото тръгва през
- * notifyMessage — както при всяко съобщение там. Ивайло научава в Telegram.
+ * notifyMessage — както при всяко съобщение там. Ивайло научава в Telegram, а за
+ * нова поръчка и на пощата си.
  */
 
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://promarketing.pw").replace(/\/$/, "");
@@ -17,13 +20,55 @@ const OWNER_IME = () => process.env.ADMIN_ACTOR || "Ивайло";
 
 const kartonUrl = (contactId: string) => `${SITE()}/ekip/liid/${contactId}#demo`;
 
-export function izvestiNovaZayavka(a: { kontaktIme: string; contactId: string; poruchal: string; zadanie: string; vid: string }): Promise<boolean> {
+export interface NovaZayavkaIzvestie {
+  zayavkaId: string;
+  kontaktIme: string;
+  contactId: string;
+  poruchal: string;
+  poruchalKey: string;
+  zadanie: string;
+  vid: string;
+  zapisUrl: string | null;
+  vtoriRazgovorAt: string | null;
+}
+
+/**
+ * Нова поръчка: Telegram до Ивайло и писмо на пощата му (24.12.2026: „когато някой от
+ * екипа вкара ново демо, да получавам имейл“). Поръча ли сам, писмо няма.
+ */
+export async function izvestiNovaZayavka(a: NovaZayavkaIzvestie): Promise<boolean> {
   const zad = a.zadanie.length > 300 ? `${a.zadanie.slice(0, 299)}…` : a.zadanie;
-  const kakvo = a.vid === "popravka" ? "поправки по демото" : "демо";
-  return sendTelegram(`🎁 <b>${escapeHtml(a.poruchal)}</b> поръча ${kakvo} за <b>${escapeHtml(a.kontaktIme)}</b>\n<i>${escapeHtml(zad)}</i>`, {
-    buttons: [{ text: "Картонът", url: kartonUrl(a.contactId) }],
-    puls: { tema: "prodazhba", vazhnost: "normalno" },
-  });
+  const popravka = a.vid === "popravka";
+  const kakvo = popravka ? "поправки по демото" : "демо";
+  const [tg] = await Promise.all([
+    sendTelegram(`🎁 <b>${escapeHtml(a.poruchal)}</b> поръча ${kakvo} за <b>${escapeHtml(a.kontaktIme)}</b>\n<i>${escapeHtml(zad)}</i>`, {
+      buttons: [{ text: "Картонът", url: kartonUrl(a.contactId) }],
+      puls: { tema: "prodazhba", vazhnost: "normalno" },
+    }).catch(() => false),
+    a.poruchalKey === "owner"
+      ? Promise.resolve(true)
+      : imeilDoSobstvenika(
+          {
+            tema: `🎁 ${a.poruchal} поръча ${kakvo} · ${a.kontaktIme}`,
+            zaglavie: `${a.poruchal} поръча ${kakvo} за ${a.kontaktIme}.`,
+            redove: [
+              { etiket: "Поръча", stoinost: a.poruchal },
+              { etiket: "За кого", stoinost: a.kontaktIme },
+              { etiket: "Какво", stoinost: popravka ? "Поправки по готово демо" : "Ново лично демо" },
+              { etiket: "Запис на срещата", stoinost: a.zapisUrl },
+              { etiket: "Втори разговор", stoinost: a.vtoriRazgovorAt ? `${fmtSofia(a.vtoriRazgovorAt)} (София)` : null },
+            ],
+            tekstEtiket: "Заданието",
+            tekst: a.zadanie,
+            butoni: [
+              { text: "Картонът", url: kartonUrl(a.contactId) },
+              { text: "Всички поръчани демота", url: `${SITE()}/ekip/demota` },
+            ],
+          },
+          { vid: "demo-ekip", idempotencyKey: `demo-zayavka-${a.zayavkaId}` }
+        ),
+  ]);
+  return tg;
 }
 
 /** Пише в личната нишка с търговеца (и му праща писмо). Ивайло сам — само Telegram. */
