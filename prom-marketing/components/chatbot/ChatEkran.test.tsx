@@ -166,7 +166,8 @@ describe("Escape", () => {
     expect(screen.getByRole("dialog", { name: /ProMarketing/ })).toBeInTheDocument();
     el.remove();
     esc();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // затварянето минава през състоянието на React: под натоварване идва след кадър
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("докато човек пише в друга форма на страницата, не затваря чата", async () => {
