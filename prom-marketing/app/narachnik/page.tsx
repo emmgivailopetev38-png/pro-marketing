@@ -378,6 +378,11 @@ export default function NarachnikPage() {
             <p key={i}>{rich(a)}</p>
           ))}
           <p className="rule1">{rich(UVOD.pravilo)}</p>
+          <p className="noprint">
+            Подробните ръководства по теми: <a href="/rakovodstva/kak-da-avtomatiziram-biznesa-si">първите три стъпки</a>,{" "}
+            <a href="/rakovodstva/kolko-struva-ai-avtomatizacia">колко струва AI автоматизацията</a> и{" "}
+            <a href="/rakovodstva/propusnatite-obazhdania">пропуснатите обаждания</a>.
+          </p>
           <h3 className="need-h">Какво ти трябва, за да започнеш</h3>
           <ul className="need">
             {UVOD.triabva.map((t) => (

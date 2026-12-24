@@ -38,6 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 11.12.2026 — видео отзивите (строителят замъглен, Иво, Нели, Кати).
     { url: abs("/otzivi"), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: abs("/obuchenia-s-vaucher"), changeFrequency: "monthly" as const, priority: 0.6 },
+    { url: abs("/obuchenie-az"), changeFrequency: "monthly" as const, priority: 0.5 },
+    { url: abs("/demo/protokol"), changeFrequency: "monthly" as const, priority: 0.5 },
 
     // Хъбът на ръководствата и всяко ръководство. Идват директно от
     // lib/seo/guides.ts — ново ръководство влиза в картата само.
