@@ -1,14 +1,9 @@
 // @vitest-environment node
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { createFakeSupabase, resetFakeIds, type FakeSupabase } from "@/lib/crm/fake-supabase";
+import { describe, expect, it, vi } from "vitest";
+import type { Podmeni } from "./test-pomosht";
 
 /** Маршрутът на чата без мрежа: базата и after() са подменени, двигателят е истинският. */
-const h = vi.hoisted(() => ({
-  baza: null as unknown,
-  sled: [] as Array<() => unknown>,
-  ip: 0,
-  puls: vi.fn<(s: Record<string, unknown>) => Promise<{ id: string; dublirano: boolean; prateni: number }>>(async () => ({ id: "p1", dublirano: false, prateni: 1 })),
-}));
+const h = vi.hoisted((): Podmeni => ({ baza: null, db: null as never, sled: [], ip: 0, puls: vi.fn() }));
 vi.mock("@/lib/puls/zapis", () => ({ zapishiPuls: h.puls }));
 vi.mock("@/lib/supabase/service", () => ({
   createServiceClient: () => {
@@ -23,43 +18,12 @@ vi.mock("next/server", async (orig) => ({
 vi.mock("@/lib/afiliat/zakachi", () => ({ zakachiOtLink: vi.fn(async () => {}) }));
 
 import { POST } from "./route";
+import { predi, proba, SESIYA } from "./test-pomosht";
 import { chat, KLUCH_NERAZBRAN, NACHALO } from "@/lib/chatbot/gotovi";
 import { MODEL_GOTOVI } from "@/lib/chatbot/gotovi/zapis";
 import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
 
-const SESIYA = "sesiya-123456";
-const mrezha = vi.fn(async () => new Response("{}"));
-const greshki = vi.spyOn(console, "error").mockImplementation(() => {});
-let db: FakeSupabase;
-
-function zayavka(telo: Record<string, unknown>, origin = "https://promarketing.pw") {
-  return new Request("https://promarketing.pw/api/chatbot/message", {
-    method: "POST",
-    headers: { "content-type": "application/json", origin, "x-forwarded-for": `10.0.0.${h.ip}` },
-    body: JSON.stringify({ sessionId: SESIYA, ...telo }),
-  });
-}
-/** Праща и довършва записа след отговора. */
-async function prati(telo: Record<string, unknown>) {
-  const res = await POST(zayavka(telo));
-  for (const fn of h.sled.splice(0)) await fn();
-  return { status: res.status, telo: await res.json() };
-}
-const redove = (role?: string) => (db.store.chatbot_messages ?? []).filter((r) => !role || r.role === role);
-const razgovor = () => db.store.chatbot_conversations[0];
-
-beforeEach(() => {
-  resetFakeIds();
-  db = createFakeSupabase();
-  h.baza = db;
-  h.sled = [];
-  h.ip += 1; // нов адрес, за да не удари тавана между тестовете
-  mrezha.mockClear();
-  greshki.mockClear();
-  h.puls.mockClear();
-  vi.stubGlobal("fetch", mrezha);
-});
-afterEach(() => vi.unstubAllGlobals());
+const { prati, redove, razgovor, zayavka, mrezha, greshki } = proba(h, POST);
 
 describe("защитите", () => {
   it("чужд сайт → 403, нищо не се записва", async () => {
@@ -104,7 +68,7 @@ describe("отговорът", () => {
     const { telo } = await prati({ message: "0888 123 456" });
     expect(telo.action).toBe("open_contact_form");
     expect(razgovor().visitor_phone).toBe("0888123456");
-    expect(db.store.contacts ?? []).toHaveLength(0);
+    expect(h.db.store.contacts ?? []).toHaveLength(0);
   });
 });
 
@@ -140,7 +104,7 @@ describe("кешираният стар прозорец", () => {
     const dalag = `https://promarketing.pw/?fbclid=${"x".repeat(2100)}#край`;
     expect((await prati({ ...STAR, message: "Здравей", sourceUrl: dalag })).status).toBe(200);
     expect(razgovor().source_url).toBe("https://promarketing.pw/");
-    db.store.chatbot_conversations = [];
+    h.db.store.chatbot_conversations = [];
     expect((await prati({ ...STAR, message: "Здравей", sourceUrl: "javascript:alert(1)" })).status).toBe(200);
     expect(razgovor().source_url).toBeNull();
   });
@@ -164,59 +128,23 @@ describe("телефонът в дневника", () => {
   it("по-късна заявка с остарял прочит не трие телефона, статуса и оценката", async () => {
     await prati({ message: "Остави телефон", sabitie: "liid", visitor: { name: "Иван", phone: "0888123456" } });
     expect(razgovor()).toMatchObject({ visitor_phone: "0888123456", status: "qualified", qualification_score: 100 });
+    razgovor().contact_id = "k1";
     // втората заявка е прочела разговора, преди първата да запише
-    const ostarial = { ...razgovor(), visitor_name: null, visitor_phone: null, status: "open", qualification_score: 0 };
+    const ostarial = { ...razgovor(), visitor_name: null, visitor_phone: null, contact_id: null, status: "open", qualification_score: 0 };
     h.baza = {
       from(t: string) {
-        const q = db.from(t);
+        const q = h.db.from(t);
         if (t === "chatbot_conversations") q.maybeSingle = (async () => ({ data: ostarial, error: null })) as typeof q.maybeSingle;
         return q;
       },
     };
     await prati({ message: "Колко струва?" });
-    expect(razgovor()).toMatchObject({ visitor_name: "Иван", visitor_phone: "0888123456", qualification_score: 100 });
+    expect(razgovor()).toMatchObject({ visitor_name: "Иван", visitor_phone: "0888123456", status: "qualified", contact_id: "k1", qualification_score: 100 });
     expect(greshki).not.toHaveBeenCalled();
   });
 });
 
-describe("известието за написан контакт", () => {
-  it("телефон в чата без форма → едно известие в Пулс с връзка към разговора", async () => {
-    await prati({ message: "звъннете ми на 0888 123 456" });
-    expect(h.puls).toHaveBeenCalledTimes(1);
-    expect(h.puls.mock.calls[0][0]).toMatchObject({
-      tema: "zapitvane",
-      zaglavie: "Чат на сайта: написа телефон в разговора",
-      url: `/admin/chatbots/${razgovor().id}`,
-      dedupe_key: `chat-kontakt:${razgovor().id}`,
-    });
-    expect(String(h.puls.mock.calls[0][0].tekst)).toContain("0888123456");
-  });
-
-  it("имейл в чата → известие; въпрос без контакт, бутон и нашият номер → без известие", async () => {
-    await prati({ message: "Колко струва?" });
-    await prati({ message: `Обади се: ${SAIT_TEL_DISPLAY}`, sabitie: "vrazka" });
-    await prati({ message: `звънях на ${SAIT_TEL_DISPLAY}` });
-    expect(h.puls).not.toHaveBeenCalled();
-    await prati({ message: "искам оферта на Ivan@Firma.bg" });
-    expect(h.puls).toHaveBeenCalledTimes(1);
-    expect(h.puls.mock.calls[0][0]).toMatchObject({ zaglavie: "Чат на сайта: написа имейл в разговора" });
-    expect(String(h.puls.mock.calls[0][0].tekst)).toContain("ivan@firma.bg");
-  });
-
-  it("над тавана за деня не се праща", async () => {
-    db.store.puls_sabitia = Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, dedupe_key: `chat-kontakt:${i}`, created_at: new Date().toISOString() }));
-    h.baza = {
-      from: (t: string) => {
-        const q = db.from(t);
-        if (t === "puls_sabitia") q.then = ((ok: (v: unknown) => unknown) => Promise.resolve({ data: null, count: 20, error: null }).then(ok)) as typeof q.then;
-        return q;
-      },
-    };
-    await prati({ message: "0888 123 456" });
-    expect(h.puls).not.toHaveBeenCalled();
-    expect(razgovor().visitor_phone).toBe("0888123456");
-  });
-
+describe("дневникът", () => {
   it("базата гърми → пак 200 с отговора, а в лога няма данни на човека", async () => {
     h.baza = null;
     const { status, telo } = await prati({ message: "Колко струва?" });
@@ -225,9 +153,7 @@ describe("известието за написан контакт", () => {
     expect(greshki).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(greshki.mock.calls)).not.toContain("ivan@firma.bg");
   });
-});
 
-describe("дневникът", () => {
   it("ред на човека и ред на бота, в този ред", async () => {
     const { telo } = await prati({ message: "Колко струва?" });
     const [chovek, bot] = redove();
@@ -252,7 +178,7 @@ describe("дневникът", () => {
   it("второ съобщение влиза в същия разговор", async () => {
     await prati({ message: "Здравей" });
     await prati({ message: "Колко струва?" });
-    expect(db.store.chatbot_conversations).toHaveLength(1);
+    expect(h.db.store.chatbot_conversations).toHaveLength(1);
     expect(redove()).toHaveLength(4);
   });
 
@@ -260,11 +186,11 @@ describe("дневникът", () => {
     let parvo = true;
     h.baza = {
       from(t: string) {
-        const q = db.from(t);
+        const q = h.db.from(t);
         if (t === "chatbot_conversations" && parvo) {
           q.insert = ((row: Record<string, unknown>) => {
             parvo = false;
-            db.store[t] = [{ ...row, id: "drugata" }];
+            h.db.store[t] = [{ ...row, id: "drugata" }];
             return { select: () => ({ single: async () => ({ data: null, error: { code: "23505" } }) }) };
           }) as unknown as typeof q.insert;
         }
@@ -272,104 +198,35 @@ describe("дневникът", () => {
       },
     };
     await prati({ message: "Колко струва?" });
-    expect(db.store.chatbot_conversations).toHaveLength(1);
+    expect(h.db.store.chatbot_conversations).toHaveLength(1);
     expect(redove().map((r) => r.conversation_id)).toEqual(["drugata", "drugata"]);
     expect(greshki).not.toHaveBeenCalled();
   });
 
-  it("над дневния таван не се пише, но се отговаря", async () => {
-    h.baza = {
-      from: (t: string) => {
-        const q = db.from(t);
-        q.then = ((ok: (v: unknown) => unknown) => Promise.resolve({ data: null, count: 600, error: null }).then(ok)) as typeof q.then;
-        return q;
-      },
-    };
+  const pulen = (role: string, chasa = 1, n = 600) => {
+    h.db.store.chatbot_messages = Array.from({ length: n }, (_, i) => ({ id: `m${i}`, conversation_id: "drug", role, created_at: predi(chasa) }));
+  };
+  it("600 съобщения от хора за 24 часа → не се пише, но се отговаря", async () => {
+    pulen("user");
     const { telo } = await prati({ message: "Колко струва?" });
     expect(telo.reply).toBeTruthy();
-    expect(redove()).toHaveLength(0);
+    expect(redove()).toHaveLength(600);
+    expect(h.db.store.chatbot_conversations ?? []).toHaveLength(0);
   });
-});
-
-describe("картонът", () => {
-  const LIID = { message: "Остави телефон", sabitie: "liid", visitor: { name: "Иван", phone: "0888123456" } };
-
-  /** Следата, която /api/leads/submit оставя, когато формата на чата е изпратена. */
-  const otFormata = (contact_id: string, predi = 0) => ({
-    id: "f1",
-    contact_id,
-    activity_type: "website_form",
-    created_at: new Date(Date.now() - predi).toISOString(),
-    metadata: { phone: "0888123456", message: "Чат на сайта · остави телефон · /" },
-  });
-
-  it("изпратена форма → закача разговора към картона, без втори картон", async () => {
-    db.store.contacts = [{ id: "k1", full_name: "Иван", phone: "+359888123456", stage: "lead" }];
-    db.store.contact_activities = [otFormata("k1")];
+  it.each([
+    ["599 съобщения", "user", 1, 599],
+    ["600 отговора на бота", "assistant", 1, 600],
+    ["600 съобщения отпреди 25 часа", "user", 25, 600],
+  ])("%s не са пълен дневник", async (_, role, chasa, n) => {
+    pulen(role, chasa, n);
     await prati({ message: "Колко струва?" });
-    await prati(LIID);
-    await prati(LIID); // двойно натискане
-    expect(razgovor()).toMatchObject({ contact_id: "k1", status: "qualified", qualification_score: 100 });
-    expect(db.store.contacts).toHaveLength(1);
-    expect(db.store.contact_activities).toHaveLength(2);
-    expect(db.store.contact_activities[1]).toMatchObject({
-      contact_id: "k1",
-      activity_type: "chatbot",
-      title: "Чат на сайта · разговор",
-      body: "Попита в чата:\n• Колко струва?",
-      created_by: "website",
-      metadata: { conversation_id: razgovor().id, dedupe_key: `chatbot:${razgovor().id}` },
-    });
-    // формата е изпратена: известие „написа контакт“ няма
-    expect(h.puls).not.toHaveBeenCalled();
+    expect(redove()).toHaveLength(n + 2);
   });
-
-  it("въпросите отиват в картона на формата, дори телефонът да е в друг картон", async () => {
-    // имейлът е на k1, а същият телефон стои в k2: формата пише в k1 и въпросите трябва да са там
-    db.store.contacts = [
-      { id: "k1", full_name: "Иван", email: "ivan@firma.bg", phone: "0899000000", stage: "lead" },
-      { id: "k2", full_name: "Друг", phone: "0888123456", stage: "lead" },
-    ];
-    db.store.contact_activities = [otFormata("k1")];
-    await prati(LIID);
-    expect(razgovor().contact_id).toBe("k1");
-    expect(db.store.contact_activities[1]).toMatchObject({ contact_id: "k1", activity_type: "chatbot" });
-  });
-
-  it("чужд телефон без изпратена форма → нищо не влиза в картона му", async () => {
-    db.store.contacts = [{ id: "k1", full_name: "Клиент", phone: "0888123456", stage: "won" }];
-    await prati({ message: "чужд текст" });
-    await prati(LIID);
-    expect(db.store.contact_activities ?? []).toHaveLength(0);
-    expect(razgovor()).toMatchObject({ contact_id: null, visitor_phone: "0888123456" });
-  });
-
-  it("стара следа от формата (над 15 минути) не се брои", async () => {
-    db.store.contacts = [{ id: "k1", full_name: "Иван", phone: "0888123456", stage: "lead" }];
-    db.store.contact_activities = [otFormata("k1", 16 * 60_000)];
-    await prati(LIID);
-    expect(db.store.contact_activities).toHaveLength(1);
-    expect(razgovor().contact_id).toBeNull();
-  });
-
-  it("няма картон с този телефон → само телефонът в разговора", async () => {
-    await prati(LIID);
-    expect(db.store.contacts ?? []).toHaveLength(0);
-    expect(razgovor()).toMatchObject({ visitor_phone: "0888123456", status: "qualified", contact_id: null });
-  });
-
-  it("следващ въпрос не връща оставилия телефон в „отворен“", async () => {
-    await prati(LIID);
-    await prati({ message: "Здравей" });
-    expect(razgovor()).toMatchObject({ status: "qualified", qualification_score: 100 });
-  });
-
-  it("имейл в текста: старият прозорец прави картон, новият чака формата", async () => {
-    const message = "Колко струва? ivan@firma.bg";
-    await prati({ message });
-    expect(db.store.contacts ?? []).toHaveLength(0);
-    await prati({ message, scope: "site_chatbot" });
-    expect(db.store.contacts).toHaveLength(1);
-    expect(db.store.contacts[0]).toMatchObject({ email: "ivan@firma.bg", source: "site_chatbot" });
+  it("третото съобщение вдига оценката с 10", async () => {
+    await prati({ message: "йцукен" });
+    await prati({ message: "фывапр" });
+    expect(razgovor().qualification_score).toBe(0);
+    await prati({ message: "шщзхъ" });
+    expect(razgovor().qualification_score).toBe(10);
   });
 });

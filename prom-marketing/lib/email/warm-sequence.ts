@@ -27,7 +27,7 @@ import {
 import { MAX_SILENCE_DAYS, nextWarmStep, type Touches, type WarmContact } from "./warm-sequence-rules";
 import { temaSIme } from "./steps-firmi-v2";
 import { deliverSequenceEmail, pause, replyToAddress, senderFor, type Sender } from "./sequence-send";
-import { hasConsent, loadBookingIndex, loadConsents, loadSentToday, loadSignalActivities, rowsOrThrow } from "./sequence-data";
+import { hasConsent, loadBookingIndex, loadChatLiidove, loadConsents, loadSentToday, loadSignalActivities, rowsOrThrow } from "./sequence-data";
 
 type Sb = ReturnType<typeof createServiceClient>;
 
@@ -53,6 +53,8 @@ type Sb = ReturnType<typeof createServiceClient>;
  *   • отписалите се — от поредиците ИЛИ от уебинара (opt-out.ts), по картон и по имейл;
  *   • записалите си час напред; отговорилите в последните 14 дни; събота и неделя;
  *     който днес вече е получил автоматично писмо (стоп правилата, warm-sequence-rules.ts);
+ *   • оставилите телефон в чата на сайта, с които още не сме говорили — политиката им
+ *     обещава писма само по запитването (loadChatLiidove, sequence-data.ts);
  *   • 🎓 без флага — пауза (не получават писма за фирми).
  *
  * Кое писмо — решава пътеката (warm-sequence-rules.ts → nurture-rules.ts):
@@ -234,13 +236,14 @@ export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } 
   );
   if (contacts.length === 0) return out;
 
-  const [acts, bookings, optOuts, produkti, consents, sentToday] = await Promise.all([
+  const [acts, bookings, optOuts, produkti, consents, sentToday, otChata] = await Promise.all([
     loadSignalActivities(supabase, contacts.map((c) => c.id)),
     loadBookingIndex(supabase),
     loadOptOuts(supabase),
     produktZaKontakti(supabase, contacts),
     v2 ? loadConsents(supabase) : Promise.resolve({ ids: new Set<string>(), emails: new Set<string>() }),
     loadSentToday(supabase, now),
+    loadChatLiidove(supabase, contacts.filter((c) => c.source === "website_form").map((c) => c.id)),
   ]).catch((e) => {
     throw new Error(`топлият кръг: ${e instanceof Error ? e.message : String(e)}`);
   });
@@ -277,6 +280,11 @@ export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } 
     }
     const mine = acts.get(c.id) ?? [];
     const sig = talkSignals({ activities: mine, bookings: bookingsFor(bookings, c), lastHeardFromAt: c.last_heard_from_at, now });
+    // Остави телефон в чата: и студената поредица го прескача. Говорили ли сме, кръгът важи както за всички.
+    if (otChata.has(c.id) && !sig.talked) {
+      skip("chat_liid");
+      continue;
+    }
     const consent = hasConsent(consents, c);
     const t: Touches = {
       firstTalk: sig.firstTalkAt,

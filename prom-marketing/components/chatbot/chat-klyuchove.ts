@@ -8,6 +8,8 @@ export const STATE_KEY = "pm_chat_open_v1";
 export const OT_KEY = "pm_chat_ot_v1";
 /** sessionStorage: самият разговор. Живее, докато е отворен разделът. */
 export const RAZGOVOR_KEY = "pm_chat_razgovor_v1";
+/** sessionStorage: започнатата, но неизпратена форма (виж chat-chernova.ts). */
+export const FORMA_KEY = "pm_chat_forma_v1";
 
 export function zapomniOtvoren(otvoren: boolean): void {
   try {

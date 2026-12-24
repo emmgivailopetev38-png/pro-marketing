@@ -9,71 +9,12 @@ const { track, openBookingPopup } = vi.hoisted(() => ({ track: vi.fn(), openBook
 vi.mock("@/lib/analytics/track", () => ({ track }));
 vi.mock("@/lib/cal/embed", () => ({ openBookingPopup, skokDoKalendara: () => false }));
 // Собствена малка база: истинските текстове се менят и имат свои тестове.
-vi.mock("@/lib/chatbot/gotovi/baza", () => ({
-  BAZA: {
-    pozdrav: { otgovor: "Здравей!\nПитай ме.", butoni: [{ tekst: "Колко струва?", kam: "ceni" }] },
-    nerazbran: { otgovor: "Не разбрах.", butoni: [{ tekst: "Остави телефон", deistvie: { vid: "forma" } }] },
-    nerazbranPak: { otgovor: "Пак не разбрах.", butoni: [] },
-    ostavenKontakt: { otgovor: "Провери номера.", butoni: [] },
-    namereniya: [
-      {
-        kluch: "ceni", etiket: "Колко струва?", tezhest: 2, priznaci: ["цена", "колко струва*"],
-        otgovor: "Според обхвата.",
-        butoni: [
-          { tekst: "Запиши консултация", deistvie: { vid: "zapisvane" }, glaven: true },
-          { tekst: "Остави телефон", deistvie: { vid: "forma" } },
-          { tekst: "Виж примери", deistvie: { vid: "vrazka", adres: "/portfolio" } },
-          { tekst: "Имам салон", kam: "salon" },
-        ],
-      },
-      { kluch: "salon", etiket: "Салон", tezhest: 1, priznaci: ["салон*"], otgovor: "За салони.", butoni: [], bransh: "salon", deistvie: { vid: "zapisvane" } },
-      {
-        kluch: "polza", etiket: "Полза", tezhest: 2, priznaci: ["полза"], otgovor: "Връща ти време.",
-        butoni: [{ tekst: "Сметни сам", deistvie: { vid: "vrazka", adres: "/#roi" } }],
-      },
-      {
-        kluch: "chovek", etiket: "Човек", tezhest: 3, priznaci: ["искам човек"], otgovor: "Ще ти звъннем.",
-        butoni: [{ tekst: "Оставям номер", deistvie: { vid: "forma" }, glaven: true }],
-      },
-      { kluch: "da", etiket: "Да", tezhest: 0, saglasie: true, priznaci: ["=да"], otgovor: "Добре.", butoni: [] },
-      { kluch: "otkaz", etiket: "Не", tezhest: 3, bezForma: true, priznaci: ["=не"], otgovor: "Няма проблем.", butoni: [] },
-    ],
-  },
-}));
+vi.mock("@/lib/chatbot/gotovi/baza", () => import("./test-baza"));
 
 import { ChatWidget } from "./ChatWidget";
+import { DNEVNIK, fetchMock, LIID, nachisto, otvori, pitai, popalniForma, zayavki } from "./test-pomosht";
 
-const fetchMock = vi.fn();
-const zayavki = (adres: string) =>
-  fetchMock.mock.calls.filter(([a]) => a === adres).map(([, o]) => JSON.parse((o as RequestInit).body as string));
-const DNEVNIK = "/api/chatbot/message";
-const LIID = "/api/leads/submit";
-
-beforeEach(() => {
-  localStorage.clear();
-  sessionStorage.clear();
-  vi.clearAllMocks();
-  // matchMedia от предишния тест не бива да остава
-  vi.unstubAllGlobals();
-  // Мрежата никога не отговаря: чатът не бива да зависи от нея.
-  fetchMock.mockReset().mockImplementation(() => new Promise(() => {}));
-  vi.stubGlobal("fetch", fetchMock);
-});
-
-async function otvori() {
-  render(<ChatWidget />);
-  fireEvent.click(screen.getByRole("button", { name: "Отвори чата" }));
-  return screen.findByRole("dialog", { name: /ProMarketing/ });
-}
-function pitai(tekst: string) {
-  fireEvent.change(screen.getByLabelText("Напиши въпрос"), { target: { value: tekst } });
-  fireEvent.click(screen.getByRole("button", { name: "Изпрати" }));
-}
-async function popalniForma(ime: string, telefon: string) {
-  fireEvent.change(await screen.findByLabelText("Име"), { target: { value: ime } });
-  fireEvent.change(screen.getByLabelText("Телефон"), { target: { value: telefon } });
-  return screen.getByRole("button", { name: "Обадете ми се" });
-}
+beforeEach(nachisto);
 
 describe("отговорите", () => {
   it("въпрос от текст: балонът излиза веднага, отговорът и бутоните му без сървър", async () => {
@@ -301,7 +242,8 @@ describe("„остави телефон“", () => {
     await waitFor(() => expect(screen.getByLabelText("Телефон")).toHaveValue("0899222333"));
     expect(screen.getByLabelText("Име")).toHaveValue("Мария");
     // името вече го има: фокусът отива на телефона, за да го провери
-    expect(screen.getByLabelText("Телефон")).toHaveFocus();
+    // чак с отговора: докато чатът „пише“, човекът още може да допълва
+    await waitFor(() => expect(screen.getByLabelText("Телефон")).toHaveFocus());
   });
 
   it("имейл от чата се вижда във формата; изтрие ли го човекът, не се праща", async () => {

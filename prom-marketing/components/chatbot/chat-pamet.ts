@@ -26,6 +26,8 @@ export interface Razgovor {
   sastoyanie: Sastoyanie;
   /** Отворена ли е формата „остави телефон“ и с какво е попълнена. */
   forma: FormaDanni | null;
+  /** Поискал е да не го търсим и оттогава не е поискал друго: голият номер тогава не е лийд. */
+  otkazal?: true;
 }
 
 export type Posetitel = NonNullable<ChatZapis["visitor"]>;
@@ -93,6 +95,7 @@ export function razchetiRazgovor(surovo: string | null): Razgovor | null {
         nerazbrani: typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 1000 ? n : 0,
       },
       forma: obekt(v.forma) ? chetiForma(v.forma) : null,
+      ...(v.otkazal === true ? { otkazal: true as const } : {}),
     };
   } catch {
     return null;
@@ -163,6 +166,18 @@ export function zapaziPosetitel(p: Posetitel): void {
     window.localStorage.setItem(VISITOR_KEY, JSON.stringify(p));
   } catch {
     /* нищо: лийдът вече е изпратен */
+  }
+}
+
+/**
+ * „Спрете да ме търсите“: името, номерът и имейлът се махат и от този браузър. Номерът на разговора
+ * остава: по него сървърът знае за кого е отказът.
+ */
+export function zabraviPosetitel(): void {
+  try {
+    window.localStorage.removeItem(VISITOR_KEY);
+  } catch {
+    /* нищо */
   }
 }
 

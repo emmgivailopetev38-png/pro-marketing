@@ -4,11 +4,13 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, X } from "lucide-react";
-import type { Buton } from "@/lib/chatbot/gotovi";
+import type { Buton, Deistvie } from "@/lib/chatbot/gotovi";
 import { ChatButoni } from "./ChatButoni";
-import { ChatForma, type Pole } from "./ChatForma";
+import { ChatForma } from "./ChatForma";
+import { chetiChernova, izchistiChernova, zapaziChernova, type Pole } from "./chat-chernova";
 import { chetiPosetitel, type FormaDanni } from "./chat-pamet";
 import { useChat } from "./useChat";
+import { FORMATA, useSkrol } from "./useSkrol";
 import { useVidimEkran } from "./useVidimEkran";
 
 export interface ProzorecProps {
@@ -19,9 +21,19 @@ export interface ProzorecProps {
   naZatvori: () => void;
 }
 
-/** Горната част на формата: етикетът и полето „Име“. Толкова трябва да се вижда, щом се отвори. */
-const NACHALO_NA_FORMATA_PX = 96;
-const FORMATA = 'form[aria-label="Остави телефон"]';
+/**
+ * С какво се отваря формата, поле по поле: първо започнатото в този раздел (и изтритото се помни
+ * като празно), после хванатото от чата, накрая запомненото от предишно изпращане.
+ */
+function nachalnoPole(forma: FormaDanni | null): Pole {
+  const ch = chetiChernova();
+  const p = chetiPosetitel();
+  return {
+    ime: ch.ime ?? p.name ?? "",
+    telefon: ch.telefon ?? forma?.telefon ?? p.phone ?? "",
+    imeil: ch.imeil ?? forma?.imeil ?? p.email ?? "",
+  };
+}
 
 export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
   const { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon } = useChat();
@@ -29,7 +41,7 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
   const prozorecRef = useRef<HTMLDivElement>(null);
   const spisakRef = useRef<HTMLDivElement>(null);
   const poleRef = useRef<HTMLInputElement>(null);
-  useVidimEkran(prozorecRef, otvoren);
+  const nisko = useVidimEkran(prozorecRef, otvoren);
 
   const { saobshteniya, butoni, sastoyanie, forma } = razgovor;
   const vidimi = pishe ? saobshteniya.slice(0, -1) : saobshteniya;
@@ -37,25 +49,39 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
 
   // Написаното във формата живее тук: прозорецът остава монтиран, а формата може да се скрие
   // и върне (нов въпрос, „Не сега“, после пак „Остави телефон“), без да се пише отначало.
-  const [pole, setPole] = useState<Pole>(() => ({
-    ime: chetiPosetitel().name ?? "",
-    telefon: forma?.telefon ?? "",
-    imeil: forma?.imeil ?? "",
-  }));
-  // Нов номер или имейл, написан в чата, влиза във формата. Останалото в нея не се пипа.
-  const [otChata, setOtChata] = useState<FormaDanni>({ telefon: forma?.telefon, imeil: forma?.imeil });
-  if (forma && (forma.telefon !== otChata.telefon || forma.imeil !== otChata.imeil)) {
-    setOtChata({ telefon: forma.telefon, imeil: forma.imeil });
-    setPole({
-      ...pole,
-      ...(forma.telefon && forma.telefon !== otChata.telefon ? { telefon: forma.telefon } : {}),
-      ...(forma.imeil && forma.imeil !== otChata.imeil ? { imeil: forma.imeil } : {}),
-    });
-  }
+  const [pole, setPole] = useState<Pole>(() => nachalnoPole(forma));
+  const poleSega = useRef(pole);
+  const popalni = (p: Partial<Pole>) => {
+    poleSega.current = { ...poleSega.current, ...p };
+    setPole(poleSega.current);
+    zapaziChernova(poleSega.current);
+  };
+  // Имейлът тръгва с лийда само ако човекът го вижда, затова веднъж появило се, полето остава.
+  const [sImeil, setSImeil] = useState(() => Boolean(pole.imeil || forma?.imeil || chetiPosetitel().email));
+  /** Расте всеки път, когато формата е поискана: по него тя се показва и взима фокуса. */
+  const [pokazhi, setPokazhi] = useState(0);
+  /** Отговор или бутон, който иска формата. Номерът и имейлът от чата влизат в нея, останалото не се пипа. */
+  const kamFormata = (d: Deistvie | "spri" | undefined) => {
+    if (d === "spri") {
+      // Паметта на браузъра вече е изчистена (useChat). Без това следващата форма връщаше изтритото.
+      poleSega.current = { ime: "", telefon: "", imeil: "" };
+      setPole(poleSega.current);
+      setSImeil(false);
+      return;
+    }
+    if (d?.vid !== "forma") return;
+    if (d.telefon || d.imeil) {
+      popalni({ ...(d.telefon ? { telefon: d.telefon } : {}), ...(d.imeil ? { imeil: d.imeil } : {}) });
+    }
+    if (d.imeil) setSImeil(true);
+    setPokazhi((n) => n + 1);
+  };
+
   // Нова форма излиза заедно с отговора си; вече отворената стои и докато се „пише“.
   const [vidima, setVidima] = useState(forma !== null);
   const imaForma = forma !== null && (!pishe || vidima);
   if (imaForma !== vidima) setVidima(imaForma);
+  useSkrol(spisakRef, { otvoren, posledno, pishe, imaForma, pokazhi, neuspeh });
 
   useEffect(() => {
     if (!otvoren || !fokus) return;
@@ -63,34 +89,6 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
     const sPrast = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     (sPrast ? spisakRef.current : poleRef.current)?.focus({ preventScroll: true });
   }, [otvoren, fokus]);
-
-  useEffect(() => {
-    const el = spisakRef.current;
-    if (!otvoren || !el) return;
-    // Последният въпрос отива най-горе: дългият отговор се чете от началото, късият се вижда цял.
-    const vaprosi = el.querySelectorAll<HTMLElement>('[data-ot="chovek"]');
-    const balon = vaprosi[vaprosi.length - 1];
-    if (balon) el.scrollTop = Math.max(0, balon.offsetTop - 12);
-  }, [otvoren, posledno, pishe]);
-
-  useEffect(() => {
-    const el = spisakRef.current;
-    const f = el?.querySelector<HTMLElement>(FORMATA);
-    if (!otvoren || !imaForma || !el || !f) return;
-    // Току-що отворена форма: полето „Име“ трябва да се вижда и на нисък екран. Преди списъкът
-    // отиваше на дъното си и фокусът влизаше в поле над видимото.
-    const vizhdaSe = f.offsetTop >= el.scrollTop && f.offsetTop + NACHALO_NA_FORMATA_PX <= el.scrollTop + el.clientHeight;
-    if (!vizhdaSe) el.scrollTop = Math.max(0, f.offsetTop - 12);
-  }, [otvoren, imaForma]);
-
-  useEffect(() => {
-    const el = spisakRef.current;
-    const g = el?.querySelector<HTMLElement>("[data-neuspeh]");
-    if (!neuspeh || !el || !g) return;
-    // „Не се изпрати“ стои под бутона: показваме го, ако е останало под видимото.
-    const dolu = g.offsetTop + g.offsetHeight + 12;
-    if (dolu > el.scrollTop + el.clientHeight) el.scrollTop = dolu - el.clientHeight;
-  }, [neuspeh]);
 
   useEffect(() => {
     if (!otvoren) return;
@@ -112,21 +110,34 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
 
   const naVapros = (b: Buton) => {
     zadrazhFokusa();
-    kazhi(b.tekst, "buton", b.kam);
+    kamFormata(kazhi(b.tekst, "buton", b.kam));
   };
 
   const izprati = (e: FormEvent) => {
     e.preventDefault();
     if (!chernova.trim()) return;
-    kazhi(chernova, "tekst");
+    kamFormata(kazhi(chernova, "tekst"));
     setChernova("");
     // след клик по стрелката човек продължава да пише
     poleRef.current?.focus({ preventScroll: true });
   };
 
+  // Един бутон на две места: в шапката, а на нисък екран, където шапка няма, в реда за писане.
+  const zatvori = (
+    <button
+      type="button"
+      onClick={naZatvori}
+      aria-label="Затвори"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#3f3b38] transition-colors hover:bg-[#cfe5d3]"
+    >
+      <X aria-hidden className="h-5 w-5" />
+    </button>
+  );
+
   return (
     <div
       ref={prozorecRef}
+      data-nisko={nisko ? "" : undefined}
       id={id}
       hidden={!otvoren}
       role="dialog"
@@ -135,23 +146,18 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
       // телефон настрани, таблет с клавиатура, увеличение 200%. Иначе за разговора не оставаше място.
       className={`${otvoren ? "flex" : ""} pm-chat-prozorec fixed inset-x-0 bottom-[var(--chat-dolu,0px)] z-[60] h-[min(85dvh,calc(var(--chat-vis,100dvh)-8px))] flex-col overflow-hidden rounded-t-2xl border border-[#cfe5d3] bg-white text-[#1c1917] md:inset-x-auto md:right-5 md:[--chat-otstap:clamp(0.5rem,calc(var(--chat-vis,100dvh)-27rem),6rem)] md:bottom-[calc(var(--chat-otstap)+var(--chat-dolu,0px))] md:h-[min(620px,calc(var(--chat-vis,100dvh)-var(--chat-otstap)-0.5rem))] md:w-[400px] md:rounded-2xl`}
     >
-      <div className="flex shrink-0 items-center gap-3 border-b border-[#cfe5d3] bg-[#f0f7f1] py-2 pl-4 pr-2 [[data-nisko]_&]:hidden">
-        <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#17693a] text-white">
-          <MessageCircle className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-bold leading-tight">ProMarketing · бързи отговори</p>
-          <p className="text-[14px] leading-snug text-[#17693a]">отговаря веднага</p>
+      {!nisko && (
+        <div className="flex shrink-0 items-center gap-3 border-b border-[#cfe5d3] bg-[#f0f7f1] py-2 pl-4 pr-2">
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#17693a] text-white">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-bold leading-tight">ProMarketing · бързи отговори</p>
+            <p className="text-[14px] leading-snug text-[#17693a]">отговаря веднага</p>
+          </div>
+          {zatvori}
         </div>
-        <button
-          type="button"
-          onClick={naZatvori}
-          aria-label="Затвори"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#3f3b38] transition-colors hover:bg-[#cfe5d3]"
-        >
-          <X aria-hidden className="h-5 w-5" />
-        </button>
-      </div>
+      )}
 
       {/* В реда на Tab и с видим контур: тук идва фокусът след натиснат бърз бутон, а с клавиатура
           списъкът се скролва само ако може да се стигне до него. */}
@@ -190,7 +196,10 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
             butoni={butoni}
             bransh={sastoyanie.bransh}
             naVapros={naVapros}
-            naDeistvie={deistvai}
+            naDeistvie={(b, d) => {
+              deistvai(b, d);
+              kamFormata(d);
+            }}
             naSekciya={() => {
               // на телефон прозорецът покрива страницата; на широк екран стои отстрани и не пречи
               if (window.matchMedia?.("(max-width: 767px)").matches) naZatvori();
@@ -200,17 +209,21 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
         {imaForma && (
           <ChatForma
             pole={pole}
-            sImeil={Boolean(forma.imeil)}
-            otChata={`${forma.telefon ?? ""}|${forma.imeil ?? ""}`}
+            sImeil={sImeil}
+            pokazhi={pokazhi}
+            pishe={pishe}
+            vaprosRef={poleRef}
             prashta={prashta}
             neuspeh={neuspeh}
-            naPromyana={(p) => setPole((staro) => ({ ...staro, ...p }))}
+            naPromyana={popalni}
             naIzprati={(l) => {
               void ostaviTelefon(l).then((stana) => {
+                if (stana !== "zatvorena") return;
+                izchistiChernova();
                 // Формата си отива с благодарността. Ако фокусът е бил в нея, остава в чата;
                 // ако човекът вече пише нов въпрос, не му го взимаме.
                 const f = document.activeElement;
-                if (stana && (!f || f === document.body || f.closest(FORMATA))) zadrazhFokusa();
+                if (!f || f === document.body || f.closest(FORMATA)) zadrazhFokusa();
               });
             }}
             naOtkaz={() => {
@@ -223,27 +236,39 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
 
       <form
         onSubmit={izprati}
-        className="flex shrink-0 items-center gap-2 border-t border-[#cfe5d3] bg-white p-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="shrink-0 border-t border-[#cfe5d3] bg-white p-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <input
-          ref={poleRef}
-          value={chernova}
-          onChange={(e) => setChernova(e.target.value)}
-          aria-label="Напиши въпрос"
-          placeholder="Напиши въпрос"
-          autoComplete="off"
-          enterKeyHint="send"
-          maxLength={1000}
-          className="ph-no-capture min-w-0 flex-1 rounded-[10px] border border-[#6b8f75] bg-white px-4 py-3 text-base"
-        />
-        <button
-          type="submit"
-          aria-label="Изпрати"
-          disabled={!chernova.trim()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-[#17693a] text-xl font-bold text-white transition-colors hover:bg-[#0f4d2a] disabled:opacity-40"
-        >
-          <span aria-hidden>→</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <input
+            ref={poleRef}
+            value={chernova}
+            onChange={(e) => setChernova(e.target.value)}
+            aria-label="Напиши въпрос"
+            placeholder="Напиши въпрос"
+            autoComplete="off"
+            enterKeyHint="send"
+            maxLength={1000}
+            className="ph-no-capture min-w-0 flex-1 rounded-[10px] border border-[#6b8f75] bg-white px-4 py-3 text-base"
+          />
+          <button
+            type="submit"
+            aria-label="Изпрати"
+            disabled={!chernova.trim()}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-[#17693a] text-xl font-bold text-white transition-colors hover:bg-[#0f4d2a] disabled:opacity-40"
+          >
+            <span aria-hidden>→</span>
+          </button>
+          {nisko && zatvori}
+        </div>
+        {!nisko && (
+          // Един ред и на 360 px (мерено с Commissioner): по-дълъг текст взима място от разговора.
+          <p className="-mx-2 mt-1.5 text-center text-[14px] leading-snug text-[#3f3b38] max-md:tracking-[-0.02em]">
+            Разговорът се записва.{" "}
+            <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
+              Политика за поверителност
+            </a>
+          </p>
+        )}
       </form>
 
       <style>{`

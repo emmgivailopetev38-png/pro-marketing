@@ -32,7 +32,7 @@ interface Koren {
   tochno: boolean;
 }
 
-interface Priznak {
+export interface Priznak {
   koreni: Koren[];
   slab: boolean;
   /** Признакът е започвал с „=“: важи само ако това е цялото съобщение („да“, „не“). */
@@ -50,7 +50,8 @@ export interface Kandidat {
   tochki: number;
 }
 
-function razcheti(zapis: string): Priznak {
+/** Един запис от базата („не ми звънете!“, „=стоп“) в скелет. */
+export function razcheti(zapis: string): Priznak {
   const slab = zapis.startsWith("~");
   const cyal = zapis.startsWith("=");
   const koreni: Koren[] = [];
@@ -111,7 +112,7 @@ function sravni(k: Koren, duma: string): number {
  * нататък. Иначе „сега не ползвам CRM“ се чете като „не сега“.
  * Признак с „=“ иска съобщението да е точно тези думи и нищо друго.
  */
-function sila(pr: Priznak, tokeni: string[], stroga: boolean): number {
+export function sila(pr: Priznak, tokeni: string[], stroga: boolean): number {
   const k = pr.koreni.length;
   if (pr.cyal) {
     if (tokeni.length !== k) return 0;

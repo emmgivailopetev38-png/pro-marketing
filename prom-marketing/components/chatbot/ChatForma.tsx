@@ -4,26 +4,34 @@
    Написаното живее в прозореца (ChatProzorec), а не тук: формата може да се скрие и върне,
    без човекът да пише отначало. */
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { LichniDanni } from "@/components/landing/v2/LichniDanni";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
+import { NAI_DALGO, type Pole } from "./chat-chernova";
 import { imeilStava } from "./chat-pamet";
-import { telefonStava, type Liid } from "./chat-prati";
+import { greshkaTelefon, type Liid } from "./chat-prati";
+import { poleZaFokus } from "./useSkrol";
 
 const POLE = "ph-no-capture mt-1 w-full rounded-[10px] border border-[#6b8f75] bg-white px-4 py-3 text-base text-[#1c1917]";
 const ETIKET = "text-[15px] font-semibold text-[#1c1917]";
 const DREBNO = "text-[14px] leading-snug text-[#3f3b38]";
 
-export interface Pole {
-  ime: string;
-  telefon: string;
-  imeil: string;
-}
+/** Какво да се поправи в полетата, както са написани в момента. */
+const greshkiV = (p: Pole, sImeil: boolean) => {
+  const imeil = sImeil ? p.imeil.trim() : "";
+  return {
+    ime: p.ime.trim() ? undefined : "Напиши името си.",
+    telefon: greshkaTelefon(p.telefon),
+    imeil: !imeil || imeilStava(imeil) ? undefined : "Провери имейла или го изтрий.",
+  };
+};
 
 export function ChatForma({
   pole,
   sImeil,
-  otChata,
+  pokazhi,
+  pishe,
+  vaprosRef,
   prashta,
   neuspeh,
   naPromyana,
@@ -31,10 +39,15 @@ export function ChatForma({
   naOtkaz,
 }: {
   pole: Pole;
-  /** Чатът е хванал имейл: показваме го, за да го види и да го махне, ако не иска писма. */
+  /** Имаме имейл (от чата или запомнен): показваме го, за да го види и да го махне, ако не иска писма. */
   sImeil: boolean;
-  /** Сменя се, когато чатът донесе нов номер или имейл: тогава фокусът влиза във формата. */
-  otChata: string;
+  /** Расте, когато формата е поискана или чатът донесе нов номер или имейл: тогава фокусът влиза в нея. */
+  pokazhi: number;
+  /** Чатът още „пише“: формата изчаква отговора, преди да вземе фокуса. */
+  pishe: boolean;
+  /** Полето за въпрос. Докато човекът пише в него, фокусът остава там. */
+  vaprosRef: RefObject<HTMLInputElement | null>;
+  /** Докато се изпраща, полетата са само за четене: промяна в тях вече не би стигнала до никого. */
   prashta: boolean;
   /** Последното изпращане не е стигнало. */
   neuspeh: boolean;
@@ -43,32 +56,42 @@ export function ChatForma({
   naOtkaz: () => void;
 }) {
   const id = useId();
+  const formaRef = useRef<HTMLFormElement>(null);
   const imeRef = useRef<HTMLInputElement>(null);
   const telRef = useRef<HTMLInputElement>(null);
   const imeilRef = useRef<HTMLInputElement>(null);
-  const [greshki, setGreshki] = useState<{ ime?: string; telefon?: string; imeil?: string }>({});
+  /** Кои полета бяха сгрешени при последното „Обадете ми се“. */
+  const [greshni, setGreshni] = useState<Partial<Record<keyof Pole, boolean>>>({});
+  // Грешката стои само докато е вярна: поправен номер, на ръка или от чата, я маха веднага.
+  const sega = greshkiV(pole, sImeil);
+  const greshki = {
+    ime: greshni.ime ? sega.ime : undefined,
+    telefon: greshni.telefon ? sega.telefon : undefined,
+    imeil: greshni.imeil ? sega.imeil : undefined,
+  };
 
+  const pokazana = useRef<number | null>(null);
   useEffect(() => {
+    if (pishe || pokazana.current === pokazhi) return;
+    pokazana.current = pokazhi;
+    // Човекът вече пише следващото съобщение: буквите му не бива да отидат в името.
+    const vapros = vaprosRef.current;
+    if (vapros && vapros === document.activeElement && vapros.value.trim()) return;
     // Фокусът влиза във формата само ако човекът вече е в чата. След презареждане на
     // страницата формата се връща тихо, без да дърпа екрана и клавиатурата.
-    const kade = imeRef.current?.value ? telRef.current : imeRef.current;
+    const kade = formaRef.current && poleZaFokus(formaRef.current);
     if (kade?.closest('[role="dialog"]')?.contains(document.activeElement)) kade.focus({ preventScroll: true });
-  }, [otChata]);
+  }, [pokazhi, pishe, vaprosRef]);
 
   const izprati = (e: FormEvent) => {
     e.preventDefault();
     // бутонът е aria-disabled, а не disabled, за да не губи фокуса; затова пазим тук
     if (prashta) return;
+    setGreshni({ ime: !!sega.ime, telefon: !!sega.telefon, imeil: !!sega.imeil });
+    if (sega.ime) return imeRef.current?.focus();
+    if (sega.telefon) return telRef.current?.focus();
+    if (sega.imeil) return imeilRef.current?.focus();
     const imeil = sImeil ? pole.imeil.trim() : "";
-    const g = {
-      ...(pole.ime.trim() ? {} : { ime: "Напиши името си." }),
-      ...(telefonStava(pole.telefon) ? {} : { telefon: "Провери номера: трябват поне 8 цифри." }),
-      ...(!imeil || imeilStava(imeil) ? {} : { imeil: "Провери имейла или го изтрий." }),
-    };
-    setGreshki(g);
-    if (g.ime) return imeRef.current?.focus();
-    if (g.telefon) return telRef.current?.focus();
-    if (g.imeil) return imeilRef.current?.focus();
     naIzprati({ ime: pole.ime.trim(), telefon: pole.telefon.trim(), ...(imeil ? { imeil } : {}) });
   };
 
@@ -81,6 +104,7 @@ export function ChatForma({
 
   return (
     <form
+      ref={formaRef}
       noValidate
       onSubmit={izprati}
       aria-label="Остави телефон"
@@ -96,7 +120,8 @@ export function ChatForma({
           name="name"
           autoComplete="given-name"
           required
-          maxLength={120}
+          readOnly={prashta}
+          maxLength={NAI_DALGO.ime}
           value={pole.ime}
           onChange={(e) => naPromyana({ ime: e.target.value })}
           aria-invalid={!!greshki.ime}
@@ -117,7 +142,8 @@ export function ChatForma({
           inputMode="tel"
           autoComplete="tel"
           required
-          maxLength={40}
+          readOnly={prashta}
+          maxLength={NAI_DALGO.telefon}
           value={pole.telefon}
           onChange={(e) => naPromyana({ telefon: e.target.value })}
           aria-invalid={!!greshki.telefon}
@@ -138,14 +164,15 @@ export function ChatForma({
             type="email"
             inputMode="email"
             autoComplete="email"
-            maxLength={200}
+            readOnly={prashta}
+            maxLength={NAI_DALGO.imeil}
             value={pole.imeil}
             onChange={(e) => naPromyana({ imeil: e.target.value })}
             aria-invalid={!!greshki.imeil}
             aria-describedby={`${id}-imeil-p${greshki.imeil ? ` ${id}-imeil-g` : ""}`}
             className={POLE}
           />
-          {/* Имейлът е написан в чата, а по него тръгват и писма: човекът го вижда и решава. */}
+          {/* Имейлът е от чата или запомнен, а по него тръгват и писма: човекът го вижда и решава. */}
           <p id={`${id}-imeil-p`} className={`mt-1 ${DREBNO}`}>
             Ако го оставиш, ще ти пишем и на него. Изтрий го, ако не искаш писма.
           </p>
