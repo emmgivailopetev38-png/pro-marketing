@@ -69,7 +69,7 @@ export type Korica = { kadar: Kadar; src: string; alt: string; width: number; he
 const PO_SLUG: Record<string, Kadar> = {
   // Основи
   "ai-avtomatizacia-rakovodstvo": "proizvodstvo",
-  "kak-da-avtomatiziram-biznesa-si": "ofis",
+  "kak-da-avtomatiziram-biznesa-si": "pechat",
   "eu-ai-act-za-malak-biznes": "protokol",
   "optimizacia-za-ai-tarsachki": "tabeli",
   // Цени и избор
@@ -77,12 +77,12 @@ const PO_SLUG: Record<string, Kadar> = {
   "kolko-struva-chatbot": "kompyutri",
   "ai-agencia-balgaria-izbor": "b2b",
   "chatgpt-sam-ili-agencia": "obuchenie",
-  "n8n-make-ili-agencia": "elektro",
+  "n8n-make-ili-agencia": "mebeli",
   "ai-agent-ili-chatbot": "magazin",
   "ai-za-schetovoditel-vs-softuer": "dokumenti",
   // Телефон, чат и сайт
   "propusnatite-obazhdania": "zayavki",
-  "propusnati-zapitvania-ot-sayta": "gosti",
+  "propusnati-zapitvania-ot-sayta": "vik",
   "ai-chatbot-facebook-instagram": "studio",
   // По бранш
   "ai-za-schetovodna-kantora": "schetovodstvo",
