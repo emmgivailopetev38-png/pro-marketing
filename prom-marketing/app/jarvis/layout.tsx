@@ -4,6 +4,8 @@ import { PageSchema } from "@/components/seo/PageSchema";
 import { withSocial } from "@/lib/seo/social";
 export const metadata: Metadata = withSocial({
   alternates: { canonical: "/jarvis" },
+  // 24.12.2026: извън индекса и картата. Страницата работи за хората с линк.
+  robots: { index: false, follow: true },
   title: "Jarvis — AI асистентът от бъдещето",
   description:
     "Запознай се с Jarvis: AI асистентът, който управлява целия ти бизнес — отговаря на клиенти, насрочва срещи, пуска реклами, издава фактури и докладва. 24/7.",

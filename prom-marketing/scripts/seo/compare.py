@@ -44,8 +44,9 @@ ours_home=open(os.path.join(APP,"index.html"),encoding="utf-8",errors="replace")
 ours_pages=[f for f in glob.glob(os.path.join(APP,"**/*.html"),recursive=True)
             if "admin" not in f and "_" not in os.path.basename(f)]
 src=open(os.path.join(ROOT,"lib/seo/site.ts"),encoding="utf-8").read()
-src_g=open(os.path.join(ROOT,"lib/seo/guides.ts"),encoding="utf-8").read()
-n_indexed=len(set(re.findall(r'path:\s*"([^"]+)"',src)))+len(re.findall(r'^    slug: "',src_g,re.M))+2
+from _izvor import guides_src
+src_g=guides_src(ROOT)
+n_indexed=len(set(re.findall(r'path:\s*"([^"]+)"',src)))+len(re.findall(r'^\s*slug: "',src_g,re.M))+2
 words_total=sum(len(txt(open(f,encoding="utf-8",errors="replace").read()).split()) for f in ours_pages)
 
 rows=[profile("promarketing.pw (НИЕ)", ours_home, n_indexed)]

@@ -18,7 +18,7 @@ import { withSocial } from "@/lib/seo/social";
 
 const PATH = "/ai-crm";
 
-const TITLE = "CRM система с AI за бизнес — на твоя домейн";
+const TITLE = "CRM система с AI за малък бизнес, на твоя домейн";
 const DESCRIPTION =
   "CRM с вграден AI: сама вписва лийдовете, праща офертите и напомня кой не е чут. " +
   "Живее на твоя домейн, без такса за всеки потребител.";
@@ -97,8 +97,9 @@ export default function Page() {
       />
 
       <PillarPage
+        path={PATH}
         scena="crm"
-        sceniSekcii={["integracii", "softuer", "ekspert"]}
+        sceniSekcii={["integracii", "softuer", "vnedryavane"]}
         breadcrumb="AI CRM система"
         eyebrow="CRM СИСТЕМА С AI"
         h1={

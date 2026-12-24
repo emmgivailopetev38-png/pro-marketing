@@ -267,10 +267,12 @@ export const VIDEA: PortfolioVideo[] = [
   },
 ];
 
+/* Нов екран = ново име на файла: оптимизираните картинки се кешират 30 дни по име
+   (minimumCacheTTL в next.config.ts). Старият komanden-centar.jpg остава за прегледа на /uspehi. */
 export const SISTEMI: PortfolioSistema[] = [
   {
     id: "komanden-centar",
-    src: "/portfolio/sistemi/komanden-centar.jpg",
+    src: "/portfolio/sistemi/komanden-centar-2026-12.jpg",
     width: 1080,
     height: 1350,
     title: "Командният център",
@@ -279,7 +281,7 @@ export const SISTEMI: PortfolioSistema[] = [
   },
   {
     id: "crm-potok",
-    src: "/portfolio/sistemi/crm-potok.jpg",
+    src: "/portfolio/sistemi/crm-potok-2026-12.jpg",
     width: 1080,
     height: 930,
     title: "CRM поток на живо",
@@ -315,7 +317,7 @@ export const SISTEMI: PortfolioSistema[] = [
   },
   {
     id: "firma-edna-sistema",
-    src: "/portfolio/sistemi/firma-edna-sistema.jpg",
+    src: "/portfolio/sistemi/firma-edna-sistema-2026-12.jpg",
     width: 1080,
     height: 1350,
     title: "Цялата фирма в една система",
@@ -324,7 +326,7 @@ export const SISTEMI: PortfolioSistema[] = [
   },
   {
     id: "hotel-recepcia",
-    src: "/portfolio/sistemi/hotel-recepcia.jpg",
+    src: "/portfolio/sistemi/hotel-recepcia-2026-12.jpg",
     width: 1080,
     height: 1350,
     title: "Хотел: нито едно обаждане на вятъра",

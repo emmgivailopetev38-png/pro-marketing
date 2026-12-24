@@ -22,7 +22,7 @@ import { withSocial } from "@/lib/seo/social";
 
 const PATH = "/ai-agenti";
 
-const TITLE = "AI агенти и виртуален асистент за бизнес — на български";
+const TITLE = "AI агенти и виртуален асистент с изкуствен интелект";
 const DESCRIPTION =
   "AI агент, който квалифицира запитванията, пише офертите и попълва CRM-а вместо теб. " +
   "Виртуален асистент на български, 24/7. Какво прави и колко струва.";
@@ -101,9 +101,9 @@ export default function Page() {
       />
 
       <PillarPage
-        scena="protses"
-        scenaRazmer="lenta"
-        sceniSekcii={["crm", "niva", "filtar"]}
+        path={PATH}
+        scena="agent"
+        sceniSekcii={["crm", "troika", "filtar"]}
         breadcrumb="AI агенти"
         eyebrow="AI АГЕНТИ · ВИРТУАЛЕН АСИСТЕНТ"
         h1={

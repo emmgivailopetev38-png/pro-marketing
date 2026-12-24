@@ -65,9 +65,15 @@ export function HeroV3() {
         <div className="pm-hero-grid order-1">
         <HeroYadro />
         <div className="pm-hero-tekst max-w-[1100px]">
-          <span className="pm-pill">AI автоматизация · Пловдив · цяла България</span>
-
           <h1 className="pm-hero-h1 mt-5" lang="bg">
+            {/* Надредът с търсените думи е част от h1; изглежда като отделен ред над слогана.
+                Отстъпите и дребният размер на телефон повтарят тези, които zhivo.css даваше,
+                докато пилюлата стоеше преди заглавието. */}
+            <span className="mb-[18px] block text-base leading-[1.65] tracking-normal max-[479px]:mb-3">
+              <span className="pm-pill max-[479px]:text-[11px]! max-[479px]:tracking-[0.045em]!">
+                AI автоматизация за бизнеса · Пловдив<span className="max-[479px]:hidden"> · цяла България</span>
+              </span>
+            </span>{" "}
             {/* Двете изречения на отделни редове от таблет нагоре. */}
             <span className="sm:block">{nb("Телефонът ти вдига сам.")} </span>
             {nb("Клиентите ")}

@@ -552,8 +552,9 @@ body:has(.pm-zeleno) { background: #ffffff; }
   box-shadow: none !important;
 }
 
-/* ---- Навбарът: Montserrat е по-широк — по-плътно и без телефона под 1440 px */
-.pm-zeleno header nav > ul { font-size: 14px; column-gap: 18px; color: var(--pm-mut) !important; }
+/* ---- Навбарът: Montserrat е по-широк — по-плътно и без телефона под 1440 px.
+   24.12.2026: с „Видео“ станаха осем, затова 12 px; на 1440 px всичко се събира в лентата. */
+.pm-zeleno header nav > ul { font-size: 14px; column-gap: 12px; color: var(--pm-mut) !important; }
 @media (max-width: 1439px) { .pm-zeleno header .v2-phone-pill { display: none !important; } }
 @media (min-width: 1024px) and (max-width: 1180px) {
   .pm-zeleno header nav > ul { font-size: 13px; column-gap: 12px; }

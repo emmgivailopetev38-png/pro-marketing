@@ -7,11 +7,8 @@ export const metadata: Metadata = {
   title: "Живо демо — AI операционна система за бизнес",
   description:
     "Интерактивно демо — пуснете и спрете AI агенти, генерирайте видеа и публикации, гледайте живия CRM поток. Командният център от бъдещето.",
-  // Досега тази страница беше noindex и същевременно стоеше в картата
-  // на сайта — противоречив сигнал, който Search Console отчита като
-  // грешка. Страницата е публична, обемна и линкната от менюто, значи
-  // мястото ѝ е в индекса.
-  robots: { index: true, follow: true },
+  // Без `robots` нарочно: коренният казва index + max-image-preview:large,
+  // а `robots` тук замества целия, заедно с googleBot (24.12.2026).
 };
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {

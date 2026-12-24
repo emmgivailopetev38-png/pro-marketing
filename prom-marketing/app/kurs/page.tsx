@@ -10,12 +10,13 @@ import { CheckoutButton } from "@/components/webinar/CheckoutButton";
 import { OFFERS } from "@/lib/webinar/config";
 
 import { PageSchema } from "@/components/seo/PageSchema";
-export const metadata: Metadata = {
+import { withSocial } from "@/lib/seo/social";
+export const metadata: Metadata = withSocial({
   alternates: { canonical: "/kurs" },
   title: `${OFFERS.course.name} — 30-дневен курс`,
   description:
     "Изгради сам своята AI система за клиенти: реклами, фуния, AI агенти и автоматични продажби — за 30 дни, с шаблоните, които използваме на клиенти.",
-};
+});
 
 const MODULES = [
   {

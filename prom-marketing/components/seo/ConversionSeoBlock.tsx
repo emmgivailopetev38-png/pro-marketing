@@ -1,6 +1,7 @@
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Ton3D, Vid3D } from "@/components/scena3d/Scena3D";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import "@/app/v2/v2-design.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
@@ -44,7 +45,11 @@ export function ConversionSeoBlock({
   crumb,
   scena = "spisak",
   ton = "zeleno",
-}: ConversionSeoProps) {
+  stapki,
+}: ConversionSeoProps & {
+  /** Свой изглед на стъпките вместо списъка с карти (/booking). */
+  stapki?: ReactNode;
+}) {
   return (
     <>
       <JsonLd
@@ -75,38 +80,40 @@ export function ConversionSeoBlock({
             <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8, color: "var(--v2-muted)" }}>{nb(intro)}</p>
           </Glava3D>
 
-          <ol style={{ marginTop: 30, display: "grid", gap: 14 }}>
-            {steps.map((s, i) => (
-              <li key={s.name} className="v2-card" style={{ display: "flex", gap: 18, padding: 18 }}>
-                <span
-                  className="v2-mono"
-                  style={{
-                    flexShrink: 0,
-                    width: 30,
-                    height: 30,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: 999,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    background: "var(--v2-grad-accent)",
-                    color: "var(--v2-void)",
-                  }}
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <h3
-                    style={{ fontSize: 16, fontWeight: 700, color: "var(--v2-ink)", fontFamily: "var(--v2-font-display)" }}
+          {stapki ?? (
+            <ol style={{ marginTop: 30, display: "grid", gap: 14 }}>
+              {steps.map((s, i) => (
+                <li key={s.name} className="v2-card" style={{ display: "flex", gap: 18, padding: 18 }}>
+                  <span
+                    className="v2-mono"
+                    style={{
+                      flexShrink: 0,
+                      width: 30,
+                      height: 30,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: 999,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      background: "var(--v2-grad-accent)",
+                      color: "var(--v2-void)",
+                    }}
                   >
-                    {nb(s.name)}
-                  </h3>
-                  <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: "var(--v2-muted)" }}>{nb(s.text)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3
+                      style={{ fontSize: 16, fontWeight: 700, color: "var(--v2-ink)", fontFamily: "var(--v2-font-display)" }}
+                    >
+                      {nb(s.name)}
+                    </h3>
+                    <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: "var(--v2-muted)" }}>{nb(s.text)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
 
           <Glava3D vid="vapros" ton={ton} className="is-tesen is-vtora is-gore">
             <h2 className="v2-title-plain" style={{ fontSize: "clamp(20px,3vw,28px)" }}>

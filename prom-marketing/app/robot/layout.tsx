@@ -5,7 +5,9 @@ import { withSocial } from "@/lib/seo/social";
 
 export const metadata: Metadata = withSocial({
   alternates: { canonical: "/robot" },
-  title: "Робот-работник, който говори български · скоро",
+  // 24.12.2026: извън индекса и картата. Страницата работи за хората с линк.
+  robots: { index: false, follow: true },
+  title: { absolute: "Робот-работник, който говори български · скоро" },
   description:
     "Хуманоиден робот-работник с AI: носи, подрежда, разнася и говори с хората на български. Поръчките се отварят скоро — запиши се първи.",
   openGraph: {

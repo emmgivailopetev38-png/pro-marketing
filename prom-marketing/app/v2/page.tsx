@@ -34,6 +34,9 @@ import { ConversionFloats } from "@/components/landing/v2/ConversionFloats";
 import { BookingConfetti } from "@/components/effects/BookingConfetti";
 import { Toaster } from "@/components/ui/sonner";
 import { Scena3D } from "@/components/scena3d/Scena3D";
+import { KartaSistema } from "@/components/seo/karta/KartaSistema";
+import { FilmiLenta } from "@/components/seo/video/FilmiLenta";
+import { FILMI_NACHALNA } from "@/lib/seo/filmi";
 import { ZhivoEfekti } from "@/components/landing/v2/zhivo/ZhivoEfekti";
 
 /* 04.10.2026 — началната страница е стегната от 22 на 12 секции (Ивайло: „малко
@@ -82,7 +85,10 @@ export default function HomePageV2() {
           location="red_sled_demota"
         />
         <ServicesV2 />
-        <VideoGalleryV2 scena={<Panel3D vid="video" />} />
+        {/* 24.12.2026 — картата: как се връзват шестте услуги и кое ръководство е към коя. */}
+        <KartaSistema />
+        {/* Трите филма от /video са в същата секция, за да няма две видео секции. */}
+        <VideoGalleryV2 scena={<Panel3D vid="video" />} filmi={<FilmiLenta filmi={FILMI_NACHALNA} zaglavie="h4" />} />
         <ExpertV2 />
         <RoiCalculatorV2 scena={<Panel3D vid="smetka" />} />
         {/* 20.12.2026 — CRMShowcaseV2 (таблото с примерни числа) слезе от началната: примерните

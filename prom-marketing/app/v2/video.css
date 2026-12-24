@@ -1,0 +1,113 @@
+/* =====================================================================
+   Филмите (/video и /video/<slug>, 24.12.2026). Всички класове са fv-*;
+   токените идват от zeleno.css, общите тухли (pmA-*, rk-*) от vatreshni.css
+   и rakovodstva.css, картата на филма от components/seo/video/karta-film.css.
+   Внася се само от app/video.
+   Плейърът е в тъмна рамка като екран; навсякъде другаде е светло.
+   ===================================================================== */
+
+/* == Героят на един филм =============================================== */
+.pm-vatreshna main > section.v2-section.fv-geroy { padding-bottom: clamp(40px, 4vw, 72px) !important; }
+.fv-geroy .pm-hero-h1 { max-width: 24ch; margin-top: 0; text-wrap: balance; }
+.fv-geroy-mreja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 24px; }
+.fv-geroy-mreja > * { min-width: 0; }
+
+.fv-ekran { border-radius: 18px; background: var(--pm-dark); overflow: hidden; }
+.fv-kadar { position: relative; aspect-ratio: 16 / 9; background: var(--pm-dark); }
+.fv-kadar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* VideoYT ляга върху острия плакат: неговият малък плакат е скрит и не се тегли. */
+.fv-kadar .rk-video-kadar { position: absolute; inset: 0; border-radius: 0; background: transparent; }
+.fv-kadar a.rk-video-kadar > img { display: none; }
+.fv-kadar a.rk-video-kadar:focus-visible { outline: 4px solid var(--pm-mark); outline-offset: -4px; }
+.fv-lenta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 0; padding: 13px 18px; font-size: 16px; line-height: 1.4; color: var(--pm-onDark); }
+.fv-lenta .fv-ai { margin-left: auto; }
+
+
+.fv-otgovor h2 { margin: 0; font-family: var(--pm-display); font-size: 22px; font-weight: 800; line-height: 1.2; color: var(--pm-g); }
+.fv-otgovor > p { margin-top: 12px; font-size: clamp(18px, 0.3vw + 16px, 20px); font-weight: 500; line-height: 1.58; color: var(--pm-ink); }
+.fv-otgovor > .fv-uslovia { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--pm-line); font-size: 15.5px; font-weight: 400; line-height: 1.58; color: var(--pm-faint); }
+
+@media (max-width: 639px) {
+  /* Екранът е от ръб до ръб, както в приложението на YouTube. */
+  .fv-geroy .fv-ekran { margin-inline: calc(50% - 50vw); border-radius: 0; }
+  .fv-lenta { gap: 6px 14px; padding-inline: 18px; font-size: 15px; }
+  .fv-lenta .fv-ai { font-size: 14px; }
+}
+@media (min-width: 1024px) {
+  .fv-geroy:not(.is-hub) .pm-hero-h1 { max-width: 30ch; font-size: clamp(34px, 1.5vw + 19px, 44px); line-height: 1.12; }
+  .fv-geroy-mreja { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
+}
+
+/* == Текстът =========================================================== */
+.fv-statiya { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+.fv-statiya > * { min-width: 0; }
+@media (min-width: 1024px) {
+  .fv-statiya { grid-template-columns: minmax(0, 720px) 300px; justify-content: space-between; align-items: start; }
+  .fv-otstrani { position: sticky; top: 112px; }
+}
+.pm-vatreshna:has(.fv-statiya), html:has(.fv-statiya), html:has(.fv-statiya) body { overflow-x: clip; }
+.fv-otstrani { display: grid; gap: 14px; }
+.fv-otstrani-zagl { margin: 14px 0 0; font-family: var(--pm-display); font-size: 16px; font-weight: 700; color: var(--pm-ink); }
+.fv-usluga { display: grid; gap: 6px; padding: 20px 22px 22px; border-radius: 16px; background: var(--pm-g); color: #fff; text-decoration: none; transition: background-color 0.18s var(--pm-ease); }
+.fv-usluga:hover { background: var(--pm-g-d); }
+.fv-usluga span { font-size: 16px; line-height: 1.4; }
+.fv-usluga b { font-family: var(--pm-display); font-size: 24px; font-weight: 800; line-height: 1.15; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+@media (min-width: 1024px) {
+  .fv-otstrani .rk-karta { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .fv-otstrani .rk-karta b { font-size: 18px; }
+}
+.fv-otstrani .rk-karta b { font-family: var(--pm-display); font-weight: 800; line-height: 1.28; }
+
+/* Таблото: какво имаше за намиране и кой го намери. */
+.fv-tablo { margin-top: 26px; border: 1px solid var(--pm-line); border-radius: 18px; background: var(--pm-bg); overflow: hidden; }
+.fv-tablo table { width: 100%; border-collapse: collapse; }
+.fv-tablo caption { padding: 20px 22px 14px; text-align: left; font-family: var(--pm-display); font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--pm-ink); }
+.fv-tablo :is(th, td) { padding: 13px 10px; border-top: 1px solid var(--pm-line); vertical-align: middle; }
+.fv-tablo thead :is(th, td) { padding-block: 10px; background: var(--pm-soft); }
+.fv-tablo th[scope="col"] { width: 112px; text-align: center; font-family: var(--pm-display); font-size: 15.5px; font-weight: 700; line-height: 1.25; color: var(--pm-ink); }
+.fv-tablo th[scope="row"] { padding-left: 22px; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--pm-ink); }
+.fv-tablo th small { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--pm-faint); }
+.fv-tablo td { text-align: center; }
+.fv-tablo tfoot :is(th, td) { border-top: 2px solid var(--pm-g); font-family: var(--pm-display); font-size: 18px; font-weight: 800; color: var(--pm-g); white-space: nowrap; }
+.fv-tablo > p { margin: 0; padding: 14px 22px 18px; border-top: 1px solid var(--pm-line); font-size: 15.5px; line-height: 1.5; color: var(--pm-faint); }
+.fv-znak { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; }
+.fv-znak.is-da { background: var(--pm-g); color: #fff; }
+.fv-znak.is-ne { box-shadow: inset 0 0 0 2px var(--pm-red); color: var(--pm-red); }
+@media (max-width: 479px) {
+  .fv-tablo th[scope="col"] { width: 78px; font-size: 14px; }
+  .fv-tablo :is(th, td) { padding-inline: 6px; }
+  .fv-tablo th[scope="row"] { padding-left: 16px; font-size: 16px; }
+  .fv-tablo tfoot td { font-size: 16.5px; }
+}
+
+/* Заданието: текст, който се копира. Едно натискане маркира всичко. */
+.fv-zadanie { margin: 22px 0 0; border: 2px solid var(--pm-g); border-radius: 16px; background: var(--pm-bg); overflow: hidden; }
+.fv-zadanie figcaption { padding: 9px 20px; background: var(--pm-mark); font-family: var(--pm-display); font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pm-dark); }
+.fv-zadanie p { margin: 0; padding: 17px 20px 20px; font-size: 17.5px; line-height: 1.62; color: var(--pm-ink); cursor: copy; -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+
+
+/* Плейлистът: голям плакат вляво, останалите в колона вдясно. */
+.fv-tema { scroll-margin-top: 40px; }
+.pm-vatreshna main > section.v2-section.fv-tema { padding-block: clamp(56px, 5vw + 12px, 88px) !important; }
+.fv-pleylist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: clamp(24px, 3vw, 36px); }
+.fv-red { display: grid; align-content: start; gap: 20px; min-width: 0; }
+@media (min-width: 1024px) {
+  .fv-pleylist { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 44px; }
+  .fv-red { gap: 26px; }
+}
+
+.fv-mreja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 24px; margin-top: clamp(24px, 3vw, 36px); }
+@media (min-width: 640px) { .fv-mreja { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .fv-mreja { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fv-vsichki { margin: 28px 0 0; font-size: 18px; }
+.fv-vsichki a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* == Хъбът ============================================================= */
+.fv-hub-mreja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; }
+.fv-hub-mreja > * { min-width: 0; }
+.fv-geroy.is-hub .pm-hero-sub { margin-top: 18px; }
+.fv-hub-nov > h2 { margin: 0 0 12px; font-family: var(--pm-display); font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--pm-g); }
+@media (min-width: 1024px) {
+  .fv-hub-mreja { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); gap: 52px; align-items: center; }
+  .fv-geroy.is-hub .pm-hero-h1 { font-size: clamp(40px, 2.6vw + 18px, 58px); }
+}

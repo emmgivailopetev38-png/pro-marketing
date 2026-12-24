@@ -17,8 +17,8 @@
    двете губят, защото Google не знае коя да покаже, и разделя сигналите.
 2. **Остаряване** — текст с година в заглавието или с числа, който не е
    пипан отдавна. „Цени 2026", четено през 2027, вреди повече от нищо.
-3. **Тънки страници** — под 300 думи. Всяка такава сваля средното
-   качество на домейна.
+3. **Тънки страници** — под 300 думи основен текст (<main>/<article>,
+   без менюто и футъра). Всяка такава сваля средното качество на домейна.
 4. **Сираци и задънени улици** — страници без входящи връзки и страници,
    които не водят наникъде.
 
@@ -35,6 +35,8 @@ import re
 import sys
 from datetime import date, datetime
 
+from _html import osnovno, tekst
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 APP = os.path.join(ROOT, ".next/server/app")
 
@@ -44,11 +46,6 @@ findings = []
 
 def note(sev, topic, msg, fix=""):
     findings.append((sev, topic, msg, fix))
-
-
-def text_of(h):
-    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", h, flags=re.S)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
 
 
 # Страници, които пренасочват, не са страници — но Next пак им прави HTML.
@@ -87,6 +84,15 @@ STOP = {"и", "на", "за", "с", "в", "от", "който", "която", "�
         "промаркетинг", "promarketing", "—", "·", "|", "-"}
 
 
+# Двойки с близки заглавия, но различна заявка. Прегледани на ръка; нова се добавя
+# само с причина, иначе скриптът спира да върши работа.
+RAZLICHNI = {
+    # „колко струва AI автоматизация“ (процеси) срещу „колко струва чатбот“ (един продукт):
+    # отделни ценоразписи и отделни таблици, а всяка сочи към другата.
+    frozenset({"/rakovodstva/kolko-struva-ai-avtomatizacia", "/rakovodstva/kolko-struva-chatbot"}),
+}
+
+
 def keyify(s):
     words = re.findall(r"[a-zA-Zа-яА-Я0-9]+", s.lower())
     return {w for w in words if w not in STOP and len(w) > 2}
@@ -103,6 +109,8 @@ for r, h in pages.items():
 routes = sorted(r for r in pages if r not in LEGAL)
 for i, a in enumerate(routes):
     for b in routes[i + 1:]:
+        if frozenset({a, b}) in RAZLICHNI:
+            continue
         ka, kb = sig[a], sig[b]
         # Под четири значещи думи сравнението лъже: две страници с по три
         # думи в заглавието се припокриват „на 100%" от една обща дума.
@@ -116,9 +124,9 @@ for i, a in enumerate(routes):
                  "слей ги в една или разграничи заглавието и H1 на едната")
 
 # ── 2. Остаряване ─────────────────────────────────────────────────────
-guides_src = os.path.join(ROOT, "lib/seo/guides.ts")
-if os.path.exists(guides_src):
-    src = open(guides_src, encoding="utf-8").read()
+from _izvor import guides_src  # ръководствата са по файл в lib/seo/rakovodstva/ (24.12.2026)
+src = guides_src(ROOT)
+if src:
     blocks = re.findall(
         r'slug: "([^"]+)"[\s\S]*?metaTitle: "([^"]*)"[\s\S]*?updated: "(\d{4}-\d{2}-\d{2})"',
         src)
@@ -140,9 +148,11 @@ if os.path.exists(guides_src):
 
 # ── 3. Тънки страници ─────────────────────────────────────────────────
 for r, h in pages.items():
-    w = len(text_of(h).split())
+    if r in LEGAL:  # правна страница е толкова дълга, колкото иска законът
+        continue
+    w = len(tekst(osnovno(h)).split())
     if w < 300:
-        note("високо", "тънко", f"{r}: {w} думи",
+        note("високо", "тънко", f"{r}: {w} думи основен текст",
              "или се дописва до нещо полезно, или се обединява с друга, или излиза от индекса")
 
 # ── 4. Сираци и задънени улици ────────────────────────────────────────

@@ -6,6 +6,7 @@ export const display = Oswald({
   weight: ["500", "600", "700"],
   variable: "--e-display",
   display: "swap",
+  preload: false,
 });
 
 export const tekst = Onest({
@@ -13,4 +14,5 @@ export const tekst = Onest({
   weight: ["400", "500", "600", "700"],
   variable: "--e-tekst",
   display: "swap",
+  preload: false,
 });

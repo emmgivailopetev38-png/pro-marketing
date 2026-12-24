@@ -9,6 +9,10 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, webPageSchema } from "@/lib/seo/schema";
+import { videaOtSistemata } from "@/lib/seo/videa";
+import { withSocial } from "@/lib/seo/social";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { ChislaRed } from "@/components/landing/v2/UspehiV3";
 import { DovolniKlientiV3 } from "@/components/landing/v2/DovolniKlientiV3";
@@ -19,15 +23,20 @@ import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { Galeria } from "@/components/uspehi/Galeria";
 import { GALERIA, SABITIA, VIDEA, redChisla } from "@/lib/site/uspehi";
 import { CRM, REZ_KAM } from "@/lib/site/rezultati";
+import "@/app/v2/drugi.css";
 
 const FooterV2 = dynamic(() => import("@/components/landing/v2/FooterV2").then((m) => ({ default: m.FooterV2 })));
 
-export const metadata: Metadata = {
-  title: "Успехи, видеа и зад кадър",
-  description: `${CRM.sreshti} проведени срещи от 21 август и ${CRM.klienti} клиента (CRM, ${REZ_KAM}). Видеа как AI отговаря, звъни и пуска отчет, и кадри зад кадър с Ивайло Петев.`,
+const TITLE = "Успехи с AI: видеа от системата и зад кадър";
+// Без година в описанието (наръчникът); датата на числата с година стои на самата страница.
+const DESCRIPTION = `${CRM.sreshti} проведени срещи от 21 август и ${CRM.klienti} клиента (CRM, ${REZ_KAM.replace(/ \d{4}$/, "")}). Видеа как AI отговаря, звъни и пуска отчет, и кадри зад кадър с Ивайло Петев.`;
+
+export const metadata: Metadata = withSocial({
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/uspehi" },
   openGraph: { title: "Успехи, видеа и зад кадър · ProMarketing", description: "Резултати от нашия CRM, видеа от системата и кадри зад кадър.", images: ["/videa/komanden-centar.jpg"] },
-};
+});
 
 const Sekcia = ({ vid, id, eyebrow, title, sub, fon = "", children }: { vid: Vid3D; id: string; fon?: string; eyebrow: string; title: string; sub?: string; children: React.ReactNode }) => (
   <section id={id} className={`v2-section ${fon}`}>
@@ -47,6 +56,12 @@ const Sekcia = ({ vid, id, eyebrow, title, sub, fon = "", children }: { vid: Vid
 export default function UspehiPage() {
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
+      <JsonLd
+        json={graph(
+          webPageSchema({ path: "/uspehi", name: TITLE, description: DESCRIPTION, breadcrumbs: [{ name: "Успехи", path: "/uspehi" }] }),
+          videaOtSistemata(VIDEA),
+        )}
+      />
       <NavbarV2 light />
       <main data-v2>
         <section className="v2-section pm-meko pb-geroy">
@@ -75,8 +90,12 @@ export default function UspehiPage() {
               <p className="v2-sub">Как AI отговаря на клиентите ти, звъни на новото запитване до минути и ти дава пълен отчет — с глас. Видеата с AI глас са обозначени в самото видео.</p>
               <Panel3D vid="video" className="!mt-6 max-[899px]:!hidden" />
             </div>
-            <div className="pb-red">
-              {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => <VideoKarta key={v.slug} v={v} kade="uspehi" />)}
+            <div className="pb-red dr-red">
+              {[...VIDEA].sort((a, b) => a.format.localeCompare(b.format)).map((v) => (
+                <div key={v.slug} className={`dr-video is-${v.format}`}>
+                  <VideoKarta v={v} kade="uspehi" />
+                </div>
+              ))}
             </div>
             <Panel3D vid="video" className="is-samo-tel" />
           </div>

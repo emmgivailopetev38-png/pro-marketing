@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics/track";
 import { PRIZIV } from "@/lib/site/priziv";
 import { PrizivVrazka } from "./PrizivRed";
 import { nb } from "@/lib/site/tipografia";
+import { useBlizo } from "@/lib/ui/use-blizo";
 
 type Clip = {
   slug: string;
@@ -49,10 +50,13 @@ const CLIPS: Clip[] = [
   },
 ];
 
-export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
+/** `filmi`: сървърната лента с филмите от /video (components/seo/video/FilmiLenta.tsx). */
+export function VideoGalleryV2({ scena, filmi }: { scena?: ReactNode; filmi?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const scenaRef = useRef<HTMLDivElement>(null);
+  const blizo = useBlizo(scenaRef);
   const clip = CLIPS[active];
 
   const play = () => {
@@ -83,13 +87,13 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
           <div className="v2-reveal mx-auto w-full max-w-[260px]" style={{ ["--d" as string]: "0.05s" }}>
             {/* 20.12.2026 — 3D сцена: телефонът е наклонен в перспектива, зад него
                 стоят другите два клипа като слоеве в дълбочина. Пуснеш ли — изправя се. */}
-            <div className="pm-zh-scena" data-zh-tilt="9" data-pusnato={started ? "1" : undefined}>
+            <div ref={scenaRef} className="pm-zh-scena" data-zh-tilt="9" data-pusnato={started ? "1" : undefined}>
             {CLIPS.filter((_, i) => i !== active).map((c, i) => (
               <span
                 key={c.slug}
                 aria-hidden
                 className={`pm-zh-sloy pm-zh-sloy-${i + 1}`}
-                style={{ backgroundImage: `url(/videa/${c.slug}.jpg)` }}
+                style={blizo ? { backgroundImage: `url(/videa/${c.slug}.jpg)` } : undefined}
               />
             ))}
             <div
@@ -104,7 +108,7 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
               <video
                 ref={videoRef}
                 key={clip.slug}
-                poster={`/videa/${clip.slug}.jpg`}
+                poster={blizo ? `/videa/${clip.slug}.jpg` : undefined}
                 preload="none"
                 playsInline
                 controls={started}
@@ -222,6 +226,18 @@ export function VideoGalleryV2({ scena }: { scena?: ReactNode }) {
             </div>
           </div>
         </div>
+
+        {filmi ? (
+          <div id="filmi" className="mt-12 border-t pt-9 lg:mt-14 lg:pt-10" style={{ borderColor: "var(--v2-line)" }}>
+            <h3 className="v2-title" style={{ fontSize: "clamp(1.35rem, 2.4vw, 1.8rem)" }}>
+              Гледай как работи
+            </h3>
+            <p className="mt-2 max-w-[60ch] text-[15.5px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>
+              {nb("По-дълги филми с истински задачи. Под всеки има и текст, ако сега не ти се гледа.")}
+            </p>
+            {filmi}
+          </div>
+        ) : null}
       </div>
     </section>
   );

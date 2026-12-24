@@ -128,6 +128,12 @@
 .pmA-butoni { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .pmA-butoni.is-sreda { justify-content: center; }
 @media (max-width: 559px) { .pmA-butoni > * { width: 100%; } }
+/* Телефон: дългият призив „Запиши си безплатна консултация“ стои на един ред,
+   както на началната (zhivo.css). До 24.12.2026 се чупеше на два на 390 px. */
+@media (max-width: 479px) {
+  .pm-vatreshna :is(.pmA-butoni, .vc-butoni) > .pm-btn { padding-inline: 8px; font-size: clamp(15px, 4.3vw, 17px); white-space: nowrap; }
+}
+@media (max-width: 349px) { .pm-vatreshna :is(.pmA-butoni, .vc-butoni) > .pm-btn { font-size: 13.5px; } }
 .pmA-malko { margin-top: 18px; font-size: 14.5px; line-height: 1.6; color: var(--v2-faint); }
 
 /* Решетка без самотна карта: 6 части, картата взима 2, последните две по 3 */

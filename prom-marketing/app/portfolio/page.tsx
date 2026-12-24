@@ -21,16 +21,22 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, webPageSchema } from "@/lib/seo/schema";
+import { videaOtOtzivi, videaOtPortfolio, videaOtSistemata } from "@/lib/seo/videa";
+import { withSocial } from "@/lib/seo/social";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { Broyach } from "@/components/portfolio/Broyach";
 import { LepkavButon } from "@/components/portfolio/LepkavButon";
 import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
+import { VideoSPlakat } from "@/components/media/VideoSPlakat";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { DEMOTA_3D } from "@/lib/site/demota3d";
 import { SISTEMI, VIDEA } from "@/lib/site/portfolio";
+import { PRIZIV } from "@/lib/site/priziv";
 import {
   AVTO_OBSHTO,
   AVTOMATIZACII,
@@ -54,8 +60,10 @@ const BOOKING = "/booking?utm_source=site&utm_medium=portfolio";
 
 const OPISANIE = `${mln(REKLAMI.gledania3s)} гледания на рекламните ни видеа, ${bgChislo(REKLAMI.zapitvania)} запитвания, ${CRM.klienti} клиента и ${AVTO_OBSHTO} автоматизации. Видео отзиви, казуси с числа и ${VIDEA.length} видеа от работата ни.`;
 
-export const metadata: Metadata = {
-  title: "Портфолио: видео отзиви, казуси и резултати",
+const TITLE = "Портфолио: AI видеа, видео отзиви и казуси";
+
+export const metadata: Metadata = withSocial({
+  title: TITLE,
   description: OPISANIE,
   alternates: { canonical: "/portfolio" },
   openGraph: {
@@ -64,7 +72,7 @@ export const metadata: Metadata = {
     url: "/portfolio",
     images: [{ url: "/portfolio/og.jpg", width: 1200, height: 630 }],
   },
-};
+});
 
 /* Сферите на клиентите (само дейността, без имена). */
 const SFERI = [
@@ -116,7 +124,7 @@ const CSS = `
 .pf-marquee-track{display:flex;width:max-content;gap:12px;animation:pf-skrol 48s linear infinite}
 .pf-marquee:hover .pf-marquee-track{animation-play-state:paused}
 @keyframes pf-skrol{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion: reduce){.pf-marquee-track{animation:none;flex-wrap:wrap;width:auto}}
+@media (prefers-reduced-motion: reduce){.pf-marquee-track{animation:none;flex-wrap:wrap;width:auto}.pf-marquee-track .pf-marquee-dubl{display:none!important}}
 .pf-dumi{columns:1;column-gap:16px}
 @media (min-width:640px){.pf-dumi{columns:2}.pf-dumi>*{break-inside:avoid;margin-bottom:16px}}
 @media (min-width:1024px){.pf-dumi{columns:3}}
@@ -164,6 +172,14 @@ export default function PortfolioPage() {
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <JsonLd
+        json={graph(
+          webPageSchema({ path: "/portfolio", name: TITLE, description: OPISANIE, breadcrumbs: [{ name: "Портфолио", path: "/portfolio" }] }),
+          videaOtPortfolio(VIDEA),
+          videaOtSistemata(vDeistvie),
+          videaOtOtzivi(VIDEO_OTZIVI.map((v) => v.k)),
+        )}
+      />
       <NavbarV2 light />
       <main data-v2>
         {/* ── 1. Числата ─────────────────────────────────────────────────── */}
@@ -180,7 +196,7 @@ export default function PortfolioPage() {
               </p>
               <div className="pm-cta-row mt-8">
                 <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                  Избери час · 60 минути <span className="v2-arrow">→</span>
+                  {PRIZIV.buton} <span className="v2-arrow max-sm:hidden" aria-hidden>→</span>
                 </Link>
                 <a href="#klientite" className="v2-btn is-lg">
                   ▶ Чуй клиентите
@@ -217,7 +233,7 @@ export default function PortfolioPage() {
                 <span
                   key={`${s}-${i}`}
                   aria-hidden={i >= SFERI.length}
-                  className="pb-hap e-stat whitespace-nowrap"
+                  className={`pb-hap e-stat whitespace-nowrap${i >= SFERI.length ? " pf-marquee-dubl" : ""}`}
                 >
                   {s}
                 </span>
@@ -243,9 +259,9 @@ export default function PortfolioPage() {
                     <p className="pb-pod mt-1.5">{pod}</p>
                   </div>
                   <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "9 / 16", background: "#000" }}>
-                    <video controls playsInline preload="none" poster={k.poster} className="h-full w-full object-cover" aria-label={`Видео отзив: ${k.who}, ${k.role}`}>
+                    <VideoSPlakat controls playsInline preload="none" poster={k.poster} className="h-full w-full object-cover" aria-label={`Видео отзив: ${k.who}, ${k.role}`}>
                       <source src={k.video} type="video/mp4" />
-                    </video>
+                    </VideoSPlakat>
                   </div>
                   <p className="text-[16.5px] font-semibold leading-snug" style={{ color: "var(--v2-ink)" }}>„{k.quote}“</p>
                   <p className="mt-auto text-[14.5px] leading-snug" style={{ color: "var(--v2-muted)" }}>
@@ -547,7 +563,7 @@ export default function PortfolioPage() {
             <p className="mt-6 text-[16.5px]" style={{ color: "var(--v2-muted)" }}>
               Искаш такова за твоята фирма?{" "}
               <Link href={BOOKING} className="inline-flex min-h-[44px] items-center text-[var(--v2-cyan)] underline decoration-[var(--v2-cyan)]/40 underline-offset-4">
-                Запази безплатен разговор
+                {PRIZIV.buton}
               </Link>
               . Показваме го с твоите продукти.
             </p>
@@ -653,8 +669,9 @@ export default function PortfolioPage() {
                   60 минути, безплатно. Показваме ти на живо какво от работата във фирмата ти могат да поемат AI агентите, видеата и рекламите, и какво пробно видео можем да направим от материала, който вече имаш.
                 </p>
                 <Link href={BOOKING} className="v2-btn v2-btn-primary is-lg">
-                  Избери час <span className="v2-arrow">→</span>
+                  {PRIZIV.buton} <span className="v2-arrow max-sm:hidden" aria-hidden>→</span>
                 </Link>
+                <p className="text-[16px]" style={{ color: "var(--v2-muted)" }}>{PRIZIV.obeshtanie}</p>
                 <p className="text-[14.5px]" style={{ color: "var(--v2-faint)" }}>
                   Резултатите зависят от фирмата и от работата с нас. Не обещаваме числа, показваме какво вече сме направили.
                 </p>

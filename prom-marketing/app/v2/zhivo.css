@@ -340,6 +340,8 @@
   transform: translateY(-100%);
   animation: pmzLuch 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
 }
+/* бутонът „Виж демото“ стои над лъча: линията не минава през надписа */
+.pm-zeleno .pm-kam-media .pm-otz-play { z-index: 3; }
 @keyframes pmzLuch {
   to { transform: translateY(0); }
 }
@@ -618,7 +620,7 @@
   }
   .pm-zeleno .pm-chip { opacity: 1; translate: none; }
   .pm-zeleno .pm-zh-chislo-karta::after { display: none; }
-  .pm-zeleno .pm-zh-skener-luch::before { transform: translateY(-50%); }
+  .pm-zeleno .pm-zh-skener-luch::before { display: none; }
   .pm-zeleno [data-zh-tilt] { transform: none; }
   .pm-zeleno .pm-zh-telefon { transform: rotateY(-13deg) rotateX(4deg); }
   .pm-zeleno [data-zh-tilt],

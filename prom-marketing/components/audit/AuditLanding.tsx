@@ -97,7 +97,7 @@ const PAINS = [
   { who: "Лични брандове", what: "съобщения без отговор, продажби на ръка, съдържание на парче" },
 ];
 
-export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: ReactNode; scenaKrai?: ReactNode }) {
+export function AuditLanding({ scenaNamirame, scenaKrai, sadarzhanie }: { scenaNamirame?: ReactNode; scenaKrai?: ReactNode; sadarzhanie?: ReactNode }) {
   return (
     <main data-v2>
       {/* HERO — формата е веднага видима */}
@@ -106,13 +106,13 @@ export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: Rea
           <div className="min-w-0">
             <span className="v2-eyebrow">60 минути · безплатно · без ангажимент</span>
             <h1 className="pm-hero-h1">
-              Безплатен AI одит:
+              Безплатен AI одит:{" "}
               <br />
               кои процеси ти <span className="v2-grad">губят пари?</span>
             </h1>
             <p className="pm-hero-sub">
-              Не продаваме софтуер на сляпо. Първо намираме процесите, които ти ядат време и
-              клиенти — и ти казваме кои се автоматизират първи и какво ще ти върнат.
+              Намираме процесите, които ти ядат време и клиенти, и ти казваме кои се
+              автоматизират първи и какво ще ти върнат. За софтуер говорим чак след това.
             </p>
             <ul className="vc-spisak !mt-7">
               {[
@@ -131,7 +131,7 @@ export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: Rea
           <div id="kontakti" className="scroll-mt-28 rounded-[16px] p-[clamp(22px,2.4vw,36px)]">
             <p className="vc-etiket">Остави телефон — ние звъним</p>
             <h2 className="v2-title-plain !mb-6 !mt-0 !text-[clamp(24px,1.4vw+16px,32px)]">
-              Одитът е безплатен. Загубеното време не е.
+              Одитът е безплатен и трае 60 минути
             </h2>
             <PhoneForm location="hero" />
           </div>
@@ -163,6 +163,9 @@ export function AuditLanding({ scenaNamirame, scenaKrai }: { scenaNamirame?: Rea
           </div>
         </div>
       </section>
+
+      {/* 24.12.2026: какво гледаме, как протича, за кого е (app/automation-audit) */}
+      {sadarzhanie}
 
       {/* Финална форма */}
       <section className="v2-section vc-meko">

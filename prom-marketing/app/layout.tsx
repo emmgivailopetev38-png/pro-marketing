@@ -20,6 +20,7 @@ const unbounded = Unbounded({
   display: "swap",
   variable: "--font-display",
   weight: ["500", "700", "800"],
+  preload: false, // 24.12.2026: публичните страници са с Montserrat/Commissioner; това рисува само логото и банера
 });
 
 const interTight = Inter_Tight({
@@ -27,6 +28,7 @@ const interTight = Inter_Tight({
   display: "swap",
   variable: "--font-body",
   weight: ["400", "500", "600", "700"],
+  preload: false, // 144 KB излишни преди първата боя (заедно с Unbounded)
 });
 
 const jetbrains = JetBrains_Mono({
@@ -128,6 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${unbounded.variable} ${interTight.variable} ${jetbrains.variable}`}
     >
       <body>
+        {/* Без JavaScript нищо не маха opacity:0, с което секциите се появяват при скрол
+            (SectionReveal, /plan): тук текстът се показва направо. */}
+        <noscript>
+          <style>{`[data-razkriy]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         {/* Фирмата, сайтът, човекът и локалният бизнес — един граф, валиден
             за целия сайт. Излиза в първоначалния HTML, значи го четат и
             роботите, които не изпълняват JavaScript — а това са почти

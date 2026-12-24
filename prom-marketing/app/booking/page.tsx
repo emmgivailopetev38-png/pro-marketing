@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { BookingStranica } from "@/components/booking/BookingStranica";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph } from "@/lib/seo/schema";
+import { videaOtOtzivi } from "@/lib/seo/videa";
 import { withSocial } from "@/lib/seo/social";
+import { IVO, STROITEL } from "@/lib/site/otzivi-videa";
 import { branshOtZa } from "@/lib/site/priziv";
 import { publicCloserSlots } from "@/lib/team/public-booking";
 
@@ -42,5 +46,11 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
   });
   // Нито един консултант = базата не е отговорила; „изчерпаха се“ е само когато ги има, но без часове.
   const closers = (vsichki ?? []).filter((c) => c.slots.length > 0);
-  return <BookingStranica closers={closers} greshka={!vsichki?.length} za={branshOtZa(typeof za === "string" ? za : null)} />;
+  return (
+    <>
+      {/* Двата отзива до календара (BookingStranica) — маркирани като видеа. */}
+      <JsonLd json={graph(videaOtOtzivi([STROITEL, IVO]))} />
+      <BookingStranica closers={closers} greshka={!vsichki?.length} za={branshOtZa(typeof za === "string" ? za : null)} />
+    </>
+  );
 }

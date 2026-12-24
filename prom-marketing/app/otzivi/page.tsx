@@ -22,22 +22,28 @@
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import { PM_KLAS } from "@/app/v2/pm";
 import type { Metadata } from "next";
+import { PRIZIV } from "@/lib/site/priziv";
 import Link from "next/link";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
 import { OtzivKarta } from "@/components/site/OtzivKarta";
+import { OtzivVideo } from "./OtzivVideo";
+import "@/app/v2/drugi.css";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { graph, webPageSchema } from "@/lib/seo/schema";
+import { videaOtOtzivi } from "@/lib/seo/videa";
+import { withSocial } from "@/lib/seo/social";
 import { IVO, KATI, NELI_FIRMI, NELI_HORA, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 
 const TITLE = "Видео отзиви · истински хора и резултати";
 const DESCRIPTION =
   "Видео отзиви от клиенти на ProMarketing: строител, кредитен консултант, основател на B2B платформа и терапевт, която прави видеата си с AI. С техните думи.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocial({
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/otzivi" },
-  robots: { index: true, follow: true },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -45,7 +51,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/otzivi/email/ivo.jpg", width: 1040, height: 585 }],
   },
-};
+});
 
 type Sekcia = {
   key: "firmi" | "hora";
@@ -78,9 +84,9 @@ export default async function OtziviPage({
     sub: "AI автоматизации, CRM, видеа и реклами. Числата в отзивите са по думите на клиентите. Където сме мерили ние, пише го отделно.",
     karti: [STROITEL, IVO, { ...NELI_FIRMI, id: programa ? "neli-firmi" : "neli" }],
     cta: {
-      label: "Избери си час · 60 минути",
+      label: PRIZIV.buton,
       href: `/booking?v=${v}`,
-      note: "Безплатен разговор за процесите във фирмата ти и какво от тях може да поеме AI.",
+      note: `${PRIZIV.obeshtanie}. Минаваме през процесите ти и казваме какво от тях може да поеме AI.`,
     },
   };
   const hora: Sekcia = {
@@ -90,7 +96,7 @@ export default async function OtziviPage({
     sub: "Менторската програма и обученията. Виждаш какво правят с AI и какво казват за работата с Ивайло. Доход не обещаваме на никого.",
     karti: [KATI, { ...NELI_HORA, id: programa ? "neli" : "neli-hora" }],
     cta: {
-      label: "Избери си час за разговор",
+      label: PRIZIV.buton,
       href: `/konsultacia?v=${v}`,
       note: "Оставяш име и телефон, екипът ти се обажда и уговаряте час за разговора.",
     },
@@ -100,6 +106,12 @@ export default async function OtziviPage({
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
       <DemoViewTracker />
+      <JsonLd
+        json={graph(
+          webPageSchema({ path: "/otzivi", name: TITLE, description: DESCRIPTION, breadcrumbs: [{ name: "Видео отзиви", path: "/otzivi" }] }),
+          videaOtOtzivi(sekcii.flatMap((s) => s.karti)),
+        )}
+      />
       <NavbarV2 light />
 
       <main data-v2>
@@ -108,7 +120,8 @@ export default async function OtziviPage({
             <Glava3D vid="otziv" className="is-geroy is-samo-pk">
               <p className="v2-eyebrow">📍 Реални кадри</p>
               <h1 className="pm-hero-h1">
-                Истински хора · истински резултати
+                {/* неделим интервал: точката не остава в началото на реда */}
+                Истински хора{"\u00a0"}· истински резултати
               </h1>
               <p className="pm-hero-sub">
                 Клиентите ни разказват на видео какво се промени. Натисни ▶ и ги чуй сам, със звука.
@@ -137,13 +150,13 @@ export default async function OtziviPage({
 
               <div className="pb-otziv flex flex-col gap-6">
                 {s.karti.map((k) => (
-                  <OtzivKarta key={k.id} k={k} />
+                  <OtzivKarta key={k.id} k={k} media={<OtzivVideo k={k} />} />
                 ))}
               </div>
 
               <div className="mt-10 flex flex-col items-start gap-4">
-                <Link href={s.cta.href} className="v2-btn v2-btn-primary is-lg">
-                  {s.cta.label} <span className="v2-arrow">→</span>
+                <Link href={s.cta.href} className="v2-btn v2-btn-primary is-lg max-sm:whitespace-nowrap max-sm:!px-3 max-[389px]:!text-[14px]">
+                  {s.cta.label} <span className="v2-arrow max-sm:hidden">→</span>
                 </Link>
                 <p className="max-w-[56ch] text-[16px] leading-relaxed" style={{ color: "var(--v2-muted)" }}>{s.cta.note}</p>
               </div>
