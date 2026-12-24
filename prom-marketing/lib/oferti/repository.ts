@@ -19,7 +19,7 @@ import {
   type SellerKey,
   type VatMode,
 } from "./katalog";
-import { altPasvaNaDds, buildAlternatives, buildItems, cleanSections, mergeItems, niceCompany, paziStaroto, paziVnoskite, rezhimNaOfertata, samoNeutralniRedove, niceName, offerTitle, summaryLines, totals, validUntilIso, type ItemInput } from "./smetki";
+import { altPasvaNaDds, buildAlternatives, buildItems, cleanSections, eliPlyusUsluga, greshkiPriSlivane, mergeItems, niceCompany, paziStaroto, paziVnoskite, rezhimNaOfertata, niceName, offerTitle, summaryLines, totals, validUntilIso, type ItemInput } from "./smetki";
 import { emailList } from "./schema";
 import { newToken } from "./token";
 import { offerUrl, shortSummary, viewModel, type OfferContactLite, type OfferFull, type OfferView } from "./view";
@@ -325,7 +325,10 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
   }
   let itemInputs: ItemInput[];
   if (existing && !template && input.items_mode === "merge" && input.items && input.items.length > 0) {
-    itemInputs = mergeItems(existing.items.map(existingItemInput), input.items);
+    const stari = existing.items.map(existingItemInput);
+    const neyasni = greshkiPriSlivane(stari, input.items);
+    if (neyasni.length > 0) return fail(neyasni.join("; "), neyasni);
+    itemInputs = mergeItems(stari, input.items);
   } else if (input.items && input.items.length > 0) {
     if (template) {
       // поправките за човека върху редовете на шаблона: същият key → сливане, нов key → добавя се.
@@ -366,7 +369,7 @@ export async function buildOffer(input: BuildInput, actor: BuildActor): Promise<
   if (!input.vat_mode && rezhim.konflikt.length > 0) {
     const koi = items.filter((i) => rezhim.konflikt.includes(i.key)).map((i) => `„${i.title}“`).join(", ");
     const msg =
-      vat_mode === "incl" && existing && samoNeutralniRedove(existing.items)
+      vat_mode === "incl" && existing && eliPlyusUsluga(existing.items, items)
         ? `${koi}: тази оферта е само с Ели и е с ДДС. Направи нова оферта с двете: там цените са без ДДС.`
         : `${koi}: цената е ${vat_mode === "incl" ? "без ДДС, а офертата е с ДДС" : "с ДДС, а офертата е без ДДС"}. Цени с ДДС и цени без ДДС не вървят в една оферта: направи отделна.`;
     return fail(msg, [msg]);

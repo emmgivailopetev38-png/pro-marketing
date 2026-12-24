@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useMemo, useState } from "react";
 import type { OfferItem, OfferModule, OfferTemplate, SellerKey, VatMode } from "@/lib/oferti/katalog";
-import { altPasvaNaDds, fmtEur, itemFromModule, rezhimNaOfertata, samoNeutralniRedove, totals } from "@/lib/oferti/smetki";
+import { altPasvaNaDds, fmtEur, itemFromModule, eliPlyusUsluga, rezhimNaOfertata, totals } from "@/lib/oferti/smetki";
 import type { OfferFull } from "@/lib/oferti/view";
 import type { BuilderAction, ContactLite } from "@/lib/oferti/builder-types";
 
@@ -228,7 +228,7 @@ export function OfferBuilder(p: OfferBuilderProps) {
   const zapisaniAltRedove = new Map((p.initialOffer?.content.alternatives ?? []).map((a) => [a.key, a] as const));
   // ред с цена от каталога или шаблона, казана в другия режим (услуга за фирма „с ДДС“ или обучение „без ДДС“)
   const sChuzhdaCena = d.items.filter((i) => rezhim.konflikt.includes(i.key));
-  const staraSamoEli = !isTemplate && vatMode === "incl" && samoNeutralniRedove(p.initialOffer?.items ?? []);
+  const staraSamoEli = !isTemplate && vatMode === "incl" && eliPlyusUsluga(p.initialOffer?.items ?? [], d.items);
   const t = totals(d.items, num(d.discount), vatMode);
   const missingPrice = d.items.filter((i) => i.price === null || i.price === undefined);
 

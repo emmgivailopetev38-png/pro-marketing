@@ -196,26 +196,63 @@ function definedOnly<T extends object>(o: T): Partial<T> {
 
 const normZaglavie = (s?: string) => (s ?? "").trim().toLowerCase();
 
+type RedSIme = { key: string; title?: string };
+type Popravka = RedSIme & { price?: number | null; remove?: boolean };
+type Namereno = { idx: number; greshka?: string };
+
 /**
- * Кой стар ред е „същият“ като новия. Свободният ред (custom) се познава по заглавието си: с друго
- * заглавие е друг ред. Изключение само при сливане (merge): единствен свободен ред се преименува.
+ * Коя поправка върху кой стар ред отива (idx -1 = нов ред). Първо точните заглавия за ВСИЧКИ поправки
+ * (редът на подаване не решава), после останалите.
+ * Свободният ред (custom) се познава по заглавието си. При сливане (slivane):
+ *  · без заглавие е еднозначно само при един свободен ред (за махане: един в цялата оферта); иначе → грешка
+ *    „кажи заглавието“;
+ *  · ново заглавие БЕЗ цена върху единствения свободен ред го преименува (цената му остава);
+ *  · ново заглавие С цена е НОВ ред: старият остава (добавен ред никога не „изяжда“ стар);
+ *  · remove с непознато заглавие → грешка, нищо не се маха.
+ * В пълен списък свободен ред без точно заглавие е нов ред и не наследява нищо.
  * Останалите key: при няколко еднакви първо по заглавие, после по ред на появяване.
  */
-function nameriStar(
-  stari: ReadonlyArray<{ key: string; title?: string }>,
-  nov: { key: string; title?: string },
-  vzeti: ReadonlySet<number>,
-  edinstveniyatSePreimenuva: boolean,
-): number {
-  const svobodni = stari.map((s, k) => ({ s, k })).filter(({ s, k }) => s.key === nov.key && !vzeti.has(k));
-  if (svobodni.length === 0) return -1;
-  const z = normZaglavie(nov.title);
-  const poZaglavie = z ? svobodni.filter(({ s }) => normZaglavie(s.title) === z) : [];
-  if (poZaglavie.length > 0) return poZaglavie[0].k;
-  if (nov.key === "custom") {
-    return edinstveniyatSePreimenuva && stari.filter((s) => s.key === "custom").length === 1 ? svobodni[0].k : -1;
-  }
-  return svobodni[0].k;
+function razpredeli(stari: ReadonlyArray<RedSIme>, novi: ReadonlyArray<Popravka>, slivane: boolean): Namereno[] {
+  const vzeti = new Set<number>();
+  const out: Namereno[] = novi.map(() => ({ idx: -1 }));
+  const resheni = new Set<number>();
+  novi.forEach((n, i) => {
+    const z = normZaglavie(n.title);
+    if (!z) return;
+    const k = stari.findIndex((s, j) => s.key === n.key && !vzeti.has(j) && normZaglavie(s.title) === z);
+    if (k < 0) return;
+    vzeti.add(k);
+    out[i] = { idx: k };
+    resheni.add(i);
+  });
+  const imena = stari.filter((s) => s.key === "custom").map((s) => `„${(s.title ?? "").trim()}“`).join(", ");
+  novi.forEach((n, i) => {
+    if (resheni.has(i)) return;
+    const svobodni = stari.map((_, j) => j).filter((j) => stari[j].key === n.key && !vzeti.has(j));
+    const vzemi = (j: number) => {
+      vzeti.add(j);
+      out[i] = { idx: j };
+    };
+    if (n.key !== "custom") {
+      if (svobodni.length > 0) vzemi(svobodni[0]);
+      return;
+    }
+    if (!slivane) return;
+    const z = normZaglavie(n.title);
+    if (!z) {
+      const vsichki = stari.filter((s) => s.key === "custom").length;
+      if (svobodni.length === 1 && (!n.remove || vsichki === 1)) vzemi(svobodni[0]);
+      else if (vsichki > 1) out[i] = { idx: -1, greshka: `офертата има няколко свободни реда (${imena}): кажи заглавието на този, който ${n.remove ? "махаш" : "поправяш"}` };
+      return;
+    }
+    if (n.remove) {
+      out[i] = { idx: -1, greshka: `няма свободен ред „${(n.title ?? "").trim()}“${imena ? `; в офертата са: ${imena}` : ""}` };
+      return;
+    }
+    const bezCena = n.price === undefined || n.price === null;
+    if (bezCena && svobodni.length === 1 && stari.filter((s) => s.key === "custom").length === 1) vzemi(svobodni[0]);
+  });
+  return out;
 }
 
 /** Единицата върви с цената: нова цена, равна на каталожната, идва с единицата на модула (1 800 € на месец). */
@@ -224,20 +261,25 @@ function novaKatalozhnaCena(key: string, nova: number | null | undefined, stara:
   return nova !== null && nova !== undefined && !!mod && mod.price !== null && mod.price === nova && nova !== stara;
 }
 
+/** Какво в поправките по редовете не може да се изпълни еднозначно (свободен ред без ясно заглавие). */
+export function greshkiPriSlivane(base: ItemInput[], patches: ItemInput[]): string[] {
+  return razpredeli(base, patches, true).flatMap((r) => (r.greshka ? [r.greshka] : []));
+}
+
 /**
  * Поправки по key върху съществуващите редове (09.11.2026): същият ред → сливане (цената и всичко
  * неказано се пази), нов key → добавя се, remove:true → махa се; неспоменатите редове остават.
- * Кой е „същият“ ред: виж nameriStar (при няколко свободни реда решава заглавието; свободен ред с
- * ново заглавие до други свободни редове е нов ред).
+ * Кой е „същият“ ред: виж razpredeli. Поправка, която не е еднозначна (greshkiPriSlivane), не пипа нищо.
  */
 export function mergeItems(base: ItemInput[], patches: ItemInput[]): ItemInput[] {
   const merged: ItemInput[] = base.map((b) => ({ ...b }));
-  const used = new Set<number>();
   const removed = new Set<number>();
-  for (const patch of patches) {
-    const idx = nameriStar(base, patch, used, true);
+  const dobaveni: ItemInput[] = [];
+  const kade = razpredeli(base, patches, true);
+  patches.forEach((patch, i) => {
+    const { idx, greshka } = kade[i];
+    if (greshka) return;
     if (idx >= 0) {
-      used.add(idx);
       if (patch.remove) removed.add(idx);
       else {
         const star = merged[idx];
@@ -245,10 +287,10 @@ export function mergeItems(base: ItemInput[], patches: ItemInput[]): ItemInput[]
         if (patch.unit === undefined && novaKatalozhnaCena(patch.key, patch.price, star.price)) delete merged[idx].unit;
       }
     } else if (!patch.remove) {
-      merged.push({ ...patch });
+      dobaveni.push({ ...patch });
     }
-  }
-  return merged.filter((_, k) => !removed.has(k)).map((x) => {
+  });
+  return [...merged.filter((_, k) => !removed.has(k)), ...dobaveni].map((x) => {
     const rest = { ...x };
     delete rest.remove;
     return rest;
@@ -552,6 +594,14 @@ export function samoNeutralniRedove(items: ReadonlyArray<{ key: string }>): bool
   return items.length > 0 && items.every((i) => rodenRezhim(i.key) === null);
 }
 
+/**
+ * Стара оферта само с Ели, към която се добавя услуга за фирма (без обучение): нова оферта с двете излиза
+ * без ДДС, а в старата услугата би се прочела с ДДС (2 500 € → 2 083 € без ДДС).
+ */
+export function eliPlyusUsluga(stari: ReadonlyArray<{ key: string }>, novi: ReadonlyArray<{ key: string }>): boolean {
+  return samoNeutralniRedove(stari) && defaultVatMode(novi) === "excl";
+}
+
 function ednakviKlyuchove(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
 }
@@ -574,8 +624,8 @@ type OfertaZaRezhim = { vat_mode: VatMode; items: ReadonlyArray<RedZaRezhim> };
  * казана в другия режим (услуга за фирма в оферта „с ДДС“ пада под минимума), и всяко ново обучение или
  * пакет в оферта „без ДДС“ (цената му е крайна и когато е договорена, иначе поскъпва с 20 %). Старите
  * редове и редовете на шаблон, направен нарочно в друг режим, не са конфликт. Стара оферта само с Ели е
- * „с ДДС“ заради Ели сама: услуга за фирма към нея е конфликт и с договорена цена (прави се нова оферта
- * с двете, там цените са без ДДС). Едно правило за формата и сървъра.
+ * „с ДДС“ заради Ели сама: услуга за фирма към нея (без обучение) е конфликт и с договорена цена (прави се
+ * нова оферта с двете, там цените са без ДДС). Едно правило за формата и сървъра.
  */
 export function rezhimNaOfertata(a: {
   explicit?: VatMode | null;
@@ -624,7 +674,7 @@ export function rezhimNaOfertata(a: {
             const vShablona = shablon !== null && shablon.vat_mode === vat_mode && shablon.items.some((s) => s.key === r.key);
             if (roden === "incl" && vat_mode === "excl" && r.izvor !== "shablon" && !vShablona) return true;
             // стара оферта само с Ели: услуга за фирма не се чете с ДДС в нея
-            if (roden === "excl" && vat_mode === "incl" && !a.explicit && samoNeutralniRedove(stara?.items ?? [])) return true;
+            if (roden === "excl" && vat_mode === "incl" && !a.explicit && eliPlyusUsluga(stara?.items ?? [], a.items)) return true;
             return (r.izvor === "shablon" || r.izvor === "katalog") && (r.v === "incl" || r.v === "excl") && r.v !== vat_mode;
           })
           .map((r) => r.key);
@@ -649,17 +699,16 @@ export function altPasvaNaDds(key: string, vatMode: VatMode, redove: ReadonlyArr
  * вече са други (24.12.2026: маркетингът има инсталация 2 500 € и цена 1 800 €/мес, Ниво 0 е 2 500 €).
  * Липсваща стара инсталация значи „няма“ (0). Нов key върви по каталога. Единицата върви с цената:
  * неказаната остава старата, а нова цена, равна на каталожната, идва с единицата от каталога. Свободният
- * ред е „същият“ само със същото заглавие (виж nameriStar): с друго заглавие е нов ред и не наследява нищо.
+ * ред е „същият“ само със същото заглавие (виж razpredeli): с друго заглавие е нов ред и не наследява нищо.
  */
 export function paziStaroto(
   stari: ReadonlyArray<{ key: string; title?: string; price?: number | null; unit?: ItemInput["unit"]; setup_price?: number | null; setup_label?: string; qty?: number }>,
   novi: ItemInput[],
 ): ItemInput[] {
-  const vzeti = new Set<number>();
-  return novi.map((n) => {
-    const idx = nameriStar(stari, n, vzeti, false);
+  const kade = razpredeli(stari, novi, false);
+  return novi.map((n, i) => {
+    const idx = kade[i].idx;
     if (idx < 0) return n;
-    vzeti.add(idx);
     const s = stari[idx];
     const out: ItemInput = { ...n };
     const bezCena = n.price === undefined || n.price === null;

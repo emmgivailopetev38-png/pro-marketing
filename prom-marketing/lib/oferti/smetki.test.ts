@@ -7,6 +7,8 @@ import {
   buildItems,
   altPasvaNaDds,
   defaultVatMode,
+  eliPlyusUsluga,
+  greshkiPriSlivane,
   mergeItems,
   paziStaroto,
   paziVnoskite,
@@ -281,6 +283,48 @@ describe("каталогът", () => {
     expect(totals(buildItems(mergeItems(n44, [{ key: "marketing", price: 1200 }])).items, 0, "incl")).toMatchObject({ one_time: 1200, monthly: 0 });
     expect(mergeItems(n44, [{ key: "marketing", price: 1800, unit: "еднократно" }])[0].unit).toBe("еднократно");
   });
+  it("поправки по редовете (merge): добавен свободен ред не „изяжда“ стария; неясното е грешка", () => {
+    const sistema = [{ key: "custom", title: "Система", price: 200, unit: "/мес" as const, setup_price: 4000 }];
+    const vid = (xs: ReturnType<typeof mergeItems>) => buildItems(xs).items.map((i) => [i.title, i.price, i.unit, i.setup_price ?? 0]);
+    // ново заглавие С цена върху единствения свободен ред = НОВ ред, старият остава
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "Поддръжка", price: 300, unit: "/мес" }]))).toEqual([["Система", 200, "/мес", 4000], ["Поддръжка", 300, "/мес", 0]]);
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "Втори модул", price: 2500 }]))).toEqual([["Система", 200, "/мес", 4000], ["Втори модул", 2500, "еднократно", 0]]);
+    // ново заглавие БЕЗ цена го преименува (цената, единицата и инсталацията остават)
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "CRM система" }]))).toEqual([["CRM система", 200, "/мес", 4000]]);
+    // същото заглавие (и с други главни букви) = същият ред
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "СИСТЕМА", price: 250 }]))).toEqual([["СИСТЕМА", 250, "/мес", 4000]]);
+    // редът на поправките не решава: точното заглавие си намира реда и когато е второ
+    const ocakvano = [["Система", 250, "/мес", 4000], ["Нов", 2500, "еднократно", 0]];
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "Нов", price: 2500 }, { key: "custom", title: "Система", price: 250 }]))).toEqual(ocakvano);
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "Система", price: 250 }, { key: "custom", title: "Нов", price: 2500 }]))).toEqual(ocakvano);
+    expect(vid(mergeItems(sistema, [{ key: "custom", title: "Нов", price: 2500 }, { key: "custom", title: "Система", remove: true }]))).toEqual([["Нов", 2500, "еднократно", 0]]);
+    // „Нов“ без цена до точно съвпадение не взима стария ред: остава без цена → грешка „няма цена“
+    expect(buildItems(mergeItems(sistema, [{ key: "custom", title: "Нов" }, { key: "custom", title: "Система", price: 250 }])).errors.length).toBe(1);
+    // без заглавие при един свободен ред е той
+    expect(vid(mergeItems(sistema, [{ key: "custom", price: 220 }]))).toEqual([["Система", 220, "/мес", 4000]]);
+    expect(greshkiPriSlivane(sistema, [{ key: "custom", price: 220 }, { key: "custom", remove: true }])).toEqual([]);
+
+    // неясното е грешка и не пипа нищо
+    const dva = [
+      { key: "custom", title: "Сайт", price: 3600, unit: "еднократно" as const },
+      { key: "custom", title: "Поддръжка", price: 390, unit: "/мес" as const },
+    ];
+    expect(greshkiPriSlivane(dva, [{ key: "custom", remove: true }])[0]).toContain("кажи заглавието на този, който махаш");
+    expect(greshkiPriSlivane(dva, [{ key: "custom", price: 100 }])[0]).toContain("кажи заглавието на този, който поправяш");
+    expect(mergeItems(dva, [{ key: "custom", price: 100 }]).map((x) => x.price)).toEqual([3600, 390]);
+    expect(greshkiPriSlivane(dva, [{ key: "custom", title: "Поддръжката", remove: true }])[0]).toBe("няма свободен ред „Поддръжката“; в офертата са: „Сайт“, „Поддръжка“");
+    expect(mergeItems(dva, [{ key: "custom", title: "Поддръжката", remove: true }]).length).toBe(2);
+    expect(greshkiPriSlivane(sistema, [{ key: "custom", title: "Съвсем друго", remove: true }]).length).toBe(1);
+    expect(mergeItems(sistema, [{ key: "custom", title: "Съвсем друго", remove: true }]).length).toBe(1);
+    // ясните поправки нямат грешки; другите модули не се засягат
+    expect(greshkiPriSlivane(dva, [{ key: "custom", title: "поддръжка", price: 350 }, { key: "custom", title: "Нов ред", price: 900 }, { key: "eli", remove: true }])).toEqual([]);
+    expect(greshkiPriSlivane([], [{ key: "custom", title: "Нов ред", price: 900 }])).toEqual([]);
+    // махане без заглавие не става „по изключване“: при два свободни реда винаги иска заглавие
+    expect(greshkiPriSlivane(dva, [{ key: "custom", remove: true }, { key: "custom", title: "Сайт", price: 3000 }]).length).toBe(1);
+    expect(mergeItems(dva, [{ key: "custom", remove: true }, { key: "custom", title: "Сайт", price: 3000 }]).map((x) => [x.title, x.price])).toEqual([["Сайт", 3000], ["Поддръжка", 390]]);
+    // един свободен ред е взет по заглавие, вторият без заглавие отива на останалия
+    expect(mergeItems(dva, [{ key: "custom", title: "Сайт", price: 3000 }, { key: "custom", price: 400 }]).map((x) => [x.title, x.price])).toEqual([["Сайт", 3000], ["Поддръжка", 400]]);
+  });
   it("ДДС режимът: стара оферта само с Ели и шаблон „без ДДС“ с обучение", () => {
     const r = (key: string, price: number | null = MODULE_BY_KEY[key]?.price ?? null) => ({ key, price });
     const rez = rezhimNaOfertata;
@@ -291,6 +335,14 @@ describe("каталогът", () => {
     // услуга за фирма с договорена цена към стара оферта само с Ели: не се чете с ДДС (2 500 → 2 083), отказва се
     expect(rez({ existing: ELI, items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "incl", konflikt: ["sait"] });
     expect(rez({ existing: ELI, items: [r("eli"), r("custom", 3000)] })).toEqual({ vat_mode: "incl", konflikt: ["custom"] });
+    // с обучение в новите редове офертата е с ДДС по право: услугата с договорена цена се чете с ДДС, както в нова оферта
+    expect(eliPlyusUsluga([{ key: "eli" }], [{ key: "eli" }, { key: "sait" }])).toBe(true);
+    expect(eliPlyusUsluga([{ key: "eli" }], [{ key: "eli" }, { key: "nivo-1" }, { key: "sait" }])).toBe(false);
+    expect(eliPlyusUsluga([{ key: "eli" }, { key: "nivo-1" }], [{ key: "eli" }, { key: "sait" }])).toBe(false);
+    expect(rez({ existing: ELI, items: [r("eli"), r("nivo-1"), r("sait", 3000)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    expect(rez({ items: [r("eli"), r("nivo-1"), r("sait", 3000)] })).toEqual({ vat_mode: "incl", konflikt: [] });
+    // а каталожният маркетинг до обучение си остава отказ, и към стара Ели
+    expect(rez({ existing: ELI, items: [r("eli"), r("nivo-1"), r("marketing")] }).konflikt).toEqual(["marketing"]);
     // обучение към нея минава (и двете са с ДДС); режим, избран от Ивайло, не се спира
     expect(rez({ existing: ELI, items: [r("eli"), r("nivo-1")] })).toEqual({ vat_mode: "incl", konflikt: [] });
     expect(rez({ explicit: "incl", existing: ELI, items: [r("eli"), r("sait", 2500)] })).toEqual({ vat_mode: "incl", konflikt: [] });
