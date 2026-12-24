@@ -116,9 +116,9 @@ for i, a in enumerate(routes):
                  "слей ги в една или разграничи заглавието и H1 на едната")
 
 # ── 2. Остаряване ─────────────────────────────────────────────────────
-guides_src = os.path.join(ROOT, "lib/seo/guides.ts")
-if os.path.exists(guides_src):
-    src = open(guides_src, encoding="utf-8").read()
+from _izvor import guides_src  # ръководствата са по файл в lib/seo/rakovodstva/ (24.12.2026)
+src = guides_src(ROOT)
+if src:
     blocks = re.findall(
         r'slug: "([^"]+)"[\s\S]*?metaTitle: "([^"]*)"[\s\S]*?updated: "(\d{4}-\d{2}-\d{2})"',
         src)

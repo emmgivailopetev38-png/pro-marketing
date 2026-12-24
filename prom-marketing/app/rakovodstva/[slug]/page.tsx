@@ -7,9 +7,11 @@ import { notFound } from "next/navigation";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Tekst } from "@/components/seo/Tekst";
 import { faqSchema, graph, webPageSchema } from "@/lib/seo/schema";
 import { GUIDES, getGuide, relatedFor, type Guide, type GuideBlock } from "@/lib/seo/guides";
 import { ORG, SITE_URL, abs } from "@/lib/seo/site";
+import { broiDumi } from "@/lib/seo/tekst";
 import { withSocial } from "@/lib/seo/social";
 
 /* =====================================================================
@@ -64,7 +66,11 @@ export async function generateMetadata({
 function Block({ b }: { b: GuideBlock }) {
   switch (b.type) {
     case "p":
-      return <p>{b.text}</p>;
+      return (
+        <p>
+          <Tekst text={b.text} />
+        </p>
+      );
     case "h3":
       return <h3>{b.text}</h3>;
     case "ul":
@@ -73,7 +79,9 @@ function Block({ b }: { b: GuideBlock }) {
           {b.items.map((it) => (
             <li key={it}>
               <i aria-hidden />
-              <span>{it}</span>
+              <span>
+                <Tekst text={it} />
+              </span>
             </li>
           ))}
         </ul>
@@ -84,13 +92,19 @@ function Block({ b }: { b: GuideBlock }) {
           {b.items.map((it, i) => (
             <li key={it}>
               <b>{i + 1}</b>
-              <span>{it}</span>
+              <span>
+                <Tekst text={it} />
+              </span>
             </li>
           ))}
         </ol>
       );
     case "quote":
-      return <blockquote className="pmA-citat">{b.text}</blockquote>;
+      return (
+        <blockquote className="pmA-citat">
+          <Tekst text={b.text} />
+        </blockquote>
+      );
     case "table":
       return (
         <div className="pmA-tablica" tabIndex={0} role="group" aria-label={b.head.join(", ")}>
@@ -109,7 +123,7 @@ function Block({ b }: { b: GuideBlock }) {
                 <tr key={r.join("|")}>
                   {r.map((c, i) => (
                     <td key={`${i}-${c}`} data-et={b.head[i]}>
-                      {c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")}
+                      <Tekst text={c.replace(/(\d) (?=[\d€%])/g, "$1\u00a0")} />
                     </td>
                   ))}
                 </tr>
@@ -117,6 +131,59 @@ function Block({ b }: { b: GuideBlock }) {
             </tbody>
           </table>
         </div>
+      );
+    case "grafika":
+      return (
+        <figure className="pmA-tablica" role="group" aria-label={b.zaglavie}>
+          <table>
+            <caption>{b.zaglavie}</caption>
+            <tbody>
+              {b.redove.map((r) => (
+                <tr key={r.etiket}>
+                  <th scope="row">{r.etiket}</th>
+                  <td>
+                    {r.ot !== undefined ? `${r.ot}–${r.stoinost}` : r.stoinost}
+                    {"\u00a0"}
+                    {b.edinica}
+                    {r.belezhka ? ` · ${r.belezhka}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <figcaption className="pmA-malko">Източник: {b.iztochnik}</figcaption>
+        </figure>
+      );
+    case "video":
+      return (
+        <p>
+          <a
+            className="pmA-vrazka"
+            href={`https://www.youtube.com/watch?v=${b.youtubeId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Видео: {b.zaglavie}
+          </a>
+          {" · "}
+          {b.opisanie}
+        </p>
+      );
+    case "iztochnici":
+      return (
+        <ul className="pmA-spisak">
+          {b.items.map((it) => (
+            <li key={it.url}>
+              <i aria-hidden />
+              <span>
+                <a className="pmA-vrazka" href={it.url} target="_blank" rel="noopener noreferrer">
+                  {it.ime}
+                </a>
+                {it.provereno ? ` (проверено ${it.provereno})` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
       );
   }
 }
@@ -141,17 +208,7 @@ function articleSchema(g: Guide) {
     mainEntityOfPage: { "@id": `${url}#webpage` },
     articleSection: g.sections.map((s) => s.h2),
     keywords: g.keywords.join(", "),
-    wordCount: g.sections
-      .flatMap((s) => s.blocks)
-      .reduce((n, b) => {
-        const text =
-          b.type === "table"
-            ? [...b.head, ...b.rows.flat()].join(" ")
-            : b.type === "ul" || b.type === "ol"
-              ? b.items.join(" ")
-              : b.text;
-        return n + text.split(/\s+/).length;
-      }, 0),
+    wordCount: broiDumi(g.sections),
   };
 }
 

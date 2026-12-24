@@ -136,13 +136,14 @@ for c, rs in canons.items():
 # Картата и robots.txt се четат от ИЗВОРА, не по HTTP — така одитът
 # работи и без пуснат сървър, а това е условие да го върти и cron.
 src_site   = open(os.path.join(ROOT, "lib/seo/site.ts"),   encoding="utf-8").read()
-src_guides = open(os.path.join(ROOT, "lib/seo/guides.ts"), encoding="utf-8").read()
+from _izvor import guides_src  # ръководствата са по файл в lib/seo/rakovodstva/ (24.12.2026)
+src_guides = guides_src(ROOT)
 src_robots = open(os.path.join(ROOT, "app/robots.ts"),     encoding="utf-8").read()
 src_smap   = open(os.path.join(ROOT, "app/sitemap.ts"),    encoding="utf-8").read()
 
 sitemap_paths = {"/"}
 sitemap_paths |= set(re.findall(r'path:\s*"([^"]+)"', src_site))
-sitemap_paths |= {f"/rakovodstva/{sl}" for sl in re.findall(r'^    slug: "([^"]+)"', src_guides, re.M)}
+sitemap_paths |= {f"/rakovodstva/{sl}" for sl in re.findall(r'^\s*slug: "([^"]+)"', src_guides, re.M)}
 if "/rakovodstva" in src_smap: sitemap_paths.add("/rakovodstva")
 # Редовете на ръка в app/sitemap.ts (abs("/uspehi") и др.) — иначе одитът
 # ги отчиташе като „липсва в картата“, макар да са там (17.12.2026).
