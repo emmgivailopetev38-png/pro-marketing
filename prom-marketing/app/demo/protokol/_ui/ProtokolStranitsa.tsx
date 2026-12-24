@@ -59,6 +59,11 @@ export function ProtokolStranitsa({ firma, kontakt }: { firma: Firma; kontakt?: 
 
         <div className={st.kakObl}>
           <KakShteRaboti firma={firma} kontakt={kontakt} />
+          {!firma.personalizirana && (
+            <p className={st.podpisNaDemoto}>
+              <a href="/demo">Всички демота</a> · <a href="/rakovodstva/kak-da-avtomatiziram-biznesa-si">Как да автоматизирам бизнеса си</a>
+            </p>
+          )}
           <p className={st.podpisNaDemoto}>Демо от ProMarketing · 🌐 petevai.com · promarketing.pw</p>
         </div>
       </div>

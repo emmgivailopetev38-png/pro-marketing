@@ -70,6 +70,14 @@ for f in glob.glob(os.path.join(APP, "**/*.html"), recursive=True):
     if route in REDIRECTS: continue          # 307 към „/" — не е страница
     pages[route] = open(f, encoding="utf-8", errors="replace").read()
 
+# Готовите статични страници в public/ (напр. /demo/obshtina), които са в картата.
+# Next не ги строи, затова ги нямаше тук и одитът викаше лъжливо (24.12.2026).
+_site_src = open(os.path.join(ROOT, "lib/seo/site.ts"), encoding="utf-8").read()
+for f in glob.glob(os.path.join(ROOT, "public/**/index.html"), recursive=True):
+    route = "/" + os.path.relpath(os.path.dirname(f), os.path.join(ROOT, "public"))
+    if f'"{route}"' in _site_src and route not in pages:
+        pages[route] = open(f, encoding="utf-8", errors="replace").read()
+
 print("Проверени страници:", len(pages))
 print()
 
