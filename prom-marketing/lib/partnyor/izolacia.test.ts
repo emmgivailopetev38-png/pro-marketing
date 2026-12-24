@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { pageEkip, pagePartnyor } from "../../scripts/demo-kit/shabloni.mjs";
 
 /**
  * ⛔ Изолацията на партньорите (15.12.2026, искането на Ивайло): партньорът няма
@@ -32,6 +33,12 @@ const ALLOWED = [
  */
 const BRIDGE = ["app/api/crm/demo-zayavki/"];
 
+/**
+ * Генераторът на демота (23.12.2026) носи партньорската страница като ТЕКСТ и я записва само в
+ * app/t/[slug]/demo/. Самият файл не импортира нищо партньорско. Само този файл, не цялата папка.
+ */
+const SHABLONI = ["scripts/demo-kit/shabloni.mjs"];
+
 /** Употреба на таблиците (имената на 4-те са уникални; „partners“ само като име на таблица в низ/SQL). */
 const TABLES = /partner_(leads|activities|showcases|messages|demo_zayavki)|["'`]partners["'`]|public\.partners\b|\b(from|into|update|join|table)\s+partners\b/i;
 const IMPORT_PARTNYOR = /["'`]@\/lib\/partnyor|["'`][./]+(lib\/)?partnyor\//;
@@ -49,7 +56,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const rel = (f: string) => path.relative(ROOT, f).split(path.sep).join("/");
 const files = walk(ROOT).map((f) => ({ rel: rel(f), src: readFileSync(f, "utf8") }));
-const allowed = (r: string) => ALLOWED.some((a) => r === a || r.startsWith(a)) || BRIDGE.some((b) => r.startsWith(b));
+const allowed = (r: string) => ALLOWED.some((a) => r === a || r.startsWith(a)) || SHABLONI.includes(r) || BRIDGE.some((b) => r.startsWith(b));
 const bridge = (r: string) => BRIDGE.some((b) => r.startsWith(b));
 
 /** Чистата проверка — отделно, за да се тества и с подхвърлен файл. */
@@ -66,6 +73,15 @@ describe("партньорите са изолирани от екипа", () =>
 
   it("извън партньорските папки никой не чете таблиците и не импортира @/lib/partnyor", () => {
     expect(narushenia(files)).toEqual([]);
+  });
+
+  it("генераторът на демота: страницата за екипа е чиста, партньорската отива само в app/t", () => {
+    const c = { chie: "ekip", tema: "x", ime: "y", Ime: "Y", slug: "s", vid: "topla", shrift: "rubik-onest", obr: "ti", url: "https://promarketing.pw/demo/x/y", pat: "/demo/x/y" };
+    expect(narushenia([{ rel: "app/demo/x/y/page.tsx", src: pageEkip(c) }])).toEqual([]);
+    expect(narushenia([{ rel: "app/demo/x/y/page.tsx", src: pagePartnyor(c) }])).toEqual(["app/demo/x/y/page.tsx"]);
+    expect(narushenia([{ rel: "app/t/[slug]/demo/y/page.tsx", src: pagePartnyor(c) }])).toEqual([]);
+    const src = files.find((f) => f.rel === "scripts/demo-kit/shabloni.mjs")?.src ?? "";
+    expect(src.split("export const")[0]).not.toContain("import ");
   });
 
   it("проверката хваща нарушение (импорт в lib/team или четене на таблица от кроновете)", () => {
