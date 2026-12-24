@@ -29,7 +29,7 @@ export const CENA_OT_EVRO: number | null = null;
 /** Имейлът от футъра. Стои тук, защото lib/seo/site.ts е тежък за браузъра; тестът пази да са еднакви. */
 export const CHAT_IMEIL = "emmgivailopetev38@gmail.com";
 
-/** ЕИК от футъра. Тестът пази да е същият като в данните за фактурите (lib/partnyor/tekstove.ts). */
+/** ЕИК от футъра. Тестът пази да е същият като в данните за фактурите (lib/firma/danni.ts). */
 export const CHAT_EIK = "207223552";
 
 /* ── Бутоните, които се повтарят ─────────────────────────────────────────── */

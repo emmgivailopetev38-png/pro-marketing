@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ORG } from "@/lib/seo/site";
 import { SAIT_TEL_DISPLAY } from "@/lib/site/kontakt";
-import { IZPALNITEL } from "@/lib/partnyor/tekstove";
+import { FIRMA_DANNI } from "@/lib/firma/danni";
 import { DEMO_BRANSHOVE } from "@/lib/site/priziv";
 import { AVTO_OBSHTO, CRM, REZ_KAM } from "@/lib/site/rezultati";
 import { BAZA, CENA_OT_EVRO, CHAT_EIK, CHAT_IMEIL } from "./baza";
@@ -120,8 +120,8 @@ describe("строеж на базата", () => {
 
   it("имейлът е този от сайта", () => expect(CHAT_IMEIL).toBe(ORG.email));
 
-  it("ЕИК-ът е този от договорите и стои в отговора за фирмените данни", () => {
-    expect(CHAT_EIK).toBe(IZPALNITEL.eik);
+  it("ЕИК-ът е този от фактурите и стои в отговора за фирмените данни", () => {
+    expect(CHAT_EIK).toBe(FIRMA_DANNI.eik);
     expect(N.find((n) => n.kluch === "firmeni-danni")?.otgovor).toContain(CHAT_EIK);
   });
 

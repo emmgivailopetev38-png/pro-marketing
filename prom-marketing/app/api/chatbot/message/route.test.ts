@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
   baza: null as unknown,
   sled: [] as Array<() => unknown>,
   ip: 0,
-  puls: vi.fn(async (_s: Record<string, unknown>) => ({ id: "p1", dublirano: false, prateni: 1 })),
+  puls: vi.fn<(s: Record<string, unknown>) => Promise<{ id: string; dublirano: boolean; prateni: number }>>(async () => ({ id: "p1", dublirano: false, prateni: 1 })),
 }));
 vi.mock("@/lib/puls/zapis", () => ({ zapishiPuls: h.puls }));
 vi.mock("@/lib/supabase/service", () => ({
