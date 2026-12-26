@@ -29,7 +29,11 @@ export const TEMI: { kluch: Tema; ime: string }[] = [
 
 export type Stalb = { path: string; ime: string };
 
-/** Стълбовете, към които се връзват ръководства. Имената са като в менюто. */
+/**
+ * Стълбовете, към които се връзват ръководства. Имената са като в менюто.
+ * /kibersigurnost (26.12.2026) нарочно не е тук: още няма ръководство по темата,
+ * а всеки стълб в списъка трябва да има поне 2. Влиза с първите си ръководства.
+ */
 export const STALBOVE: Stalb[] = [
   { path: "/ai-avtomatizacia", ime: "AI автоматизация" },
   { path: "/ai-agenti", ime: "AI агенти" },

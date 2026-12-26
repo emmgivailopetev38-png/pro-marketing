@@ -27,6 +27,9 @@ const VAZLI: Record<Vazel["vid"], Vazel> = {
   marketing: { path: "/ai-marketing", vid: "marketing", ime: "AI маркетинг", text: "Гледа в CRM-а коя реклама носи клиенти и води още такива хора." },
 };
 
+/** Услуга за цялата карта: стои под нея, защото не е стъпка от пътя на запитването. */
+const POD_KARTATA = { href: "/kibersigurnost", title: "Киберсигурност и поддръжка" };
+
 /** Украса до заглавието: файл от public/karta/, зарежда се чак когато картата наближи екрана. */
 const Kartinka = ({ vid }: { vid: VidIkona }) => (
   // eslint-disable-next-line @next/next/no-img-element -- SVG: next/image няма какво да смали
@@ -56,6 +59,7 @@ export function KartaSistema({
   oshte?: { href: string; title: string }[];
 }) {
   const rakovodstva = rakovodstvaNaKartata((path) => (path === "/ai-crm" || path === "/ai-marketing" ? 3 : 2));
+  const drugi = (oshte ?? []).filter((o) => o.href !== POD_KARTATA.href);
   const vazel = (vid: Vazel["vid"]) => {
     const v = VAZLI[vid];
     const tuk = v.path === aktiven;
@@ -97,10 +101,16 @@ export function KartaSistema({
           <Vrazka c="ks-v4" d="M50 0V100" />
           <Vrazka c="ks-v5" d="M50 100V0" />
         </div>
-        {oshte?.length ? (
+        {aktiven === POD_KARTATA.href ? null : (
+          <p className="ks-oshte">
+            Пазим и поддържаме цялата система:
+            <Link href={POD_KARTATA.href}>{POD_KARTATA.title}</Link>
+          </p>
+        )}
+        {drugi.length ? (
           <p className="ks-oshte">
             Още по темата:
-            {oshte.map((o) => (
+            {drugi.map((o) => (
               <Link key={o.href} href={o.href}>{o.title}</Link>
             ))}
           </p>

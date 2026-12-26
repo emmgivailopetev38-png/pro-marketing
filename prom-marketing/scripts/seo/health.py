@@ -30,7 +30,7 @@ CORE = [
     "/ai-avtomatizacia", "/ai-agenti", "/ai-chatbot", "/ai-crm",
     "/glasov-ai-agent", "/ai-avtomatizacia-plovdiv",
     "/rakovodstva", "/demo", "/booking", "/automation-audit",
-    "/ai-reshenia", "/ai-marketing", "/en", "/cookies", "/privacy", "/terms",
+    "/ai-reshenia", "/ai-marketing", "/kibersigurnost", "/en", "/cookies", "/privacy", "/terms",
 ]
 
 # Адреси, които НАРОЧНО пренасочват. Проверява се, че пренасочването още

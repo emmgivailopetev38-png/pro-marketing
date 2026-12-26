@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FILMI, patFilm } from "@/lib/seo/filmi";
 import { GUIDES } from "@/lib/seo/guides";
-import { abs } from "@/lib/seo/site";
+import { PILLAR_PAGES, abs } from "@/lib/seo/site";
 import sitemap from "./sitemap";
 
 describe("sitemap.xml", () => {
@@ -13,6 +13,10 @@ describe("sitemap.xml", () => {
     for (const p of ["/rakovodstva", "/video", ...GUIDES.map((g) => `/rakovodstva/${g.slug}`), ...FILMI.map(patFilm)]) {
       expect(adresi, p).toContain(abs(p));
     }
+  });
+
+  it("има всяка страница за услуга, включително киберсигурността", () => {
+    for (const p of ["/kibersigurnost", ...PILLAR_PAGES.map((x) => x.path)]) expect(adresi, p).toContain(abs(p));
   });
 
   it("страниците с noindex ги няма", () => {

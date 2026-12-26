@@ -39,6 +39,7 @@ export const FUTAR: Record<"bg" | "en", Nadpisi> = {
         ["/ai-crm", "AI CRM система"],
         ["/glasov-ai-agent", "Гласов AI агент"],
         ["/ai-marketing", "AI маркетинг"],
+        ["/kibersigurnost", "Киберсигурност"],
         ["/ai-avtomatizacia-plovdiv", "AI автоматизация Пловдив"],
         ["/rakovodstva", "Ръководства"],
         ["/video", "Видео"],

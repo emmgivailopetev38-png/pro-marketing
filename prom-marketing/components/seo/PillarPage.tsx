@@ -70,6 +70,8 @@ export type PillarPageProps = {
   sledGeroy?: React.ReactNode;
   /** 3D сцена за всяка секция по ред; undefined = без сцена. */
   sceniSekcii?: (Vid3D | undefined)[];
+  /** Дребният ред под долния призив. Без него: градът и „отговор в рамките на деня“. */
+  podPriziva?: string;
 };
 
 export function PillarPage({
@@ -89,6 +91,7 @@ export function PillarPage({
   vrazkaGeroy,
   sledGeroy,
   sceniSekcii,
+  podPriziva = `${ORG.city}, България · отговор в рамките на деня`,
 }: PillarPageProps) {
   /* 22.12.2026: една тъмнозелена ивица на страница (стъпките, а без стъпки: втората секция);
      останалите се редуват бяло и светлозелено, като на началната. */
@@ -263,7 +266,7 @@ export function PillarPage({
                   Виж живото демо
                 </Link>
               </div>
-              <p className="pmA-malko">{ORG.city}, България · отговор в рамките на деня</p>
+              <p className="pmA-malko">{podPriziva}</p>
             </Glava3D>
           </div>
         </section>

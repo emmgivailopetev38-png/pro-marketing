@@ -11,6 +11,7 @@ const DEFAULT_LINKS = [
   { href: "/ai-crm", label: "AI CRM" },
   { href: "/glasov-ai-agent", label: "Гласов AI агент" },
   { href: "/ai-marketing", label: "AI маркетинг" },
+  { href: "/kibersigurnost", label: "Киберсигурност" },
   { href: "/rakovodstva", label: "Ръководства" },
   { href: "/demo", label: "Живо демо" },
   { href: "/automation-audit", label: "Безплатен AI одит" },

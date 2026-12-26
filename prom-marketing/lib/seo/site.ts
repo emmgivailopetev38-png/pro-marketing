@@ -240,6 +240,17 @@ export const KW = {
     "маркетинг агенция",
     "дигитална маркетинг агенция",
   ],
+  /** Автодовършване на Google (bg/BG), 26.12.2026: „поддръжка на сайт“ и „киберсигурност
+      за бизнеса“ са търговски. Самата дума „киберсигурност“ е за обучения и работа,
+      затова не се таргетира сама. */
+  sigurnost: [
+    "киберсигурност за бизнеса",
+    "киберсигурност услуги",
+    "поддръжка на сайт",
+    "месечна поддръжка на сайт",
+    "техническа поддръжка на сайт",
+    "защита на сайт",
+  ],
   /** Английски — за международните запитвания. Не се крият никъде;
       живеят на /en и в структурираните данни. */
   en: [
@@ -261,6 +272,7 @@ export const ALL_KEYWORDS: string[] = [
   ...KW.vertical,
   ...KW.marketing,
   ...KW.training,
+  ...KW.sigurnost,
 ];
 
 /* ---------------------------------------------------------------------
@@ -283,6 +295,7 @@ export const PILLAR_PAGES: SitemapEntry[] = [
   { path: "/ai-crm", priority: 0.9, changeFrequency: "weekly" },
   { path: "/glasov-ai-agent", priority: 0.9, changeFrequency: "weekly" },
   { path: "/ai-marketing", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/kibersigurnost", priority: 0.9, changeFrequency: "weekly" },
   { path: "/ai-avtomatizacia-plovdiv", priority: 0.85, changeFrequency: "monthly" },
 ];
 
