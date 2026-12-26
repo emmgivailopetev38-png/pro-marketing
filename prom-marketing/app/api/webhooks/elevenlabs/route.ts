@@ -35,7 +35,10 @@ export const dynamic = "force-dynamic";
  */
 const INBOUND_AGENT_ID = process.env.ELEVENLABS_INBOUND_AGENT_ID?.trim() || "agent_2801m616xhyeeqfa28asd3sg8v0x";
 
-/** Агентите, които самият код ползва (от env или по подразбиране), са наши и без да са в списъка. */
+/**
+ * Агентите, с които кодът работи по лийдове (от env или по подразбиране), са наши и без да са
+ * в списъка. Демо агентите нарочно не са тук: разговорите им не влизат в CRM-а.
+ */
 const VINAGI_NASHI: string[] = [
   INBOUND_AGENT_ID,
   ELI_AGENT_ID,
