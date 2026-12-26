@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { businessFromForm, decodeFormAnswers, guessBusinessOption } from "./form-labels";
 
 const USLUGI_PO_MQRKA = [
-  { name: "phone_number", values: ["+359898861477"] },
+  { name: "phone_number", values: ["+359888000004"] },
   { name: "full_name", values: ["Васил Бозев"] },
   { name: "С_какво_се_занимаваш?", values: ["o6"] },
   { name: "email", values: ["v@example.com"] },
@@ -11,7 +11,7 @@ const USLUGI_PO_MQRKA = [
 
 const EDIN_DEN = [
   { name: "biznes", values: ["o1"] },
-  { name: "phone_number", values: ["+359877582006"] },
+  { name: "phone_number", values: ["+359888000005"] },
   { name: "chasove", values: ["o4"] },
   { name: "bolka", values: ["o6"] },
   { name: "cel", values: ["o5"] },

@@ -1,11 +1,7 @@
 import { Onest, Playfair_Display } from "next/font/google";
 import type { Metadata } from "next";
 
-/**
- * AI програма за Антония Сакарова (текстилен бизнес + нов бизнес за личностно развитие / NLP)
- * — 4 месеца 1:1, 1 800 € без ДДС, или онлайн курс 500 € без ДДС.
- * Цените и обхватът са казани от Ивайло на срещата (19.10.2026, Fathom 193840771).
- */
+/** Страница с оферта: AI програма или онлайн курс. */
 const onest = Onest({ subsets: ["latin", "cyrillic"], display: "swap", variable: "--ant-ui", weight: ["400", "500", "600", "700"] });
 const playfair = Playfair_Display({ subsets: ["latin", "cyrillic"], display: "swap", variable: "--ant-display", weight: ["500", "600", "700"] });
 

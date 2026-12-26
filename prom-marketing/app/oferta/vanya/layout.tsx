@@ -1,11 +1,7 @@
 import { Golos_Text, Literata, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 
-/**
- * Оферта за Ваня Чавдарова — фризьорски салон, нова услуга удължаване на коса.
- * Среща 15.10.2026 (Fathom 193107422): месечна видео услуга 350 € или AI Академия 1 800 € без ДДС.
- * Същите три шрифта като при The Tree — кирилицата е основното съдържание.
- */
+/** Страница с оферта: видео услуга или обучение за фризьорски салон. */
 const golos = Golos_Text({
   subsets: ["latin", "cyrillic"],
   display: "swap",

@@ -8,7 +8,7 @@ function contact(over: Partial<ZvContact> = {}): ZvContact {
     id: "c1",
     full_name: "Хасан",
     company: null,
-    phone: "0897483801",
+    phone: "0888000001",
     stage: "lead",
     followup_status: null,
     next_followup_at: null,
@@ -22,11 +22,11 @@ function act(activity_type: string, occurred_at: string, title = "", created_by 
 
 describe("номерът", () => {
   it("български мобилни → +359 и обратно за четене", () => {
-    expect(telHref("0897 483 801")).toBe("+359897483801");
-    expect(telHref("+359 89 232 3586")).toBe("+359892323586");
-    expect(telHref("00359878166442")).toBe("+359878166442");
+    expect(telHref("0888 000 001")).toBe("+359888000001");
+    expect(telHref("+359 88 800 0002")).toBe("+359888000002");
+    expect(telHref("00359888000003")).toBe("+359888000003");
     expect(telHref("12")).toBeNull();
-    expect(phonePretty("+359897483801")).toBe("0897 483 801");
+    expect(phonePretty("+359888000001")).toBe("0888 000 001");
     expect(phonePretty("+4917657900661")).toBe("+4917657900661");
   });
 });
