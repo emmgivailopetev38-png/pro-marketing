@@ -1,0 +1,22 @@
+.telefon {width:100%; max-width:350px; margin:0 auto; border:7px solid #0c1232; border-radius:30px; overflow:hidden; background:#fff; color:var(--m)}
+.lenta {display:flex; justify-content:space-between; padding:8px 16px !important; border-bottom:1px solid var(--l1)}
+.telefon li {display:grid; grid-template-columns:98px 1fr; gap:2px 12px; align-items:center; padding:9px 12px}
+.telefon li + li {border-top:1px solid var(--l1)}
+.kadar {grid-row:1 / span 2}
+.kadar canvas {border-radius:6px}
+.red {display:grid; grid-template-columns:auto 1fr; gap:0 8px; font-size:15px; line-height:1.25; align-self:end}
+.red span {white-space:nowrap}
+.red b {grid-column:1 / -1; font-size:17px}
+.red span:last-child {text-align:right; font-weight:600}
+.ok, .proveri {justify-self:start; font-size:14px; font-weight:700; white-space:nowrap; align-self:start}
+.ok {color:var(--ok)}
+.proveri {color:var(--pr); background:var(--prS); padding:0 7px; border-radius:6px}
+.telefon figcaption {padding:6px 14px 10px; text-align:center; font-size:14px; color:var(--m2); background:var(--snyag)}
+
+.belejka {width:100%; max-width:330px; margin:0 auto; padding:18px 20px 14px; background:#fdfcf6; color:var(--m)}
+.belGlava {padding-bottom:8px !important; border-bottom:2px dashed var(--l2)}
+.belejka dl {padding:8px 0}
+.belejka dl div {display:flex; justify-content:space-between; padding:3px 0}
+.belejka dd {font-weight:700}
+.pechat {font-family:var(--k-display), sans-serif; font-weight:800; font-size:30px; line-height:1.2; text-align:center; color:var(--ok); border:3px solid; border-radius:8px}
+.belejka figcaption {margin-top:8px; text-align:center; font-size:14px; color:var(--m2)}
