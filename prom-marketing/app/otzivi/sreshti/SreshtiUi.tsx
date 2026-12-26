@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { FooterV2 } from "@/components/landing/v2/FooterV2";
 import { NavbarV2 } from "@/components/landing/v2/NavbarV2";
 import { DemoViewTracker } from "@/components/tracking/DemoViewTracker";
-import { CHESTEN_RED, SRESHTI_V, VID_LABEL, kuka, patKlip, patKorica, patVideo, vreme, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
+import { CHESTEN_RED, SRESHTI_V, VID_LABEL, kuka, patKlip, patKorica, patLeko, patVideo, vreme, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
 import { KlipVideo } from "./KlipVideo";
 
 export const NOINDEX: Metadata["robots"] = { index: false, follow: false };
@@ -50,11 +50,14 @@ export function Glava({ title, children }: { title: string; children?: React.Rea
   );
 }
 
+/** leko: има ли лек файл за телефон (от nalichniKlipove). */
+type Klip = SreshtiKlip & { leko?: boolean };
+
 /** Малката карта в мрежата: обложка → видео, вид и време, куката. */
-export function KlipKarta({ k, eager = false }: { k: SreshtiKlip; eager?: boolean }) {
+export function KlipKarta({ k, eager = false, bezKotva = false }: { k: Klip; eager?: boolean; bezKotva?: boolean }) {
   return (
-    <article id={k.id} className="pb-klip" style={{ scrollMarginTop: 100 }}>
-      <KlipVideo src={patVideo(k.id)} korica={patKorica(k.id)} opis={`${VID_LABEL[k.vid]}: ${k.etiket}`} eager={eager} />
+    <article id={bezKotva ? undefined : k.id} className="pb-klip" style={{ scrollMarginTop: 100 }}>
+      <KlipVideo src={patVideo(k.id)} srcLeko={k.leko ? patLeko(k.id) : undefined} korica={patKorica(k.id)} opis={`${VID_LABEL[k.vid]}: ${k.etiket}`} eager={eager} />
       <div className="pb-klip-tekst">
         <p className="text-[13.5px] font-semibold leading-snug" style={{ color: "var(--v2-mint)" }}>
           {VID_LABEL[k.vid]}{"\u00a0· "}{vreme(k.sek)}
@@ -71,13 +74,23 @@ export function KlipKarta({ k, eager = false }: { k: SreshtiKlip; eager?: boolea
   );
 }
 
-export function Mreja({ klipove, eagerPurvi = 0 }: { klipove: SreshtiKlip[]; eagerPurvi?: number }) {
+/** bezKotva: клиповете се повтарят по-долу на страницата, там е котвата (id). */
+export function Mreja({ klipove, eagerPurvi = 0, bezKotva = false }: { klipove: Klip[]; eagerPurvi?: number; bezKotva?: boolean }) {
   return (
     <div className={`pb-klipove ${klipove.length % 5 === 0 ? "e-5" : ""}`}>
       {klipove.map((k, i) => (
-        <KlipKarta key={k.id} k={k} eager={i < eagerPurvi} />
+        <KlipKarta key={k.id} k={k} eager={i < eagerPurvi} bezKotva={bezKotva} />
       ))}
     </div>
+  );
+}
+
+/** Бутонът към записа на час (същият адрес като в Zapishi). */
+export function ButonZapishi({ tekst }: { tekst: string }) {
+  return (
+    <Link href={`/booking?v=${SRESHTI_V}`} className="v2-btn v2-btn-primary is-lg max-sm:whitespace-nowrap max-sm:!px-3 max-[389px]:!text-[14px]">
+      {tekst} <span className="v2-arrow max-sm:hidden">→</span>
+    </Link>
   );
 }
 
@@ -87,9 +100,7 @@ export function Zapishi() {
       <div className="v2-wrap">
         <div className="pm-tamno pb-panel">
           <p className="v2-sub">{PRIZIV.obeshtanie}. Минаваме през процесите ти и казваме какво от тях може да поеме AI.</p>
-          <Link href={`/booking?v=${SRESHTI_V}`} className="v2-btn v2-btn-primary is-lg max-sm:whitespace-nowrap max-sm:!px-3 max-[389px]:!text-[14px]">
-            {PRIZIV.buton} <span className="v2-arrow max-sm:hidden">→</span>
-          </Link>
+          <ButonZapishi tekst={PRIZIV.buton} />
         </div>
       </div>
     </section>
