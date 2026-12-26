@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
@@ -28,12 +30,21 @@ describe("готовите съобщения на афилиейта", () => {
 /* AI обучението е за хора без фирма (Ивайло, 27.12.2026). Призивът тук е само безплатната
    консултация: демото за фирмата и тестовият период са за фирми и нарочно ги няма. */
 describe("готовите съобщения за AI обучение", () => {
+  // \b не работи с кирилица в JS, затова „лв“ се пази с \p{L} от двете страни.
+  const CENA = /€|евро|лева|(?<!\p{L})лв(?!\p{L})/iu;
+  const ZA_FIRMI = /демо|тестов период/i;
   const bezObeshtania = (t: string) => {
     expect(t).not.toMatch(/[—–]/);
     expect(t).not.toMatch(/гарантир|доход|печал/i);
-    expect(t).not.toMatch(/€|евро|\bлв\b|лева/i);
-    expect(t).not.toMatch(/демо|тестов период/);
+    expect(t).not.toMatch(CENA);
+    expect(t).not.toMatch(ZA_FIRMI);
   };
+
+  it("пазачите хващат цена и призива за фирми", () => {
+    for (const c of ["500 лв", "500лв.", "500 лева", "250 €", "250 евро"]) expect(c).toMatch(CENA);
+    for (const d of ["Демо за фирмата", "безплатно демо", "Тестов период"]) expect(d).toMatch(ZA_FIRMI);
+    expect("Здравейте, първата чернова е готова").not.toMatch(CENA);
+  });
 
   it("първото съобщение: с въпрос накрая и без никакъв линк", () => {
     expect(OBUCHENIE_VAPROS.length).toBeGreaterThanOrEqual(3);
@@ -59,6 +70,13 @@ describe("готовите съобщения за AI обучение", () => {
       expect(t).toMatch(/[Бб]езплатн/);
       bezObeshtania(t);
     }
+  });
+
+  it("полето от формата за час, което съобщенията назовават, още се казва така", () => {
+    const POLE = "„Фирма и дейност“";
+    const sPole = [...OBUCHENIE_SLED_DA, ...OBUCHENIE_S_LINK].filter((s) => s.tekst.includes(POLE));
+    expect(sPole.length).toBeGreaterThanOrEqual(4);
+    expect(readFileSync(join(process.cwd(), "components/booking/FormaBooking.tsx"), "utf8")).toContain("Фирма и дейност");
   });
 
   it("няма две съобщения с едно и също id", () => {
