@@ -1,0 +1,364 @@
+/* /afiliat · „Може и само с писане“ (26.12.2026).
+   Един силен елемент: чатът, който върви като истински. Всичко друго е тихо.
+   Цветовете са само от зелената гама (--pm-*), без твърди стойности. */
+
+.afp {
+  margin-top: 44px;
+  scroll-margin-top: 96px;
+  border: 1px solid var(--pm-line);
+  border-radius: 28px;
+  background: var(--pm-soft);
+  padding: clamp(20px, 4vw, 44px);
+}
+.afp .afp-h {
+  max-width: 18ch;
+  font-size: clamp(27px, 2.4vw + 16px, 42px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  color: var(--pm-ink);
+}
+.afp .afp-uvod {
+  margin-top: 14px;
+  max-width: 54ch;
+  text-wrap: balance;
+  font-size: clamp(16.5px, 0.4vw + 15px, 19px);
+  line-height: 1.55;
+  color: var(--pm-mut);
+}
+.afp .afp-etiket {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pm-g-d);
+}
+
+.afp-mrezha {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+  align-items: start;
+}
+.afp-dyasno {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .afp-mrezha {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 24px;
+  }
+}
+
+/* ── Чатът ─────────────────────────────────────────────────────────────── */
+.afp-chat {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--pm-line);
+  border-radius: 24px;
+  background: var(--pm-bg);
+  box-shadow: 0 34px 60px -46px var(--pm-dark);
+}
+.afp-chat-glava {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--pm-dark);
+  color: var(--pm-onDark);
+}
+.afp-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--pm-mark);
+  font-size: 19px;
+}
+.afp-chat-glava b {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+.afp-chat-glava small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--pm-onDark-mut);
+}
+.afp-chat .afp-chat-tyalo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 16px 20px;
+  list-style: none;
+}
+.afp-chat .afp-red {
+  max-width: 88%;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.afp-chat .afp-ti {
+  align-self: flex-end;
+  padding: 11px 14px;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--pm-g);
+  color: var(--pm-onDark);
+}
+.afp-chat .afp-toy {
+  align-self: flex-start;
+  padding: 11px 14px;
+  border: 1px solid var(--pm-line);
+  border-radius: 18px 18px 18px 5px;
+  background: var(--pm-soft);
+  color: var(--pm-ink);
+}
+.afp-link {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--pm-g-d);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.afp-chat .afp-sistema {
+  align-self: center;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--pm-mark);
+  color: var(--pm-dark);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.afp-chat .afp-toy + .afp-sistema {
+  margin-top: 8px;
+}
+.afp-chat .afp-kray {
+  align-self: stretch;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--pm-dark);
+  color: var(--pm-onDark);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.afp-chat figcaption,
+.afp-imeil figcaption {
+  border-top: 1px solid var(--pm-line);
+  padding: 11px 18px 13px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--pm-faint);
+}
+
+/* Редовете влизат един по един само ако човекът не е спрял анимациите. */
+@media (prefers-reduced-motion: no-preference) {
+  .afp-chat-tyalo[data-faza="chaka"] .afp-red {
+    opacity: 0;
+  }
+  .afp-chat-tyalo[data-faza="varvi"] .afp-red {
+    animation: afp-vliza 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i) * 0.75s + 0.15s);
+  }
+}
+@keyframes afp-vliza {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Имейлът ───────────────────────────────────────────────────────────── */
+.afp-imeil {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--pm-line);
+  border-radius: 20px;
+  background: var(--pm-bg);
+}
+.afp-imeil .afp-imeil-red {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--pm-line);
+  padding: 11px 18px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--pm-ink);
+}
+.afp-imeil-red span {
+  flex: none;
+  width: 44px;
+  color: var(--pm-faint);
+}
+.afp-imeil .afp-imeil-tyalo {
+  padding: 14px 18px 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--pm-mut);
+}
+.afp-imeil .afp-imeil-link {
+  padding: 8px 18px 16px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--pm-g);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── „Не е нужно“ ──────────────────────────────────────────────────────── */
+.afp-ne {
+  container-type: inline-size;
+  border: 1px dashed var(--pm-g);
+  border-radius: 20px;
+  padding: 18px;
+}
+.afp-ne ul {
+  display: grid;
+  gap: 10px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@container (min-width: 500px) {
+  .afp-ne ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.afp-ne li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--pm-mut);
+}
+.afp-ne s {
+  text-decoration-color: color-mix(in srgb, var(--pm-g) 60%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+.afp-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-line);
+  font-size: 12px;
+  color: var(--pm-g-d);
+}
+.afp-ne .afp-ne-kray {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--pm-ink);
+}
+
+/* ── Каналите и краят ──────────────────────────────────────────────────── */
+.afp-kanali {
+  margin-top: 26px;
+}
+.afp-kanali ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.afp-kanali li {
+  border: 1px solid var(--pm-line);
+  border-radius: 999px;
+  background: var(--pm-bg);
+  padding: 9px 15px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--pm-ink);
+}
+.afp-dolu {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 26px;
+  border-top: 1px solid var(--pm-line);
+  padding-top: 22px;
+}
+.afp-dolu p {
+  max-width: 52ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--pm-mut);
+}
+@media (min-width: 760px) {
+  .afp-dolu {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ── До формата за регистрация ─────────────────────────────────────────── */
+.afp.afp-kratko {
+  margin-top: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+}
+.afp-kratko .afp-h {
+  font-size: clamp(22px, 1.2vw + 16px, 28px);
+}
+.afp-kratko .afp-uvod {
+  margin-bottom: 18px;
+  font-size: 15.5px;
+}
+.afp-kratko .afp-ne {
+  margin-top: 16px;
+}
+.afp-lenta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  max-width: 560px;
+  border: 1px solid var(--pm-line);
+  border-radius: 14px;
+  background: var(--pm-soft);
+  padding: 12px 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--pm-mut);
+}
+.afp-lenta b {
+  color: var(--pm-ink);
+}
+
+/* Връзката към секцията под бутоните на входната. */
+.afp-kam {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  border: 1px solid var(--pm-line);
+  border-radius: 999px;
+  background: var(--pm-soft);
+  padding: 10px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pm-ink);
+}
+.afp-kam:hover {
+  border-color: var(--pm-g);
+}

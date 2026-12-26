@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/app/v2/v2-design.css";
+import "./pisane.css";
 import { Rama } from "@/components/afiliat/Rama";
 import { segashen } from "@/lib/afiliat/baza";
 

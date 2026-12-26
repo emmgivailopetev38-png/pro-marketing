@@ -57,6 +57,21 @@ export function SpodeliTekst({ tekst }: { tekst: string }) {
   );
 }
 
+const mailtoUrl = (tema: string, tekst: string) => `mailto:?subject=${encodeURIComponent(tema)}&body=${encodeURIComponent(tekst.replace(/\r?\n/g, "\r\n"))}`;
+
+/** Готовият имейл: темата и писмото се копират отделно или се отварят направо в пощата. */
+export function SpodeliImeil({ tema, tekst }: { tema: string; tekst: string }) {
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Kopirai text={tema} nadpis="📋 Копирай темата" />
+      <Kopirai text={tekst} nadpis="📋 Копирай писмото" />
+      <a href={mailtoUrl(tema, tekst)} className="v2-btn" style={MALAK}>
+        ✉️ Отвори в пощата
+      </a>
+    </div>
+  );
+}
+
 /** „Вземи моя линк към това“: има ли вече линк към страницата, го показва; иначе го прави. */
 export function VzemiLink({ cel, kod }: { cel: string; kod: string | null }) {
   const [s, act] = useActionState(novLink, null);

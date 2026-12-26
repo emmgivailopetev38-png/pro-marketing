@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { PATYAT_NA_PARITE, STAPKI_AFILIAT } from "@/lib/afiliat/tekstove";
+import { PATYAT_NA_PARITE, PISANE, STAPKI_AFILIAT } from "@/lib/afiliat/tekstove";
 import { Karta, Podzaglavie } from "./Rama";
+import { SamoPisane } from "./SamoPisane";
 
 export function PatyatNaParite() {
   return (
@@ -35,6 +36,12 @@ export function Vhodna() {
             Вход
           </Link>
         </div>
+        <a href="#pisane" className="afp-kam">
+          <span aria-hidden>✍️</span>
+          <span>
+            {PISANE.zaglavie}: {PISANE.kratko.charAt(0).toLowerCase() + PISANE.kratko.slice(1)}
+          </span>
+        </a>
       </section>
 
       <Podzaglavie>Как работи</Podzaglavie>
@@ -49,6 +56,8 @@ export function Vhodna() {
           </li>
         ))}
       </ol>
+
+      <SamoPisane />
 
       <Podzaglavie>Пътят на парите</Podzaglavie>
       <PatyatNaParite />
