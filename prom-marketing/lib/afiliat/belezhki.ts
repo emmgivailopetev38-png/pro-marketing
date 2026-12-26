@@ -71,7 +71,8 @@ export async function belezhkiKamKartona(sb: Sb, a: Koi, contactId: string, bele
     const { error } = await sb.from("contact_activities").insert({ contact_id: contactId, activity_type: AFILIAT_AKTIVNOST, ...belezhkaAktivnost(a, b) });
     if (error) {
       console.error("[afiliat] бележката към картона:", error.message);
-      await sb.from("afiliat_belezhki").update({ v_kartona: false }).eq("id", b.id);
+      const { error: vrErr } = await sb.from("afiliat_belezhki").update({ v_kartona: false }).eq("id", b.id);
+      if (vrErr) console.error("[afiliat] бележка", b.id, "е отбелязана, но не е в картона:", vrErr.message);
       continue;
     }
     minali++;
