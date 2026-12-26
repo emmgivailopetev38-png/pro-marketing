@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
-import { SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
+import { SpodeliImeil, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
 import { Baza } from "@/components/targovci/Baza";
 import { linkoveNa } from "@/lib/afiliat/baza";
 import { DEMOTA } from "@/lib/afiliat/celi";
 import { linkUrl } from "@/lib/afiliat/link";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
-import { POSTOVE, SAOBSHTENIA, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import { IMEIL, IMEIL_PRAVILA, POSTOVE, SAOBSHTENIA, imeilTekst, sLink, type Gotov } from "@/lib/afiliat/tekstove";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { ANALIZ } from "@/lib/site/targovci";
 import { KAT_KLIENT, KAT_TI, VAPROSI_KLIENT, VAPROSI_TI } from "@/lib/site/targovci-vaprosi";
@@ -44,6 +44,7 @@ export default async function MaterialiPage() {
         {[
           ["#postove", "✍️ Постове"],
           ["#saobshtenia", "💜 Съобщения"],
+          ["#imeil", "✉️ Имейл"],
           ["#videa", "🎬 Видеа"],
           ["#demota", "🎁 Демота"],
           ["#analiz", "🔎 Какво да питаш"],
@@ -67,6 +68,29 @@ export default async function MaterialiPage() {
 
       <Podzaglavie id="saobshtenia">💜 2 готови съобщения за Viber</Podzaglavie>
       {gotovi(SAOBSHTENIA)}
+
+      <Podzaglavie id="imeil">✉️ Готов имейл до фирма</Podzaglavie>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Karta>
+          <p className="text-[14px] text-[var(--v2-muted)]">Тема</p>
+          <p className="mb-3 text-[16px] font-bold leading-snug">{IMEIL.tema}</p>
+          <p className="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{imeilTekst(moyat ?? "(тук идва твоят линк)", a.full_name)}</p>
+          {moyat ? <SpodeliImeil tema={IMEIL.tema} tekst={imeilTekst(moyat, a.full_name)} /> : null}
+        </Karta>
+        <Karta>
+          <p className="mb-2 text-[16px] font-bold">Преди да го пратиш</p>
+          <ul className="grid gap-2.5 text-[14.5px] leading-relaxed text-[var(--v2-muted)]">
+            {IMEIL_PRAVILA.map((p) => (
+              <li key={p} className="flex gap-2.5">
+                <span aria-hidden className="font-bold text-[var(--v2-cyan-2)]">
+                  ✓
+                </span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </Karta>
+      </div>
 
       <Podzaglavie id="videa">🎬 Видеа от доволни клиенти</Podzaglavie>
       <div className="grid gap-4 md:grid-cols-2">
