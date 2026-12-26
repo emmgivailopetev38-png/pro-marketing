@@ -5,6 +5,7 @@ import { canSee, homeFor } from "@/lib/team/roles";
 import { materialsFor } from "@/lib/team/materials";
 import { CLIENT_LINKS, REKLAMI_ZA_PREGLED, SYSTEM_GUIDE, VIDEO_OTZIVI_GOTOVI, VIDEO_OTZIVI_IDVAT } from "@/lib/team/klient-materiali";
 import { OTZIVI, redSChisla } from "@/lib/site/otzivi";
+import { OTZIVI_KARTI } from "@/lib/site/otzivi-karti";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { MaterialsList } from "@/components/ekip/MaterialsList";
 import { ClientLinks } from "@/components/ekip/ClientLinks";
@@ -18,6 +19,7 @@ import { pravoNa } from "@/lib/team/prava";
 import { vizhdaZatoplyane } from "@/lib/team/zatoplyane-rules";
 import { nalichniKlipove } from "@/lib/site/otzivi-sreshti-media";
 import { OtziviSreshti } from "@/components/ekip/OtziviSreshti";
+import { OtziviKarti } from "@/components/ekip/OtziviKarti";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +62,20 @@ export default async function MaterialiPage() {
     <div className="mx-auto max-w-3xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="materiali" unread={nav.unread} />
       <main className="space-y-6 px-4 py-4">
+        {/* ⭐ Отзиви по възражение (27.12.2026): текстови цитати. Първи в страницата, защото „Затоплящи“ отдолу е дълъг списък. */}
+        <section id="otzivi-karti" className="scroll-mt-20 space-y-3 rounded-2xl border border-yellow-400/35 bg-yellow-500/[0.05] p-4">
+          <div>
+            <h2 className={EK_H2}>⭐ Отзиви по възражение</h2>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+              Натисни това, което човекът ти каза, и копирай отзива за Viber. Думите са истински, без име, фирма и град.
+            </p>
+            <p className="mt-2 text-xs text-amber-100">
+              ⚠️ Пращат се лично на човек, с когото говорим. За реклама или мрежите: само след „да“ от клиента, пита Ивайло.
+            </p>
+          </div>
+          <OtziviKarti karti={OTZIVI_KARTI} />
+        </section>
+
         {/* 🔥 Затоплящи материали (07.12.2026, оперативката): линковете за follow-up на едно място, едно докосване до копиране.
             Същият списък е в картата на човека — бутон „🔥 Затопли“. */}
         {zatoplyane && (
@@ -260,7 +276,7 @@ export default async function MaterialiPage() {
           )}
         </section>
 
-        {/* 🎬 Отзиви от срещите (15.12.2026): 71 клипа без име и лице. Един клип, група или всички, с линк или с готово съобщение. */}
+        {/* 🎬 Отзиви от срещите (15.12.2026): клиповете без име и лице. Един клип, група или всички, с линк или с готово съобщение. */}
         <section id="otzivi-sreshti" className="scroll-mt-20 space-y-3 rounded-2xl border border-rose-400/30 bg-rose-500/[0.05] p-4">
           <div>
             <h2 className={EK_H2}>🎬 Отзиви от срещите · без име и лице</h2>
