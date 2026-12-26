@@ -2,6 +2,7 @@ import "server-only";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { imeilDoSobstvenika } from "@/lib/notifications/sobstvenik-imeil";
 import { escapeHtml } from "@/lib/text/escape";
+import { broiSnimki, snimkiUrl } from "./rules";
 
 /* Telegram до Ивайло за събитията в програмата; за всеки доведен клиент и писмо на пощата му.
    Никога не хвърля. */
@@ -74,4 +75,21 @@ export async function tgPreporaka(
       { vid: "afiliat-klient", idempotencyKey: klyuch(["afiliat", k.vid, k.contactId ?? k.telefon ?? k.ime, a.phone]) }
     ),
   ]);
+}
+
+/** Афилиейт добави бележка за бизнеса на свой клиент: кратък ред в Telegram, без писмо. */
+export async function tgBelezhka(a: Koi, b: { ime: string; firma?: string | null; tekst: string; contactId?: string | null; chaka?: boolean; belezhkaId?: string; snimki?: number }): Promise<void> {
+  const tekst = [
+    `${probno(a)}📝 <b>Бележка за бизнеса от афилиейт</b>${b.chaka ? " (клиентът чака преглед)" : ""}`,
+    `Клиент: ${red(b.ime, b.firma)}`,
+    `Афилиейт: ${red(a.full_name, a.city)}`,
+    b.tekst ? escapeHtml(b.tekst.length > 600 ? `${b.tekst.slice(0, 599)}…` : b.tekst) : null,
+    b.snimki ? `📎 ${broiSnimki(b.snimki)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const buttons = [{ text: "Афилиейтите", url: `${SITE}/admin/afiliati` }];
+  if (b.snimki && b.belezhkaId) buttons.unshift({ text: "Снимките", url: snimkiUrl(b.belezhkaId) });
+  if (b.contactId) buttons.unshift({ text: "Картонът", url: `${SITE}/admin/clients/${b.contactId}` });
+  await sendTelegram(tekst, { buttons }).catch(() => false);
 }

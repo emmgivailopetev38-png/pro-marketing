@@ -14,6 +14,7 @@
  * - предаден на Ивайло (handoff) = вече не е в списъка на екипа.
  */
 import { TZ, dayKey } from "@/lib/contacts/followup";
+import { afiliatSnimkiLink } from "@/lib/leads/afiliat";
 import type { CardNote, LastAttempt } from "./types";
 import { IZCHERPAN_TYPE, SIGNAL_TYPES, opitiPoKontakt } from "./opiti-rules";
 
@@ -318,7 +319,8 @@ export function notesByContact(rows: NoteRow[], limit = NOTES_ON_CARD): Map<stri
       continue;
     }
     const context = type === "note" ? null : (r.title ?? "").trim() || null;
-    list.push(context ? { body: text, at: r.occurred_at, by: r.created_by, context } : { body: text, at: r.occurred_at, by: r.created_by });
+    const url = afiliatSnimkiLink(r.metadata);
+    list.push({ body: text, at: r.occurred_at, by: r.created_by, ...(context ? { context } : {}), ...(url ? { url } : {}) });
     out.set(r.contact_id, list);
   }
   return out;

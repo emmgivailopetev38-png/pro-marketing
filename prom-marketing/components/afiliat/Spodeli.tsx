@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { novLink } from "@/app/afiliat/actions";
-import { facebookUrl, linkUrl, viberUrl } from "@/lib/afiliat/link";
+import { facebookUrl, linkUrl, viberUrl, whatsappUrl } from "@/lib/afiliat/link";
 import { Izprati, POLE, Pole, Rezultat } from "./poleta";
 
 const MALAK = { padding: "13px 18px", fontSize: 14.5 } as const;
@@ -53,7 +53,19 @@ export function SpodeliTekst({ tekst }: { tekst: string }) {
       <a href={viberUrl(tekst)} className="v2-btn" style={MALAK}>
         💜 Прати във Viber
       </a>
+      <a href={whatsappUrl(tekst)} target="_blank" rel="noopener noreferrer" className="v2-btn" style={MALAK}>
+        💬 WhatsApp
+      </a>
     </div>
+  );
+}
+
+/** Сваля файла (видео или снимка от клиент) на телефона, за да се прати направо в чата. */
+export function Iztegli({ src, ime, nadpis }: { src: string; ime: string; nadpis: string }) {
+  return (
+    <a href={src} download={ime} className="v2-btn" style={MALAK}>
+      {nadpis}
+    </a>
   );
 }
 

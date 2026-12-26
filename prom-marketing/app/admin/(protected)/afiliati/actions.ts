@@ -6,6 +6,7 @@ import { AFILIAT_AKTIVNOST } from "@/lib/leads/afiliat";
 import { createServiceClient } from "@/lib/supabase/service";
 import { generatePassword, hashPassword } from "@/lib/team/password";
 import { afiliatPoId } from "@/lib/afiliat/baza";
+import { chakashtiKamKartona } from "@/lib/afiliat/belezhki";
 import { pole } from "@/lib/afiliat/forma";
 import { dnesSofia } from "@/lib/afiliat/rules";
 
@@ -57,6 +58,8 @@ export async function priznai(_: Otgovor | null, fd: FormData): Promise<Otgovor>
       occurred_at: new Date().toISOString(),
       created_by: koi,
     });
+    // Бележките за бизнеса, писани докато е чакал преглед, влизат в картона сега.
+    await chakashtiKamKartona(sb, a, id, k.contact_id);
   }
   return gotovo("Признат е. Води се на афилиейта.");
 }

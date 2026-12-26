@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { afiliatSnimkiLink } from "@/lib/leads/afiliat";
 import {
+  MAX_BELEZHKA, MAX_SNIMKA_BAITA, belezhkaAktivnost, belezhkaGreshka, broiSnimki, chistaBelezhka, eUuid, snimkaGreshka, snimkaPat, snimkiUrl,
   bazaZaKomisiona, eRobot, govoriliNa, kodOtBaitove, komisioni, kratkoIme, reshiLink, sledZakrilata, smetkaNa, statusNa, statusTekst,
   validenKod, vidimiDanni, zakrilaDo, type SdelkaVhod,
 } from "./rules";
@@ -146,5 +148,83 @@ describe("роботи и хора пред /r/<код>", () => {
     ]) {
       expect(eRobot(ua)).toBe(false);
     }
+  });
+});
+
+describe("бележки за бизнеса", () => {
+  const a = { id: "11111111-1111-4111-8111-111111111111", full_name: " Мария Колева ", city: "Русе", phone: "+359888123456" };
+  const id = "22222222-2222-4222-8222-222222222222";
+  it("текстът се чисти: краища, празни редове, дължина", () => {
+    expect(chistaBelezhka("  6 души са.  \r\n\r\n\r\n\r\nРешава собственикът.  \n")).toBe("6 души са.\n\nРешава собственикът.");
+    expect(chistaBelezhka(null)).toBe("");
+    expect(chistaBelezhka("а".repeat(MAX_BELEZHKA + 50))).toHaveLength(MAX_BELEZHKA);
+  });
+  it("без текст и без снимка не минава; със снимка минава и празна", () => {
+    expect(belezhkaGreshka("")).toBeTruthy();
+    expect(belezhkaGreshka("ок")).toBeTruthy();
+    expect(belezhkaGreshka("12345 67890")).toBeTruthy();
+    expect(belezhkaGreshka("Имат 2 обекта в Русе.")).toBeNull();
+    expect(belezhkaGreshka("", 1)).toBeNull();
+    expect(belezhkaGreshka("ок", 2)).toBeNull();
+  });
+  it("в картона влиза с името на афилиейта и текста, без да се брои за работа на екипа", () => {
+    const r = belezhkaAktivnost(a, { id, tekst: "Имат 2 обекта.", created_at: "2026-12-26T10:00:00Z" });
+    expect(r.title).toBe("📝 Бележка за бизнеса от афилиейт Мария Колева (Русе)");
+    expect(r.body).toBe("Имат 2 обекта.");
+    expect(r.created_by).toBe("Афилиейт Мария Колева");
+    expect(r.occurred_at).toBe("2026-12-26T10:00:00Z");
+    expect(r.metadata).toMatchObject({ kind: "belezhka", note: "Имат 2 обекта.", belezhka_id: id, afiliat_id: a.id });
+    expect(r.metadata.url).toBeUndefined();
+  });
+  it("със снимки: броят е в текста, а линкът към тях е в metadata.url", () => {
+    const r = belezhkaAktivnost({ ...a, city: null }, { id, tekst: "", snimki: 3 });
+    expect(r.title).toBe("📝 Бележка за бизнеса от афилиейт Мария Колева");
+    expect(r.body).toBe("📎 3 снимки");
+    expect(r.metadata).toMatchObject({ snimki: 3, url: snimkiUrl(id), note: "📎 3 снимки" });
+    expect(belezhkaAktivnost(a, { id, tekst: "Вижте менюто.", snimki: 1 }).body).toBe("Вижте менюто.\n📎 1 снимка");
+  });
+});
+
+describe("снимки към бележката", () => {
+  const u = "33333333-3333-4333-8333-333333333333";
+  it("само JPG, PNG и WebP до 8 MB", () => {
+    expect(snimkaGreshka("image/jpeg", 500_000)).toBeNull();
+    expect(snimkaGreshka("image/png", MAX_SNIMKA_BAITA)).toBeNull();
+    expect(snimkaGreshka("image/webp", MAX_SNIMKA_BAITA + 1)).toBeTruthy();
+    expect(snimkaGreshka("image/heic", 1000)).toBeTruthy();
+    expect(snimkaGreshka("application/pdf", 1000)).toBeTruthy();
+    expect(snimkaGreshka("image/svg+xml", 1000)).toBeTruthy();
+    expect(snimkaGreshka("", 1000)).toBeTruthy();
+    expect(snimkaGreshka("image/jpeg", 0)).toBeTruthy();
+    expect(snimkaGreshka("image/jpeg", Number.NaN)).toBeTruthy();
+  });
+  it("пътят е афилиейт/клиент/снимка и не приема чужди части", () => {
+    expect(snimkaPat(u, u, u, "image/png")).toBe(`${u}/${u}/${u}.png`);
+    expect(snimkaPat(u, u, u, "image/jpeg")).toMatch(/\.jpg$/);
+    expect(snimkaPat("../x", u, u, "image/png")).toBeNull();
+    expect(snimkaPat(u, u, `${u}/../../a`, "image/png")).toBeNull();
+    expect(snimkaPat(u, u, u, "text/html")).toBeNull();
+  });
+  it("uuid и броят с думи", () => {
+    expect(eUuid(u)).toBe(true);
+    expect(eUuid(`${u} `)).toBe(false);
+    expect(eUuid(null)).toBe(false);
+    expect(broiSnimki(1)).toBe("1 снимка");
+    expect(broiSnimki(4)).toBe("4 снимки");
+  });
+});
+
+describe("линкът към снимките в картона", () => {
+  const id = "22222222-2222-4222-8222-222222222222";
+  it("само наш адрес и само от бележка на афилиейт", () => {
+    expect(afiliatSnimkiLink({ kind: "belezhka", url: snimkiUrl(id) })).toBe(snimkiUrl(id));
+    expect(afiliatSnimkiLink({ kind: "belezhka", url: `${snimkiUrl(id)}/../x` })).toBeNull();
+    expect(afiliatSnimkiLink({ kind: "belezhka", url: "javascript:alert(1)" })).toBeNull();
+    expect(afiliatSnimkiLink({ kind: "drugo", url: snimkiUrl(id) })).toBeNull();
+    expect(afiliatSnimkiLink(null)).toBeNull();
+  });
+  it("бележка със снимки от belezhkaAktivnost дава минаващ линк", () => {
+    const r = belezhkaAktivnost({ id, full_name: "Мария", city: null, phone: "+359888123456" }, { id, tekst: "", snimki: 2 });
+    expect(afiliatSnimkiLink(r.metadata)).toBe(snimkiUrl(id));
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { linkoveNa, segashen, type Afiliat, type Link } from "./baza";
+import { linkoveSasSreshta, segashen, type Afiliat, type Link } from "./baza";
 import { PRAZEN, zarediPregled, zaEkrana, type Pregled } from "./pregled";
 
 /** Екран само за влязъл афилиейт. */
@@ -12,7 +12,7 @@ export async function samoVlyazal(): Promise<Afiliat> {
 
 /** Прегледът на влезлия: клиентите вече са минали през скриването на личните данни. */
 export async function moyatPregled(a: Afiliat): Promise<{ klienti: ReturnType<typeof zaEkrana>[]; smetka: Pregled["smetka"]; vPregovori: number; dvizhenia: Pregled["dvizhenia"]; linkove: Link[] }> {
-  const [m, linkove] = await Promise.all([zarediPregled(a.id), linkoveNa(a.id)]);
+  const [m, linkove] = await Promise.all([zarediPregled(a.id), linkoveSasSreshta(a.id)]);
   const p = m.get(a.id) ?? PRAZEN;
   return { klienti: p.klienti.map(zaEkrana), smetka: p.smetka, vPregovori: p.vPregovori, dvizhenia: p.dvizhenia, linkove };
 }

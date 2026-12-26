@@ -7,7 +7,7 @@ import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { afiliatiKlasaciya } from "@/lib/admin/viz-pari/ostanali";
 import { PRAZEN, zarediPregled, type KlientPalen, type Pregled } from "@/lib/afiliat/pregled";
-import { dataSofia, dnesSofia } from "@/lib/afiliat/rules";
+import { broiSnimki, dataSofia, dnesSofia } from "@/lib/afiliat/rules";
 import { evro } from "@/lib/site/targovci";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -36,6 +36,27 @@ function KlientRedove({ klienti }: { klienti: KlientPalen[] }) {
             ) : null}
           </p>
           {k.belezhka ? <p className="whitespace-pre-line text-xs text-[var(--color-text-secondary)]">{k.belezhka}</p> : null}
+          {k.belezhki.length ? (
+            <ul className="flex flex-col gap-1 border-l border-white/15 pl-3 text-xs text-[var(--color-text-secondary)]">
+              {k.belezhki.map((b) => (
+                <li key={b.id} className="whitespace-pre-line">
+                  <span className="text-[var(--color-text-tertiary)]">
+                    📝 {dataSofia(b.created_at)}
+                    {b.v_kartona ? "" : " · още не е в картона"}:
+                  </span>{" "}
+                  {b.tekst}
+                  {b.snimki.length ? (
+                    <>
+                      {" "}
+                      <Link href={`/afiliat/snimki/${b.id}`} target="_blank" className="text-[var(--color-accent-cyan)] underline">
+                        📎 {broiSnimki(b.snimki.length)}
+                      </Link>
+                    </>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="text-xs text-[var(--color-text-tertiary)]">
             В картона: {k.deal_value_eur == null ? "без сума" : `${evro(k.deal_value_eur)} с ДДС`}
             {k.komisiona ? ` · сделка № ${k.komisiona.nomer} · база ${k.komisiona.baza == null ? "няма" : `${evro(k.komisiona.baza)} без ДДС`} · комисионна ${k.komisiona.suma == null ? (k.komisiona.sledZakrila ? "чака теб: спечелен след 90-те дни (впиши база или 0)" : "се уточнява") : evro(k.komisiona.suma)}` : ""}
