@@ -157,16 +157,16 @@ describe("къде е картата, след като екипът е нати
 
 describe("търсене по телефона, който звъни обратно", () => {
   it("свежда всички изписвания до едни и същи цифри", () => {
-    expect(phoneDigits("+359 876 888 162")).toBe("876888162");
-    expect(phoneDigits("0876888162")).toBe("876888162");
-    expect(phoneDigits("00359876888162")).toBe("876888162");
-    expect(phoneDigits("876 888")).toBe("876888");
+    expect(phoneDigits("+359 888 000 011")).toBe("888000011");
+    expect(phoneDigits("0888000011")).toBe("888000011");
+    expect(phoneDigits("00359888000011")).toBe("888000011");
+    expect(phoneDigits("888 000")).toBe("888000");
     expect(phoneDigits("12")).toBe("");
     expect(phoneDigits("Христо")).toBe("");
   });
 
   it("различава телефон от име", () => {
-    expect(looksLikePhone("+359 876 888 162")).toBe(true);
+    expect(looksLikePhone("+359 888 000 011")).toBe(true);
     expect(looksLikePhone("888")).toBe(true);
     expect(looksLikePhone("Христо Христов")).toBe(false);
     expect(looksLikePhone("Hristo 162")).toBe(false);

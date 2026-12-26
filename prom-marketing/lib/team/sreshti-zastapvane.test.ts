@@ -5,7 +5,7 @@ const at = (s: string) => new Date(s).toISOString(); // ISO с отмества�
 const NOW = new Date("2026-09-29T12:00:00+03:00");
 
 // 30.09.2026 — денят, в който 13:45 застана върху 14:00.
-const fani: BusyMeeting = { name: "Фани", startIso: at("2026-09-30T14:00:00+03:00"), minutes: 45, email: "fani@abv.bg", phone: "+359888804028" };
+const fani: BusyMeeting = { name: "Фани", startIso: at("2026-09-30T14:00:00+03:00"), minutes: 45, email: "fani@abv.bg", phone: "+359888000006" };
 const yordan: BusyMeeting = { name: "Йордан", startIso: at("2026-09-30T15:00:00+03:00"), minutes: 45, email: "jordan@abv.bg" };
 const koceto: BusyMeeting = { name: "Коцето", startIso: at("2026-09-30T15:45:00+03:00"), minutes: 45, email: "k@gmail.com" };
 const busy = [fani, yordan, koceto];
@@ -56,13 +56,13 @@ describe("sreshti-zastapvane", () => {
 
   it("срещата на същия човек не пречи — по имейл или по телефон", () => {
     expect(findOverlap(fani.startIso, busy, { email: "FANI@abv.bg" })).toBeNull();
-    expect(findOverlap(fani.startIso, busy, { phone: "0888 804 028" })).toBeNull();
+    expect(findOverlap(fani.startIso, busy, { phone: "0888 000 006" })).toBeNull();
   });
 
   it("имейлът-запълвач не прави двама души един", () => {
-    const phoneOnly: BusyMeeting = { name: "+359888103448", startIso: at("2026-09-30T13:45:00+03:00"), minutes: 45, email: "bez-imeil@promarketing.pw", phone: "+359888103448" };
+    const phoneOnly: BusyMeeting = { name: "+359888000007", startIso: at("2026-09-30T13:45:00+03:00"), minutes: 45, email: "bez-imeil@promarketing.pw", phone: "+359888000007" };
     expect(samePerson({ email: "bez-imeil@promarketing.pw", phone: "+359877000000" }, phoneOnly)).toBe(false);
-    expect(findOverlap(at("2026-09-30T14:00:00+03:00"), [phoneOnly], { email: "bez-imeil@promarketing.pw" })?.name).toBe("+359888103448");
+    expect(findOverlap(at("2026-09-30T14:00:00+03:00"), [phoneOnly], { email: "bez-imeil@promarketing.pw" })?.name).toBe("+359888000007");
   });
 
   it("среща без дължина се брои за MEETING_MINUTES (60 от 20.12.2026)", () => {

@@ -26,17 +26,19 @@ const PROZOREC: readonly string[] = ["13:00", "13:30", "14:00", "14:30", "15:00"
 /** Най-късно 2 часа преди часа — като останалите записвания. */
 const LEAD_MS = 120 * 60_000;
 
-/** Печелившите (по телефона): тримата от 29.11 (не записаха в първия прозорец) + тримата от 03.12. */
-const PECHELIVSHI_TEL = ["888929876", "887027947", "878773144", "896727214", "889196539", "878213202"] as const;
-
 /** Последните 9 цифри — така съвпадат 0888… и +359888… */
 export function tel9(s: string): string {
   return (s ?? "").replace(/\D/g, "").slice(-9);
 }
 
+/** Печелившите: телефони със запетаи в TOMBOLA_PECHELIVSHI. Без променлива списъкът е празен. */
+function pechelivshi(): string[] {
+  return (process.env.TOMBOLA_PECHELIVSHI ?? "").split(",").map(tel9).filter((t) => t.length === 9);
+}
+
 export function ePechelivsh(phone: string): boolean {
   const t = tel9(phone);
-  return !!t && (PECHELIVSHI_TEL as readonly string[]).includes(t);
+  return !!t && pechelivshi().includes(t);
 }
 
 function ownerEmail(): string {
