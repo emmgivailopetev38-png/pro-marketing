@@ -9,6 +9,7 @@ import { mrezhi, obuchenie, partnyor, uspeh, vaucher } from "./maket/maketi-d";
 import { kameri, lichnost, narachnik, sreshta } from "./maket/maketi-e";
 import { borsa, podarak, spisak } from "./maket/maketi-j";
 import { agent, recepcia, stapki, troika, vnedryavane } from "./maket/maketi-s";
+import { poddrazhka, zashtita } from "./maket/maketi-z";
 import type { Scena } from "./sceni-tip";
 
 export type Vid3D =
@@ -49,7 +50,10 @@ export type Vid3D =
   | "recepcia"
   | "stapki"
   | "vnedryavane"
-  | "troika";
+  | "troika"
+  /* киберсигурността и поддръжката (26.12.2026) */
+  | "zashtita"
+  | "poddrazhka";
 
 export const SCENI: Record<Vid3D, Scena> = {
   chat,
@@ -88,4 +92,6 @@ export const SCENI: Record<Vid3D, Scena> = {
   stapki,
   vnedryavane,
   troika,
+  zashtita,
+  poddrazhka,
 };

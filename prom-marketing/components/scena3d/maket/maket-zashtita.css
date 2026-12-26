@@ -1,0 +1,61 @@
+/* =====================================================================
+   Изрязаните тела и екраните в maketi-z.tsx: щит, катинар, гаечен ключ,
+   сървърен шкаф, екранът на поддръжката. Цветовете идват от материалите.
+   ===================================================================== */
+.mk-sht {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400%;
+  height: 400%;
+  transform-origin: 0 0;
+  display: block;
+  clip-path: polygon(50% 0, 60% 5%, 71% 8.6%, 83% 10.8%, 97% 11.6%, 100% 14%, 100% 47%, 97.5% 59%, 92% 69.5%, 83.5% 79%, 73% 87%, 61.5% 94.4%, 50% 100%, 38.5% 94.4%, 27% 87%, 16.5% 79%, 8% 69.5%, 2.5% 59%, 0 47%, 0 14%, 3% 11.6%, 17% 10.8%, 29% 8.6%, 40% 5%);
+}
+.mk-sht-reb { background: linear-gradient(180deg, var(--f1) 4%, var(--f2) 15%, var(--f3) 34%); }
+.mk-sht-rab { background: linear-gradient(150deg, var(--m1), var(--m2) 55%, var(--m3)); }
+.mk-sht-pole { left: 6.5%; top: 6.5%; width: 348%; height: 348%; background: linear-gradient(90deg, var(--f1) 50%, var(--f2) 50.4%); }
+.mk-sht-pole::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 46%); }
+.mk-sht-cek { position: absolute; left: 21%; top: 21%; width: 58%; height: auto; color: #fff; stroke-width: 3.8; }
+
+.mk-katinar { position: absolute; left: 27%; top: 21%; width: 46%; height: auto; overflow: visible; }
+.mk-kat-d { fill: none; stroke: var(--s3); stroke-width: 5.4; }
+.mk-kat-t { fill: var(--s3); }
+.mk-katinar-l .mk-kat-d { stroke: var(--s1); }
+.mk-katinar-l .mk-kat-t { fill: #fff; }
+.mk-kat-k { fill: var(--d2); }
+
+.mk-klyuch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 336px;
+  height: 112px;
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, var(--f3), color-mix(in srgb, var(--f3) 80%, #000));
+  clip-path: path(evenodd, "M88.8 37.2H227.2A56 56 0 0 1 332.8 37.2H270.8L256.8 56l14 18.8H332.8A56 56 0 0 1 227.2 74.8H88.8A42 42 0 1 1 88.8 37.2zM72 56a20.8 20.8 0 1 0-41.6 0 20.8 20.8 0 1 0 41.6 0z");
+}
+.mk-klyuch-g { background: linear-gradient(180deg, transparent 43%, rgba(0, 0, 0, 0.13) 43% 57%, transparent 57%) 120px 0 / 96px 100% no-repeat, linear-gradient(128deg, #fff, var(--f1) 30%, var(--f2)); }
+
+/* сървърният шкаф */
+.mk-rak { position: absolute; inset: 6px 5px 7px; display: grid; gap: 3px; }
+.mk-rak > i { display: flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--d1) 78%, #fff), var(--d1)); box-shadow: inset 0 0.8px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(0, 0, 0, 0.5); }
+.mk-rak > i > u { width: 4.4px; height: 4.4px; border-radius: 50%; background: #8ff0b0; box-shadow: 0 0 4px #57e08a; }
+.mk-rak > i > b { flex: 1; height: 5px; margin-left: 5px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 4px); }
+.mk-rak-s::after { content: ""; position: absolute; inset: 8px 9px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0 2px, transparent 2px 6px); }
+
+/* екранът на поддръжката */
+.mk-grizha { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; min-height: 0; padding: 4px 10px; transform-style: preserve-3d; }
+.mk-grizha > span { display: flex; align-items: center; gap: 9px; }
+.mk-grizha > span > i { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: linear-gradient(140deg, var(--a1), var(--a2)); }
+.mk-grizha .mk-ik { stroke-width: 4; }
+.mk-grizha > span > span { display: grid; flex: 1; gap: 4px; }
+.mk-grizha b { font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
+
+.mk-lice.mk-obnovi { display: grid; place-items: center; box-shadow: inset 0 0 0 3px var(--m2), inset 0 0 0 3.8px rgba(0, 0, 0, 0.18); }
+.mk-obnovi > .mk-ik { width: 34px; height: 34px; stroke-width: 3.2; animation: mkObnovi var(--T) cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+@keyframes mkObnovi { 0%, 20% { rotate: -360deg; } 60%, 100% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk-obnovi > .mk-ik { animation: none; }
+}

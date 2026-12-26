@@ -21,6 +21,10 @@ describe("кориците", () => {
     for (const s of STALBOVE) expect(koricaNaStalb(s.path).alt.length).toBeGreaterThan(20);
   });
 
+  it("/kibersigurnost има своя корица, макар че още няма ръководства", () => {
+    expect(koricaNaStalb("/kibersigurnost").kadar).toBe("ohrana");
+  });
+
   it("непознато ръководство пак получава корица", () => {
     expect(koricaZa("neshto-novo").src).toBe("/demo-3d/b2b.webp");
   });

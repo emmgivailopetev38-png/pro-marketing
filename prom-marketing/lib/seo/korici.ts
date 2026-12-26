@@ -106,6 +106,7 @@ const PO_STALB: Record<string, Kadar> = {
   "/ai-crm": "konsult",
   "/glasov-ai-agent": "recepcia",
   "/ai-marketing": "studio",
+  "/kibersigurnost": "ohrana",
 };
 
 const PO_PODRAZBIRANE: Kadar = "b2b";

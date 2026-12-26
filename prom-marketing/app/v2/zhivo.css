@@ -729,15 +729,15 @@
   .pm-zeleno .pm-usl-glava .pm-usl-protses.s3 { --s3-v: 280px; }
 }
 
-/* Десетте услуги: 2-3-3-2 на компютър, 2×5 на таблет и телефон. Без самотна последна карта. */
+/* Дванайсетте услуги (26.12.2026): 2-3-2-3-2 на компютър, 2×6 на таблет и телефон. Без самотна последна карта. */
 @media (min-width: 640px) {
   .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
   .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .pm-zeleno .pm-usl-grid > * { grid-column: span 2; }
-  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) { grid-column: span 3; }
-  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(9), :nth-child(10)) .pm-usl-scena { --s3-v: 300px; }
+  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7), :nth-child(11), :nth-child(12)) { grid-column: span 3; }
+  .pm-zeleno .pm-usl-grid > :is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7), :nth-child(11), :nth-child(12)) .pm-usl-scena { --s3-v: 300px; }
 }
 @media (max-width: 639px) {
   .pm-zeleno .pm-usl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -865,6 +865,10 @@
   .pm-zeleno .pm-futar-buton { width: 100%; justify-content: center; font-size: 15.5px !important; text-align: center; }
   .pm-zeleno .pm-futar-buton .v2-arrow { display: none; }
   .pm-zeleno .pm-usl h3 { font-size: 15px; letter-spacing: -0.02em; }
+}
+/* Две колони на тесен телефон: „киберсигурност“ е една дума и при 15 px излиза от картата */
+@media (min-width: 340px) and (max-width: 379px) {
+  .pm-zeleno .pm-usl h3 { font-size: 13px; }
 }
 @media (max-width: 767px) {
   .pm-zeleno .pm-faq-glava { gap: 0; }
