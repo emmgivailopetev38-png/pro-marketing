@@ -26,6 +26,8 @@ export interface ZalaInfo {
   opisanie: string;
   /** снимки в /public/demo/park-plovdiv/ */
   snimki: Record<PodredbaKey, string>;
+  /** кадри от самия 3D модел: стоят, докато залата се зареди, и остават, ако няма WebGL */
+  kadri: Record<PodredbaKey, string>;
 }
 
 export const PODREDBI: Record<PodredbaKey, { ime: string; kratko: string }> = {
@@ -47,6 +49,11 @@ export const ZALI: Record<ZalaKey, ZalaInfo> = {
       p: "/demo/park-plovdiv/puldin-p.jpg",
       klas: "/demo/park-plovdiv/puldin-klas.jpg",
     },
+    kadri: {
+      kino: "/demo/park-plovdiv/3d-puldin-kino.jpg",
+      p: "/demo/park-plovdiv/3d-puldin-p.jpg",
+      klas: "/demo/park-plovdiv/3d-puldin-klas.jpg",
+    },
   },
   ulpia: {
     key: "ulpia",
@@ -59,6 +66,11 @@ export const ZALI: Record<ZalaKey, ZalaInfo> = {
       kino: "/demo/park-plovdiv/ulpia-kino.jpg",
       p: "/demo/park-plovdiv/ulpia-1.jpg",
       klas: "/demo/park-plovdiv/ulpia-klas.jpg",
+    },
+    kadri: {
+      kino: "/demo/park-plovdiv/3d-ulpia-kino.jpg",
+      p: "/demo/park-plovdiv/3d-ulpia-p.jpg",
+      klas: "/demo/park-plovdiv/3d-ulpia-klas.jpg",
     },
   },
 };
