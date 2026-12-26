@@ -1,3 +1,4 @@
+import { AFILIAT_BELEZHKA_KIND } from "@/lib/leads/afiliat";
 import { DNI_ZAKRILA, komisiona, procentZaSdelka } from "@/lib/site/targovci";
 
 /* Правилата на афилиейт програмата (22.12.2026): комисионна, статус, кой е приет и какво
@@ -250,4 +251,84 @@ const ROBOT_RE = /bot|crawl|spider|preview|facebookexternalhit|facebot|whatsapp|
 export function eRobot(userAgent: string | null | undefined): boolean {
   if (!userAgent) return true;
   return ROBOT_RE.test(userAgent);
+}
+
+/* ── Бележки за бизнеса на клиента (26.12.2026) ──────────────────────────────────────────
+   Афилиейтът ги добавя по всяко време от „Моите клиенти“. Всяка стига до картона в CRM-а. */
+
+export const MIN_BELEZHKA = 5;
+export const MAX_BELEZHKA = 1500;
+/** Толкова бележки на ден за един профил и толкова общо за един клиент. */
+export const MAX_BELEZHKI_NA_DEN = 60;
+export const MAX_BELEZHKI_NA_KLIENT = 50;
+
+/** Текстът от формата: без празни редове в краищата, най-много два празни реда един след друг. */
+export function chistaBelezhka(raw: string | null | undefined): string {
+  return (raw ?? "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((r) => r.replace(/\s+$/u, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, MAX_BELEZHKA);
+}
+
+/** null = става; иначе какво да види човекът. Бележка само със снимки минава без текст. */
+export function belezhkaGreshka(tekst: string, snimki = 0): string | null {
+  if (snimki > 0) return null;
+  if (tekst.length < MIN_BELEZHKA || !/\p{L}{2}/u.test(tekst)) return "Напиши поне едно изречение за бизнеса или качи снимка.";
+  return null;
+}
+
+/* Снимки и скрийншоти към бележката (26.12.2026): частен бъкет, качват се направо от браузъра. */
+export const SNIMKI_BUCKET = "afiliat-snimki";
+export const MAX_SNIMKI_NA_BELEZHKA = 4;
+export const MAX_SNIMKI_NA_DEN = 40;
+export const MAX_SNIMKA_BAITA = 8 * 1024 * 1024;
+const SNIMKA_RAZSHIRENIE: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+export function snimkaMimeOk(mime: string | null | undefined): mime is string {
+  return !!mime && mime in SNIMKA_RAZSHIRENIE;
+}
+
+/** null = става. */
+export function snimkaGreshka(mime: string | null | undefined, razmer: number): string | null {
+  if (!snimkaMimeOk(mime)) return "Качват се само снимки: JPG, PNG или WebP.";
+  if (!Number.isFinite(razmer) || razmer <= 0) return "Снимката е празна. Избери я пак.";
+  if (razmer > MAX_SNIMKA_BAITA) return "Снимката е над 8 MB. Избери по-малка.";
+  return null;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const eUuid = (v: string | null | undefined): v is string => !!v && UUID.test(v);
+
+/** Пътят на файла в бъкета; null при невалидни части. */
+export function snimkaPat(afiliatId: string, klientId: string, id: string, mime: string): string | null {
+  if (!eUuid(afiliatId) || !eUuid(klientId) || !eUuid(id) || !snimkaMimeOk(mime)) return null;
+  return `${afiliatId}/${klientId}/${id}.${SNIMKA_RAZSHIRENIE[mime]}`;
+}
+
+/** „1 снимка“ / „3 снимки“ */
+export const broiSnimki = (n: number) => (n === 1 ? "1 снимка" : `${n} снимки`);
+
+/** Страницата, на която екипът и Ивайло отварят снимките към една бележка. */
+export const snimkiUrl = (belezhkaId: string) => `https://promarketing.pw/afiliat/snimki/${belezhkaId}`;
+
+/** Редът в историята на картона за една бележка от афилиейт. */
+export function belezhkaAktivnost(
+  a: { id: string; full_name: string; city: string | null; phone: string },
+  b: { id: string; tekst: string; created_at?: string | null; snimki?: number }
+): { title: string; body: string; metadata: Record<string, unknown>; occurred_at: string; created_by: string } {
+  const ime = a.full_name.trim();
+  const n = b.snimki ?? 0;
+  // Снимките се отварят от линка (metadata.url): картонът и картата на лийда при екипа го показват под бележката.
+  const body = [b.tekst, n > 0 ? `📎 ${broiSnimki(n)}` : null].filter(Boolean).join("\n");
+  return {
+    title: `📝 Бележка за бизнеса от афилиейт ${ime}${a.city?.trim() ? ` (${a.city.trim()})` : ""}`,
+    body,
+    metadata: { kind: AFILIAT_BELEZHKA_KIND, note: body, belezhka_id: b.id, afiliat_id: a.id, afiliat_ime: ime, afiliat_grad: a.city, afiliat_tel: a.phone, ...(n > 0 ? { snimki: n, url: snimkiUrl(b.id) } : {}) },
+    occurred_at: b.created_at ?? new Date().toISOString(),
+    created_by: `Афилиейт ${ime}`,
+  };
 }

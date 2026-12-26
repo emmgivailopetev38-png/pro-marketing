@@ -12,6 +12,14 @@ export const AFILIAT_TEST_IZVOR = "afiliat_test";
 /** Типът активност „Препоръчан от …“ / „Дошъл през линка на …“. */
 export const AFILIAT_AKTIVNOST = "afiliat";
 export const AFILIAT_ETIKET = "🤝 Афилиейт";
+/** metadata.kind на „📝 Бележка за бизнеса“ от афилиейта: по него картата на екипа я показва като бележка. */
+export const AFILIAT_BELEZHKA_KIND = "belezhka";
+
+/** Линкът към снимките на бележка от афилиейт (metadata.url), само ако е наш адрес. */
+export function afiliatSnimkiLink(metadata: Record<string, unknown> | null | undefined): string | null {
+  const url = metadata?.kind === AFILIAT_BELEZHKA_KIND ? metadata.url : null;
+  return typeof url === "string" && /^https:\/\/promarketing\.pw\/afiliat\/snimki\/[0-9a-f-]{36}$/i.test(url) ? url : null;
+}
 
 export function eAfiliatLiid(source: string | null | undefined): boolean {
   const s = (source ?? "").trim();

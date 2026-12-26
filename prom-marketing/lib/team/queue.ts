@@ -2,6 +2,7 @@ import "server-only";
 import { afiliatEtiketi } from "./afiliat-izvori";
 import { createServiceClient } from "@/lib/supabase/service";
 import { allRows } from "@/lib/supabase/all-rows";
+import { AFILIAT_AKTIVNOST, AFILIAT_BELEZHKA_KIND } from "@/lib/leads/afiliat";
 import { decodeFormAnswers } from "@/lib/leads/form-labels";
 import { razdeliZaZvanene, tarsiBezplatno } from "@/lib/leads/bezplatno";
 import { loadBezplatnoIds } from "@/lib/leads/bezplatno-db";
@@ -180,7 +181,7 @@ async function loadEli(sb: Sb, ids: string[]): Promise<Map<string, EliInfo>> {
 async function loadNotes(sb: Sb, ids: string[]): Promise<Map<string, CardNote[]>> {
   if (ids.length === 0) return new Map();
   const cols = "id, contact_id, activity_type, title, body, occurred_at, created_by, metadata";
-  const [{ rows: plain }, { rows: withExit }, { rows: dnevnik }] = await Promise.all([
+  const [{ rows: plain }, { rows: withExit }, { rows: dnevnik }, { rows: otAfiliat }] = await Promise.all([
     allRows<NoteRow>((from, to) =>
       sb
         .from("contact_activities")
@@ -216,9 +217,22 @@ async function loadNotes(sb: Sb, ids: string[]): Promise<Map<string, CardNote[]>
         .order("id", { ascending: true })
         .range(from, to)
     ),
+    // „📝 Бележка за бизнеса“ от афилиейта, довел човека (lib/afiliat/belezhki.ts, 26.12.2026)
+    allRows<NoteRow>((from, to) =>
+      sb
+        .from("contact_activities")
+        .select(cols)
+        .in("contact_id", ids)
+        .eq("activity_type", AFILIAT_AKTIVNOST)
+        .eq("metadata->>kind", AFILIAT_BELEZHKA_KIND)
+        .not("body", "is", null)
+        .order("occurred_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
   ]);
   const seen = new Set<string>();
-  const rows = [...plain, ...withExit, ...dnevnik]
+  const rows = [...plain, ...withExit, ...dnevnik, ...otAfiliat]
     .filter((r) => {
       if (!r.id) return true;
       if (seen.has(r.id)) return false;

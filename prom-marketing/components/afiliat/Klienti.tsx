@@ -1,6 +1,7 @@
 import type { zaEkrana } from "@/lib/afiliat/pregled";
 import { dataSofia, type Smetka } from "@/lib/afiliat/rules";
 import { evro } from "@/lib/site/targovci";
+import { BelezhkaForma } from "./Belezhki";
 import { Karta } from "./Rama";
 
 export type KlientEkran = ReturnType<typeof zaEkrana>;
@@ -49,6 +50,42 @@ export function KlientKarta({ k, link }: { k: KlientEkran; link?: string | null 
         </p>
       ) : null}
       {k.belezhka ? <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-[var(--v2-muted)]">{k.belezhka}</p> : null}
+      <div className="mt-4 border-t border-[var(--v2-line)] pt-3">
+        <p className="text-[14.5px] font-bold">📝 Бележки за бизнеса{k.belezhki.length ? ` · ${k.belezhki.length}` : ""}</p>
+        {k.belezhki.length ? (
+          <ul className="mt-2 grid gap-2.5">
+            {k.belezhki.map((b) => (
+              <li key={b.id} className="border-l-2 border-[var(--v2-cyan-2)] pl-3">
+                <p className="text-[12.5px] text-[var(--v2-muted)]">
+                  {dataSofia(b.data)}
+                  {b.vKartona ? " · екипът ни я вижда" : ""}
+                </p>
+                {b.tekst ? <p className="whitespace-pre-line break-words text-[14.5px] leading-relaxed">{b.tekst}</p> : null}
+                {b.snimki.length ? (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {b.snimki.map((sn, i) => (
+                      <li key={sn.id}>
+                        <a href={sn.url} target="_blank" rel="noopener noreferrer" aria-label={`Отвори снимка ${i + 1} в цял размер`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={sn.url} alt="" loading="lazy" className="h-20 w-20 rounded-lg border border-[var(--v2-line)] bg-white object-cover" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--v2-muted)]">
+            {k.status === "dublikat" ? "Научиш ли нещо за фирмата, запиши го тук или качи снимка. Ивайло го вижда, докато преглежда клиента." : "Научиш ли нещо ново за фирмата, запиши го тук или качи снимка. Търговецът ни го вижда в картона преди обаждането."}
+          </p>
+        )}
+        <details className="mt-2">
+          <summary className="cursor-pointer py-2 text-[14.5px] font-semibold text-[var(--v2-cyan-2)]">➕ Добави бележка или снимка</summary>
+          <BelezhkaForma klientId={k.id} ime={k.ime} />
+        </details>
+      </div>
     </Karta>
   );
 }

@@ -384,6 +384,11 @@ export function LeadCard({ lead, mode, setterName = "Димитър" }: { lead: 
                   {n.context ? ` · ${n.context}` : ""}
                 </p>
                 <PokazhiVsichko text={n.body} lines={4} className="text-[var(--color-text-primary)]" />
+                {n.url ? (
+                  <a href={n.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-[var(--color-accent-cyan)] underline">
+                    📎 Отвори снимките
+                  </a>
+                ) : null}
               </li>
             )
           )}

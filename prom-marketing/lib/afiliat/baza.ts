@@ -129,6 +129,29 @@ export async function linkoveNa(afiliatId: string): Promise<Link[]> {
   return (data ?? []) as Link[];
 }
 
+/** Готовият линк за записване на среща: всеки профил има точно един с това име (пази го индекс в базата). */
+export const CEL_SRESHTA = "/booking";
+export const ETIKET_SRESHTA = "Линк за среща";
+const MAX_LINKOVE_ZA_AVTO = 100;
+
+/**
+ * Линковете на профила. Липсва ли линкът за записване на среща, го прави тук: така всеки профил,
+ * стар и нов, го има, без човекът да натиска нищо. Веднъж на заявка.
+ */
+export const linkoveSasSreshta = cache(async (afiliatId: string): Promise<Link[]> => {
+  const moi = await linkoveNa(afiliatId);
+  if (moi.some((l) => l.cel === CEL_SRESHTA) || moi.length >= MAX_LINKOVE_ZA_AVTO) return moi;
+  const { data, error } = await createServiceClient()
+    .from("afiliat_linkove")
+    .insert({ afiliat_id: afiliatId, kod: kodOtBaitove(randomBytes(16)), cel: CEL_SRESHTA, etiket: ETIKET_SRESHTA })
+    .select(LINK_COLS)
+    .single();
+  if (data) return [...moi, data as Link];
+  // 23505 = друга заявка го направи в същия миг (или кодът съвпадна): четем пак.
+  if (error?.code !== "23505") console.error("[afiliat] линкът за среща:", error?.message);
+  return linkoveNa(afiliatId);
+});
+
 /** Всички профили за таблото на Ивайло, без паролите и телефоните. Хвърля при грешка. */
 export async function vsichkiProfili(): Promise<Pick<Afiliat, "id" | "full_name" | "city" | "enabled" | "test" | "last_seen_at" | "created_at">[]> {
   const sb = createServiceClient();

@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
-import { SpodeliImeil, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
+import { Iztegli, SpodeliImeil, SpodeliLink, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
 import { Baza } from "@/components/targovci/Baza";
-import { linkoveNa } from "@/lib/afiliat/baza";
+import { CEL_SRESHTA, linkoveSasSreshta } from "@/lib/afiliat/baza";
 import { DEMOTA } from "@/lib/afiliat/celi";
 import { linkUrl } from "@/lib/afiliat/link";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
-import { IMEIL, IMEIL_PRAVILA, POSTOVE, SAOBSHTENIA, imeilTekst, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import { IMEIL, IMEIL_PRAVILA, POSTOVE, SAOBSHTENIA, imeilTekst, podSnimka, podVideo, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import { OTZIVI } from "@/lib/site/otzivi";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { ANALIZ } from "@/lib/site/targovci";
 import { KAT_KLIENT, KAT_TI, VAPROSI_KLIENT, VAPROSI_TI } from "@/lib/site/targovci-vaprosi";
 
 // Отговорите за личния портал на търговеца („Поръчай демо страница“) не важат за профила тук.
 const TI = VAPROSI_TI.filter((q) => !/портал/i.test(q.o));
+const VIDEA = OTZIVI_VIDEA.filter((v) => v.key !== "neli-kratko");
+const TEKST = "whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]";
 
 export default async function MaterialiPage() {
   const a = await samoVlyazal();
-  const linkove = await linkoveNa(a.id);
+  const linkove = await linkoveSasSreshta(a.id);
   const kodZa = (cel: string) => linkove.find((l) => l.cel === cel)?.kod ?? null;
-  const kod = kodZa("/booking") ?? kodZa("/") ?? linkove[0]?.kod ?? null;
+  const kodSreshta = kodZa(CEL_SRESHTA);
+  const kod = kodSreshta ?? kodZa("/") ?? linkove[0]?.kod ?? null;
   const moyat = kod ? linkUrl(kod) : null;
 
   const gotovi = (spisak: Gotov[]) => (
@@ -28,7 +32,7 @@ export default async function MaterialiPage() {
         return (
           <Karta key={g.id}>
             <p className="mb-2 text-[16px] font-bold">{g.ime}</p>
-            <p className="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{tekst ?? sLink(g.tekst, "(тук идва твоят линк)")}</p>
+            <p className={TEKST}>{tekst ?? sLink(g.tekst, "(тук идва твоят линк)")}</p>
             {tekst ? <SpodeliTekst tekst={tekst} /> : null}
           </Karta>
         );
@@ -36,16 +40,28 @@ export default async function MaterialiPage() {
     </div>
   );
 
+  /** Готовият текст, който върви под свалено видео или снимка от клиент. */
+  const podFaila = (tekst: string | null) =>
+    tekst ? (
+      <div className="mt-4 border-t border-[var(--v2-line)] pt-3">
+        <p className="mb-1 text-[13.5px] font-semibold">Текст под него, с твоя линк за среща</p>
+        <p className={TEKST}>{tekst}</p>
+        <SpodeliTekst tekst={tekst} />
+      </div>
+    ) : null;
+
   return (
     <>
       <Glava title="📦 Материали" sub="Всичко тук носи твоя линк. Копираш, пускаш и който се запише, се води твой." />
 
       <nav aria-label="Към раздела" className="flex flex-wrap gap-2">
         {[
-          ["#postove", "✍️ Постове"],
+          ["#sreshta", "📅 Линк за среща"],
           ["#saobshtenia", "💜 Съобщения"],
+          ["#postove", "✍️ Постове"],
           ["#imeil", "✉️ Имейл"],
-          ["#videa", "🎬 Видеа"],
+          ["#videa", "🎬 Видеа от клиенти"],
+          ["#otzivi", "💬 Какво пишат клиентите"],
           ["#demota", "🎁 Демота"],
           ["#analiz", "🔎 Какво да питаш"],
           ["#vaprosi", "❓ Въпроси и отговори"],
@@ -56,25 +72,31 @@ export default async function MaterialiPage() {
         ))}
       </nav>
 
-      {kodZa("/booking") ? null : (
-        <Karta className="mt-6">
-          <p className="mb-3 text-[15px] leading-relaxed">Направи си и линк към безплатната консултация. Човекът сам си избира час, а готовите текстове долу ще ползват този линк.</p>
-          <VzemiLink cel="/booking" kod={null} />
-        </Karta>
-      )}
+      {kodSreshta ? (
+        <>
+          <Podzaglavie id="sreshta">📅 Твоят линк за записване на среща</Podzaglavie>
+          <Karta>
+            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed">
+              Човекът сам си избира ден и час за безплатната консултация. Запише ли се през този линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой. Готовите текстове долу вече го носят.
+            </p>
+            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(kodSreshta)}</p>
+            <SpodeliLink kod={kodSreshta} />
+          </Karta>
+        </>
+      ) : null}
 
-      <Podzaglavie id="postove">✍️ 3 готови поста за групи</Podzaglavie>
-      {gotovi(POSTOVE)}
-
-      <Podzaglavie id="saobshtenia">💜 2 готови съобщения за Viber</Podzaglavie>
+      <Podzaglavie id="saobshtenia">💜 {SAOBSHTENIA.length} готови съобщения за Viber и WhatsApp</Podzaglavie>
       {gotovi(SAOBSHTENIA)}
+
+      <Podzaglavie id="postove">✍️ {POSTOVE.length} готови поста за групи</Podzaglavie>
+      {gotovi(POSTOVE)}
 
       <Podzaglavie id="imeil">✉️ Готов имейл до фирма</Podzaglavie>
       <div className="grid gap-4 md:grid-cols-2">
         <Karta>
           <p className="text-[14px] text-[var(--v2-muted)]">Тема</p>
           <p className="mb-3 text-[16px] font-bold leading-snug">{IMEIL.tema}</p>
-          <p className="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{imeilTekst(moyat ?? "(тук идва твоят линк)", a.full_name)}</p>
+          <p className={TEKST}>{imeilTekst(moyat ?? "(тук идва твоят линк)", a.full_name)}</p>
           {moyat ? <SpodeliImeil tema={IMEIL.tema} tekst={imeilTekst(moyat, a.full_name)} /> : null}
         </Karta>
         <Karta>
@@ -93,16 +115,44 @@ export default async function MaterialiPage() {
       </div>
 
       <Podzaglavie id="videa">🎬 Видеа от доволни клиенти</Podzaglavie>
+      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">
+        Сваляш видеото, пращаш го в чата като файл и под него слагаш готовия текст с твоя линк за среща. За група или пост вземи линк към самото видео.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
-        {OTZIVI_VIDEA.filter((v) => v.key !== "neli-kratko").map(({ key, karta }) => (
+        {VIDEA.map(({ key, karta }) => (
           <Karta key={key}>
             <video src={karta.video} poster={karta.poster} controls preload="none" playsInline className="mb-3 max-h-[420px] w-full rounded-xl bg-black object-contain" />
             <p className="text-[16px] font-bold">
               {karta.who} · {karta.len}
             </p>
             <p className="text-[14px] text-[var(--v2-muted)]">{karta.role}</p>
+            <p className="mt-3 text-[15px] font-semibold leading-relaxed">„{karta.quote}“</p>
             <p className="my-3 text-[14.5px] leading-relaxed text-[var(--v2-muted)]">{karta.rezultat}</p>
+            <div className="mb-3 flex flex-wrap gap-2">
+              <Iztegli src={karta.video} ime={`otziv-${key}.mp4`} nadpis="⬇️ Свали видеото" />
+            </div>
             <VzemiLink cel={`/otzivi#${karta.id}`} kod={kodZa(`/otzivi#${karta.id}`)} />
+            {podFaila(moyat ? podVideo(key, moyat) : null)}
+          </Karta>
+        ))}
+      </div>
+
+      <Podzaglavie id="otzivi">💬 Какво пишат клиентите</Podzaglavie>
+      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Истински съобщения от клиенти, със закрити имена. Сваляш снимката, пращаш я и под нея слагаш текста с твоя линк за среща.</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {OTZIVI.map((o) => (
+          <Karta key={o.id}>
+            <a href={o.snimka.src} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={o.snimka.src} alt={o.text} width={o.snimka.width} height={o.snimka.height} loading="lazy" className="h-auto w-full rounded-xl border border-[var(--v2-line)]" />
+            </a>
+            <p className="mt-3 text-[14px] text-[var(--v2-muted)]">
+              {o.etiket} · {o.kanal} · {o.data}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Iztegli src={o.snimka.src} ime={`otziv-${o.id}.${o.snimka.src.split(".").pop()}`} nadpis="⬇️ Свали снимката" />
+            </div>
+            {podFaila(moyat ? podSnimka(o.etiket, moyat) : null)}
           </Karta>
         ))}
       </div>

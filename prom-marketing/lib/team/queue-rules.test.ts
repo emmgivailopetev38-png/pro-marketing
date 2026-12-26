@@ -299,6 +299,15 @@ describe("бележките по картон", () => {
     expect(NOTES_ON_CARD).toBeGreaterThanOrEqual(100);
   });
 
+  it("бележка от афилиейт със снимки носи линка към тях; чужд адрес не минава", () => {
+    const id = "22222222-2222-4222-8222-222222222222";
+    const af = (url: unknown) => ({ contact_id: "a", activity_type: "afiliat", title: "📝 Бележка за бизнеса от афилиейт Мария", body: "Вижте менюто.\n📎 1 снимка", occurred_at: "2026-12-26T10:00:00Z", created_by: "Афилиейт Мария", metadata: { kind: "belezhka", note: "Вижте менюто.\n📎 1 снимка", url } });
+    expect(notesByContact([af(`https://promarketing.pw/afiliat/snimki/${id}`)]).get("a")?.[0]).toMatchObject({ body: "Вижте менюто.\n📎 1 снимка", by: "Афилиейт Мария", url: `https://promarketing.pw/afiliat/snimki/${id}` });
+    expect(notesByContact([af("https://zlo.example/afiliat/snimki/x")]).get("a")?.[0].url).toBeUndefined();
+    expect(notesByContact([af(undefined)]).get("a")?.[0].url).toBeUndefined();
+    expect(notesByContact([n("a", "2026-09-24T15:09:00Z", "обикновена")]).get("a")?.[0]).toEqual({ body: "обикновена", at: "2026-09-24T15:09:00Z", by: "Димитър" });
+  });
+
   it("бележка без текст носи заглавието си; съвсем празна не излиза", () => {
     const m = notesByContact([n("a", "2026-09-24T10:00:00Z", null, "Дейност: Салон"), n("a", "2026-09-24T09:00:00Z", "  ", "  ")]);
     expect(m.get("a")).toEqual([{ body: "Дейност: Салон", at: "2026-09-24T10:00:00Z", by: "Димитър" }]);

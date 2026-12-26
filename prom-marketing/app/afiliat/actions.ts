@@ -6,12 +6,14 @@ import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
 import { hashPassword, verifyPassword } from "@/lib/team/password";
 import { clientIp } from "@/lib/uebinar/capi";
-import { afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
+import { dobaviBelezhka } from "@/lib/afiliat/belezhki";
+import { CEL_SRESHTA, ETIKET_SRESHTA, afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
 import { imeOk, imeilOk, pole, telefon, type Sastoyanie } from "@/lib/afiliat/forma";
 import { nadLimit, nulirai } from "@/lib/afiliat/limiti";
-import { MIN_PAROLA, VHOD_BLOK_MIN, govoriliNa } from "@/lib/afiliat/rules";
+import { MAX_BELEZHKA, MAX_SNIMKI_NA_BELEZHKA, MIN_PAROLA, VHOD_BLOK_MIN, belezhkaGreshka, chistaBelezhka, eUuid, govoriliNa } from "@/lib/afiliat/rules";
 import { tgNovAfiliat } from "@/lib/afiliat/saobshtenia";
+import { zapochniSnimka, type ZapochnataSnimka } from "@/lib/afiliat/snimki";
 import { zapishiKlient } from "@/lib/afiliat/zapishi";
 
 const MIN = 60_000;
@@ -59,6 +61,7 @@ export async function registriraiSe(_: Sastoyanie | null, fd: FormData): Promise
   }
   const a = data as { id: string; password_hash: string };
   await sazdaiLink(a.id, "/", "Моят линк");
+  await sazdaiLink(a.id, CEL_SRESHTA, ETIKET_SRESHTA);
   await vlez(a);
   await tgNovAfiliat({ full_name: poleta.ime, city: poleta.grad, phone: t.phone });
   redirect("/afiliat");
@@ -128,8 +131,37 @@ export async function zapishi(_: Sastoyanie | null, fd: FormData): Promise<Sasto
   if (!r.ok) return greshka(r.greshka);
   revalidatePath("/afiliat", "layout");
   return r.sastoyanie === "priet"
-    ? { ok: true, saobshtenie: "Записан е. Екипът ни ще му се обади, а ти следиш статуса в „Моите клиенти“." }
+    ? { ok: true, saobshtenie: "Записан е. Екипът ни ще му се обади, а ти следиш статуса в „Моите клиенти“. Там добавяш и бележки за бизнеса му, щом научиш нещо ново." }
     : { ok: true, saobshtenie: "Този човек вече е при нас. Ивайло ще прегледа и ще ти пише." };
+}
+
+/** „📝 Добави бележка“ под клиент в „Моите клиенти“: какво още знае афилиейтът за бизнеса му. */
+export async function dobaviBelezhkaZaKlient(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const klientId = pole(fd, "klient", 40);
+  const suro = fd.get("tekst");
+  const tekst = chistaBelezhka(typeof suro === "string" ? suro.slice(0, MAX_BELEZHKA * 2) : "");
+  const greshka = (g: string): Sastoyanie => ({ greshka: g, poleta: { tekst } });
+  const a = await segashen();
+  if (!a) return greshka(IZTEKAL);
+  if (!eUuid(klientId)) return greshka(PAK);
+  const snimki = fd.getAll("snimka").filter((v): v is string => typeof v === "string" && eUuid(v)).slice(0, MAX_SNIMKI_NA_BELEZHKA);
+  const g = belezhkaGreshka(tekst, snimki.length);
+  if (g) return greshka(g);
+  if (nadLimit(`belezhka:${a.id}`, 20, 10 * MIN)) return greshka("Твърде много бележки наведнъж. Пробвай пак след 10 минути.");
+  const r = await dobaviBelezhka(a, klientId, tekst, snimki);
+  if (!r.ok) return greshka(r.greshka);
+  revalidatePath("/afiliat", "layout");
+  const kade = r.vKartona ? "Записана е. Екипът ни я вижда в картона на клиента." : r.chaka ? "Записана е. Ивайло ще я види, щом прегледа клиента." : "Записана е.";
+  const snimkite = r.izgubeniSnimki === 0 ? "" : r.izgubeniSnimki === 1 ? " Една от снимките не стигна до нас. Добави я с нова бележка." : ` ${r.izgubeniSnimki} от снимките не стигнаха до нас. Добави ги с нова бележка.`;
+  return { ok: true, saobshtenie: kade + snimkite };
+}
+
+/** Място за една снимка или скрийншот към бележка: връща подписан линк, файлът се качва от браузъра. */
+export async function zapochniSnimkaZaKlient(v: { klientId: string; mime: string; razmer: number }): Promise<ZapochnataSnimka> {
+  const a = await segashen();
+  if (!a) return { ok: false, greshka: IZTEKAL };
+  if (nadLimit(`snimka:${a.id}`, 30, 10 * MIN)) return { ok: false, greshka: "Твърде много снимки наведнъж. Пробвай пак след 10 минути." };
+  return zapochniSnimka(a, String(v?.klientId ?? ""), String(v?.mime ?? ""), Number(v?.razmer));
 }
 
 export async function novLink(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
