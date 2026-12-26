@@ -20,6 +20,8 @@ import {
 import { fromSofia, parseWhen, sofiaToday, speakDate } from "@/lib/voice/when";
 import { closeVoiceSession } from "@/lib/voice/quota";
 import { eNashAgent } from "@/lib/voice/nashi-agenti";
+import { ELI_AGENT_ID } from "@/lib/voice/auto-call";
+import { DEFAULT_PUBLIC_AGENT_ID } from "@/lib/voice/outbound";
 import { closeTreningSession } from "@/lib/trening/postcall";
 import { escapeHtml as esc } from "@/lib/text/escape";
 
@@ -32,6 +34,14 @@ export const dynamic = "force-dynamic";
  * номера на Ивайло — тогава взимаме казания на глас (виж inboundInfo).
  */
 const INBOUND_AGENT_ID = process.env.ELEVENLABS_INBOUND_AGENT_ID?.trim() || "agent_2801m616xhyeeqfa28asd3sg8v0x";
+
+/** Агентите, които самият код ползва (от env или по подразбиране), са наши и без да са в списъка. */
+const VINAGI_NASHI: string[] = [
+  INBOUND_AGENT_ID,
+  ELI_AGENT_ID,
+  process.env.ELEVENLABS_PUBLIC_AGENT_ID?.trim() || DEFAULT_PUBLIC_AGENT_ID,
+  process.env.ELEVENLABS_AGENT_ID?.trim() ?? "",
+].filter(Boolean);
 
 /**
  * POST /api/webhooks/elevenlabs — ElevenLabs ни казва какво е било казано.
@@ -95,7 +105,7 @@ export async function POST(request: Request) {
 
   // Webhook-ът е за цялото пространство в ElevenLabs: разговорите на агент, който не е наш,
   // не влизат в CRM-а. Без ELEVENLABS_NASHI_AGENTI — както досега (виж nashi-agenti.ts).
-  if (!eNashAgent(ev.agentId, process.env.ELEVENLABS_NASHI_AGENTI, INBOUND_AGENT_ID)) {
+  if (!eNashAgent(ev.agentId, process.env.ELEVENLABS_NASHI_AGENTI, ...VINAGI_NASHI)) {
     console.warn("[webhooks/elevenlabs] непознат агент, пропуснат:", ev.agentId, ev.conversationId);
     return NextResponse.json({ ok: true, ignored: true, reason: "unknown_agent" });
   }
