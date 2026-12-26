@@ -19,6 +19,7 @@ import {
 } from "@/lib/voice/postcall";
 import { fromSofia, parseWhen, sofiaToday, speakDate } from "@/lib/voice/when";
 import { closeVoiceSession } from "@/lib/voice/quota";
+import { eNashAgent } from "@/lib/voice/nashi-agenti";
 import { closeTreningSession } from "@/lib/trening/postcall";
 import { escapeHtml as esc } from "@/lib/text/escape";
 
@@ -90,6 +91,13 @@ export async function POST(request: Request) {
       console.error("[webhooks/elevenlabs] тренировка", error);
       return NextResponse.json({ error: "Неуспешен запис на тренировката." }, { status: 500 });
     }
+  }
+
+  // Webhook-ът е за цялото пространство в ElevenLabs: разговорите на агент, който не е наш,
+  // не влизат в CRM-а. Без ELEVENLABS_NASHI_AGENTI — както досега (виж nashi-agenti.ts).
+  if (!eNashAgent(ev.agentId, process.env.ELEVENLABS_NASHI_AGENTI, INBOUND_AGENT_ID)) {
+    console.warn("[webhooks/elevenlabs] непознат агент, пропуснат:", ev.agentId, ev.conversationId);
+    return NextResponse.json({ ok: true, ignored: true, reason: "unknown_agent" });
   }
 
   const inbound: InboundInfo | null = ev.agentId === INBOUND_AGENT_ID ? inboundInfo(ev) : null;

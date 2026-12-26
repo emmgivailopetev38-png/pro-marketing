@@ -25,6 +25,7 @@ const ALLOWED = [
   "supabase/migrations/20261215140000_partnyori.sql",
   "supabase/migrations/20261217150000_demo_zayavki.sql",
   "supabase/migrations/20261217170000_partnyor_ai_firmi.sql",
+  "supabase/migrations/20261226210000_prava_samo_za_sarvara.sql", // само revoke, не чете нищо
 ];
 
 /**

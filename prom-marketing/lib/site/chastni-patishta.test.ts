@@ -31,6 +31,11 @@ describe("частни пътища", () => {
     expect(eChastenPat("/dogovor/abcdefghjkmnpqrstuvwxyz2345")).toBe(true);
     expect(eChastenPat("/dogovori")).toBe(false);
   });
+  it("порталът на клиента и страницата за одобрение са тайни линкове", () => {
+    expect(eChastenPat("/klient/abcdefghjkmnpqrstuvwxyz2345")).toBe(true);
+    expect(eChastenPat("/pregled/abcdefghjkmnpqrstuvwxyz2345")).toBe(true);
+    expect(eChastenPat("/klienti")).toBe(false);
+  });
   it("публичните не са", () => {
     expect(eChastenPat("/")).toBe(false);
     expect(eChastenPat("/team")).toBe(false);
