@@ -204,6 +204,12 @@ export async function postMessage(input: {
   return { id: data.id as string, error: null, kind: t.kind, ref: t.ref };
 }
 
+/** Нишката на едно съобщение; null = няма такова. */
+export async function threadKeyOf(messageId: string): Promise<string | null> {
+  const { data } = await createServiceClient().from("team_messages").select("thread_key").eq("id", messageId).maybeSingle();
+  return (data as { thread_key: string } | null)?.thread_key ?? null;
+}
+
 export async function setClientVisible(messageId: string, visible: boolean): Promise<{ error: string | null }> {
   const sb = createServiceClient();
   const { error } = await sb.from("team_messages").update({ client_visible: visible }).eq("id", messageId);

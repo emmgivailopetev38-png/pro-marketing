@@ -10,6 +10,7 @@ import { MEETING_MSG_LABEL, dueKind, sentKindsFor, type MeetingMsgKind } from ".
 import { loadIvailoClaimsForPeople } from "./ivailo";
 import { sreshtaInfo } from "./sreshta-kontakt";
 import { zapisaOt } from "./sreshta-closer-rules";
+import { otkazSaobshtenie, otkazSreshta } from "./sreshti-dostap";
 import type { Produkt } from "@/lib/leads/produkt";
 import {
   changeMeetingNote,
@@ -128,6 +129,8 @@ export async function markMessageSent(args: {
   kind: MeetingMsgKind;
   text: string;
 }): Promise<{ ok: boolean; error?: string }> {
+  const otkaz = await otkazSaobshtenie(args.actor, args);
+  if (otkaz) return { ok: false, error: otkaz };
   const sb = createServiceClient();
   const nowIso = new Date().toISOString();
   let contactId = args.contactId;
@@ -194,6 +197,8 @@ export async function saveMeetingNote(args: {
 }): Promise<{ ok: boolean; error?: string; contactId?: string | null; note?: MeetingNote }> {
   const text = cleanMeetingNote(args.text);
   if (!text) return { ok: false, error: "Напиши бележката." };
+  const otkaz = await otkazSreshta(args.actor, args.bookingId);
+  if (otkaz) return { ok: false, error: otkaz };
   const sb = createServiceClient();
   const { data: b } = await sb
     .from("bookings")
@@ -262,6 +267,11 @@ export async function changeMeetingNoteByTeam(args: {
   if (!note) return { ok: false, error: "Бележката я няма — опресни страницата." };
   if (!mozheDaPromeniBelezhka(note, noteViewerOf(args.actor))) {
     return { ok: false, error: `Бележката е от ${note.by} — променят я авторът ѝ, мениджърът или Ивайло.` };
+  }
+  // Авторът си поправя своята; чужда бележка мениджърът пипа само по среща на екипа.
+  if (args.actor.kind === "member" && note.by_id !== args.actor.member.id && args.actor.member.role === "manager") {
+    const otkaz = await otkazSreshta(args.actor, args.bookingId);
+    if (otkaz) return { ok: false, error: otkaz };
   }
   const nowIso = new Date().toISOString();
   const r = changeMeetingNote(
@@ -365,6 +375,8 @@ export async function cancelMeetingByTeam(
   actor: TeamActor,
   bookingId: string
 ): Promise<{ ok: boolean; error?: string; whenIso?: string; name?: string; hasCard?: boolean }> {
+  const otkaz = await otkazSreshta(actor, bookingId);
+  if (otkaz) return { ok: false, error: otkaz };
   const sb = createServiceClient();
   const { data: b } = await sb
     .from("bookings")

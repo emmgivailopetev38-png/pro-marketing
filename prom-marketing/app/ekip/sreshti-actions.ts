@@ -5,6 +5,7 @@ import { updateBooking } from "@/lib/crm/repository";
 import { isLiveBooking } from "@/lib/crm/booking-status";
 import { requireTeamActor } from "@/lib/team/session";
 import { cancelMeetingByTeam, changeMeetingNoteByTeam, markMessageSent, saveMeetingNote } from "@/lib/team/sreshti";
+import { otkazSreshta } from "@/lib/team/sreshti-dostap";
 import { findContactByEmailOrPhone } from "@/lib/team/cancelled";
 import { handleNoShowBooking } from "@/lib/team/noshow";
 import { fmtSofia, sofiaLocalToIso } from "@/lib/team/time";
@@ -392,6 +393,8 @@ export async function meetingCallAction(_prev: EkipActionResult | null, formData
   const bookingId = String(formData.get("booking_id") ?? "").trim();
   const izhod = String(formData.get("izhod") ?? "").trim();
   if (!bookingId || !(ZVAN_IZHODI as readonly string[]).includes(izhod)) return { ok: false, error: "Непознат избор — опресни страницата." };
+  const otkaz = await otkazSreshta(actor, bookingId);
+  if (otkaz) return { ok: false, error: otkaz };
   const sb = createServiceClient();
   const { data: b } = await sb
     .from("bookings")

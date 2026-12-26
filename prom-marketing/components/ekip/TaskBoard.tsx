@@ -50,7 +50,7 @@ function dateBg(iso: string | null): string {
   return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("bg-BG", { day: "2-digit", month: "short" });
 }
 
-function TaskLine({ t, isOwner, assignees, showAssignee, threadHref }: { t: TaskRow; isOwner: boolean; assignees: AssigneeOption[]; showAssignee: boolean; threadHref: string }) {
+function TaskLine({ t, isOwner, assignees, showAssignee, threadHref, mozheKlient }: { t: TaskRow; isOwner: boolean; mozheKlient: boolean; assignees: AssigneeOption[]; showAssignee: boolean; threadHref: string }) {
   const [res, act] = useActionState(taskAction, null);
   const [edit, setEdit] = useState(false);
   const done = t.status === "done";
@@ -146,10 +146,12 @@ function TaskLine({ t, isOwner, assignees, showAssignee, threadHref }: { t: Task
               ))}
             </select>
           )}
-          <label className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
-            <input type="hidden" name="client_visible" value="0" />
-            <input type="checkbox" name="client_visible" value="1" defaultChecked={t.client_visible} /> клиентът я вижда
-          </label>
+          {mozheKlient && (
+            <label className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
+              <input type="hidden" name="client_visible" value="0" />
+              <input type="checkbox" name="client_visible" value="1" defaultChecked={t.client_visible} /> клиентът я вижда
+            </label>
+          )}
           <Submit tone="go">Запиши</Submit>
           {isOwner && (
             <button
@@ -179,6 +181,7 @@ export function TaskBoard({
   contactId,
   projectId,
   compact = false,
+  mozheKlient = isOwner,
 }: {
   board: Board;
   isOwner: boolean;
@@ -190,6 +193,8 @@ export function TaskBoard({
   contactId?: string;
   projectId?: string;
   compact?: boolean;
+  /** може ли да показва задача на клиента (mozheKlientskiZadachi) */
+  mozheKlient?: boolean;
 }) {
   const [res, act] = useActionState(taskAction, null);
   const [open, setOpen] = useState(!compact);
@@ -238,7 +243,7 @@ export function TaskBoard({
                   ))}
                 </select>
               )}
-              {(contactId || projectId) && (
+              {mozheKlient && (contactId || projectId) && (
                 <label className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
                   <input type="checkbox" name="client_visible" value="1" /> клиентът я вижда
                 </label>
@@ -270,7 +275,7 @@ export function TaskBoard({
             ) : (
               <ul className="space-y-2">
                 {list.map((t) => (
-                  <TaskLine key={t.id} t={t as TaskRow} isOwner={isOwner} assignees={assignees} showAssignee={showAssignee} threadHref={`${threadBase}?t=task:${t.id}`} />
+                  <TaskLine key={t.id} t={t as TaskRow} isOwner={isOwner} mozheKlient={mozheKlient} assignees={assignees} showAssignee={showAssignee} threadHref={`${threadBase}?t=task:${t.id}`} />
                 ))}
               </ul>
             )}

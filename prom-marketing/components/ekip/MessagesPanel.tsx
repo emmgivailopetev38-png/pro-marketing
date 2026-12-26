@@ -37,6 +37,7 @@ export function MessagesPanel({
   base,
   templates = [],
   contactId,
+  mozheKlient = true,
 }: {
   threads: ThreadSummary[];
   current: string | null;
@@ -47,6 +48,8 @@ export function MessagesPanel({
   /** готови текстове към клиента — само по картон */
   templates?: Array<{ id: string; label: string; text: string }>;
   contactId?: string | null;
+  /** може ли да показва и крие съобщения от клиента (mozheKlientskiSaobshtenia) */
+  mozheKlient?: boolean;
 }) {
   const [res, act] = useActionState(postMessageAction, null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -104,7 +107,7 @@ export function MessagesPanel({
                       {m.client_visible && !m.from_client && <span title="Клиентът го вижда"> · 👁</span>}
                     </p>
                     <p className="whitespace-pre-wrap">{m.body}</p>
-                    {isContact && !m.from_client && contactId && (
+                    {mozheKlient && isContact && !m.from_client && contactId && (
                       <form action={toggleClientVisibleAction} className="mt-1">
                         <input type="hidden" name="message_id" value={m.id} />
                         <input type="hidden" name="contact_id" value={contactId} />

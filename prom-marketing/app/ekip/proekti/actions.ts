@@ -2,6 +2,7 @@
 import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
+import { allowed } from "@/lib/team/nav";
 import { getTeamActor } from "@/lib/team/session";
 import { PROJECT_ACTIVITY } from "@/lib/team/projects";
 import { PROJECT_TASK_STATUSES, type ProjectTaskStatus } from "@/lib/crm/types";
@@ -53,6 +54,7 @@ export async function setTaskStatusAction(
 ): Promise<EkipActionResult> {
   const actor = await getTeamActor();
   if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
+  if (!allowed(actor, "proekti")) return { ok: false, error: "Нямаш достъп до проектите." };
   const taskId = str(formData.get("task_id"));
   const projectId = str(formData.get("project_id"));
   const status = str(formData.get("status")) as ProjectTaskStatus;
@@ -76,6 +78,7 @@ export async function setTaskStatusAction(
 export async function addTaskAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   const actor = await getTeamActor();
   if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
+  if (!allowed(actor, "proekti")) return { ok: false, error: "Нямаш достъп до проектите." };
   const projectId = str(formData.get("project_id"));
   const title = str(formData.get("title"));
   if (!projectId || !title) return { ok: false, error: "Напиши какво трябва да се свърши." };
@@ -105,6 +108,7 @@ export async function addTaskAction(_prev: EkipActionResult | null, formData: Fo
 export async function noteAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   const actor = await getTeamActor();
   if (!actor || eSamoNapomnyane(actor)) return { ok: false, error: "Влез отново." };
+  if (!allowed(actor, "proekti")) return { ok: false, error: "Нямаш достъп до проектите." };
   const projectId = str(formData.get("project_id"));
   const text = str(formData.get("note"));
   if (!projectId || !text) return { ok: false, error: "Празна бележка." };

@@ -1,9 +1,9 @@
 "use server";
-import { eSamoNapomnyane } from "@/lib/team/prava";
+import { eSamoNapomnyane, mozheKlientskiZadachi, mozheZadacha } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { isChecked } from "@/lib/form-data";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
-import { createTask, deleteTask, setTaskStatus, updateTask } from "@/lib/team/tasks";
+import { chiyaEZadachata, createTask, deleteTask, setTaskStatus, updateTask } from "@/lib/team/tasks";
 import { notifyTaskAssigned } from "@/lib/team/notify";
 import { getMemberById } from "@/lib/team/repository";
 import { TASK_PRIORITY_LABEL, clampDueForMember, defaultDueDate, isPriority } from "@/lib/team/tasks-rules";
@@ -39,6 +39,12 @@ async function actorOrNull(): Promise<TeamActor | null> {
   }
 }
 
+async function mozheDaPromeni(actor: TeamActor, taskId: string): Promise<boolean> {
+  if (actor.kind === "owner") return true;
+  const t = await chiyaEZadachata(taskId);
+  return !!t && mozheZadacha(actor, t);
+}
+
 export async function taskAction(_prev: EkipActionResult | null, formData: FormData): Promise<EkipActionResult> {
   const actor = await actorOrNull();
   if (!actor) return { ok: false, error: "Сесията е изтекла — влез отново." };
@@ -64,7 +70,7 @@ export async function taskAction(_prev: EkipActionResult | null, formData: FormD
         assignee_id: assigneeId,
         project_id: s(formData, "project_id") || null,
         contact_id: s(formData, "contact_id") || null,
-        client_visible: isChecked(formData, "client_visible"),
+        client_visible: mozheKlientskiZadachi(actor) && isChecked(formData, "client_visible"),
         created_by: actor.name,
       });
       if (res.error) return { ok: false, error: res.error };
@@ -96,6 +102,7 @@ export async function taskAction(_prev: EkipActionResult | null, formData: FormD
     case "reopen": {
       const id = s(formData, "task_id");
       if (!id) return { ok: false, error: "Липсва задача." };
+      if (!(await mozheDaPromeni(actor, id))) return { ok: false, error: "Задачата не е намерена" };
       const status = kind === "done" ? "done" : kind === "doing" ? "doing" : "todo";
       const res = await setTaskStatus({ id, status, actor: actor.name, actorMemberId: actor.member?.id ?? null });
       if (res.error) return { ok: false, error: res.error };
@@ -105,11 +112,12 @@ export async function taskAction(_prev: EkipActionResult | null, formData: FormD
     case "update": {
       const id = s(formData, "task_id");
       if (!id) return { ok: false, error: "Липсва задача." };
+      if (!(await mozheDaPromeni(actor, id))) return { ok: false, error: "Задачата не е намерена" };
       const patch: Parameters<typeof updateTask>[1] = {};
       if (formData.has("due_date")) patch.due_date = isOwner ? s(formData, "due_date") || defaultDueDate() : clampDueForMember(s(formData, "due_date"));
       if (formData.has("priority")) patch.priority = s(formData, "priority");
       // Картата праща скрито „0“ + отметка „1“ — `s()` виждаше само „0“ и отметката не оставаше.
-      if (formData.has("client_visible")) patch.client_visible = isChecked(formData, "client_visible");
+      if (mozheKlientskiZadachi(actor) && formData.has("client_visible")) patch.client_visible = isChecked(formData, "client_visible");
       if (isOwner && formData.has("assignee_id")) patch.assignee_id = s(formData, "assignee_id") || null;
       const res = await updateTask(id, patch);
       if (res.error) return { ok: false, error: res.error };
