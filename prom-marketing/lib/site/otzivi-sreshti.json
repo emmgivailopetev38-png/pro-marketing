@@ -43,7 +43,7 @@
   },
   {
    "kluch": "reakcii",
-   "ime": "Реакции на първа и втора среща",
+   "ime": "Реакции на среща",
    "broi": 12
   },
   {
@@ -975,7 +975,7 @@
   {
    "id": "krediten-konsultant-32-nevaroyatno",
    "grupa": "reakcii",
-   "etiket": "Кредитен консултант · преди да е клиент",
+   "etiket": "Кредитен консултант · преди да поръча системата",
    "vid": "reakcia",
    "sek": 37,
    "citati": [
@@ -990,7 +990,7 @@
   {
    "id": "krediten-konsultant-34-imame-sdelka",
    "grupa": "reakcii",
-   "etiket": "Кредитен консултант · преди да е клиент",
+   "etiket": "Кредитен консултант · преди да поръча системата",
    "vid": "reakcia",
    "sek": 55,
    "citati": [

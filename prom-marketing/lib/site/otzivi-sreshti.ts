@@ -185,14 +185,14 @@ function sabrano(tekst: string, link: string): string {
 export function tekstKlip(k: SreshtiKlip): string {
   const g = nameriGrupa(k.grupa);
   if (k.grupa === "reakcii") {
-    return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: как реагира човек на първа или втора среща с нас.`;
+    return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: как реагира човек на среща с нас.`;
   }
   return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: ${KOI[k.grupa] ?? otImeto(g)} разказва със свои думи.`;
 }
 
 export function tekstGrupa(g: SreshtiGrupa, broi = g.broi): string {
   if (g.kluch === "reakcii") {
-    return `Събрах ти ${broi} кратки видеа: как реагират хора на първа и втора среща с нас.`;
+    return `Събрах ти ${broi} кратки видеа: как реагират хора на среща с нас.`;
   }
   return `Събрах ти ${broi} кратки видеа от срещите ни ${SKOGO[g.kluch] ?? `с ${otImeto(g)}`}.`;
 }

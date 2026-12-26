@@ -123,7 +123,7 @@ describe("честността на клиповете (27.12.2026)", () => {
       expect(nameriKlip(id)).toMatchObject({ grupa: "reakcii", vid: "reakcia" });
       expect(klipoveNaGrupa("reakcii").map((k) => k.id)).toContain(id);
     }
-    expect(SRESHTI_GRUPI.find((g) => g.kluch === "reakcii")!.ime).toBe("Реакции на първа и втора среща");
+    expect(SRESHTI_GRUPI.find((g) => g.kluch === "reakcii")!.ime).toBe("Реакции на среща");
   });
 
   it("Топ 6: шест различни групи, начело строителят, без черния кадър на супермаркета", () => {
