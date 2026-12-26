@@ -26,13 +26,35 @@ export interface SreshtiKlip {
   etiket: string;
   vid: KlipVid;
   sek: number;
-  /** citati[0] е куката на клипа */
+  /** Репликите по реда им в клипа. ⚠️ Част от тях са на Ивайло: не показвай citati[0] направо, ползвай kuka(). */
   citati: string[];
+  /** Куката, когато citati[0] е реплика на Ивайло: дословно един от citati, казан от човека. */
+  kuka?: string;
+  /** Не се изрежда никъде, но прекият адрес и медията работят (стари линкове във Viber). */
+  skrit?: boolean;
 }
 
 export const SRESHTI_PAPKA: string = danni.papka;
 export const SRESHTI_GRUPI: SreshtiGrupa[] = danni.grupi;
-export const SRESHTI_KLIPOVE: SreshtiKlip[] = danni.klipove as SreshtiKlip[];
+/** Всички клипове, и скритите. Само за прекия адрес и медията. */
+export const SRESHTI_VSICHKI: SreshtiKlip[] = danni.klipove as SreshtiKlip[];
+/** Клиповете, които се изреждат (без скритите). */
+export const SRESHTI_KLIPOVE: SreshtiKlip[] = SRESHTI_VSICHKI.filter((k) => !k.skrit);
+/** Колко различни души говорят и колко от тях са клиенти или курсисти. */
+export const SRESHTI_HORA: { vsichki: number; klienti: number } = danni.hora;
+
+/** Началото на /otzivi/sreshti: шестима различни души, първи е клипът с най-силния резултат. */
+export const TOP_6: readonly string[] = [
+  "stroitel-00-otziv",
+  "krediten-konsultant-00-otziv",
+  "terapevt-02-300-hilyadi-gledania",
+  "platforma-05-moment-vizitki",
+  "kursist-magazini-01-tri-chasa",
+  "onlain-magazini-01-reklamite",
+];
+
+/** Станаха „реакции“ на 27.12.2026. На публичната /portfolio не са били и не влизат. */
+export const IZVAN_PORTFOLIO: ReadonlySet<string> = new Set(["krediten-konsultant-32-nevaroyatno", "krediten-konsultant-34-imame-sdelka"]);
 
 export const SRESHTI_SITE = "https://promarketing.pw";
 export const SRESHTI_PODPIS = "🌐 promarketing.pw";
@@ -48,16 +70,16 @@ export const VID_LABEL: Record<KlipVid, string> = {
 };
 
 export function nameriKlip(id: string): SreshtiKlip | undefined {
-  return SRESHTI_KLIPOVE.find((k) => k.id === id);
+  return SRESHTI_VSICHKI.find((k) => k.id === id);
 }
 
 export function nameriGrupa(kluch: string): SreshtiGrupa | undefined {
   return SRESHTI_GRUPI.find((g) => g.kluch === kluch);
 }
 
-/** Куката: първият цитат. */
+/** Куката: думи на човека, никога на Ивайло. */
 export function kuka(k: SreshtiKlip): string {
-  return k.citati[0] ?? "";
+  return k.kuka ?? k.citati[0] ?? "";
 }
 
 /** 81 → „1:21“ */
@@ -118,7 +140,7 @@ export function mediaFail(fail: string): { klip: SreshtiKlip; vid: MediaVid; pat
 
 /** Номерът на клипа в групата му (1, 2, …), за името на файла. */
 export function nomerVGrupata(k: SreshtiKlip): number {
-  return klipoveNaGrupa(k.grupa).findIndex((x) => x.id === k.id) + 1;
+  return klipoveNaGrupa(k.grupa, SRESHTI_VSICHKI).findIndex((x) => x.id === k.id) + 1;
 }
 
 /** „Отзив от среща · кредитен консултант 17.mp4“ */
@@ -127,7 +149,7 @@ export function imeZaSvalyane(k: SreshtiKlip): string {
   return `Отзив от среща · ${opis.charAt(0).toLowerCase()}${opis.slice(1)} ${nomerVGrupata(k)}.mp4`;
 }
 
-// ——— готовите съобщения (на „ти“, до 2 изречения, линкът на отделен ред, подписът) ———
+// ——— готовите съобщения (на „ти“, едно изречение, без въпрос накрая, линкът на отделен ред, подписът) ———
 
 /** Кой говори в клипа (за съобщението за един клип). */
 const KOI: Record<string, string> = {
@@ -163,25 +185,30 @@ function sabrano(tekst: string, link: string): string {
 export function tekstKlip(k: SreshtiKlip): string {
   const g = nameriGrupa(k.grupa);
   if (k.grupa === "reakcii") {
-    return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: как реагира човек, още преди да работим заедно. Какво ще кажеш, като го чуеш?`;
+    return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: как реагира човек на първа или втора среща с нас.`;
   }
-  return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: ${KOI[k.grupa] ?? otImeto(g)} разказва със свои думи. Какво ще кажеш, като го чуеш?`;
+  return `Пращам ти кратко видео от наша среща, ${k.sek} секунди: ${KOI[k.grupa] ?? otImeto(g)} разказва със свои думи.`;
 }
 
 export function tekstGrupa(g: SreshtiGrupa, broi = g.broi): string {
   if (g.kluch === "reakcii") {
-    return `Събрах ти ${broi} кратки видеа: как реагират хора на среща с нас, още преди да работим заедно. Кое ти направи най-силно впечатление?`;
+    return `Събрах ти ${broi} кратки видеа: как реагират хора на първа и втора среща с нас.`;
   }
-  return `Събрах ти ${broi} кратки видеа от срещите ни ${SKOGO[g.kluch] ?? `с ${otImeto(g)}`}. Кое ти направи най-силно впечатление?`;
+  return `Събрах ти ${broi} кратки видеа от срещите ни ${SKOGO[g.kluch] ?? `с ${otImeto(g)}`}.`;
 }
 
 export function tekstVsichki(broi = SRESHTI_KLIPOVE.length): string {
-  return `Събрах ти на едно място ${broi} кратки видеа от наши срещи с клиенти и курсисти. Кое от тях е най-близо до работата ти?`;
+  return `Събрах ти на едно място ${broi} кратки видеа от наши срещи с клиенти и курсисти.`;
 }
 
 export const saobshtenieKlip = (k: SreshtiKlip) => sabrano(tekstKlip(k), adresKlip(k.id));
 export const saobshtenieGrupa = (g: SreshtiGrupa, broi?: number) => sabrano(tekstGrupa(g, broi), adresGrupa(g.kluch));
 export const saobshtenieVsichki = (broi?: number) => sabrano(tekstVsichki(broi), adresVsichki());
+
+/** „14 души · 7 от тях клиенти и курсисти“: броят хора, не броят видеа. */
+export const RED_HORA = `${SRESHTI_HORA.vsichki} души · ${SRESHTI_HORA.klienti} от тях клиенти и курсисти`;
+/** Как са подбрани клиповете (публичната страница). */
+export const RED_PODBOR = "Записи от истински срещи. Гласът е променен и имената са скрити. Клиповете са подбрани от нас.";
 
 /** Честният ред под заглавието (публичните страници). */
 export const CHESTEN_RED = "Хората са без име и без лице, гласът им е променен. Думите са истински, от записи на срещите.";

@@ -32,7 +32,7 @@ import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
 import { VideoKarta } from "@/components/uspehi/VideoKarta";
 import { VideoSPlakat } from "@/components/media/VideoSPlakat";
 import { OTZIVI } from "@/lib/site/otzivi";
-import { patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
+import { IZVAN_PORTFOLIO, kuka, patKlip, patKorica, SRESHTI_KLIPOVE, type SreshtiKlip } from "@/lib/site/otzivi-sreshti";
 import { IVO, KATI, NELI_FIRMI, STROITEL, type Karta } from "@/lib/site/otzivi-videa";
 import { DEMOTA_3D } from "@/lib/site/demota3d";
 import { SISTEMI, VIDEA } from "@/lib/site/portfolio";
@@ -112,10 +112,11 @@ const NAVIGACIA = [
   ["#rabota", "Видеата"],
 ] as const;
 
-/** Цитатът на клип от срещите: първото изречение, а ако е недовършено, и второто. */
+/** Цитатът на клип от срещите: куката, а ако е недовършена, и следващото изречение (когато и то е на човека). */
 function citat(k: SreshtiKlip): string {
-  const [a = "", b = ""] = k.citati;
-  const t = /[,…]$/.test(a.trim()) || a.length < 45 ? `${a} ${b}`.trim() : a;
+  const a = kuka(k);
+  const b = k.citati[1] ?? "";
+  const t = k.kuka ? a : /[,…]$/.test(a.trim()) || a.length < 45 ? `${a} ${b}`.trim() : a;
   return t.length > 190 ? `${t.slice(0, 187).trimEnd()}…` : t;
 }
 
@@ -166,7 +167,7 @@ const Pokazatel = ({ etiket, chislo, pod, tekst }: { etiket?: string; chislo: Re
 export default function PortfolioPage() {
   const chisla = glavniChisla();
   const vDeistvie = SISTEMA_V_DEISTVIE.filter((v) => ["eli-zvani", "komanden-centar", "palen-otchet"].includes(v.slug));
-  const dumi = SRESHTI_KLIPOVE.filter((k) => k.vid === "otziv" || k.vid === "reakcia");
+  const dumi = SRESHTI_KLIPOVE.filter((k) => (k.vid === "otziv" || k.vid === "reakcia") && !IZVAN_PORTFOLIO.has(k.id));
   const maxMreja = Math.max(1, ...ORGANICHNI.po.map((p) => p.gledania));
 
   return (

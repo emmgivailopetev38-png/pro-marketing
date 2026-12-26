@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SRESHTI_KLIPOVE } from "@/lib/site/otzivi-sreshti";
+import { SRESHTI_KLIPOVE, SRESHTI_VSICHKI, TOP_6, kuka, nameriKlip } from "@/lib/site/otzivi-sreshti";
 import { ZAB, ZAB_TEKST } from "@/lib/site/otzivi-sreshti-zab";
 
 const h = vi.hoisted(() => ({
@@ -23,6 +23,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/site/otzivi-sreshti-media", () => ({
   nalichniKlipove: async () =>
     SRESHTI_KLIPOVE.filter((k) => !h.nalichni || h.nalichni.includes(k.id)).map((k) => ({ ...k, leko: true })),
+  nalichenKlip: async (id: string) => {
+    const k = nameriKlip(id);
+    return k && (!h.nalichni || h.nalichni.includes(id)) ? { ...k, leko: true } : null;
+  },
 }));
 vi.mock("@/lib/team/obuchenie-video", () => ({
   ekipVideoUrl: async (path: string, download?: string) => {
@@ -62,10 +66,10 @@ function chist(html: string) {
 }
 
 describe("/otzivi/sreshti", () => {
-  it("всички 70, по групи, без предварително теглене на видео, с честния ред и бутона за час", async () => {
+  it("Топ 6 и всички видими по групи, без предварително теглене на видео, с честния ред и бутона за час", async () => {
     const html = renderToStaticMarkup(await OtziviSreshtiPage());
-    expect(html.match(/<article id="/g)).toHaveLength(70);
-    expect(html.match(/<video /g)).toHaveLength(70);
+    expect(html.match(/<article id="/g)).toHaveLength(64);
+    expect(html.match(/<video /g)).toHaveLength(64 + 6);
     expect(html).not.toMatch(/autoplay|preload="(auto|metadata)"/i);
     expect(html.match(/preload="none"/g)).toHaveLength(70);
     expect(html).toContain('href="#g-terapevt"');
@@ -73,6 +77,11 @@ describe("/otzivi/sreshti", () => {
     expect(html).toContain('src="/otzivi-sreshti/krediten-konsultant-00-otziv.jpg"');
     expect(html).toContain('href="/booking?v=otzivi-sreshti"');
     expect(html).toContain("гласът им е променен");
+    // отгоре: броят хора, как са подбрани, строителят пръв, бутонът веднага след топа, после групите
+    const mesta = ["14 души · 7 от тях клиенти и курсисти", "Клиповете са подбрани от нас.", `media/${TOP_6[0]}.mp4`, "Запиши си безплатна консултация", 'href="#g-terapevt"', 'id="g-krediten-konsultant"'].map((t) => html.indexOf(t));
+    expect(mesta.every((m) => m > 0)).toBe(true);
+    expect(mesta).toEqual([...mesta].sort((a, b) => a - b));
+    for (const k of SRESHTI_VSICHKI.filter((x) => x.skrit)) expect(html, k.id).not.toContain(k.id);
     chist(html);
   });
 
@@ -86,6 +95,7 @@ describe("/otzivi/sreshti", () => {
     h.nalichni = [SRESHTI_KLIPOVE[0].id, SRESHTI_KLIPOVE[1].id];
     const html = renderToStaticMarkup(await OtziviSreshtiPage());
     expect(html.match(/<article id="/g)).toHaveLength(2);
+    expect(html.match(/<video /g)).toHaveLength(3); // единият е и в топа
   });
 });
 
@@ -101,6 +111,16 @@ describe("/otzivi/sreshti/<клип> и /grupa/<група>", () => {
     expect(String(m.description)).toContain(SRESHTI_KLIPOVE.find((k) => k.id === id)!.citati[0]);
     expect((m.openGraph?.images as Array<{ url: string }>)[0].url).toBe(`/otzivi-sreshti/${id}.jpg`);
     expect(generateStaticParams()).toHaveLength(70);
+  });
+
+  it("скрит клип: прекият адрес работи, картата във Viber носи думите на човека", async () => {
+    const id = "terapevt-05-posledovateli-bez-pari";
+    const params = Promise.resolve({ id });
+    expect(renderToStaticMarkup(await OtziviSreshtiKlipPage({ params }))).toContain(`/otzivi/sreshti/media/${id}.mp4`);
+    const k = nameriKlip(id)!;
+    const opis = String((await klipMeta({ params })).description);
+    expect(opis).toBe(`„${kuka(k)}“`);
+    expect(opis).not.toContain(k.citati[0]);
   });
 
   it("непознат клип или клип без файл → 404", async () => {

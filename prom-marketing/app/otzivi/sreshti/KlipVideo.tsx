@@ -5,14 +5,16 @@ import { useRef, useState } from "react";
  * Обложка → натискане → видео. До натискането не се тегли нищо от видеото
  * (preload="none", без poster), обложката е lazy картинка. Звукът тръгва само
  * от натискането на човека. Пуснатото видео спира другите на страницата.
+ * Има ли srcLeko, на телефон се пуска лекият файл (избира се при натискането).
  */
-export function KlipVideo({ src, korica, opis, eager = false }: { src: string; korica: string; opis: string; eager?: boolean }) {
+export function KlipVideo({ src, srcLeko, korica, opis, eager = false }: { src: string; srcLeko?: string; korica: string; opis: string; eager?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [pusnato, setPusnato] = useState(false);
 
   function pusni() {
     const v = ref.current;
     if (!v) return;
+    if (srcLeko && !pusnato && window.matchMedia("(max-width: 767px)").matches) v.src = srcLeko;
     setPusnato(true);
     void v.play().catch(() => {});
   }
