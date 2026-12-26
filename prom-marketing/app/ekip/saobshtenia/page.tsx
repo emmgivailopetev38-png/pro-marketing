@@ -4,6 +4,7 @@ import { actorKey, loadThread, loadThreads, markRead } from "@/lib/team/messages
 import { parseThreadKey } from "@/lib/team/messages-rules";
 import { templatesFor } from "@/lib/team/service-types";
 import { allowed, ekipNav } from "@/lib/team/nav";
+import { mozheKlientskiSaobshtenia } from "@/lib/team/prava";
 import { homeFor } from "@/lib/team/roles";
 import { createServiceClient } from "@/lib/supabase/service";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
@@ -42,7 +43,7 @@ export default async function SaobshteniaPage({ searchParams }: { searchParams: 
     <div className="mx-auto max-w-5xl pb-24">
       <EkipHeader name={actor.name} isOwner={actor.kind === "owner"} nav={nav.items} section="saobshtenia" unread={nav.unread} />
       <main className="px-4 py-4">
-        <MessagesPanel threads={threads} current={current} messages={messages} title={title} me={me} base="/ekip/saobshtenia" templates={templates} contactId={contactId} />
+        <MessagesPanel threads={threads} current={current} messages={messages} title={title} me={me} base="/ekip/saobshtenia" templates={templates} contactId={contactId} mozheKlient={mozheKlientskiSaobshtenia(actor)} />
       </main>
     </div>
   );

@@ -50,6 +50,14 @@ export function seesAnyMoney(v: Viewer): boolean {
   return v.kind === "owner" || !isKonsultant(v.member);
 }
 
+/**
+ * Сумата на клиентски проект (26.12.2026): парите са на ProMarketing, затова важи правилото за
+ * парите на нашата фирма: Ивайло и нашият мениджър.
+ */
+export function seesProjectMoney(v: Viewer): boolean {
+  return seesMoneyOf(v, { org: "promarketing" });
+}
+
 // ── Договорът с партньора: кой колко взима от една сделка ────────────────────
 
 export interface PartnerTerms {

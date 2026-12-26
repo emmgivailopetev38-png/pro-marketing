@@ -1,11 +1,7 @@
 import { Golos_Text, Literata, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 
-/**
- * Оферта за Таня Стойчева — Healthy Stop (магазин в Пловдив) + онлайн Healthy Looks Box.
- * Среща 22.10.2026 (Fathom 195162450): реклама за продажби, 450 € на месец.
- * Същите три шрифта като при Ваня — кирилицата е основното съдържание.
- */
+/** Страница с оферта: реклама за магазин за здравословни продукти. */
 const golos = Golos_Text({
   subsets: ["latin", "cyrillic"],
   display: "swap",

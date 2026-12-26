@@ -41,6 +41,7 @@ import { activeCloserIds, hangingForContact } from "@/lib/team/visyashti";
 import { canMarkOutcome, hangingWarning } from "@/lib/team/visyashti-rules";
 import { isKonsultant } from "@/lib/team/types";
 import { pravoNa } from "@/lib/team/prava";
+import { kartonZaEkipa } from "@/lib/team/za-ekipa";
 import { pratiNaUebinaraSega } from "@/lib/team/prati-na-uebinara";
 import { bookedByZaZapis } from "@/lib/team/sreshti-filtar-rules";
 import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
@@ -138,6 +139,11 @@ export async function pratiNaUebinaraAction(_prev: EkipActionResult | null, form
   if (zabrana) return { ok: false, error: zabrana };
   const contactId = str(formData, "contact_id");
   if (!/^[0-9a-f-]{36}$/i.test(contactId)) return { ok: false, error: "Невалиден картон" };
+  if (actor.kind === "member") {
+    const sb = createServiceClient();
+    const { data: k } = await sb.from("contacts").select("source").eq("id", contactId).maybeSingle();
+    if (!k || !(await kartonZaEkipa(contactId, k.source, sb, true))) return { ok: false, error: "Картонът не е намерен" };
+  }
   const r = await pratiNaUebinaraSega({
     contactId,
     actorName: actor.name,
@@ -179,10 +185,12 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
   // Скорост (24.12.2026): картонът и броят на досегашните опити се четат заедно, не един след друг.
   const broiOpiti = ["no_answer", "callback", "talked", "will_call"].includes(action);
   const [{ data: c }, opitiPredi] = await Promise.all([
-    sb.from("contacts").select("id, full_name, email, phone, stage, business, owner_id").eq("id", contactId).maybeSingle(),
+    sb.from("contacts").select("id, full_name, email, phone, stage, business, owner_id, source").eq("id", contactId).maybeSingle(),
     broiOpiti ? opitiDosega(sb, contactId) : Promise.resolve(0),
   ]);
   if (!c) return { ok: false, error: "Картонът не е намерен" };
+  // Личен картон на Ивайло: като несъществуващ. Без кеша, за да мине и току-що даденият на екипа.
+  if (actor.kind === "member" && !(await kartonZaEkipa(contactId, c.source, sb, true))) return { ok: false, error: "Картонът не е намерен" };
 
   const stage = (c.stage ?? "lead") as ContactStage;
   // Затворен картон („не се интересува“, „спираме да звъним“), чийто човек се

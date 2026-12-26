@@ -1,9 +1,10 @@
 "use server";
 import { eSamoNapomnyane } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
-import { requireTeamActor } from "@/lib/team/session";
+import { allowed } from "@/lib/team/nav";
+import { requireTeamActor, type TeamActor } from "@/lib/team/session";
 import { buildSchema, describeIssues } from "@/lib/oferti/schema";
-import { buildOffer, sendOffer } from "@/lib/oferti/repository";
+import { buildOffer, getOffer, sendOffer } from "@/lib/oferti/repository";
 import { SELLERS, type SellerKey } from "@/lib/oferti/katalog";
 import { shortSummary } from "@/lib/oferti/view";
 import type { BuilderState } from "@/lib/oferti/builder-types";
@@ -13,10 +14,17 @@ function sellerOf(actor: Awaited<ReturnType<typeof requireTeamActor>>): SellerKe
   return "ivailo";
 }
 
+/** Член работи само със своите оферти; за чужда отговорът е като за несъществуваща. */
+async function negova(actor: TeamActor, offerId: string): Promise<boolean> {
+  if (actor.kind === "owner") return true;
+  return (await getOffer(offerId))?.owner_id === actor.member.id;
+}
+
 /** Оферта от човек от екипа: от негово име, без отстъпка и без игра с ДДС — това е на Ивайло. */
 export async function ekipBuildOfferAction(_prev: BuilderState, formData: FormData): Promise<BuilderState> {
   const actor = await requireTeamActor();
   if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
+  if (!allowed(actor, "oferti")) return { ok: false, error: "Нямаш достъп до офертите." };
   let raw: unknown = null;
   try {
     raw = JSON.parse(String(formData.get("payload") ?? "{}"));
@@ -25,6 +33,7 @@ export async function ekipBuildOfferAction(_prev: BuilderState, formData: FormDa
   }
   const parsed = buildSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: `Невалидни данни — ${describeIssues(parsed.error.issues, raw).join("; ")}` };
+  if (parsed.data.id && !(await negova(actor, parsed.data.id))) return { ok: false, error: "няма такава оферта" };
   const seller = sellerOf(actor);
   const input = actor.kind === "owner" ? parsed.data : { ...parsed.data, discount: undefined, discount_note: undefined, vat_mode: undefined, seller };
   const r = await buildOffer(
@@ -41,8 +50,10 @@ export async function ekipBuildOfferAction(_prev: BuilderState, formData: FormDa
 export async function ekipSendOfferAction(_prev: BuilderState, formData: FormData): Promise<BuilderState> {
   const actor = await requireTeamActor();
   if (eSamoNapomnyane(actor)) return { ok: false, error: "Профилът ти е само за напомнянията за уебинара." };
+  if (!allowed(actor, "oferti")) return { ok: false, error: "Нямаш достъп до офертите." };
   const id = String(formData.get("id") ?? "").trim();
   if (!id) return { ok: false, error: "липсва офертата" };
+  if (!(await negova(actor, id))) return { ok: false, error: "няма такава оферта" };
   const to = String(formData.get("to") ?? "").trim() || undefined;
   const text = String(formData.get("text") ?? "").trim() || undefined;
   const cc = String(formData.get("cc") ?? "").trim() || undefined;

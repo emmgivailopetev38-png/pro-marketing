@@ -5,35 +5,35 @@ describe("phoneVariants", () => {
   it("свързва националния и международния запис на един и същ номер", () => {
     // Точният случай от 24.08.2026: Юри Александров влезе през Meta и през
     // попъпа на сайта в рамките на 9 секунди и си направи два картона.
-    const otMeta = phoneVariants("+359892036709");
-    const otPopup = phoneVariants("0892036709");
+    const otMeta = phoneVariants("+359888000008");
+    const otPopup = phoneVariants("0888000008");
 
-    expect(otMeta).toContain("0892036709");
-    expect(otPopup).toContain("+359892036709");
+    expect(otMeta).toContain("0888000008");
+    expect(otPopup).toContain("+359888000008");
     expect(otMeta.some((v) => otPopup.includes(v))).toBe(true);
   });
 
   it("не се влияе от интервали и тирета", () => {
-    expect(phoneVariants("+359 892 036 709")).toContain("+359892036709");
-    expect(phoneVariants("089-203-6709")).toContain("+359892036709");
+    expect(phoneVariants("+359 888 000 008")).toContain("+359888000008");
+    expect(phoneVariants("088-800-0008")).toContain("+359888000008");
   });
 
   it("винаги връща и суровия запис, за да съвпадне с вече записаното", () => {
-    expect(phoneVariants("0892036709")).toContain("0892036709");
-    expect(phoneVariants("+359892036709")).toContain("+359892036709");
+    expect(phoneVariants("0888000008")).toContain("0888000008");
+    expect(phoneVariants("+359888000008")).toContain("+359888000008");
   });
 
   it("не слепва два различни номера", () => {
-    const a = phoneVariants("+359892036709");
-    const b = phoneVariants("+359884601508");
+    const a = phoneVariants("+359888000008");
+    const b = phoneVariants("+359888000009");
     expect(a.some((v) => b.includes(v))).toBe(false);
   });
 
   it("оставя чуждите номера на мира", () => {
     // Елизабета е с британски номер — да не се превърне в български.
-    const uk = phoneVariants("+447488266531");
-    expect(uk).toContain("+447488266531");
-    expect(uk.some((v) => v === "+359447488266531")).toBe(false);
+    const uk = phoneVariants("+447700900123");
+    expect(uk).toContain("+447700900123");
+    expect(uk.some((v) => v === "+359447700900123")).toBe(false);
   });
 
   it("издържа на празен и безсмислен вход", () => {

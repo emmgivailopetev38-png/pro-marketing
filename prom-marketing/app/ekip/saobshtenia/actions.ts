@@ -1,8 +1,8 @@
 "use server";
-import { eSamoNapomnyane } from "@/lib/team/prava";
+import { eSamoNapomnyane, mozheKlientskiSaobshtenia } from "@/lib/team/prava";
 import { revalidatePath } from "next/cache";
 import { requireTeamActor, type TeamActor } from "@/lib/team/session";
-import { actorKey, markRead, participants, postMessage, setClientVisible, threadAllowed } from "@/lib/team/messages";
+import { actorKey, markRead, participants, postMessage, setClientVisible, threadAllowed, threadKeyOf } from "@/lib/team/messages";
 import { isThreadKind, parseMentions, parseThreadKey, recipientsOf } from "@/lib/team/messages-rules";
 import { notifyMessage } from "@/lib/team/notify";
 import type { EkipActionResult } from "@/lib/team/types";
@@ -74,7 +74,11 @@ export async function toggleClientVisibleAction(formData: FormData): Promise<voi
   if (!actor) return;
   const id = s(formData, "message_id");
   const visible = s(formData, "visible") === "1";
-  if (id) await setClientVisible(id, visible);
+  if (!id || !mozheKlientskiSaobshtenia(actor)) return;
+  // Нишката идва от базата, не от формата: само по картон и само ако човекът я вижда.
+  const key = await threadKeyOf(id);
+  if (!key || parseThreadKey(key).kind !== "contact" || !(await threadAllowed(actor, key))) return;
+  await setClientVisible(id, visible);
   const contactId = s(formData, "contact_id");
   if (contactId) revalidatePath(`/admin/clients/${contactId}`);
   revalidatePath("/ekip/saobshtenia");

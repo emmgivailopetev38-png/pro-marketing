@@ -9,6 +9,7 @@ import { STRATEGIA, UEBINAR } from "./uebinar-strategia";
 import { tbiTable } from "@/lib/tbi";
 import { TEAM_ROLE_SHORT } from "./types";
 import type { TeamActor } from "./session";
+import { eZaEkipa, izklyucheniyaNaEkipa } from "./za-ekipa";
 import { quickQuestion, wantsNumbers } from "./asistent-rules";
 
 /**
@@ -55,22 +56,29 @@ function knowledge(): string {
   ].join("\n\n");
 }
 
-/** Лийд по телефон или име (без личните контакти на Ивайло). */
-async function lookupLeads(question: string): Promise<string | null> {
+/** Лийд по телефон или име. Човек от екипа намира само картоните на екипа, както в търсачката (queue.ts, searchLeads). */
+async function lookupLeads(question: string, actor: TeamActor): Promise<string | null> {
   const sb = createServiceClient();
   const digits = question.replace(/[^\d+]/g, " ").split(/\s+/).find((t) => t.replace(/\D/g, "").length >= 7);
   type C = { id: string; full_name: string | null; phone: string | null; company: string | null; business: string | null; stage: string; next_followup_at: string | null; source: string | null };
   let found: C[] = [];
   const cols = "id, full_name, phone, company, business, stage, next_followup_at, source";
+  const chlen = actor.kind === "member";
+  // За член се четат повече редове: скритите се махат после и не бива да изместят неговите.
+  const tarsi = () => (chlen ? sb.from("contacts").select(cols).limit(50) : sb.from("contacts").select(cols).not("source", "in", "(hermes,manual)").limit(3));
   if (digits) {
-    const { data } = await sb.from("contacts").select(cols).in("phone", phoneVariants(digits)).not("source", "in", "(hermes,manual)").limit(3);
+    const { data } = await tarsi().in("phone", phoneVariants(digits));
     found = (data ?? []) as C[];
   } else {
     const m = /(?:лийд|клиент|човек|картон|за)\s+([А-ЯA-Z][\p{L}-]+(?:\s+[А-ЯA-Z][\p{L}-]+)?)/u.exec(question);
     if (m) {
-      const { data } = await sb.from("contacts").select(cols).ilike("full_name", `%${m[1].trim()}%`).not("source", "in", "(hermes,manual)").limit(3);
+      const { data } = await tarsi().ilike("full_name", `%${m[1].trim()}%`);
       found = (data ?? []) as C[];
     }
+  }
+  if (chlen && found.length > 0) {
+    const reklamni = await izklyucheniyaNaEkipa(sb);
+    found = found.filter((c) => eZaEkipa(c, reklamni)).slice(0, 3);
   }
   if (found.length === 0) return null;
   const { data: acts } = await sb
@@ -112,7 +120,7 @@ export interface ChatTurn {
 export async function asistentPrompt(actor: TeamActor, turns: ChatTurn[]): Promise<{ system: string; user: string }> {
   const last = turns.filter((t) => t.role === "user").at(-1)?.text ?? "";
   // Числата се четат от CRM-а (няколко секунди) само когато въпросът е за тях.
-  const [nums, lead] = await Promise.all([wantsNumbers(last) ? myNumbers(actor) : "", lookupLeads(last).catch(() => null)]);
+  const [nums, lead] = await Promise.all([wantsNumbers(last) ? myNumbers(actor) : "", lookupLeads(last, actor).catch(() => null)]);
   const who = actor.kind === "member" ? `${actor.member.full_name} (${TEAM_ROLE_SHORT[actor.member.role]})` : "Ивайло (собственикът)";
   const system = [
     `Ти си AI асистентът в CRM-а на ProMarketing (Ивайло Петев, AI маркетинг и автоматизации). Говориш с ${who} от екипа по продажбите.`,

@@ -1,12 +1,7 @@
 import { Golos_Text, Unbounded, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 
-/**
- * Оферта за Соня Кузманова — „Омега Профит Груп“ ЕООД, счетоводна кантора, Пловдив (02.11.2026).
- * След инсталацията на Claude в кантората (Fathom 885086400): три AI кол агента на промоционална цена
- * 600 € без ДДС (решено от Ивайло) + по желание еднократно: реклама на имота в с. Батово — 200 € без ДДС.
- * Заглавията са с Unbounded, текстът — Golos, числата — JetBrains Mono (същият стил като /oferta/andreya).
- */
+/** Страница с оферта: AI кол агенти за счетоводна кантора. */
 const golos = Golos_Text({
   subsets: ["latin", "cyrillic"],
   display: "swap",
