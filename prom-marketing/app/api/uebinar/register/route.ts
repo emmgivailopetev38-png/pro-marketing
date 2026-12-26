@@ -16,6 +16,7 @@ import { notifyTeamNewLead } from "@/lib/team/notify";
 import { LEAD_OFFERS } from "@/lib/leads/lead-offers";
 import { vednagaSledZapisvane } from "@/lib/uebinar/izprashtane";
 import { eBot } from "@/lib/uebinar/zapis";
+import { confirmationAllowed } from "@/lib/security/form-guard";
 import { zapishiZaIzdanieto } from "@/lib/uebinar/zapisvane";
 
 export const dynamic = "force-dynamic";
@@ -167,10 +168,19 @@ export async function POST(request: Request) {
     createdBy: "website",
     body: `Дата: ${NA_ZHIVO.dateLabel}${NA_ZHIVO.dateConfirmed ? "" : " (предварителна)"} · съгласие за напомняния по Viber, SMS и имейл: да`,
   });
+  // Потвърждението (писмо и SMS) минава през общата преграда на формите: веднъж на адрес
+  // на денонощие и таван на час. Таванът е 60, защото в пика на рекламата е имало 25 на час.
+  const potvardi = async () => {
+    if (!(await confirmationAllowed(supabase, "uebinar_registration", d.email, { perRoutePerHour: 60 }))) {
+      console.warn("[uebinar/register] потвърждението е спряно от тавана", contactId);
+      return;
+    }
+    await vednagaSledZapisvane(contactId);
+  };
   if (zapis.already) {
     after(async () => {
       try {
-        await vednagaSledZapisvane(contactId);
+        await potvardi();
       } catch (e) {
         console.error("[uebinar/register] vednaga (povtorno)", e instanceof Error ? e.message : e);
       }
@@ -185,7 +195,7 @@ export async function POST(request: Request) {
   // (писмо №1) и SMS-ът при записване тръгват още сега, след отговора; кронът е резервата.
   after(async () => {
     try {
-      await vednagaSledZapisvane(contactId);
+      await potvardi();
     } catch (e) {
       console.error("[uebinar/register] vednaga", e instanceof Error ? e.message : e);
     }

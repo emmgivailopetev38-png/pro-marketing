@@ -97,11 +97,21 @@ async function fetchLeadDetail(leadgenId: string, pageAccessToken: string): Prom
 // `pageId` = страницата на лийда (entry.id). Наша страница (Pro Marketing LTD,
 // Ивайло Петев AI — lib/meta/pages.ts) → лийдът се чете с НЕЙНИЯ page токен:
 // с чуждия Meta отказва „(#10) … insufficient privileges on the page“ и лийдът
-// се губеше. Непозната/липсваща → както досега, с токена на META_PAGE_ID.
-async function processLead(leadgenId: string, formId: string | null, pageId: string | null) {
+// се губеше. Липсваща → както досега, с токена на META_PAGE_ID. Непозната (нито наша,
+// нито партньорска) → не се чете и не влиза при екипа; остава само ред в automation_events.
+async function processLead(leadgenId: string, formId: string | null, pageId: string | null): Promise<LeadResult> {
   const tokenPage = stranicaZaToken(pageId, META_PAGE_ID);
-  if (pageId && tokenPage !== pageId) {
-    console.error(`[meta-leads] непозната страница ${pageId} — лийдът ${leadgenId} се чете с токена на ${tokenPage}`);
+  const dadena = pageId?.trim();
+  if (dadena && tokenPage !== dadena) {
+    console.error(`[meta-leads] непозната страница ${dadena} — лийдът ${leadgenId} не се чете`);
+    await recordAutomationEvent({
+      event_type: "meta_nepoznata_stranica",
+      status: "skipped",
+      summary: `непозната страница ${dadena} · лийд ${leadgenId}`,
+      detail: { leadgen_id: leadgenId, page_id: dadena, form_id: formId },
+      idempotency_key: `meta_nepoznata_stranica:${leadgenId}`,
+    }).catch(() => {});
+    return { ok: true, leadgen_id: leadgenId, skipped: "unknown_page" };
   }
   // Конфигурираният токен е СИСТЕМЕН; Graph иска page токен за лийдовете.
   const tok = await getPageAccessToken(tokenPage);
@@ -382,7 +392,8 @@ ${offer ? `<tr><td style="padding:4px 12px 4px 0;color:#777;">Поиска:</td>
 // страница, лийдът се чете от Graph и се POST-ва в партньорския /api/leads.
 // Следа остава само в automation_events (event_type `meta_partner_forward`);
 // ключът `meta_partner_forward:<leadgen_id>` пази от двойно препращане, ако
-// Meta прати същото събитие пак.
+// Meta прати същото събитие пак. Име и телефон в следата НЕ се пишат: човекът се
+// намира при партньора по partner_contact_id.
 type LeadResult = {
   ok: boolean;
   error?: string;
@@ -425,13 +436,13 @@ async function processPartnerLead(leadgenId: string, partner: PartnerForward): P
 
   const r = await forwardLead(partner, detail, { pageToken: tok.token });
   if (!r.ok) {
-    return fail(r.error ?? "forward_failed", { status: r.status, full_name: r.body.full_name || null });
+    return fail(r.error ?? "forward_failed", { status: r.status });
   }
   await recordAutomationEvent({
     event_type: "meta_partner_forward",
     status: "success",
     summary:
-      `${partner.label} · ${r.body.full_name || "без име"} · ${r.body.phone || "без телефон"} → ${partner.url}` +
+      `${partner.label} · лийд ${leadgenId} → ${partner.url}` +
       (r.duplicate ? " · дубликат при партньора" : ""),
     detail: {
       leadgen_id: leadgenId,
@@ -439,7 +450,6 @@ async function processPartnerLead(leadgenId: string, partner: PartnerForward): P
       form_id: detail.form_id ?? null,
       ad_name: detail.ad_name ?? null,
       campaign_name: detail.campaign_name ?? null,
-      full_name: r.body.full_name || null,
       received_at: r.body.received_at ?? null,
       partner_contact_id: r.contact_id ?? null,
       partner_deal_id: r.deal_id ?? null,
@@ -511,7 +521,7 @@ export async function POST(request: Request) {
   for (const entry of body.entry ?? []) {
     // entry.id е страницата. Наша (Pro Marketing LTD, Ивайло Петев AI) → в нашия CRM,
     // прочетен със собствения ѝ токен (processLead). Партньорска (в META_PARTNER_FORWARD)
-    // → в системата на клиента. Непозната → по стария път (нищо не се променя).
+    // → в системата на клиента. Непозната → само ред „непозната страница“.
     const pageId = entry.id ?? changePageId(entry);
     const partner = pageId && pageId !== META_PAGE_ID ? partnerForPage(pageId) : null;
     for (const change of entry.changes ?? []) {

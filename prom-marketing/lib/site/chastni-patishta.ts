@@ -3,9 +3,10 @@
    Pixel, Google tag, PostHog, Vercel Analytics) — иначе ключът и всичко на
    екрана отиват в чужди табла, които вижда и екипът. От 22.12.2026 и „Пулс“
    (/puls, заедно с демото) — приложението на собственика. От 24.12.2026 и
-   /dogovor/<token> — договорът на клиента (таен линк, данни на страните). */
+   /dogovor/<token> — договорът на клиента (таен линк, данни на страните). От 26.12.2026 и порталът
+   на клиента /klient/<token> и страницата за одобрение /pregled/<ключ>. */
 
-export const CHASTNI_PREFIKSI = ["/partnyor", "/t", "/afiliat", "/puls", "/dogovor"] as const;
+export const CHASTNI_PREFIKSI = ["/partnyor", "/t", "/afiliat", "/puls", "/dogovor", "/klient", "/pregled"] as const;
 
 export function eChastenPat(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
