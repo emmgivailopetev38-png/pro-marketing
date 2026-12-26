@@ -104,6 +104,8 @@ export async function zakachiSnimki(sb: Sb, belezhkaId: string, ids: readonly st
 export interface BelezhkaSasSnimki {
   id: string;
   afiliat_id: string;
+  /** картонът на клиента в CRM-а; null = още го няма */
+  contact_id: string | null;
   tekst: string;
   v_kartona: boolean;
   created_at: string;
@@ -125,13 +127,13 @@ export async function belezhkaSasSnimki(belezhkaId: string): Promise<BelezhkaSas
   const b = data as { id: string; afiliat_id: string; klient_id: string; tekst: string; v_kartona: boolean; created_at: string } | null;
   if (!b) return null;
   const [{ data: k }, { data: a }, snimki] = await Promise.all([
-    sb.from("afiliat_klienti").select("person, company, kak").eq("id", b.klient_id).maybeSingle(),
+    sb.from("afiliat_klienti").select("person, company, kak, contact_id").eq("id", b.klient_id).maybeSingle(),
     sb.from("afiliati").select("full_name, city").eq("id", b.afiliat_id).maybeSingle(),
     snimkiPoBelezhka(sb, [b.id]),
   ]);
-  const kl = k as { person: string; company: string | null; kak: Kak } | null;
+  const kl = k as { person: string; company: string | null; kak: Kak; contact_id: string | null } | null;
   const af = a as { full_name: string; city: string | null } | null;
-  return { id: b.id, afiliat_id: b.afiliat_id, tekst: b.tekst, v_kartona: b.v_kartona, created_at: b.created_at, klient: kl?.person ?? "", firma: kl?.company ?? null, kak: kl?.kak === "forma" ? "forma" : "link", afiliat: af?.full_name ?? "", grad: af?.city ?? null, snimki: snimki.get(b.id) ?? [] };
+  return { id: b.id, afiliat_id: b.afiliat_id, contact_id: kl?.contact_id ?? null, tekst: b.tekst, v_kartona: b.v_kartona, created_at: b.created_at, klient: kl?.person ?? "", firma: kl?.company ?? null, kak: kl?.kak === "forma" ? "forma" : "link", afiliat: af?.full_name ?? "", grad: af?.city ?? null, snimki: snimki.get(b.id) ?? [] };
 }
 
 /** Колко снимки има към всяка от бележките. */

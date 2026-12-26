@@ -5,6 +5,7 @@ import { Glava, Karta } from "@/components/afiliat/Rama";
 import { segashen } from "@/lib/afiliat/baza";
 import { broiSnimki, dataSofia, kratkoIme } from "@/lib/afiliat/rules";
 import { belezhkaSasSnimki } from "@/lib/afiliat/snimki";
+import { partnerContactScope } from "@/lib/team/messages";
 import { getTeamActor } from "@/lib/team/session";
 
 /* /afiliat/snimki/<бележка> · снимките и скрийншотите към една бележка за бизнеса (26.12.2026).
@@ -45,7 +46,9 @@ export default async function SnimkiKamBelezhka({ params }: Props) {
   }
   const b = await belezhkaSasSnimki(id);
   if (!b) notFound();
-  const otEkipa = ekip?.kind === "owner" || (ekip?.kind === "member" && b.v_kartona);
+  // Човек от външна фирма вижда само клиентите от своя обхват; за нашите обхватът е null.
+  const obhvat = ekip?.kind === "member" && b.v_kartona ? await partnerContactScope(ekip) : null;
+  const otEkipa = ekip?.kind === "owner" || (ekip?.kind === "member" && b.v_kartona && (obhvat === null || (!!b.contact_id && obhvat.has(b.contact_id))));
   if (!otEkipa && a?.id !== b.afiliat_id) notFound();
   // Афилиейтът вижда клиента както в „Моите клиенти“: дошлият през линк е само „Иван П.“, без фирма.
   const skrit = !otEkipa && b.kak === "link";

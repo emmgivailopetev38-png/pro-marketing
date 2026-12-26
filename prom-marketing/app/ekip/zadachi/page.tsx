@@ -4,6 +4,7 @@ import { loadTasksFor } from "@/lib/team/tasks";
 import { boardCounts } from "@/lib/team/tasks-rules";
 import { listActiveMembers } from "@/lib/team/repository";
 import { allowed, ekipNav } from "@/lib/team/nav";
+import { mozheKlientskiZadachi } from "@/lib/team/prava";
 import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { TaskBoard } from "@/components/ekip/TaskBoard";
@@ -34,7 +35,7 @@ export default async function ZadachiPage() {
           Всяка задача, която отметнеш, оставя следа в картона на клиента с твоето име. Ако нещо не е ясно — „💬“ до задачата
           отваря разговор по нея.
         </p>
-        <TaskBoard board={board} isOwner={isOwner} assignees={members.map((m) => ({ id: m.id, name: m.full_name }))} showAssignee={isOwner} />
+        <TaskBoard board={board} isOwner={isOwner} assignees={members.map((m) => ({ id: m.id, name: m.full_name }))} showAssignee={isOwner} mozheKlient={mozheKlientskiZadachi(actor)} />
       </main>
     </div>
   );

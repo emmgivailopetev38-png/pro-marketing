@@ -232,6 +232,15 @@ export async function setTaskStatus(args: {
   return { error: null, task: { ...(t as TaskRow), status: args.status } };
 }
 
+/** Чия е задачата: изпълнителят ѝ и човекът на проекта. null = няма такава. */
+export async function chiyaEZadachata(id: string): Promise<{ assignee_id: string | null; project_owner_id: string | null } | null> {
+  const sb = createServiceClient();
+  const { data: t } = await sb.from("project_tasks").select("assignee_id, project_id").eq("id", id).maybeSingle();
+  if (!t) return null;
+  const { data: p } = t.project_id ? await sb.from("projects").select("owner_id").eq("id", t.project_id).maybeSingle() : { data: null };
+  return { assignee_id: (t.assignee_id as string | null) ?? null, project_owner_id: (p?.owner_id as string | null) ?? null };
+}
+
 export async function updateTask(
   id: string,
   patch: Partial<{

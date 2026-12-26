@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { getTeamActor } from "@/lib/team/session";
-import { boardCounts, loadDeliveryBoard } from "@/lib/team/projects";
+import { boardCounts, loadDeliveryBoard, type BoardProject } from "@/lib/team/projects";
 import { allowed, ekipNav } from "@/lib/team/nav";
+import { seesProjectMoney } from "@/lib/team/manager-rules";
 import { homeFor } from "@/lib/team/roles";
 import { EkipHeader } from "@/components/ekip/EkipHeader";
 import { ProjectCard } from "@/components/ekip/ProjectCard";
@@ -25,6 +26,9 @@ export default async function EkipProjectsPage() {
   preloadNapredakStrip(actor);
   const [board, nav] = await Promise.all([loadDeliveryBoard(actor.member?.id ?? null), ekipNav(actor)]);
   const n = boardCounts(board);
+  // Маха се тук, на сървъра: картата е в браузъра и иначе сумата пак стига до него.
+  const pari = seesProjectMoney(actor);
+  const bezSuma = (p: BoardProject): BoardProject => (pari ? p : { ...p, amount_gross: null });
 
   return (
     <div className="mx-auto max-w-2xl pb-24">
@@ -50,7 +54,7 @@ export default async function EkipProjectsPage() {
               по всеки от тях какво си свършил.
             </p>
           ) : (
-            board.mine.map((p) => <ProjectCard key={p.id} project={p} mode="mine" />)
+            board.mine.map((p) => <ProjectCard key={p.id} project={bezSuma(p)} mode="mine" />)
           )}
         </section>
 
@@ -64,7 +68,7 @@ export default async function EkipProjectsPage() {
               по някой от тях, отбележи го тук.
             </p>
             {board.free.map((p) => (
-              <ProjectCard key={p.id} project={p} mode="free" />
+              <ProjectCard key={p.id} project={bezSuma(p)} mode="free" />
             ))}
           </section>
         )}
@@ -78,7 +82,7 @@ export default async function EkipProjectsPage() {
               Движи ги друг от екипа. Виждаш ги, за да е ясна картината — и ако си помогнал по някой, го отбележи.
             </p>
             {board.others.map((p) => (
-              <ProjectCard key={p.id} project={p} mode="other" />
+              <ProjectCard key={p.id} project={bezSuma(p)} mode="other" />
             ))}
           </section>
         )}
@@ -89,7 +93,7 @@ export default async function EkipProjectsPage() {
               ✅ Завършени от теб този месец · {board.recentlyDone.length}
             </h2>
             {board.recentlyDone.map((p) => (
-              <ProjectCard key={p.id} project={p} mode="done" />
+              <ProjectCard key={p.id} project={bezSuma(p)} mode="done" />
             ))}
           </section>
         )}

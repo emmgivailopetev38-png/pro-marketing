@@ -90,3 +90,22 @@ export function pravoNa(kto: Kto, d: EkipDeistvie): string | null {
 export function eSamoNapomnyane(kto: { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role"> } | null | undefined): boolean {
   return !!kto && kto.kind === "member" && kto.member.role === "napomnyane";
 }
+
+/** Кой решава какво вижда клиентът от нишката на картона си: Ивайло, изпълнението и маркетингът (26.12.2026). */
+export function mozheKlientskiSaobshtenia(kto: { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role"> }): boolean {
+  return kto.kind === "owner" || kto.member.role === "delivery" || kto.member.role === "marketing";
+}
+
+/** Кой показва задача на клиента в портала му: Ивайло и изпълнението (26.12.2026). */
+export function mozheKlientskiZadachi(kto: { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "role"> }): boolean {
+  return kto.kind === "owner" || kto.member.role === "delivery";
+}
+
+/** Кой променя задача: изпълнителят ѝ, човекът на проекта, изпълнението и Ивайло (26.12.2026). */
+export function mozheZadacha(
+  kto: { kind: "owner" } | { kind: "member"; member: Pick<TeamMember, "id" | "role"> },
+  t: { assignee_id: string | null; project_owner_id: string | null }
+): boolean {
+  if (kto.kind === "owner" || kto.member.role === "delivery") return true;
+  return t.assignee_id === kto.member.id || t.project_owner_id === kto.member.id;
+}

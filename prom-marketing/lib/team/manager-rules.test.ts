@@ -9,6 +9,7 @@ import {
   isSalesTeam,
   phoneKey9,
   seesMoneyOf,
+  seesProjectMoney,
   statementTotals,
   type DealRow,
 } from "./manager-rules";
@@ -104,5 +105,14 @@ describe("консултантът не вижда пари (30.11.2026)", () =>
   it("собственикът и нашият мениджър виждат суми", () => {
     expect(seesAnyMoney({ kind: "owner" })).toBe(true);
     expect(seesAnyMoney({ kind: "member", member: { id: "m", role: "manager", org: "promarketing" } })).toBe(true);
+  });
+});
+
+describe("seesProjectMoney: сумата на проекта (26.12.2026)", () => {
+  const chlen = (role: "sales" | "manager" | "delivery", org: string | null) => ({ kind: "member" as const, member: { id: "x", role, org } });
+  it("Ивайло и нашият мениджър; външните, консултантът и останалите не", () => {
+    expect(seesProjectMoney({ kind: "owner" })).toBe(true);
+    expect(seesProjectMoney(chlen("manager", "promarketing"))).toBe(true);
+    for (const v of [chlen("manager", "revstream"), chlen("manager", "konsultant"), chlen("sales", "revstream"), chlen("sales", null), chlen("delivery", null)]) expect(seesProjectMoney(v)).toBe(false);
   });
 });
