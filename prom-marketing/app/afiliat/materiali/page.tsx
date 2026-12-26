@@ -6,7 +6,21 @@ import { CEL_SRESHTA, linkoveSasSreshta } from "@/lib/afiliat/baza";
 import { DEMOTA } from "@/lib/afiliat/celi";
 import { linkUrl } from "@/lib/afiliat/link";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
-import { IMEIL, IMEIL_PRAVILA, POSTOVE, SAOBSHTENIA, imeilTekst, podSnimka, podVideo, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import {
+  IMEIL,
+  IMEIL_PRAVILA,
+  OBUCHENIE,
+  OBUCHENIE_SLED_DA,
+  OBUCHENIE_S_LINK,
+  OBUCHENIE_VAPROS,
+  POSTOVE,
+  SAOBSHTENIA,
+  imeilTekst,
+  podSnimka,
+  podVideo,
+  sLink,
+  type Gotov,
+} from "@/lib/afiliat/tekstove";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { ANALIZ } from "@/lib/site/targovci";
@@ -16,6 +30,8 @@ import { KAT_KLIENT, KAT_TI, VAPROSI_KLIENT, VAPROSI_TI } from "@/lib/site/targo
 const TI = VAPROSI_TI.filter((q) => !/портал/i.test(q.o));
 const VIDEA = OTZIVI_VIDEA.filter((v) => v.key !== "neli-kratko");
 const TEKST = "whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]";
+const STAPKA = "mb-3 mt-6 text-[16.5px] font-bold leading-snug";
+const OBUCHENIE_BROI = OBUCHENIE_VAPROS.length + OBUCHENIE_SLED_DA.length + OBUCHENIE_S_LINK.length;
 
 export default async function MaterialiPage() {
   const a = await samoVlyazal();
@@ -58,6 +74,7 @@ export default async function MaterialiPage() {
         {[
           ["#sreshta", "📅 Линк за среща"],
           ["#saobshtenia", "💜 Съобщения"],
+          ["#obuchenie", "🎓 AI обучение"],
           ["#postove", "✍️ Постове"],
           ["#imeil", "✉️ Имейл"],
           ["#videa", "🎬 Видеа от клиенти"],
@@ -87,6 +104,18 @@ export default async function MaterialiPage() {
 
       <Podzaglavie id="saobshtenia">💜 {SAOBSHTENIA.length} готови съобщения за Viber и WhatsApp</Podzaglavie>
       {gotovi(SAOBSHTENIA)}
+
+      <Podzaglavie id="obuchenie">
+        🎓 {OBUCHENIE.zaglavie} · {OBUCHENIE_BROI} готови съобщения
+      </Podzaglavie>
+      <p className="mb-2 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">{OBUCHENIE.zaKogo}</p>
+      <p className="max-w-[70ch] text-[15px] font-semibold leading-relaxed">{OBUCHENIE.red}</p>
+      <h3 className={STAPKA}>{OBUCHENIE.stapka1}</h3>
+      {gotovi(OBUCHENIE_VAPROS)}
+      <h3 className={STAPKA}>{OBUCHENIE.stapka2}</h3>
+      {gotovi(OBUCHENIE_SLED_DA)}
+      <h3 className={STAPKA}>{OBUCHENIE.napravo}</h3>
+      {gotovi(OBUCHENIE_S_LINK)}
 
       <Podzaglavie id="postove">✍️ {POSTOVE.length} готови поста за групи</Podzaglavie>
       {gotovi(POSTOVE)}
