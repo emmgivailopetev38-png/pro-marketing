@@ -262,6 +262,9 @@ export type Scena3DApi = {
   snimka: () => string | null;
   // Кадър от готова гледна точка (за листа на брокера), без да мърда камерата на човека.
   snimkaOt: (kade: StaiaBtn | "otgore") => string | null;
+  // Няколко кадъра наведнъж в стила на даден вариант (листът за брокера говори за варианта,
+  // не за „Топла класика“); сцената се връща в стила, в който я гледа човекът.
+  snimkiOt: (kade: (StaiaBtn | "otgore")[], stil: VariantId) => (string | null)[];
 };
 
 export type Scena3DProps = {
@@ -276,4 +279,7 @@ export type Scena3DProps = {
   onGreshka: () => void; // няма WebGL или контекстът падна
   onApi?: (api: Scena3DApi | null) => void;
   className?: string;
+  // Как изглежда 3D-то: "klasika" = по рендерите на клиента (по подразбиране),
+  // или стилът на избрания вариант. Сметката и материалите в офертата не зависят от него.
+  stil?: "klasika" | VariantId;
 };

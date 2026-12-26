@@ -87,7 +87,7 @@ export function sglobiDnevna(vhod: Vhod, dnevna: ProektStaia, steni: Stena[], vr
     const n = K.ostrov.sh >= 1.5 ? 3 : 2;
     for (let i = 0; i < n; i++) {
       const cy = ostrov.y0 + (K.ostrov.sh * (i + 0.5)) / n;
-      mebeli.push(mb(`bar-stol-${i}`, "stol", "dnevna", pr(ostrov.x0 - STOL.d + 0.12, cy - STOL.sh / 2, ostrov.x0 + 0.12, cy + STOL.sh / 2), "E", 1.0, "dekor", { mat2: "metalMebeli" }));
+      mebeli.push(mb(`bar-stol-${i}`, "stol", "dnevna", pr(ostrov.x0 - STOL.d - 0.02, cy - STOL.sh / 2, ostrov.x0 - 0.02, cy + STOL.sh / 2), "E", 1.0, "dekor", { mat2: "metalMebeli" }));
     }
   }
 

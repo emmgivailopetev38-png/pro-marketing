@@ -30,6 +30,7 @@
 .chip {display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px; border:1px solid var(--l2); border-radius:999px; background:#fff; font-size:16px; font-weight:600; white-space:nowrap; cursor:pointer}
 .chip:disabled {opacity:.5; cursor:default}
 .chip[data-akt], .chip[aria-pressed="true"], .chipTamen {background:var(--g); border-color:var(--g); color:#fff}
+.koren .chipTamen {color:#fff}
 .primerno {display:inline-block; vertical-align:middle; padding:1px 8px; border-radius:999px; background:var(--k); color:var(--kt); border:1px solid var(--kl); font-size:13px; font-weight:700; letter-spacing:0}
 
 /* началото */
@@ -93,7 +94,7 @@
 .ekran3d {display:grid; gap:14px}
 .skritEkran {position:absolute; left:-10000px; top:0; width:640px; visibility:hidden; pointer-events:none}
 .platno {position:relative; aspect-ratio:4 / 5; width:100%; overflow:hidden; background:var(--pl); border-radius:12px; border:1px solid var(--l1)}
-.platno[data-cyal] {aspect-ratio:auto; border-radius:0; border:0}
+.platno[data-cyal] {aspect-ratio:auto; border-radius:0; border:0; --blizak-top:calc(max(10px, env(safe-area-inset-top)) + 58px)}
 .platno[data-cyal="css"] {position:fixed; inset:0; z-index:100; width:auto}
 .platno:fullscreen {width:100%; height:100%}
 .platno:not([data-cyal]) canvas {touch-action:pan-y !important}

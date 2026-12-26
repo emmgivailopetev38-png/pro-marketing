@@ -4,6 +4,8 @@
 // Само за клиента: зарежда се през Scena3D (next/dynamic, ssr: false).
 
 import type { Vid } from "./danni";
+import { kartiOtVisochina } from "./karti3d";
+import { kozha, oblicovka } from "./teksturi2";
 import {
   hesh,
   rng,
@@ -350,9 +352,29 @@ function ravno(): Komplekt {
 
 // ───────── входът: Vid → ключ + как се прави ─────────
 
-export type Rolya = "obshto" | "tkan" | "kilim";
+export type Rolya = "obshto" | "tkan" | "kilim" | "kozha" | "oblicovka";
+
+// Релефът по вид текстура: [сила на нормалата, под кое сиво е фуга, грапавост на високото].
+const RELEF: Record<string, [number, number, number]> = {
+  p: [3.2, 60, 0.82],
+  t: [4.5, 90, 0.72],
+  d: [2.4, 0, 0.9],
+  l: [5, 60, 0.9],
+  k: [0.6, 0, 0.9],
+  b: [1.4, 0, 1],
+  r: [1, 0, 1],
+  tkan: [3.2, 0, 1],
+  kilim: [4.5, 0, 1],
+  kozha: [2.6, 96, 0.78],
+  obl: [6, 40, 1],
+};
 
 export function zayavka(vid: Vid, rolya: Rolya, visochinaStena: number): { kluch: string; napravi: (q: number) => Komplekt } {
+  if (rolya === "kozha") return { kluch: "kozha", napravi: (q) => kozha(q) };
+  if (rolya === "oblicovka") {
+    const o = vid.tip === "kamak" ? vid.osnova : "#e3d6c0";
+    return { kluch: "obl" + o, napravi: (q) => oblicovka(o, "#b9a888", q) };
+  }
   if (rolya === "tkan" || rolya === "kilim") {
     return { kluch: rolya, napravi: (q) => tkan(q, rolya === "kilim") };
   }
@@ -395,7 +417,14 @@ export class Teksturi {
     }
     const k = napravi(this.q);
     k.map.anisotropy = this.anizo;
-    k.bump.anisotropy = this.anizo;
+    const rl = RELEF[kluch] ?? RELEF[kluch.slice(0, 3)] ?? RELEF[kluch[0]] ?? RELEF.r;
+    const kr = kartiOtVisochina(k.bump.image as HTMLCanvasElement, Math.min(1024, this.q), rl[0], rl[1], rl[2]);
+    for (const t of [kr.norm, kr.grub]) {
+      t.repeat.copy(k.map.repeat);
+      t.anisotropy = this.anizo;
+    }
+    k.norm = kr.norm;
+    k.grub = kr.grub;
     this.kesh.set(kluch, { k, n: 1 });
     return k;
   }
@@ -405,17 +434,13 @@ export class Teksturi {
     if (!e) return;
     e.n--;
     if (e.n <= 0) {
-      e.k.map.dispose();
-      e.k.bump.dispose();
+      for (const t of [e.k.map, e.k.bump, e.k.norm, e.k.grub]) t?.dispose();
       this.kesh.delete(kluch);
     }
   }
 
   osvobodi() {
-    for (const e of this.kesh.values()) {
-      e.k.map.dispose();
-      e.k.bump.dispose();
-    }
+    for (const e of this.kesh.values()) for (const t of [e.k.map, e.k.bump, e.k.norm, e.k.grub]) t?.dispose();
     this.kesh.clear();
   }
 }

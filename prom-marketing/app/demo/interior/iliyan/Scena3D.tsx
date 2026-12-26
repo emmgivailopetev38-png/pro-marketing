@@ -4,7 +4,8 @@
 // всичко тежко (three.js, светлини, камера, снимки) е в motor3d.ts и се
 // управлява императивно, без React състояние и без цикъл, когато нищо не мърда.
 
-import { useEffect, useRef, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import type { BlizakEtiket } from "./blizak-plan3d";
 import type { Scena3DApi, Scena3DProps } from "./tipove";
 import type { Posoka } from "./kamera3d";
 import { Motor } from "./motor3d";
@@ -18,7 +19,8 @@ const BUTONI: { p: Posoka; strelka: string; dumi: string; aria: string }[] = [
 ];
 
 export default function Scena3D(props: Scena3DProps) {
-  const { proekt, rezhim, cel, razmeri, video, className } = props;
+  const { proekt, rezhim, cel, razmeri, video, className, stil = "klasika" } = props;
+  const [blizak, setBlizak] = useState<BlizakEtiket | null>(null);
   const koren = useRef<HTMLDivElement>(null);
   const platno = useRef<HTMLDivElement>(null);
   const motor = useRef<Motor | null>(null);
@@ -47,6 +49,7 @@ export default function Scena3D(props: Scena3DProps) {
             cb.current.onGreshka();
           },
           videoKrai: () => cb.current.onVideoKrai(),
+          blizak: (e) => setBlizak(e),
         },
         { kanava: st.kanava, preliv: st.preliv },
       );
@@ -59,6 +62,7 @@ export default function Scena3D(props: Scena3DProps) {
     const api: Scena3DApi = {
       snimka: () => m.snimka(),
       snimkaOt: (kade) => m.snimkaOt(kade),
+      snimkiOt: (kade, s) => m.snimkiOt(kade, s),
     };
     cb.current.onApi?.(api);
     return () => {
@@ -69,8 +73,8 @@ export default function Scena3D(props: Scena3DProps) {
   }, []);
 
   useEffect(() => {
-    motor.current?.zadaiProekt(proekt);
-  }, [proekt]);
+    motor.current?.zadaiProekt(proekt, stil);
+  }, [proekt, stil]);
 
   useEffect(() => {
     motor.current?.zadaiRezhim(rezhim);
@@ -108,6 +112,25 @@ export default function Scena3D(props: Scena3DProps) {
     <div ref={koren} className={className ? `${st.koren} ${className}` : st.koren}>
       <div className={st.vatre}>
         <div ref={platno} className={st.platno} />
+        {blizak && pokazhiHod ? (
+          <div className={st.blizak} role="status">
+            <div className={st.blizakGlava}>
+              <strong>{blizak.zaglavie}</strong>
+              <button type="button" className={st.blizakX} aria-label="Затвори близкия план" onClick={() => motor.current?.krajBlizak(true)}>
+                ✕
+              </button>
+            </div>
+            <ul className={st.blizakRedove}>
+              {blizak.redove.map((r) => (
+                <li key={r.rolya + r.ime}>
+                  <span>{r.rolya}</span>
+                  {r.ime}
+                  {r.marka ? ` · ${r.marka}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {pokazhiHod ? (
           <div className={st.hod}>
             {BUTONI.map((b) => (
