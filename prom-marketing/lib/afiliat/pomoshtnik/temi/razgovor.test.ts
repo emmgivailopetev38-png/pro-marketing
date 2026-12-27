@@ -136,10 +136,10 @@ describe("отговорите", () => {
     expect(tekstNa(otg)).toContain("докато залата е пълна");
   });
 
-  it("под минимума казва „не“, над него решава Ивайло", () => {
+  it("под минимума казва „не“, над него цената я дава екипът", () => {
     const cena = (tekst: string) => tekstNa(pomoshtnik.otgovori({ tekst }, NACHALO, BEZ_CHISLA));
     expect(cena("мога ли да му кажа 2000")).toMatch(new RegExp(`^Не\\. Под ${evro(MIN_CENA)}`, "u"));
-    expect(cena("мога ли да му кажа 4000 евро")).toContain("решава Ивайло");
+    expect(cena("мога ли да му кажа 4000 евро")).toContain("Точната цена я дава екипът в офертата");
   });
 
   const tema = (kluch: string) => RAZGOVOR.find((x) => x.kluch === kluch)!;

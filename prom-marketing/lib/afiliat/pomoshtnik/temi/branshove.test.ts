@@ -115,10 +115,10 @@ describe("браншовете се познават", () => {
       expect(tekstNa(pitai(x).blokove), x).not.toContain("предложи това");
     }
   });
-  it("за партия решава Ивайло, без да обещаваме", () => {
+  it("с партии не работим през програмата", () => {
     const r = pitai("политическа партия");
-    expect(tekstNa(r.blokove)).toContain("За партия в условията на програмата не пише нищо");
-    expect(r.butoni.some((b) => b.deistvie?.vid === "ivailo")).toBe(true);
+    expect(tekstNa(r.blokove)).toContain("Не, с партии не работим през програмата");
+    expect(r.butoni.some((b) => b.deistvie?.vid === "ivailo")).toBe(false);
   });
   it("браншът се помни за следващия въпрос", () => {
     const r = pitai("имам познат със сервиз");

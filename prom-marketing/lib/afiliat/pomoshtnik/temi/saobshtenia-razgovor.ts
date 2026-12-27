@@ -39,9 +39,11 @@ export function poRazgovora(k: Kontekst, st: Sastoyanie, vapros: string): Otgovo
       kam("Бележки и снимки", "belezhki"),
       SAOB,
     ]);
+  // Решение 36 (Ивайло, 27.12.2026)
   if (st.bransh)
-    return o(["Познаваш ли го, прати му това. На непознат пишеш на „Вие“, за него вземи поканата за среща.", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [
+    return o(["Познаваш ли го, прати му това. На непознат пишеш на „Вие“ и първо задаваш един въпрос за работата му, а линка пращаш, след като отговори.", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [
       zaGost(k),
+      kam("Как започвам разговор", "kak-zapochvam"),
       kam("Покана за среща", "sa-pokana-sreshta"),
       kam("След разговор", "sa-sled-razgovor"),
       kam("Имейл до фирма", "imeil"),

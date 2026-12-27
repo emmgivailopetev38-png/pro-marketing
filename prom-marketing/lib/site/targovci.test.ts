@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MESECI_PREDI_MESECHNOTO, MIN_CENA, PAKETI, PRIMER, START, TAKSA_MARKETING, USLUGI, evro, komisiona, procentZaSdelka, smetka } from "./targovci";
+import { MESECI_PREDI_MESECHNOTO, MIN_CENA, PAKETI, POLUCHAVASH, PRIMER, STAPKI, START, TAKSA_MARKETING, USLUGI, VAPROSI, evro, komisiona, procentZaSdelka, smetka } from "./targovci";
 
 describe("комисионната на търговеца", () => {
   it("10 % от цената, до цента", () => {
@@ -42,7 +42,7 @@ describe("комисионната на търговеца", () => {
     expect(smetka({ nyama: 5 }).ednokratno).toBe(0);
   });
 
-  it("от 5-ата платена сделка 12 %", () => {
+  it("от 5-ата затворена сделка 12 %", () => {
     expect(procentZaSdelka(1)).toBe(0.1);
     expect(procentZaSdelka(4)).toBe(0.1);
     expect(procentZaSdelka(5)).toBe(0.12);
@@ -83,5 +83,12 @@ describe("комисионната на търговеца", () => {
   it("текстовете са без дълго тире и без „Petev.ai“", () => {
     const t = USLUGI.flatMap((u) => [u.ime, u.kakvo, u.zaKogo, u.sledTova ?? "", u.obuchenie ?? "", ...(u.niva ?? []).map((n) => n.koga)]).join(" ");
     expect(t).not.toMatch(/—|Petev\.ai/);
+  });
+
+  it("цената я дава екипът, а 12 % са от 5-ата затворена сделка (Ивайло, 27.12.2026)", () => {
+    const t = [...STAPKI, ...POLUCHAVASH].map((x) => `${x.zaglavie} ${x.tekst}`).concat(VAPROSI.map((q) => `${q.v} ${q.o}`)).join("\n");
+    expect(t).not.toMatch(/платена сделка|вдигаш|комисиона(та)?(?![а-я])/i);
+    expect(t).toContain("5-ата ти затворена сделка");
+    expect(VAPROSI.find((q) => q.v.includes("определям цената"))?.o).toMatch(/от 2 500 € без ДДС.*екипът в офертата/);
   });
 });
