@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { OBUCHENIE, OBUCHENIE_S_LINK, OBUCHENIE_SLED_DA, OBUCHENIE_VAPROS, POSTOVE, SAOBSHTENIA, sLink } from "@/lib/afiliat/tekstove";
+import { OBUCHENIE, OBUCHENIE_S_LINK, OBUCHENIE_SLED_DA, OBUCHENIE_VAPROS, POSTOVE, SAOBSHTENIA, sLink, SAOBSHTENIA_VAPROS } from "@/lib/afiliat/tekstove";
 import { pomoshtnik as p } from "../index";
 import { OBUCHENIE_NISHKA, OBUCHENIE_PROBA, OBUCHENIE_ZAMKI } from "../proverka/obuchenie";
 import { GOST, NACHALO, type Kontekst, type Otgovor } from "../tipove";
 import { KLUCH_OBUCHENIE, OBUCHENIE_TEMI } from "./obuchenie-bez-firma";
 
 const LINK = "https://promarketing.pw/r/primer";
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const VSICHKI = [...OBUCHENIE_VAPROS, ...OBUCHENIE_SLED_DA, ...OBUCHENIE_S_LINK];
 const natisni = (kluch: string, k: Kontekst = VLYAZAL) => p.otgovori({ kam: kluch }, NACHALO, k);
 const tekstNa = (x: Otgovor) => x.blokove.flatMap((b) => (b.vid === "tekst" ? [b.tekst] : b.vid === "spisak" ? b.redove : [])).join("\n");
@@ -41,8 +41,8 @@ describe("менюто и числата", () => {
     expect(natisni(KLUCH_OBUCHENIE).butoni).toContainEqual({ tekst: "Всички в „Материали“", deistvie: { vid: "stranica", adres: "/afiliat/materiali#obuchenie" } });
   });
   it("броят в менюто със съобщения идва от масивите", () => {
-    expect(tekstNa(natisni("saobshtenia"))).toContain(`Имам ${SAOBSHTENIA.length} готови съобщения до фирми и ${VSICHKI.length} за AI обучение`);
-    expect(tekstNa(natisni("materiali"))).toContain(`${SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи`);
+    expect(tekstNa(natisni("saobshtenia"))).toContain(`Имам ${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} готови съобщения до фирми и ${VSICHKI.length} за AI обучение`);
+    expect(tekstNa(natisni("materiali"))).toContain(`${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи`);
     expect(tekstNa(natisni("materiali"))).toContain(`${VSICHKI.length} текста за AI обучение: първите са въпрос без линк`);
   });
   it.each(["podhodyashti-firmi", "akademia", "saobshtenia", "kogo-ne", "bransh-krasota", "bransh-schetovodstvo", "bransh-advokati"])("от %s има бутон към менюто", (kluch) => {

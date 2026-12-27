@@ -10,18 +10,19 @@ const VLYAZAL: Kontekst = {
   ime: "Мария",
   imeCyalo: "Мария Примерова",
   grad: "Пловдив",
-  linkSreshta: "https://promarketing.pw/r/primer",
+  linkPrezentacia: "https://promarketing.pw/r/primer",
   linkNachalo: "https://promarketing.pw/r/primer2",
   chisla: { klienti: 2, vPregovori: 1, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 3, klikove: 20 },
 };
 const BEZ_CHISLA: Kontekst = { ...VLYAZAL, chisla: null };
-const BEZ_LINK_SRESHTA: Kontekst = { ...BEZ_CHISLA, linkSreshta: null, linkNachalo: null };
+const BEZ_LINK_SRESHTA: Kontekst = { ...BEZ_CHISLA, linkPrezentacia: null, linkNachalo: null };
 const NOV: Kontekst = { ...VLYAZAL, chisla: { ...VLYAZAL.chisla!, klienti: 0, klikove: 0 } };
 const BEZ_KLIENTI: Kontekst = { ...VLYAZAL, chisla: { ...VLYAZAL.chisla!, klienti: 0, klikove: 1 } };
 
 const POZNAVA: Record<string, string[]> = {
   "moyat-link": ["Къде ми е линкът?", "линк?", "kude mi e linka", "дай ми моя линк", "прати ми линка", "къде са ми линковете", "искам моя личен линк", "личнияТ ми линк къде е", "не намирам линка си", "dai mi linka"],
   "link-sreshta": [
+    "къде ми е линкът с презентацията", "какво е презентацията", "kakvo e prezentaciqta", "какво вижда човекът в презентацията", "трябва ли да си остави телефона", "защо няма линк за среща", "къде изчезна линкът за среща", "може ли пак да записвам срещи", "да записвам ли срещи", "da zapisvam li sreshti", "старият ми линк за среща работи ли",
     "Дай ми линк за среща", "прати ми линк да си запише час", "kude e linka za sreshta", "линк към безплатната консултация", "daj link za konsultaciqta", "как да запиша час на клиента", "искам линк за среща за клиент", "линк за записвне", "къде да се запише за консултация", "линк към календара",
   ],
   "kak-raboti-linkat": ["как работи линкът", "какво прави моят линк", "kak raboti linka", "колко време се помни линкът", "как разбирате че е от моя линк", "какво става като отвори линка", "изтича ли линкът", "как работи линкат", "къде води линкът ми"],
@@ -104,10 +105,24 @@ describe("отговорите за линковете", () => {
     for (const kluch of ["moyat-link", "link-sreshta"]) {
       const x = LINKOVE.find((y) => y.kluch === kluch)!;
       const blokove = x.otgovor(VLYAZAL, NACHALO, "").blokove;
-      expect(blokove.some((b) => b.vid === "link" && b.url === VLYAZAL.linkSreshta)).toBe(true);
-      expect(blokove.some((b) => b.vid === "gotov" && b.gotovZaPrashtane && b.tekst.includes(VLYAZAL.linkSreshta!))).toBe(true);
+      expect(blokove.some((b) => b.vid === "link" && b.url === VLYAZAL.linkPrezentacia)).toBe(true);
+      expect(blokove.some((b) => b.vid === "gotov" && b.gotovZaPrashtane && b.tekst.includes(VLYAZAL.linkPrezentacia!))).toBe(true);
       expect(x.otgovor(GOST, NACHALO, "").butoni.find((b) => b.glaven)?.deistvie).toEqual({ vid: "stranica", adres: "/afiliat/registracia" });
     }
+  });
+  it("срещи не се записват: всеки въпрос за линка с презентацията получава своя отговор", () => {
+    const x = LINKOVE.find((y) => y.kluch === "link-sreshta")!;
+    const za = (v: string, k = VLYAZAL) => tekstNa(x.otgovor(k, NACHALO, v));
+    for (const k of [VLYAZAL, GOST]) {
+      expect(za("да записвам ли срещи", k)).toMatch(/^Срещи не записваш\. Питаш/);
+      expect(za("може ли пак да записвам срещи", k)).toMatch(/^Не, срещи вече не записваш/);
+      expect(za("старият ми линк за среща работи ли", k)).toContain("работят и водят към презентацията");
+      expect(za("къде изчезна линкът за среща", k)).toMatch(/^Линка за среща го сменихме/);
+      expect(za("трябва ли да си остави телефона", k)).toMatch(/^Да, телефонът е задължителен/);
+      expect(za("какво вижда човекът в презентацията", k)).toContain("„Нямам фирма, искам да се науча на AI“");
+      for (const v of ["", "линк за среща", "какво е презентацията", "да записвам ли срещи"]) expect(za(v, k), v).toMatch(/екипът му звъни/i);
+    }
+    expect(x.otgovor(VLYAZAL, NACHALO, "защо няма линк за среща").blokove.some((b) => b.vid === "link" && b.url === VLYAZAL.linkPrezentacia)).toBe(true);
   });
   it("новият линк води само към позволени страници и помни бранша", () => {
     const x = LINKOVE.find((y) => y.kluch === "nov-link")!;
@@ -115,6 +130,18 @@ describe("отговорите за линковете", () => {
     for (const b of [null, ...KLIENTI_BRANSHOVE.map((y) => y.id)]) for (const cel of celi(b, "линк към резултатите")) expect(celPoPat(cel)?.path, cel).toBe(cel);
     expect(celi("hoteli")[0]).toBe("/demo/hotel");
     expect(celi(null, "трябва ми link kam rezultatite")).toContain("/portfolio");
+  });
+  it("за определена страница с услуга дава личен линк към нея (Ивайло, 27.12.2026)", () => {
+    const x = LINKOVE.find((y) => y.kluch === "nov-link")!;
+    const celi = (vapros: string) => x.otgovor(VLYAZAL, NACHALO, vapros).blokove.flatMap((b) => (b.vid === "vzemi-link" ? [b.cel] : []));
+    expect(celi("линк към страницата за гласовия агент")).toContain("/glasov-ai-agent");
+    expect(celi("link za chatbota")).toContain("/ai-chatbot");
+    expect(celi("линк към CRM-а")).toContain("/ai-crm");
+    expect(celi("персонален линк за киберсигурност")).toContain("/kibersigurnost");
+    expect(celi("линк към страница за маркетинг")).toContain("/ai-marketing");
+    expect(celi("линк за услуга")).toContain("/ai-avtomatizacia");
+    expect(celi("нов линк")).not.toContain("/ai-avtomatizacia");
+    for (const c of celi("линк за маркетинг и киберсигурност")) expect(celPoPat(c)?.path, c).toBe(c);
   });
   it("кликовете идват от профила", () => {
     const x = LINKOVE.find((y) => y.kluch === "klikove")!;

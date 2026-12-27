@@ -18,7 +18,7 @@ export const BARZI_GOST: Barz[] = [
 export const BARZI_NOV: Barz[] = [
   ["Откъде да започна?", "parvi-stapki"],
   ["Готови съобщения", "saobshtenia"],
-  ["Линк за среща", "link-sreshta"],
+  ["Линкът с презентацията", "link-sreshta"],
   ["Как записвам клиент?", "zapishi-klient"],
   ["Къде да търся клиенти?", "kade-tarsya"],
   ["Какво можеш?", "kakvo-mozhesh"],
@@ -27,7 +27,7 @@ export const BARZI_S_KLIENTI: Barz[] = [
   ["Моите клиенти", "moite-klienti"],
   ["Моите пари", "moite-pari"],
   ["Готови съобщения", "saobshtenia"],
-  ["Линк за среща", "link-sreshta"],
+  ["Линкът с презентацията", "link-sreshta"],
   ["Клиентът възразява", "vazrazhenia"],
   ["Какво да правя днес?", "plan-za-denya"],
 ];

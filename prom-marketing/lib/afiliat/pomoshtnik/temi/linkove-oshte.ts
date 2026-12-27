@@ -1,9 +1,77 @@
-/* Къде се пуска линкът: платена реклама, био, групи, лични съобщения. */
+/* Какво носи линкът с презентацията и къде се пуска: платена реклама, био, групи, лични съобщения. */
 
-import { IVAILO, kam, linkBlok, NAPRAVI_PROFIL, o, spored } from "../blokove";
-import type { Buton, Tema } from "../tipove";
+import { skelet } from "@/lib/chatbot/gotovi/skelet";
+import { SAOBSHTENIA } from "@/lib/afiliat/tekstove";
+import { gotov, IVAILO, kam, linkBlok, NAPRAVI_PROFIL, o, spored, stranica } from "../blokove";
+import type { Blok, Buton, Kontekst, Otgovor, Tema } from "../tipove";
 
 const PITAI: Buton = { ...IVAILO, glaven: true };
+export const KAK_RABOTI = kam("Как работи линкът", "kak-raboti-linkat");
+export const ZAPISHI_TEMA = kam("Как записвам клиент", "zapishi-klient");
+export const MOITE_LINKOVE = stranica("Моите линкове", "/afiliat/linkove");
+export const zapishi = (k: Kontekst): Buton => spored(k, stranica("Запиши клиент", "/afiliat/zapishi", true), NAPRAVI_PROFIL);
+
+export const saobshtenie = (id: string, k: Kontekst): Blok | null => {
+  const g = SAOBSHTENIA.find((x) => x.id === id);
+  return g ? gotov(g, k) : null;
+};
+
+/* ── Линкът с презентацията (27.12.2026): срещи партньорът не записва, линк за час няма ─────────── */
+
+const ZAPISVASH_ILI_PRASHTASH = "Питаш, и ако има интерес, го записваш в „Запиши клиент“ или му пращаш линка си с презентацията. Там си оставя телефона и екипът му звъни.";
+/** Линкът за копиране; гостът го получава с профила. */
+const linkat = (k: Kontekst): Blok | string | null =>
+  linkBlok("Моята презентация", k.linkPrezentacia) ?? spored(k, "Линкът ти е в „Моите линкове“, казва се „Моята презентация“.", "Личният ти линк с презентацията идва с профила.");
+
+/** За какво от презентацията пита. Върху скелета на въпроса, печели първото. */
+const ZA_STARIYA = /(?:^| )(?:star\w*|iz4ezna\w*|nyama|mahna\w*|sprya\w*|pak|ve4e|predi6n\w*|zamen\w*|smeni\w*)(?: |$)/;
+const ZA_TELEFONA = /(?:^| )(?:telefon\w*|nomer\w*|danni\w*|formata)(?: |$)/;
+const KAKVO_E = /(?:^| )(?:kakvo|kakva|kvo|za6to|vijda\w*|vidi|pi6e|pokazva)(?: |$)/;
+const ZAPISVANE = /(?:^| )(?:zapi6\w*|zapis\w*|zapaz\w*|nasro4\w*|ugovor\w*|ured\w*|naprav\w*|izbere|izbira|poiskam|zayav\w*)(?: |$)/;
+const ZA_CHAS = /(?:^| )(?:sre6t\w*|4as\w*|konsultaci\w*|kalendar\w*|booking|buking)(?: |$)/;
+
+export function prezentaciata(k: Kontekst, _s: unknown, vapros: string): Otgovor {
+  const s = skelet(vapros);
+  const zaChas = ZA_CHAS.test(s);
+  const butoni = [zapishi(k), kam("Кога звъните на човека", "koga-zvanite"), KAK_RABOTI];
+  const STARITE = "Старите линкове, които вече си пратил, работят и водят към презентацията. Няма нужда да ги пращаш пак.";
+  if (ZA_STARIYA.test(s) && zaChas && ZAPISVANE.test(s) && !s.includes("link"))
+    return o([`Не, срещи вече не записваш. ${ZAPISVASH_ILI_PRASHTASH}`, "Часа за безплатната консултация екипът го уговаря с него по телефона.", STARITE, linkat(k)], butoni);
+  if (ZA_STARIYA.test(s) && (zaChas || s.includes("link")))
+    return o(
+      ["Линка за среща го сменихме с твоя линк с презентацията. Срещи вече не записваш, часа го уговаря екипът.", STARITE, linkat(k)],
+      butoni,
+    );
+  if (ZAPISVANE.test(s) && zaChas)
+    return o([`Срещи не записваш. ${ZAPISVASH_ILI_PRASHTASH}`, "Часа за безплатната консултация екипът го уговаря с него по телефона.", linkat(k)], butoni);
+  if (ZA_TELEFONA.test(s))
+    return o(
+      ["Да, телефонът е задължителен, по него екипът му звъни. Името също се пише, а с какво се занимава е по желание. Имейл не се иска.", spored(k, "Не иска ли сам да го попълва, запиши го ти в „Запиши клиент“, ако е съгласен да му звъннем.", "Не иска ли сам да го попълва, с профил го записваш ти, ако е съгласен да му звъннем."), linkat(k)],
+      butoni,
+    );
+  if (KAKVO_E.test(s) && s.includes("prezentaci"))
+    return o(
+      ["Презентацията е страница, на която човекът вижда какво правим и си оставя телефона. Избира „Имам фирма“ или „Нямам фирма, искам да се науча на AI“.", "Час там не се избира и цени няма. Екипът му звъни и уговаря безплатната консултация.", linkat(k)],
+      butoni,
+    );
+  const uvod = zaChas ? spored(k, "Линк за час няма, пращаш линка си с презентацията. ", "Линк за час няма. ") : "";
+  if (!k.vlyazal)
+    return o(
+      [`${uvod}С профила получаваш личен линк с презентация. Човекът вижда какво правим, оставя телефона си и екипът му звъни.`, "Води се твой, ако още не сме говорили с него."],
+      [NAPRAVI_PROFIL, KAK_RABOTI, kam("Какво става след записа", "sled-zapisa")],
+    );
+  if (!k.linkPrezentacia)
+    return o(`${uvod}Линкът ти е в „Моите линкове“, казва се „Моята презентация“. Човекът вижда какво правим, оставя телефона си и екипът му звъни.`, [{ ...MOITE_LINKOVE, glaven: true }, KAK_RABOTI, ZAPISHI_TEMA]);
+  return o(
+    [
+      `${uvod}${uvod ? "Човекът" : "Това е твоят линк с презентацията. Човекът"} вижда какво правим, оставя телефона си и екипът му звъни.`,
+      linkBlok("Моята презентация", k.linkPrezentacia),
+      saobshtenie("pokana-sreshta", k),
+      "Остави ли телефона си и още не сме говорили с него, излиза в „Моите клиенти“ като твой.",
+    ],
+    [kam("Текст до познат", "sa-poznat-sreshta"), KAK_RABOTI, kam("Какво става след записа", "sled-zapisa"), ZAPISHI_TEMA],
+  );
+}
 
 export const LINKOVE_OSHTE: Tema[] = [
   {
@@ -44,7 +112,7 @@ export const LINKOVE_OSHTE: Tema[] = [
       o(
         [
           "Прати го лично на познат с фирма или на човек, с когото вече си говорил. В група го пускаш с пост, по нейните правила.",
-          k.vlyazal && linkBlok("Твоят линк", k.linkSreshta ?? k.linkNachalo),
+          k.vlyazal && linkBlok("Твоят линк", k.linkPrezentacia ?? k.linkNachalo),
           "Не пращай едно и също съобщение на много хора наведнъж. Това е спам и е против условията.",
         ],
         [k.vlyazal ? kam("Готови съобщения", "saobshtenia", true) : NAPRAVI_PROFIL, kam("Готови постове за групи", "postove"), kam("Отделен линк за групата", "nov-link"), kam("Правила за групи", "grupi-spam")],

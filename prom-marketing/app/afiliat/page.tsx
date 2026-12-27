@@ -3,7 +3,7 @@ import { KlientKarta, Sumite } from "@/components/afiliat/Klienti";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { SpodeliLink } from "@/components/afiliat/Spodeli";
 import { Vhodna } from "@/components/afiliat/Vhodna";
-import { CEL_SRESHTA, segashen } from "@/lib/afiliat/baza";
+import { ePrezentacia, segashen } from "@/lib/afiliat/baza";
 import { linkUrl } from "@/lib/afiliat/link";
 import { moyatPregled } from "@/lib/afiliat/moyat";
 import { REDAT_ZA_PARITE } from "@/lib/afiliat/rules";
@@ -13,8 +13,8 @@ export default async function AfiliatPage() {
   if (!a) return <Vhodna />;
   const p = await moyatPregled(a);
   const etiketi = new Map(p.linkove.map((l) => [l.id, l.etiket ?? l.cel]));
-  const sreshta = p.linkove.find((l) => l.cel === CEL_SRESHTA) ?? null;
-  const kamSaita = p.linkove.find((l) => l.cel !== CEL_SRESHTA) ?? null;
+  const prezentacia = p.linkove.find((l) => ePrezentacia(l.cel)) ?? null;
+  const kamSaita = p.linkove.find((l) => !ePrezentacia(l.cel)) ?? null;
   return (
     <>
       <Glava title={`Здравей, ${a.full_name.split(" ")[0]}`} sub="Тук са парите ти и клиентите, които си ни препоръчал. Статусът се обновява сам, щом екипът ни се чуе с човека." />
@@ -30,13 +30,13 @@ export default async function AfiliatPage() {
         </Link>
       </div>
 
-      {sreshta ? (
+      {prezentacia ? (
         <>
-          <Podzaglavie>📅 Линк за записване на среща</Podzaglavie>
+          <Podzaglavie>📊 Твоят линк с презентацията</Podzaglavie>
           <Karta>
-            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Пращаш го на човек с интерес и той сам си избира ден и час. Запише ли се през него и още не е говорил с нас, се води твой клиент.</p>
-            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(sreshta.kod)}</p>
-            <SpodeliLink kod={sreshta.kod} />
+            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Пращаш го на човек с интерес. Там вижда какво правим и оставя телефона си, а екипът ни му звъни. Ако го остави през твоя линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой.</p>
+            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(prezentacia.kod)}</p>
+            <SpodeliLink kod={prezentacia.kod} />
           </Karta>
         </>
       ) : null}

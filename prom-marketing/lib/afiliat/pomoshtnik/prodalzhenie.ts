@@ -53,7 +53,7 @@ const oshte: Pravilo = (v) => {
   if (!L || !OSHTE.test(c) || v.st.posledno === KLUCH_NESIGUREN) return null;
   if (L === "imeil")
     return {
-      otg: o("Готовият имейл е един. За Viber има покана за среща, а писмото може да допишеш с едно изречение за самата фирма.", [kam("Покана за среща", "sa-pokana-sreshta"), kam("Мога ли да меня текста", "promyana-tekst"), kam("Всички съобщения", "saobshtenia")]),
+      otg: o("Готовият имейл е един. Каже ли фирмата „да“, има и второ, с презентацията. Писмото може да допишеш с едно изречение за самата фирма.", [kam("Каза „да“: презентацията", "sa-pokana-sreshta"), kam("Мога ли да меня текста", "promyana-tekst"), kam("Всички съобщения", "saobshtenia")]),
       tema: L,
     };
   const red = eSaob(L) ? SA_REDE : ePost(L) ? POST_REDE : null;

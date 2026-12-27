@@ -61,15 +61,15 @@ export interface Kontekst {
   /** Цялото име от профила, за подписа под готовия имейл. */
   imeCyalo: string | null;
   grad: string | null;
-  /** Личният линк за среща: https://promarketing.pw/r/<код>, води към /booking. */
-  linkSreshta: string | null;
+  /** Личният линк с презентацията: https://promarketing.pw/r/<код>, води към /prezentacia. */
+  linkPrezentacia: string | null;
   /** Личният линк към началната страница. */
   linkNachalo: string | null;
   /** null за невлязъл и докато числата още се зареждат. */
   chisla: Chisla | null;
 }
 
-export const GOST: Kontekst = { vlyazal: false, ime: null, imeCyalo: null, grad: null, linkSreshta: null, linkNachalo: null, chisla: null };
+export const GOST: Kontekst = { vlyazal: false, ime: null, imeCyalo: null, grad: null, linkPrezentacia: null, linkNachalo: null, chisla: null };
 
 /** Какво стои на мястото на линка, когато човек още няма профил. */
 export const BEZ_LINK = "(тук идва твоят линк)";
@@ -87,7 +87,7 @@ export type Blok =
    * `gotovZaPrashtane` е false, когато в текста стои BEZ_LINK: тогава се показва само текстът.
    */
   | { vid: "gotov"; ime: string; tekst: string; kanal: "chat" | "post" | "imeil"; tema?: string; gotovZaPrashtane: boolean }
-  /** Линк за копиране (личният линк, линкът за среща). */
+  /** Линк за копиране (личният линк, линкът с презентацията). */
   | { vid: "link"; etiket: string; url: string }
   /**
    * Личен линк към страница от сайта (демо, видео от клиент). `cel` е пътят („/demo/avtoservizi“),

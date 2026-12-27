@@ -124,12 +124,19 @@ export async function sazdaiLink(afiliatId: string, cel: string, etiket: string 
       .select(LINK_COLS)
       .single();
     if (data) return data as Link;
-    if (error?.code !== "23505") {
+    // 23505 за кода се опитва пак; втора „Моята презентация“ на същия профил не се прави.
+    if (error?.code !== "23505" || error.message.includes("afiliat_linkove_edna_prezentacia")) {
       console.error("[afiliat] линкът:", error?.message);
       return null;
     }
   }
   return null;
+}
+
+/** Старият готов линк за среща се показва като презентация и преди миграцията да го е сменила. */
+export function chetiLink(l: Link): Link {
+  if (l.cel !== STAR_CEL_SRESHTA) return l;
+  return { ...l, cel: CEL_PREZENTACIA, etiket: l.etiket === STAR_ETIKET_SRESHTA ? ETIKET_PREZENTACIA : l.etiket };
 }
 
 export async function linkoveNa(afiliatId: string): Promise<Link[]> {
@@ -139,29 +146,37 @@ export async function linkoveNa(afiliatId: string): Promise<Link[]> {
     .eq("afiliat_id", afiliatId)
     .order("created_at", { ascending: true })
     .limit(300);
-  return (data ?? []) as Link[];
+  return ((data ?? []) as Link[]).map(chetiLink);
 }
 
-/** Готовият линк за записване на среща: всеки профил има точно един с това име (пази го индекс в базата). */
-export const CEL_SRESHTA = "/booking";
-export const ETIKET_SRESHTA = "Линк за среща";
+/**
+ * Готовият линк с презентацията: всеки профил има точно един с това име (пази го индекс в базата).
+ * Ивайло, 27.12.2026: партньорите не записват срещи. Питат, записват заинтересования в системата
+ * или му пращат този линк, а там човекът оставя телефона си и екипът му звъни.
+ */
+export const CEL_PREZENTACIA = "/prezentacia";
+export const ETIKET_PREZENTACIA = "Моята презентация";
+/** До 27.12.2026 готовият линк водеше към календара. Старите редове се четат като презентация. */
+export const STAR_CEL_SRESHTA = "/booking";
+const STAR_ETIKET_SRESHTA = "Линк за среща";
+export const ePrezentacia = (cel: string | null | undefined): boolean => cel === CEL_PREZENTACIA || cel === STAR_CEL_SRESHTA;
 const MAX_LINKOVE_ZA_AVTO = 100;
 
 /**
- * Линковете на профила. Липсва ли линкът за записване на среща, го прави тук: така всеки профил,
- * стар и нов, го има, без човекът да натиска нищо. Веднъж на заявка.
+ * Линковете на профила. Липсва ли линкът с презентацията, го прави тук: така всеки профил,
+ * стар и нов, го има, без човекът да натиска нищо. Старият линк към /booking също се брои. Веднъж на заявка.
  */
-export const linkoveSasSreshta = cache(async (afiliatId: string): Promise<Link[]> => {
+export const linkoveSPrezentacia = cache(async (afiliatId: string): Promise<Link[]> => {
   const moi = await linkoveNa(afiliatId);
-  if (moi.some((l) => l.cel === CEL_SRESHTA) || moi.length >= MAX_LINKOVE_ZA_AVTO) return moi;
+  if (moi.some((l) => ePrezentacia(l.cel)) || moi.length >= MAX_LINKOVE_ZA_AVTO) return moi;
   const { data, error } = await createServiceClient()
     .from("afiliat_linkove")
-    .insert({ afiliat_id: afiliatId, kod: kodOtBaitove(randomBytes(16)), cel: CEL_SRESHTA, etiket: ETIKET_SRESHTA })
+    .insert({ afiliat_id: afiliatId, kod: kodOtBaitove(randomBytes(16)), cel: CEL_PREZENTACIA, etiket: ETIKET_PREZENTACIA })
     .select(LINK_COLS)
     .single();
   if (data) return [...moi, data as Link];
   // 23505 = друга заявка го направи в същия миг (или кодът съвпадна): четем пак.
-  if (error?.code !== "23505") console.error("[afiliat] линкът за среща:", error?.message);
+  if (error?.code !== "23505") console.error("[afiliat] линкът с презентацията:", error?.message);
   return linkoveNa(afiliatId);
 });
 

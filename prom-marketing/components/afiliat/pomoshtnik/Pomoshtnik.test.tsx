@@ -14,7 +14,7 @@ import { Pomoshtnik } from "./Pomoshtnik";
 import { bezDelene, zaEkrana } from "./tekst";
 
 const KLYUCH = "pm-afiliat-pomoshtnik-v1";
-const MARIA: Kontekst = { ...GOST, vlyazal: true, ime: "Мария", imeCyalo: "Мария Тест", linkSreshta: "https://promarketing.pw/r/abc" };
+const MARIA: Kontekst = { ...GOST, vlyazal: true, ime: "Мария", imeCyalo: "Мария Тест", linkPrezentacia: "https://promarketing.pw/r/abc" };
 const zaredeno = (kontekst: Kontekst, novi: NovOtgovor[] = [], otgovoreni: NovOtgovor[] = []): Zaredeno => ({ profil: kontekst.vlyazal ? "sevi" : GOST_PROFIL, kontekst, dopalnenia: [], novi, otgovoreni });
 
 const buton = (name: string | RegExp) => screen.findByRole("button", { name });
@@ -446,7 +446,7 @@ describe("паметта на раздела", () => {
     await waitFor(() => expect(log()).toHaveTextContent("/r/abc"));
     fireEvent.change(pole(), { target: { value: "Иван П. иска" } });
     fireEvent.click(await buton("Затвори помощника"));
-    h.zaredi.mockResolvedValue({ ...zaredeno({ ...MARIA, ime: "Борис", linkSreshta: "https://promarketing.pw/r/bbb" }, [{ id: "n2", vapros: "Може ли?", otgovor: "Да, за Борис." }]), profil: "boris" });
+    h.zaredi.mockResolvedValue({ ...zaredeno({ ...MARIA, ime: "Борис", linkPrezentacia: "https://promarketing.pw/r/bbb" }, [{ id: "n2", vapros: "Може ли?", otgovor: "Да, за Борис." }]), profil: "boris" });
     await otvori();
     expect(log()).not.toHaveTextContent("/r/abc");
     expect(log()).toHaveTextContent("Здравей, Борис!");

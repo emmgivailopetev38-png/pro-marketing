@@ -12,7 +12,7 @@ const BEZ_CHISLA: Kontekst = {
   ime: "Мария",
   imeCyalo: "Мария Примерова",
   grad: "Пловдив",
-  linkSreshta: "https://promarketing.pw/r/primer",
+  linkPrezentacia: "https://promarketing.pw/r/primer",
   linkNachalo: "https://promarketing.pw/r/primer2",
   chisla: null,
 };
@@ -245,8 +245,15 @@ describe("отговорите за клиентите", () => {
     expect(pak("klient-otkaza")).toContain("След ясно „не“ не го търсиш");
     expect(pak("dublikat")).toContain("Още не е решено");
   });
-  it("„каза да, запиши го“: главният бутон е записът", () => {
+  it("„каза да“: главният бутон е записът, линкът с презентацията е след него", () => {
     expect(otg("klient-kaza-da", VLYAZAL, "каза да, искам да го запиша").butoni.find((b) => b.glaven)?.deistvie).toEqual({ vid: "stranica", adres: "/afiliat/zapishi" });
-    expect(otg("klient-kaza-da", VLYAZAL).butoni.find((b) => b.glaven)?.kam).toBe("link-sreshta");
+    expect(otg("klient-kaza-da", VLYAZAL).butoni.map((b) => b.kam ?? b.tekst).slice(0, 2)).toEqual(["Запиши клиент", "link-sreshta"]);
+  });
+  it("партньорът не записва срещи: казва го и на латиница", () => {
+    for (const x of ["мога ли аз да запиша срещата", "клиентът иска да си избере час", "иска конкретен час", "iska konkreten chas"]) {
+      const r = pomoshtnik.otgovori({ tekst: x }, NACHALO, VLYAZAL);
+      expect(r.tema, x).toBe("sreshta-chasove");
+      expect(tekstNa(r), x).toContain("Срещи не записваш. Питаш, и ако има интерес, го записваш в „Запиши клиент“ или му пращаш линка си с презентацията.");
+    }
   });
 });

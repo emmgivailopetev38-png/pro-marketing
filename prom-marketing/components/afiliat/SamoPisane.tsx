@@ -37,8 +37,7 @@ function ImeilPrimer() {
         <span>Тема</span> <b>{IMEIL.tema}</b>
       </p>
       <p className="afp-imeil-tyalo">Здравейте, {IMEIL_NACHALO.charAt(0).toLowerCase() + IMEIL_NACHALO.slice(1)}</p>
-      <p className="afp-imeil-link">promarketing.pw/r/твоят-код</p>
-      <figcaption>Готовото писмо те чака в „Материали“, с твоя линк вътре.</figcaption>
+      <figcaption>Готовите писма те чакат в „Материали“: първо въпросът, после презентацията.</figcaption>
     </figure>
   );
 }

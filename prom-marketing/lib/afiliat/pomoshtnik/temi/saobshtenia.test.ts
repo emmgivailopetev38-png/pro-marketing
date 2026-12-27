@@ -7,15 +7,16 @@ import { GOST, KLUCH_NESIGUREN, NACHALO, type Chisla, type Kontekst, type Otgovo
 import { SAOBSHTENIA_TEMI } from "./saobshtenia";
 
 const CHISLA: Chisla = { klienti: 2, vPregovori: 1, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 1, klikove: 3 };
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: CHISLA };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: CHISLA };
 const HORA: Kontekst[] = [GOST, VLYAZAL, { ...VLYAZAL, chisla: null }];
 
 const POZNAVA: Record<string, string[]> = {
   saobshtenia: ["Дай ми съобщение за Viber", "какво да му напиша", "готово съобщение до собственик", "napishi mi saobshtenie za viber", "daj tekst za whatsapp", "дай нещо кратко", "кво да му пиша", "имаш ли готови текстове", "дай ми саобщение", "съобщения"],
   "sa-poznat": ["искам да пиша на познат с фирма дай нещо", "съобщение за познат", "daj saobshtenie za poznat", "за познат", "какво да напиша на приятел с фирма", "текст за познати", "дай съобшение за познат", "имам познат с фирма какво да му пратя"],
   "sa-sled-razgovor": ["говорих с него", "говорих с нея", "говорихме", "говорих с него по телефона дай какво да му пратя след това", "съобщение след разговор", "след разговор", "sled razgovor kakvo da napisha", "говорих със собственик какво да му напиша", "saobshtenie sled razgovor", "след разгвор какво да пратя"],
-  "sa-pokana-sreshta": ["съобщение за покана на среща", "покана за среща", "pokana za sreshta", "дай ми покана за консултация", "съобщение да си запише час", "какво да напиша да си запази час", "покана за срешта"],
-  "sa-poznat-sreshta": ["линк за час на познат", "познат иска час", "poznat iska chas", "познатият се съгласи какво да му пратя", "говорих с познат какво да му пратя", "до познат линкът за час", "приятел иска час дай съобщение", "познатия иска срещa"],
+  "sa-pokana-sreshta": ["каза да прати ми презентацията", "съобщение за покана на среща", "покана за среща", "pokana za sreshta", "дай ми покана за консултация", "съобщение да си запише час", "какво да напиша да си запази час", "покана за срешта"],
+  "sa-poznat-sreshta": ["линк за час на познат", "познат иска час", "poznat iska chas", "познатият се съгласи какво да му пратя", "говорих с познат какво да му пратя", "до познат линкът за час", "до познат презентацията", "презентацията за познат", "приятел иска час дай съобщение", "познатия иска срещa"],
+  "sa-vapros": ["първи въпрос", "първо съобщение до непознат", "дай ми съобщение с въпрос", "съобщение до непознат собственик", "parvo saobshtenie do nepoznat", "готов въпрос за първо съобщение", "текст за непознат с фирма"],
   "sa-sled-video": ["той гледа видеото а сега кво да му пиша", "съобщение след видеото", "sled videoto kakvo da napisha", "видя демото какво да му пратя", "хареса му видеото какво да пиша", "след като е гледал демото", "изгледа видеoто кво да пиша"],
   "sa-napomnyane": ["а ако не отговори", "колко дни да чакам", "и ако пак мълчи", "кога да му звънна пак", "пратих му линка преди седмица и мълчи какво да напиша", "напомнящо съобщение", "да му напомня", "napomnqne", "писах му и не отговаря", "не ми отговаря какво да му пратя", "да му пиша ли пак", "клиентът не отговаря на съобщенията", "напомнане след няколко дни"],
   postove: ["а във фейсбук", "Дай ми пост за група", "искам да пусна в група какво да напиша", "post za facebook", "gotov post ima li", "нещо за фейсбук групите", "пост за автосервизи", "искам реклама в групата на града", "кво да пусна в linkedin", "пост", "за фейсбук", "за група", "дай пуст за група"],
@@ -79,6 +80,9 @@ describe("капаните", () => {
   });
 });
 
+/** Първото съобщение и първото писмо са само въпрос. */
+const BEZ_LINK_V_TEKSTA = ["sa-vapros", "imeil"];
+
 describe("отговорите", () => {
   const BRANSHOVE = [null, "hoteli", "krasota", "krediti", "magazini", "fitnes"];
   const vsichki = SAOBSHTENIA_TEMI.flatMap((x) =>
@@ -108,8 +112,13 @@ describe("отговорите", () => {
     for (const { x, k, otg } of vsichki)
       for (const b of otg.blokove) {
         if (b.vid !== "gotov") continue;
+        if (BEZ_LINK_V_TEKSTA.includes(x.kluch)) {
+          expect(b.tekst, x.kluch).not.toMatch(/https?:|promarketing\.pw|тук идва твоят линк/);
+          expect(b.tekst, x.kluch).toMatch(/презентация\?/);
+          continue;
+        }
         expect(b.gotovZaPrashtane, x.kluch).toBe(k.vlyazal);
-        expect(b.tekst, x.kluch).toContain(k.linkSreshta ?? "(тук идва твоят линк)");
+        expect(b.tekst, x.kluch).toContain(k.linkPrezentacia ?? "(тук идва твоят линк)");
         expect(b.tekst, x.kluch).not.toMatch(/\{LINK\}|\{IME\}/);
       }
   });

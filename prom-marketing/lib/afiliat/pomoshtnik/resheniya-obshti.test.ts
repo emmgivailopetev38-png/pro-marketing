@@ -6,7 +6,7 @@ import { DNI_ZAKRILA, KOMISIONA, KOMISIONA_POVISHENA, TARGOVCI_TEL_DISPLAY } fro
 import { pomoshtnik as p } from "./index";
 import { GOST, NACHALO, type Kontekst, type Rezultat } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const tekstNa = (r: Rezultat): string => r.blokove.flatMap((b) => (b.vid === "tekst" ? [b.tekst] : b.vid === "spisak" ? b.redove : [])).join("\n");
 const OTLAGA = /решава (?:го )?(?:само )?Ивайло|Ивайло[^.]* решава|в условията (?:на програмата )?не пише|питай Ивайло, преди/i;
 

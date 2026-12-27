@@ -73,7 +73,7 @@ vi.mock("@/lib/supabase/service", () => ({
 }));
 vi.mock("../limiti", () => ({ nadLimit: h.nad }));
 vi.mock("../moyat", () => ({ moyatPregled: h.pregled }));
-vi.mock("../baza", () => ({ CEL_SRESHTA: "/booking", ETIKET_SRESHTA: "Линк за среща", linkoveSasSreshta: h.linkove }));
+vi.mock("../baza", () => ({ CEL_PREZENTACIA: "/booking", ETIKET_PREZENTACIA: "Линк за среща", linkoveSPrezentacia: h.linkove }));
 vi.mock("@/lib/notifications/telegram", () => ({ sendTelegram: h.tg }));
 vi.mock("@/lib/notifications/sobstvenik-imeil", () => ({ imeilDoSobstvenika: vi.fn() }));
 
@@ -230,7 +230,7 @@ describe("зареждането", () => {
     h.pregled.mockResolvedValue({ klienti: [kl("Иван П.", "zatvoren", 250), ...Array.from({ length: 9 }, () => kl("Х", "chaka"))], vPregovori: 1, smetka: { nachisleno: 250, izplateno: 100, zaIzplashtane: 150, utochnyavat: 0 }, dvizhenia: [], linkove: LINKOVE });
     h.redove = [red(1, { prateno: true, otgovor: "Може." }), red(2, { prateno: true, otgovor: "Видян.", vidyan_at: predi(0) }), red(3, { prateno: true, otgovor: "Чужд.", afiliat_id: uid(901) })];
     const r = await z.zaredi(A);
-    expect(r.kontekst).toMatchObject({ vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/sreshta", linkNachalo: "https://promarketing.pw/r/nachalo" });
+    expect(r.kontekst).toMatchObject({ vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/sreshta", linkNachalo: "https://promarketing.pw/r/nachalo" });
     expect(r.kontekst.chisla).toMatchObject({ klienti: 10, vPregovori: 1, zatvoreni: 1, procent: 10, nachisleno: 250, izplateno: 100, zaIzplashtane: 150, linkove: 3, klikove: 6 });
     expect(r.kontekst.chisla?.posledni).toHaveLength(8);
     expect(r.kontekst.chisla?.posledni[0]).toEqual({ ime: "Иван П.", status: "(zatvoren)", vid: "zatvoren", komisiona: 250 });
@@ -261,7 +261,7 @@ describe("зареждането", () => {
   it("падне ли прегледът, линковете остават, а числата са null", async () => {
     h.pregled.mockRejectedValue(new Error("базата"));
     h.linkove.mockResolvedValue(LINKOVE);
-    expect((await z.zaredi(A)).kontekst).toMatchObject({ chisla: null, linkSreshta: "https://promarketing.pw/r/sreshta" });
+    expect((await z.zaredi(A)).kontekst).toMatchObject({ chisla: null, linkPrezentacia: "https://promarketing.pw/r/sreshta" });
   });
 
   it("видените: само неговите", async () => {

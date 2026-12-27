@@ -7,7 +7,7 @@ import { kam, o } from "../blokove";
 import type { Blok, Buton, Tema } from "../tipove";
 
 const gotovOtg = (kluch: string): Buton => kam("Готов отговор за него", kluch);
-const LINK = kam("Линк за среща", "link-sreshta");
+const LINK = kam("Линк с презентацията", "link-sreshta");
 const kazhiMu = (tekst: string): Blok => ({ vid: "gotov", ime: "Кажи му", tekst, kanal: "chat", gotovZaPrashtane: true });
 
 /** Решение 58 (Ивайло, 27.12.2026): въпрос за закона отива на консултацията, правен съвет не даваме. */

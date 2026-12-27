@@ -5,7 +5,7 @@ import { evro, komisiona, MIN_CENA, PODDRAZHKA_MESECHNO } from "@/lib/site/targo
 import { pomoshtnik } from "./index";
 import { GOST, NACHALO, type Kontekst, type Rezultat } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const tekst = (r: Rezultat): string =>
   r.blokove.map((b) => (b.vid === "spisak" ? b.redove.join("\n") : b.vid === "chisla" ? b.redove.map((x) => `${x.etiket}: ${x.stoinost}`).join("\n") : "tekst" in b ? b.tekst : "")).join("\n");
 

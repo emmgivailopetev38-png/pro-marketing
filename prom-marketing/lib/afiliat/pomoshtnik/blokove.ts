@@ -2,7 +2,7 @@
    Готовите текстове идват направо от lib/afiliat/tekstove.ts (един източник: същото, което
    стои в „Материали“), тук само им се слага линкът на човека. */
 
-import { IMEIL, imeilTekst, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import { IMEIL, IMEIL_SLED_DA, imeilSledDa, imeilTekst, sLink, type Gotov } from "@/lib/afiliat/tekstove";
 import { BEZ_LINK, type Blok, type Buton, type Kontekst, type Otgovor } from "./tipove";
 
 export const t = (tekst: string): Blok => ({ vid: "tekst", tekst });
@@ -11,8 +11,8 @@ export const t = (tekst: string): Blok => ({ vid: "tekst", tekst });
 export const tochki = (redove: readonly string[]): Blok => ({ vid: "spisak", redove: [...redove] });
 export const stapki = (redove: readonly string[]): Blok => ({ vid: "spisak", redove: [...redove], nomeriran: true });
 
-/** Линкът, който влиза в готовите текстове: този за среща, иначе този към началната. */
-export const moyatLink = (k: Kontekst): string | null => k.linkSreshta ?? k.linkNachalo;
+/** Линкът, който влиза в готовите текстове: този с презентацията, иначе този към началната. */
+export const moyatLink = (k: Kontekst): string | null => k.linkPrezentacia ?? k.linkNachalo;
 
 /** Готово съобщение или пост от „Материали“, с линка на човека. */
 export function gotov(g: Gotov, k: Kontekst, kanal: "chat" | "post" = "chat"): Blok {
@@ -20,7 +20,7 @@ export function gotov(g: Gotov, k: Kontekst, kanal: "chat" | "post" = "chat"): B
   return { vid: "gotov", ime: g.ime, tekst: sLink(g.tekst, link ?? BEZ_LINK), kanal, gotovZaPrashtane: !!link || !g.tekst.includes("{LINK}") };
 }
 
-/** Готовият имейл до фирма, с линка и с името от профила за подпис. */
+/** Готовият имейл до фирма: първото писмо е само въпрос, без линк. Името от профила е за подпис. */
 export function gotovImeil(k: Kontekst): Blok {
   const link = moyatLink(k);
   return {
@@ -28,6 +28,19 @@ export function gotovImeil(k: Kontekst): Blok {
     ime: "Имейл до фирма",
     tema: IMEIL.tema,
     tekst: imeilTekst(link ?? BEZ_LINK, k.imeCyalo ?? "(твоето име)"),
+    kanal: "imeil",
+    gotovZaPrashtane: (!!link || !IMEIL.tekst.includes("{LINK}")) && !!k.imeCyalo,
+  };
+}
+
+/** Второто писмо, след „да“: с личния линк към презентацията. */
+export function gotovImeilSledDa(k: Kontekst): Blok {
+  const link = moyatLink(k);
+  return {
+    vid: "gotov",
+    ime: "Второ писмо, след „да“",
+    tema: IMEIL_SLED_DA.tema,
+    tekst: imeilSledDa(link ?? BEZ_LINK, k.imeCyalo ?? "(твоето име)"),
     kanal: "imeil",
     gotovZaPrashtane: !!link && !!k.imeCyalo,
   };

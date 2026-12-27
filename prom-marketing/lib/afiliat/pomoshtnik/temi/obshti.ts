@@ -15,7 +15,7 @@ const viberZaVlyazal = (k: Kontekst): Buton | null => spored<Buton | null>(k, VI
 
 const PARI = kam("Колко получавам", "kolko-poluchavam");
 const SAOBSHTENIA = kam("Готови съобщения", "saobshtenia");
-const LINK = kam("Линк за среща", "link-sreshta");
+const LINK = kam("Линкът с презентацията", "link-sreshta");
 const KAK_RABOTI = kam("Как работи програмата", "kak-raboti");
 const MOZHESH = kam("Какво можеш?", "kakvo-mozhesh");
 
@@ -240,7 +240,7 @@ const POMOSHTNIKAT: Tema[] = [
             `Натисни „Питай Ивайло“ и въпросът отива при него с името и телефона от профила ти. Може и да му пишеш във Viber на ${TARGOVCI_TEL_DISPLAY}.`,
             `Натисни „Питай Ивайло“ и ще ти се отвори Viber. Номерът му е ${TARGOVCI_TEL_DISPLAY}.`,
           ),
-          "Пиши по всяко време. Отговаряме в работни дни, обикновено до следващия работен ден. Имаш ли среща с клиент днес, звънни.",
+          "Пиши по всяко време. Отговаряме в работни дни, обикновено до следващия работен ден. Има ли твой клиент среща днес, звънни.",
         ],
         [PITAI, viberZaVlyazal(k), MOZHESH],
       ),

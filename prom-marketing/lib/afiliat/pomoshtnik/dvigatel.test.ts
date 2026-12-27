@@ -41,7 +41,7 @@ const TEMI: Tema[] = [
 ];
 
 const p = napraviPomoshtnik(TEMI);
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария П.", grad: null, linkSreshta: "https://promarketing.pw/r/x", linkNachalo: null, chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария П.", grad: null, linkPrezentacia: "https://promarketing.pw/r/x", linkNachalo: null, chisla: null };
 const CHISLA: Chisla = { klienti: 3, vPregovori: 1, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 1, klikove: 2 };
 const pita = (tekst: string, s: Sastoyanie = NACHALO, k: Kontekst = GOST, dop: Dopalnenie[] = []) => p.otgovori({ tekst }, s, k, dop);
 const tekst = (r: Rezultat) => r.blokove.map((b) => (b.vid === "tekst" ? b.tekst : "")).join("\n");

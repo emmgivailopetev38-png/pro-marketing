@@ -65,7 +65,7 @@ const OSHTE = /^(?:(?:day|dayte|mi|iskam|ima|li|pokaji|prati|ne6to) )*(?:o6te(?:
 const POSLE = /^(?:(?:i )?(?:posle|sled tova|natatak|sega)(?: kakvo)?|kakvo (?:posle|sled tova|sledva|sega))$/;
 /** Същото с повече думи: „какви са стъпките след това“, „как продължава после“, „какво става след срещата“. */
 const STAPKITE = /(?:^| )(?:kakvo sledva|st[auy]pkite (?:sled|posle|nata)\w*|kak prod[auy]lj\w*|(?:kakvo|kak) (?:stava|pravi\w*) (?:sled|posle)\w*|^sled (?:konsultaci|sre6t|tova)\w*)(?: |$)/;
-/** Часът вече е избран: линкът не се праща пак. */
+/** Човекът вече се е записал през линка (или по стария ред е избрал час): линкът не се праща пак. */
 const ZAPISA_SE = /(?:^| )(?:zapisa(?:l|la)? (?:si |se)|(?:se|si) (?:e )?zapisa(?:l|la)?|izbra (?:si )?4as|zapazi (?:si )?4as)(?: |$)/;
 const KAKVO_DA_PISHA = /(?:^| )(?:kakvo|kak) (?:da )?(?:(?:mu|i|im|go) )?(?:da )?(?:(?:mu|i|im|go) )?(?:pi6a|napi6a|pratya|izpratya|kaja)(?: |$)|^(?:day|prati|iskam)(?: mi)? (?:tekst\w*|saob6teni\w*)$/;
 
@@ -82,7 +82,7 @@ const NE_PISHE = (tema: string): Hod => ({
 
 /** „А после“, когато линкът вече е пратен: редът за фирми обещава демо и оферта, а тук такива няма. */
 const SLED_CHASA = (tema: string): Hod => ({
-  otg: o("Щом си избере час, с него говори човек от екипа и му казва коя програма му подхожда. Мълчи ли няколко дни, прати му едно напомняне.", [
+  otg: o("Щом си остави телефона, екипът му звъни и уговаря безплатната консултация. На нея му казват коя програма му подхожда. Мълчи ли няколко дни, прати му едно напомняне.", [
     kam("Не отговаря: напомняне", "obuchenie-napomnyane"),
     kam("Имам ли процент от това", "akademia"),
     kam("Моите клиенти", "moite-klienti"),

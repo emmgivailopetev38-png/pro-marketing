@@ -13,7 +13,7 @@ const BEZ_CHISLA: Kontekst = {
   ime: "Мария",
   imeCyalo: "Мария Примерова",
   grad: "Пловдив",
-  linkSreshta: "https://promarketing.pw/r/primer",
+  linkPrezentacia: "https://promarketing.pw/r/primer",
   linkNachalo: "https://promarketing.pw/r/primer2",
   chisla: null,
 };

@@ -12,7 +12,7 @@ const PITAI: Buton = { ...IVAILO, glaven: true };
 const VIBER: Buton = { tekst: "Пиши му във Viber", deistvie: { vid: "vrazka", adres: TARGOVCI_VIBER } };
 const procent = (d: number): string => `${Math.round(d * 100)} %`;
 const PARI = kam("Колко получавам", "kolko-poluchavam");
-const LINK = kam("Линк за среща", "link-sreshta");
+const LINK = kam("Линкът с презентацията", "link-sreshta");
 const KAK_RABOTI = kam("Как работи програмата", "kak-raboti");
 const SMETACHKA = kam("Сметни ми комисионната", "smetachka");
 const KOGA = kam("Кога получавам парите", "koga-plashtate");
