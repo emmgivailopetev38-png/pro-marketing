@@ -46,7 +46,7 @@ export const ETAPI = {
 export const VIDOVE = {
   klient: "клиент",
   akademia: "курсист",
-  reakcia: "реакция на първа среща",
+  reakcia: "реакция на среща",
 } as const;
 
 export const BRANSHOVE = [
