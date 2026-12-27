@@ -6,6 +6,7 @@
 --------------------------------------------------------------------------- */
 
 import { bezKontakti, izvadiKontakt } from "./kontakt";
+import { vikaNi } from "./pokana";
 import { pecheliPrediKontakta, podgotviPredi, type PrediKontakta } from "./predi-kontakta";
 import { klasirai, podgotvi, SIGURNO, type Kandidat, type Podgotveno } from "./razpoznai";
 import { dumi, skelet } from "./skelet";
@@ -110,7 +111,7 @@ export function napraviDvigatel(baza: Baza) {
   function vazhiPredKontakta(p: Podgotveno, tekst: string): boolean {
     let predi = prediKontakta.get(p.n.kluch);
     if (predi === undefined) prediKontakta.set(p.n.kluch, (predi = podgotviPredi(p.n)));
-    return pecheliPrediKontakta(predi, tekst);
+    return !(p.n.predKontakt?.pokana && vikaNi(tekst)) && pecheliPrediKontakta(predi, tekst);
   }
 
   /**

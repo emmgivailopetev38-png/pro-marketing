@@ -134,6 +134,18 @@ describe("законът: ядрото решава отказа", () => {
     expect(razgovor()).toMatchObject({ status: "open", visitor_phone: null, contact_id: null, meta: { posledno: KLUCH_OTKAZ } });
     expect(new Set(izvestiya().map((i) => i.zaglavie))).toEqual(new Set(["Чат на сайта: иска да не го търсим"]));
   });
+  it.each([["с v: 2", { v: 2 }], ["без v", {}]])("възражение с номер след отказа не е лийд (%s)", async (_, v) => {
+    for (const message of ["спрете да ми звъните", "скъпо е 0888 123 456", "имам си човек 0888 123 456", "клиентите не искат робот 0888 123 456", "пробвах не стана ivan@abv.bg"]) await prati({ ...v, message });
+    expect(razgovor()).toMatchObject({ status: "open", visitor_phone: null, visitor_email: null, contact_id: null, meta: { posledno: KLUCH_OTKAZ } });
+    expect(new Set(izvestiya().map((i) => i.zaglavie))).toEqual(new Set(["Чат на сайта: иска да не го търсим"]));
+  });
+  it("„не ме интересува цената, звъннете 0888…“ е лийд и след отказа", async () => {
+    let r = await kazhi(novRazgovor(), "Спрете да ми звъните");
+    r = await kazhi(r, "не ме интересува цената, звъннете 0888 123 456");
+    expect(r.forma).toMatchObject({ telefon: "0888123456" });
+    expect(razgovor()).toMatchObject({ visitor_phone: "0888123456" });
+    expect(izvestiya().at(-1)!.zaglavie).not.toMatch(/отказва|не го търсим/);
+  });
   it("пълен дневник: `tiho` стига, за да е номерът отказ, а не лийд", async () => {
     h.db.store.chatbot_messages = Array.from({ length: 600 }, (_, i) => ({ id: `m${i}`, conversation_id: "drug", role: "user", created_at: predi(1) }));
     await v2({ message: "0888 123 456", tiho: true, sastoyanie: { ...NACHALO, posledno: "dobre" } });
