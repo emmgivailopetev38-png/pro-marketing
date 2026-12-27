@@ -61,6 +61,19 @@ export const segashen = cache(async (): Promise<Afiliat | null> => {
   return a;
 });
 
+/**
+ * Влезлият, но паднала база не го прави гост: грешката се хвърля. null значи, че входът наистина не
+ * важи (няма бисквитка, изтекла, спрян или изтрит профил, сменена парола).
+ */
+export async function segashenIliGreshka(): Promise<Afiliat | null> {
+  const t = razcheti((await cookies()).get(AFILIAT_COOKIE)?.value);
+  if (!t) return null;
+  const { data, error } = await createServiceClient().from("afiliati").select(COLS).eq("id", t.id).maybeSingle();
+  if (error) throw new Error(error.message);
+  const a = data as Afiliat | null;
+  return a && a.enabled && podpisatVazhi(t, a.password_hash) ? a : null;
+}
+
 /** Спрян ли е входът заради много грешни пароли подред. */
 export function vhodatESpryan(a: Pick<Afiliat, "vhod_blok_do">): boolean {
   return !!a.vhod_blok_do && Date.parse(a.vhod_blok_do) > Date.now();

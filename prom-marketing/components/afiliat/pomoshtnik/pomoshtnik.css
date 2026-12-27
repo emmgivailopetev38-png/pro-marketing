@@ -1,0 +1,312 @@
+/* Помощникът в /afiliat. Цветовете са само от зелената гама (--pm-*, --v2-*).
+   Червеното остава за призивите на страницата. */
+
+.pmh [hidden] { display: none !important; }
+.pmh button, .pmh a, .pmh summary { touch-action: manipulation; }
+.pmh :is(summary, [tabindex]):focus-visible { outline: 3px solid var(--pm-g-d); outline-offset: -3px; }
+
+/* ---- Плаващият бутон ---- */
+.pmh-buton {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 20px 0 17px;
+  border: 2px solid #fff;
+  border-radius: 28px;
+  background: var(--pm-g);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgb(15 77 42 / 0.28);
+}
+.pmh-buton:hover { background: var(--pm-g-d); }
+.pmh-buton-lenta { display: none; }
+.pmh-znachka {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 13px;
+  background: var(--pm-red);
+  font-size: 13px;
+  line-height: 21px;
+  text-align: center;
+}
+.pmh-zarezhda {
+  position: fixed;
+  right: 20px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: min(320px, calc(100vw - 40px));
+  padding: 12px 16px;
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-r);
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.pmh-zarezhda a, .pmh-malko a { color: var(--pm-g); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.pmh-otvori {
+  display: block;
+  min-height: 44px;
+  margin: -10px 0 14px;
+  padding: 8px 0;
+  color: var(--pm-g);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pmh-otvori:hover { color: var(--pm-g-d); }
+
+/* ---- Прозорецът ---- */
+.pmh-prozorec {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: 420px;
+  max-width: calc(100vw - 40px);
+  height: min(700px, calc(var(--chat-vis, 100dvh) - 40px));
+  overflow: hidden;
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-r);
+  background: #fff;
+  color: var(--v2-ink);
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 16px 48px rgb(15 77 42 / 0.22);
+  animation: pmh-vlez 0.2s ease-out;
+}
+@keyframes pmh-vlez { from { opacity: 0; transform: translateY(12px); } }
+
+.pmh-glava { flex: none; border-bottom: 1px solid var(--v2-line); background: var(--pm-soft); padding: 8px 6px 0 16px; }
+.pmh-glava-red { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.pmh-zaglavie { font-family: var(--pm-display); font-size: 18px; font-weight: 800; line-height: 1.25; }
+.pmh-podzaglavie { margin-top: 1px; color: var(--v2-muted); font-size: 13.5px; line-height: 1.35; }
+.pmh-glava-red > div { min-width: 0; padding-top: 2px; }
+.pmh-ikona { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--v2-muted); }
+.pmh-ikona:hover { background: var(--pm-line); }
+.pmh-glava-butoni { display: flex; gap: 18px; }
+.pmh-glava-butoni button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--pm-g); font-size: 14.5px; font-weight: 700; }
+.pmh-glava-butoni button:hover { color: var(--pm-g-d); }
+
+.pmh-spisak-saob, .pmh-spisak-temi { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; }
+.pmh-spisak-saob > * + * { margin-top: 12px; }
+.pmh-log { display: flex; flex-direction: column; gap: 12px; }
+.pmh-saob { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.pmh-saob > .pmh-tekst, .pmh-spisak {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--pm-soft);
+}
+.pmh-tekst { white-space: pre-line; }
+.pmh-tekst, .pmh-spisak li { text-wrap: pretty; }
+.pmh-saob[data-ot="chovek"] > .pmh-tekst { align-self: flex-end; max-width: 85%; border-radius: 14px 14px 4px 14px; background: var(--pm-g); color: #fff; }
+.pmh-spisak { padding-left: 34px; list-style: disc; }
+ol.pmh-spisak { list-style: decimal; }
+.pmh-spisak li + li { margin-top: 6px; }
+.pmh-spisak li::marker { color: var(--pm-g); font-weight: 700; }
+
+.pmh-karta { padding: 14px; border: 1px solid var(--v2-line); border-radius: var(--v2-r); background: #fff; }
+.pmh-karta-ime { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.pmh-tema { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.pmh-gotov { color: var(--v2-muted); font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+/* целта за пръст е 44 px, без да раздалечава редовете */
+.pmh-malko a { position: relative; padding-block: 14px; }
+.pmh-malko { margin-top: 10px; color: var(--v2-muted); font-size: 14px; line-height: 1.45; }
+.pmh-greshka { margin-top: 10px; color: var(--pm-red-d); font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+.pmh-chisla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--v2-line); border-radius: var(--v2-r); background: var(--v2-line); }
+.pmh-chisla > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 10px 14px; background: #fff; }
+.pmh-chisla > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pmh-chisla dt { color: var(--v2-muted); font-size: 14px; line-height: 1.35; }
+.pmh-chisla dd { font-size: 19px; font-weight: 800; line-height: 1.25; }
+.pmh-oshte { display: block; margin-top: 2px; color: var(--pm-g); font-size: 14.5px; font-weight: 700; }
+
+.pmh-red { display: flex; flex-wrap: wrap; gap: 8px; }
+.pmh-karta .pmh-red { margin-top: 12px; }
+.pmh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--v2-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--pm-g-d);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.pmh-btn:hover { border-color: var(--pm-g); }
+.pmh-btn.is-vodesht { border-color: var(--pm-g); background: var(--pm-soft); }
+.pmh-btn.is-glaven { border-color: var(--pm-g); background: var(--pm-g); color: #fff; }
+.pmh-btn.is-glaven:hover { background: var(--pm-g-d); }
+.pmh-btn:disabled { opacity: 0.55; }
+
+.pmh-pishe { display: flex; align-items: center; gap: 5px; color: var(--v2-muted); font-size: 14px; }
+.pmh-pishe > [aria-hidden] { width: 7px; height: 7px; border-radius: 50%; background: var(--pm-g); animation: pmh-tochka 1s infinite; }
+.pmh-pishe > :nth-child(2) { animation-delay: 0.15s; }
+.pmh-pishe > :nth-child(3) { animation-delay: 0.3s; }
+.pmh-pishe-tekst { margin-left: 4px; }
+@keyframes pmh-tochka { 50% { opacity: 0.25; } }
+
+/* ---- Разделите под поздрава ---- */
+.pmh-razdeli { padding-top: 8px; }
+.pmh-razdeli > p { margin-bottom: 6px; color: var(--v2-muted); font-size: 14.5px; }
+.pmh-razdeli > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--v2-line); }
+.pmh-razdeli button { min-height: 44px; padding: 6px 4px; border-bottom: 1px solid var(--v2-line); font-size: 14.5px; font-weight: 600; line-height: 1.3; text-align: left; }
+.pmh-razdeli button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pmh-razdeli button:hover { background: var(--pm-soft); color: var(--pm-g-d); }
+.pmh-spisak-saob > .pmh-myasto { margin-top: 0; }
+
+/* ---- „Има още надолу“ ---- */
+.pmh-nadolu { position: relative; flex: none; height: 0; }
+.pmh-nadolu button {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--pm-g);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pm-g);
+  box-shadow: 0 4px 14px rgb(15 77 42 / 0.22);
+}
+.pmh-nadolu button:hover { background: var(--pm-soft); }
+
+/* ---- Всички теми ---- */
+/* без горен отстъп: търсенето и името на отворената група лягат точно под ръба */
+.pmh-spisak-temi { padding-top: 0; }
+.pmh-tarsene { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; margin-inline: -16px; padding: 12px 16px 8px; background: #fff; }
+.pmh-tarsene .pmh-btn { flex: none; }
+.pmh-tarsene input::-webkit-search-cancel-button { filter: grayscale(1); }
+.pmh-temi-uvod { padding-block: 4px 6px; color: var(--v2-muted); font-size: 14.5px; }
+.pmh-namereni > .pmh-btn { margin-top: 10px; }
+.pmh-ot-grupa { display: block; color: var(--v2-muted); font-size: 13.5px; }
+.pmh-grupa { border-bottom: 1px solid var(--v2-line); }
+/* отворената група държи името си горе: дългата се затваря, без да се връщаш */
+.pmh-grupa summary { position: sticky; top: 68px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; background: #fff; cursor: pointer; font-weight: 700; list-style: none; }
+.pmh-grupa summary:hover { color: var(--pm-g); }
+.pmh-grupa:last-child { border-bottom: 0; }
+.pmh-grupa summary::-webkit-details-marker { display: none; }
+.pmh-broi { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--v2-faint); font-size: 14px; font-weight: 600; }
+.pmh-broi svg { color: var(--pm-g); transition: transform 0.15s; }
+.pmh-grupa[open] summary { color: var(--pm-g); }
+.pmh-grupa[open] .pmh-broi svg { transform: rotate(180deg); }
+.pmh-grupa ul { padding-bottom: 8px; }
+.pmh-spisak-temi li button { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px; text-align: left; line-height: 1.35; }
+.pmh-spisak-temi li button:hover { background: var(--pm-soft); }
+
+/* ---- Полето за писане ---- */
+.pmh-pisane { flex: none; padding: 10px 12px; border-top: 1px solid var(--v2-line); background: #fff; }
+.pmh-red-pole { display: flex; align-items: flex-end; gap: 8px; }
+/* zeleno.css оцветява всички полета с !important; рамката му е под 3:1 върху бяло */
+.pm-zeleno .pmh .pmh-pole { display: block; width: 100%; min-width: 0; padding: 11px 14px; border-color: #6b8f75 !important; font-size: 16px !important; line-height: 1.4; resize: none; }
+.pm-zeleno .pmh .pmh-pole:focus { border-color: var(--pm-g) !important; }
+.pm-zeleno .pmh .pmh-pole:focus-visible { outline-width: 2px; outline-offset: 0; }
+/* линкът се вижда цял и на тесен екран */
+.pm-zeleno .pmh .pmh-karta input.pmh-pole[readonly][readonly] { padding-inline: 12px !important; font-size: 16px !important; letter-spacing: -0.01em; text-overflow: ellipsis; }
+/* един ред, расте с текста до четири (зеленото дава на всяко textarea поне 112px) */
+.pm-zeleno .pmh .pmh-red-pole .pmh-pole { flex: 1; min-height: 48px; max-height: 116px; field-sizing: content; }
+.pmh-prati { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: var(--pm-g); color: #fff; }
+.pmh-prati:hover { background: var(--pm-g-d); }
+.pmh-prati:disabled { opacity: 0.45; }
+.pmh-predlozhenia { display: flex; flex-wrap: wrap; gap: 6px; max-height: 146px; margin-bottom: 10px; overflow-y: auto; }
+
+/* Отвореното мобилно меню на сайта е най-отгоре. */
+.pm-zeleno:has([role="dialog"][aria-label="Мобилна навигация"]) .pmh { display: none; }
+
+/* Най-долу на страницата бутонът не бива да стои върху връзките на колонтитула. */
+@media (max-width: 1100px) {
+  .pm-zeleno:has(.pmh-buton) footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .pmh-buton.is-ikona { width: 56px; padding: 0; }
+  .pmh-buton.is-ikona .pmh-buton-tekst { display: none; }
+}
+
+@media (max-width: 640px), (max-height: 480px) {
+  .pmh-prozorec {
+    right: 0;
+    bottom: var(--chat-dolu, 0px);
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: var(--chat-vis, 100dvh);
+    border: 0;
+    border-radius: 0;
+  }
+  .pmh-glava { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .pmh-pisane { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  html:has(.pmh-prozorec:not([hidden])), body:has(.pmh-prozorec:not([hidden])) { overflow: hidden; }
+
+  /* На телефон предложенията са един ред, който се плъзга: над клавиатурата мястото е малко. */
+  .pmh-predlozhenia { flex-wrap: nowrap; margin-inline: -12px; padding-inline: 12px 30px; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, #000 30px); }
+  .pmh-predlozhenia .pmh-btn { flex: none; }
+
+  /* Докато човек пише във форма на страницата, бутонът не стои над полетата. */
+  .pm-zeleno:has(main :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="file"], [readonly])):focus) .pmh-buton { display: none; }
+}
+/* На телефон бутонът е тънка лента най-долу: в ъгъла стоеше върху полетата и картите. */
+@media (max-width: 640px) {
+  .pmh-buton, .pmh-buton.is-ikona {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(50px + env(safe-area-inset-bottom));
+    padding: 0 16px env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1px solid var(--v2-line);
+    border-radius: 0;
+    background: #fff;
+    color: var(--pm-g);
+    font-size: 15.5px;
+    box-shadow: 0 -4px 16px rgb(15 77 42 / 0.1);
+  }
+  .pmh-buton:hover { background: var(--pm-soft); }
+  .pmh-buton .pmh-buton-tekst { display: none; }
+  .pmh-buton-lenta { display: inline; }
+  .pmh-buton-lenta > span { color: var(--v2-muted); font-weight: 500; }
+  .pmh-znachka { position: static; color: #fff; }
+  .pmh-zarezhda { bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .pm-zeleno:has(.pmh-buton) footer { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  /* полето с фокус и котвите не остават под лентата */
+  html:has(.pmh-buton) { scroll-padding-bottom: 66px; }
+}
+@media (max-height: 480px) {
+  /* телефон настрани: заглавието и бутоните са на един ред */
+  .pmh-glava { display: flex; align-items: center; gap: 18px; padding-block: 4px; }
+  .pmh-glava-red { display: contents; }
+  .pmh-glava-butoni { order: 1; margin-left: auto; }
+  .pmh-glava .pmh-ikona { order: 2; }
+  .pmh-podzaglavie { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmh-broi svg { transition: none; }
+  .pmh-prozorec, .pmh-pishe > [aria-hidden] { animation: none; }
+}

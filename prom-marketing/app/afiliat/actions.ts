@@ -172,7 +172,9 @@ export async function novLink(_: Sastoyanie | null, fd: FormData): Promise<Sasto
   const etiket = pole(fd, "etiket", 60) || cel.ime;
   const moi = await linkoveNa(a.id);
   // „Вземи моя линк“ два пъти за една страница дава същия линк.
-  if (moi.some((l) => l.cel === cel.path && l.etiket === etiket)) return { ok: true, saobshtenie: "Този линк вече го имаш в „Моите линкове“." };
+  const ima = moi.find((l) => l.cel === cel.path && l.etiket === etiket);
+  // Кодът се връща и тук: помощникът показва линка на място, вместо да праща към „Моите линкове“.
+  if (ima) return { ok: true, saobshtenie: "Този линк вече го имаш в „Моите линкове“.", poleta: { kod: ima.kod } };
   if (moi.length >= MAX_LINKOVE) return { greshka: `Имаш ${MAX_LINKOVE} линка. Ползвай някой от тях.` };
   const l = await sazdaiLink(a.id, cel.path, etiket);
   if (!l) return { greshka: PAK };
