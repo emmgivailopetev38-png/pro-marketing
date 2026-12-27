@@ -122,7 +122,7 @@ describe("честно към човека", () => {
   });
   it("записани без сделка: къде спират и какво да провери", () => {
     const x = otg("nyamam-prodazhba", S_KLIENTI);
-    expect(tekstNa(x)).toContain("4 записани клиента");
+    expect(tekstNa(x)).toContain("4 записани клиенти");
     expect(tekstNa(x)).toContain("Има оферта");
     expect(x.butoni.find((b) => b.glaven)?.deistvie).toEqual({ vid: "stranica", adres: "/afiliat/klienti" });
   });

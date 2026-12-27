@@ -35,14 +35,44 @@ describe("зареждането", () => {
   });
 });
 
+describe("лимитът на зареждането", () => {
+  it("влязъл се брои по профил, гост по адрес; над лимита не стига до базата", async () => {
+    await d.pomoshtnikZaredi();
+    expect(h.nad).toHaveBeenLastCalledWith("pomoshtnik-zaredi:a1", 60, 600_000);
+    h.afiliat = null;
+    h.strogo.mockResolvedValue(null);
+    await d.pomoshtnikZaredi();
+    expect(h.nad).toHaveBeenLastCalledWith("pomoshtnik-zaredi-gost:203.0.113.7", 120, 600_000);
+    expect(h.zaredi).toHaveBeenCalledTimes(2);
+    h.nad.mockReturnValue(true);
+    await expect(d.pomoshtnikZaredi()).rejects.toThrow("Твърде много");
+    expect(h.zaredi).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("действията на помощника", () => {
   it("записът: типовете се проверяват, ip идва от заглавката", async () => {
     h.afiliat = null;
     await d.pomoshtnikZapishi({ tekst: "как", tema: "x", tochki: "9", razbran: "да", prateno: true } as unknown as ZaDnevnika);
-    expect(h.zapishi).toHaveBeenCalledWith(null, { tekst: "как", tema: "x", tochki: 0, razbran: false }, "203.0.113.7");
+    expect(h.zapishi).toHaveBeenCalledWith(null, { tekst: "как", tema: "nerazbran", tochki: 0, razbran: false }, "203.0.113.7");
     await d.pomoshtnikZapishi(null as unknown as ZaDnevnika);
     await d.pomoshtnikZapishi({ tekst: { a: 1 }, tema: "x" } as unknown as ZaDnevnika);
     expect(h.zapishi).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["kak-raboti", false, "kak-raboti", true],
+    ["danni-v-chata", true, "danni-v-chata", true],
+    ["dopalnenie", true, "dopalnenie", true],
+    ["nesiguren", true, "nesiguren", false],
+    ["nerazbran", true, "nerazbran", false],
+    ["izmislena-tema", true, "nerazbran", false],
+    ["prateno", true, "nerazbran", false],
+    ["<b>Лоша</b>", true, "nerazbran", false],
+    ["a".repeat(81), true, "nerazbran", false],
+  ])("темата от браузъра се сверява със списъка: %s", async (tema, razbran, zapisana, stana) => {
+    await d.pomoshtnikZapishi({ tekst: "как", tema, tochki: 3, razbran });
+    expect(h.zapishi).toHaveBeenCalledWith(A, { tekst: "как", tema: zapisana, tochki: 3, razbran: stana }, "203.0.113.7");
   });
 
   it("„Прати на Ивайло“ иска вход и пази лимита преди базата", async () => {

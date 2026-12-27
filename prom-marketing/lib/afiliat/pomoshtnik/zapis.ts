@@ -16,11 +16,18 @@ import { GOST, GOST_PROFIL, KLUCH_NERAZBRAN, NAI_DALAG_VAPROS, type Chisla, type
 
 const MIN = 60_000;
 const DEN = 24 * 60 * MIN;
+/** Един гост (по адрес, в паметта на инстанцията). Чатът му отговаря и над тавана, само не се записва. */
+const NAI_MNOGO_GOST_NA_CHAS = 12;
+const NAI_MNOGO_GOST_NA_DEN = 30;
+/** Всички гости заедно, броени в базата: последната защита, ако някой сменя адреси или инстанции. */
 const NAI_MNOGO_GOSTI_NA_DEN = 400;
 const NAI_MNOGO_VAPROSI_NA_DEN = 200;
 const NAI_MNOGO_PRATENI_NA_DEN = 5;
 const NAI_MNOGO_DOPALNENIA = 300;
 const NAI_MNOGO_NOVI = 5;
+/** „Отговорите на Ивайло“: отговорените скоро въпроси, които човекът може да прочете пак. */
+const DNI_OTGOVORENI = 14;
+const NAI_MNOGO_OTGOVORENI = 5;
 export const NAI_DALAG_OTGOVOR = 4000;
 const NAI_DALAG_OSHTE = 2000;
 export const DNI_ADMIN = 60;
@@ -47,12 +54,17 @@ const redoveOt = (oshte: string | null): string[] => (oshte ?? "").split("\n").m
 
 /* ── Дневникът ─────────────────────────────────────────────────────────────── */
 
+const gostNadLimita = (ip: string | null): boolean => {
+  const koi = ip ?? "bez-ip";
+  return nadLimit(`pomoshtnik-gost:${koi}`, NAI_MNOGO_GOST_NA_CHAS, 60 * MIN) || nadLimit(`pomoshtnik-gost-den:${koi}`, NAI_MNOGO_GOST_NA_DEN, DEN);
+};
+
 /** Записва един написан въпрос. Над лимита или при грешка мълчи: разговорът не зависи от записа. */
 export async function zapishiVapros(a: Afiliat | null, v: ZaDnevnika, ip: string | null): Promise<void> {
   try {
     const tekst = bezKontakti(v.tekst);
     if (!tekst) return;
-    if (a ? nadLimit(`pomoshtnik:${a.id}`, 60, 10 * MIN) : nadLimit(`pomoshtnik-gost:${ip ?? "bez-ip"}`, 20, 60 * MIN)) return;
+    if (a ? nadLimit(`pomoshtnik:${a.id}`, 60, 10 * MIN) : gostNadLimita(ip)) return;
     const sb = createServiceClient();
     // Лимитът горе е в паметта на една инстанция; дневният таван се брои в базата.
     const zaDenya = sb.from(T).select("id", { count: "exact", head: true }).gte("created_at", predi(DEN));
@@ -73,7 +85,8 @@ export async function pratiNaIvailo(a: Afiliat, tekst: string): Promise<PratiRez
     const palen = chist(tekst, NAI_DALAG_VAPROS);
     if (palen.length < 5) return { ok: false, greshka: "Напиши въпроса с няколко думи." };
     const sb = createServiceClient();
-    const dnes = await sb.from(T).select("id", { count: "exact", head: true }).eq("afiliat_id", a.id).eq("prateno", true).gte("created_at", predi(DEN));
+    const prateniDnes = () => sb.from(T).select("id", { count: "exact", head: true }).eq("afiliat_id", a.id).eq("prateno", true).gte("created_at", predi(DEN));
+    const dnes = await prateniDnes();
     if (dnes.error) {
       greshka("броят на пратените", dnes.error);
       return { ok: false, greshka: NE_TRAGNA };
@@ -84,8 +97,18 @@ export async function pratiNaIvailo(a: Afiliat, tekst: string): Promise<PratiRez
       greshka("пратеният въпрос", error);
       return { ok: false, greshka: NE_TRAGNA };
     }
+    const { id } = data as { id: string };
+    // Успоредни заявки минават заедно през проверката горе. Затова се брои и след записа: излишният
+    // ред се маха, преди да е тръгнало известие. Без брой също: иначе таванът не важи.
+    const sled = await prateniDnes();
+    if (sled.error || (sled.count ?? 0) > NAI_MNOGO_PRATENI_NA_DEN) {
+      if (sled.error) greshka("броят след записа", sled.error);
+      const iztrit = await sb.from(T).delete().eq("id", id).eq("afiliat_id", a.id);
+      if (iztrit.error) greshka("излишният въпрос", iztrit.error);
+      return { ok: false, greshka: sled.error ? NE_TRAGNA : "Твърде много въпроси наведнъж. Този не тръгна. Опитай пак след малко." };
+    }
     // Редът вече чака в админа: падне ли Telegram, въпросът пак не се губи.
-    await tgVaprosOtPomoshtnika(a, { id: (data as { id: string }).id, tekst: skriiSmetkiIEgn(palen) });
+    await tgVaprosOtPomoshtnika(a, { id, tekst: skriiSmetkiIEgn(palen) });
     return { ok: true };
   } catch (e) {
     greshka("пратеният въпрос", e);
@@ -143,29 +166,30 @@ async function dopalneniata(): Promise<Dopalnenie[]> {
   }
 }
 
-async function noviOtgovori(afiliatId: string): Promise<NovOtgovor[]> {
+/** Отговорите на Ивайло до този профил: `novi` са невидените, `skorosni` са от последните дни, видени или не. */
+async function otgovoriDo(afiliatId: string, koi: "novi" | "skorosni"): Promise<NovOtgovor[]> {
   try {
-    const { data, error } = await createServiceClient()
-      .from(T)
-      .select("id, tekst, otgovor")
-      .eq("afiliat_id", afiliatId)
-      .eq("prateno", true)
-      .not("otgovor", "is", null)
-      .is("vidyan_at", null)
+    const negovi = createServiceClient().from(T).select("id, tekst, otgovor").eq("afiliat_id", afiliatId).eq("prateno", true).not("otgovor", "is", null);
+    const { data, error } = await (koi === "novi" ? negovi.is("vidyan_at", null) : negovi.gte("otgovoren_at", predi(DNI_OTGOVORENI * DEN)))
       .order("otgovoren_at", { ascending: false })
-      .limit(NAI_MNOGO_NOVI);
+      .limit(koi === "novi" ? NAI_MNOGO_NOVI : NAI_MNOGO_OTGOVORENI);
     if (error) throw error;
     return ((data ?? []) as { id: string; tekst: string; otgovor: string }[]).map((r) => ({ id: r.id, vapros: r.tekst, otgovor: r.otgovor }));
   } catch (e) {
-    greshka("новите отговори", e);
+    greshka("отговорите до профила", e);
     return [];
   }
 }
 
-export async function zaredi(a: Afiliat | null): Promise<Zaredeno> {
-  if (!a) return { profil: GOST_PROFIL, kontekst: GOST, dopalnenia: await dopalneniata(), novi: [] };
-  const [kontekst, dopalnenia, novi] = await Promise.all([kontekstNa(a), dopalneniata(), noviOtgovori(a.id)]);
-  return { profil: a.id, kontekst, dopalnenia, novi };
+export interface ZaredenoSOtgovori extends Zaredeno {
+  /** Отговорените скоро въпроси на този профил, за „Отговорите на Ивайло“. За гост е празно. */
+  otgovoreni: NovOtgovor[];
+}
+
+export async function zaredi(a: Afiliat | null): Promise<ZaredenoSOtgovori> {
+  if (!a) return { profil: GOST_PROFIL, kontekst: GOST, dopalnenia: await dopalneniata(), novi: [], otgovoreni: [] };
+  const [kontekst, dopalnenia, novi, otgovoreni] = await Promise.all([kontekstNa(a), dopalneniata(), otgovoriDo(a.id, "novi"), otgovoriDo(a.id, "skorosni")]);
+  return { profil: a.id, kontekst, dopalnenia, novi, otgovoreni };
 }
 
 /** Човекът видя отговорите на Ивайло. Чужди редове не се пипат. */

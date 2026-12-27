@@ -3,14 +3,15 @@
    Самото смятане е в smetni.ts, обикновеният отговор е темата „Сметни ми комисионната“. */
 
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
-import { evro, KOMISIONA, komisiona, MIN_CENA, PODDRAZHKA_MESECHNO, TAKSA_MARKETING } from "@/lib/site/targovci";
+import { evro, komisiona, MIN_CENA, PODDRAZHKA_MESECHNO, TAKSA_MARKETING } from "@/lib/site/targovci";
 import { kam, o } from "./blokove";
 import { razberi, smetniGrupi, type Razbor, type Smetnato } from "./smetni";
+import { sDdsRed } from "./smetka-dds";
 import type { Blok, Kontekst, Otgovor, Sastoyanie } from "./tipove";
 
 /** Думите, с които голата сума си остава само сума. */
 const DO_SUMA = new Set(
-  skelet("евро евра eur euro evro лв лева lv leva хил хиляди хиляда хилки к k процента процент а и или от за по на ot za po na ili сделка сделки клиент клиента клиенти sdelka sdelki klient klienta klienti ако са sa ako колко kolko взимам vzimam").split(" "),
+  skelet("евро евра eur euro evro лв лева lv leva хил хиляди хиляда хилки к k процента процент а и или от за по на ot za po na ili сделка сделки клиент клиента клиенти sdelka sdelki klient klienta klienti ако са sa ako колко kolko взимам vzimam с без включено вкл ддс s bez dds").split(" "),
 );
 /** Без разговор за пари само голяма сума е сметка: „123“ може да е всичко. */
 const OT_TUK_BEZ_PARI = 1000;
@@ -42,7 +43,6 @@ export function prodalzhiSmetka(c: string, predi: Sastoyanie["smetka"]): string 
 const KOLKO = kam("Колко получавам", "kolko-poluchavam");
 const MESECHNO = kam("Месечната комисионна", "mesechno");
 const KOGA = kam("Кога получавам парите", "koga-plashtate");
-const PROCENT = `${Math.round(KOMISIONA * 100)} %`;
 const sdelki = (n: number): string => (n === 1 ? "1 сделка" : `${n} сделки`);
 const chisla = (redove: { etiket: string; stoinost: string }[]): Blok => ({ vid: "chisla", redove });
 const sbor = (x: Smetnato[]): number => Math.round(x.reduce((n, g) => n + g.komisiona, 0) * 100) / 100;
@@ -53,6 +53,7 @@ function smesena(r: Razbor, s: Smetnato[]): Otgovor {
   const naMesec = s.filter((_, i) => r.grupi[i].mesechno);
   return o(
     [
+      sDdsRed(r.grupi),
       vednazh.some((g) => g.podMinimuma) && `Под ${evro(MIN_CENA)} не продаваме, затова сделката смятам от ${evro(MIN_CENA)}.`,
       "Това са две отделни суми:",
       chisla([
@@ -65,13 +66,13 @@ function smesena(r: Razbor, s: Smetnato[]): Otgovor {
   );
 }
 
-/** „10 клиента на поддръжка“: сумата не е казана, взимаме поддръжката от ценоразписа. */
+/** „10 клиенти на поддръжка“: сумата не е казана, взимаме поддръжката от ценоразписа. */
 function samoBroiNaMesec(r: Razbor, s: Smetnato[], vapros: string): Otgovor {
   const n = r.grupi[0].broi;
   const kakva = /(?:podr[aj]|taksa|abonament)/.test(skelet(vapros));
   return o(
     [
-      `При поддръжка ${evro(PODDRAZHKA_MESECHNO)} на месец за всеки клиент твоите са ${evro(sbor(s))} на месец от ${n === 1 ? "1 клиент" : `${n} клиента`}, докато плащат.`,
+      `При поддръжка ${evro(PODDRAZHKA_MESECHNO)} на месец за всеки клиент твоите са ${evro(sbor(s))} на месец от ${n === 1 ? "1 клиент" : `${n} клиенти`}, докато плащат.`,
       `При „Маркетинг с AI“ (такса ${evro(TAKSA_MARKETING)}): ${evro(komisiona(TAKSA_MARKETING))} на месец от клиент.`,
       !kakva && "От самите сделки взимаш процента веднъж, при плащането.",
       "Сумите са без ДДС.",
@@ -80,15 +81,27 @@ function samoBroiNaMesec(r: Razbor, s: Smetnato[], vapros: string): Otgovor {
   );
 }
 
-/** „3 сделки за общо 10 000“: процентът е върху цялото. */
-function obshto(r: Razbor, s: Smetnato[]): Otgovor {
+/** „5 сделки за общо 12 500“: сумата се дели поравно, а процентът върви с поредния номер на сделката. */
+function obshto(r: Razbor, s: Smetnato[], zatvoreni: number): Otgovor {
   const g = s[0];
-  const n = r.grupi[0].obshtoZa ?? 1;
+  const cyalo = `${sdelki(g.broi)} за общо ${evro(r.grupi[0].suma ?? g.suma)}`;
+  const naStepeni = g.poProcent.length > 1;
+  const pr = (x: number): string => `${Math.round(x * 100)} %`;
   return o(
     [
-      `От ${sdelki(n)} за общо ${evro(g.suma)} твоите са ${evro(g.komisiona)}.`,
-      chisla([{ etiket: `${sdelki(n)} за общо ${evro(g.suma)}`, stoinost: evro(g.komisiona) }]),
-      `Смятам ${PROCENT} върху цялата сума. Сумите са без ДДС.`,
+      sDdsRed(r.grupi),
+      `От ${cyalo} твоите са ${evro(g.komisiona)}.`,
+      chisla([
+        ...(naStepeni ? g.poProcent.map((x) => ({ etiket: `${sdelki(x.broi)} по ${evro(g.suma)} на ${pr(x.procent)}`, stoinost: evro(x.komisiona) })) : []),
+        { etiket: naStepeni ? "Общо" : cyalo, stoinost: evro(g.komisiona) },
+      ]),
+      [
+        naStepeni ? "Деля сумата поравно на сделките." : `Смятам ${pr(g.poProcent[0].procent)} върху цялата сума.`,
+        zatvoreni > 0 && r.nomer === null && (zatvoreni === 1 ? "Броя ги след твоята 1 затворена сделка." : `Броя ги след твоите ${zatvoreni} затворени сделки.`),
+        "Сумите са без ДДС.",
+      ]
+        .filter(Boolean)
+        .join(" "),
     ],
     [KOLKO, KOGA, MESECHNO],
   );
@@ -98,10 +111,11 @@ function obshto(r: Razbor, s: Smetnato[]): Otgovor {
 export function osobenaSmetka(k: Kontekst, vapros: string): Otgovor | null {
   const r = razberi(vapros);
   if (r.smeseni || r.grupi.length === 0) return null;
-  const s = smetniGrupi(r, k.chisla?.zatvoreni ?? 0);
+  const zatvoreni = k.chisla?.zatvoreni ?? 0;
+  const s = smetniGrupi(r, zatvoreni);
   if (!r.mesechno && r.grupi.some((g) => g.mesechno)) return smesena(r, s);
   if (r.mesechno && r.grupi.length === 1 && r.grupi[0].suma === null) return samoBroiNaMesec(r, s, vapros);
-  if (r.grupi.length === 1 && r.grupi[0].obshtoZa && !s[0].podMinimuma && s[0].poProcent[0].procent === KOMISIONA) return obshto(r, s);
+  if (r.grupi.length === 1 && r.grupi[0].obshtoZa && !r.mesechno && !s[0].podMinimuma) return obshto(r, s, zatvoreni);
   return null;
 }
 
@@ -109,6 +123,6 @@ export function osobenaSmetka(k: Kontekst, vapros: string): Otgovor | null {
 export function poKolkoVsyaka(vapros: string): string | null {
   const r = razberi(vapros);
   const g = r.grupi[0];
-  if (r.grupi.length !== 1 || r.mesechno || g.suma === null || g.broi < 2 || !/ (?:za|ot) \d/.test(` ${skelet(vapros)}`)) return null;
+  if (r.grupi.length !== 1 || r.mesechno || r.sDds || g.suma === null || g.broi < 2 || !/ (?:za|ot) \d/.test(` ${skelet(vapros)}`)) return null;
   return `Смятам по ${evro(g.suma)} всяка.`;
 }

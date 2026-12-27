@@ -13,7 +13,9 @@ import { IVAILO, kam, NAPRAVI_PROFIL, o, stranica, t } from "./blokove";
 import { imaEgn, imaKontakt, imaSmetka } from "./danni";
 import { BARZI_GOST, BARZI_NOV, BARZI_S_KLIENTI, chestiteParvi, emodzhi, katoNamerenie, NAI_MNOGO_BUTONI, sVtori, type Barz } from "./dvigatel-obshto";
 import { nameriDopalnenie, tochnoDopalnenie } from "./dopalnenia";
-import { napraviIzvan, samoLink } from "./izvan";
+import { bezBranshove, bezTekstaZaFirmi, eObshta, eObuchenie, eZaFirmi, eZaPartnyora, KLUCH_MENYU, obeshtavaNeshto, vmestoZaFirmi } from "./granitsa-obuchenie";
+import { goloBezFirma, kazvaBezFirma, kazvaFirma, kazvaSvoyBiznes, namekvaFirma, svoitePariBezFirma, yasnoBezFirma } from "./granitsa-znak";
+import { eShum, napraviIzvan, samoLink } from "./izvan";
 import { KLUCH_MOITE, klientPoIme } from "./klient-po-ime";
 import { napraviPredlagach, predlozhenie } from "./predlozhi";
 import { KLUCH_ZAPISVANE, podredi } from "./podredba";
@@ -53,8 +55,16 @@ const NAI_DALAG_ZA_KONTAKT = NAI_DALAG_VAPROS + 40;
 const KLUCH_NE = "ne";
 
 const IVAILO_GLAVEN: Buton = { ...IVAILO, glaven: true };
+/** Групите с личното на партньора: парите му и профилът му. */
+const SVOITE = new Set(["pari", "profil"]);
 
 const KLUCH_SMETKA = "smetachka";
+/** Как плащаме на партньора, с фирма и без фирма. */
+const KLUCH_SVOE_PLASHTANE = "kak-plashtate";
+/** Темата зад бутона „Питам за фирма“: с него се минава към отговорите за фирми. */
+const KLUCH_FIRMA = "kakvo-prodavame";
+/** Отговорите, с които отклоняваме въпрос за фирми в нишката за човек без фирма: там подсказваме бутона. */
+const S_NAMEK = new Set(["obuchenie-bez-demo", "obuchenie-cena", "obuchenie-garancia", "obuchenie-kakvo-e", "obuchenie-bez-firma"]);
 /** След тях за същия човек не се пише пак; следващите го отменят. */
 const OTKAZVAT = ["klient-otkaza", "kp-ne-me-interesuva"];
 const NYAMA_OTKAZ = ["zapishi-klient", "klient-varna-se", "klient-kaza-da"];
@@ -269,19 +279,100 @@ export function napraviPomoshtnik(temi: Tema[]) {
     };
   }
 
+  const grupaNa = (kluch: string): Grupa | null => poKluch.get(kluch)?.grupa ?? null;
+  const zaBranshove = podgotveni.filter((x) => x.n.kluch.startsWith("bransh-"));
+  const eBransh = (tekst: string): boolean => klasirai(tekst, zaBranshove).some((q) => q.tochki >= SIGURNO);
+  const sZnak = (s: Sastoyanie, bezFirma: boolean): Sastoyanie => (!!s.bezFirma === bezFirma ? s : sledvashto(s, s.posledno, { predlozheno: s.predlozheno, pak: s.pak, nerazbrani: s.nerazbrani, bezFirma: bezFirma || undefined }));
+
   function otgovori(vhod: Vhod, s: Sastoyanie, k: Kontekst, dop: Dopalnenie[] = []): Rezultat {
     if ("kam" in vhod) {
       const x = poKluch.get(vhod.kam);
-      return x ? otTema(x, s, k) : nerazbran(s, k);
+      if (!x) return nerazbran(s, k);
+      const bezFirma = eObuchenie(x.kluch) || (!!s.bezFirma && !eZaFirmi(x.kluch, x.grupa));
+      const r = otTema(x, sZnak(s, bezFirma), k);
+      if (bezFirma) return s.bezFirma && eObshta(x.kluch) ? zaChovek(r, s, k, "") : zaPartnyora(r, k);
+      // бутон към тема за фирми сваля знака: казваме го, за да не остане мълчаливо
+      return s.bezFirma ? { ...r, blokove: [t("Това вече е за фирма:"), ...r.blokove] } : r;
     }
+    const tekst = izpravi(vhod.tekst.slice(0, NAI_DALAG_VAPROS));
+    const sk = skelet(tekst);
+    // след въпрос за своите пари голото „без фирма“ е отговорът на партньора за самия него
+    const zaSebeSi = !s.bezFirma && SVOITE.has(posledna(s)?.grupa ?? "") && goloBezFirma(sk);
+    const kazano = !zaSebeSi && kazvaBezFirma(sk);
+    const s1 = sZnak(s, kazano || !!s.bezFirma);
+    // ясната новина, че фирма няма: направо менюто за човек без фирма, вместо отговор за самия партньор
+    const nyama = !zaSebeSi && yasnoBezFirma(sk) ? poHod({ kam: KLUCH_MENYU, uvod: "Щом няма фирма, важи това:", nachisto: true }, s1, k, "") : null;
+    if (nyama) return nyama;
+    // свободният текст не сваля знака: и ясното „има фирма“ минава с бутона
+    if (s.bezFirma && !kazano && kazvaFirma(tekst)) return potvardiFirma(s1);
+    const r0 = naTekst(vhod.tekst, s1, k, dop);
+    // партньор без фирма пита как му плащаме: „без фирма“ в изречението не го прави въпрос за обучението
+    const svoe = !s1.bezFirma && eObuchenie(r0.tema) && svoitePariBezFirma(sk) ? poHod({ kam: KLUCH_SVOE_PLASHTANE, nachisto: true }, s1, k, "") : null;
+    const r = svoe ?? r0;
+    if (!s1.bezFirma) {
+      const vdignat = r.tema.startsWith("obuchenie-") || (eObuchenie(r.tema) && (kazano || !namekvaFirma(tekst, eBransh)));
+      return { ...r, butoni: vdignat ? bezBranshove(r.butoni) : r.butoni, sastoyanie: sZnak(r.sastoyanie, vdignat) };
+    }
+    const zaNego = zaChovek(r, s1, k, tekst);
+    // още сме при човека без фирма, а изречението споменава фирма или бранш: не гадаем, подсказваме бутона
+    if (!namekvaFirma(tekst, eBransh) || (zaNego.razbran && eZaPartnyora(zaNego.tema, grupaNa(zaNego.tema)))) return zaNego;
+    // знакът се вдигна сега от „няма фирма“, а изречението назовава и фирма или бранш: показваме пътя към фирмите
+    if (!s.bezFirma) return sNamek(zaNego, "Разбрах го като въпрос за човек без фирма. Ако питаш за фирма, натисни „Питам за фирма“.");
+    return !zaNego.razbran || S_NAMEK.has(zaNego.tema) || kazvaSvoyBiznes(sk) ? sNamek(zaNego) : zaNego;
+  }
 
-    const zaProverka = vhod.tekst.slice(0, NAI_DALAG_ZA_KONTAKT);
+  /** „Има фирма“ в свободен текст може да е фирмата на шефа или на родителите: към отговорите за фирми се минава с бутона. */
+  const potvardiFirma = (s: Sastoyanie): Rezultat => {
+    const menyu = poKluch.get(KLUCH_MENYU);
+    const butoni = [{ ...kam("Питам за фирма", KLUCH_FIRMA), glaven: true }, ...(menyu ? [kam(menyu.etiket, menyu.kluch)] : [])];
+    const tekst = "Ако вече питаш за фирма, натисни „Питам за фирма“ и минаваме на отговорите за фирми. Дотогава отговарям за човек без фирма.";
+    return rezultat(posledna(s)?.kluch ?? KLUCH_MENYU, o(tekst, butoni), sledvashto(s, s.posledno), SIGURNO);
+  };
+
+  /** Бутонът „Питам за фирма“ е пръв навсякъде, където отклоняваме въпрос за фирми. */
+  const sFirma = (butoni: Buton[]): Buton[] => [kam("Питам за фирма", KLUCH_FIRMA), ...butoni.filter((b) => b.kam !== KLUCH_FIRMA)];
+  const sNamek = (r: Rezultat, uvod = "Още говорим за човек без фирма. Ако питаш за фирма, натисни „Питам за фирма“."): Rezultat => ({
+    ...r,
+    blokove: [t(uvod), ...r.blokove],
+    butoni: sFirma(r.butoni),
+  });
+  /** Отговор на Ивайло от базата с цена или демо, излязъл в разговор за човек без фирма: казваме за кого е. */
+  const dopZaFirmi = (r: Rezultat): Rezultat => {
+    const menyu = poKluch.get(KLUCH_MENYU);
+    const uvod = t("Това е за фирми. За човек без фирма е само безплатната консултация за AI обучение.");
+    return { ...r, blokove: [uvod, ...r.blokove], butoni: menyu ? [kam(menyu.etiket, menyu.kluch), ...r.butoni] : r.butoni };
+  };
+
+  /** Тема за самия партньор при вдигнат знак: същият отговор, без готовите текстове и бутоните за фирми. */
+  const zaPartnyora = (r: Rezultat, k: Kontekst): Rezultat =>
+    eZaPartnyora(r.tema, grupaNa(r.tema)) ? { ...r, ...bezTekstaZaFirmi(r.tema, r, k, grupaNa) } : r;
+
+  /** Говорим за човек без фирма: отговорът за фирми се сменя с този за обучението. */
+  function zaChovek(otg: Rezultat, s: Sastoyanie, k: Kontekst, tekst: string): Rezultat {
+    const r = { ...otg, butoni: bezBranshove(otg.butoni) };
+    if (!r.razbran) {
+      const butoni = r.butoni.filter((b) => !b.kam || !vmestoZaFirmi(b.kam, grupaNa(b.kam), [], "", "pari"));
+      const menyu = poKluch.get(KLUCH_MENYU);
+      return { ...r, butoni: menyu && !butoni.some((b) => b.kam === KLUCH_MENYU) ? [kam(menyu.etiket, menyu.kluch), ...butoni] : butoni };
+    }
+    const drugo = vmestoZaFirmi(r.tema, grupaNa(r.tema), r.blokove, tekst, posledna(s)?.grupa ?? null);
+    const x = drugo ? poKluch.get(drugo) : undefined;
+    if (!x) return r.tema === KLUCH_DOPALNENIE && obeshtavaNeshto(r.blokove) ? dopZaFirmi(r) : zaPartnyora(r, k);
+    const novo = otTema(x, s, k, "", SIGURNO, [], true);
+    return x.kluch === KLUCH_MENYU ? { ...novo, blokove: [t("Това важи за фирми. За човек без фирма върви така:"), ...novo.blokove], butoni: sFirma(novo.butoni) } : novo;
+  }
+
+  function naTekst(napisano: string, s: Sastoyanie, k: Kontekst, dop: Dopalnenie[]): Rezultat {
+    const zaProverka = napisano.slice(0, NAI_DALAG_ZA_KONTAKT);
     if (imaSmetka(zaProverka) || imaEgn(zaProverka)) return rezultat(KLUCH_DANNI, smetkaOtgovor(), sledvashto(s, s.posledno, { pak: s.pak }));
 
     if (samoLink(zaProverka)) return nerazbran(s, k);
+    // „??“, „еми“, „друго“ без разговор преди това: показваме какво можем, вместо „това не го знам“
+    const menyu = poKluch.get("kakvo-mozhesh");
+    if (menyu && !posledna(s) && eShum(zaProverka)) return otTema(menyu, s, k);
 
     const sKontakt = imaKontakt(zaProverka);
-    const ryazan = vhod.tekst.slice(0, NAI_DALAG_VAPROS);
+    const ryazan = napisano.slice(0, NAI_DALAG_VAPROS);
     // номерът и имейлът не участват в разпознаването
     const tekst = emodzhi(sKontakt ? bezKontakti(ryazan) : ryazan);
     const izpraven = izpravi(tekst);
@@ -306,11 +397,16 @@ export function napraviPomoshtnik(temi: Tema[]) {
     const v = razgovor(s, k, izpraven, red, uveren);
     const zaPari = v.grupa === "pari";
     if (!saglasie || parvi?.kluch === KLUCH_NE) {
+      const poIme = () => klientPoIme(v.c, k, s, v.grupa === "klienti" || zaPari, poKluch.get(KLUCH_MOITE));
+      const otKlient = (klient: Otgovor) => rezultat(KLUCH_MOITE, klient, sledvashto(s, KLUCH_MOITE, { temaPredi: KLUCH_MOITE }), SIGURNO);
+      // в нишката за човек без фирма „Салон Пример“ е клиент на партньора, а не думата „салон“
+      const predi = s.bezFirma ? poIme() : null;
+      if (predi) return otKlient(predi);
       const h = izrichni(v);
       const poPravilo = h && poHod(h, s, k, vapros);
       if (poPravilo) return poPravilo;
-      const klient = klientPoIme(v.c, k, s, v.grupa === "klienti" || zaPari, poKluch.get(KLUCH_MOITE));
-      if (klient) return rezultat(KLUCH_MOITE, klient, sledvashto(s, KLUCH_MOITE, { temaPredi: KLUCH_MOITE }), SIGURNO);
+      const klient = s.bezFirma ? null : poIme();
+      if (klient) return otKlient(klient);
       const smetka = poKluch.get(KLUCH_SMETKA);
       const natatak = smetka && zaPari ? prodalzhiSmetka(v.c, s.smetka) : null;
       if (smetka && natatak) return otTema(smetka, s, k, natatak, SIGURNO);

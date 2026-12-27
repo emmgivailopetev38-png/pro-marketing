@@ -4,7 +4,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as KlavishReact, type MouseEvent as KlikReact } from "react";
-import { ArrowLeft, List, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, List, MessageCircleReply, RotateCcw, X } from "lucide-react";
 import { useSkrol } from "@/components/chatbot/useSkrol";
 import { useVidimEkran } from "@/components/chatbot/useVidimEkran";
 import { KLUCH_POZDRAV, pomoshtnik, type Grupa } from "@/lib/afiliat/pomoshtnik";
@@ -18,7 +18,7 @@ import { PitaiIvailo } from "./PitaiIvailo";
 import { Razdeli } from "./Razdeli";
 import { sTemiZaStranicata } from "./stranici";
 import { zaEkrana } from "./tekst";
-import { useRazgovor } from "./useRazgovor";
+import { NADPIS_OTGOVORENI, useRazgovor } from "./useRazgovor";
 import { VsichkiTemi } from "./VsichkiTemi";
 
 export interface PanelProps {
@@ -44,7 +44,7 @@ const slushaiTelefon = (cb: () => void) => {
 };
 
 export function Panel({ id, otvoren, vlyazal, profil, zayavka, naZayavka, naZatvori, naVidyani }: PanelProps) {
-  const { chiy, saobshtenia, kontekst, pishe, posledenVapros, kazhi, kazhiPrateno, novRazgovor } = useRazgovor({ vlyazal, profil, otvoren, naVidyani });
+  const { chiy, saobshtenia, kontekst, pishe, posledenVapros, kazhi, kazhiPrateno, imaOtgovoreni, pokazhiOtgovorite, novRazgovor } = useRazgovor({ vlyazal, profil, otvoren, naVidyani });
   const [temi, setTemi] = useState(false);
   const [temiVidyani, setTemiVidyani] = useState(false);
   const [razdel, setRazdel] = useState<{ grupa: Grupa; n: number } | null>(null);
@@ -242,6 +242,20 @@ export function Panel({ id, otvoren, vlyazal, profil, zayavka, naZayavka, naZatv
             }}
           />
         )}
+        {imaOtgovoreni && posledno?.ot === "bot" && posledno.tema === KLUCH_POZDRAV && !pishe && !pitaIvailo ? (
+          <div className="pmh-red">
+            <button
+              type="button"
+              className="pmh-btn is-vodesht"
+              onClick={() => {
+                pokazhiOtgovorite();
+                vSpisaka();
+              }}
+            >
+              <MessageCircleReply aria-hidden size={18} /> {NADPIS_OTGOVORENI}
+            </button>
+          </div>
+        ) : null}
         {posledno?.ot === "bot" && posledno.tema === KLUCH_POZDRAV && saobshtenia.length === 1 && !pitaIvailo ? <Razdeli naRazdel={naRazdel} /> : null}
         <Myasto spisakRef={spisakRef} />
       </div>

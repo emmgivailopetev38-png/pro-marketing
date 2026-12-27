@@ -3,7 +3,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pomoshtnikVidyani, pomoshtnikZapishi, pomoshtnikZaredi } from "@/app/afiliat/pomoshtnik-deistvia";
-import { GOST, KLUCH_POZDRAV, pomoshtnik, type Blok, type Dopalnenie, type Kontekst, type Otgovor, type Rezultat, type Vhod, type Zaredeno } from "@/lib/afiliat/pomoshtnik";
+import { GOST, KLUCH_POZDRAV, pomoshtnik, type Blok, type Dopalnenie, type Kontekst, type NovOtgovor, type Otgovor, type Rezultat, type Vhod } from "@/lib/afiliat/pomoshtnik";
+import type { ZaredenoSOtgovori } from "@/lib/afiliat/pomoshtnik/zapis";
 import { procheti, zapazi, type Razgovor, type Saobshtenie } from "./pamet";
 
 const PISHE_MS = 450;
@@ -16,6 +17,9 @@ const NE_STANA: Otgovor = { blokove: [{ vid: "tekst", tekst: "Нещо не ми
 const NE_SA_VAPROS = new Set(["chovek", "da", "ne", "zdravei", "kak-si", "blagodarya", "dovizhdane"]);
 
 const PRATENO = "prateno";
+const OTGOVORENI = "otgovorite-na-ivailo";
+/** Надписът на бутона и на реда в разговора. */
+export const NADPIS_OTGOVORENI = "Отговорите на Ивайло";
 
 const sled = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const pauza = () => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? Promise.resolve() : sled(PISHE_MS));
@@ -34,6 +38,7 @@ export function useRazgovor({ vlyazal, profil, otvoren, naVidyani }: { vlyazal: 
   const [razgovor, setRazgovor] = useState<Razgovor>(() => procheti(profil) ?? sPozdrav(1, pomoshtnik.pozdrav({ ...GOST, vlyazal })));
   // Страницата може да е стара: профилът се е сменил от друг раздел. Верният идва със зареждането.
   const [chiy, setChiy] = useState(profil);
+  const [otgovoreni, setOtgovoreni] = useState<NovOtgovor[]>([]);
   const [chakashti, setChakashti] = useState(0);
   const [zaVidyani, setZaVidyani] = useState<string[]>([]);
 
@@ -77,10 +82,11 @@ export function useRazgovor({ vlyazal, profil, otvoren, naVidyani }: { vlyazal: 
   );
 
   const prilozhi = useCallback(
-    (z: Zaredeno) => {
+    (z: ZaredenoSOtgovori) => {
       segaK.current = z.kontekst;
       setKontekst(z.kontekst);
       dopalnenia.current = z.dopalnenia;
+      setOtgovoreni(z.otgovoreni);
       if (z.profil !== segaP.current) {
         // Друг човек: имената, сумите и личният линк на предишния си отиват от екрана и от паметта.
         segaP.current = z.profil;
@@ -162,6 +168,17 @@ export function useRazgovor({ vlyazal, profil, otvoren, naVidyani }: { vlyazal: 
   /** „Пратих го на Ивайло“: въпросите преди този ред вече са при него. */
   const kazhiPrateno = (tekst: string) => dobavi({ id: sledvasht(), ot: "bot", tema: PRATENO, blokove: [{ vid: "tekst", tekst }], butoni: [] });
 
+  /** Вече отговорените въпроси, за препрочитане. Паметта на разговора не се сменя. */
+  const pokazhiOtgovorite = () => {
+    if (otgovoreni.length === 0) return;
+    dobavi({ id: sledvasht(), ot: "chovek", tekst: NADPIS_OTGOVORENI, pisan: false });
+    const blokove: Blok[] = otgovoreni.flatMap((n) => [
+      { vid: "tekst" as const, tekst: `Ти попита: „${n.vapros}“` },
+      { vid: "tekst" as const, tekst: `Ивайло отговори: ${n.otgovor}` },
+    ]);
+    dobavi({ id: sledvasht(), ot: "bot", tema: OTGOVORENI, blokove, butoni: [{ tekst: "Питай Ивайло", deistvie: { vid: "ivailo" } }] });
+  };
+
   const novRazgovor = () => {
     epoha.current += 1;
     setChakashti(0);
@@ -182,6 +199,8 @@ export function useRazgovor({ vlyazal, profil, otvoren, naVidyani }: { vlyazal: 
     posledenVapros: posledenVapros?.ot === "chovek" ? posledenVapros.tekst : "",
     kazhi,
     kazhiPrateno,
+    imaOtgovoreni: otgovoreni.length > 0,
+    pokazhiOtgovorite,
     novRazgovor,
   };
 }

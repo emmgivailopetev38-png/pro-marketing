@@ -6,6 +6,8 @@ type Red = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   redove: [] as Record<string, unknown>[],
   greshka: null as { message: string } | null,
+  /** Пада само броенето след запис. */
+  greshkaSledZapis: false,
   nad: vi.fn(() => false),
   tg: vi.fn(async () => true),
   pregled: vi.fn(),
@@ -36,6 +38,7 @@ vi.mock("@/lib/supabase/service", () => ({
           h.redove.push(n);
           return { data: [n], count: null, error: null };
         }
+        if (broi && h.greshkaSledZapis && h.redove.length > 0) return { data: null, count: null, error: { message: "броят" } };
         const hit = h.redove.filter((r) => f.every((x) => x(r)));
         if (vid === "update") hit.forEach((r) => Object.assign(r, polya));
         if (vid === "delete") h.redove = h.redove.filter((r) => !hit.includes(r));
@@ -85,6 +88,7 @@ const red = (n: number, o: Red = {}): Red => ({ id: uid(n), afiliat_id: A.id, te
 beforeEach(() => {
   h.redove = [];
   h.greshka = null;
+  h.greshkaSledZapis = false;
   vi.clearAllMocks();
   h.nad.mockReturnValue(false);
   h.tg.mockResolvedValue(true);
@@ -117,7 +121,15 @@ describe("дневникът", () => {
     await z.zapishiVapros(A, v(), null);
     await z.zapishiVapros(null, v(), "2.2.2.2");
     expect(h.redove).toHaveLength(0);
-    expect(h.nad).toHaveBeenLastCalledWith("pomoshtnik-gost:2.2.2.2", 20, 3_600_000);
+    expect(h.nad).toHaveBeenLastCalledWith("pomoshtnik-gost:2.2.2.2", 12, 3_600_000);
+  });
+
+  it("гост: освен на час, има и дневен таван на адрес", async () => {
+    await z.zapishiVapros(null, v(), "2.2.2.2");
+    expect(h.nad.mock.calls).toEqual([["pomoshtnik-gost:2.2.2.2", 12, 3_600_000], ["pomoshtnik-gost-den:2.2.2.2", 30, 86_400_000]]);
+    h.nad.mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await z.zapishiVapros(null, v(), "2.2.2.2");
+    expect(h.redove).toHaveLength(1);
   });
 
   it("гост: до 400 реда за денонощие, старите не се броят", async () => {
@@ -151,6 +163,27 @@ describe("„Прати на Ивайло“", () => {
     expect(await z.pratiNaIvailo(A, "мога ли в Гърция")).toEqual({ ok: true });
   });
 
+  it.each([0, 3, 4])("успоредни заявки не минават над 5, при вече пратени %i", async (veche) => {
+    const chuzhd = red(800, { afiliat_id: uid(901), prateno: true, created_at: predi(0.1) });
+    h.redove = [chuzhd, ...Array.from({ length: veche }, (_, i) => red(700 + i, { prateno: true, created_at: predi(0.1) }))];
+    const r = await Promise.all(Array.from({ length: 10 }, (_, i) => z.pratiNaIvailo(A, `мога ли в Гърция ${i}`)));
+    const minali = r.filter((x) => x.ok).length;
+    const negovi = h.redove.filter((x) => x.afiliat_id === A.id && x.prateno);
+    expect(negovi.length).toBeLessThanOrEqual(5);
+    expect(negovi).toHaveLength(veche + minali);
+    expect(h.tg).toHaveBeenCalledTimes(minali);
+    expect(h.redove).toContain(chuzhd);
+    // Отказаните не са изяли деня: следващият сам минава.
+    expect(await z.pratiNaIvailo(A, "а в Румъния може ли")).toEqual({ ok: true });
+  });
+
+  it("падне ли броенето след записа, нищо не тръгва и редът не остава", async () => {
+    h.greshkaSledZapis = true;
+    expect(await z.pratiNaIvailo(A, "мога ли в Гърция")).toMatchObject({ ok: false, greshka: expect.stringContaining("не тръгна") });
+    expect(h.redove).toHaveLength(0);
+    expect(h.tg).not.toHaveBeenCalled();
+  });
+
   it("записва скрития текст, а Telegram носи пълния", async () => {
     expect(await z.pratiNaIvailo(A, "Иван <шефът> 0888 123 456 вече ваш ли е")).toEqual({ ok: true });
     expect(h.redove[0]).toMatchObject({ prateno: true, razbran: false, tema: "prateno", tekst: "Иван <шефът> [номер] вече ваш ли е" });
@@ -158,7 +191,7 @@ describe("„Прати на Ивайло“", () => {
     expect(tekst).toContain("Иван &lt;шефът&gt; 0888 123 456 вече ваш ли е");
     expect(tekst).toContain("Мария Примерова · Пловдив · +359888000111");
     expect(opts.buttons).toEqual([{ text: "Отговори", url: `https://promarketing.pw/admin/afiliati#vapros-${uid(1)}` }]);
-    expect(opts.puls.tekst).not.toMatch(/0888|шефът/);
+    expect(opts.puls).toEqual({ tekst: "Нов въпрос от афилиейт. Виж „Афилиейти“." });
   });
 
   it("IBAN и ЕГН не стигат до Telegram, телефонът на клиента остава", async () => {
@@ -188,6 +221,7 @@ describe("зареждането", () => {
     expect(r.kontekst).toMatchObject({ vlyazal: false, chisla: null });
     expect(r.dopalnenia).toEqual([{ id: uid(1), vapros: "въпрос 1", oshte: ["първо", "второ"], otgovor: "Да." }]);
     expect(r.novi).toEqual([]);
+    expect(r.otgovoreni).toEqual([]);
     expect(h.pregled).not.toHaveBeenCalled();
   });
 
@@ -203,6 +237,20 @@ describe("зареждането", () => {
     expect(r.profil).toBe(A.id);
     expect(r.novi).toEqual([{ id: uid(1), vapros: "въпрос 1", otgovor: "Може." }]);
     expect(await z.noviOtgovoriNa(A.id)).toEqual([uid(1)]);
+  });
+
+  it("вече видените отговори се четат пак: само неговите, до 14 дни, най-много 5, новите първи", async () => {
+    h.pregled.mockResolvedValue(null);
+    const otg = (n: number, dni: number, o: Red = {}) => red(n, { prateno: true, otgovor: `отговор ${n}`, otgovoren_at: predi(dni), vidyan_at: predi(0), ...o });
+    h.redove = [otg(1, 2), otg(2, 1), otg(3, 13.9), otg(4, 14.1), otg(5, 0.5, { afiliat_id: uid(901) }), otg(6, 0.5, { afiliat_id: null }), red(7, { prateno: true })];
+    const r = await z.zaredi(A);
+    expect(r.novi).toEqual([]);
+    expect(r.otgovoreni.map((x) => x.id)).toEqual([uid(2), uid(1), uid(3)]);
+    expect(r.otgovoreni[0]).toEqual({ id: uid(2), vapros: "въпрос 2", otgovor: "отговор 2" });
+    h.redove = Array.from({ length: 8 }, (_, i) => otg(i + 1, i + 1));
+    expect((await z.zaredi(A)).otgovoreni.map((x) => x.id)).toEqual([1, 2, 3, 4, 5].map(uid));
+    expect((await z.zaredi({ ...A, id: uid(901) })).otgovoreni).toEqual([]);
+    expect((await z.zaredi(null)).otgovoreni).toEqual([]);
   });
 
   it("след 4 затворени следващата е на 12 %", async () => {

@@ -173,7 +173,7 @@ describe("голите суми и продължението на сметка�
   });
   it("10 клиента на поддръжка са по поддръжката, не по минимума", () => {
     const r = posleden(["> smetachka", "10 клиента на поддръжка"], GOST);
-    expect(tekst(r)).toContain(`${evro(50)} на месец от 10 клиента`);
+    expect(tekst(r)).toContain(`${evro(50)} на месец от 10 клиенти`);
     expect(tekst(r)).toContain(`${evro(komisiona(1800))} на месец от клиент`);
   });
   it("сделка и месечно са на два реда, без общ сбор", () => {
@@ -220,4 +220,20 @@ it("състоянието остава малко и без празни пол
   const r = posleden(["дай ми съобщение", "за хотел", "а после", "шушу"]);
   expect(Object.values(r.sastoyanie)).not.toContain(undefined);
   expect(pomoshtnik.otgovori({ tekst: "а после" }, Object.freeze({ ...NACHALO, posledno: "zapishi-klient" }), NOV).tema).toBe("sled-zapisa");
+});
+
+describe("за фирма: цена, части и оферта с две думи", () => {
+  const OTKADE = ["klient-iska-demo", "demota", "test-period", "klient-pita-cena", "bransh-avtoservizi", "bransh-lekari", "bransh-hoteli"];
+  const VAPROSI: [string, string][] = [
+    ["а цената", "klient-pita-cena"], ["а цената за него", "klient-pita-cena"], ["а цената за нея", "klient-pita-cena"], ["a cenata", "klient-pita-cena"],
+    ["може ли на части", "plashtane-klient"], ["на вноски може ли", "plashtane-klient"], ["може ли разсрочено", "plashtane-klient"],
+    ["а оферта", "klient-iska-oferta"], ["оферта кога", "klient-iska-oferta"], ["а офертата кога", "klient-iska-oferta"],
+  ];
+  it.each(OTKADE.flatMap((predi) => VAPROSI.map(([x, kluch]) => [predi, x, kluch] as const)))("след %s „%s“ → %s", (predi, x, kluch) => {
+    for (const k of [NOV, GOST]) expect(posleden([`> ${predi}`, x], k).tema).toBe(kluch);
+  });
+  it.each([
+    [["друг въпрос: автосервиз иска демо", "а цената за него", "може ли на части", "а оферта", "оферта кога"], ["klient-iska-demo", "klient-pita-cena", "plashtane-klient", "klient-iska-oferta", "klient-iska-oferta"]],
+    [["магазин за дрехи иска демо", "а цената"], ["demota", "klient-pita-cena"]],
+  ])("цял разговор %j", (repliki, temi) => expect(razgovor(repliki).map((r) => r.tema)).toEqual(temi));
 });

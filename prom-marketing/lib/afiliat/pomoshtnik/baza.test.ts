@@ -8,6 +8,7 @@ import { pomoshtnik as p } from "./index";
 import { ZABRANENO } from "./proverka/zabraneno";
 import { DVOIKI, KAPANI, VUN } from "./proverka/kapani";
 import { DVUSMISLENI, EDRI, KORPUS } from "./proverka/korpus";
+import { KRAINA } from "./proverka/kraina";
 import { NOVI, type Red } from "./proverka/novi";
 import { NOVI_2 } from "./proverka/novi-2";
 import { SLEPI_1, SLEPI_1_RODNINI } from "./proverka/slepi-1";
@@ -157,11 +158,12 @@ describe("въпросите стигат до вярната тема", () => {
 
   it("корпусът е цял", () => expect(korpus.length + DVUSMISLENI.length).toBe(336));
   it("допустимите ключове съществуват", () => {
-    const vsichki = [...korpus, ...OBUCHENIE_PROBA, ...OBUCHENIE_ZAMKI, ...OSTATATSI, ...NOVI, ...NOVI_2, ...SLEPI_1, ...SLEPI_1_RODNINI, ...SLEPI_2, ...SLEPI_2_RODNINI, ...SLEPI_3, ...SLEPI_3_RODNINI, ...SLEPI_4, ...SLEPI_4_RODNINI, ...KAPANI, ...VUN, ...DVOIKI.flatMap(([a, ka, b, kb]): Red[] => [[a, ka], [b, kb]])].flatMap(([, l]) => l.split(" "));
+    const vsichki = [...korpus, ...KRAINA, ...OBUCHENIE_PROBA, ...OBUCHENIE_ZAMKI, ...OSTATATSI, ...NOVI, ...NOVI_2, ...SLEPI_1, ...SLEPI_1_RODNINI, ...SLEPI_2, ...SLEPI_2_RODNINI, ...SLEPI_3, ...SLEPI_3_RODNINI, ...SLEPI_4, ...SLEPI_4_RODNINI, ...KAPANI, ...VUN, ...DVOIKI.flatMap(([a, ka, b, kb]): Red[] => [[a, ka], [b, kb]])].flatMap(([, l]) => l.split(" "));
     nyama(vsichki.filter((x) => !IZVAN_TEMI.includes(x) && !p.temaPoKluch(x)));
   });
   it.each(korpus)("корпус: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each(DVUSMISLENI)("двусмислено: „%s“ (%s) → %s", (x, _, kl) => stiga(x, [kl]));
+  it.each(KRAINA)("крайна проверка: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each([...NOVI, ...NOVI_2])("ново: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each(OSTATATSI)("остатък: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each([...OBUCHENIE_PROBA, ...OBUCHENIE_ZAMKI])("обучението: „%s“", (x, l) => stiga(x, l.split(" ")));

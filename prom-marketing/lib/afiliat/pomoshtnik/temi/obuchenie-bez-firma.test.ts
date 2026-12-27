@@ -42,7 +42,8 @@ describe("менюто и числата", () => {
   });
   it("броят в менюто със съобщения идва от масивите", () => {
     expect(tekstNa(natisni("saobshtenia"))).toContain(`Имам ${SAOBSHTENIA.length} готови съобщения до фирми и ${VSICHKI.length} за AI обучение`);
-    expect(tekstNa(natisni("materiali"))).toContain(`${SAOBSHTENIA.length} съобщения до фирми, ${VSICHKI.length} за AI обучение, ${POSTOVE.length} поста`);
+    expect(tekstNa(natisni("materiali"))).toContain(`${SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи`);
+    expect(tekstNa(natisni("materiali"))).toContain(`${VSICHKI.length} текста за AI обучение: първите са въпрос без линк`);
   });
   it.each(["podhodyashti-firmi", "akademia", "saobshtenia", "kogo-ne", "bransh-krasota", "bransh-schetovodstvo", "bransh-advokati"])("от %s има бутон към менюто", (kluch) => {
     for (const k of [GOST, VLYAZAL]) expect(natisni(kluch, k).butoni.map((x) => x.kam)).toContain(KLUCH_OBUCHENIE);

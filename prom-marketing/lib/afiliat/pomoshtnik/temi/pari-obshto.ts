@@ -4,6 +4,7 @@ import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { evro, KOMISIONA, KOMISIONA_POVISHENA, komisiona, MIN_CENA, PAKETI, PRAG_POVISHENA, START } from "@/lib/site/targovci";
 import { IVAILO, kam, o, stranica } from "../blokove";
 import { razberi, smetniGrupi, type Grupa, type Smetnato } from "../smetni";
+import { sDdsNachalo, sDdsRed } from "../smetka-dds";
 import type { Blok, Buton, Chisla, Kontekst, Otgovor } from "../tipove";
 
 export const PITAI: Buton = { ...IVAILO, glaven: true };
@@ -58,7 +59,7 @@ const leva = (n: number): string => evro(n).replace("€", "лв.");
 /** „5 000 лв. са 2 556,46 €“ за всяка сума, написана в левове. */
 const prevarnati = (grupi: Grupa[]): string =>
   grupi
-    .flatMap((g) => (g.leva === undefined || g.suma === null ? [] : [`${leva(g.leva)} са ${evro(g.suma)}`]))
+    .flatMap((g) => (g.leva === undefined || g.suma === null ? [] : [`${leva(g.leva)} са ${evro(g.sDds ?? g.suma)}`]))
     .join(", ");
 
 export function smetachka(k: Kontekst, vapros: string): Otgovor {
@@ -78,9 +79,10 @@ export function smetachka(k: Kontekst, vapros: string): Otgovor {
   if (r.mesechno) {
     return o(
       [
+        sDdsRed(r.grupi),
         `Това са ${evro(obshto)} на месец за теб, докато клиентът плаща.`,
         r.leva && prevarnati(r.grupi) && `Цените ни са в евро: ${prevarnati(r.grupi)}.`,
-        chisla(s.map((g) => red(`${OSNOVEN} от ${evro(g.suma)}${g.broi > 1 ? ` при ${g.broi} клиента` : ""}`, `${evro(g.komisiona)} на месец`))),
+        chisla(s.map((g) => red(`${OSNOVEN} от ${evro(g.suma)}${g.broi > 1 ? ` при ${g.broi} клиенти` : ""}`, `${evro(g.komisiona)} на месец`))),
         `${BEZ_DDS} От AI плана комисионна няма.`,
       ],
       [MESECHNO, KOLKO, KOGA],
@@ -96,8 +98,12 @@ export function smetachka(k: Kontekst, vapros: string): Otgovor {
   const procentTuk = iskaVisokiya ? KOMISIONA_POVISHENA : r.procent !== null && r.procent / 100 === KOMISIONA && r.nomer === null ? KOMISIONA : g.poProcent[0].procent;
 
   // Под минимума сметката е от минимума, затова превръщането стои отделно от комисионната
-  const evroRed = r.leva && prevarnati(r.grupi) ? `Цените ни са в евро${edna && !podMinimuma ? ". " : ": "}${prevarnati(r.grupi)}` : null;
-  const uvod = edna && evroRed && !podMinimuma
+  const evroRed = r.leva && prevarnati(r.grupi) ? `Цените ни са в евро${edna && !podMinimuma && !r.sDds ? ". " : ": "}${prevarnati(r.grupi)}` : null;
+  // „4 680 € с ДДС са 3 900 € без ДДС, твоите 10 % са 390 €“: при една сделка всичко е в едно изречение
+  const ddsVUvoda = r.sDds && edna && !podMinimuma;
+  const uvod = ddsVUvoda
+    ? `${sDdsNachalo(r.grupi)}, твоите ${pr(procentTuk)} са ${evro(komisiona(g.suma, procentTuk))}.`
+    : edna && evroRed && !podMinimuma
     ? `${evroRed} и от тях твоите ${pr(procentTuk)} са ${evro(komisiona(g.suma, procentTuk))}.`
     : edna
     ? `От сделка за ${evro(g.suma)} твоите ${pr(procentTuk)} са ${evro(komisiona(g.suma, procentTuk))}.`
@@ -116,14 +122,14 @@ export function smetachka(k: Kontekst, vapros: string): Otgovor {
   const drugProcent = r.procent !== null && r.procent / 100 !== KOMISIONA && !iskaVisokiya;
   return o(
     [
-      evroRed && !(edna && !podMinimuma) && `${evroRed}.`,
+      evroRed && (ddsVUvoda || !edna || podMinimuma) && `${evroRed}.`,
+      !ddsVUvoda && sDdsRed(r.grupi),
       podMinimuma && `Под ${evro(MIN_CENA)} не продаваме, затова смятам от ${evro(MIN_CENA)}.`,
       drugProcent && `По условията процентът е ${OSNOVEN}, а от ${PRAG_POVISHENA}-ата затворена сделка ${VISOK}. Смятам с тях.`,
       uvod,
       chisla(redove),
       [
         BEZ_DDS,
-        r.sDds && "Ако твоето число е с ДДС, процентът се взима от сумата без него.",
         !edna && zatvoreni > 0 && r.nomer === null && (zatvoreni === 1 ? "Броя ги след твоята 1 затворена сделка." : `Броя ги след твоите ${zatvoreni} затворени сделки.`),
         r.grupi.every((x) => x.suma === null) && `Взех най-малката сделка, ${evro(MIN_CENA)}.`,
       ]

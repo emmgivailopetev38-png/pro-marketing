@@ -122,7 +122,7 @@ const neRazbrah: Pravilo = (v) => {
 /** „Колко“ сама по себе си: за клиента е цената, за партньора е комисионната. */
 const kolko: Pravilo = ({ c, L, grupa, imaTema }) => {
   if (/^(?:az|za men|na men|az li)(?: kolko(?: vzimam| polu4avam)?)?$/.test(c)) return imaTema("kolko-poluchavam") ? { kam: "kolko-poluchavam" } : null;
-  if (!/^kolko(?: struva| to4no)?$/.test(c)) return null;
+  if (!/^(?:kolko(?: struva| to4no)?|cena(?:ta)?)$/.test(c)) return null;
   const zaKlienta = eBransh(L) || eProdukt(L) || eVazrazhenie(L) || grupa === "uslugi" || grupa === "razgovor";
   const kluch = zaKlienta ? "klient-pita-cena" : c === "kolko" ? "kolko-poluchavam" : null;
   return kluch && imaTema(kluch) ? { kam: kluch } : null;
@@ -215,9 +215,25 @@ const priMen: Pravilo = ({ s, sigurna, imaTema }) => {
 /** Голото „няма нужда“ е към помощника; казано за клиент, до него има още думи или вече говорим за възражения. */
 const nyamaNujda: Pravilo = ({ c, L, imaTema }) => (/^nyama nujda(?: blagodarya| mersi)?$/.test(c) && !eVazrazhenie(L) && L !== "vazrazhenia" && imaTema("ne") ? { kam: "ne" } : null);
 
+/** „За него“, „за тях“ след кратък въпрос за клиента. */
+const ZA_NEGO = "(?: (?:za|na) (?:nego|neya|tyah|tova|firmata|klienta))?";
+const VAPROS_ZA_FIRMATA: [RegExp, string][] = [
+  [new RegExp(`^(?:(?:i|kakva e|za) )?(?:cena(?:ta)?|kolko (?:6te )?(?:(?:mu|i|y|im) )?(?:6te )?(?:struva|izliza|izleze|e))${ZA_NEGO}(?: kakva e| kolko e)?$`), "klient-pita-cena"],
+  [new RegExp(`^(?:(?:pla6tane(?:to)?|moje|moga|dali|li|da|iska|iskat|pla6ta|plati|platyat|i|ima|stava) )*(?:na (?:4asti|vnoski|(?:2|dve|tri|3) (?:4asti|vnoski|pati)|izpla6tane)|razsro4en\\w*)${ZA_NEGO}(?: (?:li|moje|stava|ima))*$`), "plashtane-klient"],
+  [new RegExp(`^(?:(?:koga|i|iska|iskat|ima|li|6te) )*ofert(?:a|ata|i)${ZA_NEGO}(?: (?:koga|kade|ima|li|moje|iska|iskat|pravite|stava|e))*$`), "klient-iska-oferta"],
+];
+const ZA_FIRMATA = ["kakvo-prodavame", "klient-iska-demo", "klient-pita-cena", "klient-iska-oferta", "plashtane-klient", "demota", "demo-na-zhivo", "test-period", "otstapka", "garancia"];
+/** Говорим за фирма и питат накратко за цената, частите или офертата: „а цената за него“, „оферта кога“. */
+const zaFirmata: Pravilo = ({ c, L, st, sigurna, imaTema }) => {
+  // познатият сам по себе си въпрос си остава при своята тема
+  if (sigurna || st.bezFirma || !L || !(ZA_FIRMATA.includes(L) || eBransh(L) || eProdukt(L) || eVazrazhenie(L))) return null;
+  const kluch = VAPROS_ZA_FIRMATA.find(([re]) => re.test(c))?.[1];
+  return kluch && imaTema(kluch) ? { kam: kluch } : null;
+};
+
 const IZRICHNI: Pravilo[] = [
   nyamaNujda,
-  registracia, obuchenie, priMen, sledOtkaz, naTiNaVie, poKratko, neRazbrah, kolko, zashtoCenata, oshte, drugoPitam, dogovor, postoveNaDen, neSeVizhda, zaPomneniyaBransh, kakvoDaPisha, sashtotoZaBransh,
+  registracia, obuchenie, zaFirmata, priMen, sledOtkaz, naTiNaVie, poKratko, neRazbrah, kolko, zashtoCenata, oshte, drugoPitam, dogovor, postoveNaDen, neSeVizhda, zaPomneniyaBransh, kakvoDaPisha, sashtotoZaBransh,
 ];
 
 export const izrichni: Pravilo = (v) => {

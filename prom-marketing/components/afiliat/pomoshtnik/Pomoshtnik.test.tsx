@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GOST, GOST_PROFIL, type Kontekst, type Zaredeno } from "@/lib/afiliat/pomoshtnik/tipove";
+import { GOST, GOST_PROFIL, type Kontekst, type NovOtgovor } from "@/lib/afiliat/pomoshtnik/tipove";
+import type { ZaredenoSOtgovori as Zaredeno } from "@/lib/afiliat/pomoshtnik/zapis";
 
 const h = vi.hoisted(() => ({ zaredi: vi.fn(), zapishi: vi.fn(), prati: vi.fn(), vidyani: vi.fn(), novLink: vi.fn(), push: vi.fn(), pat: "/afiliat" }));
 vi.mock("next/navigation", () => ({ usePathname: () => h.pat, useRouter: () => ({ push: h.push }) }));
@@ -14,7 +15,7 @@ import { bezDelene, zaEkrana } from "./tekst";
 
 const KLYUCH = "pm-afiliat-pomoshtnik-v1";
 const MARIA: Kontekst = { ...GOST, vlyazal: true, ime: "Мария", imeCyalo: "Мария Тест", linkSreshta: "https://promarketing.pw/r/abc" };
-const zaredeno = (kontekst: Kontekst, novi: Zaredeno["novi"] = []): Zaredeno => ({ profil: kontekst.vlyazal ? "sevi" : GOST_PROFIL, kontekst, dopalnenia: [], novi });
+const zaredeno = (kontekst: Kontekst, novi: NovOtgovor[] = [], otgovoreni: NovOtgovor[] = []): Zaredeno => ({ profil: kontekst.vlyazal ? "sevi" : GOST_PROFIL, kontekst, dopalnenia: [], novi, otgovoreni });
 
 const buton = (name: string | RegExp) => screen.findByRole("button", { name });
 const prozorec = () => screen.findByRole("dialog", { name: "Помощник на афилиейт програмата" });
@@ -129,6 +130,48 @@ describe("отваряне и затваряне", () => {
     await otvori();
     expect(log()).toHaveTextContent("И там.");
     expect(log().textContent!.match(/Да, може\./g)).toHaveLength(1);
+  });
+});
+
+describe("„Отговорите на Ивайло“", () => {
+  const STAR = [{ id: "n1", vapros: "Може ли в Румъния?", otgovor: "Да, може." }];
+  const vhod = () => screen.queryByRole("button", { name: "Отговорите на Ивайло" });
+
+  it("видян отговор се чете пак в нов раздел, без значка и без ново отбелязване", async () => {
+    h.zaredi.mockResolvedValue(zaredeno(MARIA, [], STAR));
+    render(<Pomoshtnik profil="sevi" />);
+    expect(await buton("Отвори помощника")).not.toHaveAccessibleDescription();
+    await otvori();
+    expect(log()).not.toHaveTextContent("Да, може.");
+    fireEvent.click(await buton("Отговорите на Ивайло"));
+    expect(log()).toHaveTextContent("Може ли в Румъния?");
+    expect(log()).toHaveTextContent("Да, може.");
+    expect(h.vidyani).not.toHaveBeenCalled();
+    expect(h.zapishi).not.toHaveBeenCalled();
+    expect(vhod()).toBeNull();
+    fireEvent.click(await buton("Нов разговор"));
+    expect(vhod()).toBeInTheDocument();
+  });
+
+  it("няма ли отговори, няма и вход; гост също няма", async () => {
+    await otvoriVlyazal();
+    expect(vhod()).toBeNull();
+    cleanup();
+    h.zaredi.mockResolvedValue(zaredeno(GOST));
+    render(<Pomoshtnik profil={GOST_PROFIL} />);
+    await otvori();
+    expect(vhod()).toBeNull();
+  });
+
+  it("смени ли се профилът, отговорите на предишния ги няма", async () => {
+    h.zaredi.mockResolvedValue(zaredeno(MARIA, [], STAR));
+    render(<Pomoshtnik profil="sevi" />);
+    await otvori();
+    expect(vhod()).toBeInTheDocument();
+    fireEvent.click(await buton("Затвори помощника"));
+    h.zaredi.mockResolvedValue({ ...zaredeno({ ...MARIA, ime: "Борис" }), profil: "boris" });
+    await otvori();
+    expect(vhod()).toBeNull();
   });
 });
 
@@ -311,17 +354,13 @@ describe("готовите текстове и линковете", () => {
     expect(within(k).getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", expect.stringMatching(/^https:\/\/wa\.me\/\?text=/));
   });
 
-  it("личен линк към демо: новият се показва, за вече направения води към „Моите линкове“", async () => {
+  it("личен линк към демо: показва се на място, и когато вече го има; откаже ли сървърът, се вижда защо", async () => {
     await otvoriVlyazal();
     pitai("линк демо");
-    h.novLink.mockResolvedValueOnce({ ok: true, saobshtenie: "вече го имаш" });
+    h.novLink.mockResolvedValueOnce({ greshka: "Имаш 30 линка. Ползвай някой от тях." });
     fireEvent.click(await buton("Вземи личен линк"));
-    expect(await screen.findByRole("link", { name: "„Моите линкове“" })).toHaveAttribute("href", "/afiliat/linkove");
-    cleanup();
-    sessionStorage.clear();
-    await otvoriVlyazal();
-    pitai("линк демо");
-    h.novLink.mockResolvedValueOnce({ ok: true, poleta: { kod: "xyz" } });
+    expect(await screen.findByText("Имаш 30 линка. Ползвай някой от тях.")).toBeInTheDocument();
+    h.novLink.mockResolvedValueOnce({ ok: true, saobshtenie: "вече го имаш", poleta: { kod: "xyz" } });
     fireEvent.click(await buton("Вземи личен линк"));
     expect(await screen.findByLabelText("Демо за сервиз")).toHaveValue("https://promarketing.pw/r/xyz");
     expect((h.novLink.mock.lastCall![1] as FormData).get("cel")).toBe("/demo/avtoservizi");

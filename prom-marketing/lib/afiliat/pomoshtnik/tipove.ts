@@ -198,6 +198,8 @@ export interface Sastoyanie {
   branshTema?: string;
   /** Последната сметка: „а за 5“ сменя броя, „по 2000“ сменя сумата. */
   smetka?: { broi: number; suma: number | null };
+  /** Говорим за човек без фирма: на него се предлага само консултацията за обучение (granitsa-znak.ts). */
+  bezFirma?: true;
 }
 
 export const NACHALO: Sastoyanie = { posledno: null, nerazbrani: 0, bransh: null };

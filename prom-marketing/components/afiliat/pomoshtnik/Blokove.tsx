@@ -110,34 +110,32 @@ const NE_STANA = "Линкът не се направи. Опитай пак с�
 
 function VzemiLink({ b, vlyazal }: { b: Na<"vzemi-link">; vlyazal: boolean }) {
   const [kod, setKod] = useState<string | null>(null);
-  const [vid, setVid] = useState<"pravi" | "ima" | null>(null);
+  const [pravi, setPravi] = useState(false);
   const [greshka, setGreshka] = useState<string | null>(null);
   if (kod) return <LinkBlok etiket={b.etiket} url={linkUrl(kod)} />;
 
   const vzemi = async () => {
-    setVid("pravi");
+    setPravi(true);
     setGreshka(null);
     const fd = new FormData();
     fd.set("cel", b.cel);
     try {
       const s = await novLink(null, fd);
       if (s.poleta?.kod) setKod(s.poleta.kod);
-      // Линкът вече съществува: действието го казва, но не връща кода му.
-      setVid(s.ok && !s.poleta?.kod ? "ima" : null);
-      if (!s.ok) setGreshka(s.greshka ?? NE_STANA);
+      else setGreshka(s.greshka ?? NE_STANA);
     } catch {
-      setVid(null);
       setGreshka(NE_STANA);
     }
+    setPravi(false);
   };
 
   return (
     <div className="pmh-karta">
       <p className="pmh-karta-ime">{b.etiket}</p>
       <div className="pmh-red">
-        {vlyazal && vid !== "ima" ? (
-          <button type="button" className="pmh-btn" disabled={vid === "pravi"} onClick={vzemi}>
-            {vid === "pravi" ? "Правя го…" : "Вземи личен линк"}
+        {vlyazal ? (
+          <button type="button" className="pmh-btn" disabled={pravi} onClick={vzemi}>
+            {pravi ? "Правя го…" : "Вземи личен линк"}
           </button>
         ) : null}
         {nashAdres(b.cel) ? (
@@ -147,11 +145,6 @@ function VzemiLink({ b, vlyazal }: { b: Na<"vzemi-link">; vlyazal: boolean }) {
         ) : null}
       </div>
       <div role="status">
-        {vid === "ima" ? (
-          <p className="pmh-malko">
-            Този линк вече го имаш. Ще го намериш в <Link href="/afiliat/linkove">„Моите линкове“</Link>.
-          </p>
-        ) : null}
         {greshka ? <p className="pmh-greshka">{greshka}</p> : null}
       </div>
       {vlyazal ? null : (

@@ -3,27 +3,45 @@
 import { headers } from "next/headers";
 import { segashen, segashenIliGreshka } from "@/lib/afiliat/baza";
 import { nadLimit } from "@/lib/afiliat/limiti";
-import type { PratiRezultat, ZaDnevnika, Zaredeno } from "@/lib/afiliat/pomoshtnik/tipove";
-import { otbelezhiVidyani, pratiNaIvailo, zapishiVapros, zaredi } from "@/lib/afiliat/pomoshtnik/zapis";
+import { TEMI } from "@/lib/afiliat/pomoshtnik/temi";
+import { KLUCH_DANNI, KLUCH_DOPALNENIE, KLUCH_NERAZBRAN, KLUCH_NESIGUREN, KLUCH_POZDRAV, type PratiRezultat, type ZaDnevnika } from "@/lib/afiliat/pomoshtnik/tipove";
+import { otbelezhiVidyani, pratiNaIvailo, zapishiVapros, zaredi, type ZaredenoSOtgovori } from "@/lib/afiliat/pomoshtnik/zapis";
 import { clientIp } from "@/lib/uebinar/capi";
 
 /* Действията на помощника в /afiliat. Всичко идва от браузъра, затова типовете се проверяват тук. */
 
 const MIN = 60_000;
+/** Отваряния на прозореца за 10 минути. Зад един адрес понякога стои цял офис или мобилна мрежа. */
+const OTVARYANIA_GOST = 120;
+const OTVARYANIA_VLYAZAL = 60;
+
+const OBRAZEC_TEMA = /^[a-z0-9-]{1,80}$/;
+const POZNATI_TEMI = new Set([...TEMI.map((t) => t.kluch), KLUCH_POZDRAV, KLUCH_NERAZBRAN, KLUCH_NESIGUREN, KLUCH_DOPALNENIE, KLUCH_DANNI]);
+/** Темата влиза в „Най-питани теми“ в админа: измислен ключ се записва като „не разбра“. */
+const poznataTema = (tema: string): string => (OBRAZEC_TEMA.test(tema) && POZNATI_TEMI.has(tema) ? tema : KLUCH_NERAZBRAN);
+
+const adres = async (): Promise<string | null> => {
+  const h = await headers();
+  return clientIp(h.get("x-forwarded-for"), h.get("x-real-ip"));
+};
 
 /**
  * При отваряне на помощника: числата, линковете и отговорите на Ивайло. Падне ли базата, хвърля:
- * „гост“ би изтрил разговора на влезлия от екрана му.
+ * „гост“ би изтрил разговора на влезлия от екрана му. Над лимита също хвърля: чатът отговаря и без данните.
  */
-export async function pomoshtnikZaredi(): Promise<Zaredeno> {
-  return zaredi((await segashen()) ?? (await segashenIliGreshka()));
+export async function pomoshtnikZaredi(): Promise<ZaredenoSOtgovori> {
+  const a = (await segashen()) ?? (await segashenIliGreshka());
+  const nad = a ? nadLimit(`pomoshtnik-zaredi:${a.id}`, OTVARYANIA_VLYAZAL, 10 * MIN) : nadLimit(`pomoshtnik-zaredi-gost:${(await adres()) ?? "bez-ip"}`, OTVARYANIA_GOST, 10 * MIN);
+  if (nad) throw new Error("Твърде много отваряния на помощника наведнъж.");
+  return zaredi(a);
 }
 
 export async function pomoshtnikZapishi(v: ZaDnevnika): Promise<void> {
   if (typeof v?.tekst !== "string" || typeof v.tema !== "string") return;
   const a = await segashen();
-  const h = await headers();
-  await zapishiVapros(a, { tekst: v.tekst, tema: v.tema, tochki: typeof v.tochki === "number" ? v.tochki : 0, razbran: v.razbran === true }, clientIp(h.get("x-forwarded-for"), h.get("x-real-ip")));
+  const tema = poznataTema(v.tema);
+  const razbran = tema !== KLUCH_NERAZBRAN && tema !== KLUCH_NESIGUREN;
+  await zapishiVapros(a, { tekst: v.tekst, tema, tochki: typeof v.tochki === "number" ? v.tochki : 0, razbran }, await adres());
 }
 
 export async function pomoshtnikPrati(v: { tekst: string }): Promise<PratiRezultat> {

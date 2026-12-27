@@ -3,6 +3,7 @@
    Чисти функции, без разпознаване на темата: до тук се стига чак когато темата е ясна. */
 
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
+import { DDS } from "@/lib/afiliat/rules";
 import { KOMISIONA, KOMISIONA_POVISHENA, komisiona, MIN_CENA, PODDRAZHKA_MESECHNO, PRAG_POVISHENA, procentZaSdelka } from "@/lib/site/targovci";
 
 export interface Grupa {
@@ -11,6 +12,8 @@ export interface Grupa {
   suma: number | null;
   /** Колко е била сумата в левове, когато човекът е писал в левове; `suma` вече е в евро. */
   leva?: number;
+  /** Колко е била сумата с ДДС (в евро), когато човекът е писал „с ДДС“; `suma` вече е без него. */
+  sDds?: number;
   /** Само при смесен въпрос („3900 и 50 на месец“): тази сума е месечната. */
   mesechno?: true;
   /** „3 сделки за общо 10 000“: сумата е за всичките заедно и се брои веднъж. */
@@ -27,6 +30,7 @@ export interface Razbor {
   procent: number | null;
   /** „за 5-ата ми сделка“: поредният номер. */
   nomer: number | null;
+  /** Поне една сума е била с ДДС и е превърната в сума без него: процентът се взима от нея. */
   sDds: boolean;
   /** Сумите са били в левове и вече са превърнати в евро. */
   leva: boolean;
@@ -36,6 +40,7 @@ export interface Razbor {
 
 /** Фиксираният курс: 1 € = 1,95583 лв. */
 const LEVA_ZA_EVRO = 1.95583;
+const doCent = (n: number): number => Math.round(n * 100) / 100;
 
 /** „10 от 3900“: числото пред „от“ е процент само ако е един от нашите. */
 const NASHI_PROCENTI = new Set([KOMISIONA, KOMISIONA_POVISHENA].map((d) => Math.round(d * 100)));
@@ -69,6 +74,7 @@ const PREDLOG_SUMA = /^(?:po|za|ot|na)$/;
 
 const PODDRAZHKA = /^(?:podr[aj]|taksa|abonament)/;
 /** След тези думи започва друга част от въпроса: „3900 и поддръжка 50“. */
+const DDS_DUMA = skelet("ддс");
 const NOVA_CHAST = /^(?:i|a|plus|s|sas|sus|otdelno)$/;
 /** „Затворих 4 сделки“, „досега имам 4“: вече са минали и само местят поредния номер. */
 const VECHE = /^(?:imam|zatvorih|zatvoril[ai]?|napravih|napravil[ai]?|dosega|ve4e)$/;
@@ -170,6 +176,19 @@ function mesechnite(red: Zveno[], duma: (i: number) => string): Set<number> {
   return out;
 }
 
+/** Коя сума е с ДДС: важи първото казано след нея („2500 или 3900 с ДДС“, „4680 с ДДС и 50 на месец“), а „с ДДС е 4680“ е за всичко след него. */
+function sDdsLi(dumi: string[]): (myasto: number) => boolean {
+  const kazano = dumi.flatMap((d, i) => {
+    if (d !== DDS_DUMA) return [];
+    const predi = dumi.slice(Math.max(0, i - 2), i);
+    if (predi.includes("bez")) return [{ i, s: false }];
+    return predi.at(-1) === "s" || predi.some((x) => /^vkl/.test(x)) ? [{ i, s: true }] : [];
+  });
+  // на мястото на числата в `dumi` стои празно
+  const predSumite = kazano.length === 1 && !dumi.slice(0, kazano[0].i).includes("") ? kazano[0] : undefined;
+  return (myasto) => (kazano.find((x) => x.i > myasto) ?? predSumite)?.s ?? false;
+}
+
 export function razberi(vapros: string): Razbor {
   const { red, nomer: redenNomer } = zvena(vapros);
   let nomer = redenNomer;
@@ -188,6 +207,8 @@ export function razberi(vapros: string): Razbor {
   const grupi: Grupa[] = [];
   /** Местата на групите, чиято сума е месечна. */
   const mesechnaGrupa: boolean[] = [];
+  /** Мястото на сумата на всяка група: след него се търси „с ДДС“ или „без ДДС“. */
+  const mesta: number[] = [];
   let procent: number | null = null;
   /** Прочетен брой, който още чака сумата си: „3 сделки по…“. */
   let chaka: number | null = null;
@@ -200,6 +221,7 @@ export function razberi(vapros: string): Razbor {
     const obshto = duma(i - 1) === "ob6to";
     grupi.push(obshto && chaka !== null ? { broi: 1, suma, obshtoZa: chaka } : { broi: chaka ?? 1, suma });
     mesechnaGrupa.push(mesechni.has(i));
+    mesta.push(i);
     chaka = null;
   };
   /** „Затворих 4 сделки, колко взимам от 3900“: четирите са минали, питат за петата. */
@@ -263,9 +285,11 @@ export function razberi(vapros: string): Razbor {
   const vEvro = sledChislo(EVRO);
   const smeseni = vEvro && sledChislo(LEVA);
   const leva = !vEvro && ima(LEVA);
-  const vEvroGrupi = leva ? grupi.map((g) => (g.suma === null ? g : { ...g, suma: Math.round((g.suma / LEVA_ZA_EVRO) * 100) / 100, leva: g.suma })) : grupi;
+  const vEvroGrupi = leva ? grupi.map((g) => (g.suma === null ? g : { ...g, suma: doCent(g.suma / LEVA_ZA_EVRO), leva: g.suma })) : grupi;
+  const eSDds = sDdsLi(red.map((_, i) => duma(i)));
+  const bezDds = vEvroGrupi.map((g, i) => (g.suma === null || !eSDds(mesta[i]) ? g : { ...g, suma: doCent(g.suma / (1 + DDS)), sDds: g.suma }));
 
-  return { grupi: vEvroGrupi, ili, mesechno, procent, nomer, sDds: red.some((_, i) => duma(i) === "s" && duma(i + 1) === skelet("ддс")), leva, smeseni };
+  return { grupi: bezDds, ili, mesechno, procent, nomer, sDds: bezDds.some((g) => g.sDds !== undefined), leva, smeseni };
 }
 
 export interface Smetnato {
@@ -289,17 +313,20 @@ export function smetniGrupi(r: Razbor, zatvoreni = 0): Smetnato[] {
     if (r.ili) nomer = parvi;
     const mesechna = r.mesechno || !!g.mesechno;
     const iskana = g.suma ?? (mesechna ? PODDRAZHKA_MESECHNO : MIN_CENA);
-    const podMinimuma = !mesechna && iskana < MIN_CENA;
-    const suma = podMinimuma ? MIN_CENA : iskana;
-    const naVisokiya = mesechna ? 0 : Math.min(g.broi, Math.max(0, nomer + g.broi - PRAG_POVISHENA));
-    const naOsnovniya = g.broi - naVisokiya;
-    if (!mesechna) nomer += g.obshtoZa ?? g.broi;
+    // „4 сделки за общо 6 000“ са по 1 500 на сделка: минимумът е на сделка и тогава всяка се смята от него
+    const podMinimuma = !mesechna && iskana / (g.obshtoZa ?? 1) < MIN_CENA;
+    const broi = mesechna ? g.broi : (g.obshtoZa ?? g.broi);
+    const cyalo = g.obshtoZa && !podMinimuma && !mesechna ? iskana : null;
+    const suma = podMinimuma ? MIN_CENA : cyalo !== null ? doCent(cyalo / broi) : iskana;
+    const naVisokiya = mesechna ? 0 : Math.min(broi, Math.max(0, nomer + broi - PRAG_POVISHENA));
+    const naOsnovniya = broi - naVisokiya;
+    if (!mesechna) nomer += broi;
     const poProcent = [
       { procent: KOMISIONA, broi: naOsnovniya },
       { procent: procentZaSdelka(PRAG_POVISHENA), broi: naVisokiya },
     ]
       .filter((x) => x.broi > 0)
-      .map((x) => ({ ...x, komisiona: Math.round(komisiona(suma, x.procent) * x.broi * 100) / 100 }));
-    return { broi: g.broi, suma, podMinimuma, komisiona: Math.round(poProcent.reduce((s, x) => s + x.komisiona, 0) * 100) / 100, poProcent };
+      .map((x) => ({ ...x, komisiona: cyalo !== null ? komisiona((cyalo * x.broi) / broi, x.procent) : doCent(komisiona(suma, x.procent) * x.broi) }));
+    return { broi, suma, podMinimuma, komisiona: Math.round(poProcent.reduce((s, x) => s + x.komisiona, 0) * 100) / 100, poProcent };
   });
 }

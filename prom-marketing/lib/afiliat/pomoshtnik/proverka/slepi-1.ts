@@ -144,7 +144,7 @@ export const SLEPI_1_RODNINI: Red[] = [
   ["какво", "nerazbran nesiguren kakvo-mozhesh"],
   ["помощ", "kakvo-mozhesh oplakvane chovek"],
   ["как", "nerazbran nesiguren kak-raboti"],
-  ["??", "nerazbran"],
+  ["??", "nerazbran kakvo-mozhesh"],
   ["добре де ама как точно печеля", "kolko-poluchavam kak-raboti"],
   ["обясни ми като на дете как става цялата работа", "kak-raboti"],
   ["колега ми каза че не плащате", "izmama-li-e koga-plashtate oplakvane"],

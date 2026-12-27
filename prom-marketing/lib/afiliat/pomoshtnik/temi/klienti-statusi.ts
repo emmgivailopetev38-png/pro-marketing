@@ -89,7 +89,7 @@ function moite(k: Kontekst) {
       kam("Къде да търся клиенти", "kade-tarsya"),
       kam("Линкът не се отчете", "link-ne-raboti"),
     ]);
-  const broi = c.klienti === 1 ? "Имаш 1 клиент в профила." : `Имаш ${c.klienti} клиента в профила.`;
+  const broi = c.klienti === 1 ? "Имаш 1 клиент в профила." : `Имаш ${c.klienti} клиенти в профила.`;
   const dopalnenie = [c.vPregovori > 0 && `В преговори: ${c.vPregovori}.`, c.zatvoreni > 0 && `Затворени: ${c.zatvoreni}.`].filter(Boolean).join(" ");
   return o(
     [

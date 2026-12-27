@@ -96,12 +96,13 @@ export async function tgBelezhka(a: Koi, b: { ime: string; firma?: string | null
 
 /**
  * „Прати на Ивайло“ от помощника: пълният текст, за да може да отговори веднага. В „Пулс“, който
- * пази събитията без срок, влиза само кой пита, без самия въпрос. Без писмо.
+ * пази събитията без срок, влиза само, че има въпрос, без името и без текста: връзката с профила не бива да остава
+ * там, след като въпросът е изтрит. Без писмо.
  */
 export async function tgVaprosOtPomoshtnika(a: Koi, v: { id: string; tekst: string }): Promise<void> {
   const tekst = [`${probno(a)}💬 <b>Въпрос от афилиейт</b>`, `Пита: ${red(a.full_name, a.city, a.phone)}`, escapeHtml(v.tekst)].join("\n");
   await sendTelegram(tekst, {
     buttons: [{ text: "Отговори", url: `${SITE}/admin/afiliati#vapros-${v.id}` }],
-    puls: { tekst: `Пита: ${[a.full_name, a.city].map((s) => (s ?? "").trim()).filter(Boolean).join(" · ")}. Въпросът е в „Афилиейти“.` },
+    puls: { tekst: "Нов въпрос от афилиейт. Виж „Афилиейти“." },
   }).catch(() => false);
 }

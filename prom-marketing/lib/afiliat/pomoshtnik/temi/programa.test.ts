@@ -99,7 +99,7 @@ describe("отговорите за програмата", () => {
     const [gost, nov, sKlienti] = [GOST, NOV, VLYAZAL].map((k) => x.otgovor(k, NACHALO, ""));
     expect(gost.butoni[0].tekst).toBe("Направи си профил");
     expect(nov.blokove.find((b) => b.vid === "gotov")).toMatchObject({ gotovZaPrashtane: true });
-    expect(chete(sKlienti)).toContain("3 записани клиента");
+    expect(chete(sKlienti)).toContain("3 записани клиенти");
   });
 });
 

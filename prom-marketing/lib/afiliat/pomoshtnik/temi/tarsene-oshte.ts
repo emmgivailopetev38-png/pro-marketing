@@ -35,7 +35,7 @@ const ZAPISAL = / (?:zapisa\w*|mo[iy]te klient\w*|vsi4kite mi klient\w*|klientit
 
 function nyamamProdazhba(k: Kontekst, vapros: string): Otgovor {
   const ch = k.chisla;
-  if (k.vlyazal && ch && ch.klienti > 0 && ch.zatvoreni === 0) return kadeSpirat(`Имаш ${broi(ch.klienti, "записан клиент", "записани клиента")}.`);
+  if (k.vlyazal && ch && ch.klienti > 0 && ch.zatvoreni === 0) return kadeSpirat(`Имаш ${broi(ch.klienti, "записан клиент", "записани клиенти")}.`);
   if (k.vlyazal && !ch && ima(vapros, ZAPISAL)) return kadeSpirat("Спокойно, дай им време.");
   if ((!ch || (ch.klienti === 0 && ch.klikove === 0)) && ima(vapros, / nyama\w* .*klient\w* /))
     return o(["Така почва всеки. Тръгни с трима познати:", stapki(TRIMA_POZNATI)], [zaGost(k), kam("Дай ми съобщението", "sa-poznat", k.vlyazal), kam("Къде да търся клиенти", "kade-tarsya"), PLAN]);
@@ -58,6 +58,8 @@ export const TARSENE_OSHTE: Tema[] = [
     grupa: "tarsene",
     tezhest: 2,
     priznaci: [
+      "ако не продам никой",
+      "ако не продам на никой", "ако не продам на никого", "ако не продам нищо", "ако никой не купи", "ако не успея да продам",
       "нито един успех", "никакъв успех", "месец нямам нито", "какво да сменя",
       "защо не затваряте", "не затваряте сделк*",
       "не се затвори нито един", "нито един не се затвори", "нито един не купи", "нито една не се затвори", "записах* клиент* нито", "записах* и нито един", "записах* никой не купи", "записах* нищо не става",
