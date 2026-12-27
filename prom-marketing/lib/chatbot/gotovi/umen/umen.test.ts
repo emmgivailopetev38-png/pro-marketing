@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chat } from "../index";
 import { stariTablici } from "../stari-tablici";
@@ -11,14 +10,12 @@ import { otAspektKluch, otBolkaKluch, otDveKluch } from "./kluchove";
 import { siTragva } from "./otdrapva";
 import { prazniZnaniya } from "./test-znaniya";
 import { napraviUmen } from "./umen";
+import razgovori from "./proba-razgovori.json";
 import { proveriButon, proveriTekst } from "./zakoni";
 import { ZNANIYA as znaniya } from "./znaniya";
 
-const PROBA = "/private/tmp/claude-501/s/866165933290/scratchpad/chat2/proba-dnes.json";
-/** Изреченията от пробата стоят извън хранилището; без тях остават старите таблици. */
-const proba: string[] = existsSync(PROBA)
-  ? (JSON.parse(readFileSync(PROBA, "utf8")) as { saobshteniya: { tekst: string }[] }[]).flatMap((r) => r.saobshteniya.map((m) => m.tekst))
-  : [];
+/** Изреченията от пробата на живия дневник (proba-razgovori.json). */
+const proba: string[] = (razgovori as { dnes: { redove: string[] }[] }).dnes.flatMap((r) => r.redove);
 const { ochakvano, izvan, neE } = stariTablici();
 const IZRECHENIYA = [...new Set([...ochakvano.map(([t]) => t), ...neE.map((x) => (Array.isArray(x) ? String(x[0]) : String(x))), ...proba])];
 const KLUCHOVE = new Set([...umen.kluchove, KLUCH_NERAZBRAN]);

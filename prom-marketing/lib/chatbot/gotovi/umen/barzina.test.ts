@@ -1,11 +1,9 @@
 // @vitest-environment node
-import { existsSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { stariTablici } from "../stari-tablici";
 import { NACHALO } from "../tipove";
 import { umen } from "./index";
 
-const PAPKA = "/private/tmp/claude-501/s/866165933290/scratchpad/chat2";
 const NAI_MNOGO_PATI = 3;
 const POVTORENIYA = 5;
 
@@ -39,14 +37,7 @@ it("umen.reshi е до три пъти по-бавен от ядрото", () =>
   const red = SAOBSHTENIYA.map((tekst) => ({ tekst, yadro: izmeri(() => umen.yadroZa({ tekst })), umen: izmeri(() => umen.reshi({ tekst }, NACHALO)) }));
   const yadro = mediana(red.map((x) => x.yadro));
   const obshto = mediana(red.map((x) => x.umen));
-  const naiBavno = red.reduce((a, b) => (b.umen > a.umen ? b : a));
   const dalgi = red.slice(-DALGI.length).map((x) => ({ znaci: x.tekst.length, yadroMs: x.yadro, umenMs: x.umen, pati: x.umen / x.yadro }));
-  if (existsSync(PAPKA)) {
-    writeFileSync(
-      `${PAPKA}/barzina.json`,
-      JSON.stringify({ saobshteniya: red.length, medianaYadroMs: yadro, medianaUmenMs: obshto, pati: obshto / yadro, naiBavno: { tekst: naiBavno.tekst.slice(0, 80), yadroMs: naiBavno.yadro, umenMs: naiBavno.umen }, dalgi }, null, 2),
-    );
-  }
   expect(obshto / yadro).toBeLessThanOrEqual(NAI_MNOGO_PATI);
   // и дълго поставеният текст: слоевете не бива да го правят по-тежък от това
   for (const x of dalgi) expect(x.pati).toBeLessThanOrEqual(NAI_MNOGO_PATI);
