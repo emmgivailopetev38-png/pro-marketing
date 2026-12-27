@@ -5,10 +5,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, X } from "lucide-react";
 import type { Buton, Deistvie } from "@/lib/chatbot/gotovi";
+import { izvadiIme } from "@/lib/chatbot/gotovi/umen/ime-koga";
 import { ChatButoni } from "./ChatButoni";
 import { ChatForma } from "./ChatForma";
 import { chetiChernova, izchistiChernova, zapaziChernova, type Pole } from "./chat-chernova";
-import { chetiPosetitel, type FormaDanni } from "./chat-pamet";
+import { chetiPosetitel, chetiRazgovor, type Razgovor } from "./chat-pamet";
 import { useChat } from "./useChat";
 import { FORMATA, useSkrol } from "./useSkrol";
 import { useVidimEkran } from "./useVidimEkran";
@@ -23,33 +24,35 @@ export interface ProzorecProps {
 
 /**
  * С какво се отваря формата, поле по поле: първо започнатото в този раздел (и изтритото се помни
- * като празно), после хванатото от чата, накрая запомненото от предишно изпращане.
+ * като празно), после хванатото от чата, накрая запомненото от предишно изпращане. Само името от
+ * чата е последно: то влиза единствено в празно поле.
  */
-function nachalnoPole(forma: FormaDanni | null): Pole {
+function nachalnoPole({ forma, zaFormata }: Razgovor): Pole {
   const ch = chetiChernova();
   const p = chetiPosetitel();
   return {
-    ime: ch.ime ?? p.name ?? "",
+    ime: ch.ime ?? p.name ?? zaFormata?.ime ?? "",
     telefon: ch.telefon ?? forma?.telefon ?? p.phone ?? "",
     imeil: ch.imeil ?? forma?.imeil ?? p.email ?? "",
   };
 }
 
 export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
-  const { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon } = useChat();
+  const { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon, mahniKoga, mahniKanal } =
+    useChat();
   const [chernova, setChernova] = useState("");
   const prozorecRef = useRef<HTMLDivElement>(null);
   const spisakRef = useRef<HTMLDivElement>(null);
   const poleRef = useRef<HTMLInputElement>(null);
   const nisko = useVidimEkran(prozorecRef, otvoren);
 
-  const { saobshteniya, butoni, sastoyanie, forma } = razgovor;
+  const { saobshteniya, butoni, sastoyanie, forma, zaFormata } = razgovor;
   const vidimi = pishe ? saobshteniya.slice(0, -1) : saobshteniya;
   const posledno = saobshteniya.at(-1)?.id;
 
   // Написаното във формата живее тук: прозорецът остава монтиран, а формата може да се скрие
   // и върне (нов въпрос, „Не сега“, после пак „Остави телефон“), без да се пише отначало.
-  const [pole, setPole] = useState<Pole>(() => nachalnoPole(forma));
+  const [pole, setPole] = useState<Pole>(() => nachalnoPole(razgovor));
   const poleSega = useRef(pole);
   const popalni = (p: Partial<Pole>) => {
     poleSega.current = { ...poleSega.current, ...p };
@@ -75,6 +78,12 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
     }
     if (d.imeil) setSImeil(true);
     setPokazhi((n) => n + 1);
+  };
+  /** „Иван съм“: името влиза само в празно поле. Дали важи (след „спрете“ не важи), решава разговорът,
+   *  а новият му вид още не е прерисуван и се чете от паметта на раздела. */
+  const popalniIme = (tekst: string) => {
+    const ime = izvadiIme(tekst);
+    if (ime && !poleSega.current.ime.trim() && chetiRazgovor()?.zaFormata?.ime === ime) popalni({ ime });
   };
 
   // Нова форма излиза заедно с отговора си; вече отворената стои и докато се „пише“.
@@ -117,6 +126,7 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
     e.preventDefault();
     if (!chernova.trim()) return;
     kamFormata(kazhi(chernova, "tekst"));
+    popalniIme(chernova);
     setChernova("");
     // след клик по стрелката човек продължава да пише
     poleRef.current?.focus({ preventScroll: true });
@@ -209,6 +219,7 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
         {imaForma && (
           <ChatForma
             pole={pole}
+            zaFormata={zaFormata}
             sImeil={sImeil}
             pokazhi={pokazhi}
             pishe={pishe}
@@ -229,6 +240,10 @@ export function ChatProzorec({ id, otvoren, fokus, naZatvori }: ProzorecProps) {
             naOtkaz={() => {
               zadrazhFokusa();
               zatvoriForma();
+            }}
+            naMahni={(koe) => {
+              zadrazhFokusa();
+              (koe === "koga" ? mahniKoga : mahniKanal)();
             }}
           />
         )}

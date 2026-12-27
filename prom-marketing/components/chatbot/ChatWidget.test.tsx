@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { chat } from "@/lib/chatbot/gotovi";
+import { umen } from "@/lib/chatbot/gotovi/umen";
 import { chatZapisSchema } from "@/lib/chatbot/gotovi/zapis";
 import { CHAT_LIID } from "@/lib/leads/zvani-chovek";
 
@@ -10,6 +10,7 @@ vi.mock("@/lib/analytics/track", () => ({ track }));
 vi.mock("@/lib/cal/embed", () => ({ openBookingPopup, skokDoKalendara: () => false }));
 // Собствена малка база: истинските текстове се менят и имат свои тестове.
 vi.mock("@/lib/chatbot/gotovi/baza", () => import("./test-baza"));
+vi.mock("@/lib/chatbot/gotovi/umen/znaniya", async () => ({ ZNANIYA: (await import("@/lib/chatbot/gotovi/umen/test-znaniya")).prazniZnaniya() }));
 
 import { ChatWidget } from "./ChatWidget";
 import { DNEVNIK, fetchMock, LIID, nachisto, otvori, pitai, popalniForma, zayavki } from "./test-pomosht";
@@ -19,7 +20,7 @@ beforeEach(nachisto);
 describe("отговорите", () => {
   it("въпрос от текст: балонът излиза веднага, отговорът и бутоните му без сървър", async () => {
     const red: string[] = [];
-    const otgovori = vi.spyOn(chat, "otgovori");
+    const otgovori = vi.spyOn(umen, "reshi");
     fetchMock.mockImplementation(() => {
       red.push(`fetch след ${otgovori.mock.results.length} отговор`);
       return new Promise(() => {});

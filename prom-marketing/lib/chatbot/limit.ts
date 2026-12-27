@@ -12,3 +12,11 @@ export const CHAT_NA_DEN = 600;
 export function chatSpryan(ip: string | null): boolean {
   return nadLimit(`chat:${ip ?? "bez-adres"}`, CHAT_NA_ADRES, CHAT_PROZOREC_MIN * 60_000);
 }
+
+/**
+ * Отказите над тавана имат свой брой: „спрете да ми звъните“ стига до екипа и след 30 бързи съобщения,
+ * но цикъл с „спрете“ от един адрес не пълни дневника. Вика се само за отказ над `chatSpryan`.
+ */
+export function otkazSpryan(ip: string | null): boolean {
+  return nadLimit(`chat-otkaz:${ip ?? "bez-adres"}`, CHAT_NA_ADRES, CHAT_PROZOREC_MIN * 60_000);
+}

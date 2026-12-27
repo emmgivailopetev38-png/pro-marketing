@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
 vi.mock("@/lib/cal/embed", () => ({ openBookingPopup: vi.fn(), skokDoKalendara: () => false }));
 vi.mock("@/lib/chatbot/gotovi/baza", () => import("./test-baza"));
+vi.mock("@/lib/chatbot/gotovi/umen/znaniya", async () => ({ ZNANIYA: (await import("@/lib/chatbot/gotovi/umen/test-znaniya")).prazniZnaniya() }));
 
 import { ChatWidget } from "./ChatWidget";
 import { doForma, fetchMock, nachisto, otvori, pitai, popalniForma, visyashtLiid } from "./test-pomosht";

@@ -8,6 +8,9 @@
 
 import { z } from "zod";
 import { DEMO_BRANSHOVE, type DemoBransh } from "@/lib/site/priziv";
+import { KLUCH2_RE, NAI_DALAG_KLUCH, OTP_RE, TEMA_RE, VODACH_RE } from "./umen/kluchove";
+import { NAI_DRUGI, NAI_PAK, NAI_TEMA_NA } from "./umen/sastoyanie";
+import { ASPEKTI_SPISAK } from "./umen/temi";
 
 const BRANSHOVE = Object.keys(DEMO_BRANSHOVE) as [DemoBransh, ...DemoBransh[]];
 
@@ -25,6 +28,15 @@ export const sastoyanieSchema = z.object({
   posledno: z.string().max(60).nullable(),
   bransh: z.enum(BRANSHOVE).nullable(),
   nerazbrani: z.number().int().min(0).max(1000),
+  // Паметта на обвивката. Грешно поле отпада само, а записът остава: дневникът и отказът не бива да се губят заради него.
+  tema: z.string().max(NAI_DALAG_KLUCH).regex(TEMA_RE).optional().catch(undefined),
+  temaNa: z.number().int().min(1).max(NAI_TEMA_NA).optional().catch(undefined),
+  temaOt: z.literal("s").optional().catch(undefined),
+  aspekt: z.enum(ASPEKTI_SPISAK).optional().catch(undefined),
+  drugi: z.array(z.string().max(NAI_DALAG_KLUCH).regex(KLUCH2_RE)).max(NAI_DRUGI).optional().catch(undefined),
+  pak: z.number().int().min(1).max(NAI_PAK).optional().catch(undefined),
+  otp: z.string().regex(OTP_RE).optional().catch(undefined),
+  vodach: z.string().max(NAI_DALAG_KLUCH).regex(VODACH_RE).optional().catch(undefined),
 });
 
 export const chatZapisSchema = z.object({
@@ -37,6 +49,10 @@ export const chatZapisSchema = z.object({
   sabitie: z.enum(SABITIYA).optional(),
   /** Състоянието на разговора ПРЕДИ това съобщение. Без него се смята от начало. */
   sastoyanie: sastoyanieSchema.optional(),
+  /** Прозорец с обвивката „umen“. Старият кеширан прозорец не праща `v` и за него всичко е както преди. */
+  v: z.literal(2).optional(),
+  /** Браузърът е отговорил „тихо“: човекът вече е отказал да го търсим (Razgovor.otkazal). */
+  tiho: z.literal(true).optional(),
   visitor: z
     .object({
       name: z.string().max(120).optional(),

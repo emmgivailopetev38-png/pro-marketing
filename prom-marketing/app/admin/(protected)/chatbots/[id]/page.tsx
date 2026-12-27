@@ -7,6 +7,7 @@ import {
   CHANNEL_COLOR,
   type ChatChannel,
 } from "@/lib/chatbot/types";
+import { kandSDumi, PAT_S_DUMI, patOt } from "@/lib/admin/chat-dumi";
 import { KLUCH_NERAZBRAN } from "@/lib/chatbot/gotovi";
 import { MODEL_GOTOVI } from "@/lib/chatbot/gotovi/zapis";
 
@@ -50,7 +51,7 @@ export default async function ConversationDetail({
     tokens_in: number | null;
     tokens_out: number | null;
     latency_ms: number | null;
-    metadata: { namerenie?: string | null; sabitie?: string } | null;
+    metadata: { namerenie?: string | null; sabitie?: string; pat?: unknown; kand?: unknown } | null;
     created_at: string;
   }>;
 
@@ -157,6 +158,10 @@ export default async function ConversationDetail({
                 const isUser = m.role === "user";
                 const nerazbran = m.metadata?.namerenie === KLUCH_NERAZBRAN;
                 const etiket = isUser ? m.metadata?.sabitie && `бутон: ${m.metadata.sabitie}` : m.metadata?.namerenie;
+                // само при въпросите, записани с път; старите редове остават както са
+                const zapisanPat = isUser ? patOt(m.metadata?.pat) : null;
+                const pat = nerazbran && zapisanPat === "nerazbran" ? null : zapisanPat; // вече го пише на етикета
+                const kand = isUser ? kandSDumi(m.metadata?.kand) : "";
                 return (
                   <div key={m.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
                     <div className="max-w-[80%]">
@@ -192,6 +197,11 @@ export default async function ConversationDetail({
                       >
                         {m.content}
                       </div>
+                      {(pat || kand) && (
+                        <p className="mt-1 text-right text-[11px] text-[var(--color-text-tertiary)]">
+                          {[pat && `Път: ${PAT_S_DUMI[pat]}`, kand && `Кандидати: ${kand}`].filter(Boolean).join(". ")}
+                        </p>
+                      )}
                     </div>
                   </div>
                 );

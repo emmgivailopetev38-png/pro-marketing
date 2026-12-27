@@ -1,6 +1,7 @@
 /* Какво излиза от чата: дневникът (фон, без чакане) и лийдът „остави телефон“. */
 
 import { edinVid } from "@/lib/chatbot/gotovi";
+import type { Kanal } from "@/lib/chatbot/gotovi/tipove";
 import type { ChatZapis } from "@/lib/chatbot/gotovi/zapis";
 import { CHAT_LIID } from "@/lib/leads/zvani-chovek";
 import { sesiya, type Saobshtenie } from "./chat-pamet";
@@ -25,15 +26,17 @@ export function adresNaStranicata(): string {
   return adres;
 }
 
+export type ZaDnevnika = Pick<ChatZapis, "message" | "kam" | "sabitie" | "sastoyanie" | "tiho" | "visitor">;
+
 /**
  * Записва в дневника. Не се чака и не може да счупи чата: отговорът вече е на екрана.
  * Името, телефонът и имейлът тръгват само с „liid“ (и с отказ, написан, докато той пътува), които
  * ги подават изрично: запомненото в браузъра е, за да идва формата попълнена, а не за да пътува с
- * всяко съобщение.
+ * всяко съобщение. По `v: 2` сървърът знае, че отговаря обвивката „umen“, а не само двигателят.
  */
-export function vDnevnika(z: Pick<ChatZapis, "message" | "kam" | "sabitie" | "sastoyanie" | "visitor">): void {
+export function vDnevnika(z: ZaDnevnika): void {
   try {
-    const tyalo: ChatZapis = { sessionId: sesiya(), ...z, sourceUrl: adresNaStranicata() };
+    const tyalo: ChatZapis = { sessionId: sesiya(), ...z, v: 2, sourceUrl: adresNaStranicata() };
     void fetch("/api/chatbot/message", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -82,10 +85,32 @@ export function vaprosite(saobshteniya: Saobshtenie[]): string {
     .join(razdelitel);
 }
 
+/** Как се казва каналът на човек: във формата и в бележката. */
+export const KANAL_IME: Record<Kanal, string> = { viber: "Viber", whatsapp: "WhatsApp", imeil: "имейл", obazhdane: "обаждане" };
+
+/** Казаното в чата, което помага на този, който ще звънне. Всичко е с думи, освен канала. */
+export interface DopZaLiid {
+  koga?: string;
+  kanal?: Kanal;
+  bransh?: string;
+  tema?: string;
+  /** Избраното във водача „Кое е за мен?“. */
+  vodach?: string;
+}
+
 /** Бележката на лийда. CHAT_LIID е ПЪРВО: по него Ели разбира, че няма съгласие за AI обаждане. */
-export function belezhkaZaLiid(pat: string, saobshteniya: Saobshtenie[]): string {
+export function belezhkaZaLiid(pat: string, saobshteniya: Saobshtenie[], dop: DopZaLiid = {}): string {
   const v = vaprosite(saobshteniya);
-  return `${CHAT_LIID} · остави телефон · ${pat.slice(0, 300)}${v ? ` · Попита: "${v}"` : ""}`;
+  const redove: [string, string | undefined][] = [
+    ["Удобно време", dop.koga],
+    ["Канал", dop.kanal && KANAL_IME[dop.kanal]],
+    ["Бранш", dop.bransh],
+    ["Тема", dop.tema],
+    ["Водач", dop.vodach],
+    ["Попита", v && `"${v}"`],
+  ];
+  const oshte = redove.filter(([, s]) => s).map(([ime, s]) => ` · ${ime}: ${s}`);
+  return `${CHAT_LIID} · остави телефон · ${pat.slice(0, 300)}${oshte.join("")}`;
 }
 
 export interface Liid {
@@ -95,7 +120,7 @@ export interface Liid {
 }
 
 /** true само когато сървърът е потвърдил записа. */
-export async function pratiLiid(l: Liid, saobshteniya: Saobshtenie[]): Promise<boolean> {
+export async function pratiLiid(l: Liid, saobshteniya: Saobshtenie[], dop?: DopZaLiid): Promise<boolean> {
   try {
     const res = await fetch("/api/leads/submit", {
       method: "POST",
@@ -104,7 +129,7 @@ export async function pratiLiid(l: Liid, saobshteniya: Saobshtenie[]): Promise<b
         full_name: l.ime,
         phone: l.telefon,
         ...(l.imeil ? { email: l.imeil } : {}),
-        message: belezhkaZaLiid(window.location.pathname, saobshteniya),
+        message: belezhkaZaLiid(window.location.pathname, saobshteniya, dop),
       }),
       keepalive: true,
       // увисне ли връзката, човекът да види телефона за обаждане, а не вечно „Изпращам“

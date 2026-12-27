@@ -98,6 +98,8 @@ export interface Namerenie {
     strogo?: string[];
     /** Покана или условие: с някое от тях печели контактът („не ми пишете, а ми звъннете на 0888…“). */
     bez?: string[];
+    /** Печели контактът и при покана в отделно изречение: „не ме интересува цената, звъннете на 0888…“ (pokana.ts). */
+    pokana?: true;
   };
 }
 
@@ -119,13 +121,34 @@ export interface Baza {
   ostavenKontakt: Gotov;
 }
 
+/** За какво точно питат по дадена тема: цена, срок, как става… */
+export type Aspekt = "cena" | "srok" | "kak" | "integracii" | "primer" | "za-kogo" | "nuzhno" | "poddrazhka" | "demo";
+
 /** Малкото, което чатът помни между съобщенията. Пътува и до сървъра, затова е затворено. */
 export interface Sastoyanie {
-  /** Ключът на последното намерение. */
+  /** Ключът на последното намерение. Може да е и слоен (umen/kluchove.ts): „glasov-agent:cena“, „ceni+srok“, „vodach:salon“. */
   posledno: string | null;
   bransh: DemoBransh | null;
   /** Колко пъти подред не сме разбрали. */
   nerazbrani: number;
+
+  /* Паметта на обвивката (umen/). Всички са по избор и ЛИПСВАТ, когато са празни: без null и без [].
+     Само ключове, числа и отпечатък; текст на човека, име и телефон не влизат тук. */
+  /** За какво говорим: ключ от TEMI (umen/temi.ts). */
+  tema?: string;
+  /** 1..6: колко съобщения подред темата не е ползвана. Липсва, докато е прясна; над 6 темата отпада. */
+  temaNa?: number;
+  /** Темата е сложена от страницата, а не от човека. */
+  temaOt?: "s";
+  aspekt?: Aspekt;
+  /** До 3 други предположения за последното съобщение: намерения с тежест 1–2, без отказ. */
+  drugi?: string[];
+  /** 1..9: колко пъти подред е решен същият ключ. */
+  pak?: number;
+  /** Отпечатък на предишното написано съобщение: 8 шестнайсетични знака. */
+  otp?: string;
+  /** Докъде е стигнал водачът: „vodach“, „vodach:<бранш>“ или „vodach:<бранш>:<болка>“. */
+  vodach?: string;
 }
 
 export const NACHALO: Sastoyanie = { posledno: null, bransh: null, nerazbrani: 0 };
@@ -135,6 +158,20 @@ export const KLUCH_NERAZBRAN = "nerazbran";
 export const KLUCH_KONTAKT = "ostaven-kontakt";
 
 export type Vhod = { tekst: string } | { kam: string };
+
+/** Кой слой на обвивката е дал отговора. Влиза в дневника (metadata.pat). */
+export type Pat =
+  | "buton" | "zakon" | "tiho" | "saglasie" | "vodach" | "popravka" | "dve" | "bolka" | "aspekt"
+  | "povtor" | "utochni" | "plah" | "naucheno" | "zakachka" | "blizki" | "tarsene" | "nerazbran" | "yadro";
+
+export type Kanal = "viber" | "whatsapp" | "imeil" | "obazhdane";
+
+/** Казаното в чата, което улеснява формата. Само в браузъра и в бележката на лийда; не влиза в състоянието. */
+export interface ZaFormata {
+  ime?: string;
+  koga?: string;
+  kanal?: Kanal;
+}
 
 export interface Rezultat {
   /** Ключът на намерението, KLUCH_NERAZBRAN или KLUCH_KONTAKT. */
@@ -154,4 +191,12 @@ export interface Rezultat {
    * Стойността е predKontakt.izvestie на това намерение.
    */
   sKontakt?: string;
+
+  /* Полетата на обвивката (umen/). Ядрото не ги слага. */
+  pat?: Pat;
+  /** До 3 кандидата от класирането, за дневника. */
+  kand?: { kluch: string; tochki: number }[];
+  zaFormata?: ZaFormata;
+  /** Номерът на наученото правило, което е отговорило (фаза 2). */
+  nauch?: string;
 }

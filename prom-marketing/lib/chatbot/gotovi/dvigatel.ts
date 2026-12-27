@@ -6,6 +6,7 @@
 --------------------------------------------------------------------------- */
 
 import { bezKontakti, izvadiKontakt } from "./kontakt";
+import { vikaNi } from "./pokana";
 import { pecheliPrediKontakta, podgotviPredi, type PrediKontakta } from "./predi-kontakta";
 import { klasirai, podgotvi, SIGURNO, type Kandidat, type Podgotveno } from "./razpoznai";
 import { dumi, skelet } from "./skelet";
@@ -23,7 +24,7 @@ import {
 } from "./tipove";
 
 /** Повече от това не четем: никой истински въпрос не е по-дълъг. */
-const NAI_DALAG_TEKST = 600;
+export const NAI_DALAG_TEKST = 600;
 /** Телефонът обикновено е накрая на дългото съобщение, затова него го търсим в целия текст. */
 export const NAI_DALAG_ZA_KONTAKT = 4000;
 const NAI_MNOGO_BUTONI = 4;
@@ -85,6 +86,23 @@ const BEZ_PISMA = /^(?:molya )?ne (?:iskame?|jela(?:ya|ia|em)) i?me[yi]li(?: mol
 const otkazvaSamoPismata = (kontakt: { telefon?: string; imeil?: string }, tekst: string): boolean =>
   !!kontakt.telefon && !kontakt.imeil && BEZ_PISMA.test(skelet(tekst));
 
+/** Отговорът заедно с всичко, по което е решен. */
+export interface Razbor {
+  /** Точно това, което връща `otgovori`. */
+  rezultat: Rezultat;
+  /** По кой път е дошъл. Бутон с непознат ключ е „nerazbran“. */
+  kak: "buton" | "kontakt" | "nerazbran" | "saglasie" | "namerenie";
+  /** Цялото класиране; празно при бутон. */
+  red: Kandidat[];
+  /** Текстът, по който се е търсило: без контактите и без началното „не,“, ако то отговаря на предишното. */
+  tekst: string;
+  kontakt: { telefon?: string; imeil?: string } | null;
+  /** Има контакт, но важи намерението (predKontakt), а не формата. */
+  predi: boolean;
+  /** Цялото съобщение е от едносложните признаци на победителя: „ок“, „да“. */
+  chisto: boolean;
+}
+
 export function napraviDvigatel(baza: Baza) {
   const podgotveni = baza.namereniya.map(podgotvi);
   const poKluch = new Map<string, Podgotveno>(podgotveni.map((p) => [p.n.kluch, p]));
@@ -93,7 +111,7 @@ export function napraviDvigatel(baza: Baza) {
   function vazhiPredKontakta(p: Podgotveno, tekst: string): boolean {
     let predi = prediKontakta.get(p.n.kluch);
     if (predi === undefined) prediKontakta.set(p.n.kluch, (predi = podgotviPredi(p.n)));
-    return pecheliPrediKontakta(predi, tekst);
+    return !(p.n.predKontakt?.pokana && vikaNi(tekst)) && pecheliPrediKontakta(predi, tekst);
   }
 
   /**
@@ -171,10 +189,10 @@ export function napraviDvigatel(baza: Baza) {
    * отговора за записване. Никого не пренасочваме без клик; няма ли главен бутон, връща null.
    * Мекото съгласие („ок“, „добре“) само отваря формата, и то ако в съобщението няма нищо друго.
    */
-  function sledSaglasie(s: Sastoyanie, n: Namerenie, chisto: boolean): Rezultat | null {
+  function sledSaglasie(s: Sastoyanie, n: Namerenie, chisto: boolean, predishni: Buton[]): Rezultat | null {
     const meko = n.saglasie === "forma";
     if (meko && !chisto) return null;
-    const vid = predishniButoni(s).find((b) => b.glaven)?.deistvie?.vid;
+    const vid = predishni.find((b) => b.glaven)?.deistvie?.vid;
     if (vid === "forma") {
       return {
         namerenie: n.kluch,
@@ -192,10 +210,19 @@ export function napraviDvigatel(baza: Baza) {
     return null;
   }
 
-  function otgovori(vhod: Vhod, s: Sastoyanie = NACHALO): Rezultat {
+  /** Отговорът и как се е стигнало до него. Обвивката (umen/) решава по това; `otgovori` връща само отговора. */
+  function razbor(vhod: Vhod, s: Sastoyanie = NACHALO, opcii: { predishni?: Buton[] } = {}): Razbor {
     if ("kam" in vhod) {
       const p = poKluch.get(vhod.kam);
-      return p ? otNamerenie(p, s, 0, null, null, true) : nerazbran(s);
+      return {
+        rezultat: p ? otNamerenie(p, s, 0, null, null, true) : nerazbran(s),
+        kak: p ? "buton" : "nerazbran",
+        red: [],
+        tekst: "",
+        kontakt: null,
+        predi: false,
+        chisto: false,
+      };
     }
     const kontakt = izvadiKontakt(vhod.tekst.slice(0, NAI_DALAG_ZA_KONTAKT));
     // номерът и имейлът не участват в разпознаването: „стоп 0888…“ е „стоп“
@@ -204,31 +231,42 @@ export function napraviDvigatel(baza: Baza) {
     // „не ми звънете на 0888…“ и „търся работа, тел. 0888…“: важи намерението, а не формата
     const sigurno = red.length > 0 && red[0].tochki >= SIGURNO ? red[0].p : null;
     const predi = kontakt && sigurno && vazhiPredKontakta(sigurno, tekst) && !otkazvaSamoPismata(kontakt, tekst) ? sigurno.n.predKontakt : undefined;
+    const chisto = red.length > 0 && samoOtPriznaci(red[0].p, tekst);
+    const izhod = (kak: Razbor["kak"], rezultat: Rezultat): Razbor => ({ rezultat, kak, red, tekst, kontakt, predi: predi !== undefined, chisto });
     if (kontakt && !predi) {
-      return {
+      return izhod("kontakt", {
         namerenie: KLUCH_KONTAKT,
         tekst: baza.ostavenKontakt.otgovor,
         butoni: baza.ostavenKontakt.butoni.slice(0, NAI_MNOGO_BUTONI),
         deistvie: { vid: "forma", ...kontakt },
         sastoyanie: { ...s, posledno: KLUCH_KONTAKT, nerazbrani: 0 },
         tochki: 0,
-      };
+      });
     }
 
-    if (red.length === 0) return nerazbran(s);
+    if (red.length === 0) return izhod("nerazbran", nerazbran(s));
     const [parvi, ...drugi] = red;
     if (parvi.p.n.saglasie) {
-      const sled = sledSaglasie(s, parvi.p.n, samoOtPriznaci(parvi.p, tekst));
-      if (sled) return sled;
+      const sled = sledSaglasie(s, parvi.p.n, chisto, opcii.predishni ?? predishniButoni(s));
+      if (sled) return izhod("saglasie", sled);
     }
     // втората тема: услуга или бранш, разпозната сигурно, различна от победителя
     const vtoro = drugi.find((k) => k.tochki >= SIGURNO && k.p.n.tezhest === 1)?.p ?? null;
     const bransh = red.find((k) => k.tochki >= SIGURNO && k.p.n.bransh)?.p.n.bransh ?? null;
     const otgovor = otNamerenie(parvi.p, s, parvi.tochki, vtoro, bransh);
-    return predi ? { ...otgovor, sKontakt: predi.izvestie } : otgovor;
+    return izhod("namerenie", predi ? { ...otgovor, sKontakt: predi.izvestie } : otgovor);
   }
 
-  return { otgovori, pozdrav: baza.pozdrav, kluchove: [...poKluch.keys()] };
+  const otgovori = (vhod: Vhod, s: Sastoyanie = NACHALO): Rezultat => razbor(vhod, s).rezultat;
+
+  return {
+    otgovori,
+    razbor,
+    pozdrav: baza.pozdrav,
+    kluchove: [...poKluch.keys()],
+    podgotveni,
+    poKluch: poKluch as ReadonlyMap<string, Podgotveno>,
+  };
 }
 
 export type Dvigatel = ReturnType<typeof napraviDvigatel>;

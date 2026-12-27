@@ -12,36 +12,13 @@
 --------------------------------------------------------------------------- */
 
 import { chat, KLUCH_KONTAKT, KLUCH_NERAZBRAN, type Rezultat } from "./index";
+import { DOP_VAZRAZHENIYA } from "./baza-vazrazheniya";
 import { bezKontakti } from "./kontakt";
+import { ePokana, LICE, sasZapetai, vikaNi, VSE_PAK_OTKAZ } from "./pokana";
 import { skelet } from "./skelet";
 
 /** Намерението „спрете да ме търсите“. */
 export const KLUCH_OTKAZ = "iztrii-danni";
-
-/** „Не, звъннете на“ → „ne , zvanete na“. В скелета ш е 6, ч е 4, щ е 6t, а двойната буква е една. */
-function sasZapetai(tekst: string): string {
-  return tekst
-    .split(/[,.;:!?\n\u2010-\u2015]+|\s-\s/)
-    .map(skelet)
-    .filter(Boolean)
-    .join(" , ");
-}
-
-const LICE = "(?:mi|me|ni|se)";
-/** Каквото стои пред поканата, без да я променя. „Не“ го няма: „не звъннете на 0888…“ без запетая е отказ. */
-const PREDI_POKANATA = "(?:(?:molya|vi|dobre|ok|okey|no|a|ami|ama|po dobre|prosto|napravo|sega|vse pak) )*";
-/** „Звъннете на“, „пишете на“, „търсете ме на“ в началото на изречение. „Пишете го в черния списък“ не е покана. */
-const POKANA = new RegExp(
-  `(?:^|, )${PREDI_POKANATA}(?:${LICE} ){0,2}(?:zv[auy]nete|zv[auy]ni|pi6ete|pi6i|obadete|obadi|pot[auy]rsete|pot[auy]rsi|t[auy]rsete|naberete|naberi)(?= |$)(?! (?:, )?(?:si|go|ya|4e)(?: |$))`,
-);
-/** С някоя от тези думи повелителното не е сигурна покана: „пишете ми всеки ден на …“, „звънете на …, ще ви съдя“. */
-const VSE_PAK_OTKAZ = /(?:^| )(?:sprete|spri|prestan|nikoga|stiga|iztri|zali4|otpi6|s[auy]dya|4erniya spis[auy]k|pove4e ne|ne iskam pove4e|vseki den|postoyano|neprek[auy]s|nepresta)/;
-
-/** „Не, звъннете на 0888…“ след отказа: кани ни да го потърсим. */
-function ePokana(tekst: string): boolean {
-  const s = sasZapetai(tekst);
-  return POKANA.test(s) && !VSE_PAK_OTKAZ.test(s);
-}
 
 const SEGASHNO = "(?:zv[auy]ni(?:te|6)|obajda(?:te|6)|t[auy]rsi(?:te|6)|bezpokoi(?:te|6)|zanimava(?:te|6))";
 const E_SEGASHNO = new RegExp(`^${SEGASHNO}$`);
@@ -116,10 +93,11 @@ function razmisli(tekst: string): boolean {
 
 const ZA_KONTAKTA = new Set(["telefon", "kontakt"]);
 
+const iska = (s: string): boolean => ISKA.test(s) && !NE_ISKA.test(s);
+
 /** Поиска ли услуга заедно с номера, формата се отваря и при слабо познато желание: без нея лийдът се губи. */
 function iskaUsluga(bez: string, r: Rezultat): boolean {
-  const s = skelet(bez);
-  return r.tochki >= 1 && !ZA_KONTAKTA.has(r.namerenie) && ISKA.test(s) && !NE_ISKA.test(s);
+  return r.tochki >= 1 && !ZA_KONTAKTA.has(r.namerenie) && iska(skelet(bez));
 }
 
 /**
@@ -129,7 +107,8 @@ function iskaUsluga(bez: string, r: Rezultat): boolean {
  * `r` е отговорът на двигателя за същото съобщение.
  */
 export function eOtkazSledOtkaz(tekst: string, r: Rezultat): boolean {
-  if (r.spri) return true;
+  // отказът с номер („не ща 0888…“) не отваря формата и пак е отказ
+  if (r.spri || (r.bezForma && r.sKontakt)) return true;
   if (r.namerenie !== KLUCH_KONTAKT) return false;
   const bez = bezKontakti(tekst);
   if (ePokana(bez)) return false;
@@ -137,19 +116,41 @@ export function eOtkazSledOtkaz(tekst: string, r: Rezultat): boolean {
   if (razmisli(bez) && !samo.bezForma) return false;
   if (opisvaObazhdaniyata(bez)) return true;
   // „не ме интересува“ след „спрете“ само потвърждава отказа
-  return samo.bezForma === true || (samo.tochki < YASNO && !iskaUsluga(bez, samo));
+  // „казвам се Мария, 0888…“ е учтивост, колкото и точки да носи: не иска нищо. „Да, искам, 0888…“ иска
+  // „скъпо е, 0888…“ и „имам си човек, 0888…“ също не искат нищо: възражението не отменя „спрете“
+  const uchtivo = samo.namerenie !== "da" && LYUBEZNO.has(samo.namerenie);
+  const yasno = samo.tochki >= YASNO && !(uchtivo && !PAK_PITA.test(skelet(bez))) && !eVazrazhenie(bez, samo);
+  return samo.bezForma === true || (!yasno && !iskaUsluga(bez, samo));
 }
 
 /** Любезностите и „не разбрах“ не са ново запитване. */
 const LYUBEZNO = new Set([KLUCH_NERAZBRAN, "da", "dobre", "yasno", "blagodarya", "dovizhdane", "pozdrav"]);
+const VAZRAZHENIYA = new Set(DOP_VAZRAZHENIYA.vaprosi?.map((n) => n.kluch));
+/** „Имам си човек“ и „не вярвам на AI“ стоят при темите „zamestva“ и „testov-period“, а въпросите там са истински. */
+const VAZRAZHENIE_V_TEMA = /(?:^| )(?:imame? (?:si )?(?:4ovek|slujitel)|ne vyarvame?)(?: |$)/;
+
+/** „Имам въпрос, скъпо ли излиза“, „пробвах и не стана, помогнете“. „Какво да питам агенцията“ не пита нас. */
+const PITA_NAS = /(?:^| )(?:v[auy]pros|pomo(?:6t|gn))/;
+
+/** Възражение, а не запитване: „скъпо е“, „клиентите не искат робот“, „пробвах, не стана“. */
+function eVazrazhenie(tekst: string, r: Rezultat): boolean {
+  if (PITA_NAS.test(skelet(tekst)) || vikaNi(tekst)) return false;
+  if (VAZRAZHENIYA.has(r.namerenie)) return true;
+  return (r.namerenie === "zamestva" || r.namerenie === "testov-period") && VAZRAZHENIE_V_TEMA.test(skelet(tekst));
+}
+
 /** „Имам въпрос“, „може ли да попитам“, „помогнете“, „да, интересува ме“: започва нов разговор. */
 const PAK_PITA = /(?:^| )(?:v[auy]pros|(?:po|za)?pitam|pomo(?:6t|gn)|interes)/;
 
 /**
- * Важи ли отказът и след това съобщение. „Ок“, „благодаря“ и „Иван Петров“ не го отменят;
- * нов въпрос или отговор, който отваря формата, го отменят.
+ * Важи ли отказът и след това съобщение. „Ок“, „благодаря“ и „Иван Петров“ не го отменят,
+ * нито „скъпо е“ и „не ща“: иначе номерът в следващото съобщение щеше да мине за заявка.
+ * Нов въпрос или отговор, който отваря формата, го отменят.
  */
 export function oshteVazhi(tekst: string, r: Rezultat): boolean {
   if (r.spri) return true;
-  return r.deistvie?.vid !== "forma" && LYUBEZNO.has(r.namerenie) && !PAK_PITA.test(skelet(tekst));
+  if (r.deistvie?.vid === "forma") return false;
+  if (LYUBEZNO.has(r.namerenie)) return !PAK_PITA.test(skelet(tekst));
+  // „скъпо е, но искам сайт“ и „не ме интересува цената, звъннете“ вече канят
+  return (r.bezForma === true || eVazrazhenie(tekst, r)) && !vikaNi(tekst) && !iska(skelet(tekst)) && !razmisli(tekst);
 }
