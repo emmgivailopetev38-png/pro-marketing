@@ -129,7 +129,8 @@ function iskaUsluga(bez: string, r: Rezultat): boolean {
  * `r` е отговорът на двигателя за същото съобщение.
  */
 export function eOtkazSledOtkaz(tekst: string, r: Rezultat): boolean {
-  if (r.spri) return true;
+  // отказът с номер („не ща 0888…“) не отваря формата и пак е отказ
+  if (r.spri || (r.bezForma && r.sKontakt)) return true;
   if (r.namerenie !== KLUCH_KONTAKT) return false;
   const bez = bezKontakti(tekst);
   if (ePokana(bez)) return false;

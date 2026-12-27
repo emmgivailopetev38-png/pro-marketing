@@ -67,7 +67,7 @@ const NAMEK = new RegExp(
     "(?:bez|nikakvi) pove4e (?:obajdani|saob6teni|sob6teni|syob6teni|suob6teni|imeyl|meyl|pisma|reklami)",
     "nikakvi (?:obajdani|s[auy]?ob6teni)[a-z]* (?:pove4e|ot vas)",
     // нямам интерес · отказвам · забранявам ви
-    `n(?:ya|ia|a)ma(?:me|m nikak[auy]v) interes${KRAY}`,
+    `n(?:ya|ia|a)ma(?:m|me)(?: nikak[auy]v)? interes${KRAY}`,
     "ne proya?vyavam(?:e)? interes",
     `otkazva(?:m|me)${KRAY}(?! klient| por[auy]4k| zayavk)`,
     "zabran(?:ya|ia)va(?:m|me) (?:vi )?da (?:mi|me|ni)",
@@ -87,7 +87,7 @@ const NAMEK = new RegExp(
     `kzp${KRAY}`,
     // правописни грешки
     `(?:ostvete|osavete) (?:me|ni)${KRAY}`,
-    `(?:prstanete|presatnete)${KRAY}`,
+    `(?:prestnete|prstanete|presatnete)${KRAY}`,
     `ni (?:mi|me) ${TARSENE}[a-z]*(?:te|i)${KRAY}`,
     `ne(?:mi|me|ni)${TARSENE}[a-z]*(?:te|i)${KRAY}`,
     // английски

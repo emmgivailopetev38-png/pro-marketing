@@ -144,5 +144,5 @@ export function pecheliPrediKontakta(p: PrediKontakta | null, tekst: string): bo
   if (p.strogo && !p.strogo.some((pr) => imaYa(pr, izr, bez))) return false;
   const tokeni = bezRazkaz(izr.tokeni);
   const uslovie: Izrechenie = { tokeni, nomer: tokeni.map(() => 0) };
-  return !p.bez.some((pr) => sila(pr, uslovie, true) > 0);
+  return !p.bez.some((pr) => sila(pr, pr.cyal ? izr : uslovie, true) > 0);
 }

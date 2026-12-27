@@ -20,7 +20,7 @@ import { AVTO_OBSHTO, CRM, REZ_KAM } from "@/lib/site/rezultati";
 import { DOP_BRANSHOVE2 } from "./baza-branshove2";
 import { sasDopalneniya } from "./baza-dop";
 import { DOP_PRAKTICHNI } from "./baza-praktichni";
-import { OTKAZ_KRATKO, SPRI_KRATKO } from "./baza-spri";
+import { OTKAZ_KRATKO, OTKAZ_S_NOMER, SPRI_KRATKO } from "./baza-spri";
 import { DOP_VAZRAZHENIYA } from "./baza-vazrazheniya";
 import { CHAT_IMEIL } from "./nashi";
 import { CYAL_OTKAZ, DRUG_OTKAZ, ISKA_USLUGA, KRATAK_OTKAZ, OTKAZ_PREDI_KONTAKT } from "./otkaz-s-kontakt";
@@ -208,6 +208,7 @@ const DEISTVIYA: Namerenie[] = [
       "=не ви искам", "=няма да ви ползвам",
       ...OTKAZ_KRATKO,
     ],
+    predKontakt: OTKAZ_S_NOMER,
     bezForma: true,
     otgovor: "Добре, няма проблем. Ако по-късно ти изникне въпрос, пиши тук.",
     butoni: [],

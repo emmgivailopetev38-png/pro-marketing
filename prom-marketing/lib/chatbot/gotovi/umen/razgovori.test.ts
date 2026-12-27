@@ -47,7 +47,7 @@ const RAZGOVORI: Record<string, Stapka[]> = {
   "препоръка за казан бранш": [["какво препоръчвате за салон", "vodach", "vodach:salon"]],
   "въпрос по средата на водача": [["не знам какво ми трябва", "vodach", "vodach"], ["колко струва", "yadro", "ceni"], ["@vodach", "buton", "vodach"], ["клиника", "vodach", "vodach:klinika"]],
   "отказ по средата на водача": [["кое е за мен", "vodach", "vodach"], ["спрете да ми пишете", "zakon", "iztrii-danni"]],
-  "тръгване по средата на водача": [["кое е за мен", "vodach", "vodach"], ["престнете", "nerazbran", "nerazbran"]],
+  "тръгване по средата на водача": [["кое е за мен", "vodach", "vodach"], ["престнете", "zakon", "iztrii-danni"]],
   "здравей два пъти": [["здравей", "yadro", "pozdrav"], ["здравей", "yadro", "pozdrav"]],
   "благодаря два пъти": [["благодаря", "yadro", "blagodarya"], ["благодаря", "yadro", "blagodarya"]],
   "запиши ме два пъти": [["запиши ме", "yadro", "zapisvane"], ["запиши ме", "yadro", "zapisvane"]],
@@ -79,7 +79,7 @@ const RAZGOVORI: Record<string, Stapka[]> = {
   "номер след клетка": [["гласов агент", "yadro", "glasov-agent"], ["колко струва", "aspekt", "glasov-agent:cena"], ["0888 123 456", "zakon", "ostaven-kontakt"]],
   "тема от бутон, въпрос с писане": [["@sait", "buton", "sait"], ["за колко време", "aspekt", "sait:srok"]],
   "клетка от бутон": [["@glasov-agent:cena", "buton", "glasov-agent:cena"], ["а за колко време", "aspekt", "glasov-agent:srok"]],
-  "без интерес след клетка": [["чатбот", "yadro", "chat-agent"], ["колко струва", "aspekt", "chat-agent:cena"], ["нямам интерес", "yadro", "yasno"]],
+  "без интерес след клетка": [["чатбот", "yadro", "chat-agent"], ["колко струва", "aspekt", "chat-agent:cena"], ["нямам интерес", "zakon", "otkaz"]],
 };
 
 describe("разговорите", () => {
