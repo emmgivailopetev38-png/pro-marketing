@@ -107,6 +107,11 @@ describe("цитат-картите · логиката", () => {
     expect(tekstZaKopirane({ ...bez, video: "stroitel-00-otziv" })).toBe(
       "Клиент с магазин.\n„Много по-бързо е.“\n\nhttps://promarketing.pw/otzivi/sreshti/stroitel-00-otziv\n🌐 promarketing.pw",
     );
-    for (const k of OTZIVI_KARTI) expect(tekstZaKopirane(k)).not.toMatch(/\?|да се чуем/i);
+    // Въпрос към лийда няма: нито в реда „кой говори“, нито накрая. „?“ вътре в дословния цитат е на човека и остава.
+    for (const k of OTZIVI_KARTI) {
+      expect(k.kontekst).not.toMatch(/\?/);
+      expect(tekstZaKopirane(k)).not.toMatch(/да се чуем/i);
+      expect(tekstZaKopirane(k)).toMatch(/\n🌐 promarketing\.pw$/);
+    }
   });
 });
