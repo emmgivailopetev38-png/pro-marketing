@@ -5,7 +5,7 @@ import { GOST, KLUCH_NERAZBRAN, NACHALO, pomoshtnik, type Kontekst, type Rezulta
 
 /* Цели разговори с истинската база: кратките продължения се четат според последната тема. */
 
-const NOV: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: null, linkSreshta: "https://promarketing.pw/r/prim1", linkNachalo: null, chisla: null };
+const NOV: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: null, linkPrezentacia: "https://promarketing.pw/r/prim1", linkNachalo: null, chisla: null };
 const S_KLIENTI: Kontekst = {
   ...NOV,
   chisla: {

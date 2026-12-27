@@ -4,16 +4,14 @@
 import { MAX_ZAPISI_NA_DEN, statusTekst } from "@/lib/afiliat/rules";
 import { TARGOVCI_TEL_DISPLAY } from "@/lib/site/targovci";
 import { IVAILO, kam, NAPRAVI_PROFIL, o, spored, stranica } from "../blokove";
-import type { Buton, Kontekst, Tema } from "../tipove";
+import type { Buton, Tema } from "../tipove";
 import { viberZaVlyazal } from "./klienti-sled";
 
 const PITAI: Buton = { ...IVAILO, glaven: true };
-const LINK = kam("Линк за среща", "link-sreshta");
+const LINK = kam("Линк с презентацията", "link-sreshta");
 const BELEZHKI = kam("Как добавям бележка", "belezhki");
 const DUBLIKAT = kam("Клиентът вече е при вас", "dublikat");
 const MOITE = stranica("Моите клиенти", "/afiliat/klienti");
-/** Линкът е следващата стъпка на влезлия; гостът първо си прави профил. */
-const linkGlaven = (k: Kontekst): Buton => spored(k, { ...LINK, glaven: true }, NAPRAVI_PROFIL);
 
 export const KLIENTI_DRUGI: Tema[] = [
   {
@@ -83,7 +81,7 @@ export const KLIENTI_DRUGI: Tema[] = [
     otgovor: (k) =>
       o(
         [
-          "Пиши само на хора, които те познават лично, първо на тези с най-много ръчна работа, и им дай линка си за среща.",
+          "Пиши само на хора, които те познават лично, първо на тези с най-много ръчна работа, и питай. Който има интерес, получава линка ти с презентацията.",
           "За клиенти от предишна работа провери първо дали старият ти договор не го забранява. Списък с клиенти от предишна фирма не взимай и не ни го пращай.",
           `Който иска да му звъннем, го запиши, до ${MAX_ZAPISI_NA_DEN} души на ден. С файл засега не става: записват се един по един, за да се вижда веднага дали някой вече е при нас.`,
         ],
@@ -130,9 +128,9 @@ export const KLIENTI_DRUGI: Tema[] = [
         [
           "Звъним от български номер и се представяме като Pro Marketing. Кажи на човека да ни очаква.",
           `Ако ни е изпуснал, нека звънне на ${TARGOVCI_TEL_DISPLAY}.`,
-          "Ако не вдига на непознати, по-добре му прати линка за среща.",
+          "Ако не вдига на непознати, напиши го в бележката, за да знае екипът.",
         ],
-        [linkGlaven(k), kam("Кога звъните на клиента", "koga-zvanite"), BELEZHKI],
+        [spored(k, { ...BELEZHKI, glaven: true }, NAPRAVI_PROFIL), !k.vlyazal && BELEZHKI, kam("Кога звъните на клиента", "koga-zvanite"), LINK],
       ),
   },
 ];

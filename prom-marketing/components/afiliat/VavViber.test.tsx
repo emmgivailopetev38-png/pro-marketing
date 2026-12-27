@@ -51,7 +51,7 @@ describe("Viber не реже готовия текст", () => {
 
   it("нито една дълга карта от темите не минава през viber://forward", () => {
     s({});
-    const k: Kontekst = { ...GOST, vlyazal: true, ime: "Мария", linkSreshta: "https://promarketing.pw/r/abc", linkNachalo: "https://promarketing.pw/r/abd" };
+    const k: Kontekst = { ...GOST, vlyazal: true, ime: "Мария", linkPrezentacia: "https://promarketing.pw/r/abc", linkNachalo: "https://promarketing.pw/r/abd" };
     const karti = pomoshtnik.vsichkiTemi.flatMap((g) => g.temi).flatMap((t) => pomoshtnik.otgovori({ kam: t.kluch }, NACHALO, k).blokove).filter((b) => b.vid === "gotov" && b.kanal === "chat");
     let dalgi = 0;
     for (const b of karti) {

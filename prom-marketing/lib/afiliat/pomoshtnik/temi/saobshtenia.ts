@@ -1,9 +1,9 @@
 /* Менютата със съобщения и постове, имейлът и останалото от „Материали“.
    Текстовете за пращане идват от lib/afiliat/tekstove.ts; самите съобщения са в saobshtenia-gotovi.ts. */
 
-import { IMEIL_PRAVILA, podSnimka, podVideo, POSTOVE, SAOBSHTENIA } from "@/lib/afiliat/tekstove";
+import { IMEIL_PRAVILA, podSnimka, podVideo, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_VAPROS } from "@/lib/afiliat/tekstove";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
-import { gotovImeil, IVAILO, kam, NAPRAVI_PROFIL, o, spored, stranica, tochki } from "../blokove";
+import { gotovImeil, gotovImeilSledDa, IVAILO, kam, NAPRAVI_PROFIL, o, spored, stranica, tochki } from "../blokove";
 import type { Blok, Buton, Kontekst, Tema } from "../tipove";
 import { branshNa, ima, malka, s, SAOB, SHESTTE, TRITE_POSTA, VIDEA, zaGost } from "./saobshtenia-gotovi";
 import { BROI_OBUCHENIE, KAM_OBUCHENIE } from "./obuchenie-bez-firma";
@@ -20,7 +20,7 @@ const materiali = (k: Kontekst, tekst: string, kotva: string): Buton => spored(k
 const SHEST_BUTONA: Buton[] = [
   kam("До познат с фирма", "sa-poznat"),
   kam("След разговор", "sa-sled-razgovor"),
-  kam("Покана за среща", "sa-pokana-sreshta"),
+  kam("Каза „да“: презентацията", "sa-pokana-sreshta"),
   kam("След видео или демо", "sa-sled-video"),
   kam("Не ми отговаря", "sa-napomnyane"),
   KAM_OBUCHENIE,
@@ -29,8 +29,8 @@ const SHEST_BUTONA: Buton[] = [
 const menyuSaobshtenia = () =>
   o(
     [
-      `Имам ${SAOBSHTENIA.length} готови съобщения до фирми и ${BROI_OBUCHENIE} за AI обучение на хора без фирма. Избери случая и ще ти дам текста.`,
-      "За група напиши „пост“, а за фирма, която не познаваш, напиши „имейл“.",
+      `Имам ${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} готови съобщения до фирми и ${BROI_OBUCHENIE} за AI обучение на хора без фирма. Избери случая и ще ти дам текста.`,
+      "Не го ли познаваш, първо пращаш въпрос без линк: напиши „първи въпрос“. За група напиши „пост“, а за писмо до фирма напиши „имейл“.",
     ],
     SHEST_BUTONA,
   );
@@ -157,6 +157,7 @@ const OSTANALI: Tema[] = [
     grupa: "saobshtenia",
     tezhest: 3,
     priznaci: [
+      "второто писмо*", "второ писмо", "второто писмо след да", "второт* имейл*", "втори имейл", "каза да на имейла", "отговори с да на имейла", "отговори с да на писмото",
       "cold email", "студен имейл", "имейл до управител*",
       "текст за имейл*", "търся текст за имейл*",
       "писмо за", "писмо до", "писмо на", "напиша писмо", "дай писмо", "искам писмо",
@@ -165,15 +166,17 @@ const OSTANALI: Tema[] = [
       "=а имейл", "=и имейл", "=имейл", "=мейл", "=email", "=писмо", "=имейла", "=за имейл", "=за непозната фирма", "=по имейл", "=e-mail",
     ],
     bez: ["писмо за банка*", "доход", "колко имейла", "на ден", "получавам имейл", "получавам имейли", "получа имейл", "получавам мейл", "получавам мейли", "да ми идва имейл", "да ми идва мейл", "ми идва имейл", "клиентът иска", "клиента иска", "масов имейл", "масови имейли", "имейл при регистрация", "сменя имейла", "имейл на ивайло", "имейл на клиента", "имейла на клиента", "непоискан имейл", "имейл на ден", "имейли на ден"],
-    otgovor: (k, st) => {
+    otgovor: (k, st, vapros) => {
       const b = branshNa(st);
+      if (ima(vapros, / vtor\w* | s da /))
+        return o(["Каже ли фирмата „да“, пращаш второто писмо, с презентацията:", gotovImeilSledDa(k), spored(k, null, "С профил линкът и името ти влизат сами.")], [zaGost(k), kam("Първото писмо", "imeil"), kam("Как записвам клиент", "zapishi-klient"), SAOB]);
       return o(
         [
           "Ето писмото. Преди да го пратиш:",
           tochki(IMEIL_PRAVILA),
           b ? `Изречението за фирмата сложи след „Здравейте,“. Тук най-често тежи това: ${malka(b.boli)}` : null,
           gotovImeil(k),
-          spored(k, null, "С профил линкът и името ти влизат сами."),
+          spored(k, "За другото напиши „второто писмо“.", "С профил името ти влиза само."),
         ],
         [zaGost(k), KZP, kam("Какво да ги питам", "kakvo-da-pitam"), SAOB],
       );
@@ -278,7 +281,7 @@ const OSTANALI: Tema[] = [
         [
           spored(k, "Там е всичко, което ти трябва за клиента:", "„Материали“ се отваря с профил. Вътре има:"),
           tochki([
-            `линкът ти за среща, ${SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи и имейл, с твоя линк вътре`,
+            `линкът ти с презентацията, ${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи и имейл`,
             `${BROI_OBUCHENIE} текста за AI обучение: първите са въпрос без линк, другите са с твоя линк`,
             `${VIDEATA.length} видеа от клиенти и снимки на техни съобщения`,
             "демота по бранш, с личен линк към всяко",
@@ -305,9 +308,9 @@ const OSTANALI: Tema[] = [
         return o(
           [
             "Да, публичните 3D демота на сайта може да ги показваш от телефона си. Избери едно:",
-            "Личен линк към тях няма. За записване прати линка си за среща. Демо, направено за друг човек, не се показва.",
+            "Личен линк към тях няма. За неговата фирма прати линка си с презентацията. Демо, направено за друг човек, не се показва.",
           ],
-          [stranica("3D къща", "/demo/3d/kashta"), stranica("3D хотел", "/demo/3d/hotel"), stranica("3D магазин", "/demo/3d/magazin"), kam("Линк за среща", "link-sreshta")],
+          [stranica("3D къща", "/demo/3d/kashta"), stranica("3D хотел", "/demo/3d/hotel"), stranica("3D магазин", "/demo/3d/magazin"), kam("Линкът с презентацията", "link-sreshta")],
         );
       const b = branshNa(st);
       const LICHNO = "Лично демо за самата фирма се прави след безплатната консултация.";
@@ -315,15 +318,15 @@ const OSTANALI: Tema[] = [
       if (b?.demo)
         return o(
           [`За „${b.ime}“ има демо. Разгледай го, вземи личния си линк към него и го прати.`, { vid: "vzemi-link", etiket: `Демо: ${b.ime}`, cel: b.demo }, LICHNO],
-          [zaGost(k), kam("Гледа го, какво да пиша", "sa-sled-video"), kam("Линк за среща", "link-sreshta"), vsichki],
+          [zaGost(k), kam("Гледа го, какво да пиша", "sa-sled-video"), kam("Линкът с презентацията", "link-sreshta"), vsichki],
         );
       if (b)
         return o(
-          [`За „${b.ime}“ още няма общо демо. Прати видео от клиент или линка си за среща.`, `Кажи му какво правим за такава фирма: ${malka(b.predlagash)}`, LICHNO],
-          [zaGost(k), VIDEA, kam("Покана за среща", "sa-pokana-sreshta"), vsichki],
+          [`За „${b.ime}“ още няма общо демо. Прати видео от клиент или линка си с презентацията.`, `Кажи му какво правим за такава фирма: ${malka(b.predlagash)}`, LICHNO],
+          [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-pokana-sreshta"), vsichki],
         );
       if (st.posledno === "bransh-restoranti" || ima(vapros, / (?:restorant|zavedeni|piceri|bistro|kafene)/))
-        return o(["Общо демо за ресторант още няма. Прати видео от клиент или линка си за среща.", LICHNO], [zaGost(k), VIDEA, kam("Покана за среща", "sa-pokana-sreshta"), vsichki]);
+        return o(["Общо демо за ресторант още няма. Прати видео от клиент или линка си с презентацията.", LICHNO], [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-pokana-sreshta"), vsichki]);
       return o(
         [
           "Да, има готови демота, които се гледат веднага. Напиши бранша, например „демо за хотел“, и ще ти дам точното. Общи демота има за:",
@@ -349,11 +352,11 @@ const OSTANALI: Tema[] = [
     otgovor: () =>
       o(
         [
-          "На непознат първо задай един въпрос за работата му. Линка го прати, след като отговори. Готово първо изречение има в „Как започвам разговор“.",
+          "На непознат първо задай един въпрос за работата му. Линка го прати, след като отговори. Готовият въпрос е в бутона отдолу.",
           "На познат или след разговор пращай линка веднага. Готовите съобщения до фирми го носят.",
           "На човек без фирма първо пращаш въпроса, а линка след „да“.",
         ],
-        [kam("Как започвам разговор", "kak-zapochvam", true), kam("До познат с фирма", "sa-poznat"), kam("След разговор", "sa-sled-razgovor"), KAM_OBUCHENIE],
+        [kam("Първи въпрос до фирма", "sa-vapros", true), kam("Как започвам разговор", "kak-zapochvam"), kam("До познат с фирма", "sa-poznat"), kam("След разговор", "sa-sled-razgovor"), KAM_OBUCHENIE],
       ),
   },
 ];

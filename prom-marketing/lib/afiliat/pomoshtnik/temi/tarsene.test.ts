@@ -5,7 +5,7 @@ import { GOST, KLUCH_NESIGUREN, NACHALO, type Chisla, type KlientKratko, type Ko
 import { TARSENE } from "./tarsene";
 
 const NULA: Chisla = { klienti: 0, vPregovori: 0, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 1, klikove: 0 };
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: NULA };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: NULA };
 const s = (ch: Partial<Chisla>): Kontekst => ({ ...VLYAZAL, chisla: { ...NULA, ...ch } });
 const klient = (ime: string, vid: string): KlientKratko => ({ ime, vid, status: vid, komisiona: null });
 const S_KLIENTI = s({ klienti: 4, klikove: 9, posledni: [klient("Ана", "otkaz"), klient("Боян", "chaka"), klient("Вили", "sreshta"), klient("Гого", "govorihme")] });

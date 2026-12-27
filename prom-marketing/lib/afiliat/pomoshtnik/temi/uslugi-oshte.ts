@@ -34,7 +34,7 @@ export const OSHTE_USLUGI: Tema[] = [
           ]),
           "Сумите са без ДДС. Колебае ли се, кажи му и двете, клиентът избира. На консултацията се уточнява.",
         ],
-        [kam("AI автоматизация", "paket-start"), kam("Маркетинг с AI", "paket-marketing"), kam("Какво да питам собственика", "kakvo-da-pitam"), k.vlyazal ? kam("Линк за среща", "link-sreshta") : { ...NAPRAVI_PROFIL, glaven: false }],
+        [kam("AI автоматизация", "paket-start"), kam("Маркетинг с AI", "paket-marketing"), kam("Какво да питам собственика", "kakvo-da-pitam"), k.vlyazal ? kam("Линк с презентацията", "link-sreshta") : { ...NAPRAVI_PROFIL, glaven: false }],
       ),
   },
   {

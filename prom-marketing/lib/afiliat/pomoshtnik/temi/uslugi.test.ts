@@ -9,7 +9,7 @@ const VLYAZAL: Kontekst = {
   ime: "Мария",
   imeCyalo: "Мария Примерова",
   grad: "Пловдив",
-  linkSreshta: "https://promarketing.pw/r/primer",
+  linkPrezentacia: "https://promarketing.pw/r/primer",
   linkNachalo: "https://promarketing.pw/r/primer2",
   chisla: { klienti: 2, vPregovori: 1, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 1, klikove: 3 },
 };

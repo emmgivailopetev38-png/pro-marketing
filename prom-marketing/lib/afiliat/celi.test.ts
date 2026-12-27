@@ -16,3 +16,13 @@ describe("целите на линковете", () => {
     for (const x of ["//evil.com", "https://evil.com", "/demo/interior/iliyan", "/admin", null]) expect(celPoPat(x)).toBeNull();
   });
 });
+
+describe("презентацията вместо календара", () => {
+  it("страниците с услуги са сред целите: личен линк и за определена страница", () => {
+    for (const p of ["/ai-avtomatizacia", "/glasov-ai-agent", "/ai-chatbot", "/ai-crm", "/ai-agenti", "/ai-marketing", "/kibersigurnost"]) expect(celPoPat(p)?.grupa, p).toBe("usluga");
+  });
+  it("презентацията е първа, а /booking не е сред целите", () => {
+    expect(CELI[0]).toMatchObject({ path: "/prezentacia", ime: "📊 Презентация" });
+    expect(celPoPat("/booking")).toBeNull();
+  });
+});

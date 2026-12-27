@@ -4,7 +4,7 @@ import { pomoshtnik as p } from "./index";
 import { samoLink } from "./izvan";
 import { KLUCH_NERAZBRAN, NACHALO, type Kontekst } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const tema = (tekst: string) => p.otgovori({ tekst }, NACHALO, VLYAZAL).tema;
 
 describe("въпросите извън програмата", () => {

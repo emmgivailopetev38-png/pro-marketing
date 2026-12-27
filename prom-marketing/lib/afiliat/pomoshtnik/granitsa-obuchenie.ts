@@ -36,7 +36,7 @@ const ZAMENI = new Map<string, string>([
   ...kam("obuchenie-napravo", "sa-sled-razgovor sa-sled-video"),
   ...kam(POZNAT, "sa-poznat sa-poznat-sreshta"),
   ...kam(POST, "postove post-marketing post-obazhdania post-oferti"),
-  ...kam("obuchenie-stapka-1", "kak-zapochvam imeil kakvo-da-pitam"),
+  ...kam("obuchenie-stapka-1", "kak-zapochvam imeil kakvo-da-pitam sa-vapros"),
   ...kam("klient-otkaza", "kp-ne-me-interesuva"),
   ...kam(KLUCH_MENYU, "saobshtenia videa-otzivi snimki-otzivi primeri-rabota klient-referencia podhodyashti-firmi skript-obazhdane kak-raboti parvi-stapki samo-pisane"),
   ...kam(SALONI, "bransh-krasota"),

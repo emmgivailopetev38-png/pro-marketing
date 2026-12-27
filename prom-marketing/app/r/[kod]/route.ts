@@ -1,5 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
-import { linkPoKod } from "@/lib/afiliat/baza";
+import { CEL_PREZENTACIA, ePrezentacia, linkPoKod } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
 import { REF_COOKIE, REF_MAX_AGE } from "@/lib/afiliat/zakachi";
 import { eRobot } from "@/lib/afiliat/rules";
@@ -20,7 +20,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!n) return kam("/");
 
   // Само страница от списъка: стар или сменен път води към началната, никога навън.
-  const res = kam(celPoPat(n.link.cel)?.path ?? "/");
+  // Старите линкове към календара отиват в презентацията.
+  const res = kam(ePrezentacia(n.link.cel) ? CEL_PREZENTACIA : (celPoPat(n.link.cel)?.path ?? "/"));
   if (eRobot(request.headers.get("user-agent"))) return res;
   res.cookies.set(REF_COOKIE, n.link.kod, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: REF_MAX_AGE });
   after(async () => {

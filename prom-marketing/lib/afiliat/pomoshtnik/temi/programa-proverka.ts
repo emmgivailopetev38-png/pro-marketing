@@ -7,7 +7,7 @@ import type { Otgovor } from "../tipove";
 const CHISLA: Chisla = { klienti: 3, vPregovori: 1, zatvoreni: 1, procent: 10, nachisleno: 250, izplateno: 0, zaIzplashtane: 250, posledni: [], linkove: 2, klikove: 7 };
 export const VLYAZAL: Kontekst = {
   vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе",
-  linkSreshta: "https://promarketing.pw/r/primer1", linkNachalo: "https://promarketing.pw/r/primer2", chisla: CHISLA,
+  linkPrezentacia: "https://promarketing.pw/r/primer1", linkNachalo: "https://promarketing.pw/r/primer2", chisla: CHISLA,
 };
 export const sChisla = (c: Partial<Chisla>): Kontekst => ({ ...VLYAZAL, chisla: { ...CHISLA, ...c } });
 export const BEZ_CHISLA: Kontekst = { ...VLYAZAL, chisla: null };

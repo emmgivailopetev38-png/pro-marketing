@@ -6,7 +6,7 @@ import { kam, o, stranica } from "../blokove";
 import type { Buton, Otgovor, Tema } from "../tipove";
 import { ZA_ZAKONA } from "./produkt-danni";
 
-const LINK: Buton = kam("Линк за среща", "link-sreshta");
+const LINK: Buton = kam("Линк с презентацията", "link-sreshta");
 const AGENTAT: Buton = kam("Гласовият агент", "pr-glasov-agent");
 
 /** „Как звучи“, „да го чуя“, „има ли запис“: иска да го чуе, а не да му го описваме. */
@@ -17,7 +17,7 @@ export const chuyAgenta = (): Otgovor =>
   o(
     [
       "Пусни му „Чуй как звучи“ от страницата за гласовия агент на сайта. Общ номер за проба няма.",
-      "След безплатната консултация правим демо разговор с неговия сценарий и цени. Прати му линка за среща.",
+      "След безплатната консултация правим демо разговор с неговия сценарий и цени. Има ли интерес, запиши го или му прати линка си с презентацията.",
     ],
     [stranica("Чуй как звучи", "/glasov-ai-agent#chuy", true), LINK, AGENTAT],
   );

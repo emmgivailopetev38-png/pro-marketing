@@ -7,7 +7,7 @@ import { OBUCHENIE_TEMI } from "./temi/obuchenie-bez-firma";
 import { KLUCH_BEZ_DEMO, KLUCH_GARANCIA } from "./temi/obuchenie-granitsi";
 import { GOST, NACHALO, type Kontekst, type Rezultat } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const HORA: [string, Kontekst][] = [["гост", GOST], ["влязъл", VLYAZAL]];
 
 const ZABRANENO = /€|демо за|демо точно|тестов период|2 части|две части/i;
@@ -389,7 +389,7 @@ describe("личното на партньора излиза и в нишкат
   });
   it("линкът е вътре, готовата покана с демо не е", () => {
     const r = p.otgovori({ tekst: "моя линк" }, p.otgovori({ kam: "obuchenie-bez-firma" }, NACHALO, VLYAZAL).sastoyanie, VLYAZAL);
-    expect(r.blokove).toContainEqual(expect.objectContaining({ vid: "link", url: VLYAZAL.linkSreshta }));
+    expect(r.blokove).toContainEqual(expect.objectContaining({ vid: "link", url: VLYAZAL.linkPrezentacia }));
     expect(r.blokove.some((b) => b.vid === "gotov")).toBe(false);
   });
 });
@@ -460,7 +460,7 @@ describe("въпросите за човека не отиват при фирм
     const r = posleden(VLYAZAL, "> obuchenie-vapros-saloni", x);
     expect(vsichko(r)).toMatch(/Текстът за обучението е в бутона отдолу/);
     expect(vsichko(r)).not.toMatch(/готовото съобщение/);
-    expect(r.blokove).toContainEqual(expect.objectContaining({ vid: "link", url: VLYAZAL.linkSreshta }));
+    expect(r.blokove).toContainEqual(expect.objectContaining({ vid: "link", url: VLYAZAL.linkPrezentacia }));
     for (const kluch of ["nov-link", "saobshtenia"]) expect(kamove(r)).not.toContain(kluch);
     expect(kamove(r)[0]).toBe("obuchenie-sled-da");
     // за фирма отговорът си е същият

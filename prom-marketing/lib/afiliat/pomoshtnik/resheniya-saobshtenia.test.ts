@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { pomoshtnik as p } from "./index";
 import { GOST, NACHALO, type Kontekst, type Rezultat } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const vsichko = (r: Rezultat): string => r.blokove.map((b) => (b.vid === "spisak" ? b.redove.join("\n") : "tekst" in b ? b.tekst : "")).join("\n");
 
 interface Reshenie {

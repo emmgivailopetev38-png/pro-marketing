@@ -1,0 +1,53 @@
+/* /prezentacia (27.12.2026): презентацията, която партньорите пращат. Цветовете --pm-* идват от .pm-zeleno. */
+.shapka { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; color: var(--pm-ink); }
+.shapka > a { display: inline-flex; align-items: center; min-height: 44px; }
+.tel { font-size: 16px; font-weight: 800; white-space: nowrap; color: var(--pm-g); }
+
+:global(.pm-zeleno.pm-vatreshna) main > section.slaid.slaid { padding-block: clamp(48px, 5vw + 16px, 88px) !important; }
+:global(.pm-zeleno.pm-vatreshna) main > section.parvi.parvi { padding-top: clamp(24px, 4vw, 56px) !important; }
+.nomer { display: block; margin-bottom: 6px; font-family: var(--pm-display); font-size: clamp(30px, 2vw + 22px, 46px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--pm-g); }
+
+.otkogo { margin: 0 0 20px; padding: 12px 16px; border-radius: 12px; background: var(--pm-mark); font-size: 16.5px; font-weight: 700; line-height: 1.4; color: var(--pm-g-d); }
+.nachalo { display: grid; gap: 28px; }
+.nachalo > * { min-width: 0; }
+
+.karta { padding: 22px 18px; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; scroll-margin-top: 16px; }
+.karta h2 { margin: 0 0 16px; font-family: var(--pm-display); font-size: 23px; font-weight: 800; line-height: 1.2; color: var(--pm-ink); }
+.forma { display: grid; gap: 14px; }
+.pole { display: grid; gap: 6px; }
+.pole label, .izbor legend { font-size: 15.5px; font-weight: 700; line-height: 1.35; color: var(--pm-ink); }
+.pole label span { font-weight: 500; color: var(--pm-mut); }
+/* рамката 3:1 спрямо фона; трикратният клас надделява над общите полета в zeleno.css */
+.forma.forma.forma .pole.pole.pole input { width: 100%; min-width: 0; border-color: #5f9370 !important; }
+.forma.forma.forma .pole.pole.pole input[aria-invalid="true"] { border-color: var(--pm-red-d) !important; }
+.izbor { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.izbor legend { margin-bottom: 8px; padding: 0; }
+.izbor button { min-height: 48px; padding: 10px 14px; border: 1.5px solid #5f9370; border-radius: 10px; background: #fff; font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; color: var(--pm-ink); cursor: pointer; }
+.izbor button[aria-pressed="true"] { border-color: var(--pm-g); background: var(--pm-g); color: #fff; }
+.kakvo { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--pm-mut); }
+.greshka { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--pm-red-d); }
+.greshka a, .prieto a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.danni { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pm-mut); }
+.prieto { padding: 16px 18px; border-radius: 12px; background: var(--pm-mark); font-size: 17.5px; line-height: 1.45; color: var(--pm-g-d); outline: none; }
+.prieto p { margin: 0; }
+.prieto p + p { margin-top: 8px; }
+.prieto strong { font-weight: 800; }
+
+.otzivi { display: grid; gap: 28px 18px; grid-template-columns: minmax(0, 1fr); }
+.otziv { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.otziv blockquote { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--pm-ink); }
+.otziv p { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--pm-mut); }
+
+.lenta { position: fixed; inset: auto 0 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--pm-line); background: #fff; }
+.lenta > a { width: 100%; }
+.futar { padding: 28px 0 100px; font-size: 14.5px; line-height: 1.5; }
+.futar ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 8px 0; padding: 0; list-style: none; }
+.futar ul a, .futar ul button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 560px) { .izbor { grid-template-columns: repeat(2, minmax(0, 1fr)); } .izbor legend { grid-column: 1 / -1; } }
+@media (min-width: 640px) { .karta { padding: 28px; } .otzivi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .lenta { display: none; } .futar { padding-bottom: 40px; } }
+@media (min-width: 1000px) {
+  .nachalo { grid-template-columns: minmax(0, 1fr) 440px; gap: 56px; align-items: start; }
+  .otzivi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

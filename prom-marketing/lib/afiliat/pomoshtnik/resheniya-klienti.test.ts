@@ -6,7 +6,7 @@ import { KOMISIONA, TARGOVCI_TEL_DISPLAY, TARGOVCI_VIBER } from "@/lib/site/targ
 import { pomoshtnik as p } from "./index";
 import { GOST, NACHALO, type Kontekst, type Rezultat } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const HORA: [string, Kontekst][] = [["гост", GOST], ["влязъл", VLYAZAL]];
 const vsichko = (r: Rezultat): string => r.blokove.map((b) => ("redove" in b ? b.redove.map((x) => (typeof x === "string" ? x : `${x.etiket} ${x.stoinost}`)).join("\n") : "tekst" in b ? b.tekst : "")).join("\n");
 const pita = (tekst: string, k: Kontekst): Rezultat => p.otgovori({ tekst }, NACHALO, k);

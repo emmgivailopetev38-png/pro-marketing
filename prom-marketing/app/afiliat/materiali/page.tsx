@@ -3,19 +3,23 @@ import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomosht
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { Iztegli, SpodeliImeil, SpodeliLink, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
 import { Baza } from "@/components/targovci/Baza";
-import { CEL_SRESHTA, linkoveSasSreshta } from "@/lib/afiliat/baza";
-import { DEMOTA } from "@/lib/afiliat/celi";
+import { CEL_PREZENTACIA, linkoveSPrezentacia } from "@/lib/afiliat/baza";
+import { DEMOTA, USLUGI } from "@/lib/afiliat/celi";
 import { linkUrl } from "@/lib/afiliat/link";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
 import {
   IMEIL,
   IMEIL_PRAVILA,
+  IMEIL_SLED_DA,
   OBUCHENIE,
   OBUCHENIE_SLED_DA,
   OBUCHENIE_S_LINK,
   OBUCHENIE_VAPROS,
   POSTOVE,
   SAOBSHTENIA,
+  SAOBSHTENIA_RED,
+  SAOBSHTENIA_VAPROS,
+  imeilSledDa,
   imeilTekst,
   podSnimka,
   podVideo,
@@ -32,20 +36,21 @@ const TI = VAPROSI_TI.filter((q) => !/портал/i.test(q.o));
 const VIDEA = OTZIVI_VIDEA.filter((v) => v.key !== "neli-kratko");
 const TEKST = "whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]";
 const STAPKA = "mb-3 mt-6 text-[16.5px] font-bold leading-snug";
+const SAOBSHTENIA_BROI = SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length;
 const OBUCHENIE_BROI = OBUCHENIE_VAPROS.length + OBUCHENIE_SLED_DA.length + OBUCHENIE_S_LINK.length;
 
 export default async function MaterialiPage() {
   const a = await samoVlyazal();
-  const linkove = await linkoveSasSreshta(a.id);
+  const linkove = await linkoveSPrezentacia(a.id);
   const kodZa = (cel: string) => linkove.find((l) => l.cel === cel)?.kod ?? null;
-  const kodSreshta = kodZa(CEL_SRESHTA);
-  const kod = kodSreshta ?? kodZa("/") ?? linkove[0]?.kod ?? null;
+  const kodPrezentacia = kodZa(CEL_PREZENTACIA);
+  const kod = kodPrezentacia ?? kodZa("/") ?? linkove[0]?.kod ?? null;
   const moyat = kod ? linkUrl(kod) : null;
 
   const gotovi = (spisak: Gotov[]) => (
     <div className="grid gap-4 md:grid-cols-2">
       {spisak.map((g) => {
-        const tekst = moyat ? sLink(g.tekst, moyat) : null;
+        const tekst = moyat || !g.tekst.includes("{LINK}") ? sLink(g.tekst, moyat ?? "") : null;
         return (
           <Karta key={g.id}>
             <p className="mb-2 text-[16px] font-bold">{g.ime}</p>
@@ -61,7 +66,7 @@ export default async function MaterialiPage() {
   const podFaila = (tekst: string | null) =>
     tekst ? (
       <div className="mt-4 border-t border-[var(--v2-line)] pt-3">
-        <p className="mb-1 text-[13.5px] font-semibold">Текст под него, с твоя линк за среща</p>
+        <p className="mb-1 text-[13.5px] font-semibold">Текст под него, с твоя линк с презентацията</p>
         <p className={TEKST}>{tekst}</p>
         <SpodeliTekst tekst={tekst} />
       </div>
@@ -69,18 +74,19 @@ export default async function MaterialiPage() {
 
   return (
     <>
-      <Glava title="📦 Материали" sub="Всичко тук носи твоя линк. Копираш, пускаш и който се запише, се води твой." />
+      <Glava title="📦 Материали" sub="Първо питаш. Има ли интерес, пращаш линка си с презентацията. Който си остави телефона там, се води твой." />
       <OtvoriPomoshtnika kam="saobshtenia">Не знаеш кое съобщение да пратиш? Питай помощника</OtvoriPomoshtnika>
 
       <nav aria-label="Към раздела" className="flex flex-wrap gap-2">
         {[
-          ["#sreshta", "📅 Линк за среща"],
+          ["#prezentacia", "📊 Линк с презентацията"],
           ["#saobshtenia", "💜 Съобщения"],
           ["#obuchenie", "🎓 AI обучение"],
           ["#postove", "✍️ Постове"],
           ["#imeil", "✉️ Имейл"],
           ["#videa", "🎬 Видеа от клиенти"],
           ["#otzivi", "💬 Какво пишат клиентите"],
+          ["#uslugi", "🧩 Услуги"],
           ["#demota", "🎁 Демота"],
           ["#analiz", "🔎 Какво да питаш"],
           ["#vaprosi", "❓ Въпроси и отговори"],
@@ -91,20 +97,24 @@ export default async function MaterialiPage() {
         ))}
       </nav>
 
-      {kodSreshta ? (
+      {kodPrezentacia ? (
         <>
-          <Podzaglavie id="sreshta">📅 Твоят линк за записване на среща</Podzaglavie>
+          <Podzaglavie id="prezentacia">📊 Твоят линк с презентацията</Podzaglavie>
           <Karta>
             <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed">
-              Човекът сам си избира ден и час за безплатната консултация. Запише ли се през този линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой. Готовите текстове долу вече го носят.
+              Човекът вижда какво правим и си оставя телефона. Екипът му звъни и уговаря безплатната консултация. Остави ли си телефона през този линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой. Текстовете долу, които са с линк, вече го носят.
             </p>
-            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(kodSreshta)}</p>
-            <SpodeliLink kod={kodSreshta} />
+            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(kodPrezentacia)}</p>
+            <SpodeliLink kod={kodPrezentacia} />
           </Karta>
         </>
       ) : null}
 
-      <Podzaglavie id="saobshtenia">💜 {SAOBSHTENIA.length} готови съобщения за Viber и WhatsApp</Podzaglavie>
+      <Podzaglavie id="saobshtenia">💜 {SAOBSHTENIA_BROI} готови съобщения за Viber и WhatsApp</Podzaglavie>
+      <p className="max-w-[70ch] text-[15px] font-semibold leading-relaxed">{SAOBSHTENIA_RED.red}</p>
+      <h3 className={STAPKA}>{SAOBSHTENIA_RED.stapka1}</h3>
+      {gotovi(SAOBSHTENIA_VAPROS)}
+      <h3 className={STAPKA}>{SAOBSHTENIA_RED.stapka2}</h3>
       {gotovi(SAOBSHTENIA)}
 
       <Podzaglavie id="obuchenie">
@@ -122,13 +132,19 @@ export default async function MaterialiPage() {
       <Podzaglavie id="postove">✍️ {POSTOVE.length} готови поста за групи</Podzaglavie>
       {gotovi(POSTOVE)}
 
-      <Podzaglavie id="imeil">✉️ Готов имейл до фирма</Podzaglavie>
+      <Podzaglavie id="imeil">✉️ Готов имейл до фирма: първо въпрос, после презентацията</Podzaglavie>
       <div className="grid gap-4 md:grid-cols-2">
         <Karta>
-          <p className="text-[14px] text-[var(--v2-muted)]">Тема</p>
+          <p className="text-[14px] text-[var(--v2-muted)]">Първо писмо, без линк · Тема</p>
           <p className="mb-3 text-[16px] font-bold leading-snug">{IMEIL.tema}</p>
-          <p className={TEKST}>{imeilTekst(moyat ?? "(тук идва твоят линк)", a.full_name)}</p>
-          {moyat ? <SpodeliImeil tema={IMEIL.tema} tekst={imeilTekst(moyat, a.full_name)} /> : null}
+          <p className={TEKST}>{imeilTekst("", a.full_name)}</p>
+          <SpodeliImeil tema={IMEIL.tema} tekst={imeilTekst("", a.full_name)} />
+        </Karta>
+        <Karta>
+          <p className="text-[14px] text-[var(--v2-muted)]">Второ писмо, след „да“ · Тема</p>
+          <p className="mb-3 text-[16px] font-bold leading-snug">{IMEIL_SLED_DA.tema}</p>
+          <p className={TEKST}>{imeilSledDa(moyat ?? "(тук идва твоят линк)", a.full_name)}</p>
+          {moyat ? <SpodeliImeil tema={IMEIL_SLED_DA.tema} tekst={imeilSledDa(moyat, a.full_name)} /> : null}
         </Karta>
         <Karta>
           <p className="mb-2 text-[16px] font-bold">Преди да го пратиш</p>
@@ -147,7 +163,7 @@ export default async function MaterialiPage() {
 
       <Podzaglavie id="videa">🎬 Видеа от доволни клиенти</Podzaglavie>
       <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">
-        Сваляш видеото, пращаш го в чата като файл и под него слагаш готовия текст с твоя линк за среща. За група или пост вземи линк към самото видео.
+        Сваляш видеото, пращаш го в чата като файл и под него слагаш готовия текст с твоя линк с презентацията. За група или пост вземи линк към самото видео.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {VIDEA.map(({ key, karta }) => (
@@ -169,7 +185,7 @@ export default async function MaterialiPage() {
       </div>
 
       <Podzaglavie id="otzivi">💬 Какво пишат клиентите</Podzaglavie>
-      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Истински съобщения от клиенти, със закрити имена. Сваляш снимката, пращаш я и под нея слагаш текста с твоя линк за среща.</p>
+      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Истински съобщения от клиенти, със закрити имена. Сваляш снимката, пращаш я и под нея слагаш текста с твоя линк с презентацията.</p>
       <div className="grid gap-4 md:grid-cols-2">
         {OTZIVI.map((o) => (
           <Karta key={o.id}>
@@ -184,6 +200,20 @@ export default async function MaterialiPage() {
               <Iztegli src={o.snimka.src} ime={`otziv-${o.id}.${o.snimka.src.split(".").pop()}`} nadpis="⬇️ Свали снимката" />
             </div>
             {podFaila(moyat ? podSnimka(o.etiket, moyat) : null)}
+          </Karta>
+        ))}
+      </div>
+
+      <Podzaglavie id="uslugi">🧩 Страници с услуги</Podzaglavie>
+      <p className="mb-3 text-[15.5px] leading-relaxed text-[var(--v2-muted)]">Пита ли те човек за определена услуга, прати му страницата ѝ с твоя личен линк. Остави ли телефона си там, води се твой клиент.</p>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {USLUGI.map((u) => (
+          <Karta key={u.path}>
+            <p className="text-[15.5px] font-bold leading-snug">{u.ime}</p>
+            <Link href={u.path} target="_blank" className="my-2 inline-block py-1 text-[14.5px] font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
+              Виж я
+            </Link>
+            <VzemiLink cel={u.path} kod={kodZa(u.path)} />
           </Karta>
         ))}
       </div>

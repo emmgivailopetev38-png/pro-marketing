@@ -2,20 +2,32 @@ import { VERTICALS } from "@/app/demo/verticals";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 
-/* Къде може да води линкът на афилиейта: само наши публични страници. Личните демота
+/* Къде може да води линкът на афилиейта: само наши публични страници. Календарът (/booking) не е
+   сред тях от 27.12.2026: партньорите не записват срещи, човекът оставя телефона си в презентацията. Личните демота
    (/demo/<бранш>/<име>) са за един човек и не влизат тук. */
 
 export interface Cel {
   path: string;
   ime: string;
-  grupa: "glavni" | "demo" | "video";
+  grupa: "glavni" | "usluga" | "demo" | "video";
 }
 
 const GLAVNI: Cel[] = [
+  { path: "/prezentacia", ime: "📊 Презентация", grupa: "glavni" },
   { path: "/", ime: "🌐 Сайтът", grupa: "glavni" },
-  { path: "/booking", ime: "📅 Безплатна консултация", grupa: "glavni" },
   { path: "/otzivi", ime: "🎬 Видео отзиви", grupa: "glavni" },
   { path: "/portfolio", ime: "🏆 Резултатите ни", grupa: "glavni" },
+];
+
+/** Страниците с услуги (Ивайло, 27.12.2026: личен линк и за определена страница). Пътищата са от менюто на сайта. */
+export const USLUGI: Cel[] = [
+  { path: "/ai-avtomatizacia", ime: "⚙️ Услуга: AI автоматизация", grupa: "usluga" },
+  { path: "/glasov-ai-agent", ime: "📞 Услуга: Гласов AI агент", grupa: "usluga" },
+  { path: "/ai-chatbot", ime: "💬 Услуга: AI чатбот", grupa: "usluga" },
+  { path: "/ai-crm", ime: "🗂 Услуга: AI CRM система", grupa: "usluga" },
+  { path: "/ai-agenti", ime: "🤖 Услуга: AI агенти", grupa: "usluga" },
+  { path: "/ai-marketing", ime: "📣 Услуга: AI маркетинг", grupa: "usluga" },
+  { path: "/kibersigurnost", ime: "🛡 Услуга: Киберсигурност", grupa: "usluga" },
 ];
 
 function demota(): Cel[] {
@@ -30,7 +42,7 @@ function demota(): Cel[] {
 
 export const DEMOTA: Cel[] = demota();
 export const VIDEA: Cel[] = OTZIVI_VIDEA.filter((v) => v.key !== "neli-kratko").map((v) => ({ path: `/otzivi#${v.karta.id}`, ime: `🎬 Видео: ${v.karta.who}`, grupa: "video" }));
-export const CELI: Cel[] = [...GLAVNI, ...DEMOTA, ...VIDEA];
+export const CELI: Cel[] = [...GLAVNI, ...USLUGI, ...DEMOTA, ...VIDEA];
 
 export function celPoPat(path: string | null | undefined): Cel | null {
   return CELI.find((c) => c.path === path) ?? null;

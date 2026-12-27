@@ -7,7 +7,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { hashPassword, verifyPassword } from "@/lib/team/password";
 import { clientIp } from "@/lib/uebinar/capi";
 import { dobaviBelezhka } from "@/lib/afiliat/belezhki";
-import { CEL_SRESHTA, ETIKET_SRESHTA, afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
+import { CEL_PREZENTACIA, ETIKET_PREZENTACIA, afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
 import { imeOk, imeilOk, pole, telefon, type Sastoyanie } from "@/lib/afiliat/forma";
 import { nadLimit, nulirai } from "@/lib/afiliat/limiti";
@@ -61,7 +61,7 @@ export async function registriraiSe(_: Sastoyanie | null, fd: FormData): Promise
   }
   const a = data as { id: string; password_hash: string };
   await sazdaiLink(a.id, "/", "Моят линк");
-  await sazdaiLink(a.id, CEL_SRESHTA, ETIKET_SRESHTA);
+  await sazdaiLink(a.id, CEL_PREZENTACIA, ETIKET_PREZENTACIA);
   await vlez(a);
   await tgNovAfiliat({ full_name: poleta.ime, city: poleta.grad, phone: t.phone });
   redirect("/afiliat");

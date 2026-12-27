@@ -45,7 +45,7 @@ export function Vhodna() {
       </section>
 
       <Podzaglavie>Как работи</Podzaglavie>
-      <ol className="grid gap-4 md:grid-cols-3">
+      <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {STAPKI_AFILIAT.map((s, i) => (
           <li key={s.z}>
             <Karta className="h-full">

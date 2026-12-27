@@ -1,13 +1,23 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ token: undefined as string | undefined, otgovor: { data: null as unknown, error: null as unknown } }));
+const h = vi.hoisted(() => ({ token: undefined as string | undefined, otgovor: { data: null as unknown, error: null as unknown }, linkove: [] as object[], novi: [] as object[] }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (h.token ? { value: h.token } : undefined) }) }));
-vi.mock("@/lib/supabase/service", () => ({ createServiceClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => h.otgovor }) }) }) }) }));
+vi.mock("@/lib/supabase/service", () => ({
+  createServiceClient: () => ({
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => h.otgovor, order: () => ({ limit: async () => ({ data: h.linkove }) }) }) }),
+      insert: (red: object) => {
+        h.novi.push(red);
+        return { select: () => ({ single: async () => ({ data: { id: "nov", ...red }, error: null }) }) };
+      },
+    }),
+  }),
+}));
 vi.stubEnv("ADMIN_SESSION_SECRET", "taen-klyuch-za-testa-0123456789-0123456789");
 
-const { segashenIliGreshka } = await import("./baza");
+const { ePrezentacia, linkoveSPrezentacia, segashenIliGreshka } = await import("./baza");
 const { izdaiToken } = await import("./session");
 const ID = "00000000-0000-4000-8000-000000000001";
 const A = { id: ID, enabled: true, password_hash: "scrypt$proba" };
@@ -32,5 +42,29 @@ describe("segashenIliGreshka", () => {
   ])("%s: null", async (_, nastroi) => {
     nastroi();
     expect(await segashenIliGreshka()).toBeNull();
+  });
+});
+
+describe("линкът с презентацията", () => {
+  beforeEach(() => {
+    h.linkove = [{ id: "1", cel: "/", etiket: "Моят линк" }];
+    h.novi = [];
+  });
+  it("липсва ли, се прави сам", async () => {
+    const l = await linkoveSPrezentacia(ID);
+    expect(h.novi).toEqual([expect.objectContaining({ afiliat_id: ID, cel: "/prezentacia", etiket: "Моята презентация" })]);
+    expect(l).toHaveLength(2);
+  });
+  it("старият линк за среща се чете като презентация и втори не се прави", async () => {
+    h.linkove.push({ id: "2", kod: "abc", cel: "/booking", etiket: "Линк за среща" });
+    expect((await linkoveSPrezentacia(ID))[1]).toEqual({ id: "2", kod: "abc", cel: "/prezentacia", etiket: "Моята презентация" });
+    expect(h.novi).toEqual([]);
+    expect(ePrezentacia("/booking")).toBe(true);
+    expect(ePrezentacia("/")).toBe(false);
+  });
+  it("името, което човекът сам е дал, остава", async () => {
+    h.linkove.push({ id: "3", cel: "/booking", etiket: "Група Русе" });
+    expect((await linkoveSPrezentacia(ID))[1]).toMatchObject({ cel: "/prezentacia", etiket: "Група Русе" });
+    expect(h.novi).toEqual([]);
   });
 });

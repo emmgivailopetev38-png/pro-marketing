@@ -22,7 +22,7 @@ import { BEZ_LINK, GOST, KLUCH_DANNI, KLUCH_NERAZBRAN, KLUCH_NESIGUREN, NACHALO,
 
 const LINK = "https://promarketing.pw/r/primer";
 const NULA: Chisla = { klienti: 0, vPregovori: 0, zatvoreni: 0, procent: 10, nachisleno: 0, izplateno: 0, zaIzplashtane: 0, posledni: [], linkove: 1, klikove: 0 };
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkSreshta: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: NULA };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkPrezentacia: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: NULA };
 
 const STATUSI = ["chaka", "govorihme", "sreshta", "mina_sreshta", "oferta", "otkaz", "zatvoren", "dublikat"];
 const klient = (vid: string, komisiona: number | null = null): KlientKratko => ({ ime: "Ана П.", vid, status: "Статус", komisiona });
@@ -119,8 +119,8 @@ describe("структурата на базата", () => {
     const sLink = gotovi.filter(({ b }) => b.tekst.includes("promarketing.pw/r/") || b.tekst.includes(BEZ_LINK));
     nyama(sLink.filter(({ k, b }) => b.gotovZaPrashtane !== k.vlyazal).map((v) => v.kade));
     nyama(sLink.filter(({ k, b }) => k.vlyazal && !b.tekst.includes(LINK)).map((v) => v.kade));
-    // всяко съобщение, пост и имейл за първи контакт носи линка; без линк са само отговорите към клиента
-    const bez = gotovi.filter((v) => !sLink.includes(v));
+    // постовете и съобщенията след „да“ носят линка; първото съобщение (sa-vapros) и първото писмо са само въпрос
+    const bez = gotovi.filter((v) => !sLink.includes(v) && !(/^(?:sa-vapros|imeil)$/.test(v.kluch) && /презентация\?/.test(v.b.tekst)));
     nyama(bez.filter(({ kluch, b }) => b.kanal !== "chat" || /^(sa|post)-|^(saobshtenia|postove|imeil)$/.test(kluch)).map((v) => v.kade));
   });
 });

@@ -15,7 +15,7 @@ export const pomoshtnik = napraviPomoshtnik([
     ],
   })),
   tema("saobshtenia", "Готови съобщения", ["готово съобщение", "готови съобщения"], (k) => ({
-    blokove: [{ vid: "gotov", ime: "След разговор", tekst: `Здравей!\n${k.linkSreshta ?? BEZ_LINK}`, kanal: "chat", gotovZaPrashtane: !!k.linkSreshta }],
+    blokove: [{ vid: "gotov", ime: "След разговор", tekst: `Здравей!\n${k.linkPrezentacia ?? BEZ_LINK}`, kanal: "chat", gotovZaPrashtane: !!k.linkPrezentacia }],
     butoni: [],
   })),
   tema("vzemi", "Линк към демо", ["линк демо"], () => ({ blokove: [{ vid: "vzemi-link", etiket: "Демо за сервиз", cel: "/demo/avtoservizi" }], butoni: [] })),

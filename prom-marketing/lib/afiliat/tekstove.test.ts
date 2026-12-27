@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
-import { OBUCHENIE_SLED_DA, OBUCHENIE_S_LINK, OBUCHENIE_VAPROS, SAOBSHTENIA, podSnimka, podVideo, sLink } from "./tekstove";
+import { VIBER_NAI_DALAG } from "./link";
+import { OBUCHENIE_SLED_DA, OBUCHENIE_S_LINK, OBUCHENIE_VAPROS, IMEIL, IMEIL_SLED_DA, IZBOR_BEZ_FIRMA, PISANE_CHAT, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_VAPROS, STAPKI_AFILIAT, USLOVIA, imeilSledDa, imeilTekst, podSnimka, podVideo, sLink } from "./tekstove";
 
 const LINK = "https://promarketing.pw/r/abc123";
 const PODPIS = "🌐 petevai.com · promarketing.pw";
@@ -17,6 +18,13 @@ const zakoni = (t: string) => {
   expect(t).toMatch(/безплатн/);
   expect(t).toMatch(/безплатно демо/);
   expect(t).toMatch(/тестов период/);
+  expect(t).toMatch(/телефона/);
+};
+/* Първото съобщение само пита: никакъв линк и никакъв домейн. */
+const samoVapros = (t: string) => {
+  expect(t).not.toMatch(/\{LINK\}|https?:|promarketing\.pw|petevai\.com/);
+  expect(t).toMatch(/презентация\?/);
+  expect(t).not.toMatch(/[—–]/);
 };
 
 describe("готовите съобщения на афилиейта", () => {
@@ -24,6 +32,28 @@ describe("готовите съобщения на афилиейта", () => {
     expect(SAOBSHTENIA.length).toBeGreaterThanOrEqual(6);
     expect(new Set(SAOBSHTENIA.map((s) => s.id)).size).toBe(SAOBSHTENIA.length);
     for (const s of SAOBSHTENIA) zakoni(sLink(s.tekst, LINK));
+  });
+  it("първото съобщение до фирма: само въпрос, без линк, влиза цяло във Viber", () => {
+    expect(SAOBSHTENIA_VAPROS).toHaveLength(3);
+    for (const s of SAOBSHTENIA_VAPROS) {
+      samoVapros(s.tekst);
+      expect(s.tekst.trim(), s.id).toMatch(/\?$/);
+      expect(s.tekst).toContain("Партньор съм на Pro Marketing");
+      expect(s.tekst.length, s.id).toBeLessThanOrEqual(VIBER_NAI_DALAG);
+    }
+    const id = [...SAOBSHTENIA_VAPROS, ...SAOBSHTENIA].map((s) => s.id);
+    expect(new Set(id).size).toBe(id.length);
+  });
+  it("постовете и второто писмо носят целия призив, първото писмо само пита", () => {
+    for (const p of POSTOVE) zakoni(sLink(p.tekst, LINK));
+    zakoni(imeilSledDa(LINK, "Мария"));
+    samoVapros(imeilTekst(LINK, "Мария"));
+    for (const t of [imeilSledDa(LINK, "Мария"), imeilTekst(LINK, "Мария")]) expect(t).toContain("Поздрави,\nМария");
+  });
+  /* Ивайло, 27.12.2026: „премахни на търговците да записват срещи“. */
+  it("никъде няма избиране на ден и час", () => {
+    const vsichko = JSON.stringify([POSTOVE, SAOBSHTENIA_VAPROS, SAOBSHTENIA, OBUCHENIE_VAPROS, OBUCHENIE_SLED_DA, OBUCHENIE_S_LINK, IMEIL, IMEIL_SLED_DA, PISANE_CHAT, STAPKI_AFILIAT, USLOVIA, podVideo("", LINK)]);
+    expect(vsichko).not.toMatch(/ден и час|час се избира|избира\p{L}* (?:си )?час|запази час|запиши се|записах си час|линка? за среща|Фирма и дейност/iu);
   });
 });
 
@@ -53,7 +83,7 @@ describe("готовите съобщения за AI обучение", () => {
       expect(s.tekst).not.toMatch(/https?:|promarketing\.pw|petevai\.com/);
       expect(s.tekst.trim()).toMatch(/\?$/);
       expect(s.tekst).toContain("Партньор съм на Pro Marketing");
-      expect(s.tekst).toMatch(/безплатна консултация/);
+      samoVapros(s.tekst);
       bezObeshtania(s.tekst);
     }
   });
@@ -68,15 +98,14 @@ describe("готовите съобщения за AI обучение", () => {
       expect(t).toContain(PODPIS);
       expect(t).toMatch(/[Кк]онсултаци/);
       expect(t).toMatch(/[Бб]езплатн/);
+      expect(t).toMatch(/телефона/);
       bezObeshtania(t);
     }
   });
 
-  it("полето от формата за час, което съобщенията назовават, още се казва така", () => {
-    const POLE = "„Фирма и дейност“";
-    const sPole = [...OBUCHENIE_SLED_DA, ...OBUCHENIE_S_LINK].filter((s) => s.tekst.includes(POLE));
-    expect(sPole.length).toBeGreaterThanOrEqual(4);
-    expect(readFileSync(join(process.cwd(), "components/booking/FormaBooking.tsx"), "utf8")).toContain("Фирма и дейност");
+  it("всяко съобщение с линк казва кой избор да се натисне в презентацията", () => {
+    expect(readFileSync(join(process.cwd(), "components/prezentacia/FormaPrezentacia.tsx"), "utf8")).toContain(`"${IZBOR_BEZ_FIRMA}"`);
+    for (const s of [...OBUCHENIE_SLED_DA, ...OBUCHENIE_S_LINK]) expect(s.tekst, s.id).toContain(`„${IZBOR_BEZ_FIRMA}“`);
   });
 
   it("няма две съобщения с едно и също id", () => {

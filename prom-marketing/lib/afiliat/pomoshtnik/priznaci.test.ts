@@ -7,7 +7,7 @@ import { SASEDI } from "./proverka/sasedi";
 import { TEMI } from "./temi";
 import { NACHALO, type Kontekst } from "./tipove";
 
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkSreshta: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkPrezentacia: "https://promarketing.pw/r/primer", linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 
 it("признаците отварят своята тема или приет съсед", () => {
   const losho: string[] = [];

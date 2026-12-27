@@ -18,7 +18,7 @@ import { ZABRANENO } from "./proverka/zabraneno";
 import { GOST, NACHALO, type Kontekst, type Otgovor } from "./tipove";
 
 const LINK = "https://promarketing.pw/r/primer";
-const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkSreshta: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
+const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Русе", linkPrezentacia: LINK, linkNachalo: "https://promarketing.pw/r/primer2", chisla: null };
 const S_KLIENTI: Kontekst = {
   ...VLYAZAL,
   chisla: {
