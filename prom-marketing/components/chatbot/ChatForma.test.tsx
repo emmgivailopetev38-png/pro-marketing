@@ -6,6 +6,7 @@ const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock("@/lib/analytics/track", () => ({ track }));
 vi.mock("@/lib/cal/embed", () => ({ openBookingPopup: vi.fn(), skokDoKalendara: () => false }));
 vi.mock("@/lib/chatbot/gotovi/baza", () => import("./test-baza"));
+vi.mock("@/lib/chatbot/gotovi/umen/znaniya", async () => ({ ZNANIYA: (await import("@/lib/chatbot/gotovi/umen/test-znaniya")).prazniZnaniya() }));
 
 import { FORMA_KEY, VISITOR_KEY } from "./chat-klyuchove";
 import { ChatWidget } from "./ChatWidget";

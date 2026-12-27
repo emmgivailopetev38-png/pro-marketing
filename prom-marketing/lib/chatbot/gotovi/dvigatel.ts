@@ -23,7 +23,7 @@ import {
 } from "./tipove";
 
 /** Повече от това не четем: никой истински въпрос не е по-дълъг. */
-const NAI_DALAG_TEKST = 600;
+export const NAI_DALAG_TEKST = 600;
 /** Телефонът обикновено е накрая на дългото съобщение, затова него го търсим в целия текст. */
 export const NAI_DALAG_ZA_KONTAKT = 4000;
 const NAI_MNOGO_BUTONI = 4;

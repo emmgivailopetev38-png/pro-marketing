@@ -20,6 +20,7 @@ import { AVTO_OBSHTO, CRM, REZ_KAM } from "@/lib/site/rezultati";
 import { DOP_BRANSHOVE2 } from "./baza-branshove2";
 import { sasDopalneniya } from "./baza-dop";
 import { DOP_PRAKTICHNI } from "./baza-praktichni";
+import { OTKAZ_KRATKO, SPRI_KRATKO } from "./baza-spri";
 import { DOP_VAZRAZHENIYA } from "./baza-vazrazheniya";
 import { CHAT_IMEIL } from "./nashi";
 import { CYAL_OTKAZ, DRUG_OTKAZ, ISKA_USLUGA, KRATAK_OTKAZ, OTKAZ_PREDI_KONTAKT } from "./otkaz-s-kontakt";
@@ -149,6 +150,7 @@ const DEISTVIYA: Namerenie[] = [
       ...DRUG_OTKAZ,
       ...KRATAK_OTKAZ,
       ...CYAL_OTKAZ,
+      ...SPRI_KRATKO,
     ],
     // болката на фирмата („не ми се обаждат клиенти“) и въпросите за продукта не са отказ
     // „чакам от вчера, не ми звъните“ е оплакване, че не сме се обадили
@@ -197,6 +199,7 @@ const DEISTVIYA: Namerenie[] = [
       "=стига вече", "=стига вече моля", "=стига толкова", "=стига ми пишете", "=стига ми пишете вече", "оставете! ме намира!",
       ...["", "искам ", "моля ", "казах ", "имам предвид "].map((u) => `=${u}да спрете`),
       ...["", " вече", " повече", " услугите"].flatMap((k) => [`=не ви искам${k}`, `=няма да ви ползвам${k}`]),
+      ...OTKAZ_KRATKO,
     ],
     bezForma: true,
     otgovor: "Добре, няма проблем. Ако по-късно ти изникне въпрос, пиши тук.",

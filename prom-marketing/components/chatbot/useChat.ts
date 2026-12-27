@@ -3,61 +3,31 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics/track";
-import { chat, edinVid, type Buton, type Deistvie, type Rezultat, type Vhod } from "@/lib/chatbot/gotovi";
-import { eOtkazSledOtkaz, KLUCH_OTKAZ, oshteVazhi } from "@/lib/chatbot/gotovi/sled-otkaz";
-import type { ChatZapis } from "@/lib/chatbot/gotovi/zapis";
+import { edinVid, type Buton, type Deistvie } from "@/lib/chatbot/gotovi";
+import { segaVSofia } from "@/lib/chatbot/gotovi/umen/chas";
 import { ga4Event, gadsConversion } from "@/lib/google/gtag-client";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
-import { PRIZIV } from "@/lib/site/priziv";
 import {
   chetiRazgovor,
   chistPosetitel,
-  NAI_MNOGO_SAOBSHTENIYA,
   novRazgovor,
   zabraviPosetitel,
   zapaziPosetitel,
   zapaziRazgovor,
   type FormaDanni,
   type Razgovor,
-  type Saobshtenie,
 } from "./chat-pamet";
 import { izchistiChernova } from "./chat-chernova";
-import { pratiLiid, vDnevnika, type Liid } from "./chat-prati";
+import { bezZaFormata, dobavi, dopZaLiid, reshiKazanoto, slei } from "./chat-kazhi";
+import { pratiLiid, vDnevnika, type Liid, type ZaDnevnika } from "./chat-prati";
 
 /** Колко стоят трите точки: само да се усети, че отговорът е нов. */
 const PISHE_MS = 250;
-
-function dobavi(stari: Saobshtenie[], ...novi: Omit<Saobshtenie, "id">[]): Saobshtenie[] {
-  let id = stari.at(-1)?.id ?? 0;
-  return [...stari, ...novi.map((n) => ({ ...n, id: ++id }))].slice(-NAI_MNOGO_SAOBSHTENIYA);
-}
-
-/** Действието на самия отговор винаги има видим главен бутон: без клик никого не пренасочваме. */
-export function butoniZa(r: Pick<Rezultat, "butoni" | "deistvie">): Buton[] {
-  const d = r.deistvie;
-  if (!d || d.vid === "forma") return r.butoni;
-  const same = (b: Buton) =>
-    b.deistvie?.vid === d.vid && (d.vid !== "vrazka" || (b.deistvie as { adres?: string }).adres === d.adres);
-  const glaven: Buton = {
-    ...(r.butoni.find(same) ?? { tekst: d.vid === "zapisvane" ? PRIZIV.butonKas : "Отвори", deistvie: d }),
-    glaven: true,
-  };
-  const drugi = r.butoni.filter((b) => !same(b)).map((b) => ({ ...b, glaven: false }));
-  return [glaven, ...drugi].slice(0, 4);
-}
-
-/** Новият номер или имейл от чата влиза във формата, а вече хванатото остава. */
-const slei = (stara: FormaDanni | null, nova: FormaDanni): FormaDanni => ({
-  telefon: nova.telefon ?? stara?.telefon,
-  imeil: nova.imeil ?? stara?.imeil,
-});
 
 /** Различно ли е донесеното от чата от това, което току-що е изпратено. */
 const novoSpryamo = (l: Liid, d: FormaDanni): boolean =>
   (d.telefon !== undefined && edinVid(d.telefon) !== edinVid(l.telefon)) ||
   (d.imeil !== undefined && d.imeil.toLowerCase() !== (l.imeil ?? "").toLowerCase());
-
-type Otkaz = Pick<ChatZapis, "message" | "kam" | "sastoyanie">;
 
 /** Какво стана с формата след изпращането. */
 export type Izprashtane = "neuspeh" | "zatvorena" | "ostana";
@@ -77,7 +47,7 @@ export function useChat() {
   /** Номерът и имейлът, написани в чата, докато формата се изпраща. */
   const doneseno = useRef<FormaDanni>({});
   /** „Спрете да ме търсите“, написано, докато формата се изпраща. Поиска ли пак формата, отпада. */
-  const otkazano = useRef<Otkaz | null>(null);
+  const otkazano = useRef<ZaDnevnika | null>(null);
   /** Имало ли е отказ, докато формата се изпраща. Остава и ако после я поиска: изтритото не се запомня пак. */
   const izchisteno = useRef(false);
 
@@ -99,19 +69,14 @@ export function useChat() {
     (surovo: string, ot: "tekst" | "buton", kam?: string): Deistvie | "spri" | undefined => {
       const tekst = surovo.trim();
       if (!tekst) return undefined;
-      const r = sega.current;
-      const vhod: Vhod = kam ? { kam } : { tekst };
-      let otg = chat.otgovori(vhod, r.sastoyanie);
-      const nomerSledOtkaz = r.otkazal === true && !kam && !otg.spri && eOtkazSledOtkaz(tekst, otg);
-      // Стои отговорът на отказа: екипът получава отказ, а не заявка за обаждане.
-      if (nomerSledOtkaz) otg = chat.otgovori({ kam: KLUCH_OTKAZ }, r.sastoyanie);
-      const d = otg.deistvie;
+      const k = reshiKazanoto(sega.current, tekst, kam, { sega: segaVSofia(new Date()) });
+      const d = k.deistvie;
       if (d?.vid === "forma") {
         doneseno.current = slei(doneseno.current, d);
         otkazano.current = null;
-      } else if (otg.spri) {
+      } else if (k.spri) {
         // Повтаря се самият отказ, а не голият номер след него.
-        if (!nomerSledOtkaz || !otkazano.current) otkazano.current = { message: tekst, kam, sastoyanie: r.sastoyanie };
+        if (k.zapis && (!k.nomerSledOtkaz || !otkazano.current)) otkazano.current = k.zapis;
         izchisteno.current = true;
         doneseno.current = {};
         // „Спрете“ = спира всичко: и запомненото в този браузър, и започнатата форма.
@@ -120,17 +85,13 @@ export function useChat() {
       }
       setNeuspeh(false);
       setPishe(!bezDvizhenie());
-      smeni({
-        saobshteniya: dobavi(r.saobshteniya, { ot: "chovek", tekst }, { ot: "bot", tekst: otg.tekst }),
-        butoni: butoniZa(otg),
-        sastoyanie: otg.sastoyanie,
-        // Отворената форма остава и при следващ въпрос: написаното в нея не се губи. Прибира я само отказ.
-        forma: d?.vid === "forma" ? slei(r.forma, d) : otg.bezForma ? null : r.forma,
-        ...((r.otkazal || otg.spri) && oshteVazhi(tekst, otg) ? { otkazal: true as const } : {}),
-      });
-      track("chat_message", { namerenie: otg.namerenie, ot });
-      vDnevnika({ message: tekst, kam, sastoyanie: r.sastoyanie });
-      return d ?? (otg.spri ? "spri" : undefined);
+      smeni(k.sledvasht);
+      if (k.vodach) track("chat_vodach", { stapka: k.vodach });
+      if (k.zapis) {
+        track("chat_message", { namerenie: k.namerenie, ot });
+        vDnevnika(k.zapis);
+      }
+      return d ?? (k.spri ? "spri" : undefined);
     },
     [smeni],
   );
@@ -154,6 +115,9 @@ export function useChat() {
     smeni({ ...sega.current, forma: null });
   }, [smeni]);
 
+  const mahniKoga = useCallback(() => smeni(bezZaFormata(sega.current, "koga")), [smeni]);
+  const mahniKanal = useCallback(() => smeni(bezZaFormata(sega.current, "kanal")), [smeni]);
+
   /** „neuspeh“ = лийдът не е стигнал до сървъра или вече се праща. След отказ е „zatvorena“. */
   const ostaviTelefon = useCallback(
     async (l: Liid): Promise<Izprashtane> => {
@@ -164,15 +128,16 @@ export function useChat() {
       otkazano.current = null;
       izchisteno.current = false;
       const predi = sega.current.saobshteniya.at(-1)?.id;
+      const prateno = sega.current.zaFormata;
       setPrashta(true);
       setNeuspeh(false);
-      const stana = await pratiLiid(l, sega.current.saobshteniya);
+      const stana = await pratiLiid(l, sega.current.saobshteniya, dopZaLiid(sega.current));
       liidVarvi.current = false;
       setPrashta(false);
 
       const r = sega.current;
       // kazhi() може да го е сменил, докато чакахме; TypeScript още помни null отпреди изпращането
-      const otkaz = otkazano.current as Otkaz | null;
+      const otkaz = otkazano.current as ZaDnevnika | null;
       // Питал ли е нещо, докато се изпращаше: бутоните под този отговор са негови и остават.
       const pital = r.saobshteniya.at(-1)?.id !== predi && r.butoni.length > 0;
       if (!stana) {
@@ -204,6 +169,8 @@ export function useChat() {
         saobshteniya: otkaz ? r.saobshteniya : dobavi(r.saobshteniya, { ot: "bot", tekst }),
         butoni: pital ? r.butoni : [],
         forma: ostava ? r.forma : null,
+        // Удобното време е за изпратената заявка. Казаното, докато тя пътуваше, остава за следващата.
+        zaFormata: !ostava && r.zaFormata === prateno ? undefined : r.zaFormata,
       });
       // Meta Lead не се праща нарочно: рекламите се учат по него, а сродните форми не го пращат.
       track("chat_lead");
@@ -218,5 +185,5 @@ export function useChat() {
     [smeni],
   );
 
-  return { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon };
+  return { razgovor, pishe, prashta, neuspeh, kazhi, deistvai, zatvoriForma, ostaviTelefon, mahniKoga, mahniKanal };
 }

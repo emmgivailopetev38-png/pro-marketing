@@ -1,9 +1,12 @@
 /* Паметта на чата: сесия, посетител и разговор. Всичко, прочетено от браузъра, се проверява
    поле по поле: повреден или стар запис се изхвърля, вместо да счупи прозореца. */
 
-import { chat, NACHALO, type Buton, type Deistvie, type Sastoyanie } from "@/lib/chatbot/gotovi";
+import type { Buton, Deistvie, Sastoyanie } from "@/lib/chatbot/gotovi";
+import type { ZaFormata } from "@/lib/chatbot/gotovi/tipove";
+import { umen } from "@/lib/chatbot/gotovi/umen";
+import { chistoIme, chistoKanal, chistoKoga } from "@/lib/chatbot/gotovi/umen/ime-koga";
+import { chistoSastoyanie } from "@/lib/chatbot/gotovi/umen/sastoyanie";
 import type { ChatZapis } from "@/lib/chatbot/gotovi/zapis";
-import { branshOtZa } from "@/lib/site/priziv";
 import { OT_KEY, RAZGOVOR_KEY, SESSION_KEY, VISITOR_KEY } from "./chat-klyuchove";
 
 export const NAI_MNOGO_SAOBSHTENIYA = 40;
@@ -28,15 +31,18 @@ export interface Razgovor {
   forma: FormaDanni | null;
   /** Поискал е да не го търсим и оттогава не е поискал друго: голият номер тогава не е лийд. */
   otkazal?: true;
+  /** Името, удобното време и каналът, казани в чата. Само в този раздел; тръгват чак с формата. */
+  zaFormata?: ZaFormata;
 }
 
 export type Posetitel = NonNullable<ChatZapis["visitor"]>;
 
-export function novRazgovor(): Razgovor {
+export function novRazgovor(pat: string | null = null): Razgovor {
+  const p = umen.pozdravZa(pat);
   return {
-    saobshteniya: [{ id: 1, ot: "bot", tekst: chat.pozdrav.otgovor }],
-    butoni: chat.pozdrav.butoni,
-    sastoyanie: NACHALO,
+    saobshteniya: [{ id: 1, ot: "bot", tekst: p.otgovor }],
+    butoni: p.butoni,
+    sastoyanie: p.sastoyanie,
     forma: null,
   };
 }
@@ -72,6 +78,15 @@ function chetiButon(v: unknown): Buton | null {
   };
 }
 
+/** Приема само каквото чатът сам би извадил от текст: в бележката на лийда не влиза друго. */
+function chetiZaFormata(v: unknown): ZaFormata | null {
+  if (!obekt(v)) return null;
+  const ime = chistoIme(v.ime);
+  const koga = chistoKoga(v.koga);
+  const kanal = chistoKanal(v.kanal);
+  return ime || koga || kanal ? { ...(ime ? { ime } : {}), ...(koga ? { koga } : {}), ...(kanal ? { kanal } : {}) } : null;
+}
+
 /** null = няма запис или е повреден. */
 export function razchetiRazgovor(surovo: string | null): Razgovor | null {
   if (!surovo) return null;
@@ -84,18 +99,14 @@ export function razchetiRazgovor(surovo: string | null): Razgovor | null {
       // номерата се раздават наново: два еднакви биха объркали списъка на React
       .map((m, i): Saobshtenie => ({ id: i + 1, ot: m.ot as Saobshtenie["ot"], tekst: m.tekst as string }));
     if (saobshteniya.length === 0) return null;
-    const s = v.sastoyanie;
-    const n = s.nerazbrani;
+    const zaFormata = chetiZaFormata(v.zaFormata);
     return {
       saobshteniya,
       butoni: v.butoni.map(chetiButon).filter((b): b is Buton => b !== null),
-      sastoyanie: {
-        posledno: niz(s.posledno) ? s.posledno.slice(0, 60) : null,
-        bransh: branshOtZa(niz(s.bransh) ? s.bransh : null),
-        nerazbrani: typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 1000 ? n : 0,
-      },
+      sastoyanie: chistoSastoyanie(v.sastoyanie),
       forma: obekt(v.forma) ? chetiForma(v.forma) : null,
       ...(v.otkazal === true ? { otkazal: true as const } : {}),
+      ...(zaFormata ? { zaFormata } : {}),
     };
   } catch {
     return null;

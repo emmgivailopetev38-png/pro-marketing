@@ -5,11 +5,13 @@
    без човекът да пише отначало. */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import type { ZaFormata } from "@/lib/chatbot/gotovi/tipove";
+import { TEKSTOVE } from "@/lib/chatbot/gotovi/umen/tekstove";
 import { LichniDanni } from "@/components/landing/v2/LichniDanni";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 import { NAI_DALGO, type Pole } from "./chat-chernova";
 import { imeilStava } from "./chat-pamet";
-import { greshkaTelefon, type Liid } from "./chat-prati";
+import { greshkaTelefon, KANAL_IME, type Liid } from "./chat-prati";
 import { poleZaFokus } from "./useSkrol";
 
 const POLE = "ph-no-capture mt-1 w-full rounded-[10px] border border-[#6b8f75] bg-white px-4 py-3 text-base text-[#1c1917]";
@@ -28,6 +30,7 @@ const greshkiV = (p: Pole, sImeil: boolean) => {
 
 export function ChatForma({
   pole,
+  zaFormata,
   sImeil,
   pokazhi,
   pishe,
@@ -37,8 +40,11 @@ export function ChatForma({
   naPromyana,
   naIzprati,
   naOtkaz,
+  naMahni,
 }: {
   pole: Pole;
+  /** Удобното време и каналът, казани в чата. Тръгват с бележката на лийда, затова стоят пред очите му. */
+  zaFormata?: ZaFormata;
   /** Имаме имейл (от чата или запомнен): показваме го, за да го види и да го махне, ако не иска писма. */
   sImeil: boolean;
   /** Расте, когато формата е поискана или чатът донесе нов номер или имейл: тогава фокусът влиза в нея. */
@@ -54,6 +60,7 @@ export function ChatForma({
   naPromyana: (p: Partial<Pole>) => void;
   naIzprati: (l: Liid) => void;
   naOtkaz: () => void;
+  naMahni: (koe: "koga" | "kanal") => void;
 }) {
   const id = useId();
   const formaRef = useRef<HTMLFormElement>(null);
@@ -100,6 +107,25 @@ export function ChatForma({
       <p id={`${id}-${kluch}`} role="alert" className="mt-1 text-[14px] font-medium text-[#b90d20]">
         {tekst}
       </p>
+    ) : null;
+
+  /** Казаното в чата с „Махни“ до него. Докато се изпраща, вече е тръгнало и не се маха. */
+  const kazano = (koe: "koga" | "kanal", etiket: string, stoinost: string | undefined, mahni: string) =>
+    stoinost ? (
+      <div data-kazano={koe} className="flex items-center justify-between gap-2">
+        <p className="ph-no-capture min-w-0 text-[15px] leading-snug text-[#1c1917] [overflow-wrap:anywhere]">
+          <span className="font-semibold">{etiket}:</span> {stoinost}
+        </p>
+        <button
+          type="button"
+          onClick={() => naMahni(koe)}
+          disabled={prashta}
+          aria-label={mahni}
+          className="min-h-11 min-w-11 shrink-0 rounded-[10px] px-2 text-[15px] text-[#3f3b38] underline underline-offset-2 disabled:opacity-60"
+        >
+          Махни
+        </button>
+      </div>
     ) : null;
 
   return (
@@ -179,6 +205,8 @@ export function ChatForma({
           {greshka("imeil-g", greshki.imeil)}
         </div>
       )}
+      {kazano("koga", TEKSTOVE.udobnoVreme, zaFormata?.koga, "Махни удобното време")}
+      {kazano("kanal", TEKSTOVE.kanal, zaFormata?.kanal && KANAL_IME[zaFormata.kanal], "Махни канала за връзка")}
       <button
         type="submit"
         aria-disabled={prashta}

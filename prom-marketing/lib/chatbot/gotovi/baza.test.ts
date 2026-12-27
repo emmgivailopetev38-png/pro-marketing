@@ -508,6 +508,11 @@ const PROVERKA: [string, string | string[]][] = [
   ["искам да се обадя на някого", "chovek"], ["мога ли да се обадя на някой", "chovek"], ["iskam da se obadq na nqkogo", "chovek"],
   ["стига вече", "otkaz"], ["Стига вече!", "otkaz"], ["стига ми пишете", "otkaz"], ["оставете ме намира", "otkaz"], ["не ви искам", "otkaz"], ["няма да ви ползвам", "otkaz"],
   ["да спрете", "otkaz"], ["искам да спрете", "otkaz"], ["моля да спрете", "otkaz"], ["stiga ve4e", "otkaz"], ["ne vi iskam", "otkaz"],
+  // най-кратките откази (baza-spri.ts)
+  ["спри", "iztrii-danni"], ["Спри!", "iztrii-danni"], ["престанете", "iztrii-danni"], ["недейте", "iztrii-danni"], ["оставете ме", "iztrii-danni"], ["остави ме на мира", "iztrii-danni"], ["изтрий ме", "iztrii-danni"],
+  ["заличете ме", "iztrii-danni"], ["не пиши", "iztrii-danni"], ["махайте се", "iztrii-danni"], ["спри да пишеш", "iztrii-danni"], ["да не сте ми звъннали повече", "iztrii-danni"], ["прекратете да ми пишете", "iztrii-danni"],
+  ["спрте", "iztrii-danni"], ["стоп стоп", "iztrii-danni"], ["неми звънете", "iztrii-danni"], ["ще подам жалба", "iztrii-danni"], ["do not call me", "iztrii-danni"], ["leave me alone", "iztrii-danni"],
+  ["отказ", "otkaz"], ["край", "otkaz"], ["забрави", "otkaz"], ["не се интересувам", "otkaz"], ["не съм заинтересован", "otkaz"], ["нямам нужда от вас", "otkaz"], ["not interested", "otkaz"],
   ...PROVERKA_PRAKTICHNI.proverka, ...PROVERKA_VAZRAZHENIYA.proverka, ...PROVERKA_BRANSHOVE2.proverka,
 ];
 
@@ -554,6 +559,9 @@ const NE_E: [string, string][] = [
   ["може ли да спрете рекламата ми", "otkaz"], ["искам да спрете да губите запитванията ми", "otkaz"], ["кога можете да спрете агента", "otkaz"],
   ["колко разговора на месец поема", "ceni"], ["колко на месец запитвания поема агентът", "srok"], ["горе долу колко време", "ceni"],
   ["агентът може ли да се обади на някого", "chovek"], ["искам да се обадя на някой клиент, а нямам време", "chovek"], ["имате ли работа с аптеки", "doverie"],
+  ["спри рекламата", "iztrii-danni"], ["при нас", "iztrii-danni"], ["при мен", "iztrii-danni"], ["не пише", "iztrii-danni"], ["изтрий стария банер", "iztrii-danni"], ["оставете ме да помисля за сайта", "iztrii-danni"], ["писна ми да отговарям на едно и също", "iztrii-danni"],
+  ["прекратете договора", "iztrii-danni"], ["клиентите искат да подадат жалба", "iztrii-danni"], ["не звъни телефонът", "iztrii-danni"], ["забравете за стария сайт", "iztrii-danni"], ["недейте да бързате, искам сайт", "iztrii-danni"],
+  ["до край на месеца", "otkaz"], ["накрая какво получавам", "otkaz"], ["достатъчно ли е един чатбот", "otkaz"], ["клиентите забравят", "otkaz"], ["не се интересувам от сайт, а от чатбот", "otkaz"], ["интересувам се от чатбот", "otkaz"], ["но", "otkaz"],
   ...PROVERKA_PRAKTICHNI.neE, ...PROVERKA_VAZRAZHENIYA.neE, ...PROVERKA_BRANSHOVE2.neE,
 ];
 

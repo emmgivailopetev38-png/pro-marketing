@@ -5,6 +5,7 @@ import { stariTablici } from "../stari-tablici";
 import { KLUCH_KONTAKT, KLUCH_NERAZBRAN, NACHALO, type Rezultat, type Sastoyanie, type Vhod } from "../tipove";
 import { sastoyanieSchema } from "../zapis";
 import { umen as istinski } from "./index";
+import { zaYadroto } from "./sastoyanie";
 import { prazniZnaniya } from "./test-znaniya";
 import { napraviUmen } from "./umen";
 
@@ -21,7 +22,8 @@ const IZRECHENIYA = [
   "искам", "добре", "не", "Иван Петров", "", "???",
 ];
 const DVOIKI = IZRECHENIYA.flatMap((tekst) => SASTOYANIYA.map((s): [string, Sastoyanie] => [tekst, s]));
-const bezDnevnik = ({ pat: _p, kand: _k, ...r }: Rezultat) => r;
+/** Без полетата за дневника и без паметта на обвивката (otp, drugi): те не са отговорът. */
+const bezDnevnik = ({ pat: _p, kand: _k, zaFormata: _z, sastoyanie, ...r }: Rezultat) => ({ ...r, sastoyanie: zaYadroto(sastoyanie) });
 
 describe("razbor", () => {
   it("е върху поне 300 изречения", () => expect(IZRECHENIYA.length).toBeGreaterThanOrEqual(300));
