@@ -1,6 +1,8 @@
 /* Известията в Пулс от чата: „написа контакт“ и „спрете да ме търсите“. */
 
 import { edinVid, izvadiKontakt, type Rezultat } from "@/lib/chatbot/gotovi";
+import type { Kanal } from "@/lib/chatbot/gotovi/tipove";
+import { umen } from "@/lib/chatbot/gotovi/umen";
 import type { ChatZapis } from "@/lib/chatbot/gotovi/zapis";
 import { skasi } from "@/lib/puls/rules";
 import { zapishiPuls } from "@/lib/puls/zapis";
@@ -28,6 +30,16 @@ const PREDI_OTKAZ = "Преди това в чата поиска да не го
 const redKontakt = (...k: Array<string | null | undefined>): string => skasi(k.filter(Boolean).join(" · "), 300);
 /** „0888 111 111“, „+359888111111“ и „888111111“ са един номер. */
 const vid = (telefon: string): string => edinVid(izvadiKontakt(telefon)?.telefon ?? telefon);
+
+const KANAL: Record<Kanal, string> = { viber: "Viber", whatsapp: "WhatsApp", imeil: "имейл", obazhdane: "обаждане" };
+
+/** „Звъннете ми утре след 14 на 0888…“: същото, което чатът е сложил във формата. След отказ обвивката не вади нищо. */
+function kogaIKak(z: ChatZapis, razgovor: Razgovor | null): string[] {
+  if (z.v !== 2) return [];
+  const tiho = z.tiho === true || sledOtkaz(z, razgovor);
+  const f = umen.otgovori({ tekst: z.message }, z.sastoyanie, { tiho }).zaFormata;
+  return [...(f?.koga ? [`Удобно време: ${f.koga}`] : []), ...(f?.kanal ? [`Канал: ${KANAL[f.kanal]}`] : [])];
+}
 
 /** Само написаното, което го няма в разговора. Картонът вече има записаното от формата. */
 function novoto(k: Kontakt, zapisano: Razgovor): Kontakt | null {
@@ -60,6 +72,7 @@ export async function izvesti(sb: Baza, z: ChatZapis, r: Rezultat | null, razgov
     tekst: [
       redKontakt(k.telefon, k.imeil),
       citat(z),
+      ...kogaIKak(z, razgovor),
       ...(sledOtkaz(z, razgovor) ? [PREDI_OTKAZ] : []),
       ...(imaKarton || r?.sKontakt ? [] : ["Картон има чак след изпратена форма."]),
     ].join("\n"),

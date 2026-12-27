@@ -73,9 +73,9 @@ export const ASPEKTI_STAPKI: Record<string, Partial<Record<Aspekt, Kletka>>> = {
 
   "testov-period": {
     // източник: components/booking/booking-seo.ts:50, lib/site/priziv.ts:13
-    srok: { otgovor: "Колко трае тестовият период, уточняваме на консултацията, според това какво ще пробваш. Затова тук не ти казвам число.", butoni: [CHAS, DEMO, TELEFON] },
+    srok: { otgovor: "Колко трае тестовият период, уточняваме на консултацията, според това какво ще пробваш. Там чуваш и какво точно включва.", butoni: [CHAS, DEMO, TELEFON] },
     // източник: components/booking/booking-seo.ts:50
-    cena: { otgovor: "Условията на тестовия период ги уточняваме на консултацията, според това какво ще пускаме при теб. Тогава чуваш и какво точно включва.", butoni: [CHAS, DEMO, TELEFON] },
+    cena: { otgovor: "Дали и какво се плаща за тестовия период, се уточнява на консултацията, според това какво ще пробваш. Самата консултация и демото преди него са безплатни.", butoni: [CHAS, DEMO, TELEFON] },
     // източник: lib/seo/home-content.ts:19, components/booking/booking-seo.ts:50
     kak: { otgovor: "В тестовия период пробваш системата в истинската си работа, с твоите запитвания. Идва след демото, така че вече знаеш какво пускаме.", butoni: [CHAS, DEMO, TELEFON] },
     // източник: components/booking/booking-seo.ts:50
@@ -94,6 +94,8 @@ export const ASPEKTI_STAPKI: Record<string, Partial<Record<Aspekt, Kletka>>> = {
   obucheniya: {
     // източник: app/kurs/page.tsx:24, app/mentor/page.tsx:53
     srok: { otgovor: "Обучението в онлайн курса е 30 дни. Менторската програма е 4 месеца, с 16 лични сесии по 60 минути в Google Meet.", butoni: [KURS, MENTOR, TELEFON] },
+    // източник: app/mentor/page.tsx:212 (сайтът не показва цена, условията са на безплатния разговор)
+    cena: { otgovor: "Цената на обучението я казваме на безплатен разговор, защото курсът и менторската програма са различни. Остави телефон и ще ти звъннем, а какво влиза в тях, пише на страниците им.", butoni: [TELEFON, KURS, MENTOR] },
     // източник: app/mentor/page.tsx:80
     nuzhno: { otgovor: "За обучението в менторската програма технически знания не трябват. Ако се оправяш с ChatGPT и Excel, започваме оттам.", butoni: [MENTOR, KURS, TELEFON] },
     // източник: app/mentor/page.tsx:65
@@ -114,7 +116,7 @@ export const ASPEKTI_STAPKI: Record<string, Partial<Record<Aspekt, Kletka>>> = {
 
   "demo-3d": {
     // източник: lib/site/demota3d.ts:39, lib/site/demota3d.ts:49, lib/site/demota3d.ts:59, lib/site/demota3d.ts:69
-    primer: { otgovor: "На сайта има 4 демота в 3D: къща, хотел, магазин и апартамент. Отварят се в браузъра и се разхождаш вътре от телефона.", butoni: [DEMO_3D, CHAS, TELEFON] },
+    primer: { otgovor: "На сайта има 4 демота в 3D: къща, хотел, магазин и апартамент. Отварят се в браузъра, и на телефон.", butoni: [DEMO_3D, CHAS, TELEFON] },
     // източник: lib/site/demota3d.ts:39, lib/site/demota3d.ts:49, lib/site/demota3d.ts:59
     "za-kogo": { otgovor: "3D демотата са за строители, дизайнери, хотели със зали и агенции за имоти. Имаме и за месарници и магазини за храни.", butoni: [DEMO_3D, CHAS, TELEFON] },
     // източник: lib/site/demota3d.ts:41, lib/site/demota3d.ts:71

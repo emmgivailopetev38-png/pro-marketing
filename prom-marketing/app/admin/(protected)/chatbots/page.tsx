@@ -7,8 +7,9 @@ import {
   CHANNEL_COLOR,
   type ChatChannel,
 } from "@/lib/chatbot/types";
-import { KLUCH_NERAZBRAN } from "@/lib/chatbot/gotovi";
-import { NerazbraniVaprosi, type NerazbranVapros } from "./NerazbraniVaprosi";
+import { zarediNerazbrani } from "@/lib/admin/chat-vaprosi";
+import { NerazbraniVaprosi } from "./NerazbraniVaprosi";
+import { ProbvaiVapros } from "./ProbvaiVapros";
 import { Pazi } from "@/components/admin/predpazitel/Pazi";
 import { ChatbotiGrafiki } from "@/components/admin/viz-marketing/ChatbotiGrafiki";
 import { chatPoChasove, chatPotok, type Sreshta } from "@/lib/admin/viz-marketing/chatbots";
@@ -43,7 +44,7 @@ export default async function ChatbotsPage({
   const supabase = createServiceClient();
   const predi30Dni = new Date();
   predi30Dni.setDate(predi30Dni.getDate() - 30);
-  const [convRes, knowRes, msgCountRes, nerazbraniRes, sreshtiRes] = await Promise.all([
+  const [convRes, knowRes, msgCountRes, nerazbrani, sreshtiRes] = await Promise.all([
     supabase
       .from("chatbot_conversations")
       .select("id, scope, channel, status, qualification_score, visitor_name, visitor_email, visitor_phone, source_url, started_at, last_message_at, contact_id")
@@ -51,14 +52,7 @@ export default async function ChatbotsPage({
       .limit(200),
     supabase.from("chatbot_knowledge").select("id, scope, enabled"),
     supabase.from("chatbot_messages").select("id", { count: "exact", head: true }),
-    supabase
-      .from("chatbot_messages")
-      .select("id, content, created_at, conversation_id")
-      .eq("role", "user")
-      .eq("metadata->>namerenie", KLUCH_NERAZBRAN)
-      .gte("created_at", predi30Dni.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(30),
+    zarediNerazbrani(supabase, predi30Dni),
     // само за графиката: след кои разговори има записана среща
     supabase
       .from("bookings")
@@ -182,10 +176,11 @@ export default async function ChatbotsPage({
         </div>
       </section>
 
-      <NerazbraniVaprosi
-        vaprosi={(nerazbraniRes.data ?? []) as NerazbranVapros[]}
-        greshka={!!nerazbraniRes.error}
-      />
+      <Pazi chast="Пробвай въпрос">
+        <ProbvaiVapros />
+      </Pazi>
+
+      <NerazbraniVaprosi vaprosi={nerazbrani.vaprosi} greshka={nerazbrani.greshka} />
 
       {/* Conversations list */}
       <section>

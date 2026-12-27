@@ -68,6 +68,23 @@ describe("законът: отказът гледа само ядрото", () =
     sledOtkaza(k.sledvasht);
   });
 
+  it("„казвам се Мария, 0888…“ след отказа не е покана", () => {
+    for (const nachalo of ["казвам се Мария 0888123456", "Здравейте, казвам се Мария, 0888123456", "казвам се Иван Петров 0888123456", "kazvam se Maria 0888123456"]) {
+      for (const otkaz of ["спрете да ми пишете", "не ме търсете", "спрете, моля"]) {
+        const k = reshiKazanoto(reshiKazanoto(SAS_SLOEVE, otkaz).sledvasht, nachalo);
+        expect(k, `${otkaz} → ${nachalo}`).toMatchObject({ nomerSledOtkaz: true, spri: true, sledvasht: { otkazal: true, forma: null } });
+        expect(k.sledvasht).not.toHaveProperty("zaFormata");
+      }
+    }
+  });
+
+  it("„не ме интересува“ прибира и формата, и името, времето и канала", () => {
+    const k = reshiKazanoto(SAS_SLOEVE, "не ме интересува");
+    expect(k.sledvasht.forma).toBeNull();
+    expect(k.sledvasht).not.toHaveProperty("zaFormata");
+    expect(reshiKazanoto(k.sledvasht, "0888 123 456").sledvasht).not.toHaveProperty("zaFormata");
+  });
+
   it("стар запис с отказ продължава да е отказ", () => {
     const r = razchetiRazgovor(STAR_ZAPIS);
     expect(r).toMatchObject({ otkazal: true, sastoyanie: { posledno: KLUCH_OTKAZ, bransh: null, nerazbrani: 0 } });

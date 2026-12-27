@@ -137,7 +137,9 @@ export function eOtkazSledOtkaz(tekst: string, r: Rezultat): boolean {
   if (razmisli(bez) && !samo.bezForma) return false;
   if (opisvaObazhdaniyata(bez)) return true;
   // „не ме интересува“ след „спрете“ само потвърждава отказа
-  return samo.bezForma === true || (samo.tochki < YASNO && !iskaUsluga(bez, samo));
+  // „казвам се Мария, 0888…“ е учтивост, колкото и точки да носи: не иска нищо. „Да, искам, 0888…“ иска
+  const yasno = samo.tochki >= YASNO && !(samo.namerenie !== "da" && LYUBEZNO.has(samo.namerenie) && !PAK_PITA.test(skelet(bez)));
+  return samo.bezForma === true || (!yasno && !iskaUsluga(bez, samo));
 }
 
 /** Любезностите и „не разбрах“ не са ново запитване. */

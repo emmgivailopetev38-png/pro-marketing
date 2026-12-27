@@ -32,7 +32,7 @@ const NE_TOVA = new RegExp(
     // не ме разбра · грешно ме разбрахте. „Не ме разбираш“ остава при обидите на ядрото
     `ne (?:(?:me|mi|ni) )?(?:(?:pravilno|dobre) )?razbra(?:hte)?(?: me)?(?: (?:pravilno|dobre))?(?: ${VAPROS})?`,
     `ne (?:(?:me|ni|si|ste) )+razbral[ai]?`,
-    `(?:gre6no|krivo|nakrivo|nepravilno|zle) (?:(?:me|ni|si|ste) )+razbra(?:hte|l|la|li)?`,
+    `(?:gre6no|krivo|nakrivo|nepravilno|zle) (?:(?:me|ni|si|ste) )+razb(?:ra(?:hte|l|la|li)?|ira(?:6|te))`,
     `razbra(?:hte)? me (?:gre6no|krivo|nakrivo|nepravilno)`,
     `ne (?:mi )?otgov(?:ori(?:hte)?|arya(?:6|te)) na ${VAPROS}`,
     `ne mi otgovori(?:hte)?${KRAY}`,

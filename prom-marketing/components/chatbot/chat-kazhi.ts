@@ -68,7 +68,8 @@ export function reshiKazanoto(r: Razgovor, tekst: string, kam?: string, sreda: O
 
   const spri = zaOtkaza.spri === true;
   const d = otg.deistvie;
-  const zaFormata = spri ? undefined : otg.zaFormata ? { ...r.zaFormata, ...otg.zaFormata } : r.zaFormata;
+  // „не ме интересува“ прибира и формата, и казаното за нея
+  const zaFormata = spri || zaOtkaza.bezForma ? undefined : otg.zaFormata ? { ...r.zaFormata, ...otg.zaFormata } : r.zaFormata;
   const vodach = otg.sastoyanie.vodach !== undefined && otg.sastoyanie.vodach === otg.namerenie ? otg.namerenie : undefined;
   return {
     sledvasht: {

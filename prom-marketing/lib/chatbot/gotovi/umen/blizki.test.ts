@@ -32,7 +32,8 @@ describe("blizki", () => {
         expect(n.spri || n.bezForma || n.kluch === "obida" || n.kluch === "en", `${tekst} → ${b.kluch}`).toBeFalsy();
       }
     }
-  });
+    // минава всички таблици: при натоварена машина не стига за 5 s
+  }, 60_000);
 
   it("извън темата: до три попадения", () => {
     const hvanati = stariTablici().izvan.flatMap((t) => blizki(t, podgotveni).map((b) => `${t} → ${b.kluch}`));

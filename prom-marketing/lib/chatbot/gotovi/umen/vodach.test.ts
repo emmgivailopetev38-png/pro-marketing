@@ -87,6 +87,13 @@ describe("препоръките", () => {
     expect(malko("reklama")).toMatch(/Преди да платиш/);
   });
 
+  it("при „малко“ няма добавка „заслужава си и…“, а при „много“ я има", () => {
+    for (const { bransh, bolka, obem } of VSICHKI) {
+      const { tekst } = vodachStapka({ bransh, bolka, obem }, ZNANIYA, yadro);
+      expect(tekst.includes(VODACH_DANNI.zaBransh[bransh]), tekst).toBe(obem !== "malko");
+    }
+  });
+
   it("браншът за записването е само от живото демо", () => {
     const x = (bransh: string) => vodachStapka({ bransh, bolka: "telefon", obem: "mnogo" }, ZNANIYA, yadro).bransh;
     expect([x("hotel"), x("advokati"), x(DRUG_BRANSH)]).toEqual(["hotel", undefined, undefined]);
@@ -127,6 +134,16 @@ describe("написан отговор", () => {
     for (const t of ["колко струва", "за колко време става", "не, благодаря", "спрете", "не ми звънете", "искам човек", "благодаря много", "хаха", "защо питаш", "не ми трябва нищо", "искам оферта", "ок", "???", ""])
       expect(pishe(t, chaka), t).toBeNull();
   });
+
+  // крайната проверка, 27.12.2026: пита за нашия контакт, оплаква се или отменя
+  it.each(["на кой номер да звънна", "имейл", "вайбър", "писах ви на вайбър", "никой не ми вдига", "чатът ви не работи", "отменете обаждането", "отказ от обаждане", "imeil", "otmenete obajdaneto"])(
+    "„%s“ не е избор на никоя стъпка", (t) => {
+      for (const chaka of ["vodach", "vodach:salon", "vodach:salon:telefon"]) expect(pishe(t, chaka), chaka).toBeNull();
+    });
+  it.each([["телефонът ми не спира", "telefon"], ["никой не вдига телефона", "telefon"], ["клиентите звънят и никой не вдига", "telefon"], ["имейлите", "saobshteniya"], ["пишат ми на имейла", "saobshteniya"]])(
+    "болката на фирмата си остава болка: %s", (t, bolka) => expect(pishe(t, "vodach:salon")).toBe(`vodach:salon:${bolka}`));
+  it.each(["изход", "назад", "затвори", "стоп", "много", "малко", "Иван Петров", "Мария", "откажи"])("„%s“ не е бранш", (t) => expect(pishe(t, "vodach")).toBeNull());
+  it("„няма значение“ не е „малко“", () => expect(pishe("няма значение", "vodach:salon:telefon")).toBe("vodach:salon:telefon:sredno"));
 
   it("„не ми трябва реклама“ не избира реклама", () => expect(pishe("не ми трябва реклама", "vodach:salon")).toBeNull());
   it("„колко струва рекламата“ по средата е въпрос за цена", () => expect(pishe("колко струва рекламата", "vodach:salon")).toBeNull());

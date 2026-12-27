@@ -8,6 +8,7 @@ import { SIGURNO, type Kandidat } from "../razpoznai";
 import { dumi, skelet } from "../skelet";
 import type { Buton } from "../tipove";
 import { CHAS, TELEFON } from "./butoni-kletki";
+import { IMENA } from "./imena";
 import { otAspektKluch, otVodachKluch, vodachKluch } from "./kluchove";
 import type { Znaniya } from "./tipove";
 import { DEMO_OBSHTO, DRUG_BRANSH, VODACH_DEMO } from "./vodach-danni";
@@ -77,7 +78,8 @@ export function vodachStapka(i: VodachIzbor, z: Znaniya, yadro: Dvigatel): Vodac
   const p = preporaka[bolka];
   const usluga = yadro.poKluch.get(p.usluga)?.n;
   return {
-    tekst: [obem === "malko" ? p.malko : p.mnogo, zaBransh[bransh]].filter(Boolean).join(" "),
+    // „още не ти трябва“ и веднага „заслужава си и…“ си противоречат: при „малко“ добавка няма
+    tekst: obem === "malko" ? p.malko : [p.mnogo, zaBransh[bransh]].filter(Boolean).join(" "),
     butoni: [CHAS, ...demoto(bransh, z, yadro), ...(usluga ? [{ tekst: usluga.etiket, kam: usluga.kluch }] : []), TELEFON],
     ...zaDemo,
     ...(ima(z.temi, p.usluga) ? { tema: p.usluga } : {}),
@@ -90,14 +92,27 @@ export function vodachStapka(i: VodachIzbor, z: Znaniya, yadro: Dvigatel): Vodac
 /** „Не ми трябва реклама“, „без чатбот“: не е избор. „Не вдигам телефона“ е. */
 const NE_GO_ISKA = /(?:^| )(?:ne (?:(?:mi|ni|me|go|ya|se) )*(?:tr(?:ya|ia|a)bva|iska|jela|interesuva|zanimava)\w*|nyamame? nujda|bez|nito)(?: |$)/;
 const DRUGO = /^(?:ne6to |v )?drug(?:o|oto|a|i|iya)?(?: (?:bran6|sfera|deynost|biznes|ne6to))?$/;
-/** Въпрос или любезност вместо дейност: „какво“, „защо питаш“. */
-const NE_E_DEYNOST = new Set(dumi("не няма нямам какво какъв каква какви как колко кога кой коя кое кои къде защо дали ли да ок и а но ти вие ме ми"));
+/** Въпрос, любезност или изход вместо дейност: „какво“, „защо питаш“, „назад“. */
+const NE_E_DEYNOST = new Set(dumi("не няма нямам какво какъв каква какви как колко кога кой коя кое кои къде защо дали ли да ок и а но ти вие ме ми изход назад затвори затвориш стоп начало много малко"));
 const NAI_MNOGO_ZA_DEYNOST = 3;
 const IMAM = /^(?:(?:az|nie) )?(?:imame?|rabotya|rabotim|pravya|pravim|dar?ja|prodavame?|zanimavame? se)(?: |$)/;
 
+/** „Отменете обаждането“, „отказ от обаждане“, „откажете“: не избира нищо. */
+const OTMENYA = /(?:^| )(?:otmen|otkaz|otkaj)/;
+/** Работата му е за оплакване или за нас, а не отговор на водача. */
+const ZA_NAS = new Set(["klient-problem", "imam-chas", "kontakt"]);
+/** „Имейл“, „вайбър“, „на кой номер да звънна“, „писах ви“: пита за нашия контакт. „Телефона“ и „пишат ми във viber“ са болка. */
+const NASHIYAT_KONTAKT = /^(?:imeyla?|meyla?|email|viber|vayb[auy]r|whatsapp|[uv]atsap|nomer|adres|ofis)$|(?:^| )(?:vi|vas|na ko[iy] (?:nomer|telefon|imeyl)|da (?:vi )?(?:zv[auy]nna|zv[auy]na|pi6a))(?: |$)/;
+
+function pitaZaNas(s: string, parvi: Kandidat | undefined): boolean {
+  if (!parvi) return false;
+  const { kluch } = parvi.p.n;
+  return (parvi.tochki >= SIGURNO && ZA_NAS.has(kluch)) || (kluch === "telefon" && NASHIYAT_KONTAKT.test(s));
+}
+
 /** Кратка дума, която базата не познава („пералня“, „имам пералня“), е отговор на „с какво се занимаваш“. */
 function eNepoznataDeynost(tekst: string, d: string[], z: Znaniya): boolean {
-  if (tekst.includes("?") || zakachka(tekst, z.zakachki) !== null || d.some((x) => NE_E_DEYNOST.has(x))) return false;
+  if (tekst.includes("?") || zakachka(tekst, z.zakachki) !== null || d.some((x) => NE_E_DEYNOST.has(x)) || IMENA.has(d[0])) return false;
   return IMAM.test(d.join(" ")) ? d.length > 1 && d.length <= 2 * NAI_MNOGO_ZA_DEYNOST : d.length <= NAI_MNOGO_ZA_DEYNOST && d.every((x) => /^[a-z]{4,}$/.test(x));
 }
 
@@ -139,6 +154,7 @@ function obemOtTekst(s: string): VodachObem | null {
     const naDen = Math.max(...chisla) / period;
     return naDen >= MNOGO_NA_DEN ? "mnogo" : naDen >= 1 ? "sredno" : "malko";
   }
+  if (/(?:^| )nyama zna4eni/.test(s)) return "sredno";
   if (/(?:^| )ne ?(?:sa |e )?malko/.test(s)) return "mnogo";
   if (/(?:^| )(?:malko|malka|ryadko|slabo|po4ti|nikakvi|nyama|ne (?:\w+ )?mnogo)(?: |$)|(?:sedmica|mesec\w*)(?: |$)/.test(s)) return /(?:desetk|mnogo na)/.test(s) ? "sredno" : "malko";
   if (/(?:^| )(?:mnogo|desetk\w*|stotic\w*|dosta|postoyan+o|neprek[auy]snato|nonstop|ne smogvame?)(?: |$)/.test(s)) return "mnogo";
@@ -180,7 +196,7 @@ export function vodachOtTekst(tekst: string, chaka: string, red: Kandidat[], z: 
   // въпрос („колко струва“), действие или отказ: отговаря ядрото, а водачът чака зад бутона „Към въпросите“
   const parvi = red[0];
   if (parvi && (parvi.p.n.tezhest === 3 || parvi.p.n.spri || parvi.p.n.bezForma || (parvi.p.n.tezhest === 2 && parvi.tochki >= SIGURNO))) return null;
-  if (NE_GO_ISKA.test(s)) return null;
+  if (NE_GO_ISKA.test(s) || OTMENYA.test(s) || pitaZaNas(s, parvi)) return null;
 
   if (!bransh) {
     const b = branshOtTekst(tekst, red, z);
