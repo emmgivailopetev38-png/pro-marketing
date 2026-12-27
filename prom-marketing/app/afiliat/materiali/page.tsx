@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomoshtnika";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { Iztegli, SpodeliImeil, SpodeliLink, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
 import { Baza } from "@/components/targovci/Baza";
@@ -69,6 +70,7 @@ export default async function MaterialiPage() {
   return (
     <>
       <Glava title="📦 Материали" sub="Всичко тук носи твоя линк. Копираш, пускаш и който се запише, се води твой." />
+      <OtvoriPomoshtnika kam="saobshtenia">Не знаеш кое съобщение да пратиш? Питай помощника</OtvoriPomoshtnika>
 
       <nav aria-label="Към раздела" className="flex flex-wrap gap-2">
         {[

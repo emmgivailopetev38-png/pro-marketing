@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { novLink } from "@/app/afiliat/actions";
 import { facebookUrl, linkUrl, viberUrl, whatsappUrl } from "@/lib/afiliat/link";
 import { Izprati, POLE, Pole, Rezultat } from "./poleta";
+import { VavViber } from "./VavViber";
 
 const MALAK = { padding: "13px 18px", fontSize: 14.5 } as const;
 
@@ -50,9 +51,7 @@ export function SpodeliTekst({ tekst }: { tekst: string }) {
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       <Kopirai text={tekst} />
-      <a href={viberUrl(tekst)} className="v2-btn" style={MALAK}>
-        💜 Прати във Viber
-      </a>
+      <VavViber tekst={tekst} klas="v2-btn" stil={MALAK} nadpis="💜 Прати във Viber" />
       <a href={whatsappUrl(tekst)} target="_blank" rel="noopener noreferrer" className="v2-btn" style={MALAK}>
         💬 WhatsApp
       </a>

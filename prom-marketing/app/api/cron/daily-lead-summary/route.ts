@@ -4,6 +4,7 @@ import { runWarmSequence } from "@/lib/email/warm-sequence";
 import { TRACK_LABEL } from "@/lib/email/warm-steps";
 import { AUDIENCE_LABEL, FLOW_LABEL } from "@/lib/email/nurture-rules";
 import { consistencySummary, runCrmConsistency } from "@/lib/crm/consistency";
+import { pochistiVaprosi } from "@/lib/afiliat/pomoshtnik/zapis";
 import { createServiceClient } from "@/lib/supabase/service";
 import { syncAllSources } from "@/lib/leads/import";
 import { sendEmail } from "@/lib/email/resend";
@@ -95,6 +96,8 @@ async function chislaVchera(): Promise<{ liidove: number; nabirania: number; zap
  *      (`runLeadSequence`) — тук е, защото Hobby дава само 2 крона.
  *   5. Дава един такт и на топлия кръг (`runWarmSequence`) — писмата към
  *      хората, с които вече сме говорили и които не са спечелени.
+ *   6. Чисти въпросите към помощника в /afiliat, по-стари от 6 месеца
+ *      (`pochistiVaprosi`): срокът е обещан в /privacy, 2г.
  *
  * Auth: Vercel cron sends `Authorization: Bearer ${CRON_SECRET}` automatically.
  */
@@ -190,6 +193,13 @@ export async function GET(request: Request) {
     izvor: "cron",
     dedupe_key: `obzor:${denSofia()}`,
   });
+
+  // Накрая, след писмото: чистенето не бива да бави или да събори отчета.
+  try {
+    await pochistiVaprosi();
+  } catch (e) {
+    console.error("[daily-lead-summary] въпросите към помощника:", e instanceof Error ? e.message : e);
+  }
 
   return NextResponse.json({
     ok: !emailResult.error,

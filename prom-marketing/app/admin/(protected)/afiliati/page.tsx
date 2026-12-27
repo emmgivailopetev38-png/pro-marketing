@@ -6,11 +6,13 @@ import { Pazi } from "@/components/admin/predpazitel/Pazi";
 import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { afiliatiKlasaciya } from "@/lib/admin/viz-pari/ostanali";
+import { vaprosiZaAdmina } from "@/lib/afiliat/pomoshtnik/zapis";
 import { PRAZEN, zarediPregled, type KlientPalen, type Pregled } from "@/lib/afiliat/pregled";
 import { broiSnimki, dataSofia, dnesSofia } from "@/lib/afiliat/rules";
 import { evro } from "@/lib/site/targovci";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
+import { VaprosiPomoshtnik } from "./VaprosiPomoshtnik";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Афилиейти", robots: { index: false, follow: false } };
@@ -122,12 +124,13 @@ export default async function AfiliatiPage() {
     notFound();
   }
   const sb = createServiceClient();
-  const [r, pregled] = await Promise.all([
+  const [r, pregled, vaprosi] = await Promise.all([
     allRows<Red>((from, to) => sb.from("afiliati").select("id, full_name, phone, email, city, enabled, test, last_seen_at, created_at").order("created_at", { ascending: false }).order("id").range(from, to)),
     zarediPregled(null).catch((e) => {
       console.error("[admin/afiliati]", e);
       return null;
     }),
+    vaprosiZaAdmina(),
   ]);
   const redove = r.rows.map((a) => ({ a, p: pregled?.get(a.id) ?? PRAZEN })).sort((x, y) => Number(x.a.test) - Number(y.a.test));
   const zaIzplashtane = redove.filter((x) => !x.a.test).reduce((s, x) => s + x.p.smetka.zaIzplashtane, 0);
@@ -145,6 +148,7 @@ export default async function AfiliatiPage() {
           . Сумата в картона е с ДДС, комисионната се смята без ДДС. Общо за изплащане: <b>{evro(zaIzplashtane)}</b>
         </p>
       </header>
+      {vaprosi.chakashti.length > 0 ? <VaprosiPomoshtnik v={vaprosi} /> : null}
       {pregled && !r.error && redove.length > 0 ? (
         <Pazi chast="Афилиейтите по препоръки">
           {() => (
@@ -167,6 +171,7 @@ export default async function AfiliatiPage() {
       ) : (
         redove.map(({ a, p }) => <AfiliatRed key={a.id} a={a} p={p} dnes={dnes} />)
       )}
+      {vaprosi.chakashti.length > 0 ? null : <VaprosiPomoshtnik v={vaprosi} />}
     </div>
   );
 }

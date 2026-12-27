@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KlientKarta, Sumite } from "@/components/afiliat/Klienti";
+import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomoshtnika";
 import { Glava, Podzaglavie } from "@/components/afiliat/Rama";
 import { moyatPregled, samoVlyazal } from "@/lib/afiliat/moyat";
 import { REDAT_ZA_PARITE } from "@/lib/afiliat/rules";
@@ -11,6 +12,7 @@ export default async function KlientiPage() {
   return (
     <>
       <Glava title="📋 Моите клиенти" sub={REDAT_ZA_PARITE} />
+      <OtvoriPomoshtnika kam="statusi">Не знаеш какво значи някой статус? Питай помощника</OtvoriPomoshtnika>
       <Sumite smetka={p.smetka} vPregovori={p.vPregovori} />
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {p.klienti.map((k) => (

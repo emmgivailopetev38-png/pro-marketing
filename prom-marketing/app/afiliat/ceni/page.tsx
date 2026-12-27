@@ -1,3 +1,4 @@
+import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomoshtnika";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { Kalkulator } from "@/components/targovci/Kalkulator";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
@@ -8,6 +9,7 @@ export default async function CeniPage() {
   return (
     <>
       <Glava title="💶 Цени и моите %" sub="Цените са без ДДС. До всяка е колко получаваш ти: 10 %, а от 5-ата затворена сделка 12 %." />
+      <OtvoriPomoshtnika kam="smetachka">Искаш да сметнеш комисионната си? Питай помощника</OtvoriPomoshtnika>
       <div className="grid gap-4 md:grid-cols-2">
         {PAKETI.map((u) => (
           <Karta key={u.id}>

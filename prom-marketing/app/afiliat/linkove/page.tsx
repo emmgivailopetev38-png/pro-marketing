@@ -1,3 +1,4 @@
+import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomoshtnika";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { NovLink, SpodeliLink } from "@/components/afiliat/Spodeli";
 import { CELI, celPoPat } from "@/lib/afiliat/celi";
@@ -10,6 +11,7 @@ export default async function LinkovePage() {
   return (
     <>
       <Glava title="🔗 Моите линкове" sub="Който отвори сайта през твой линк и се запише до 90 дни, се води твой клиент. Пускай линка в групи, на познати или на фирми, с които си говорил." />
+      <OtvoriPomoshtnika kam="kak-raboti-linkat">Не е ясно как работи линкът? Питай помощника</OtvoriPomoshtnika>
       <div className="grid gap-3 md:grid-cols-2">
         {p.linkove.map((l) => {
           const cel = celPoPat(l.cel)?.ime ?? l.cel;

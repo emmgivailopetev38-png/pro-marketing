@@ -93,3 +93,15 @@ export async function tgBelezhka(a: Koi, b: { ime: string; firma?: string | null
   if (b.contactId) buttons.unshift({ text: "Картонът", url: `${SITE}/admin/clients/${b.contactId}` });
   await sendTelegram(tekst, { buttons }).catch(() => false);
 }
+
+/**
+ * „Прати на Ивайло“ от помощника: пълният текст, за да може да отговори веднага. В „Пулс“, който
+ * пази събитията без срок, влиза само кой пита, без самия въпрос. Без писмо.
+ */
+export async function tgVaprosOtPomoshtnika(a: Koi, v: { id: string; tekst: string }): Promise<void> {
+  const tekst = [`${probno(a)}💬 <b>Въпрос от афилиейт</b>`, `Пита: ${red(a.full_name, a.city, a.phone)}`, escapeHtml(v.tekst)].join("\n");
+  await sendTelegram(tekst, {
+    buttons: [{ text: "Отговори", url: `${SITE}/admin/afiliati#vapros-${v.id}` }],
+    puls: { tekst: `Пита: ${[a.full_name, a.city].map((s) => (s ?? "").trim()).filter(Boolean).join(" · ")}. Въпросът е в „Афилиейти“.` },
+  }).catch(() => false);
+}

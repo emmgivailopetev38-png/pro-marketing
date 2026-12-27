@@ -3,6 +3,8 @@ import "@/app/v2/v2-design.css";
 import "./pisane.css";
 import { Rama } from "@/components/afiliat/Rama";
 import { segashen } from "@/lib/afiliat/baza";
+import { GOST_PROFIL } from "@/lib/afiliat/pomoshtnik/tipove";
+import { noviOtgovoriNa } from "@/lib/afiliat/pomoshtnik/zapis";
 
 /* /afiliat · афилиейт програмата (22.12.2026): профил, препоръчани клиенти, линкове,
    материали и комисионни. Частна страница: без тракери (chastni-patishta) и без индекс. */
@@ -26,5 +28,15 @@ export const metadata: Metadata = {
 
 export default async function AfiliatLayout({ children }: { children: React.ReactNode }) {
   const a = await segashen();
-  return <Rama vlyazal={!!a}>{children}</Rama>;
+  let noviOtgovori: string[] = [];
+  try {
+    if (a) noviOtgovori = await noviOtgovoriNa(a.id);
+  } catch {
+    // значката не е причина страницата да падне
+  }
+  return (
+    <Rama profil={a?.id ?? GOST_PROFIL} noviOtgovori={noviOtgovori}>
+      {children}
+    </Rama>
+  );
 }
