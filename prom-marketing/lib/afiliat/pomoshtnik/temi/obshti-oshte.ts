@@ -54,7 +54,7 @@ export const OBSHTI_OSHTE: Tema[] = [
       ),
   },
   {
-    // 6 месеца е DNI_PAZIM от zapis.ts (сървър, тук не се внася); тестът пази да са същите
+    // 6 месеца е DNI_PAZIM от zapis.ts (сървър, тук не се внася); obshti-oshte.test.ts пази да са същите
     kluch: "pomnish-li-me",
     etiket: "Помниш ли разговора ни",
     grupa: "profil",

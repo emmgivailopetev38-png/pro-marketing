@@ -27,6 +27,7 @@ import {
   type Pravilo,
   type Razgovor,
 } from "./prodalzhenie-obshto";
+import { obuchenie } from "./prodalzhenie-obuchenie";
 import { KLUCH_NESIGUREN } from "./tipove";
 
 const NE_RAZBRAH = /^(?:(?:ama|ni6to|oba4e|o6te|pak|ne6to) )*(?:ne (?:go |ya |vi |te )?razb(?:rah|iram)(?: ni6to| dobre| tova| mnogo| ne6to)?|obyasni(?: mi)?(?: go)?(?: pak| otnovo| po prosto)*|kakvo zna4i tova|kakvo zna4i)$/;
@@ -211,8 +212,12 @@ const priMen: Pravilo = ({ s, sigurna, imaTema }) => {
   return sigurna === null && /(?:^| )(?:iz|za)gub\w* (?:(?:si|mi) )?telefona?(?: |$)/.test(s) && imaTema("smyana-danni") ? { kam: "smyana-danni" } : null;
 };
 
+/** Голото „няма нужда“ е към помощника; казано за клиент, до него има още думи или вече говорим за възражения. */
+const nyamaNujda: Pravilo = ({ c, L, imaTema }) => (/^nyama nujda(?: blagodarya| mersi)?$/.test(c) && !eVazrazhenie(L) && L !== "vazrazhenia" && imaTema("ne") ? { kam: "ne" } : null);
+
 const IZRICHNI: Pravilo[] = [
-  registracia, priMen, sledOtkaz, naTiNaVie, poKratko, neRazbrah, kolko, zashtoCenata, oshte, drugoPitam, dogovor, postoveNaDen, neSeVizhda, zaPomneniyaBransh, kakvoDaPisha, sashtotoZaBransh,
+  nyamaNujda,
+  registracia, obuchenie, priMen, sledOtkaz, naTiNaVie, poKratko, neRazbrah, kolko, zashtoCenata, oshte, drugoPitam, dogovor, postoveNaDen, neSeVizhda, zaPomneniyaBransh, kakvoDaPisha, sashtotoZaBransh,
 ];
 
 export const izrichni: Pravilo = (v) => {

@@ -58,3 +58,10 @@ export function sVtori(butoni: Buton[], vtori: Tema[]): Buton[] {
   const glaven = butoni.filter((b) => b.glaven);
   return [...glaven, ...novi, ...butoni.filter((b) => !b.glaven)].slice(0, NAI_MNOGO_BUTONI);
 }
+
+/** В „Профил и помощ“ отпред стоят честите въпроси; редът в temi/ решава равенствата и не се пипа. */
+const CHESTI = ["registracia", "vhod-parola", "obikolka", "smyana-danni", "tehnicheski-problem", "greshki-ekran", "poveritelnost"];
+export function chestiteParvi(temi: Tema[]): Tema[] {
+  const myasto = (x: Tema): number => (CHESTI.includes(x.kluch) ? CHESTI.indexOf(x.kluch) : CHESTI.length);
+  return [...temi].sort((a, b) => myasto(a) - myasto(b));
+}

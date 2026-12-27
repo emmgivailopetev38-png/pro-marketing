@@ -11,8 +11,9 @@ import { klasirai, podgotvi, SIGURNO, type Kandidat } from "@/lib/chatbot/gotovi
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { IVAILO, kam, NAPRAVI_PROFIL, o, stranica, t } from "./blokove";
 import { imaEgn, imaKontakt, imaSmetka } from "./danni";
-import { BARZI_GOST, BARZI_NOV, BARZI_S_KLIENTI, emodzhi, katoNamerenie, NAI_MNOGO_BUTONI, sVtori, type Barz } from "./dvigatel-obshto";
+import { BARZI_GOST, BARZI_NOV, BARZI_S_KLIENTI, chestiteParvi, emodzhi, katoNamerenie, NAI_MNOGO_BUTONI, sVtori, type Barz } from "./dvigatel-obshto";
 import { nameriDopalnenie, tochnoDopalnenie } from "./dopalnenia";
+import { napraviIzvan, samoLink } from "./izvan";
 import { KLUCH_MOITE, klientPoIme } from "./klient-po-ime";
 import { napraviPredlagach, predlozhenie } from "./predlozhi";
 import { KLUCH_ZAPISVANE, podredi } from "./podredba";
@@ -74,6 +75,7 @@ export function napraviPomoshtnik(temi: Tema[]) {
   const podobie = napraviPodobie(temi, podgotveni);
   const { predlozhi, blizki } = napraviPredlagach(temi, podgotveni, poKluch, podobie);
   const { preceni } = napraviUverenost(podgotveni, podobie);
+  const izvan = napraviIzvan(podgotveni, temi);
 
   const temaNa = (k: Kandidat): Tema => poKluch.get(k.p.n.kluch)!;
   const imaTema = (kluch: string): boolean => poKluch.has(kluch);
@@ -276,6 +278,8 @@ export function napraviPomoshtnik(temi: Tema[]) {
     const zaProverka = vhod.tekst.slice(0, NAI_DALAG_ZA_KONTAKT);
     if (imaSmetka(zaProverka) || imaEgn(zaProverka)) return rezultat(KLUCH_DANNI, smetkaOtgovor(), sledvashto(s, s.posledno, { pak: s.pak }));
 
+    if (samoLink(zaProverka)) return nerazbran(s, k);
+
     const sKontakt = imaKontakt(zaProverka);
     const ryazan = vhod.tekst.slice(0, NAI_DALAG_VAPROS);
     // номерът и имейлът не участват в разпознаването
@@ -312,6 +316,8 @@ export function napraviPomoshtnik(temi: Tema[]) {
       if (smetka && natatak) return otTema(smetka, s, k, natatak, SIGURNO);
     }
 
+    if (izvan(izpraven, v.sigurna)) return otTema(poKluch.get("drugo")!, s, k, vapros, SIGURNO);
+
     if (parvi && uveren) {
       if (parvi.saglasie && parvi.kluch !== KLUCH_NE) {
         const sled = sledSaglasie(s, k);
@@ -341,7 +347,7 @@ export function napraviPomoshtnik(temi: Tema[]) {
   }
 
   const vsichkiTemi: { grupa: Grupa; ime: string; temi: Predlozhenie[] }[] = (Object.keys(GRUPI) as Grupa[])
-    .map((grupa) => ({ grupa, ime: GRUPI[grupa], temi: temi.filter((x) => x.grupa === grupa).map(predlozhenie) }))
+    .map((grupa) => ({ grupa, ime: GRUPI[grupa], temi: chestiteParvi(temi.filter((x) => x.grupa === grupa)).map(predlozhenie) }))
     .filter((g) => g.temi.length > 0);
 
   return { otgovori, pozdrav, predlozhi, vsichkiTemi, temaPoKluch: (kluch: string): Tema | undefined => poKluch.get(kluch) };

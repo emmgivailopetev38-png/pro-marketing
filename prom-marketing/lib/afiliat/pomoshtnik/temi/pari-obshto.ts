@@ -109,7 +109,8 @@ export function smetachka(k: Kontekst, vapros: string): Otgovor {
     ? [red(`${OSNOVEN}, първите ${PRAG_POVISHENA - 1} сделки`, evro(komisiona(g.suma))), red(`${VISOK}, от ${PRAG_POVISHENA}-ата нататък`, evro(komisiona(g.suma, KOMISIONA_POVISHENA)))]
     : [
         ...s.flatMap((x) => (x.poProcent.length > 1 ? x.poProcent.map((p) => red(`${sdelki(p.broi)} по ${evro(x.suma)} на ${pr(p.procent)}`, evro(p.komisiona))) : [redZaGrupa(x)])),
-        ...(r.ili ? [] : [red("Общо", evro(obshto))]),
+        // при една група с един процент сборът е същият ред
+        ...(r.ili || (s.length === 1 && s[0].poProcent.length === 1) ? [] : [red("Общо", evro(obshto))]),
       ];
 
   const drugProcent = r.procent !== null && r.procent / 100 !== KOMISIONA && !iskaVisokiya;

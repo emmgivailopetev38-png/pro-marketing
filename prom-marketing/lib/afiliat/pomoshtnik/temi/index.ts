@@ -5,6 +5,7 @@ import { BRANSHOVE } from "./branshove";
 import { KLIENTI } from "./klienti";
 import { LINKOVE } from "./linkove";
 import { OBSHTI } from "./obshti";
+import { OBUCHENIE_TEMI } from "./obuchenie-bez-firma";
 import { PARI } from "./pari";
 import { PRODUKT } from "./produkt";
 import { PROGRAMA } from "./programa";
@@ -18,6 +19,7 @@ export const TEMI: Tema[] = [
   ...PARI,
   ...LINKOVE,
   ...KLIENTI,
+  ...OBUCHENIE_TEMI,
   ...SAOBSHTENIA_TEMI,
   ...TARSENE,
   ...RAZGOVOR,

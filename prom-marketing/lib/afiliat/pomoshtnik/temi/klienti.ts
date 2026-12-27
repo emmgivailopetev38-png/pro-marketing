@@ -9,6 +9,7 @@ import { KLIENTI_DRUGI } from "./klienti-drugi";
 import { KLIENTI_OSHTE } from "./klienti-oshte";
 import { KLIENTI_SLED } from "./klienti-sled";
 import { KLIENTI_SLUCHAI } from "./klienti-sluchai";
+import { KAM_OBUCHENIE } from "./obuchenie-bez-firma";
 import { STATUSI } from "./klienti-statusi";
 
 const PITAI: Buton = { ...IVAILO, glaven: true };
@@ -135,8 +136,9 @@ const ZAPISVANE: Tema[] = [
           "Записваш само човек, който знае, че ще му се обадим. Не вписвай:",
           tochki(["фирма, с която още не си говорил (разговорът може да е и в чата)", "човек, който няма интерес", "човек, който търси работа"]),
           `Ако още не си говорил с човека, пиши му лично и му прати линка за среща. На ден се записват до ${MAX_ZAPISI_NA_DEN} души.`,
+          "Човек без фирма също може, за AI обучение.",
         ],
-        [spored(k, LINK, NAPRAVI_PROFIL), kam("Как започвам разговор", "kak-zapochvam"), KAKVO],
+        [spored(k, LINK, NAPRAVI_PROFIL), kam("Как започвам разговор", "kak-zapochvam"), KAKVO, KAM_OBUCHENIE],
       ),
   },
   {
@@ -172,6 +174,7 @@ const ZAPISVANE: Tema[] = [
     tezhest: 3,
     bez: ["липсва ми", "липсва", "договора", "срещата", "смени статуса", "смени статус", "когато клиент смени", "сбъркал съм си", "сбъркала съм си", "сбърках си", "сгреших си", "при регистрацията"],
     priznaci: [
+      "махна от моите", "махна от моите клиенти", "го махна от моите", "изтрия от моите",
       "изтрия един човек", "изтрия човек който", "сложих по погрешка", "по погрешка", "запис* по погрешка",
       "грешно името на фирмата", "написах грешно името", "сгреших името", "объркал* името", "сгрешил* телефона",
       "откажа се от даден клиент", 

@@ -17,7 +17,7 @@ export const moyatLink = (k: Kontekst): string | null => k.linkSreshta ?? k.link
 /** Готово съобщение или пост от „Материали“, с линка на човека. */
 export function gotov(g: Gotov, k: Kontekst, kanal: "chat" | "post" = "chat"): Blok {
   const link = moyatLink(k);
-  return { vid: "gotov", ime: g.ime, tekst: sLink(g.tekst, link ?? BEZ_LINK), kanal, gotovZaPrashtane: !!link };
+  return { vid: "gotov", ime: g.ime, tekst: sLink(g.tekst, link ?? BEZ_LINK), kanal, gotovZaPrashtane: !!link || !g.tekst.includes("{LINK}") };
 }
 
 /** Готовият имейл до фирма, с линка и с името от профила за подпис. */

@@ -204,7 +204,7 @@ export const NOVI: Red[] = [
   ["с какво се занимавате вие", "kakvo-prodavame"],
   ["кажи ми пакетите и цените", "ceni"],
   ["правите ли онлайн магазини", "sait-prilozhenie bransh-magazini"],
-  ["имам приятелка без фирма иска да учи AI", "akademia"],
+  ["имам приятелка без фирма иска да учи AI", "akademia obuchenie-bez-firma obuchenie-poznat"],
   ["и на обикновени хора ли продавате обучения", "akademia"],
   ["петев ai какво е", "petevai"],
   ["колко е на месец след това за клиента", "poddrazhka kp-ednokratno"],

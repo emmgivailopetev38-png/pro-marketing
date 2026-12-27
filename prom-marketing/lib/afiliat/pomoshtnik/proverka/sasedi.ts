@@ -2,7 +2,7 @@
 export const SASEDI: Record<string, string> = {
   "ai-li-si": "chovek kp-ti-koi-si",
   "ai-plan": "plan-za-denya",
-  akademia: "kak-plashtate",
+  akademia: "kak-plashtate obuchenie-bez-firma",
   belezhki: "greshki-ekran",
   blagodarya: "kakvo-mozhesh",
   "bransh-detski": "obshtina-uchilishte",

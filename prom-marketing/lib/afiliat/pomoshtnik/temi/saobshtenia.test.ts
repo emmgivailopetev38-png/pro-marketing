@@ -113,9 +113,11 @@ describe("отговорите", () => {
         expect(b.tekst, x.kluch).not.toMatch(/\{LINK\}|\{IME\}/);
       }
   });
-  it("всяко съобщение има своя тема, а менюто води и до шестте", () => {
+  it("всяко съобщение има своя тема, а менюто води до тях: познатият с час е бутон в „До познат“", () => {
     const menyu = p.temaPoKluch("saobshtenia")!.otgovor(VLYAZAL, NACHALO, "").butoni.map((b) => b.kam);
-    expect([...menyu].sort()).toEqual(SAOBSHTENIA.map((g) => `sa-${g.id}`).sort());
+    const poznat = p.temaPoKluch("sa-poznat")!.otgovor(VLYAZAL, NACHALO, "").butoni.map((b) => b.kam);
+    expect(menyu).toContain("obuchenie-bez-firma");
+    for (const g of SAOBSHTENIA) expect([...menyu, ...poznat], g.id).toContain(`sa-${g.id}`);
   });
   it("постовете и менюто не искат дописване, съобщенията го слагат след поздрава", () => {
     const za = (kl: string) => tekstNa(p.temaPoKluch(kl)!.otgovor(VLYAZAL, { ...NACHALO, bransh: "stroitelstvo" }, ""));

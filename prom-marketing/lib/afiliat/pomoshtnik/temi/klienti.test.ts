@@ -184,7 +184,7 @@ describe("отговорите за клиентите", () => {
   it("„Моите клиенти“ казва за всеки клиент какво следва", () => {
     const tekst = tekstNa(otg("moite-klienti", VLYAZAL));
     VIDOVE.forEach((_, i) => expect(tekst).toContain(`Клиент ${i}: `));
-    expect(tekst).toContain("Имаш 12 клиенти");
+    expect(tekst).toContain("Имаш 12 клиента");
     expect(tekst).toContain("Всички са в „Моите клиенти“");
     for (const vid of VIDOVE.filter((v) => v !== "zatvoren")) expect(tekstNa(otg("moite-klienti", s([klient(vid)]))), vid).toMatch(/\. [А-Я].+\.\nСтатусът/);
     expect(tekstNa(otg("moite-klienti", s([klient("nov-status")])))).toContain("Клиент 0: ");

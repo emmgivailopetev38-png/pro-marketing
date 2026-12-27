@@ -13,6 +13,8 @@ import { NOVI_2 } from "./proverka/novi-2";
 import { SLEPI_1, SLEPI_1_RODNINI } from "./proverka/slepi-1";
 import { SLEPI_2, SLEPI_2_RODNINI } from "./proverka/slepi-2";
 import { SLEPI_3, SLEPI_3_RODNINI } from "./proverka/slepi-3";
+import { OSTATATSI } from "./proverka/ostatatsi";
+import { OBUCHENIE_PROBA, OBUCHENIE_ZAMKI } from "./proverka/obuchenie";
 import { SLEPI_4, SLEPI_4_RODNINI } from "./proverka/slepi-4";
 import { TEMI } from "./temi";
 import { BEZ_LINK, GOST, KLUCH_DANNI, KLUCH_NERAZBRAN, KLUCH_NESIGUREN, NACHALO, type Chisla, type KlientKratko, type Kontekst, type Otgovor, type Rezultat } from "./tipove";
@@ -155,12 +157,14 @@ describe("въпросите стигат до вярната тема", () => {
 
   it("корпусът е цял", () => expect(korpus.length + DVUSMISLENI.length).toBe(336));
   it("допустимите ключове съществуват", () => {
-    const vsichki = [...korpus, ...NOVI, ...NOVI_2, ...SLEPI_1, ...SLEPI_1_RODNINI, ...SLEPI_2, ...SLEPI_2_RODNINI, ...SLEPI_3, ...SLEPI_3_RODNINI, ...SLEPI_4, ...SLEPI_4_RODNINI, ...KAPANI, ...VUN, ...DVOIKI.flatMap(([a, ka, b, kb]): Red[] => [[a, ka], [b, kb]])].flatMap(([, l]) => l.split(" "));
+    const vsichki = [...korpus, ...OBUCHENIE_PROBA, ...OBUCHENIE_ZAMKI, ...OSTATATSI, ...NOVI, ...NOVI_2, ...SLEPI_1, ...SLEPI_1_RODNINI, ...SLEPI_2, ...SLEPI_2_RODNINI, ...SLEPI_3, ...SLEPI_3_RODNINI, ...SLEPI_4, ...SLEPI_4_RODNINI, ...KAPANI, ...VUN, ...DVOIKI.flatMap(([a, ka, b, kb]): Red[] => [[a, ka], [b, kb]])].flatMap(([, l]) => l.split(" "));
     nyama(vsichki.filter((x) => !IZVAN_TEMI.includes(x) && !p.temaPoKluch(x)));
   });
   it.each(korpus)("корпус: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each(DVUSMISLENI)("двусмислено: „%s“ (%s) → %s", (x, _, kl) => stiga(x, [kl]));
   it.each([...NOVI, ...NOVI_2])("ново: „%s“", (x, l) => stiga(x, l.split(" ")));
+  it.each(OSTATATSI)("остатък: „%s“", (x, l) => stiga(x, l.split(" ")));
+  it.each([...OBUCHENIE_PROBA, ...OBUCHENIE_ZAMKI])("обучението: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each([...SLEPI_1, ...SLEPI_1_RODNINI, ...SLEPI_2, ...SLEPI_2_RODNINI, ...SLEPI_3, ...SLEPI_3_RODNINI, ...SLEPI_4, ...SLEPI_4_RODNINI])("сляпа проба: „%s“", (x, l) => stiga(x, l.split(" ")));
   it.each(KAPANI)("капан: „%s“", (x, l) => stiga(x, l.split(" ")));
 });
