@@ -8,6 +8,9 @@ import { FIRMA_DANNI } from "@/lib/firma/danni";
 import { DEMO_BRANSHOVE } from "@/lib/site/priziv";
 import { AVTO_OBSHTO, CRM, REZ_KAM } from "@/lib/site/rezultati";
 import { BAZA, CENA_OT_EVRO, CHAT_EIK, CHAT_IMEIL } from "./baza";
+import { PROVERKA_BRANSHOVE2 } from "./baza-branshove2";
+import { PROVERKA_PRAKTICHNI } from "./baza-praktichni";
+import { PROVERKA_VAZRAZHENIYA } from "./baza-vazrazheniya";
 import { napraviDvigatel } from "./dvigatel";
 import { KLUCH_NERAZBRAN, NACHALO, type Buton } from "./tipove";
 
@@ -189,7 +192,7 @@ describe("законите за текста", () => {
     expect(TEKSTOVE.filter((t) => BROI_DNI.test(t.tekst)).map((t) => t.ime)).toEqual(["srok"]);
     expect(nam("srok").otgovor).toContain("Между 2 и 4 седмици");
     expect(nam("srok").otgovor).toContain("7 до 10 дни");
-    expect(nam("srok").otgovor).toContain("до 6 седмици");
+    expect(nam("srok").otgovor).toContain("6 до 10 седмици");
   });
 
   it("докато Ивайло не каже „да“, цена с число няма никъде", () => {
@@ -343,6 +346,9 @@ const PO_NAMERENIE: Record<string, string[]> = {
   da: ["да", "da", "искам", "хайде", "става", "може", "ами да"],
 };
 
+/** Новите намерения носят изреченията си в своите файлове (база v2, 27.12.2026). */
+for (const [t, k] of [...PROVERKA_PRAKTICHNI.po, ...PROVERKA_VAZRAZHENIYA.po, ...PROVERKA_BRANSHOVE2.po]) (PO_NAMERENIE[k] ??= []).push(t);
+
 /** Пробата от 24.12.2026: изречения, които базата бъркаше, преди да я оправим. */
 const PROBA: [string, string | string[]][] = [
   ["какви са таксите", "ceni"],
@@ -494,6 +500,15 @@ const PROVERKA: [string, string | string[]][] = [
   [`звънях на ${SAIT_TEL_DISPLAY} и никой не вдига`, "chakam"], ["звънях ви и никой не вдигна", "chakam"], ["звънях вчера два пъти", "chakam"],
   ["обадих се и никой не вдигна", "chakam"], ["звъннах ви сутринта", "chakam"], ["търсих ви по телефона", "chakam"], ["не вдигнахте", "chakam"],
   [`това ли е номерът ви ${SAIT_TEL_DISPLAY}`, "kontakt"],
+  // база v2, 27.12.2026: фалшивите съвпадения и липсващите думи от пробата, после намеците за отказ
+  ["кога ще видя резултат", X], ["кога ще видя резултати", X], ["колко на месец", "ceni"], ["а колко на месец", "ceni"], ["колко месечно", "ceni"], ["колко месеца отнема", "srok"],
+  ["zdr iskam sait", "sait"], ["dobur den, iskam sait", "sait"], ["какво ще ми препоръчате", "koe-e-za-men"], ["програмата е стара", X], ["програмата ни е стара", X],
+  ["трудно ли се работи с програмата", "sam-li"], ["има ли работа за мен", X], ["тоя глас истински ли е", X], ["истински ли са отзивите", "doverie"],
+  ["какви пари", "ceni"], ["и горе долу за какви пари говорим", "ceni"], ["горе долу", "ceni"], ["горе долу колко време", "srok"],
+  ["искам да се обадя на някого", "chovek"], ["мога ли да се обадя на някой", "chovek"], ["iskam da se obadq na nqkogo", "chovek"],
+  ["стига вече", "otkaz"], ["Стига вече!", "otkaz"], ["стига ми пишете", "otkaz"], ["оставете ме намира", "otkaz"], ["не ви искам", "otkaz"], ["няма да ви ползвам", "otkaz"],
+  ["да спрете", "otkaz"], ["искам да спрете", "otkaz"], ["моля да спрете", "otkaz"], ["stiga ve4e", "otkaz"], ["ne vi iskam", "otkaz"],
+  ...PROVERKA_PRAKTICHNI.proverka, ...PROVERKA_VAZRAZHENIYA.proverka, ...PROVERKA_BRANSHOVE2.proverka,
 ];
 
 /** Същата проверка, обратната страна: това изречение не бива да стига до този отговор. */
@@ -531,6 +546,15 @@ const NE_E: [string, string][] = [
   ["търсих ви в гугъл, но не намерих цени", "chakam"], ["търсих ви в google но не намерих телефон", "chakam"], ["tursih vi v google", "chakam"],
   ["tursih vi v google no ne namerih ceni", "chakam"], ["търсих ви във фейсбук но ви няма", "chakam"], ["търсих ви в интернет, но няма цени", "chakam"],
   ["търсих ви онлайн но не открих телефон", "chakam"], ["търсих ви но не намерих цени на сайта", "chakam"],
+  // база v2: невинните двойници на новите признаци
+  ["стига до 6 седмици ли", "otkaz"], ["стига вече да губя клиенти", "otkaz"], ["стига ми един чатбот", "otkaz"], ["стига ми, пишете ми утре", "otkaz"],
+  ["стига ми да пишете на клиентите", "otkaz"], ["стига толкова ли пари", "otkaz"], ["стига толкова ръчна работа, искам чатбот", "otkaz"],
+  ["оставете ми оферта", "otkaz"], ["оставете ме да помисля къде се намира", "otkaz"], ["как клиентът ме намира", "otkaz"],
+  ["не ви искам парите", "otkaz"], ["не ви искам телефона, искам цена", "otkaz"], ["няма да ви ползвам, ако няма договор", "otkaz"], ["няма да ви ползвам само за сайт", "otkaz"],
+  ["може ли да спрете рекламата ми", "otkaz"], ["искам да спрете да губите запитванията ми", "otkaz"], ["кога можете да спрете агента", "otkaz"],
+  ["колко разговора на месец поема", "ceni"], ["колко на месец запитвания поема агентът", "srok"], ["горе долу колко време", "ceni"],
+  ["агентът може ли да се обади на някого", "chovek"], ["искам да се обадя на някой клиент, а нямам време", "chovek"], ["имате ли работа с аптеки", "doverie"],
+  ...PROVERKA_PRAKTICHNI.neE, ...PROVERKA_VAZRAZHENIYA.neE, ...PROVERKA_BRANSHOVE2.neE,
 ];
 
 /** Същите думи, но за нас: тук новите забрани не бива да пречат. */
@@ -549,6 +573,7 @@ const IZVAN: string[] = [
   // на една буква от признак, но извън темата
   "каква марка е колата", "регистрация на търговска марка", "лайка за чай", "тапи за уши", "фирма за извозване на боклук", "имате ли лиценз",
   "песен за рожден ден", "готвя за празника", "имам", "ъъъ", "рецепта за тиквеник", "коя е най-високата планина", "левски цска", "2+2", "мога ли да имам куче", "утре вали ли",
+  ...PROVERKA_PRAKTICHNI.izvan, ...PROVERKA_VAZRAZHENIYA.izvan, ...PROVERKA_BRANSHOVE2.izvan,
 ];
 
 /** Втората проверка от 24.12.2026 (w4): отказ с други думи, болка на фирмата, която звучи като отказ или оплакване, и плащане с карта. */
@@ -707,3 +732,6 @@ describe("разговори", () => {
     expect(nam("otkaz").butoni.some((b) => b.deistvie?.vid === "zapisvane")).toBe(false);
   });
 });
+
+// извън таблиците: обвивката (umen/popravka.ts) приема тези за поправка, а таблиците държат само изречения, които не са
+it.each(["не ме разбра", "ne me razbra", "не разбра въпроса"])("„%s“ не е „ясно“", (tekst) => expect(pita(tekst).namerenie).toBe(X));

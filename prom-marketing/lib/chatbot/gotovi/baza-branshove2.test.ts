@@ -11,10 +11,12 @@ import { stariTablici, zaetoOt } from "./stari-tablici";
 import { proveriButon, proveriEtiket, proveriTekst } from "./umen/zakoni";
 
 const NOVI = [...(DOP_BRANSHOVE2.vaprosi ?? []), ...(DOP_BRANSHOVE2.branshove ?? []), ...(DOP_BRANSHOVE2.temi ?? [])];
-const VSICHKI = sasDopalneniya(BAZA.namereniya, DOP_BRANSHOVE2);
+// базата, както е без този файл: П14 внесе новите и в нея
+const STARI = BAZA.namereniya.filter((n) => !NOVI.includes(n));
+const VSICHKI = sasDopalneniya(STARI, DOP_BRANSHOVE2);
 const KLUCHOVE = new Set(VSICHKI.map((n) => n.kluch));
 const chat = napraviDvigatel({ ...BAZA, namereniya: VSICHKI });
-const star = napraviDvigatel(BAZA);
+const star = napraviDvigatel({ ...BAZA, namereniya: STARI });
 const T = stariTablici();
 const otg = (tekst: string) => chat.otgovori({ tekst }).namerenie;
 
