@@ -3,13 +3,17 @@
 import { FIRMA_DANNI } from "@/lib/firma/danni";
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { CRM, REZ_KAM } from "@/lib/site/rezultati";
-import { IVAILO, kam, o } from "../blokove";
-import type { Buton, Tema } from "../tipove";
+import { kam, o } from "../blokove";
+import type { Blok, Buton, Tema } from "../tipove";
 
 const gotovOtg = (kluch: string): Buton => kam("Готов отговор за него", kluch);
 const LINK = kam("Линк за среща", "link-sreshta");
+const kazhiMu = (tekst: string): Blok => ({ vid: "gotov", ime: "Кажи му", tekst, kanal: "chat", gotovZaPrashtane: true });
 
-/** „Откога сте“ и „колко души сте“: числа за това в източниците няма, казваме го честно. */
+/** Решение 58 (Ивайло, 27.12.2026): въпрос за закона отива на консултацията, правен съвет не даваме. */
+export const ZA_ZAKONA = kazhiMu("Това ще го обсъдите на консултацията, според това какво ще прави AI при Вас.");
+
+/** „Откога сте“ и „колко души сте“: отговаряме без число за годините и хората (решение 85). */
 const BEZ_CHISLO = ["откога", "от кога", "години", "година", "от колко време", "колко души", "колко хора", "колко човека", "колко служител", "голяма ли", "колко голяма"].map(skelet);
 const pitaZaChislo = (vapros: string): boolean => {
   const s = skelet(vapros);
@@ -37,7 +41,7 @@ export const DANNI_I_DOGOVOR: Tema[] = [
       ),
   },
   {
-    // РЕШ. 58: правен съвет не даваме
+    // Решение 58 (Ивайло, 27.12.2026)
     kluch: "pr-gdpr",
     etiket: "GDPR при клиента",
     grupa: "uslugi",
@@ -50,9 +54,10 @@ export const DANNI_I_DOGOVOR: Tema[] = [
       o(
         [
           "В договора с клиента има клауза за поверителност и лични данни по GDPR. Там пише, че данните са негови.",
-          "Правен съвет не давай. Има ли по-особен случай, запиши го в бележката и ще го обсъдят на консултацията.",
+          "Правен съвет не даваме. По-особен случай запиши в бележката. Пита ли за закона, кажи му:",
+          ZA_ZAKONA,
         ],
-        [kam("Къде стоят данните", "pr-danni"), kam("Законът за AI", "ai-act"), kam("Как записвам клиент", "zapishi-klient"), IVAILO],
+        [kam("Къде стоят данните", "pr-danni"), kam("Законът за AI", "ai-act"), kam("Как записвам клиент", "zapishi-klient"), LINK],
       ),
   },
   {
@@ -74,6 +79,7 @@ export const DANNI_I_DOGOVOR: Tema[] = [
       ),
   },
   {
+    // Решение 85 (Ивайло, 27.12.2026): без числа за години и хора
     kluch: "pr-firma",
     etiket: "Коя е нашата фирма",
     grupa: "uslugi",
@@ -86,12 +92,15 @@ export const DANNI_I_DOGOVOR: Tema[] = [
     otgovor: (_k, _s, vapros) =>
       o(
         [
-          pitaZaChislo(vapros) && `Точно число тук нямам, питай Ивайло. Клиентите ни досега са ${CRM.klienti} (към ${REZ_KAM}).`,
+          pitaZaChislo(vapros) && "Броя на хората не го казвай.",
+          pitaZaChislo(vapros) && kazhiMu(`Българска фирма, ${FIRMA_DANNI.ime}, основател е Ивайло Петев. Работите с истински екип и можете да чуете клиентите им на видео.`),
+          pitaZaChislo(vapros) && `Клиентите ни досега са ${CRM.klienti} (към ${REZ_KAM}).`,
           `Фирмата е ${FIRMA_DANNI.ime}, ЕИК ${FIRMA_DANNI.eik}, със седалище в Русе. Екипът работи от Пловдив, онлайн с фирми от цяла България.`,
-          "Основател и управител е Ивайло Петев. Започнал е в маркетинга, а днес с екипа си строи AI агенти, CRM системи и автоматизации за български фирми. Негова е и платформата petevai.com.",
+          !pitaZaChislo(vapros) &&
+            "Основател и управител е Ивайло Петев. Започнал е в маркетинга, а днес с екипа си строи AI агенти, CRM системи и автоматизации за български фирми. Негова е и платформата petevai.com.",
           "Иска ли клиентът да види с кого си има работа, прати му видео от наш клиент.",
         ],
-        [kam("Видеа от клиенти", "videa-otzivi", true), kam("Примери за работата ни", "primeri-rabota"), kam("Договор и фактура", "kp-dogovor-faktura"), pitaZaChislo(vapros) && IVAILO, kam("Как се представям", "kak-se-predstavyam")],
+        [kam("Видеа от клиенти", "videa-otzivi", true), kam("Примери за работата ни", "primeri-rabota"), kam("Договор и фактура", "kp-dogovor-faktura"), kam("Как се представям", "kak-se-predstavyam")],
       ),
   },
 ];

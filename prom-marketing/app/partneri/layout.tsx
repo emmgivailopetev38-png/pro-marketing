@@ -16,7 +16,7 @@ export const metadata: Metadata = withSocial({
 export default function PartneriLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PageSchema path="/partneri" name="Партньорска програма за маркетинг агенции" description="Работи с нас: препоръчваш клиенти за AI автоматизация и получаваш комисиона." crumb="Партньори" />
+      <PageSchema path="/partneri" name="Партньорска програма за маркетинг агенции" description="Работи с нас: препоръчваш клиенти за AI автоматизация и получаваш комисионна." crumb="Партньори" />
       <div data-v2 className={PM_KLAS}>
         <NavbarV2 light />
         {children}

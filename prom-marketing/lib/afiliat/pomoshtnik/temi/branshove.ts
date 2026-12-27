@@ -2,13 +2,13 @@
    Темите bransh-<id> се правят от KLIENTI_BRANSHOVE; думите и въпросите са в branshove-dumi.ts. */
 
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
+import { evro, MIN_CENA } from "@/lib/site/targovci";
 import { KLIENTI_BRANSHOVE, type KlientBransh } from "@/lib/site/targovci-klienti";
-import { IVAILO, kam, NAPRAVI_PROFIL, o, tochki } from "../blokove";
+import { kam, NAPRAVI_PROFIL, o, tochki } from "../blokove";
 import type { Blok, Buton, Otgovor, Sastoyanie, Tema } from "../tipove";
 import { KAM_OBUCHENIE } from "./obuchenie-bez-firma";
 import { BRANSH_DUMI, DRUGI_DUMI, KASA_DUMI, RESTORANT_DUMI } from "./branshove-dumi";
 
-const PITAI: Buton = { ...IVAILO, glaven: true };
 const SAOBSHTENIE = kam("Съобщение за него", "saobshtenia", true);
 const ZAPOCHVAM = kam("Как започвам", "kak-zapochvam");
 const ZAPISHI = kam("Как записвам клиент", "zapishi-klient");
@@ -76,6 +76,8 @@ function temaZa(b: KlientBransh): Tema {
 }
 
 const PARTIYA = skelet("парти");
+/** „Коя фирма не е подходяща“: тогава неподходящите са първи. */
+const NEPODHODYASHTA = new RegExp(`${skelet("не")} (?:${skelet("е")}|${skelet("са")}) ${skelet("подход")}`);
 
 /** Бутони към браншовете, с които Ивайло съветва да се почне. */
 const DOBRO_NACHALO = ["avtoservizi", "stroitelstvo", "schetovodstvo", "advokati", "krediti"];
@@ -89,7 +91,7 @@ const BEZ_BRANSH = "";
 
 const OBSHTI_ZA_BRANSHA: Tema[] = [
   {
-    // РЕШ. 59
+    // Решение 59 (Ивайло, 27.12.2026)
     kluch: "podhodyashti-firmi",
     etiket: "Кои фирми са подходящи",
     grupa: "tarsene",
@@ -109,15 +111,20 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
       "фирма не е подходяща", "не е подходящ*", "кой не е подходящ", "кои не са подходящи", "целева група", "таргет*", "идеален клиент", "идеалният клиент", "всякакви бизнеси", "всякакви фирми", "всяка фирма ли",
     ],
     bez: ["hubspot", "вече плаща", "месечен таргет", "таргет който", "квота", "и нищо", "друг бранш", "сте правили", "сте работили", "малка фирма съм", "малка фирма сме", "кои фирми не", "списък с фирми", "за партньорите"],
-    otgovor: () =>
-      o(
+    otgovor: (_k, _s, vapros) => {
+      const ne = `Не е подходяща фирма, за която ${evro(MIN_CENA)} са непосилни, или фирма без повтаряща се работа. Не записвай хора без интерес и хора, които търсят работа при нас. Чудиш ли се, прати му линка и той сам ще реши.`;
+      const parvoNe = NEPODHODYASHTA.test(skelet(vapros));
+      return o(
         [
-          "Всяка фирма, в която се върши много ръчна работа: телефон, оферти, записване на часове, документи. Размерът не е пречка, малките фирми също са подходящи.",
+          parvoNe && ne,
+          "Подходяща е всяка фирма, в която се върши много ръчна работа: телефон, оферти, записване на часове, документи. Размерът не е пречка, малките фирми също са подходящи.",
           "Добро начало са сервизи, строители, счетоводители, адвокати, кредитни консултанти и хранителни магазини.",
-          "Може да пишеш и на хора без фирма, за AI обучение. Не записвай хора без интерес и хора, които търсят работа. Избери бранш или го напиши:",
+          !parvoNe && ne,
+          "Може да пишеш и на хора без фирма, за AI обучение. Избери бранш или го напиши:",
         ],
         [...DOBRO_NACHALO.map(branshButon), KAM_OBUCHENIE],
-      ),
+      );
+    },
   },
   {
     // Бранш, който го няма в KLIENTI_BRANSHOVE: казваме общото, без да твърдим опит
@@ -182,13 +189,14 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
       ),
   },
   {
-    // РЕШ. 55
+    // Решения 55 и 87 (Ивайло, 27.12.2026)
     kluch: "obshtina-uchilishte",
     etiket: "Община, училище, сдружение",
     grupa: "tarsene",
     bransh: BEZ_BRANSH,
     tezhest: 2,
     priznaci: [
+      "работите ли с общини", "работите с общини", "работите ли с училища", "общини",
       "обществена поръчка", "обществени поръчки", "участвам в търг", "участие в търг", "търг с вашата",
       "политическ* парти*", "партия!", "партии!", "партията!", "синдикат*",
       "запиша община*", "кмет* иска", "кмет* на село",
@@ -196,13 +204,15 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
     ],
     bez: ["в болница за", "отивам в болница", "аз съм в болница", "най доброто училище", "най доброто училище в", "добро училище за"],
     otgovor: (_k, _s, vapros) =>
-      o(
-        [
-          skelet(vapros).includes(PARTIYA) ? "За партия в условията на програмата не пише нищо. Това го решава Ивайло лично." : "За община, училище или сдружение в условията на програмата не пише нищо. Това го решава Ивайло лично.",
-          "Когато го питаш, напиши кой взема решението там и дали минава през обществена поръчка.",
-        ],
-        [PITAI, kam("Кои фирми са подходящи", "podhodyashti-firmi"), kam("Как записвам клиент", "zapishi-klient")],
-      ),
+      skelet(vapros).includes(PARTIYA)
+        ? o("Не, с партии не работим през програмата.", [kam("Кои фирми са подходящи", "podhodyashti-firmi"), kam("Къде да търся клиенти", "kade-tarsya")])
+        : o(
+            [
+              "Може. Община, училище или сдружение също може да е клиент.",
+              "Напиши в бележката кой взема решението и дали минава през обществена поръчка. Екипът ще прецени дали можем да участваме.",
+            ],
+            [{ ...ZAPISHI, glaven: true }, kam("Кои фирми са подходящи", "podhodyashti-firmi")],
+          ),
   },
 ];
 

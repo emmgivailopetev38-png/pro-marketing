@@ -125,11 +125,11 @@ describe("отговорите", () => {
     for (const k of [GOST, VLYAZAL]) expect(tekst(k)).toContain("въпросът остава в помощника без личните ти данни");
     expect(tekst(GOST)).not.toContain("профила ти");
   });
-  it("фирмен имейл и пари за реклама: само това, което пише в условията", () => {
+  it("фирмен имейл и пари за реклама: разходите са на партньора", () => {
     for (const x of ["ще ми дадете ли фирмен имейл", "поемате ли ми рекламата", "връщате ли ми парите за рекламата"]) {
       const r = p.otgovori({ tekst: x }, NACHALO, VLYAZAL);
       expect(r.tema, x).toBe("reshava-ivailo");
-      expect(tekstNa(r), x).toContain("За фирмен имейл и за пари за реклама в условията не пише нищо");
+      expect(tekstNa(r), x).toContain("Разходите са твои");
     }
   });
   it("„не се вижда при мен“ след въпрос за клиент говори за клиента, иначе за страницата", () => {
@@ -142,10 +142,13 @@ describe("отговорите", () => {
     for (const x of ["не разбрах", "нищо не разбрах"]) expect(tema(x), x).not.toBe("oplakvane");
     expect(tema("не ме разбра")).toBe("oplakvane");
   });
-  it("въпросите без решение пращат при Ивайло с главен бутон", () => {
-    for (const kluch of ["reshava-ivailo", "podpartnyori", "ekskluzivnost", "logo-materiali", "konkurenti", "chovek"]) {
+  it("само материалите и връзката с него пращат при Ивайло с главен бутон", () => {
+    for (const kluch of ["logo-materiali", "chovek"]) {
       const glaven = p.temaPoKluch(kluch)!.otgovor(VLYAZAL, NACHALO, "").butoni.find((b) => b.glaven);
       expect(glaven?.deistvie, kluch).toEqual({ vid: "ivailo" });
+    }
+    for (const kluch of ["reshava-ivailo", "podpartnyori", "ekskluzivnost", "konkurenti", "ezik-angliiski"]) {
+      expect(p.temaPoKluch(kluch)!.otgovor(VLYAZAL, NACHALO, "").butoni.map((b) => b.tekst), kluch).not.toContain("Питай Ивайло");
     }
   });
 });

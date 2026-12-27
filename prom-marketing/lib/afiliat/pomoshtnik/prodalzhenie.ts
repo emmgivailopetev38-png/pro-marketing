@@ -171,7 +171,7 @@ const sashtotoZaBransh: Pravilo = (v) => {
 
 const dogovor: Pravilo = ({ s, L, imaTema }) => {
   if (L === "dogovor-partnyor" && /^(?:a |i )?(?:koga .*(?:prat|podpi|dade|polu4a)|kade e|kade da go vidya)/.test(s))
-    return { otg: o("Подписваме го, когато имаш комисионна за превеждане. За да започнеш, не ти трябва.", [kam("Кога получавам парите", "koga-plashtate"), IVAILO]), tema: L };
+    return { otg: o("Подписваме го при първата ти затворена сделка, преди първото плащане. За да започнеш, не ти трябва.", [kam("Кога получавам парите", "koga-plashtate")]), tema: L };
   const zaKlienta = eVazrazhenie(L) || L === "vazrazhenia" || L === "klient-pita-cena" || !!L?.startsWith("klient-iska-");
   return zaKlienta && /^(?:a |i )?dogovor(?:at)?(?: ima li| 6te ima li| pravite li)?$/.test(s) && imaTema("kp-dogovor-faktura") ? { kam: "kp-dogovor-faktura" } : null;
 };

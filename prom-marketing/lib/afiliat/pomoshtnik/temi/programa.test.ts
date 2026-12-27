@@ -90,9 +90,12 @@ describe("отговорите за програмата", () => {
       proveriOtgovor(x, x.otgovor(k, NACHALO, ""));
     }
   });
-  it("въпросите без решение водят към Ивайло с главен бутон", () => {
-    for (const kluch of ["darzhaven-sluzhitel", "pod-18", "dvama-edin-profil", "dokument-partnyor", "otkazvane"])
-      expect(pomoshtnik.temaPoKluch(kluch)!.otgovor(VLYAZAL, NACHALO, "").butoni.find((b) => b.glaven)?.deistvie, kluch).toEqual({ vid: "ivailo" });
+  it("след решенията на Ивайло само агенциите, изтриването и спреният профил водят към него", () => {
+    const glaven = (kluch: string) => pomoshtnik.temaPoKluch(kluch)!.otgovor(VLYAZAL, NACHALO, "").butoni.find((b) => b.glaven)?.deistvie;
+    for (const kluch of ["darzhaven-sluzhitel", "pod-18", "dvama-edin-profil", "dokument-partnyor", "kade-rabotite", "dogovor-partnyor"])
+      expect(pomoshtnik.temaPoKluch(kluch)!.otgovor(VLYAZAL, NACHALO, "").butoni.some((b) => b.deistvie?.vid === "ivailo"), kluch).toBe(false);
+    expect(glaven("preprodazhba")).toEqual({ vid: "ivailo" });
+    for (const kluch of ["otkazvane", "spryan-profil"]) expect(glaven(kluch), kluch).toMatchObject({ vid: "vrazka", adres: expect.stringContaining("viber:") });
   });
   it("първи стъпки: гост, нов и човек с клиенти виждат различно", () => {
     const x = pomoshtnik.temaPoKluch("parvi-stapki")!;
@@ -117,10 +120,11 @@ describe("поправките от 27.12.2026", () => {
         const x = pomoshtnik.temaPoKluch(kluch)!;
         proveriOtgovor(x, x.otgovor(k, NACHALO, vapros));
       }
-    expect(naVapros("koga-zvanite", "работите ли по празниците")).toContain("За официалните празници в условията не пише нищо");
+    expect(naVapros("koga-zvanite", "работите ли по празниците")).toContain("На официални празници не звъним");
     expect(naVapros("koga-zvanite", "кога ще му звъннете")).not.toContain("празници");
-    for (const v of ["живея в Германия мога ли да участвам", "аз съм в Англия става ли", "от чужбина мога ли да търся клиенти", "немска сметка става ли"]) expect(naVapros("kade-rabotite", v), v).toContain("живее в чужбина, за чужда сметка");
-    for (const v of ["мога ли да запиша клиент от Германия", "познат в Англия с фирма мога ли", "в кои градове работите"]) expect(naVapros("kade-rabotite", v), v).toContain("Работим с фирми от цяла България");
+    for (const v of ["живея в Германия мога ли да участвам", "аз съм в Англия става ли", "от чужбина мога ли да търся клиенти", "немска сметка става ли"]) expect(naVapros("kade-rabotite", v), v).toContain("на сметка на твое име");
+    for (const v of ["мога ли да запиша клиент от Германия", "познат в Англия с фирма мога ли", "продавам на румънци"]) expect(naVapros("kade-rabotite", v), v).toContain("клиентът може да е от чужбина");
+    expect(naVapros("kade-rabotite", "в кои градове работите")).toContain("Работим с фирми от цяла България");
     expect(naVapros("registracia", "чакам смс")).toContain("Код или SMS не се праща");
     expect(naVapros("kak-raboti", "видях обява, че плащате на хора. вярно ли е?")).toContain("Да, вярно е.");
   });

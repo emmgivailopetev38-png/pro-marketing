@@ -156,12 +156,10 @@ describe("отговорите", () => {
     expect(sled("kade-tarsya", "дай пример").blokove.some((b) => b.vid === "gotov")).toBe(true);
     expect(tekstNa(sled("bransh-restoranti", "имате ли демо"))).toContain("за ресторант още няма");
   });
-  it("снимките на отзиви не се пращат в група без Ивайло", () => {
-    for (const kl of ["snimki-otzivi", "snimka-kam-posta"]) {
-      const x = p.temaPoKluch(kl)!.otgovor(VLYAZAL, NACHALO, "");
-      expect(tekstNa(x), kl).toContain("в личен чат");
-      expect(x.butoni.some((b) => b.deistvie?.vid === "ivailo"), kl).toBe(true);
-    }
+  it("снимките на отзиви остават за личен чат, а за собствена картинка се пита Ивайло", () => {
+    const otg = (kl: string) => p.temaPoKluch(kl)!.otgovor(VLYAZAL, NACHALO, "");
+    for (const kl of ["snimki-otzivi", "snimka-kam-posta", "tekst-za-mrezhite"]) expect(tekstNa(otg(kl)), kl).toContain("за личен чат");
+    expect(otg("snimka-kam-posta").butoni.some((b) => b.deistvie?.vid === "ivailo")).toBe(true);
   });
   it("помни бранша", () => {
     const r = p.temaPoKluch("sa-poznat")!.otgovor(VLYAZAL, { ...NACHALO, bransh: "hoteli" }, "");

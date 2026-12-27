@@ -128,14 +128,14 @@ describe("отговорите за парите", () => {
     expect(chete(smetni("5000 лева или 3000 евро"))).toBe("Напиши ми сумата само в евро и ще я сметна.");
     expect(chete(smetni("5000 лева колко е в евро"))).toContain(evro(255.65));
   });
-  it("фактурата носи данните на фирмата и не иска потвърждение", () => {
+  it("фактурата носи данните на фирмата и се издава след потвърдена сума", () => {
     const tekst = chete(pomoshtnik.temaPoKluch("faktura-firma")!.otgovor(GOST, NACHALO, ""));
     expect(tekst).toContain(FIRMA_DANNI.eik);
     expect(tekst).toContain(FIRMA_DANNI.dds);
-    expect(tekst).not.toContain("потвърди");
+    expect(tekst).toContain("след като Ивайло потвърди сумата");
   });
   it("месечното от таксата се вижда и с числа", () => expect(chete(pomoshtnik.temaPoKluch("kolko-poluchavam")!.otgovor(VLYAZAL, NACHALO, ""))).toContain(evro(180)));
-  it("друг процент: казва кой е по условията", () => expect(chete(smetni("15 процента от 3900"))).toContain("По условията процентът е 10 %"));
+  it("друг процент: казва кой е по условията", () => expect(chete(smetni("15 процента от 3900"))).toContain("Условията са еднакви за всички: 10 %"));
 
   it("продълженията на сметката", () => {
     expect(chete(smetni("a za 5"))).toContain(evro(1300));

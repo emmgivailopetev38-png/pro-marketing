@@ -397,7 +397,7 @@ describe("личното на партньора излиза и в нишкат
 describe("мрежата не пречи на останалото", () => {
   const sled = (kluch: string, x: string) => p.otgovori({ tekst: x }, p.otgovori({ kam: kluch }, NACHALO, VLYAZAL).sastoyanie, VLYAZAL);
   it.each([
-    // за обученията процент в условията няма, затова и тук няма сметка
+    // за обученията процентът е същият (решение 3 на Ивайло от 27.12.2026), но сметка по сума тук няма
     ["obuchenie-cena", "колко взимам от 3900", "akademia"],
     ["obuchenie-cena", "колко взимам аз", "akademia"],
     ["obuchenie-bez-firma", "а за фирма колко струва", "obuchenie-cena"],
@@ -434,7 +434,8 @@ describe("въпросите за човека не отиват при фирм
       for (const [x, kluch] of REPLIKI) {
         const r = posleden(k, `> ${predi}`, x);
         expect(`${x} → ${r.tema}`).toBe(`${x} → ${kluch}`);
-        expect(vsichko(r)).not.toMatch(/€|10 %/);
+        // решение 3 (27.12.2026): процентът на партньора за обученията се казва, сума в евро и сметка за фирми не
+        expect(vsichko(r).replace("10 % от платената сума без ДДС", "")).not.toMatch(/€|10 %/);
       }
   });
   it("и след „моите пари“ комисионната „за него“ не е тази за фирмите", () => expect(posleden(VLYAZAL, "> obuchenie-poznat", "моите пари", "колко ми плащате за него").tema).toBe("akademia"));

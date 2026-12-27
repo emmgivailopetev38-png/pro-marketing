@@ -213,9 +213,10 @@ describe("отговорите за клиентите", () => {
   it("без клиенти води към записването", () => {
     expect(otg("moite-klienti", NYAMA).butoni.find((b) => b.glaven)?.deistvie).toEqual({ vid: "stranica", adres: "/afiliat/zapishi" });
   });
-  it("въпросите без правило в условията имат „Питай Ивайло“", () => {
-    for (const kluch of ["kaza-che-e-ot-men", "dvama-edin-klient", "preporachah-predi", "sebe-si", "na-sreshtata", "klient-ne-vdiga", "dublikat", "klient-iska-ivailo", "klient-varna-se", "klient-nedovolen", "preporaka-ot-klienta", "sled-prodazhba", "vizhdam-oferta", "moi-klienti-ot-rabotata", "prehvarlyane-klient", "ot-koi-nomer", "sreshta-vlizane", "sreshta-chasove"])
-      expect(otg(kluch, VLYAZAL).butoni.some((b) => b.deistvie?.vid === "ivailo"), kluch).toBe(true);
+  it("бутон към Ивайло (въпрос или Viber) стои само където решението от 27.12.2026 праща при него", () => {
+    const ima = (kluch: string) => otg(kluch, VLYAZAL).butoni.some((b) => b.deistvie?.vid === "ivailo" || (b.deistvie?.vid === "vrazka" && b.deistvie.adres === TARGOVCI_VIBER));
+    for (const kluch of ["kaza-che-e-ot-men", "dvama-edin-klient", "klient-ne-vdiga", "dublikat", "klient-varna-se", "klient-nedovolen", "sled-prodazhba", "prehvarlyane-klient", "sreshta-vlizane"]) expect(ima(kluch), kluch).toBe(true);
+    for (const kluch of ["preporachah-predi", "sebe-si", "na-sreshtata", "klient-iska-ivailo", "preporaka-ot-klienta", "vizhdam-oferta", "moi-klienti-ot-rabotata", "ot-koi-nomer", "sreshta-chasove"]) expect(ima(kluch), kluch).toBe(false);
   });
   it("върналият се клиент: гостът влиза в профила си, не си прави нов", () => {
     expect(otg("klient-varna-se", GOST).butoni.find((b) => b.glaven)?.deistvie).toEqual({ vid: "stranica", adres: "/afiliat/vhod" });

@@ -30,7 +30,7 @@ const NE_ZA_NEGO: [RegExp, string][] = [
 const TOY_PLASHTA = /^(?!.*(?:^| )(?:mi|az|men|vi|pla6tam|platya)(?: |$)).*(?:^| )(?:pla6ta|pla6tat|pla6taneto|plati|platyat|plate\w*)(?: |$)/;
 const SAIT = /(?:^| )(?:napravi\w*|prav(?:i|ite|im|at)|izrabot\w*|struva|iska|trabva\w*|tryabva\w*) .*sa[iy]t(?: |$)|(?:^| )sa[iy]t (?:za (?:nego|neya|tyah|4oveka)|(?:mu|y|i|im) (?:prav|naprav|iska))/;
 const KARTA: [RegExp, string][] = [
-  // парите за партньора: процент за обученията в условията няма, това го казва Академията
+  // парите за партньора: 10 % от платената сума без ДДС (решение 3 от 27.12.2026), казва го темата akademia
   [/(?:^| )(?:komision\w*|procent\w*|(?:kolko|6te|li) (?:6te )?(?:vz[ie]m\w*|polu4a(?:vam)?|izkarva\w*))(?: |$)|(?:^| )kolko (?:(?:e |sa )?za men|(?:6te )?mi (?:6te )?(?:pla6ta\w*|plat\w*|dava\w*))(?: |$)/, "akademia"],
   // сайтът, както и демото, е за фирми; „през вашия сайт“ е друго
   [SAIT, KLUCH_BEZ_DEMO],

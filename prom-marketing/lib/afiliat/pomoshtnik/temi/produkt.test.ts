@@ -79,14 +79,15 @@ describe("въпросите за продукта се познават", () =>
 });
 
 describe("отговорите", () => {
-  it("за годините и хората във фирмата няма измислено число", () => {
+  it("за годините и хората във фирмата няма измислено число (решение 85)", () => {
     for (const x of ["откога съществува фирмата", "колко души сте в екипа", "ot koga ste"]) {
       const r = pitai(x);
       expect(r.tema, x).toBe("pr-firma");
-      expect(tekstNa(r.blokove), x).toContain("Точно число тук нямам");
-      expect(r.butoni.some((b) => b.deistvie?.vid === "ivailo"), x).toBe(true);
+      expect(tekstNa(r.blokove), x).toContain("Работите с истински екип");
+      expect(tekstNa(r.blokove), x).not.toMatch(/\d+ (години|души|човека)|питай Ивайло/);
+      expect(r.butoni.some((b) => b.deistvie?.vid === "ivailo"), x).toBe(false);
     }
-    expect(tekstNa(pitai("кой е Ивайло Петев").blokove)).not.toContain("Точно число");
+    expect(tekstNa(pitai("кой е Ивайло Петев").blokove)).not.toContain("Работите с истински екип");
   });
   it("гласовият агент се чува от публичната страница, номер за проба няма", () => {
     for (const x of ["къде да чуе гласовия агент", "агента как звучи може ли да го чуя"]) {

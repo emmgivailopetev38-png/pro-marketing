@@ -119,13 +119,14 @@ export function smetachka(k: Kontekst, vapros: string): Otgovor {
         ...(r.ili || (s.length === 1 && s[0].poProcent.length === 1) ? [] : [red("Общо", evro(obshto))]),
       ];
 
+  // Решение 75 (Ивайло, 27.12.2026)
   const drugProcent = r.procent !== null && r.procent / 100 !== KOMISIONA && !iskaVisokiya;
   return o(
     [
       evroRed && (ddsVUvoda || !edna || podMinimuma) && `${evroRed}.`,
       !ddsVUvoda && sDdsRed(r.grupi),
       podMinimuma && `Под ${evro(MIN_CENA)} не продаваме, затова смятам от ${evro(MIN_CENA)}.`,
-      drugProcent && `По условията процентът е ${OSNOVEN}, а от ${PRAG_POVISHENA}-ата затворена сделка ${VISOK}. Смятам с тях.`,
+      drugProcent && `Условията са еднакви за всички: ${OSNOVEN}, а от ${PRAG_POVISHENA}-ата затворена сделка ${VISOK}. Смятам с тях.`,
       uvod,
       chisla(redove),
       [
