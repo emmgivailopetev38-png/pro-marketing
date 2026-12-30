@@ -32,7 +32,7 @@ export const SASEDI: Record<string, string> = {
   izvestia: "imeil prati-vmesto-men",
   "kade-rabotite": "ezik-angliiski faktura-firma",
   "kade-tarsya": "sa-poznat",
-  "kak-raboti": "samo-pisane stara-obyava",
+  "kak-raboti": "samo-pisane stara-obyava kp-za-kakvo",
   "kak-raboti-linkat": "klikove",
   "kak-se-predstavyam": "dogovor-partnyor",
   "kak-se-ucha": "nyamam-opit registracia",

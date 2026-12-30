@@ -10,6 +10,7 @@ import { bezKontakti } from "@/lib/chatbot/gotovi/kontakt";
 import { klasirai, podgotvi, SIGURNO, type Kandidat } from "@/lib/chatbot/gotovi/razpoznai";
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { IVAILO, kam, NAPRAVI_PROFIL, o, stranica, t } from "./blokove";
+import { izvadiChernova, KLUCH_PROVERKA } from "./chernova";
 import { imaEgn, imaKontakt, imaSmetka } from "./danni";
 import { BARZI_GOST, BARZI_NOV, BARZI_S_KLIENTI, chestiteParvi, emodzhi, katoNamerenie, NAI_MNOGO_BUTONI, sVtori, type Barz } from "./dvigatel-obshto";
 import { nameriDopalnenie, tochnoDopalnenie } from "./dopalnenia";
@@ -284,6 +285,16 @@ export function napraviPomoshtnik(temi: Tema[]) {
   const eBransh = (tekst: string): boolean => klasirai(tekst, zaBranshove).some((q) => q.tochki >= SIGURNO);
   const sZnak = (s: Sastoyanie, bezFirma: boolean): Sastoyanie => (!!s.bezFirma === bezFirma ? s : sledvashto(s, s.posledno, { predlozheno: s.predlozheno, pak: s.pak, nerazbrani: s.nerazbrani, bezFirma: bezFirma || undefined }));
 
+  /** Поставена чернова на съобщение: проверяваме я, вместо да търсим тема по думите в нея. Чужд телефон или имейл в нея спира преди това. */
+  function naChernova(napisano: string, s: Sastoyanie, k: Kontekst): Rezultat | null {
+    const x = poKluch.get(KLUCH_PROVERKA);
+    const zaProverka = napisano.slice(0, NAI_DALAG_ZA_KONTAKT);
+    if (!x || imaSmetka(zaProverka) || imaEgn(zaProverka)) return null;
+    const vapros = napisano.slice(0, NAI_DALAG_VAPROS);
+    if (!izvadiChernova(vapros, s.posledno)) return null;
+    return imaKontakt(zaProverka) ? rezultat(KLUCH_DANNI, danniOtgovor(k), sledvashto(s, KLUCH_DANNI)) : otTema(x, s, k, vapros, SIGURNO, [], true);
+  }
+
   function otgovori(vhod: Vhod, s: Sastoyanie, k: Kontekst, dop: Dopalnenie[] = []): Rezultat {
     if ("kam" in vhod) {
       const x = poKluch.get(vhod.kam);
@@ -294,6 +305,8 @@ export function napraviPomoshtnik(temi: Tema[]) {
       // бутон към тема за фирми сваля знака: казваме го, за да не остане мълчаливо
       return s.bezFirma ? { ...r, blokove: [t("Това вече е за фирма:"), ...r.blokove] } : r;
     }
+    const chernova = naChernova(vhod.tekst, s, k);
+    if (chernova) return chernova;
     const tekst = izpravi(vhod.tekst.slice(0, NAI_DALAG_VAPROS));
     const sk = skelet(tekst);
     // след въпрос за своите пари голото „без фирма“ е отговорът на партньора за самия него

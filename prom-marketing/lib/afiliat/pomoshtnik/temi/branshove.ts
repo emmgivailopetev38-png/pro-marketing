@@ -8,6 +8,7 @@ import { PATYAT_BIZNESI } from "@/lib/afiliat/biznesi";
 import { kam, NAPRAVI_PROFIL, o, stranica, tochki } from "../blokove";
 import type { Blok, Buton, Otgovor, Sastoyanie, Tema } from "../tipove";
 import { KAM_OBUCHENIE } from "./obuchenie-bez-firma";
+import { parvoZa } from "./kopirait";
 import { BRANSH_DUMI, DRUGI_DUMI, KASA_DUMI, RESTORANT_DUMI } from "./branshove-dumi";
 
 const SAOBSHTENIE = kam("Съобщение за него", "saobshtenia", true);
@@ -68,6 +69,7 @@ function temaZa(b: KlientBransh): Tema {
         [
           `${b.emoji} ${b.ime}. ${OPIT[b.nie]}`,
           tochki([`Тежи им: ${b.boli}`, `Предложи: ${b.predlagash}`, `Питай: „${d.vapros}“`]),
+          parvoZa(b.id, k),
           tochnoDemo(b, vapros),
           demoBlok(b),
         ],

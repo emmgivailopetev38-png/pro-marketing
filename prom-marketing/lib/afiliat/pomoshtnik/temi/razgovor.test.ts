@@ -4,6 +4,7 @@ import { ANALIZ, evro, MIN_CENA } from "@/lib/site/targovci";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 import { BEZ_LINK, GOST, NACHALO, pomoshtnik, type Kontekst, type Otgovor } from "../index";
 import { RAZGOVOR } from "./razgovor";
+import { RAZGOVOR_CHAT } from "./razgovor-chat";
 import { RAZGOVOR_KP } from "./razgovor-kp";
 import { RAZGOVOR_NOVI } from "./razgovor-novi";
 import { VAPROS_BRANSH } from "./razgovor-pomni";
@@ -75,8 +76,8 @@ describe("какво да кажа", () => {
   });
 
   it("всяка обща тема има поне 6 изречения", () => {
-    // новите са в razgovor-novi.test.ts
-    const drugade = new Set([...RAZGOVOR_KP, ...RAZGOVOR_NOVI].map((x) => x.kluch));
+    // новите са в razgovor-novi.test.ts, първите отговори в чата са в kopirait.test.ts
+    const drugade = new Set([...RAZGOVOR_KP, ...RAZGOVOR_NOVI, ...RAZGOVOR_CHAT].map((x) => x.kluch));
     for (const x of RAZGOVOR.filter((y) => !drugade.has(y.kluch))) expect(POZNAVA[x.kluch]?.length ?? 0, x.kluch).toBeGreaterThanOrEqual(6);
   });
 });

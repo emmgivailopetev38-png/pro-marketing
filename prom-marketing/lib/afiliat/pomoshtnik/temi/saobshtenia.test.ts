@@ -11,6 +11,8 @@ const VLYAZAL: Kontekst = { vlyazal: true, ime: "Мария", imeCyalo: "Мар�
 const HORA: Kontekst[] = [GOST, VLYAZAL, { ...VLYAZAL, chisla: null }];
 
 const POZNAVA: Record<string, string[]> = {
+  "kak-pisha-yasno": ["как да напиша съобщение", "как да пиша по-ясно", "не им е ясно", "хората не разбират", "не ме разбират", "по-хубаво съобщение", "копирайтинг", "как се пише първо съобщение", "какво да има в съобщението", "kak da pisha po qsno", "ne im e qsno", "horata ne razbirat", "kopiraiting"],
+  "proveri-saobshtenie": ["провери ми съобщението", "ясен ли е текстът", "този текст разбираем ли е", "добро ли е това съобщение", "виж това съобщение", "proveri mi saobshtenieto", "yasen li e tekstat", "dobro li e tova saobshtenie"],
   saobshtenia: ["Дай ми съобщение за Viber", "какво да му напиша", "готово съобщение до собственик", "napishi mi saobshtenie za viber", "daj tekst za whatsapp", "дай нещо кратко", "кво да му пиша", "имаш ли готови текстове", "дай ми саобщение", "съобщения"],
   "sa-poznat": ["искам да пиша на познат с фирма дай нещо", "съобщение за познат", "daj saobshtenie za poznat", "за познат", "какво да напиша на приятел с фирма", "текст за познати", "дай съобшение за познат", "имам познат с фирма какво да му пратя"],
   "sa-sled-razgovor": ["говорих с него", "говорих с нея", "говорихме", "говорих с него по телефона дай какво да му пратя след това", "съобщение след разговор", "след разговор", "sled razgovor kakvo da napisha", "говорих със собственик какво да му напиша", "saobshtenie sled razgovor", "след разгвор какво да пратя"],
@@ -82,7 +84,7 @@ describe("капаните", () => {
 });
 
 /** Първото съобщение и първото писмо са само въпрос. */
-const BEZ_LINK_V_TEKSTA = ["sa-vapros", "imeil"];
+const BEZ_LINK_V_TEKSTA = ["sa-vapros", "imeil", "kak-pisha-yasno"];
 
 describe("отговорите", () => {
   const BRANSHOVE = [null, "hoteli", "krasota", "krediti", "magazini", "fitnes"];
@@ -115,7 +117,7 @@ describe("отговорите", () => {
         if (b.vid !== "gotov") continue;
         if (BEZ_LINK_V_TEKSTA.includes(x.kluch)) {
           expect(b.tekst, x.kluch).not.toMatch(/https?:|promarketing\.pw|тук идва твоят линк/);
-          expect(b.tekst, x.kluch).toMatch(/презентация\?/);
+          expect(b.tekst, x.kluch).toMatch(x.kluch === "kak-pisha-yasno" ? /консултация за AI автоматизации във Вашата фирма\?$/ : /презентация\?/);
           continue;
         }
         expect(b.gotovZaPrashtane, x.kluch).toBe(k.vlyazal);
