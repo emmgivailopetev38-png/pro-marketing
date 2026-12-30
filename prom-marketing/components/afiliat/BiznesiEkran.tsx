@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { GRUPI, KAMERI, PARVO_SAOBSHTENIE, PRIZNACI_BIZNES, SAOBSHTENIA_KAMERI, SLED_DA, branshoveOt } from "@/lib/afiliat/biznesi";
+import { GRUPI, KAMERI, PARVO_SAOBSHTENIE, PRAVILA_YASNO, PRIZNACI_BIZNES, SAOBSHTENIA_KAMERI, SLED_DA, branshoveOt } from "@/lib/afiliat/biznesi";
 import { linkZa, sLink, type Gotov } from "@/lib/afiliat/tekstove";
 import type { KlientBransh } from "@/lib/site/targovci-klienti";
 import { Karta, Podzaglavie } from "./Rama";
 import { SpodeliTekst, VzemiLink } from "./Spodeli";
 
-/* „Кои бизнеси да търсиш“ (30.12.2026): признаците, браншовете с готови съобщения и AI на камерите. */
+/* „Кои бизнеси да търсиш“ (30.12.2026): признаците, AI на камерите, как се пише ясно и браншовете с готови съобщения. */
 
 const TEKST = "whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--v2-muted)]";
 const ETIKET = "text-[13.5px] font-semibold text-[var(--v2-muted)]";
@@ -85,6 +85,9 @@ export function BiznesiEkran({ d }: { d: BiznesiDanni }) {
         <a href="#kameri" className={CHIP}>
           {KAMERI.zaglavie}
         </a>
+        <a href="#yasno" className={CHIP}>
+          ✍️ Как пишеш ясно
+        </a>
         {GRUPI.map((g) => (
           <a key={g.nie} href={`#grupa-${g.nie}`} className={CHIP}>
             {g.zaglavie}
@@ -130,6 +133,21 @@ export function BiznesiEkran({ d }: { d: BiznesiDanni }) {
           </Karta>
         ))}
       </div>
+
+      <Podzaglavie id="yasno">✍️ Как пишеш ясно</Podzaglavie>
+      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed">Готовите съобщения долу са подредени така. Пишеш ли свое, дръж същия ред, за да разбере човекът за какво му пишеш.</p>
+      <ul className="grid max-w-[70ch] list-disc gap-2 pl-5 text-[15px] leading-relaxed">
+        {PRAVILA_YASNO.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <p className="mt-4 max-w-[70ch] text-[15px] leading-relaxed">
+        Попита ли „за какво става въпрос“ или каже, че вече ползва AI, готовият отговор е в{" "}
+        <Link href="/afiliat/skript#ako-kazhe" className="font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4">
+          „Скрипт за чат“, в „Ако каже…“
+        </Link>
+        .
+      </p>
 
       {GRUPI.map((g) => (
         <section key={g.nie}>

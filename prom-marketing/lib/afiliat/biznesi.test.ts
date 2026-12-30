@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 import { GRUPI, KAMERI, PARVO_SAOBSHTENIE, PRIZNACI_BIZNES, SAOBSHTENIA_KAMERI, SLED_DA, VAPROS_TI, VAPROS_VIE, branshoveOt } from "./biznesi";
-import { VIBER_NAI_DALAG } from "./link";
+import { PARTNYOR_RED, PARVO_NAI_DALAG } from "./tekstove";
 
 const parvi = Object.entries(PARVO_SAOBSHTENIE);
 const [sobstvenik, poznat, sledDa, post] = SAOBSHTENIA_KAMERI;
@@ -16,14 +16,19 @@ describe("браншовете", () => {
     expect(Object.keys(PARVO_SAOBSHTENIE).sort()).toEqual(KLIENTI_BRANSHOVE.map((b) => b.id).sort());
     expect(new Set(parvi.map(([, t]) => t)).size).toBe(parvi.length);
   });
-  it.each(parvi)("%s: на „Вие“, без линк и цена, свършва с въпроса, влиза във Viber", (_id, t) => {
+  it.each(parvi)("%s: на „Вие“, без линк и цена, казва кои са и за какво е консултацията", (_id, t) => {
     bezLink(t);
     chisto(t);
     expect(t.endsWith(VAPROS_VIE)).toBe(true);
     expect(t.match(/\?/g)).toHaveLength(1);
-    expect(t).toContain("Партньор съм на Pro Marketing");
+    expect(t).toMatch(/^Здравейте! /);
+    // Кои са Pro Marketing стои в отделно изречение, преди това какво правят
+    expect(t).toContain(` ${PARTNYOR_RED} `);
     expect(t).not.toMatch(/(?<!\p{L})(?:ти|теб|твоят?а?|твоите)(?!\p{L})/iu);
-    expect(t.length).toBeLessThanOrEqual(VIBER_NAI_DALAG);
+    expect(t.length).toBeLessThanOrEqual(PARVO_NAI_DALAG);
+    // Четири изречения: денят му, кои са, какво правят, въпросът
+    expect(t.replace(/^Здравейте! /, "").match(/[.!?](?=\s|$)/g)).toHaveLength(4);
+    expect(t).not.toMatch(/оптимизир|дигитализ|трансформ|иновативн|CRM/iu);
   });
   it("групите показват всеки бранш веднъж, първо тези с клиенти", () => {
     expect(GRUPI.map((g) => g.nie)).toEqual(["klient", "demo", "podhodyasht"]);
@@ -54,7 +59,8 @@ describe("камерите", () => {
   it("първите две питат без линк", () => {
     for (const g of [sobstvenik, poznat]) {
       bezLink(g.tekst);
-      expect(g.tekst.length, g.id).toBeLessThanOrEqual(VIBER_NAI_DALAG);
+      expect(g.tekst.length, g.id).toBeLessThanOrEqual(PARVO_NAI_DALAG);
+      expect(g.tekst, g.id).toContain(PARTNYOR_RED);
       // касата и рафтовете са само за магазин, а тези отиват и до друг обект
       expect(g.tekst).not.toMatch(/касата|рафт/);
     }

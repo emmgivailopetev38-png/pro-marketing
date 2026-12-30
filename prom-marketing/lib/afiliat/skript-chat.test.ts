@@ -23,7 +23,7 @@ describe("текстовете на скрипта", () => {
   it("осем стъпки, id-тата не се повтарят", () => {
     expect(STAPKI.map((s) => s.id)).toEqual(["nachalo", "otkrivane", "situacia", "cel", "reshenie", "chas", "zapis", "sled"]);
     expect(new Set(VSICHKI.map((s) => s.id)).size).toBe(VSICHKI.length);
-    expect(AKO_KAZHE).toHaveLength(5);
+    expect(AKO_KAZHE.map((s) => s.id)).toEqual(["za-kakvo", "veche-polzvam-ai", "plashtam-na-ai", "kakvo-se-iska", "pismeno", "cena", "informacia", "vreme", "po-kasno", "pomislya", "ne-me-interesuva"]);
     expect(STAPKI.flatMap((s) => s.poleta.map((p) => p.kluch)).sort()).toEqual(["cel", "deynost", "problem", "reshava", "sega"]);
   });
 
@@ -111,7 +111,17 @@ describe("сглобяването", () => {
     expect(nameri("cena").ti).toBe(`${CENA_OTGOVOR.ti} Да ти запазя ли час за безплатната консултация?`);
     const tema = JSON.stringify(pomoshtnik.otgovori({ kam: "klient-pita-cena" }, NACHALO, GOST).blokove);
     expect(tema).toContain(CENA_OTGOVOR.vie);
-    expect(tema).toContain(AKO_KAZHE[0].ukazanie);
+    expect(tema).toContain(nameri("cena").ukazanie);
+  });
+  /* Ивайло, 30.12.2026: „на хората не става ясно“. На „за какво става въпрос“ се казва кои са и какво е консултацията. */
+  it("„за какво става въпрос“: казва AI автоматизации, кои са Pro Marketing и какво става на консултацията", () => {
+    for (const t of [nameri("za-kakvo").vie, nameri("za-kakvo").ti]) {
+      expect(t).toContain("AI автоматизации");
+      expect(t).toContain("българската фирма Pro Marketing");
+      expect(t).toContain("На безплатната консултация");
+    }
+    // Никой отговор не обяснява с думите, от които хората се объркаха
+    expect(JSON.stringify(AKO_KAZHE)).not.toMatch(/оптимизир|дигитализ|трансформ|иновативн|решени[ея] за бизнеса/iu);
   });
   it("усеща отговор, писан от името на човека", () => {
     expect(oshteOtNego("всичко минава през мен")).toBe(true);
