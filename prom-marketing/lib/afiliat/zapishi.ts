@@ -21,9 +21,11 @@ export interface NovKlient {
   deynost: string | null;
   belezhka: string;
   govoriliNa: string;
+  /** Бързото записване: часът се записва веднага след това, затова „звънни му днес“ не тръгва, а се връща като `izvesti`. */
+  sledvaChas?: boolean;
 }
 
-export type ZapisRezultat = { ok: true; sastoyanie: "priet" | "dublikat" } | { ok: false; greshka: string };
+export type ZapisRezultat = { ok: true; sastoyanie: "priet" | "dublikat"; /** редът в „Моите клиенти“; null, ако не се е записал */ id: string | null; /** само при `sledvaChas`: известието до екипа, ако часът не мине */ izvesti?: () => Promise<void> } | { ok: false; greshka: string };
 
 const NE_MINA = "Записът не мина. Опитай пак след малко.";
 const dataBg = (iso: string) => iso.split("-").reverse().join(".");
@@ -58,13 +60,13 @@ export async function zapishiKlient(a: Afiliat, d: NovKlient): Promise<ZapisRezu
   };
 
   const dublikat = async (contactId: string): Promise<ZapisRezultat> => {
-    const { error } = await sb.from("afiliat_klienti").insert({ ...red, contact_id: contactId, sastoyanie: "dublikat" });
+    const { data, error } = await sb.from("afiliat_klienti").insert({ ...red, contact_id: contactId, sastoyanie: "dublikat" }).select("id").single();
     if (error) {
       console.error("[afiliat] дубликатът:", error.message);
       return { ok: false, greshka: NE_MINA };
     }
     await tgPreporaka(a, { vid: "dublikat", ime: d.ime, telefon: d.telefon, firma: d.firma, grad: d.grad, belezhka: d.belezhka, contactId });
-    return { ok: true, sastoyanie: "dublikat" };
+    return { ok: true, sastoyanie: "dublikat", id: (data as { id: string } | null)?.id ?? null };
   };
 
   let zavaren: NameremDublikat | null;
@@ -89,9 +91,12 @@ export async function zapishiKlient(a: Afiliat, d: NovKlient): Promise<ZapisRezu
   const r = rodeno as { source: string; source_ref: string | null; created_at: string } | null;
   if (!r || !eAfiliatLiid(r.source) || r.source_ref !== a.id || Date.parse(r.created_at) < t0 - 10_000) return dublikat(contactId);
 
-  const { error: kErr } = await sb.from("afiliat_klienti").insert({ ...red, contact_id: contactId, sastoyanie: "priet" });
+  const { data: kl, error: kErr } = await sb.from("afiliat_klienti").insert({ ...red, contact_id: contactId, sastoyanie: "priet" }).select("id").single();
   // 23505 = двойно подаване: първата заявка вече е записала препоръката и е известила екипа.
-  if (kErr?.code === "23505") return { ok: true, sastoyanie: "priet" };
+  if (kErr?.code === "23505") {
+    const { data: parvi } = await sb.from("afiliat_klienti").select("id").eq("afiliat_id", a.id).eq("contact_id", contactId).limit(1).maybeSingle();
+    return { ok: true, sastoyanie: "priet", id: (parvi as { id: string } | null)?.id ?? null };
+  }
   if (kErr) console.error("[afiliat] препоръката не се записа, картонът е", contactId, kErr.message);
 
   const koi = [a.full_name, a.city, a.phone].filter(Boolean).join(" · ");
@@ -111,24 +116,28 @@ export async function zapishiKlient(a: Afiliat, d: NovKlient): Promise<ZapisRezu
   if (upErr) console.error("[afiliat] картонът:", upErr.message);
   if (actErr) console.error("[afiliat] активността:", actErr.message);
 
-  if (!a.test) {
-    await routeNewLead(contactId, { split: false }).catch((e) => console.error("[afiliat] разпределянето:", e));
-    await notifyTeamNewLead({
+  const izvestiEkipa = () =>
+    notifyTeamNewLead({
       contactId,
       fullName: d.ime,
       email: null,
       phone: d.telefon,
       sourceLabel: afiliatIzvorLabel({ ime: a.full_name, grad: a.city }),
-      podzaglavie: `${a.full_name}${a.city ? ` (${a.city})` : ""} вече е говорил с човека. Звънни му днес и кажи, че се обаждаш по препоръка.`,
+      podzaglavie: d.sledvaChas
+        ? `${a.full_name}${a.city ? ` (${a.city})` : ""} говори с човека по чат и той иска среща, но часът не се записа. Звънни му днес и уговорете час.`
+        : `${a.full_name}${a.city ? ` (${a.city})` : ""} вече е говорил с човека. Звънни му днес и кажи, че се обаждаш по препоръка.`,
       extra: [
         { label: "Фирма", value: d.firma },
         { label: "Град", value: d.grad },
         { label: "С какво се занимава", value: d.deynost },
-        { label: "Какво са си говорили", value: d.belezhka },
+        { label: "Какво са си говорили", value: d.sledvaChas ? null : d.belezhka },
       ],
     }).catch(() => {});
+  if (!a.test) {
+    await routeNewLead(contactId, { split: false }).catch((e) => console.error("[afiliat] разпределянето:", e));
+    if (!d.sledvaChas) await izvestiEkipa();
   }
   const zabelezhka = [vStudenite, kErr ? "Препоръката НЕ се записа в профила му, картонът е създаден." : null].filter(Boolean).join(" ");
   await tgPreporaka(a, { vid: "nov", ime: d.ime, telefon: d.telefon, firma: d.firma, grad: d.grad, belezhka: d.belezhka, contactId, zabelezhka });
-  return { ok: true, sastoyanie: "priet" };
+  return { ok: true, sastoyanie: "priet", id: (kl as { id: string } | null)?.id ?? null, ...(d.sledvaChas && !a.test ? { izvesti: izvestiEkipa } : {}) };
 }

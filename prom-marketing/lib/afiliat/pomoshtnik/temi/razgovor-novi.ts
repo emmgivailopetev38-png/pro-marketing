@@ -9,7 +9,7 @@ import type { Tema } from "../tipove";
 import { VIZH, zaKlienta } from "./razgovor-kp";
 import { branshOt, cenaProsto } from "./razgovor-pomni";
 
-const POKANA = kam("Покана с презентацията", "sa-pokana-sreshta");
+const POKANA = kam("Покана за консултация", "sa-pokana-sreshta");
 const VIDEA = kam("Видеа от клиенти", "videa-otzivi", true);
 const CENA = kam("Клиентът пита за цена", "klient-pita-cena");
 const PITAM = kam("Какво да го питам", "kakvo-da-pitam");
@@ -53,7 +53,7 @@ export const RAZGOVOR_NOVI: Tema[] = [
       o(
         [
           "Прати му малко: едно видео от клиент и линка си с презентацията. Ето готов текст:",
-          zaKlienta("Отговор за клиента", "Пращам Ви видео от клиент на Pro Marketing и презентация какво правят. Оставите ли телефона си в нея, екипът ще Ви звънне за безплатна консултация. Там разказвате какво Ви отнема най-много време и питате каквото Ви интересува:\n{LINK}", k),
+          zaKlienta("Отговор за клиента", "Пращам Ви видео от клиент на Pro Marketing и презентация какво правят. В нея можете да си изберете ден и час за безплатна консултация. Там разказвате какво Ви отнема най-много време и питате каквото Ви интересува:\n{LINK}", k),
           `Иска ли го на имейл, вземи готовото писмо. Пита ли за цена, кажи „от ${evro(MIN_CENA)} без ДДС“, точната е в офертата.`,
         ],
         [VIDEA, kam("Готов имейл до фирма", "imeil"), CENA, POKANA],

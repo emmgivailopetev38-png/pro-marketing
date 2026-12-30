@@ -514,3 +514,10 @@ describe("buildDashboard · 🤝 в преговори (16.12.2026)", () => {
     expect(g.sdelki).toBe(g0.sdelki);
   });
 });
+
+it("„Кой е записал“: срещата от партньор е на името му", () => {
+  const af: Buker = { vid: "afiliat", param: "afiliat-af1", ime: "Афилиейт Мария", memberId: null };
+  const d = buildDashboard({ ...VHOD, sreshti: [...VHOD.sreshti, sr({ id: "af", createdAt: "2026-12-08T09:00:00Z", scheduledAt: "2026-12-09T09:00:00Z", izhod: "provedena", buker: af })] }, { period: PERIOD, now: NOW, vizhdaPari: () => true });
+  expect(d.poZapisvane.find((r) => r.key === "afiliat-af1")).toMatchObject({ label: "Афилиейт Мария" });
+  expect(kpiOf(d, "zapisani").poyasnenie).toContain("от афилиейти 1");
+});

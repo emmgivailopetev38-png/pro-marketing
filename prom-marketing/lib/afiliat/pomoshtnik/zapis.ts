@@ -2,7 +2,7 @@ import "server-only";
 import { procentZaSdelka } from "@/lib/site/targovci";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
-import { CEL_PREZENTACIA, ETIKET_PREZENTACIA, linkoveSPrezentacia, type Afiliat, type Link } from "../baza";
+import { CEL_PREZENTACIA, CEL_SRESHTA, ETIKET_PREZENTACIA, ETIKET_SRESHTA, linkoveSPrezentacia, type Afiliat, type Link } from "../baza";
 import { nadLimit } from "../limiti";
 import { linkUrl } from "../link";
 import { moyatPregled } from "../moyat";
@@ -123,6 +123,7 @@ async function kontekstNa(a: Afiliat): Promise<Kontekst> {
   const p = await moyatPregled(a).catch((e: unknown) => (greshka("числата", e), null));
   const linkove: Link[] = p?.linkove ?? (await linkoveSPrezentacia(a.id).catch((e: unknown) => (greshka("линковете", e), [])));
   const sreshta = linkove.find((l) => l.cel === CEL_PREZENTACIA && l.etiket === ETIKET_PREZENTACIA) ?? linkove.find((l) => l.cel === CEL_PREZENTACIA);
+  const zaChas = linkove.find((l) => l.cel === CEL_SRESHTA && l.etiket === ETIKET_SRESHTA) ?? linkove.find((l) => l.cel === CEL_SRESHTA);
   const nachalo = linkove.find((l) => l.cel === "/");
   const zatvoreni = p?.klienti.filter((k) => k.status === "zatvoren").length ?? 0;
   const chisla: Chisla | null = p && {
@@ -144,6 +145,7 @@ async function kontekstNa(a: Afiliat): Promise<Kontekst> {
     imeCyalo,
     grad: a.city?.trim() || null,
     linkPrezentacia: sreshta ? linkUrl(sreshta.kod) : null,
+    linkSreshta: zaChas ? linkUrl(zaChas.kod) : null,
     linkNachalo: nachalo ? linkUrl(nachalo.kod) : null,
     chisla,
   };

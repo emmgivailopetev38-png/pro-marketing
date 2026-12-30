@@ -51,6 +51,16 @@ describe("известието до клоузъра за нова среща (1
     expect(m.body).toContain("Ивайло ти прехвърли срещата (беше при Джордж Мандаджиев). Водиш я ти.");
   });
 
+  it("от афилиейт: казва кой го е записал, в същата нишка", () => {
+    const m = izvestieZaNovaSreshta({ ...base, zapisa: { kind: "afiliat", ime: "Мария Иванова", grad: "Русе", imeil: true } })!;
+    expect(m.key).toBe("direct:m-teo|owner");
+    expect(m.authorName).toBe("🤝 Афилиейт Мария Иванова");
+    expect(m.body).toContain("Записа го афилиейт Мария Иванова (Русе). Водиш я ти.");
+    expect(m.body).not.toContain("няма имейл на клиента");
+    const bez = izvestieZaNovaSreshta({ ...base, zapisa: { kind: "afiliat", ime: "Мария Иванова", grad: null, imeil: false } })!;
+    expect(bez.body).toContain("Към срещата няма имейл на клиента и поканата до него не е пратена. Часът му е казан от партньора. Прати му линка за срещата по телефона или във Viber.");
+  });
+
   it("клоузърът сам си я записа → нищо", () => {
     expect(izvestieZaNovaSreshta({ ...base, zapisa: { kind: "chovek", id: "m-teo", name: "Теодор Иванов" } })).toBeNull();
   });

@@ -1,34 +1,34 @@
 /* /prezentacia (27.12.2026): презентацията, която партньорите от /afiliat пращат на човек с интерес.
    Ивайло: „да си имат линк с презентация собствен, но от него хората пак максимално да си записват
-   телефона и лийда“. Личният линк /r/<код> води тук. Човекът оставя телефон, екипът му звъни.
-   ⛔ Тук няма календар, линк към /booking, цена, гаранция и число на тестовия период. Затова и
-   шапката и долният край са свои: общото меню води към календара.
+   телефона и лийда“. Личният линк /r/<код> води тук.
+   30.12.2026, Ивайло: „линковете да имат календар и да сетват срещи директно“. Човекът сам си избира
+   ден и час, със същите часове и същия запис като на /booking; под календара може само да остави телефон.
+   ⛔ Тук няма линк към /booking (календарът е вграден), цена, гаранция и число на тестовия период.
+   Затова и шапката и долният край са свои: общото меню води извън презентацията.
    Данните са тези от сайта: targovci-klienti.ts, otzivi-videa.ts, rezultati.ts. */
 
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import Link from "next/link";
 import { OtzivVideo } from "@/app/otzivi/OtzivVideo";
 import { PM_KLAS } from "@/app/v2/pm";
-import { CookieSettingsItem } from "@/components/effects/CookieSettingsItem";
-import { Logo } from "@/components/landing/Logo";
-import { FormaPrezentacia } from "@/components/prezentacia/FormaPrezentacia";
-import { parvoIme } from "@/components/prezentacia/ime";
+import { KalendarPrezentacia } from "@/components/prezentacia/KalendarPrezentacia";
 import { LepkavTelefon } from "@/components/prezentacia/LepkavTelefon";
 import s from "@/components/prezentacia/prezentacia.module.css";
+import { DolenKrai, Shapka } from "@/components/prezentacia/Ramka";
+import { chasove, koyKani } from "@/components/prezentacia/zarezhdane";
 import { Glava3D } from "@/components/scena3d/Glava3D";
 import type { Vid3D } from "@/components/scena3d/Scena3D";
-import { linkPoKod } from "@/lib/afiliat/baza";
-import { REF_COOKIE } from "@/lib/afiliat/zakachi";
 import { withSocial } from "@/lib/seo/social";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { CRM, REKLAMI, REZ_KAM, bgChislo } from "@/lib/site/rezultati";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 
+/** Часовете са живи. */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = withSocial({
   title: "AI системи за малки и средни фирми",
-  description: "Виж какво правим и остави телефона си. Звъним ти в работен ден за безплатна консултация.",
+  description: "Виж какво правим и си избери ден и час за безплатна консултация. Тя е онлайн и е 60 минути.",
   alternates: { canonical: "/prezentacia" },
   robots: { index: false, follow: false },
 });
@@ -40,9 +40,9 @@ const PRAVIM = [
 ];
 
 const STAPKI = [
-  { z: "Оставяш телефона си", t: "Формата е на тази страница." },
-  { z: "Звъним ти", t: "В работен ден, между 12 и 18 ч." },
-  { z: "Безплатна консултация и демо", t: "Консултацията е онлайн. Разказваш какво ти отнема време, а после правим безплатно демо за твоята фирма." },
+  { z: "Избираш ден и час", t: "Календарът е на тази страница. Линкът за срещата идва на имейла ти." },
+  { z: "Безплатна консултация", t: "60 минути онлайн, с консултант от екипа на Ивайло Петев. Разказваш какво ти отнема време." },
+  { z: "Безплатно демо", t: "След разговора го правим за твоята фирма, с нейното име и услуги." },
   { z: "Тестов период", t: "Пробваш системата във фирмата си." },
 ];
 
@@ -53,14 +53,6 @@ const CHISLA = [
   [bgChislo(CRM.sreshti), "проведени срещи от 21 август"],
   [bgChislo(REKLAMI.zapitvania), "запитвания от рекламите, които пуснахме"],
 ];
-
-/** Кой праща презентацията. Без бисквитка, при спрян или пробен профил и при паднала база: никой. */
-async function koyPrashta(): Promise<string | null> {
-  const kod = (await cookies()).get(REF_COOKIE)?.value;
-  if (!kod) return null;
-  const n = await linkPoKod(kod).catch(() => null);
-  return n && !n.afiliat.test ? parvoIme(n.afiliat.full_name) : null;
-}
 
 function Slaid({ nomer, vid, title, sub, meko = false, children }: { nomer: string; vid: Vid3D; title: string; sub?: string; meko?: boolean; children: React.ReactNode }) {
   return (
@@ -82,34 +74,26 @@ function Slaid({ nomer, vid, title, sub, meko = false, children }: { nomer: stri
 }
 
 export default async function PrezentaciaPage() {
-  const ot = await koyPrashta();
+  const [ot, kalendar] = await Promise.all([koyKani(), chasove()]);
   return (
     <div data-v2 className={`${PM_KLAS} pb`}>
-      <header className={`v2-wrap ${s.shapka}`}>
-        <Link href="/" aria-label="ProMarketing, към сайта">
-          <Logo markId="pm-prezentacia" />
-        </Link>
-        <a href={SAIT_TEL_HREF} className={s.tel}>
-          {SAIT_TEL_DISPLAY}
-        </a>
-      </header>
+      <Shapka />
 
       <main data-v2>
         <section className={`v2-section pm-meko ${s.slaid} ${s.parvi}`}>
           <div className={`v2-wrap ${s.nachalo}`}>
             <div>
-              {ot ? <p className={s.otkogo}>Тази презентация ти я праща {ot}, партньор на Pro Marketing.</p> : null}
+              {ot ? <p className={s.otkogo}>Тази презентация ти я праща {ot}, партньор на Pro Marketing. Разгледай я и си избери час за безплатна консултация.</p> : null}
               <span aria-hidden className={s.nomer}>
                 01
               </span>
               <h1 className="pm-hero-h1">
                 Работата, която се повтаря всеки ден, <span className="v2-grad">може да я върши AI.</span>
               </h1>
-              <p className="pm-hero-sub">Правим AI системи за малки и средни фирми. Остави телефона си и ще ти звъннем за безплатна консултация.</p>
+              <p className="pm-hero-sub">Правим AI системи за малки и средни фирми. Избери си ден и час за безплатна консултация. Тя е онлайн и е 60 минути.</p>
             </div>
-            <div id="telefon" className={s.karta}>
-              <h2>Остави телефона си</h2>
-              <FormaPrezentacia myasto="gore" />
+            <div id="kalendar" className={s.zapis}>
+              <KalendarPrezentacia {...kalendar} myasto="gore" />
             </div>
           </div>
         </section>
@@ -125,7 +109,7 @@ export default async function PrezentaciaPage() {
           </div>
         </Slaid>
 
-        <Slaid nomer="03" vid="klienti" meko title="За кои фирми" sub={`Вече сме работили с клиенти от ${BRANSHOVE.length} бранша. Ако твоят липсва, пак остави телефона си.`}>
+        <Slaid nomer="03" vid="klienti" meko title="За кои фирми" sub={`Вече сме работили с клиенти от ${BRANSHOVE.length} бранша. Ако твоят липсва, пак си избери час.`}>
           <ul className="pb-hapove m-0 list-none p-0">
             {BRANSHOVE.map((b) => (
               <li key={b.id} className="pb-hap e-stat">
@@ -181,38 +165,22 @@ export default async function PrezentaciaPage() {
               <span aria-hidden className={s.nomer}>
                 06
               </span>
-              <h2 className="v2-title-plain">Остави телефона си и ще ти звъннем</h2>
-              <p className="v2-sub">Обаждаме се от понеделник до петък, между 12 и 18 ч. Ако бързаш, звънни ти.</p>
+              <h2 className="v2-title-plain">Избери ден и час за безплатната консултация</h2>
+              <p className="v2-sub">Срещата е онлайн и е 60 минути. Ако никой час не ти е удобен, остави телефон или звънни.</p>
               <p className="mt-5">
                 <a href={SAIT_TEL_HREF} className="pm-btn-sec">
                   📞 {SAIT_TEL_DISPLAY}
                 </a>
               </p>
             </div>
-            <div className={s.karta}>
-              <FormaPrezentacia myasto="dolu" />
+            <div className={s.zapis}>
+              <KalendarPrezentacia {...kalendar} myasto="dolu" />
             </div>
           </div>
         </section>
       </main>
 
-      <footer className={s.futar}>
-        <div className="v2-wrap">
-          <p>
-            🌐 <a href="https://petevai.com">petevai.com</a> · <Link href="/">promarketing.pw</Link>
-          </p>
-          <ul>
-            <li>
-              <Link href="/privacy">Поверителност</Link>
-            </li>
-            <li>
-              <Link href="/terms">Условия</Link>
-            </li>
-            <CookieSettingsItem />
-          </ul>
-          <p>ProMarketing · ЕИК 207223552</p>
-        </div>
-      </footer>
+      <DolenKrai />
       <LepkavTelefon />
     </div>
   );

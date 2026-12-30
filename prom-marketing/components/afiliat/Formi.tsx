@@ -9,11 +9,12 @@ import { Izprati, Otmetka, POLE, Pole, Rezultat } from "./poleta";
 const FORMA = "flex max-w-[560px] flex-col gap-4";
 const LINK = "font-semibold text-[var(--v2-cyan-2)] underline underline-offset-4";
 
-export function Registracia() {
+export function Registracia({ ot = null }: { ot?: string | null }) {
   const [s, act] = useActionState(registriraiSe, null);
   const p = s?.poleta ?? {};
   return (
     <form action={act} className={FORMA}>
+      {ot ? <input type="hidden" name="ot" value={ot} /> : null}
       <Pole ime="ime" etiket="Име и фамилия" required defaultValue={p.ime} autoComplete="name" maxLength={120} />
       <Pole ime="telefon" etiket="Телефон" required type="tel" inputMode="tel" defaultValue={p.telefon} autoComplete="tel" placeholder="0888 123 456" pomosht="С него влизаш в профила." />
       <Pole ime="grad" etiket="Град" required defaultValue={p.grad} autoComplete="address-level2" maxLength={60} pomosht="За да знае екипът ни откъде идва клиентът." />
@@ -70,6 +71,11 @@ export function ZapishiForma({ dnes }: { dnes: string }) {
         </Link>
       </Otmetka>
       <Rezultat s={s} />
+      {s?.ok && p.klient ? (
+        <Link href={`/afiliat/sreshta/${p.klient}`} className="v2-btn v2-btn-primary is-lg w-full justify-center">
+          📅 Запази му час сега
+        </Link>
+      ) : null}
       <Izprati>Запиши клиента</Izprati>
     </form>
   );

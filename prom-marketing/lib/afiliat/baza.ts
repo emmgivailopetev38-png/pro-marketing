@@ -4,6 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
+import { CEL_POKANA, ETIKET_POKANA, ePokana } from "./ekip-rules";
 import { MAX_GRESHNI_VHODA, VHOD_BLOK_MIN, kodOtBaitove, validenKod } from "./rules";
 import { AFILIAT_COOKIE, AFILIAT_MAX_AGE, izdaiToken, podpisatVazhi, razcheti } from "./session";
 
@@ -23,6 +24,11 @@ export interface Afiliat {
   last_seen_at: string | null;
   vhod_greshni: number;
   vhod_blok_do: string | null;
+  /** в чий екип е и откога (30.12.2026) */
+  nadreden_id: string | null;
+  nadreden_ot: string | null;
+  /** колко взима от сделките на екипа си; null = Ивайло още не го е задал */
+  procent_ekip: number | null;
   created_at: string;
 }
 
@@ -36,7 +42,7 @@ export interface Link {
   created_at: string;
 }
 
-const COLS = "id, full_name, phone, phone_key, email, city, password_hash, enabled, test, notes, last_seen_at, vhod_greshni, vhod_blok_do, created_at";
+const COLS = "id, full_name, phone, phone_key, email, city, password_hash, enabled, test, notes, last_seen_at, vhod_greshni, vhod_blok_do, nadreden_id, nadreden_ot, procent_ekip, created_at";
 const LINK_COLS = "id, afiliat_id, kod, cel, etiket, clicks, created_at";
 
 export async function afiliatPoId(id: string): Promise<Afiliat | null> {
@@ -124,8 +130,8 @@ export async function sazdaiLink(afiliatId: string, cel: string, etiket: string 
       .select(LINK_COLS)
       .single();
     if (data) return data as Link;
-    // 23505 за кода се опитва пак; втора „Моята презентация“ на същия профил не се прави.
-    if (error?.code !== "23505" || error.message.includes("afiliat_linkove_edna_prezentacia")) {
+    // 23505 за кода се опитва пак; втори готов линк от същия вид на профила не се прави.
+    if (error?.code !== "23505" || /afiliat_linkove_edna_(prezentacia|pokana|sreshta)/.test(error.message)) {
       console.error("[afiliat] линкът:", error?.message);
       return null;
     }
@@ -139,6 +145,7 @@ export function chetiLink(l: Link): Link {
   return { ...l, cel: CEL_PREZENTACIA, etiket: l.etiket === STAR_ETIKET_SRESHTA ? ETIKET_PREZENTACIA : l.etiket };
 }
 
+/** Линковете за клиенти. Поканата за екипа не е сред тях: води партньор и си има екран (linkZaPokana). */
 export async function linkoveNa(afiliatId: string): Promise<Link[]> {
   const { data } = await createServiceClient()
     .from("afiliat_linkove")
@@ -146,16 +153,29 @@ export async function linkoveNa(afiliatId: string): Promise<Link[]> {
     .eq("afiliat_id", afiliatId)
     .order("created_at", { ascending: true })
     .limit(300);
-  return ((data ?? []) as Link[]).map(chetiLink);
+  return ((data ?? []) as Link[]).filter((l) => !ePokana(l.cel)).map(chetiLink);
 }
+
+/** Линкът „Покана за екипа ми“; липсва ли, го прави тук. Веднъж на заявка. */
+export const linkZaPokana = cache(async (afiliatId: string): Promise<Link | null> => {
+  const cheti = async () => {
+    const { data, error } = await createServiceClient().from("afiliat_linkove").select(LINK_COLS).eq("afiliat_id", afiliatId).eq("cel", CEL_POKANA).eq("etiket", ETIKET_POKANA).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as Link | null;
+  };
+  // Второто четене е за две заявки в един миг: индексът пуска само едната да го направи.
+  return (await cheti()) ?? (await sazdaiLink(afiliatId, CEL_POKANA, ETIKET_POKANA)) ?? (await cheti());
+});
 
 /**
  * Готовият линк с презентацията: всеки профил има точно един с това име (пази го индекс в базата).
- * Ивайло, 27.12.2026: партньорите не записват срещи. Питат, записват заинтересования в системата
- * или му пращат този линк, а там човекът оставя телефона си и екипът му звъни.
+ * За човек, който първо иска да види какво правим. От 30.12.2026 (Ивайло) и там има календар.
  */
 export const CEL_PREZENTACIA = "/prezentacia";
 export const ETIKET_PREZENTACIA = "Моята презентация";
+/** Личният линк право към календара (Ивайло, 30.12.2026): за човек, който вече каза „да“. */
+export const CEL_SRESHTA = "/chas";
+export const ETIKET_SRESHTA = "Линк за среща";
 /** До 27.12.2026 готовият линк водеше към календара. Старите редове се четат като презентация. */
 export const STAR_CEL_SRESHTA = "/booking";
 const STAR_ETIKET_SRESHTA = "Линк за среща";
@@ -163,21 +183,19 @@ export const ePrezentacia = (cel: string | null | undefined): boolean => cel ===
 const MAX_LINKOVE_ZA_AVTO = 100;
 
 /**
- * Линковете на профила. Липсва ли линкът с презентацията, го прави тук: така всеки профил,
- * стар и нов, го има, без човекът да натиска нищо. Старият линк към /booking също се брои. Веднъж на заявка.
+ * Линковете на профила. Липсва ли готов линк (презентацията или линкът за среща), го прави тук: така
+ * всеки профил, стар и нов, ги има, без човекът да натиска нищо. Старият линк към /booking се брои за
+ * презентация. Веднъж на заявка.
  */
 export const linkoveSPrezentacia = cache(async (afiliatId: string): Promise<Link[]> => {
   const moi = await linkoveNa(afiliatId);
-  if (moi.some((l) => ePrezentacia(l.cel)) || moi.length >= MAX_LINKOVE_ZA_AVTO) return moi;
-  const { data, error } = await createServiceClient()
-    .from("afiliat_linkove")
-    .insert({ afiliat_id: afiliatId, kod: kodOtBaitove(randomBytes(16)), cel: CEL_PREZENTACIA, etiket: ETIKET_PREZENTACIA })
-    .select(LINK_COLS)
-    .single();
-  if (data) return [...moi, data as Link];
-  // 23505 = друга заявка го направи в същия миг (или кодът съвпадна): четем пак.
-  if (error?.code !== "23505") console.error("[afiliat] линкът с презентацията:", error?.message);
-  return linkoveNa(afiliatId);
+  const lipsvat: [string, string][] = [];
+  if (!moi.some((l) => ePrezentacia(l.cel))) lipsvat.push([CEL_PREZENTACIA, ETIKET_PREZENTACIA]);
+  if (!moi.some((l) => l.cel === CEL_SRESHTA && l.etiket === ETIKET_SRESHTA)) lipsvat.push([CEL_SRESHTA, ETIKET_SRESHTA]);
+  if (!lipsvat.length || moi.length >= MAX_LINKOVE_ZA_AVTO) return moi;
+  const novi = await Promise.all(lipsvat.map(([cel, etiket]) => sazdaiLink(afiliatId, cel, etiket)));
+  // null: друга заявка го е направила в същия миг, затова четем пак.
+  return novi.every((l) => l) ? [...moi, ...(novi as Link[])] : linkoveNa(afiliatId);
 });
 
 /** Всички профили за таблото на Ивайло, без паролите и телефоните. Хвърля при грешка. */
@@ -190,10 +208,10 @@ export async function vsichkiProfili(): Promise<Pick<Afiliat, "id" | "full_name"
   return r.rows;
 }
 
-/** Кликовете по всички линкове. Хвърля при грешка. */
+/** Кликовете по линковете за клиенти, без поканите за екипа. Хвърля при грешка. */
 export async function vsichkiLinkove(): Promise<Pick<Link, "afiliat_id" | "clicks">[]> {
   const sb = createServiceClient();
-  const r = await allRows<Pick<Link, "afiliat_id" | "clicks">>((from, to) => sb.from("afiliat_linkove").select("afiliat_id, clicks").order("id").range(from, to));
+  const r = await allRows<Pick<Link, "afiliat_id" | "clicks">>((from, to) => sb.from("afiliat_linkove").select("afiliat_id, clicks").neq("cel", CEL_POKANA).order("id").range(from, to));
   if (r.error) throw new Error(r.error);
   return r.rows;
 }

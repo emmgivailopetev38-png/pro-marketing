@@ -3,7 +3,7 @@
 
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { ANALIZ, evro, KOMISIONA, MIN_CENA } from "@/lib/site/targovci";
-import { SAOBSHTENIA } from "@/lib/afiliat/tekstove";
+import { CENA_OTGOVOR, CENA_UKAZANIE, OT_CENA, SAOBSHTENIA } from "@/lib/afiliat/tekstove";
 import { gotov, IVAILO, kam, NAPRAVI_PROFIL, o, spored, stranica, tochki } from "../blokove";
 import { razberi } from "../smetni";
 import type { Buton, Kontekst, Otgovor, Sastoyanie, Tema } from "../tipove";
@@ -11,12 +11,11 @@ import { RAZGOVOR_KP, sKoi, VIZH, zaKlienta } from "./razgovor-kp";
 import { RAZGOVOR_NOVI } from "./razgovor-novi";
 import { branshOt, cenaProsto, pitaZaTekst } from "./razgovor-pomni";
 import { BEZ_FIRMA_DUMI } from "./obuchenie-granitsi";
-
-const OT_CENA = `от ${evro(MIN_CENA)} без ДДС`;
+import { kamSkripta, SKRIPT_CHAT_TEMA } from "./skript-chat";
 
 const VAZRAZHENIA = kam("Клиентът възразява", "vazrazhenia");
 const PITAM = kam("Какво да го питам", "kakvo-da-pitam");
-const POKANA = kam("Покана с презентацията", "sa-pokana-sreshta");
+const POKANA = kam("Покана за консултация", "sa-pokana-sreshta");
 const LINK = kam("Линк с презентацията", "link-sreshta");
 const VIDEA = kam("Видеа от клиенти", "videa-otzivi");
 const DEMOTA = kam("Демота по бранш", "demota");
@@ -41,7 +40,7 @@ const POKANA_TEKST = SAOBSHTENIA.find((g) => g.id === "pokana-sreshta");
 function zaSashtiya(k: Kontekst, s: Sastoyanie, vapros: string): Otgovor | null {
   if (!vapros) return null;
   const prosto = cenaProsto(s, vapros);
-  if (prosto) return o(prosto, [kam("Клиентът пита за цена", "klient-pita-cena"), kam("Покана с презентацията", "sa-pokana-sreshta")]);
+  if (prosto) return o(prosto, [kam("Клиентът пита за цена", "klient-pita-cena"), kam("Покана за консултация", "sa-pokana-sreshta")]);
   if (!s.posledno || !pitaZaTekst(vapros)) return null;
   if (S_TEKST.test(s.posledno)) {
     const x = RAZGOVOR.find((y) => y.kluch === s.posledno);
@@ -50,7 +49,7 @@ function zaSashtiya(k: Kontekst, s: Sastoyanie, vapros: string): Otgovor | null 
     if (otg && tekst.length > 0) return o(["Ето текста:", ...tekst], otg.butoni);
   }
   if (s.posledno === "klient-kaza-da") {
-    return o(["Щом е казал „да“, запиши го. Ако предпочита сам да си остави телефона, прати му поканата:", POKANA_TEKST && gotov(POKANA_TEKST, k)], [zapishi(k), VIDEA, LINK]);
+    return o(["Щом е казал „да“, запиши го и му запази час. Ако предпочита сам да си избере ден и час, прати му поканата:", POKANA_TEKST && gotov(POKANA_TEKST, k)], [zapishi(k), VIDEA, LINK]);
   }
   if (CHAKA.has(s.posledno)) {
     return o(
@@ -121,11 +120,11 @@ const NACHALO: Tema[] = [
           "Кажи кой си и задай един въпрос. После го остави той да говори.",
           b?.boli && `За „${b.ime}“ най-често тежи това: ${b.boli}`,
           zaKlienta("Първото изречение", `Здравейте!${k.ime ? ` Казвам се ${k.ime}.` : ""} Партньор съм на Pro Marketing. Правят системи с изкуствен интелект за фирми. ${vapros}`, k),
-          "Изслушай го. Прояви ли интерес, предложи безплатна консултация и го питай може ли да му звъннем.",
+          "Изслушай го. Прояви ли интерес, предложи безплатна консултация онлайн и го питай може ли да му звъннем при нужда.",
           spored(
             k,
-            "После го запиши в профила си или му прати линка си с презентацията, там си оставя телефона. Екипът му звъни и поема нататък.",
-            "После го записваш в профила си или му пращаш своя линк с презентацията, там си оставя телефона. Профилът е безплатен. Екипът му звъни и поема нататък.",
+            "После му прати линка си с презентацията, там си избира ден и час. Или го запиши в профила си и му запази час ти. Нататък поема екипът.",
+            "После му пращаш своя линк с презентацията, там си избира ден и час. Или го записваш в профила си и му запазваш час ти. Профилът е безплатен. Нататък поема екипът.",
           ),
         ],
         [{ ...PITAM, glaven: true }, kam("Съобщение до познат", "sa-poznat"), k.vlyazal && LINK, { ...zapishi(k), glaven: false }, VAZRAZHENIA],
@@ -156,7 +155,7 @@ const NACHALO: Tema[] = [
           "Каже ли „на ръка“ или „пропускаме“, имаш за какво да говорите. Напиши го в бележката, когато го записваш.",
           k.vlyazal && "Всички въпроси са в „Материали“, раздел „Какво да питаш“.",
         ],
-        [zapishi(k), ZAPOCHVAM, kam("Кои фирми са подходящи", "podhodyashti-firmi"), VAZRAZHENIA],
+        [zapishi(k), kamSkripta(k), ZAPOCHVAM, kam("Кои фирми са подходящи", "podhodyashti-firmi"), VAZRAZHENIA],
       );
     },
   },
@@ -180,7 +179,7 @@ const NACHALO: Tema[] = [
           tochki([
             "резултат, брой клиенти или печалба",
             `цена под ${evro(MIN_CENA)} без ДДС, отстъпка или точна сума`,
-            "точен час за обаждането или консултацията и кога ще е готово демото",
+            "точен час за обаждането ни и кога ще е готово демото",
             "колко дни е тестовият период",
             "плащане на вноски или връщане на пари",
           ]),
@@ -304,10 +303,10 @@ const CENA_I_OFERTA: Tema[] = [
     otgovor: (k) =>
       o(
         [
-          `Кажи му „${OT_CENA}“. Точната цена е в офертата, която екипът прави според това какво му трябва.`,
+          CENA_UKAZANIE,
           zaKlienta(
             "Отговор за цената",
-            `Стартовият пакет е ${OT_CENA} и се плаща на 2 части: половината предварително, половината след свършената работа. След това има и месечно плащане, според избрания вариант. Точната цена зависи от това какво Ви трябва и се казва след безплатната консултация. ${VIZH}`,
+            `${CENA_OTGOVOR.vie} ${VIZH}`,
             k,
           ),
         ],
@@ -568,4 +567,4 @@ const ROLYATA: Tema[] = [
   },
 ];
 
-export const RAZGOVOR: Tema[] = [...[...NACHALO, ...VAZRAZHENIYA, ...CENA_I_OFERTA, ...ROLYATA, ...RAZGOVOR_NOVI].map(sKoi), ...RAZGOVOR_KP];
+export const RAZGOVOR: Tema[] = [SKRIPT_CHAT_TEMA, ...[...NACHALO, ...VAZRAZHENIYA, ...CENA_I_OFERTA, ...ROLYATA, ...RAZGOVOR_NOVI].map(sKoi), ...RAZGOVOR_KP];

@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Dvizhenie, Korekcia, NovaParola, Prevklyuchi, Priznai } from "@/components/afiliat/AdminFormi";
+import { Dvizhenie, Korekcia, Nadreden, NovaParola, Prevklyuchi, Priznai, ProcentEkip } from "@/components/afiliat/AdminFormi";
 import { Pazi } from "@/components/admin/predpazitel/Pazi";
 import { LentiPanel } from "@/components/admin/viz-pari/LentiPanel";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { afiliatiKlasaciya } from "@/lib/admin/viz-pari/ostanali";
+import { pokaniZaReshenie } from "@/lib/afiliat/ekip";
+import { greshkaNadreden, procentTekst } from "@/lib/afiliat/ekip-rules";
 import { vaprosiZaAdmina } from "@/lib/afiliat/pomoshtnik/zapis";
 import { PRAZEN, zarediPregled, type KlientPalen, type Pregled } from "@/lib/afiliat/pregled";
 import { broiSnimki, dataSofia, dnesSofia } from "@/lib/afiliat/rules";
 import { evro } from "@/lib/site/targovci";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createServiceClient } from "@/lib/supabase/service";
+import { EkipPokani } from "./EkipPokani";
 import { VaprosiPomoshtnik } from "./VaprosiPomoshtnik";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Афилиейти", robots: { index: false, follow: false } };
 
-type Red = { id: string; full_name: string; phone: string; email: string | null; city: string | null; enabled: boolean; test: boolean; last_seen_at: string | null; created_at: string };
+type Red = { id: string; full_name: string; phone: string; email: string | null; city: string | null; enabled: boolean; test: boolean; last_seen_at: string | null; created_at: string; nadreden_id: string | null; nadreden_ot: string | null; procent_ekip: number | null };
 
 function KlientRedove({ klienti }: { klienti: KlientPalen[] }) {
   if (!klienti.length) return <p className="text-sm text-[var(--color-text-tertiary)]">Още няма препоръки.</p>;
@@ -71,7 +74,7 @@ function KlientRedove({ klienti }: { klienti: KlientPalen[] }) {
   );
 }
 
-function AfiliatRed({ a, p, dnes }: { a: Red; p: Pregled; dnes: string }) {
+function AfiliatRed({ a, p, dnes, nadreden, izbor }: { a: Red; p: Pregled; dnes: string; nadreden: string | null; izbor: { id: string; ime: string }[] }) {
   const zatvoreni = p.klienti.filter((k) => k.status === "zatvoren").length;
   const chakat = p.klienti.filter((k) => k.sastoyanie === "dublikat").length;
   return (
@@ -85,9 +88,12 @@ function AfiliatRed({ a, p, dnes }: { a: Red; p: Pregled; dnes: string }) {
           {" "}
           · {a.city ?? "без град"} · {a.phone}
           {a.enabled ? "" : " · ⏸ спрян"}
+          {nadreden ? ` · Под: ${nadreden}` : ""}
+          {p.ekip.length ? ` · 👥 ${p.ekip.length} в екипа` : ""}
         </span>
         <span className="mt-1 block text-sm">
-          Записани {p.klienti.length} · затворени {zatvoreni} · начислено {evro(p.smetka.nachisleno)} · изплатено {evro(p.smetka.izplateno)} · <b className="text-amber-300">за изплащане {evro(p.smetka.zaIzplashtane)}</b>
+          Записани {p.klienti.length} · затворени {zatvoreni} · начислено {evro(p.smetka.nachisleno)}
+          {p.smetka.otEkipa > 0 ? ` (от екипа ${evro(p.smetka.otEkipa)})` : ""} · изплатено {evro(p.smetka.izplateno)} · <b className="text-amber-300">за изплащане {evro(p.smetka.zaIzplashtane)}</b>
           {chakat ? ` · ⏳ ${chakat} за преглед` : ""} · последно тук {a.last_seen_at ? dataSofia(a.last_seen_at) : "никога"}
         </span>
       </summary>
@@ -105,6 +111,18 @@ function AfiliatRed({ a, p, dnes }: { a: Red; p: Pregled; dnes: string }) {
         ) : null}
         <Dvizhenie id={a.id} vid="izplashtane" dnes={dnes} />
         <Dvizhenie id={a.id} vid="nachislenie" dnes={dnes} />
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-3">
+          <p className="text-sm font-semibold">👥 Екипът</p>
+          <p className="text-xs text-amber-300">
+            ⚠️ Сумата от екипа се смята на живо. Смениш ли процента или преместиш човека, тя се променя и за старите сделки. Ако вече начисленото трябва да остане, първо го впиши с „➕ Начисление“.
+          </p>
+          <Nadreden id={a.id} sega={a.nadreden_id} izbor={izbor} />
+          <ProcentEkip id={a.id} procent={a.procent_ekip} />
+          <p className="text-xs text-[var(--color-text-tertiary)]">
+            {a.nadreden_id && a.nadreden_ot ? `Под ${nadreden ?? "друг профил"} от ${dataSofia(a.nadreden_ot)}. Броят се само клиенти, записани след тази дата. ` : ""}
+            {a.procent_ekip ? `Взима ${procentTekst(a.procent_ekip)} % от сделките на хората директно под него.` : "Без процент от екипа не се смята нищо."}
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Prevklyuchi id={a.id} kakvo="enabled" sega={a.enabled} />
           <Prevklyuchi id={a.id} kakvo="test" sega={a.test} />
@@ -124,17 +142,22 @@ export default async function AfiliatiPage() {
     notFound();
   }
   const sb = createServiceClient();
-  const [r, pregled, vaprosi] = await Promise.all([
-    allRows<Red>((from, to) => sb.from("afiliati").select("id, full_name, phone, email, city, enabled, test, last_seen_at, created_at").order("created_at", { ascending: false }).order("id").range(from, to)),
+  const [r, pregled, vaprosi, pokani] = await Promise.all([
+    allRows<Red>((from, to) => sb.from("afiliati").select("id, full_name, phone, email, city, enabled, test, last_seen_at, created_at, nadreden_id, nadreden_ot, procent_ekip").order("created_at", { ascending: false }).order("id").range(from, to)),
     zarediPregled(null).catch((e) => {
       console.error("[admin/afiliati]", e);
       return null;
     }),
     vaprosiZaAdmina(),
+    pokaniZaReshenie().catch(() => null),
   ]);
   const redove = r.rows.map((a) => ({ a, p: pregled?.get(a.id) ?? PRAZEN })).sort((x, y) => Number(x.a.test) - Number(y.a.test));
   const zaIzplashtane = redove.filter((x) => !x.a.test).reduce((s, x) => s + x.p.smetka.zaIzplashtane, 0);
   const dnes = dnesSofia();
+  const imena = new Map(r.rows.map((a) => [a.id, a.full_name]));
+  const vrazki = new Map(r.rows.map((a) => [a.id, a.nadreden_id]));
+  // Сегашният надреден остава в списъка и да е спрян: иначе друг запис би го махнал тихо.
+  const izborZa = (a: Red) => r.rows.filter((n) => n.id === a.nadreden_id || !greshkaNadreden(a.id, n, vrazki)).map((n) => ({ id: n.id, ime: `${n.full_name}${n.city ? ` (${n.city})` : ""}` }));
   return (
     <div className="cc-content space-y-4">
       <header>
@@ -149,6 +172,7 @@ export default async function AfiliatiPage() {
         </p>
       </header>
       {vaprosi.chakashti.length > 0 ? <VaprosiPomoshtnik v={vaprosi} /> : null}
+      <EkipPokani pokani={pokani} imena={imena} />
       {pregled && !r.error && redove.length > 0 ? (
         <Pazi chast="Афилиейтите по препоръки">
           {() => (
@@ -165,11 +189,11 @@ export default async function AfiliatiPage() {
         </Pazi>
       ) : null}
       {r.error || !pregled ? (
-        <p className="cc-panel p-4 text-sm text-rose-300">Данните не се заредиха. Ако миграцията 20261222160000_afiliati.sql още не е пусната, таблиците ги няма.</p>
+        <p className="cc-panel p-4 text-sm text-rose-300">Данните не се заредиха. Ако миграцията 20261230120000_afiliat_ekip.sql още не е пусната, колоните за екипа ги няма.</p>
       ) : redove.length === 0 ? (
         <p className="cc-panel p-4 text-sm">Още няма афилиейти.</p>
       ) : (
-        redove.map(({ a, p }) => <AfiliatRed key={a.id} a={a} p={p} dnes={dnes} />)
+        redove.map(({ a, p }) => <AfiliatRed key={a.id} a={a} p={p} dnes={dnes} nadreden={a.nadreden_id ? (imena.get(a.nadreden_id) ?? null) : null} izbor={izborZa(a)} />)
       )}
       {vaprosi.chakashti.length > 0 ? null : <VaprosiPomoshtnik v={vaprosi} />}
     </div>

@@ -1,5 +1,7 @@
+import Link from "next/link";
 import type { zaEkrana } from "@/lib/afiliat/pregled";
 import { dataSofia, type Smetka } from "@/lib/afiliat/rules";
+import { pokaziZapishi } from "@/lib/afiliat/sreshta-rules";
 import { evro } from "@/lib/site/targovci";
 import { BelezhkaForma } from "./Belezhki";
 import { Karta } from "./Rama";
@@ -44,6 +46,11 @@ export function KlientKarta({ k, link }: { k: KlientEkran; link?: string | null 
       </div>
       {podrobnosti ? <p className="mt-1 text-[14.5px] text-[var(--v2-muted)]">{podrobnosti}</p> : null}
       <p className="mt-3 text-[16px] font-semibold">{k.statusTekst}</p>
+      {pokaziZapishi(k) ? (
+        <Link href={`/afiliat/sreshta/${k.id}`} className="v2-btn mt-3" style={{ padding: "13px 18px", fontSize: 14.5 }}>
+          📅 Запиши среща
+        </Link>
+      ) : null}
       {kom ? (
         <p className="mt-1 text-[15.5px] font-bold" style={{ color: "var(--v2-mint)" }}>
           {kom.suma == null ? (kom.sledZakrila ? "Затворен след 90-те дни. Ивайло ще прегледа комисионната." : "Комисионна: сумата се уточнява") : `Сделка ${evro(kom.baza ?? 0)} без ДДС · твоите ${evro(kom.suma)} (${String(Math.round(kom.procent * 1000) / 10).replace(".", ",")} %)`}

@@ -11,8 +11,8 @@ export async function samoVlyazal(): Promise<Afiliat> {
 }
 
 /** Прегледът на влезлия: клиентите вече са минали през скриването на личните данни. */
-export async function moyatPregled(a: Afiliat): Promise<{ klienti: ReturnType<typeof zaEkrana>[]; smetka: Pregled["smetka"]; vPregovori: number; dvizhenia: Pregled["dvizhenia"]; linkove: Link[] }> {
+export async function moyatPregled(a: Afiliat): Promise<{ klienti: ReturnType<typeof zaEkrana>[]; smetka: Pregled["smetka"]; vPregovori: number; dvizhenia: Pregled["dvizhenia"]; ekip: Pregled["ekip"]; linkove: Link[] }> {
   const [m, linkove] = await Promise.all([zarediPregled(a.id), linkoveSPrezentacia(a.id)]);
   const p = m.get(a.id) ?? PRAZEN;
-  return { klienti: p.klienti.map(zaEkrana), smetka: p.smetka, vPregovori: p.vPregovori, dvizhenia: p.dvizhenia, linkove };
+  return { klienti: p.klienti.map(zaEkrana), smetka: p.smetka, vPregovori: p.vPregovori, dvizhenia: p.dvizhenia, ekip: p.ekip, linkove };
 }

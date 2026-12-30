@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { KlientKarta, Sumite } from "@/components/afiliat/Klienti";
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
-import { SpodeliLink } from "@/components/afiliat/Spodeli";
+import { SpodeliLink, SpodeliTekst } from "@/components/afiliat/Spodeli";
 import { Vhodna } from "@/components/afiliat/Vhodna";
-import { ePrezentacia, segashen } from "@/lib/afiliat/baza";
+import { CEL_SRESHTA, ETIKET_SRESHTA, ePrezentacia, segashen } from "@/lib/afiliat/baza";
 import { linkUrl } from "@/lib/afiliat/link";
 import { moyatPregled } from "@/lib/afiliat/moyat";
 import { REDAT_ZA_PARITE } from "@/lib/afiliat/rules";
+import { evro } from "@/lib/site/targovci";
 
 export default async function AfiliatPage() {
   const a = await segashen();
   if (!a) return <Vhodna />;
   const p = await moyatPregled(a);
   const etiketi = new Map(p.linkove.map((l) => [l.id, l.etiket ?? l.cel]));
+  const sreshta = p.linkove.find((l) => l.cel === CEL_SRESHTA && l.etiket === ETIKET_SRESHTA) ?? null;
   const prezentacia = p.linkove.find((l) => ePrezentacia(l.cel)) ?? null;
-  const kamSaita = p.linkove.find((l) => !ePrezentacia(l.cel)) ?? null;
+  const kamSaita = p.linkove.find((l) => !ePrezentacia(l.cel) && l.cel !== CEL_SRESHTA) ?? null;
   return (
     <>
       <Glava title={`Здравей, ${a.full_name.split(" ")[0]}`} sub="Тук са парите ти и клиентите, които си ни препоръчал. Статусът се обновява сам, щом екипът ни се чуе с човека." />
@@ -30,11 +32,22 @@ export default async function AfiliatPage() {
         </Link>
       </div>
 
+      {sreshta ? (
+        <>
+          <Podzaglavie>📅 Линк за среща</Podzaglavie>
+          <Karta>
+            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">За човек, който вече ти каза „да“. Води го право към календара и той сам си избира ден и час за безплатната консултация. Запише ли се оттам и още не е говорил с нас, излиза в „Моите клиенти“ като твой.</p>
+            <p className="v2-mono break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(sreshta.kod)}</p>
+            <SpodeliTekst tekst={linkUrl(sreshta.kod)} />
+          </Karta>
+        </>
+      ) : null}
+
       {prezentacia ? (
         <>
-          <Podzaglavie>📊 Твоят линк с презентацията</Podzaglavie>
+          <Podzaglavie>📊 Моята презентация</Podzaglavie>
           <Karta>
-            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Пращаш го на човек с интерес. Там вижда какво правим и оставя телефона си, а екипът ни му звъни. Ако го остави през твоя линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой.</p>
+            <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">За човек, който първо иска да види какво правим. И там има календар, в който сам си избира ден и час. Записаният през този линк също се води твой.</p>
             <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(prezentacia.kod)}</p>
             <SpodeliLink kod={prezentacia.kod} />
           </Karta>
@@ -50,6 +63,17 @@ export default async function AfiliatPage() {
           </Karta>
         </>
       ) : null}
+
+      <Podzaglavie>👥 Моят екип</Podzaglavie>
+      <Karta>
+        <p className="text-[17px] font-bold">{p.ekip.length === 0 ? "Още нямаш хора в екипа" : p.ekip.length === 1 ? "1 човек в екипа ти" : `${p.ekip.length} души в екипа ти`}</p>
+        <p className="mb-3 mt-1 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">
+          Можеш да каниш хора, които също препоръчват клиенти, и да следиш как върви всеки от тях.{p.smetka.otEkipa > 0 ? ` Досега от екипа ти: ${evro(p.smetka.otEkipa)}.` : ""}
+        </p>
+        <Link href="/afiliat/ekip" className="v2-btn">
+          {p.ekip.length ? "Отвори екипа" : "Покани първия човек"}
+        </Link>
+      </Karta>
 
       <Podzaglavie>📋 Последните ти клиенти</Podzaglavie>
       {p.klienti.length ? (

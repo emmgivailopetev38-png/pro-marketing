@@ -94,7 +94,7 @@ describe("въпросите на клиента", () => {
     const tekst = (kluch: string) => tekstKp(KP.find((x) => x.kluch === kluch)!);
     expect(tekst("kp-kolko-ot-vremeto")).toContain(START.srok);
     for (const kluch of ["kp-ucha-vsyaka-sedmica", "kp-poddrazhka", "kp-rabotnicite"]) {
-      expect(tekst(kluch), kluch).toMatch(/консултация[\s\S]*оставете телефона си, екипът ще Ви звънне:\n\{LINK\}$/u);
+      expect(tekst(kluch), kluch).toMatch(/консултация[\s\S]*си изберете ден и час в нея:\n\{LINK\}$/u);
       expect(tekst(kluch), kluch).not.toMatch(/\?/u);
     }
   });

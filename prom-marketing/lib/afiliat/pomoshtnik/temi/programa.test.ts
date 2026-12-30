@@ -109,8 +109,8 @@ describe("отговорите за програмата", () => {
 describe("поправките от 27.12.2026", () => {
   const otg = (kluch: string, k = GOST) => chete(pomoshtnik.temaPoKluch(kluch)!.otgovor(k, NACHALO, ""));
   it("след записа: двата процента и кога се превежда", () => expect(otg("sled-zapisa")).toMatch(/10-о число на следващия месец, след като клиентът плати: 10 %, а от 5-ата ти затворена сделка 12 %/));
-  it("точен час партньорът не обещава: уговаря го екипът", () => {
-    expect(otg("koga-zvanite", VLYAZAL)).toMatch(/между 12 и 18 ч\..*\n?.*Точен час не му обещавай/);
+  it("точен час за обаждането не се обещава, а часът за срещата се избира от календара", () => {
+    expect(otg("koga-zvanite", VLYAZAL)).toMatch(/между 12 и 18 ч\..*\n?.*Точен час за обаждането не му обещавай.*избере ден и час през линка ти/);
     expect(pomoshtnik.temaPoKluch("koga-zvanite")!.otgovor(GOST, NACHALO, "").butoni.map((b) => b.kam)).toContain("link-sreshta");
   });
   const naVapros = (kluch: string, vapros: string, k = GOST) => chete(pomoshtnik.temaPoKluch(kluch)!.otgovor(k, NACHALO, vapros));

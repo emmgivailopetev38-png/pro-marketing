@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics/track";
 import { PRIETO_SABITIE } from "./FormaPrezentacia";
 import s from "./prezentacia.module.css";
 
-/** На телефон: бутонът към формата стои долу, докато нито една от двете форми не е на екрана. */
+/** На телефон: бутонът към календара стои долу, докато нито календарът, нито формата за телефон е на екрана. */
 export function LepkavTelefon() {
   const [vidim, setVidim] = useState(false);
   const [prieto, setPrieto] = useState(false);
@@ -42,8 +42,8 @@ export function LepkavTelefon() {
   if (!pokazhi) return null;
   return (
     <div ref={ref} className={s.lenta}>
-      <a href="#telefon" className="pm-btn" onClick={() => track("cta_clicked", { location: "prezentacia_lepkav", target: "telefon" })}>
-        Остави телефон
+      <a href="#kalendar" className="pm-btn" onClick={() => track("cta_clicked", { location: "prezentacia_lepkav", target: "kalendar" })}>
+        Избери ден и час
       </a>
     </div>
   );

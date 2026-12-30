@@ -13,6 +13,9 @@ export default async function KlientiPage() {
     <>
       <Glava title="📋 Моите клиенти" sub={REDAT_ZA_PARITE} />
       <OtvoriPomoshtnika kam="statusi">Не знаеш какво значи някой статус? Питай помощника</OtvoriPomoshtnika>
+      <Link href="/afiliat/sreshta" className="v2-btn mb-5" style={{ padding: "13px 18px", fontSize: 14.5 }}>
+        📅 Запиши среща на нов човек
+      </Link>
       <Sumite smetka={p.smetka} vPregovori={p.vPregovori} />
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {p.klienti.map((k) => (

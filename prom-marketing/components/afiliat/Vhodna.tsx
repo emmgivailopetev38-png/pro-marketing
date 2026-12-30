@@ -26,7 +26,7 @@ export function Vhodna() {
           Препоръчай ни фирма. <span className="v2-grad">Ние я затваряме, ти взимаш 10 %.</span>
         </h1>
         <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-[var(--v2-muted)]">
-          Правим AI системи за малки и средни фирми. Записваш клиент, с когото си говорил, или пускаш своя линк в групи. В профила си виждаш докъде е стигнал всеки и колко имаш да получиш.
+          Правим AI системи за малки и средни фирми. Пращаш линка си и човекът сам си избира ден и час за безплатна консултация. Можеш и ти да го запишеш, щом сте говорили. В профила си виждаш докъде е стигнал всеки и колко имаш да получиш.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Link href="/afiliat/registracia" className="v2-btn v2-btn-primary is-lg justify-center">

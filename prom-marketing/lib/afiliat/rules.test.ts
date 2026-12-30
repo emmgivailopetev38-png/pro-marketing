@@ -42,7 +42,12 @@ describe("за изплащане", () => {
   it("начислено минус изплатено", () => {
     const k = komisioni([s("1"), s("2", { baza_eur: null })]);
     expect(smetkaNa(k.values(), [{ vid: "nachislenie", suma_eur: 5 }, { vid: "izplashtane", suma_eur: 100 }])).toEqual({
-      nachisleno: 155, izplateno: 100, zaIzplashtane: 55, utochnyavat: 1,
+      nachisleno: 155, izplateno: 100, zaIzplashtane: 55, utochnyavat: 1, otEkipa: 0,
+    });
+  });
+  it("парите от екипа влизат в начисленото и в „За изплащане“", () => {
+    expect(smetkaNa(komisioni([s("1")]).values(), [{ vid: "izplashtane", suma_eur: 100 }], 75.5)).toEqual({
+      nachisleno: 225.5, izplateno: 100, zaIzplashtane: 125.5, utochnyavat: 0, otEkipa: 75.5,
     });
   });
   it("никога под нула", () => {

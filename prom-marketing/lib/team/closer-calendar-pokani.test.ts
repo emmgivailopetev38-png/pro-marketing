@@ -152,3 +152,41 @@ describe("върната при Ивайло → старият клоузър �
     expect(to).not.toContain("teo@example.com");
   });
 });
+
+/** Часът е запазен от партньор на /afiliat (30.12.2026): писмото до консултанта казва истината за поканата. */
+describe("писмото до консултанта за клиент без имейл", () => {
+  const sreshta = (booked_by?: Record<string, string>) =>
+    db.set("b1", {
+      id: "b1",
+      attendee_name: "Петър Петров",
+      attendee_email: "bez-imeil@promarketing.pw",
+      attendee_phone: "+359888000111",
+      scheduled_at: "2027-01-05T12:00:00.000Z",
+      status: "accepted",
+      business: null,
+      meeting_url: "https://meet.google.com/teo-teo-teo",
+      raw_payload: { source: "booking", ...(booked_by ? { booked_by } : {}) },
+    });
+  const pismo = async (why: string) => {
+    vi.mocked(sendEmail).mockClear();
+    await sendCloserInvite({ bookingId: "b1", why, leadInvited: false, recipient: { name: "Теодор", email: "teo@example.com" } });
+    const [p] = vi.mocked(sendEmail).mock.calls[0];
+    return `${p.html}\n${p.text}`;
+  };
+  beforeEach(() => db.clear());
+
+  it("от партньор: няма имейл, поканата не е пратена, прати му линка; без Cal.com", async () => {
+    sreshta({ id: "afiliat:af1", name: "Афилиейт Мария Иванова" });
+    const t = await pismo("записа го афилиейт Мария Иванова (Русе)");
+    expect(t).not.toContain("Cal.com");
+    expect(t).toContain("Към срещата няма имейл на клиента и поканата до него не е пратена. Часът му е казан от партньора. Прати му линка за срещата по телефона или във Viber.");
+    expect(t).toContain("Готово съобщение за Viber");
+  });
+
+  it("от екипа: текстът за отказания от Cal.com час е както преди", async () => {
+    sreshta({ id: "m-teo", name: "Теодор" });
+    const t = await pismo("часът е извън графика");
+    expect(t).toContain("Cal.com не записа този час (часът е извън графика)");
+    expect(t).toContain("Не мина през Cal.com: часът е извън графика.");
+  });
+});

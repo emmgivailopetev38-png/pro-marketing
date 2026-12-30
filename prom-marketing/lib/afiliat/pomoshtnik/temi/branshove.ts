@@ -4,7 +4,8 @@
 import { skelet } from "@/lib/chatbot/gotovi/skelet";
 import { evro, MIN_CENA } from "@/lib/site/targovci";
 import { KLIENTI_BRANSHOVE, type KlientBransh } from "@/lib/site/targovci-klienti";
-import { kam, NAPRAVI_PROFIL, o, tochki } from "../blokove";
+import { PATYAT_BIZNESI } from "@/lib/afiliat/biznesi";
+import { kam, NAPRAVI_PROFIL, o, stranica, tochki } from "../blokove";
 import type { Blok, Buton, Otgovor, Sastoyanie, Tema } from "../tipove";
 import { KAM_OBUCHENIE } from "./obuchenie-bez-firma";
 import { BRANSH_DUMI, DRUGI_DUMI, KASA_DUMI, RESTORANT_DUMI } from "./branshove-dumi";
@@ -97,6 +98,8 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
     grupa: "tarsene",
     tezhest: 2,
     priznaci: [
+      // Ивайло, 30.12.2026: „кои бизнеси са най-подходящи за AI автоматизации“
+      "при кои става най-лесно", "при кои става най лесно", "при кой става най лесно", "=на кои да пиша", "при кои фирм*", "при кои бизнес*", "за кои бизнес*", "за кои фирм*", "бизнеси за автоматизаци*", "фирми за автоматизаци*",
       "най-лесните за начало", "лесните за начало", "най лесно за начало",
       "само малки магазинчета", "има само малки",
       "лесните браншове", "лесни браншове", "най-лесните фирми", "най-лесен бранш", "кой бранш купува", "кои браншове купуват", "браншове за затваряне",
@@ -111,7 +114,7 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
       "фирма не е подходяща", "не е подходящ*", "кой не е подходящ", "кои не са подходящи", "целева група", "таргет*", "идеален клиент", "идеалният клиент", "всякакви бизнеси", "всякакви фирми", "всяка фирма ли",
     ],
     bez: ["hubspot", "вече плаща", "месечен таргет", "таргет който", "квота", "и нищо", "друг бранш", "сте правили", "сте работили", "малка фирма съм", "малка фирма сме", "кои фирми не", "списък с фирми", "за партньорите"],
-    otgovor: (_k, _s, vapros) => {
+    otgovor: (k, _s, vapros) => {
       const ne = `Не е подходяща фирма, за която ${evro(MIN_CENA)} са непосилни, или фирма без повтаряща се работа. Не записвай хора без интерес и хора, които търсят работа при нас. Чудиш ли се, прати му линка и той сам ще реши.`;
       const parvoNe = NEPODHODYASHTA.test(skelet(vapros));
       return o(
@@ -120,9 +123,12 @@ const OBSHTI_ZA_BRANSHA: Tema[] = [
           "Подходяща е всяка фирма, в която се върши много ръчна работа: телефон, оферти, записване на часове, документи. Размерът не е пречка, малките фирми също са подходящи.",
           "Добро начало са сервизи, строители, счетоводители, адвокати, кредитни консултанти и хранителни магазини.",
           !parvoNe && ne,
+          k.vlyazal && "В „Кои бизнеси“ са всички браншове, всеки с готово първо съобщение.",
           "Може да пишеш и на хора без фирма, за AI обучение. Избери бранш или го напиши:",
         ],
-        [...DOBRO_NACHALO.map(branshButon), KAM_OBUCHENIE],
+        k.vlyazal
+          ? [stranica("🎯 Кои бизнеси да търся", PATYAT_BIZNESI, true), ...DOBRO_NACHALO.slice(0, 4).map(branshButon), KAM_OBUCHENIE]
+          : [...DOBRO_NACHALO.map(branshButon), KAM_OBUCHENIE],
       );
     },
   },

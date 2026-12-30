@@ -4,7 +4,7 @@ import { denIChas, googleKalendar } from "./booking-pomosht";
 import s from "./booking.module.css";
 
 /** Екранът след запис на /booking: денят и часът пак, календарът и какво да си подготви. */
-export function GotovoBooking({ slot, meetUrl, zaglavieRef }: { slot: string; meetUrl: string | null; zaglavieRef: Ref<HTMLHeadingElement> }) {
+export function GotovoBooking({ slot, meetUrl, zaglavieRef, podgotovka }: { slot: string; meetUrl: string | null; zaglavieRef: Ref<HTMLHeadingElement>; podgotovka?: string }) {
   return (
     <div className={s.gotovo}>
       <span className={s.gotovoZnak}>
@@ -26,7 +26,7 @@ export function GotovoBooking({ slot, meetUrl, zaglavieRef }: { slot: string; me
         ) : null}
       </div>
       <p className={s.podgotovka}>
-        <strong>За разговора:</strong> запиши си 3 неща, които вършиш всяка седмица и които ти ядат времето. От тях тръгва и демото за фирмата ти.
+        <strong>За разговора:</strong> {podgotovka ?? "запиши си 3 неща, които вършиш всяка седмица и които ти ядат времето. От тях тръгва и демото за фирмата ти."}
       </p>
     </div>
   );

@@ -341,6 +341,8 @@ export const PRIVATE_PREFIXES = [
   "/api",
   "/oferta",
   "/prezentacia",
+  // Личният „Линк за среща“ на партньорите (30.12.2026).
+  "/chas",
   "/pitch",
   "/webinar",
   "/trading",

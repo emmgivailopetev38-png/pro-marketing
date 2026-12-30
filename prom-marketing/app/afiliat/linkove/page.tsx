@@ -10,7 +10,7 @@ export default async function LinkovePage() {
   const broi = (linkId: string, samoZatvoreni = false) => p.klienti.filter((k) => k.link_id === linkId && (!samoZatvoreni || k.status === "zatvoren")).length;
   return (
     <>
-      <Glava title="🔗 Моите линкове" sub="Който отвори сайта през твой линк, остави телефона си до 90 дни и още не е говорил с нас, се води твой клиент. Пускай линка в групи, на познати или на фирми, с които си говорил." />
+      <Glava title="🔗 Моите линкове" sub="Който отвори сайта през твой линк и до 90 дни си запише час или остави телефона си, без да е говорил с нас преди, се води твой клиент. Пускай линка в групи, на познати или на фирми, с които си говорил." />
       <OtvoriPomoshtnika kam="kak-raboti-linkat">Не е ясно как работи линкът? Питай помощника</OtvoriPomoshtnika>
       <div className="grid gap-3 md:grid-cols-2">
         {p.linkove.map((l) => {

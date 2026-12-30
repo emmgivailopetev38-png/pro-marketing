@@ -106,7 +106,7 @@ const poKratko: Pravilo = (v) => {
 const naTiNaVie: Pravilo = ({ c, L, imaTema }) => {
   const x = /^(?:(?:day|mi|go|iskam|moje li) )*na (ti|vie|vi)$/.exec(c)?.[1];
   if (!x || !(eSaob(L) || L === "imeil")) return null;
-  const kluch = x !== "ti" ? "sa-pokana-sreshta" : L === "sa-pokana-sreshta" ? "sa-poznat-sreshta" : "sa-poznat";
+  const kluch = x !== "ti" ? "sa-pokana-sreshta" : L === "sa-pokana-sreshta" || L === "sa-sled-da-prezentacia" ? "sa-poznat-sreshta" : "sa-poznat";
   return imaTema(kluch) ? { kam: kluch } : null;
 };
 

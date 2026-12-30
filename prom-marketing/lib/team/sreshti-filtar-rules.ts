@@ -19,12 +19,12 @@ import type { Produkt } from "@/lib/leads/produkt";
 
 // ── Кой е букнал ────────────────────────────────────────────────────────────
 
-/** chovek — човек от екипа · ivailo · sam — записал се сам · eli — гласовият агент · ekip — екипът, но не личи кой */
-export type BukerVid = "chovek" | "ivailo" | "sam" | "eli" | "ekip";
+/** chovek — човек от екипа · ivailo · sam — записал се сам · eli — гласовият агент · afiliat — партньор от /afiliat · ekip — екипът, но не личи кой */
+export type BukerVid = "chovek" | "ivailo" | "sam" | "eli" | "afiliat" | "ekip";
 
 export interface Buker {
   vid: BukerVid;
-  /** стойността в адреса (?bk=): slug-ът на човека или „ivailo“ / „sam“ / „eli“ / „ekip“ */
+  /** стойността в адреса (?bk=): slug-ът на човека или „ivailo“ / „sam“ / „eli“ / „ekip“ / „afiliat-<id>“ */
   param: string;
   ime: string;
   memberId: string | null;
@@ -56,6 +56,7 @@ function chovek(m: ChlenZaBuker): Buker {
 /**
  * Кой е букнал срещата — по реда на сигурност:
  *  1. raw_payload.booked_by.id — записва се от 09.12.2026 при „Записах среща“ (id на човека или „owner“);
+ *     или „afiliat:<id>“, когато часа е запазил партньор (30.12.2026);
  *  2. подписът „Записа: <име>“ в бележката — всяка среща от /ekip от 16.09.2026 насам;
  *  3. сам — /booking и /razgovor („Записа се сам от …“), томболата, Cal.com от календара;
  *  4. Ели — ключът `glas:` от гласовия агент;
@@ -75,6 +76,7 @@ export function bukerNaSreshta(raw: Record<string, unknown> | null | undefined, 
   if (bb) {
     const id = str(bb.id);
     if (id === "owner") return IVAILO;
+    if (id.startsWith("afiliat:")) return { vid: "afiliat", param: `afiliat-${id.slice(8).toLowerCase()}`, ime: str(bb.name) || "Афилиейт", memberId: null };
     const m = members.find((x) => x.id === id);
     if (m) return chovek(m);
     const n = byName(str(bb.name));
@@ -365,7 +367,7 @@ export const IZHOD_TON: Record<Izhod, ChipTon> = {
 /** Статусите, които Сезер поиска — стоят винаги, и с 0; другите излизат, когато ги има. */
 const VINAGI: ReadonlySet<StatusFiltar> = new Set(["vsichki", "predstoyashti", "ne_vdigna", "zatvoreni", "oferta", "dq", "no_show", "otmeneni"]);
 
-const BUKER_ETIKET: Record<Exclude<BukerVid, "chovek">, string> = {
+const BUKER_ETIKET: Record<Exclude<BukerVid, "chovek" | "afiliat">, string> = {
   ivailo: "🧑‍💼 Ивайло",
   sam: "🙋 Сам",
   eli: "🤖 Ели",
@@ -373,7 +375,8 @@ const BUKER_ETIKET: Record<Exclude<BukerVid, "chovek">, string> = {
 };
 
 export function bukerEtiket(b: Buker): string {
-  return b.vid === "chovek" ? b.ime : BUKER_ETIKET[b.vid];
+  if (b.vid === "chovek") return b.ime;
+  return b.vid === "afiliat" ? `🤝 ${b.ime}` : BUKER_ETIKET[b.vid];
 }
 
 /**
@@ -401,7 +404,7 @@ export function chipove(
   }
   // „🙋 Сам“ стои винаги — Сезер иска да вижда и записалите се сами.
   if (!hora.has(SAM.param)) hora.set(SAM.param, { b: SAM, total: 0 });
-  const red: Record<BukerVid, number> = { chovek: 0, ivailo: 1, eli: 2, sam: 3, ekip: 4 };
+  const red: Record<BukerVid, number> = { chovek: 0, ivailo: 1, eli: 2, afiliat: 3, sam: 4, ekip: 5 };
   const drugi = [...hora.values()].sort((a, b) => red[a.b.vid] - red[b.b.vid] || b.total - a.total || a.b.ime.localeCompare(b.b.ime, "bg"));
   const bk: Chip[] = [
     { param: null, label: "Всички", count: broiBk(null), on: f.bk === null, href: href({ bk: null }), ton: "cyan" },

@@ -13,7 +13,7 @@ describe("„Всички теми“ върху истинската база",
 
   it("всяка тема се намира по името си", () => {
     for (const g of pomoshtnik.vsichkiTemi) for (const t of g.temi) expect(imena(t.etiket), t.etiket).toContain(t.kluch);
-  });
+  }, 20_000); // стотици търсения: сам е около 3 s, а с всички тестове наведнъж минава 5-те по подразбиране
 
   it("намира по част от дума, на шльокавица и по смисъл", () => {
     expect(imena("хотел")).toContain("bransh-hoteli");

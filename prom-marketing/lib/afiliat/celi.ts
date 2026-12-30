@@ -2,8 +2,9 @@ import { VERTICALS } from "@/app/demo/verticals";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 
-/* Къде може да води линкът на афилиейта: само наши публични страници. Календарът (/booking) не е
-   сред тях от 27.12.2026: партньорите не записват срещи, човекът оставя телефона си в презентацията. Личните демота
+/* Къде може да води линкът на афилиейта: само наши публични страници. От 30.12.2026 (Ивайло) календарът
+   пак е цел: /chas е само избор на ден и час, а /prezentacia показва какво правим и също има календар.
+   /booking не е сред тях: старите линкове натам отиват в презентацията. Личните демота
    (/demo/<бранш>/<име>) са за един човек и не влизат тук. */
 
 export interface Cel {
@@ -13,6 +14,7 @@ export interface Cel {
 }
 
 const GLAVNI: Cel[] = [
+  { path: "/chas", ime: "📅 Записване на час", grupa: "glavni" },
   { path: "/prezentacia", ime: "📊 Презентация", grupa: "glavni" },
   { path: "/", ime: "🌐 Сайтът", grupa: "glavni" },
   { path: "/otzivi", ime: "🎬 Видео отзиви", grupa: "glavni" },

@@ -1,7 +1,7 @@
 /* Менютата със съобщения и постове, имейлът и останалото от „Материали“.
    Текстовете за пращане идват от lib/afiliat/tekstove.ts; самите съобщения са в saobshtenia-gotovi.ts. */
 
-import { IMEIL_PRAVILA, podSnimka, podVideo, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_VAPROS } from "@/lib/afiliat/tekstove";
+import { IMEIL_PRAVILA, podSnimka, podVideo, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_SRESHTA, SAOBSHTENIA_VAPROS } from "@/lib/afiliat/tekstove";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 import { gotovImeil, gotovImeilSledDa, IVAILO, kam, NAPRAVI_PROFIL, o, spored, stranica, tochki } from "../blokove";
 import type { Blok, Buton, Kontekst, Tema } from "../tipove";
@@ -20,7 +20,7 @@ const materiali = (k: Kontekst, tekst: string, kotva: string): Buton => spored(k
 const SHEST_BUTONA: Buton[] = [
   kam("До познат с фирма", "sa-poznat"),
   kam("След разговор", "sa-sled-razgovor"),
-  kam("Каза „да“: презентацията", "sa-pokana-sreshta"),
+  kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"),
   kam("След видео или демо", "sa-sled-video"),
   kam("Не ми отговаря", "sa-napomnyane"),
   KAM_OBUCHENIE,
@@ -281,6 +281,7 @@ const OSTANALI: Tema[] = [
         [
           spored(k, "Там е всичко, което ти трябва за клиента:", "„Материали“ се отваря с профил. Вътре има:"),
           tochki([
+            `линкът ти за среща с ${SAOBSHTENIA_SRESHTA.length} съобщения към него`,
             `линкът ти с презентацията, ${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} съобщения до фирми, ${POSTOVE.length} поста за групи и имейл`,
             `${BROI_OBUCHENIE} текста за AI обучение: първите са въпрос без линк, другите са с твоя линк`,
             `${VIDEATA.length} видеа от клиенти и снимки на техни съобщения`,
@@ -323,10 +324,10 @@ const OSTANALI: Tema[] = [
       if (b)
         return o(
           [`За „${b.ime}“ още няма общо демо. Прати видео от клиент или линка си с презентацията.`, `Кажи му какво правим за такава фирма: ${malka(b.predlagash)}`, LICHNO],
-          [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-pokana-sreshta"), vsichki],
+          [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"), vsichki],
         );
       if (st.posledno === "bransh-restoranti" || ima(vapros, / (?:restorant|zavedeni|piceri|bistro|kafene)/))
-        return o(["Общо демо за ресторант още няма. Прати видео от клиент или линка си с презентацията.", LICHNO], [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-pokana-sreshta"), vsichki]);
+        return o(["Общо демо за ресторант още няма. Прати видео от клиент или линка си с презентацията.", LICHNO], [zaGost(k), VIDEA, kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"), vsichki]);
       return o(
         [
           "Да, има готови демота, които се гледат веднага. Напиши бранша, например „демо за хотел“, и ще ти дам точното. Общи демота има за:",

@@ -12,6 +12,10 @@
  */
 import { directKey } from "./messages-rules";
 
+/** Клиент на партньор без имейл: същите думи в писмото (closer-calendar.ts) и в „💬 Съобщения“. */
+export const AFILIAT_BEZ_IMEIL = "Към срещата няма имейл на клиента и поканата до него не е пратена.";
+export const AFILIAT_PRATI_LINKA = "Прати му линка за срещата по телефона или във Viber.";
+
 export interface NovaSreshtaZaCloser {
   bookingId: string;
   closer: { id: string; full_name: string };
@@ -19,6 +23,8 @@ export interface NovaSreshtaZaCloser {
   zapisa:
     | { kind: "chovek"; id: string | null; name: string }
     | { kind: "sait"; otKade: string }
+    /** партньор от /afiliat записа часа на свой клиент (30.12.2026) */
+    | { kind: "afiliat"; ime: string; grad: string | null; /** има ли клиентът имейл за поканата */ imeil: boolean }
     | { kind: "eli" }
     /** Ивайло смени водещия на картона → бъдещата среща минава при този клоузър */
     | { kind: "predadena"; by: string; ot: string | null };
@@ -52,17 +58,20 @@ export function izvestieZaNovaSreshta(a: NovaSreshtaZaCloser): IzvestieSaobshten
   const otKogo =
     z.kind === "sait"
       ? `Записа се сам от ${z.otKade}`
-      : z.kind === "eli"
-        ? "Записа я Ели (гласовият агент)"
-        : z.kind === "predadena"
-          ? `${z.by} ти прехвърли срещата${z.ot ? ` (беше при ${z.ot})` : ""}`
-          : `Записа я ${z.name}`;
+      : z.kind === "afiliat"
+        ? `Записа го афилиейт ${z.ime}${z.grad ? ` (${z.grad})` : ""}`
+        : z.kind === "eli"
+          ? "Записа я Ели (гласовият агент)"
+          : z.kind === "predadena"
+            ? `${z.by} ти прехвърли срещата${z.ot ? ` (беше при ${z.ot})` : ""}`
+            : `Записа я ${z.name}`;
   const body = [
     `📅 ${parvo}, имаш нова среща: ${a.ime.trim() || "без име"} · ${a.koga} (София)`,
     `${otKogo}. Водиш я ти.`,
     a.biznes?.trim() ? `Дейност: ${a.biznes.trim()}` : null,
     a.telefon?.trim() ? `Телефон: ${a.telefon.trim()}` : null,
     a.meet?.trim() ? `Meet: ${a.meet.trim()}` : null,
+    z.kind === "afiliat" && !z.imeil ? `⚠️ ${AFILIAT_BEZ_IMEIL} Часът му е казан от партньора. ${AFILIAT_PRATI_LINKA}` : null,
     `Срещата: ${a.site.replace(/\/$/, "")}/ekip/liid/sreshta/${a.bookingId}`,
     a.pokana
       ? "Срещата е в „📅 Календар“ в CRM-а. Поканата за Google Календар е на имейла ти."
@@ -75,6 +84,7 @@ export function izvestieZaNovaSreshta(a: NovaSreshtaZaCloser): IzvestieSaobshten
     const author = z.id ?? "owner";
     return { key: directKey(author, a.closer.id), authorKey: author, authorName: z.name, body };
   }
+  if (z.kind === "afiliat") return { key: directKey("owner", a.closer.id), authorKey: "site:afiliat", authorName: `🤝 Афилиейт ${z.ime}`, body };
   return {
     key: directKey("owner", a.closer.id),
     authorKey: z.kind === "sait" ? "site:booking" : "site:eli",

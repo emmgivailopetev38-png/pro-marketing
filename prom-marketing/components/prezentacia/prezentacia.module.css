@@ -11,8 +11,17 @@
 .nachalo { display: grid; gap: 28px; }
 .nachalo > * { min-width: 0; }
 
-.karta { padding: 22px 18px; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; scroll-margin-top: 16px; }
-.karta h2 { margin: 0 0 16px; font-family: var(--pm-display); font-size: 23px; font-weight: 800; line-height: 1.2; color: var(--pm-ink); }
+.zapis { display: grid; gap: 12px; scroll-margin-top: 16px; }
+.zapis > * { min-width: 0; }
+.kalendar { overflow: hidden; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; }
+.kalendarShapka { padding: 16px 18px 14px; border-bottom: 1px solid var(--pm-line); }
+.kalendarShapka p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--pm-mut); }
+.kalendarShapka p:first-child { font-family: var(--pm-display); font-size: 23px; font-weight: 800; line-height: 1.2; color: var(--pm-ink); }
+.prazno { width: 100%; margin-top: 20px; font-size: 16px; font-weight: 400; text-align: left; }
+.telefon { padding: 0 18px; border: 1px solid var(--pm-line); border-radius: 16px; background: #fff; }
+.telefon[open] { padding-bottom: 22px; }
+.telefon summary { padding: 15px 0; font-size: 16.5px; font-weight: 800; line-height: 1.35; color: var(--pm-g-d); cursor: pointer; }
+.sledva { display: grid; gap: 10px; max-width: 640px; margin: 18px 0 0; padding-left: 24px; list-style: decimal; font-size: 17px; line-height: 1.5; color: var(--pm-ink); }
 .forma { display: grid; gap: 14px; }
 .pole { display: grid; gap: 6px; }
 .pole label, .izbor legend { font-size: 15.5px; font-weight: 700; line-height: 1.35; color: var(--pm-ink); }
@@ -45,9 +54,9 @@
 .futar ul a, .futar ul button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (min-width: 560px) { .izbor { grid-template-columns: repeat(2, minmax(0, 1fr)); } .izbor legend { grid-column: 1 / -1; } }
-@media (min-width: 640px) { .karta { padding: 28px; } .otzivi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .kalendarShapka { padding-inline: 24px; } .telefon { padding-inline: 24px; } .otzivi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .lenta { display: none; } .futar { padding-bottom: 40px; } }
 @media (min-width: 1000px) {
-  .nachalo { grid-template-columns: minmax(0, 1fr) 440px; gap: 56px; align-items: start; }
+  .nachalo { grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: 48px; align-items: start; }
   .otzivi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
