@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OTZIVI } from "@/lib/site/otzivi";
 import { OTZIVI_VIDEA } from "@/lib/site/otzivi-videa";
-import { VIBER_NAI_DALAG } from "./link";
-import { OBUCHENIE_SLED_DA, OBUCHENIE_S_LINK, OBUCHENIE_VAPROS, IMEIL, IMEIL_SLED_DA, IZBOR_BEZ_FIRMA, PISANE_CHAT, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_SRESHTA, SAOBSHTENIA_VAPROS, STAPKI_AFILIAT, USLOVIA, imeilSledDa, imeilTekst, linkZa, podSnimka, podVideo, sLink } from "./tekstove";
+import { PARTNYOR_RED, PARVO_NAI_DALAG, OBUCHENIE_SLED_DA, OBUCHENIE_S_LINK, OBUCHENIE_VAPROS, IMEIL, IMEIL_SLED_DA, IZBOR_BEZ_FIRMA, PISANE_CHAT, POSTOVE, SAOBSHTENIA, SAOBSHTENIA_SRESHTA, SAOBSHTENIA_VAPROS, STAPKI_AFILIAT, USLOVIA, imeilSledDa, imeilTekst, linkZa, podSnimka, podVideo, sLink } from "./tekstove";
 
 const LINK = "https://promarketing.pw/r/abc123";
 const PODPIS = "🌐 petevai.com · promarketing.pw";
@@ -36,13 +35,13 @@ describe("готовите съобщения на афилиейта", () => {
     expect(new Set(SAOBSHTENIA.map((s) => s.id)).size).toBe(SAOBSHTENIA.length);
     for (const s of SAOBSHTENIA) zakoni(sLink(s.tekst, LINK));
   });
-  it("първото съобщение до фирма: само въпрос, без линк, влиза цяло във Viber", () => {
+  it("първото съобщение до фирма: само въпрос, без линк, казва кои са Pro Marketing", () => {
     expect(SAOBSHTENIA_VAPROS).toHaveLength(3);
     for (const s of SAOBSHTENIA_VAPROS) {
       samoVapros(s.tekst);
       expect(s.tekst.trim(), s.id).toMatch(/\?$/);
-      expect(s.tekst).toContain("Партньор съм на Pro Marketing");
-      expect(s.tekst.length, s.id).toBeLessThanOrEqual(VIBER_NAI_DALAG);
+      expect(s.tekst).toContain(PARTNYOR_RED);
+      expect(s.tekst.length, s.id).toBeLessThanOrEqual(PARVO_NAI_DALAG);
     }
     const id = [...SAOBSHTENIA_VAPROS, ...SAOBSHTENIA].map((s) => s.id);
     expect(new Set(id).size).toBe(id.length);

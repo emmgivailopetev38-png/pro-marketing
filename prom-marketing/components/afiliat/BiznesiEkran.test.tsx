@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { PRAVILA_YASNO, VAPROS_VIE } from "@/lib/afiliat/biznesi";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 
 vi.mock("@/app/afiliat/actions", () => ({ novLink: vi.fn() }));
@@ -28,6 +29,18 @@ it("всеки бранш има карта, първо съобщение и �
   expect(broi(vidimo, PREZ)).toBe(1);
   expect(h).not.toContain("{LINK}");
 });
+/* Ивайло, 30.12.2026: „има проблем сега със съобщенията и на хората не става ясно“. */
+it("първото съобщение казва кои са Pro Marketing и за какво е консултацията; правилата стоят над браншовете", () => {
+  const h = renderToStaticMarkup(<BiznesiEkran d={{ prezentacia: PREZ, sreshta: CHAS, kodove: {} }} />);
+  const vidimo = h.replace(/<[^>]+>/g, " ");
+  // по едно на бранш и двете за камерите
+  expect(broi(vidimo, "Партньор съм на Pro Marketing, българска фирма за AI автоматизации.")).toBe(KLIENTI_BRANSHOVE.length + 2);
+  expect(VAPROS_VIE).toBe("Искате ли безплатна онлайн консултация за AI автоматизации във Вашата фирма?");
+  expect(broi(vidimo, VAPROS_VIE)).toBe(KLIENTI_BRANSHOVE.length + 1);
+  expect(vidimo).not.toContain("Да Ви пратя ли линк за безплатна консултация онлайн?");
+  for (const p of PRAVILA_YASNO) expect(h).toContain(p);
+  expect(h).toContain('href="/afiliat/skript#ako-kazhe"');
+});
 it("без линк за среща пада на презентацията, без нито един линк няма бутони за пращане", () => {
   const h = renderToStaticMarkup(<BiznesiEkran d={{ prezentacia: PREZ, sreshta: null, kodove: {} }} />);
   expect(broi(h.replace(/<[^>]+>/g, " "), PREZ)).toBe(KLIENTI_BRANSHOVE.length + 2);
@@ -45,7 +58,7 @@ it("браншовете са сгънати, котвата е вътре в с
     expect(glava, b.id).toContain(b.primeri);
     expect(glava, b.id).not.toContain(b.boli);
   }
-  const red = ["priznaci", "kameri", "grupa-klient", "grupa-demo", "grupa-podhodyasht"];
+  const red = ["priznaci", "kameri", "yasno", "grupa-klient", "grupa-demo", "grupa-podhodyasht"];
   for (const atribut of ["id", "href"]) {
     const mesta = red.map((x) => h.indexOf(atribut === "id" ? `id="${x}"` : `href="#${x}"`));
     expect(mesta.every((m) => m >= 0)).toBe(true);
