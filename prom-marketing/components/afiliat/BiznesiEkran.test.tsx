@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PRAVILA_YASNO } from "@/lib/afiliat/biznesi";
+import { PRAVILA_YASNO, VAPROS_VIE } from "@/lib/afiliat/biznesi";
 import { KLIENTI_BRANSHOVE } from "@/lib/site/targovci-klienti";
 
 vi.mock("@/app/afiliat/actions", () => ({ novLink: vi.fn() }));
@@ -35,7 +35,8 @@ it("първото съобщение казва кои са Pro Marketing и з
   const vidimo = h.replace(/<[^>]+>/g, " ");
   // по едно на бранш и двете за камерите
   expect(broi(vidimo, "Партньор съм на Pro Marketing, българска фирма за AI автоматизации.")).toBe(KLIENTI_BRANSHOVE.length + 2);
-  expect(broi(vidimo, "Искате ли безплатна онлайн консултация за AI автоматизации при Вас?")).toBe(KLIENTI_BRANSHOVE.length + 1);
+  expect(VAPROS_VIE).toBe("Искате ли безплатна онлайн консултация за AI автоматизации във Вашата фирма?");
+  expect(broi(vidimo, VAPROS_VIE)).toBe(KLIENTI_BRANSHOVE.length + 1);
   expect(vidimo).not.toContain("Да Ви пратя ли линк за безплатна консултация онлайн?");
   for (const p of PRAVILA_YASNO) expect(h).toContain(p);
   expect(h).toContain('href="/afiliat/skript#ako-kazhe"');

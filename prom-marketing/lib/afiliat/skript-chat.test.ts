@@ -111,7 +111,7 @@ describe("сглобяването", () => {
     expect(nameri("cena").ti).toBe(`${CENA_OTGOVOR.ti} Да ти запазя ли час за безплатната консултация?`);
     const tema = JSON.stringify(pomoshtnik.otgovori({ kam: "klient-pita-cena" }, NACHALO, GOST).blokove);
     expect(tema).toContain(CENA_OTGOVOR.vie);
-    expect(tema).toContain(nameri("cena").ukazanie);
+    expect(tema).toContain(AKO_KAZHE.find((s) => s.id === "cena")!.ukazanie);
   });
   /* Ивайло, 30.12.2026: „на хората не става ясно“. На „за какво става въпрос“ се казва кои са и какво е консултацията. */
   it("„за какво става въпрос“: казва AI автоматизации, кои са Pro Marketing и какво става на консултацията", () => {
