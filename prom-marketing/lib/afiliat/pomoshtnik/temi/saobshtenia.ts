@@ -7,6 +7,7 @@ import { gotovImeil, gotovImeilSledDa, IVAILO, kam, NAPRAVI_PROFIL, o, spored, s
 import type { Blok, Buton, Kontekst, Tema } from "../tipove";
 import { branshNa, ima, malka, s, SAOB, SHESTTE, TRITE_POSTA, VIDEA, zaGost } from "./saobshtenia-gotovi";
 import { BROI_OBUCHENIE, KAM_OBUCHENIE } from "./obuchenie-bez-firma";
+import { KAK_YASNO, KOPIRAIT_TEMI, PROVERI } from "./kopirait";
 import { SAOBSHTENIA_OSHTE } from "./saobshtenia-oshte";
 import { podFayla, poRazgovora, postZa, primerZa } from "./saobshtenia-razgovor";
 
@@ -31,6 +32,7 @@ const menyuSaobshtenia = () =>
     [
       `Имам ${SAOBSHTENIA_VAPROS.length + SAOBSHTENIA.length} готови съобщения до фирми и ${BROI_OBUCHENIE} за AI обучение на хора без фирма. Избери случая и ще ти дам текста.`,
       "Не го ли познаваш, първо пращаш въпрос без линк: напиши „първи въпрос“. За група напиши „пост“, а за писмо до фирма напиши „имейл“.",
+      "Пишеш ли свое съобщение, напиши „провери ми съобщението“ и го постави.",
     ],
     SHEST_BUTONA,
   );
@@ -74,7 +76,7 @@ const OSTANALI: Tema[] = [
           "Да, и е добре да звучат като теб. Допиши нещо за самия човек, в писмото до фирма това е дори нужно.",
           "Остави линка си, цената и това, че си партньор на Pro Marketing. Не добавяй обещания за резултат.",
         ],
-        [kam("Какво не обещавам", "kakvo-ne-obeshtavam"), SAOB],
+        [kam("Какво не обещавам", "kakvo-ne-obeshtavam"), PROVERI, KAK_YASNO, SAOB],
       ),
   },
   ...SHESTTE,
@@ -353,11 +355,11 @@ const OSTANALI: Tema[] = [
     otgovor: () =>
       o(
         [
-          "На непознат първо задай един въпрос за работата му. Линка го прати, след като отговори. Готовият въпрос е в бутона отдолу.",
+          "На непознат първо задай един въпрос за работата му. Преди въпроса кажи, че си партньор на Pro Marketing и че правят AI автоматизации. Линка го прати, след като отговори. Готовият въпрос е в бутона отдолу.",
           "На познат или след разговор пращай линка веднага. Готовите съобщения до фирми го носят.",
           "На човек без фирма първо пращаш въпроса, а линка след „да“.",
         ],
-        [kam("Първи въпрос до фирма", "sa-vapros", true), kam("Как започвам разговор", "kak-zapochvam"), kam("До познат с фирма", "sa-poznat"), kam("След разговор", "sa-sled-razgovor"), KAM_OBUCHENIE],
+        [kam("Първи въпрос до фирма", "sa-vapros", true), kam("Как започвам разговор", "kak-zapochvam"), kam("До познат с фирма", "sa-poznat"), kam("След разговор", "sa-sled-razgovor"), KAK_YASNO, KAM_OBUCHENIE],
       ),
   },
 ];
@@ -367,4 +369,4 @@ function malkiBransh(ime: string): string {
   return /^[А-Я][а-я]/.test(ime) ? malka(ime) : ime;
 }
 
-export const SAOBSHTENIA_TEMI: Tema[] = [...OSTANALI, ...SAOBSHTENIA_OSHTE];
+export const SAOBSHTENIA_TEMI: Tema[] = [...KOPIRAIT_TEMI, ...OSTANALI, ...SAOBSHTENIA_OSHTE];

@@ -152,7 +152,7 @@ export const NOVI_2: Red[] = [
   ["отказаха офертата", "klient-otkaza moite-klienti"],
   ["клиентът ми се сърди че много му звъните", "spri-klient klient-ne-vdiga oplakvane"],
   ["дайте нещо за собственичка на салон", "saobshtenia bransh-krasota"],
-  ["как да напиша първото съобщение", "saobshtenia sa-poznat"],
+  ["как да напиша първото съобщение", "saobshtenia sa-poznat kak-pisha-yasno"],
   ["какво да му отговоря като пита кой си", "kak-se-predstavyam"],
   ["прати ми поста за офертите", "post-oferti"],
   ["търся текст за имейла до счетоводители", "imeil"],

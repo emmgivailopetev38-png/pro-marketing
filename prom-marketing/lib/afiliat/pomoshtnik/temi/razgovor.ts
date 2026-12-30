@@ -9,6 +9,8 @@ import { razberi } from "../smetni";
 import type { Buton, Kontekst, Otgovor, Sastoyanie, Tema } from "../tipove";
 import { RAZGOVOR_KP, sKoi, VIZH, zaKlienta } from "./razgovor-kp";
 import { RAZGOVOR_NOVI } from "./razgovor-novi";
+import { KAK_YASNO } from "./kopirait";
+import { RAZGOVOR_CHAT } from "./razgovor-chat";
 import { branshOt, cenaProsto, pitaZaTekst } from "./razgovor-pomni";
 import { BEZ_FIRMA_DUMI } from "./obuchenie-granitsi";
 import { kamSkripta, SKRIPT_CHAT_TEMA } from "./skript-chat";
@@ -127,7 +129,7 @@ const NACHALO: Tema[] = [
             "После му пращаш своя линк с презентацията, там си избира ден и час. Или го записваш в профила си и му запазваш час ти. Профилът е безплатен. Нататък поема екипът.",
           ),
         ],
-        [{ ...PITAM, glaven: true }, kam("Съобщение до познат", "sa-poznat"), k.vlyazal && LINK, { ...zapishi(k), glaven: false }, VAZRAZHENIA],
+        [{ ...PITAM, glaven: true }, kam("Съобщение до познат", "sa-poznat"), k.vlyazal && LINK, { ...zapishi(k), glaven: false }, KAK_YASNO, VAZRAZHENIA],
       );
     },
   },
@@ -214,7 +216,7 @@ const VAZRAZHENIYA: Tema[] = [
         kam("Ще помисли", "kp-shte-pomisli"),
         kam("Малка фирма е", "kp-malka-firma"),
         kam("Парил се е", "kp-parili-se"),
-        kam("Ще го обсъди", "kp-sadruzhnik"),
+        kam("Първи отговори в чата", "vazrazhenia-chat"),
       ]),
     otgovorPak: () =>
       o("Напиши ми точните му думи, например „каза, че вече има програма“, и ще ти дам готов отговор. Ето още от честите:", [
@@ -222,7 +224,7 @@ const VAZRAZHENIYA: Tema[] = [
         kam("Няма пари сега", "kp-nyama-pari"),
         kam("Страхува се от AI", "klient-se-strahuva"),
         kam("Пита за гаранция", "kp-garancia"),
-        kam("Не решава той", "kp-upravitel"),
+        kam("Ще го обсъди", "kp-sadruzhnik"),
         IVAILO,
       ]),
   },
@@ -567,4 +569,4 @@ const ROLYATA: Tema[] = [
   },
 ];
 
-export const RAZGOVOR: Tema[] = [SKRIPT_CHAT_TEMA, ...[...NACHALO, ...VAZRAZHENIYA, ...CENA_I_OFERTA, ...ROLYATA, ...RAZGOVOR_NOVI].map(sKoi), ...RAZGOVOR_KP];
+export const RAZGOVOR: Tema[] = [SKRIPT_CHAT_TEMA, ...[...NACHALO, ...VAZRAZHENIYA, ...CENA_I_OFERTA, ...ROLYATA, ...RAZGOVOR_NOVI].map(sKoi), ...RAZGOVOR_CHAT, ...RAZGOVOR_KP];

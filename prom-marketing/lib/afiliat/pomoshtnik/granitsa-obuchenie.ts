@@ -36,7 +36,7 @@ const ZAMENI = new Map<string, string>([
   ...kam("obuchenie-napravo", "sa-sled-razgovor sa-sled-video"),
   ...kam(POZNAT, "sa-poznat sa-poznat-sreshta"),
   ...kam(POST, "postove post-marketing post-obazhdania post-oferti"),
-  ...kam("obuchenie-stapka-1", "kak-zapochvam imeil kakvo-da-pitam sa-vapros"),
+  ...kam("obuchenie-stapka-1", "kak-zapochvam imeil kakvo-da-pitam sa-vapros kak-pisha-yasno"),
   ...kam("klient-otkaza", "kp-ne-me-interesuva"),
   ...kam(KLUCH_MENYU, "saobshtenia videa-otzivi snimki-otzivi primeri-rabota klient-referencia podhodyashti-firmi skript-obazhdane kak-raboti parvi-stapki samo-pisane"),
   ...kam(SALONI, "bransh-krasota"),
@@ -46,7 +46,7 @@ const ZAMENI = new Map<string, string>([
 /** От тези групи всичко е за партньора: неговите пари, линкове, клиенти и профил. */
 const SVOI_GRUPI = new Set(["pari", "linkove", "klienti", "profil"]);
 /** За партньора са и тези, макар групата им да е обща. */
-const SVOI_TEMI = new Set("obuchenie stara-obyava kolko-vreme-na-den kak-se-ucha materiali promyana-tekst prati-vmesto-men tekst-za-mrezhite snimka-kam-posta videa-v-reklama kazvam-li-procenta kp-otkade-nomera napregnato kak-se-predstavyam pr-firma".split(" "));
+const SVOI_TEMI = new Set("obuchenie stara-obyava kolko-vreme-na-den kak-se-ucha materiali promyana-tekst proveri-saobshtenie prati-vmesto-men tekst-za-mrezhite snimka-kam-posta videa-v-reklama kazvam-li-procenta kp-otkade-nomera napregnato kak-se-predstavyam pr-firma".split(" "));
 /** „Какво става след записа“ има свой отговор за човек без фирма: и по бутон излиза той, а знакът остава. */
 const OBSHTI = new Set(["sled-zapisa"]);
 export const eObshta = (tema: string): boolean => OBSHTI.has(tema);

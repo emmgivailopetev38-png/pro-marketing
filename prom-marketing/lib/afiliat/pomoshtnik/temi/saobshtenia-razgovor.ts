@@ -40,12 +40,13 @@ export function poRazgovora(k: Kontekst, st: Sastoyanie, vapros: string): Otgovo
     ]);
   // Решение 36 (Ивайло, 27.12.2026)
   if (st.bransh)
-    return o(["Познаваш ли го, прати му това. На непознат пишеш на „Вие“ и първо задаваш един въпрос за работата му, а линка пращаш, след като отговори.", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [
+    return o(["Познаваш ли го, прати му това. На непознат пишеш на „Вие“ и първо задаваш един въпрос за работата му, а линка пращаш, след като отговори. Съобщението казва и кои са Pro Marketing.", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [
       zaGost(k),
       kam("Не го познаваш: въпрос", "sa-vapros"),
       kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"),
       kam("След разговор", "sa-sled-razgovor"),
       kam("Имейл до фирма", "imeil"),
+      kam("Как да пиша ясно", "kak-pisha-yasno"),
     ]);
   return null;
 }

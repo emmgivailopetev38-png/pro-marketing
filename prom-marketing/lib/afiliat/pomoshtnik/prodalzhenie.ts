@@ -231,7 +231,18 @@ const zaFirmata: Pravilo = ({ c, L, st, sigurna, imaTema }) => {
   return kluch && imaTema(kluch) ? { kam: kluch } : null;
 };
 
+/**
+ * „За какво става въпрос“ сама по себе си: гостът пита за програмата, а партньорът с профил поставя
+ * това, което му е отговорил човекът (чатът на Севи, 30.12.2026).
+ */
+const zaKakvo: Pravilo = ({ s, k, st, imaTema }) =>
+  !st.bezFirma && imaTema("kp-za-kakvo") && (ZA_KAKVO.test(s) || (k.vlyazal && /^za kakvo (?:to4no )?stava v[auy]pros$/.test(s))) ? { kam: "kp-za-kakvo" } : null;
+/** По ред, до края: „пита за какво става въпрос“, „консултация за какво“, „какво да им кажа като питат за какво“. */
+const ZA_KAKVO =
+  /(?:^| )(?:(?:kaza\w*|kazva\w*|(?:po)?pita\w*|vika\w*)(?: me| mi| go| gi| da| 4e| 4ovekat| klientat)* (?:konsulta[ct]i?\w* )?za kakvo|konsulta[ct]i?\w* za kakvo|za kakvo e (?:tazi |bezplatnata )?konsulta[ct]i?\w*)(?: (?:to4no|e|stava|ide|v[auy]pros|duma|re4|konsulta[ct]i?\w*|mu|im|i|pi6a|kakvo|da|kaja|otgovorya))*$/;
+
 const IZRICHNI: Pravilo[] = [
+  zaKakvo,
   nyamaNujda,
   registracia, obuchenie, zaFirmata, priMen, sledOtkaz, naTiNaVie, poKratko, neRazbrah, kolko, zashtoCenata, oshte, drugoPitam, dogovor, postoveNaDen, neSeVizhda, zaPomneniyaBransh, kakvoDaPisha, sashtotoZaBransh,
 ];
