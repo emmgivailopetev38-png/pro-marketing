@@ -33,7 +33,7 @@ export function poRazgovora(k: Kontekst, st: Sastoyanie, vapros: string): Otgovo
   if (posledno === "videa-otzivi")
     return o(["Под видеото слагаш този текст:", podFayla("Текст под видеото", podVideo("", "{LINK}"), k), linkatVliza(k)], [zaGost(k), kam("Гледа го, а сега?", "sa-sled-video"), SAOB]);
   if (CHAKA_NI.includes(posledno))
-    return o("Докато чака да му се обадим, прати му видео от клиент с готовия текст под него. Часа за консултацията екипът го уговаря с него по телефона. Кога му е удобно, напиши в бележката.", [
+    return o("Докато чака да му се обадим, прати му видео от клиент с готовия текст под него. Не иска ли да чака обаждане, през линка ти сам си избира ден и час. Кога му е удобно, напиши и в бележката.", [
       { ...VIDEA, glaven: true },
       kam("Бележки и снимки", "belezhki"),
       SAOB,
@@ -43,7 +43,7 @@ export function poRazgovora(k: Kontekst, st: Sastoyanie, vapros: string): Otgovo
     return o(["Познаваш ли го, прати му това. На непознат пишеш на „Вие“ и първо задаваш един въпрос за работата му, а линка пращаш, след като отговори.", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [
       zaGost(k),
       kam("Не го познаваш: въпрос", "sa-vapros"),
-      kam("Каза „да“: презентацията", "sa-pokana-sreshta"),
+      kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"),
       kam("След разговор", "sa-sled-razgovor"),
       kam("Имейл до фирма", "imeil"),
     ]);
@@ -71,6 +71,6 @@ export function primerZa(k: Kontekst, st: Sastoyanie): Otgovor | null {
       kam("Кога получавам парите", "koga-plashtate"),
       kam("Цените и моите проценти", "ceni"),
     ]);
-  if (ZA_TEKST.includes(posledno)) return o(["Ето пример, съобщение до познат с фирма:", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [zaGost(k), kam("Каза „да“: презентацията", "sa-pokana-sreshta"), SAOB]);
+  if (ZA_TEKST.includes(posledno)) return o(["Ето пример, съобщение до познат с фирма:", dopishi(st), gotov(POZNAT, k), linkatVliza(k)], [zaGost(k), kam("Каза „да“: презентацията", "sa-sled-da-prezentacia"), SAOB]);
   return null;
 }

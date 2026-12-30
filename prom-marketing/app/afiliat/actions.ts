@@ -7,8 +7,10 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { hashPassword, verifyPassword } from "@/lib/team/password";
 import { clientIp } from "@/lib/uebinar/capi";
 import { dobaviBelezhka } from "@/lib/afiliat/belezhki";
-import { CEL_PREZENTACIA, ETIKET_PREZENTACIA, afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
+import { CEL_PREZENTACIA, CEL_SRESHTA, ETIKET_PREZENTACIA, ETIKET_SRESHTA, afiliatPoTelefon, izlez, linkoveNa, nuliraiGreshniVhodove, otbelezhiGreshenVhod, sazdaiLink, segashen, vhodatESpryan, vlez } from "@/lib/afiliat/baza";
 import { celPoPat } from "@/lib/afiliat/celi";
+import { dobaviVEkip, vleziVEkip } from "@/lib/afiliat/ekip";
+import { CEL_POKANA, ETIKET_POKANA } from "@/lib/afiliat/ekip-rules";
 import { imeOk, imeilOk, pole, telefon, type Sastoyanie } from "@/lib/afiliat/forma";
 import { nadLimit, nulirai } from "@/lib/afiliat/limiti";
 import { MAX_BELEZHKA, MAX_SNIMKI_NA_BELEZHKA, MIN_PAROLA, VHOD_BLOK_MIN, belezhkaGreshka, chistaBelezhka, eUuid, govoriliNa } from "@/lib/afiliat/rules";
@@ -62,8 +64,11 @@ export async function registriraiSe(_: Sastoyanie | null, fd: FormData): Promise
   const a = data as { id: string; password_hash: string };
   await sazdaiLink(a.id, "/", "Моят линк");
   await sazdaiLink(a.id, CEL_PREZENTACIA, ETIKET_PREZENTACIA);
+  await sazdaiLink(a.id, CEL_SRESHTA, ETIKET_SRESHTA);
+  await sazdaiLink(a.id, CEL_POKANA, ETIKET_POKANA);
+  const nadreden = await vleziVEkip({ id: a.id, phone_key: t.key }, pole(fd, "ot", 20) || null);
   await vlez(a);
-  await tgNovAfiliat({ full_name: poleta.ime, city: poleta.grad, phone: t.phone });
+  await tgNovAfiliat({ full_name: poleta.ime, city: poleta.grad, phone: t.phone }, nadreden);
   redirect("/afiliat");
 }
 
@@ -131,7 +136,12 @@ export async function zapishi(_: Sastoyanie | null, fd: FormData): Promise<Sasto
   if (!r.ok) return greshka(r.greshka);
   revalidatePath("/afiliat", "layout");
   return r.sastoyanie === "priet"
-    ? { ok: true, saobshtenie: "Записан е. Екипът ни ще му се обади, а ти следиш статуса в „Моите клиенти“. Там добавяш и бележки за бизнеса му, щом научиш нещо ново." }
+    ? {
+        ok: true,
+        saobshtenie: `${r.id ? "Записан е. Можеш веднага да му запазиш час за консултацията. Ако не е сега, екипът ни ще му звънне." : "Записан е. Екипът ни ще му се обади."} Статуса следиш в „Моите клиенти“, там добавяш и бележки за бизнеса му.`,
+        // Id-то на реда носи бутона „Запази му час сега“ (30.12.2026).
+        ...(r.id ? { poleta: { klient: r.id } } : {}),
+      }
     : { ok: true, saobshtenie: "Този човек вече е при нас. Ивайло ще прегледа и ще ти пише." };
 }
 
@@ -194,4 +204,21 @@ export async function smeniParola(_: Sastoyanie | null, fd: FormData): Promise<S
   if (error) return { greshka: PAK };
   await vlez({ id: a.id, password_hash });
   return { ok: true, saobshtenie: "Паролата е сменена." };
+}
+
+/** „➕ Добави човек“ в „Моят екип“: покана по телефон. */
+export async function dobaviChovek(_: Sastoyanie | null, fd: FormData): Promise<Sastoyanie> {
+  const poleta = { ime: pole(fd, "ime", 120), telefon: pole(fd, "telefon", 30) };
+  const greshka = (g: string): Sastoyanie => ({ greshka: g, poleta });
+  const a = await segashen();
+  if (!a) return greshka(IZTEKAL);
+  if (!imeOk(poleta.ime)) return greshka("Напиши името на човека.");
+  const t = telefon(poleta.telefon);
+  if (!t) return greshka("Телефонът не изглежда верен. Напиши го като 0888 123 456.");
+  // Отговорът казва дали телефонът има профил, затова опитите се броят и когато нищо не се записва.
+  if (nadLimit(`ekip:${a.id}`, 30, 60 * MIN)) return greshka("Твърде много опити. Пробвай пак след час.");
+  const r = await dobaviVEkip(a, { ime: poleta.ime, phone: t.phone, key: t.key });
+  if (!r.ok) return greshka(r.greshka);
+  revalidatePath("/afiliat", "layout");
+  return { ok: true, saobshtenie: r.tekst, ...(r.vid === "chaka" ? { poleta: { pokanen: poleta.ime } } : {}) };
 }

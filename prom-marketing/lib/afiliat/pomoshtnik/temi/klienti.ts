@@ -8,6 +8,7 @@ import type { Buton, Kontekst, Tema } from "../tipove";
 import { KLIENTI_DRUGI } from "./klienti-drugi";
 import { KLIENTI_OSHTE } from "./klienti-oshte";
 import { KLIENTI_SLED, viberZaVlyazal } from "./klienti-sled";
+import { KLIENTI_SRESHTA } from "./klienti-sreshta";
 import { KLIENTI_SLUCHAI } from "./klienti-sluchai";
 import { KAM_OBUCHENIE } from "./obuchenie-bez-firma";
 import { STATUSI } from "./klienti-statusi";
@@ -26,7 +27,7 @@ function zaPoleto(vapros: string): string | null {
   const s = skelet(vapros);
   const telefon = /(?:^| )(?:telefon|nomer)/.test(s);
   if (!telefon && /(?:^| )firm/.test(s)) return "Фирмата не е задължителна, полето може да остане празно.";
-  if (telefon && /(?:^| )(?:tr[aey]+bva|zad[auy]ljitel|bez|nyamam|ne znam|ne iska|ne mi dava)/.test(s)) return "Телефонът е задължителен. Нямаш ли го, прати му линка си с презентацията и той сам ще го остави там.";
+  if (telefon && /(?:^| )(?:tr[aey]+bva|zad[auy]ljitel|bez|nyamam|ne znam|ne iska|ne mi dava)/.test(s)) return "Телефонът е задължителен. Нямаш ли го, прати му линка си с презентацията и той сам ще си избере час там.";
   return null;
 }
 
@@ -60,15 +61,15 @@ const ZAPISVANE: Tema[] = [
     otgovor: (k) =>
       o(
         [
-          spored(k, "Отвори „Запиши клиент“ и впиши с кого си говорил. Екипът ни му звъни и поема нататък.", "Клиент се записва от профила ти, за да се води твой. Става така:"),
+          spored(k, "Отвори „Запиши клиент“ и впиши с кого си говорил. После може веднага да му запазиш час, иначе екипът ни му звъни.", "Клиент се записва от профила ти, за да се води твой. Става така:"),
           stapki([
             "Впиши името и телефона му.",
             "Напиши какво си говорихте и какво го интересува.",
             "Отметни, че знае за обаждането ни, и натисни „Запиши клиента“.",
           ]),
-          "Може и да му пратиш линка си с презентацията, там сам си оставя телефона. Срещата после я уговаря екипът.",
+          "Може и да му пратиш линка си с презентацията, там сам си избира ден и час.",
         ],
-        [zapishi(k), KAKVO, LINK, SLED],
+        [zapishi(k), KAKVO, LINK, kam("Аз да му запазя час", "zapishi-sreshta"), SLED],
       ),
     otgovorPak: (k) =>
       o(
@@ -107,7 +108,7 @@ const ZAPISVANE: Tema[] = [
           "В „Какво си говорихте“ напиши:",
           tochki(["с какво се занимава и колко души са", "какво му отнема време и какво ползва сега", "кой взима решението", "кога е удобно да му звъннем"]),
           !pryako && "Например: „Има автосервиз, пропуска обаждания, докато работи. Да му звъним след 17 ч.“",
-          !pryako && "Нямаш ли телефона му, прати му линка си с презентацията, там сам го оставя.",
+          !pryako && "Нямаш ли телефона му, прати му линка си с презентацията, там сам си избира час и го вписва.",
         ],
         [zapishi(k), LINK, kam("Кого не записвам", "kogo-ne"), BELEZHKI],
       );
@@ -362,4 +363,4 @@ const CHIY_E: Tema[] = [
   },
 ];
 
-export const KLIENTI: Tema[] = [...ZAPISVANE, ...STATUSI, ...CHIY_E, ...KLIENTI_SLED, ...KLIENTI_SLUCHAI, ...KLIENTI_OSHTE, ...KLIENTI_DRUGI];
+export const KLIENTI: Tema[] = [...ZAPISVANE, ...STATUSI, ...CHIY_E, ...KLIENTI_SLED, ...KLIENTI_SLUCHAI, ...KLIENTI_SRESHTA, ...KLIENTI_OSHTE, ...KLIENTI_DRUGI];

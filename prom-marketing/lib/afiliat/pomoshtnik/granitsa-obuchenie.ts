@@ -31,7 +31,7 @@ const ZAMENI = new Map<string, string>([
   ...kam(KLUCH_BEZ_DEMO, "klient-iska-demo kp-parvo-da-vidi test-period demota demo-na-zhivo sait-prilozhenie"),
   ...kam(KLUCH_GARANCIA, "garancia kp-garancia kakvo-ne-obeshtavam"),
   ...kam(KAKVO_E, "kakvo-prodavame pr-konsultacia pr-kak-raboti kp-kak-raboti kp-prati-informacia prosto-obyasnenie onlain s-kakvo-po-dobri"),
-  ...kam(SLED_DA, "klient-kaza-da sa-pokana-sreshta sled-zapisa"),
+  ...kam(SLED_DA, "klient-kaza-da sa-pokana-sreshta sa-sled-da-prezentacia sled-zapisa"),
   ...kam(NAPOMNI, "sa-napomnyane kp-shte-pomisli"),
   ...kam("obuchenie-napravo", "sa-sled-razgovor sa-sled-video"),
   ...kam(POZNAT, "sa-poznat sa-poznat-sreshta"),

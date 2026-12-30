@@ -8,7 +8,7 @@ import { ga4Event } from "@/lib/google/gtag-client";
 import { SAIT_TEL_DISPLAY, SAIT_TEL_HREF } from "@/lib/site/kontakt";
 import s from "./prezentacia.module.css";
 
-/** Лепкавият бутон се маха, щом телефонът е оставен. */
+/** Лепкавият бутон се маха, щом телефонът е оставен или часът е записан. */
 export const PRIETO_SABITIE = "pm-prezentacia-prieto";
 /** ⛔ Без „Академия · “ отпред: такъв лийд не стига до екипа (isAkademiaMessage). */
 export const SAOBSHTENIE = {
@@ -22,7 +22,7 @@ const IZBOR: { koi: Koi; ime: string; kakvo: string }[] = [
   { koi: "obuchenie", ime: "Нямам фирма, искам да се науча на AI", kakvo: "Получаваш безплатна консултация за AI обучението." },
 ];
 
-/** Формата на /prezentacia. Стои на две места: `myasto` казва откъде е дошъл телефонът. */
+/** „Остави телефон“ на /prezentacia: вторият избор, под календара. Стои на две места: `myasto` казва откъде е дошъл телефонът. */
 export function FormaPrezentacia({ myasto }: { myasto: "gore" | "dolu" }) {
   const id = useId();
   const [ime, setIme] = useState("");

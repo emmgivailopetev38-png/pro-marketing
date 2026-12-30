@@ -6,9 +6,13 @@ import { usePathname } from "next/navigation";
 const RAZDELI: [string, string][] = [
   ["/afiliat", "🏠 Начало"],
   ["/afiliat/zapishi", "➕ Запиши клиент"],
+  ["/afiliat/sreshta", "📅 Запиши среща"],
+  ["/afiliat/skript", "💬 Скрипт за чат"],
   ["/afiliat/klienti", "📋 Моите клиенти"],
   ["/afiliat/linkove", "🔗 Моите линкове"],
+  ["/afiliat/biznesi", "🎯 Кои бизнеси"],
   ["/afiliat/materiali", "📦 Материали"],
+  ["/afiliat/ekip", "👥 Моят екип"],
   ["/afiliat/ceni", "💶 Цени и моите %"],
   ["/afiliat/profil", "👤 Профил"],
 ];

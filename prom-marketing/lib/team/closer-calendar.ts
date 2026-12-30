@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { buildInviteIcs, googleCalendarTemplateUrl, type IcsMethod, type IcsPerson } from "@/lib/cal/ics";
 import { escapeHtml } from "@/lib/email/escape";
 import { activeCloser, listClosers, meetUrlFor } from "./closer";
+import { AFILIAT_BEZ_IMEIL, AFILIAT_PRATI_LINKA } from "./izvestie-closer-rules";
 import { fmtSofia } from "./time";
 import { poRed } from "./po-red";
 import {
@@ -93,6 +94,13 @@ async function meetForRecipient(email: string | null | undefined): Promise<strin
   return meetUrlFor(closer, closers[0]?.id ?? null);
 }
 
+/** Партньор от /afiliat е запазил часа, а покана до човека няма (обикновено е без имейл). Cal.com тук не участва. */
+function bezPokanaOtAfiliat(b: BookingRow, leadInvited: boolean): string | null {
+  const bb = (b.raw_payload as { booked_by?: { id?: unknown } } | null)?.booked_by;
+  if (leadInvited || typeof bb?.id !== "string" || !bb.id.startsWith("afiliat:")) return null;
+  return `${realEmail(b.attendee_email) ? "Поканата до клиента не е пратена." : AFILIAT_BEZ_IMEIL} Часът му е казан от партньора. ${AFILIAT_PRATI_LINKA}`;
+}
+
 function describe(b: BookingRow, startIso: string, why: string | null, meetFallback: string | null, leadInvited = false) {
   const name = (b.attendee_name ?? "").trim() || b.attendee_phone || "Без име";
   const business = (b.business ?? "").trim();
@@ -103,6 +111,7 @@ function describe(b: BookingRow, startIso: string, why: string | null, meetFallb
   const note = noteOf(b);
   const when = fmtSofia(startIso);
   const title = `👤 Среща · ${name}${business ? ` (${business})` : ""}`;
+  const otAfiliat = bezPokanaOtAfiliat(b, leadInvited);
   const details = [
     business ? `Дейност: ${business}` : null,
     b.attendee_phone ? `Телефон: ${b.attendee_phone}` : null,
@@ -113,13 +122,15 @@ function describe(b: BookingRow, startIso: string, why: string | null, meetFallb
     why
       ? leadInvited
         ? `Как е записана: ${why}. Човекът получава покана с Meet линка по имейл — нищо не пращаш ръчно.`
-        : `Не мина през Cal.com: ${why}. Човекът не е получил покана по имейл — прати му линка.`
+        : otAfiliat
+          ? `Как е записана: ${why}. ${otAfiliat}`
+          : `Не мина през Cal.com: ${why}. Човекът не е получил покана по имейл — прати му линка.`
       : null,
     "— от CRM-а на ProMarketing",
   ]
     .filter(Boolean)
     .join("\n");
-  return { name, business, email, card, meet, note, when, title, details };
+  return { name, business, email, card, meet, note, when, title, details, otAfiliat };
 }
 
 export interface CloserInviteResult {
@@ -182,7 +193,7 @@ async function deliver(args: {
   // Готовото Viber съобщение с попълнени име, час и линк — клоузърът само копира (29.11.2026).
   const parvoIme = d.name.split(/\s+/)[0] || d.name;
   const viberMsg =
-    args.leadInvited && args.kind !== "cancelled"
+    (args.leadInvited || d.otAfiliat) && args.kind !== "cancelled"
       ? `Здравейте, ${parvoIme}! 😊 Потвърждавам разговора ни: ${d.when} (българско време).${d.meet ? ` Ще се чуем тук: ${d.meet}` : ""} Ако часът стане неудобен, пишете ми. До скоро!`
       : null;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
@@ -204,7 +215,13 @@ ${
             ? `<p style="margin:10px 0 4px;">📋 Ако искаш да потвърдиш и лично, копирай и прати във Viber:</p><div style="border:1px solid #c9cfdd;border-radius:10px;padding:10px 12px;background:#f6f8fc;white-space:pre-wrap;">${escapeHtml(viberMsg)}</div>`
             : ""
         }`
-      : `<p style="margin-top:14px;">⚠️ Cal.com не записа този час (${escapeHtml(args.why)}), затова <strong>човекът не е получил покана по имейл</strong> — прати му Meet линка с готовото съобщение от „Съобщения за срещите“.</p>`
+      : d.otAfiliat
+        ? `<p style="margin-top:14px;">⚠️ ${escapeHtml(args.why)}. <strong>${escapeHtml(d.otAfiliat)}</strong></p>${
+            viberMsg
+              ? `<p style="margin:10px 0 4px;">📋 Готово съобщение за Viber:</p><div style="border:1px solid #c9cfdd;border-radius:10px;padding:10px 12px;background:#f6f8fc;white-space:pre-wrap;">${escapeHtml(viberMsg)}</div>`
+              : ""
+          }`
+        : `<p style="margin-top:14px;">⚠️ Cal.com не записа този час (${escapeHtml(args.why)}), затова <strong>човекът не е получил покана по имейл</strong> — прати му Meet линка с готовото съобщение от „Съобщения за срещите“.</p>`
     : ""
 }
 <p style="margin-top:16px;">📇 <a href="${d.card}">Картонът в /ekip</a>${

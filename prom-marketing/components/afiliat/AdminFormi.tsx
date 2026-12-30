@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { dvizhenie, korekcia, novaParola, prevklyuchi, priznai, type Otgovor } from "@/app/admin/(protected)/afiliati/actions";
+import { resheniePokana, zapishiNadreden, zapishiProcentEkip } from "@/app/admin/(protected)/afiliati/ekip-deistvia";
 
 const FIELD = "rounded-md border border-white/10 bg-black/30 px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent-cyan)]/60";
 
@@ -73,6 +74,44 @@ export function NovaParola({ id }: { id: string }) {
   return (
     <Forma deystvie={novaParola} id={id}>
       <Buton>🔑 Нова парола</Buton>
+    </Forma>
+  );
+}
+
+/** Под кого е профилът. key: след запис полето тръгва от новия избор. */
+export function Nadreden({ id, sega, izbor }: { id: string; sega: string | null; izbor: { id: string; ime: string }[] }) {
+  return (
+    <Forma deystvie={zapishiNadreden} id={id}>
+      <select key={sega ?? "nikoy"} name="nadreden" defaultValue={sega ?? ""} aria-label="В екипа на" className={`${FIELD} max-w-64`}>
+        <option value="">под никого</option>
+        {izbor.map((x) => (
+          <option key={x.id} value={x.id}>
+            под {x.ime}
+          </option>
+        ))}
+      </select>
+      <Buton>Запиши екипа</Buton>
+    </Forma>
+  );
+}
+
+export function ProcentEkip({ id, procent }: { id: string; procent: number | null }) {
+  return (
+    <Forma deystvie={zapishiProcentEkip} id={id}>
+      <label className="flex items-center gap-2 text-sm">
+        Процент от екипа, %
+        <input key={procent ?? "prazno"} name="procent" inputMode="decimal" defaultValue={procent == null ? "" : Math.round(procent * 10000) / 100} placeholder="няма" className={`${FIELD} w-20`} />
+      </label>
+      <Buton>Запиши</Buton>
+    </Forma>
+  );
+}
+
+export function ReshiPokana({ id, kakvo, nadpis }: { id: string; kakvo: "slozhi" | "otkazhi"; nadpis: string }) {
+  return (
+    <Forma deystvie={resheniePokana} id={id}>
+      <input type="hidden" name="kakvo" value={kakvo} />
+      <Buton>{nadpis}</Buton>
     </Forma>
   );
 }

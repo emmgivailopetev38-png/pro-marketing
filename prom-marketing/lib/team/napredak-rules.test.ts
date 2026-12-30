@@ -219,6 +219,9 @@ describe("кой е записал срещата", () => {
     expect(bookedBy({ notes: "Записа: Димитър", zapisa: "Някой Друг" }, TEAM)).toEqual({ kind: "team", name: "Димитър" });
     expect(bookedBy({ notes: null, zapisa: "  " }, TEAM).kind).toBe("owner");
   });
+  it("часът, запазен от партньор, не се брои на Ивайло", () => {
+    expect(bookedBy({ notes: "Записа го афилиейт Мария · води Тео", zapisa: "Афилиейт Мария" }, TEAM)).toEqual({ kind: "auto", name: "Афилиейт Мария" });
+  });
 });
 
 describe("обемът", () => {

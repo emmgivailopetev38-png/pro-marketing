@@ -186,13 +186,13 @@ const BOOKED_BY = /Записа:\s*([^·(\n]+)/u;
 /**
  * Кой е записал срещата. Първо raw_payload.booked_by (`zapisa`, от 09.12.2026), после
  * подписът в бележката („… · Записа: Димитър“); всичко без тях — Cal.com, Хермес,
- * ръчно от телефона — е на Ивайло.
+ * ръчно от телефона — е на Ивайло. Часът, запазен от партньор (/afiliat), не е на никого от екипа.
  */
 export function bookedBy(b: Pick<NapredakBooking, "notes" | "zapisa">, teamNames: string[]): Actor {
   for (const ime of [b.zapisa ?? null, b.notes ? BOOKED_BY.exec(b.notes)?.[1] ?? null : null]) {
     if (!ime?.trim()) continue;
     const actor = normalizeActor(ime.trim(), teamNames);
-    if (actor.kind !== "auto") return actor;
+    if (actor.kind !== "auto" || actor.name.startsWith("Афилиейт ")) return actor;
   }
   return { kind: "owner", name: "Ивайло" };
 }

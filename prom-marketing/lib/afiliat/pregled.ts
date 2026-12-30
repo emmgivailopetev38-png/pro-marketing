@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { meetingFacts } from "@/lib/team/liidove-rules";
 import { phoneKey9 } from "@/lib/team/manager-rules";
 import { belezhkiPoKlient, type Belezhka } from "./belezhki";
+import { broikiNa, otEkipa, type BroikiChovek, type Podchinen } from "./ekip-rules";
 import { komisioni, smetkaNa, statusNa, statusTekst, vidimiDanni, type Dvizhenie, type Kak, type Komisiona, type Sastoyanie, type Smetka, type StatusVid } from "./rules";
 
 /* Статусът и парите се четат на живо от картона: нищо не се преписва и не остарява. */
@@ -43,6 +44,8 @@ export interface KlientPalen extends KlientRed {
   komisiona: Komisiona | null;
   /** бележките за бизнеса, които афилиейтът е добавил след записа; старите първи */
   belezhki: Belezhka[];
+  /** има ли жива (неотменена) среща след записа му */
+  imaSreshta: boolean;
 }
 
 export interface Pregled {
@@ -50,8 +53,11 @@ export interface Pregled {
   dvizhenia: DvizhenieRed[];
   smetka: Smetka;
   vPregovori: number;
+  /** хората директно под него, само с бройки */
+  ekip: BroikiChovek[];
 }
 
+type Vrazka = Podchinen & { procent_ekip: number | null };
 type Kontakt = { id: string; phone: string | null; email: string | null; stage: string | null; followup_status: string | null; deal_value_eur: number | null };
 type Sreshta = { status: string; scheduled_at: string; attendee_phone: string | null; attendee_email: string | null };
 
@@ -65,24 +71,54 @@ async function naParcheta<T>(ids: string[], f: (chast: string[]) => PromiseLike<
   return r.flatMap((x) => (x.data ?? []) as T[]);
 }
 
-/** Прегледът на един афилиейт (id) или на всички (null, за админа). */
+/** Редовете на тези афилиейти на части (дълъг списък id-та не се събира в адреса); null = всички. */
+async function klientiNa(ids: string[] | null): Promise<KlientRed[]> {
+  const sb = createServiceClient();
+  const chasti: (string[] | null)[] = [];
+  if (ids) for (let i = 0; i < ids.length; i += 100) chasti.push(ids.slice(i, i + 100));
+  else chasti.push(null);
+  const r = await Promise.all(
+    chasti.map((c) =>
+      allRows<KlientRed>((from, to) => {
+        const q = sb.from("afiliat_klienti").select("id, afiliat_id, contact_id, link_id, kak, person, company, phone, city, industry, belezhka, govorili_na, sastoyanie, zakrila_do, baza_eur, procent, created_at");
+        return (c ? q.in("afiliat_id", c) : q).order("created_at", { ascending: false }).order("id").range(from, to) as unknown as PromiseLike<{ data: KlientRed[] | null; error: { message: string } | null }>;
+      })
+    )
+  );
+  for (const x of r) if (x.error) throw new Error(x.error);
+  return r.flatMap((x) => x.rows);
+}
+
+/** Самият профил и хората директно под него (или всички профили). */
+async function vrazkiNa(afiliatId: string | null): Promise<Vrazka[]> {
+  const sb = createServiceClient();
+  const r = await allRows<Vrazka>((from, to) => {
+    const q = sb.from("afiliati").select("id, nadreden_id, nadreden_ot, procent_ekip, test");
+    return (afiliatId ? q.or(`id.eq.${afiliatId},nadreden_id.eq.${afiliatId}`) : q).order("id").range(from, to) as unknown as PromiseLike<{ data: Vrazka[] | null; error: { message: string } | null }>;
+  });
+  if (r.error) throw new Error(r.error);
+  return r.rows;
+}
+
+/**
+ * Прегледът на един афилиейт (id) или на всички (null, за админа). Редовете на хората под него се
+ * четат за бройките и за процента от екипа, но клиентите им не излизат оттук.
+ */
 export async function zarediPregled(afiliatId: string | null): Promise<Map<string, Pregled>> {
   const sb = createServiceClient();
+  const vrazki = await vrazkiNa(afiliatId);
   const [kl, dv, belezhki] = await Promise.all([
-    allRows<KlientRed>((from, to) => {
-      const q = sb.from("afiliat_klienti").select("id, afiliat_id, contact_id, link_id, kak, person, company, phone, city, industry, belezhka, govorili_na, sastoyanie, zakrila_do, baza_eur, procent, created_at");
-      return (afiliatId ? q.eq("afiliat_id", afiliatId) : q).order("created_at", { ascending: false }).order("id").range(from, to) as unknown as PromiseLike<{ data: KlientRed[] | null; error: { message: string } | null }>;
-    }),
+    klientiNa(afiliatId ? [...new Set([afiliatId, ...vrazki.map((v) => v.id)])] : null),
     allRows<DvizhenieRed>((from, to) => {
       const q = sb.from("afiliat_dvizhenia").select("id, afiliat_id, vid, suma_eur, belezhka, na_data");
       return (afiliatId ? q.eq("afiliat_id", afiliatId) : q).order("na_data", { ascending: false }).order("id").range(from, to) as unknown as PromiseLike<{ data: DvizhenieRed[] | null; error: { message: string } | null }>;
     }),
     belezhkiPoKlient(afiliatId),
   ]);
-  if (kl.error || dv.error) throw new Error(kl.error ?? dv.error ?? "afiliat");
+  if (dv.error) throw new Error(dv.error);
 
-  const ids = [...new Set(kl.rows.map((k) => k.contact_id).filter((x): x is string => !!x))];
-  const nayStar = kl.rows.at(-1)?.created_at ?? null;
+  const ids = [...new Set(kl.map((k) => k.contact_id).filter((x): x is string => !!x))];
+  const nayStar = kl.reduce<string | null>((s, k) => (s == null || k.created_at < s ? k.created_at : s), null);
   const [kontakti, spechelvania, sreshti] = await Promise.all([
     naParcheta<Kontakt>(ids, (c) => sb.from("contacts").select("id, phone, email, stage, followup_status, deal_value_eur").in("id", c)),
     naParcheta<{ contact_id: string; occurred_at: string }>(ids, (c) =>
@@ -111,17 +147,18 @@ export async function zarediPregled(afiliatId: string | null): Promise<Map<strin
 
   const now = new Date();
   const poAfiliat = new Map<string, KlientRed[]>();
-  for (const k of kl.rows) poAfiliat.set(k.afiliat_id, [...(poAfiliat.get(k.afiliat_id) ?? []), k]);
+  for (const k of kl) poAfiliat.set(k.afiliat_id, [...(poAfiliat.get(k.afiliat_id) ?? []), k]);
   const dvPo = new Map<string, DvizhenieRed[]>();
   for (const d of dv.rows) dvPo.set(d.afiliat_id, [...(dvPo.get(d.afiliat_id) ?? []), { ...d, suma_eur: Number(d.suma_eur) }]);
 
-  const out = new Map<string, Pregled>();
-  for (const id of new Set([...poAfiliat.keys(), ...dvPo.keys()])) {
+  const gotovi = new Map<string, KlientPalen[]>();
+  for (const id of poAfiliat.keys()) {
     const redove = (poAfiliat.get(id) ?? []).map((k) => {
       const c = k.contact_id ? poId.get(k.contact_id) : undefined;
       const imeil = c?.email?.trim().toLowerCase();
       const sr = new Set([...(poKlyuch.get(phoneKey9(c?.phone ?? k.phone) ?? "") ?? []), ...((imeil && poKlyuch.get(imeil)) || [])]);
       const f = meetingFacts([...sr], now);
+      const sled = meetingFacts([...sr].filter((s) => Date.parse(s.scheduled_at) >= Date.parse(k.created_at)), now);
       const status = statusNa({ sastoyanie: k.sastoyanie, stage: c?.stage ?? null, followup_status: c?.followup_status ?? null, predstoyashta: f.upcoming?.scheduled_at ?? null, minala: f.held > 0 });
       return {
         ...k,
@@ -132,21 +169,32 @@ export async function zarediPregled(afiliatId: string | null): Promise<Map<strin
         spechelen_na: (k.contact_id && won.get(k.contact_id)) || k.created_at,
         status,
         statusTekst: statusTekst(status, f.upcoming?.scheduled_at),
+        imaSreshta: !!(sled.upcoming || sled.last),
       };
     });
     const kom = komisioni(redove);
+    gotovi.set(id, redove.map((r) => ({ ...r, komisiona: kom.get(r.id) ?? null, belezhki: belezhki.get(r.id) ?? [] })));
+  }
+
+  const out = new Map<string, Pregled>();
+  const nadredeni = vrazki.map((v) => v.nadreden_id).filter((x): x is string => !!x);
+  // За един профил излиза само той: клиентите на хората му не бива да стигат до екрана му.
+  for (const id of afiliatId ? [afiliatId] : new Set([...gotovi.keys(), ...dvPo.keys(), ...nadredeni])) {
+    const klienti = gotovi.get(id) ?? [];
     const dvizhenia = dvPo.get(id) ?? [];
+    const kom = klienti.map((k) => k.komisiona).filter((k): k is Komisiona => !!k);
     out.set(id, {
-      klienti: redove.map((r) => ({ ...r, komisiona: kom.get(r.id) ?? null, belezhki: belezhki.get(r.id) ?? [] })),
+      klienti,
       dvizhenia,
-      smetka: smetkaNa(kom.values(), dvizhenia),
-      vPregovori: redove.filter((r) => r.status === "oferta").length,
+      smetka: smetkaNa(kom, dvizhenia, otEkipa(id, chislo(vrazki.find((v) => v.id === id)?.procent_ekip), vrazki, gotovi)),
+      vPregovori: klienti.filter((r) => r.status === "oferta").length,
+      ekip: vrazki.filter((v) => v.nadreden_id === id).map((v) => broikiNa(v.id, gotovi.get(v.id) ?? [])),
     });
   }
   return out;
 }
 
-export const PRAZEN: Pregled = { klienti: [], dvizhenia: [], smetka: { nachisleno: 0, izplateno: 0, zaIzplashtane: 0, utochnyavat: 0 }, vPregovori: 0 };
+export const PRAZEN: Pregled = { klienti: [], dvizhenia: [], smetka: { nachisleno: 0, izplateno: 0, zaIzplashtane: 0, utochnyavat: 0, otEkipa: 0 }, vPregovori: 0, ekip: [] };
 
 /** Това, което афилиейтът вижда за един клиент. Нищо друго не стига до екрана му. */
 export function zaEkrana(k: KlientPalen) {

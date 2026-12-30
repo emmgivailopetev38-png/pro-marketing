@@ -17,12 +17,13 @@ describe("целите на линковете", () => {
   });
 });
 
-describe("презентацията вместо календара", () => {
+describe("календарът и презентацията", () => {
   it("страниците с услуги са сред целите: личен линк и за определена страница", () => {
     for (const p of ["/ai-avtomatizacia", "/glasov-ai-agent", "/ai-chatbot", "/ai-crm", "/ai-agenti", "/ai-marketing", "/kibersigurnost"]) expect(celPoPat(p)?.grupa, p).toBe("usluga");
   });
-  it("презентацията е първа, а /booking не е сред целите", () => {
-    expect(CELI[0]).toMatchObject({ path: "/prezentacia", ime: "📊 Презентация" });
+  it("записването на час е първо, после презентацията, а /booking не е сред целите", () => {
+    expect(CELI[0]).toMatchObject({ path: "/chas", ime: "📅 Записване на час" });
+    expect(CELI[1]).toMatchObject({ path: "/prezentacia", ime: "📊 Презентация" });
     expect(celPoPat("/booking")).toBeNull();
   });
 });

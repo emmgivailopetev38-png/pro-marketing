@@ -460,7 +460,7 @@ function kpi(key: DashKpi["key"], label: string, vid: DashKpi["vid"], value: num
 
 const PROIZHOD_RED = new Map(DASH_PROIZHODI.map((k, i) => [k, i]));
 
-const BUKER_LABEL: Record<Exclude<Buker["vid"], "chovek">, string> = {
+const BUKER_LABEL: Record<Exclude<Buker["vid"], "chovek" | "afiliat">, string> = {
   ivailo: "Ивайло",
   sam: "Сам · от сайта или линк",
   eli: "Ели · гласов агент",
@@ -621,7 +621,7 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
       "broi",
       zap.length,
       zapP.length,
-      [broiChast(ekipa, "от екипа"), broiChast(vid("sam"), "сами"), broiChast(vid("eli"), "Ели")].filter(Boolean).join(" · ")
+      [broiChast(ekipa, "от екипа"), broiChast(vid("sam"), "сами"), broiChast(vid("afiliat"), "от афилиейти"), broiChast(vid("eli"), "Ели")].filter(Boolean).join(" · ")
     ),
     kpi("showup", "Show-up", "procent", r.showRate, rP.showRate, `${r.provedeni} дошли от ${r.provedeni + r.neDoshli} с ясен изход`),
     kpi("sdelki", "Сделки", "broi", sd.length, sdP.length, of.length > 0 ? `${of.length} оферти` : ""),
@@ -656,7 +656,7 @@ export function buildDashboard(vhod: DashVhod, o: DashOpcii): Dashboard {
   );
   const poZapisvane = showRedove(bezOtmeneni, nowMs, (s) => ({
     key: s.buker.param,
-    label: s.buker.vid === "chovek" ? s.buker.ime : BUKER_LABEL[s.buker.vid],
+    label: s.buker.vid === "chovek" || s.buker.vid === "afiliat" ? s.buker.ime : BUKER_LABEL[s.buker.vid],
   })).sort((a, b) => b.sreshti - a.sreshti || a.label.localeCompare(b.label, "bg"));
   const produktRed: Record<string, number> = { ai_avtomatizacii: 0, programa: 1, drugo: 2 };
   const poProdukt = showRedove(bezOtmeneni, nowMs, (s) => {

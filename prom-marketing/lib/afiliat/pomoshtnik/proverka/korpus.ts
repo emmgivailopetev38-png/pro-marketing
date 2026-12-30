@@ -10,7 +10,7 @@ export const EDRI: Record<string, string[]> = {
   "mesechno": ["mesechno"],
   "zakrila-90": ["chiy-e-klientat", "devetdeset-dni", "dvama-edin-klient", "dublikat", "kaza-che-e-ot-men", "sebe-si"],
   "link-moyat": ["moyat-link", "kak-raboti-linkat", "link-ne-raboti", "klikove", "nov-link"],
-  "link-materiali": ["link-sreshta", "nov-link", "videa-otzivi"],
+  "link-materiali": ["link-sreshta", "link-za-chas", "nov-link", "videa-otzivi"],
   "viber-saobshtenie": ["saobshtenia", "sa-poznat", "sa-napomnyane", "sa-sled-razgovor", "sa-pokana-sreshta", "sa-sled-video"],
   "post-grupa": ["postove", "post-obazhdania"],
   "imeil-gotov": ["imeil", "imeil-pravila"],

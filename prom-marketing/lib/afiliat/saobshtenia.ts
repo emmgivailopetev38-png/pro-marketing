@@ -15,10 +15,18 @@ const probno = (a: Koi) => (a.test ? "🧪 " : "");
 /** Ключ за Resend: само латиница, цифри и тирета. */
 const klyuch = (chasti: (string | null | undefined)[]) => chasti.map((c) => (c ?? "").replace(/[^a-zA-Z0-9]+/g, "") || "x").join("-").slice(0, 200);
 
-export async function tgNovAfiliat(a: Koi): Promise<void> {
-  await sendTelegram(`${probno(a)}🤝 <b>Нов афилиейт</b>: ${red(a.full_name, a.city, a.phone)}`, {
+export async function tgNovAfiliat(a: Koi, pokanen: Pick<Koi, "full_name" | "city"> | null = null): Promise<void> {
+  const ot = pokanen ? `\nПоканен от ${escapeHtml(pokanen.full_name.trim())}${pokanen.city?.trim() ? ` (${escapeHtml(pokanen.city.trim())})` : ""}` : "";
+  await sendTelegram(`${probno(a)}🤝 <b>Нов афилиейт</b>: ${red(a.full_name, a.city, a.phone)}${ot}`, {
     buttons: [{ text: "Афилиейтите", url: `${SITE}/admin/afiliati` }],
   });
+}
+
+/** Партньор иска в екипа си човек, който вече има профил: мести го само Ивайло. */
+export async function tgIskaChovek(a: Koi, b: Pick<Koi, "full_name" | "city" | "phone">): Promise<void> {
+  const [az, toy] = [escapeHtml(a.full_name.trim()), escapeHtml(b.full_name.trim())];
+  const tekst = [`${probno(a)}👥 ${az} иска ${toy} в екипа си, ${toy} вече има профил.`, `Кани: ${red(a.full_name, a.city, a.phone)}`, `Поканен: ${red(b.full_name, b.city, b.phone)}`].join("\n");
+  await sendTelegram(tekst, { buttons: [{ text: "Реши", url: `${SITE}/admin/afiliati#ekip-chakat` }] }).catch(() => false);
 }
 
 export async function tgPreporaka(

@@ -3,7 +3,8 @@ import { OtvoriPomoshtnika } from "@/components/afiliat/pomoshtnik/OtvoriPomosht
 import { Glava, Karta, Podzaglavie } from "@/components/afiliat/Rama";
 import { Iztegli, SpodeliImeil, SpodeliLink, SpodeliTekst, VzemiLink } from "@/components/afiliat/Spodeli";
 import { Baza } from "@/components/targovci/Baza";
-import { CEL_PREZENTACIA, linkoveSPrezentacia } from "@/lib/afiliat/baza";
+import { CEL_PREZENTACIA, CEL_SRESHTA, ETIKET_SRESHTA, linkoveSPrezentacia } from "@/lib/afiliat/baza";
+import { PATYAT_BIZNESI } from "@/lib/afiliat/biznesi";
 import { DEMOTA, USLUGI } from "@/lib/afiliat/celi";
 import { linkUrl } from "@/lib/afiliat/link";
 import { samoVlyazal } from "@/lib/afiliat/moyat";
@@ -18,9 +19,11 @@ import {
   POSTOVE,
   SAOBSHTENIA,
   SAOBSHTENIA_RED,
+  SAOBSHTENIA_SRESHTA,
   SAOBSHTENIA_VAPROS,
   imeilSledDa,
   imeilTekst,
+  linkZa,
   podSnimka,
   podVideo,
   sLink,
@@ -44,13 +47,16 @@ export default async function MaterialiPage() {
   const linkove = await linkoveSPrezentacia(a.id);
   const kodZa = (cel: string) => linkove.find((l) => l.cel === cel)?.kod ?? null;
   const kodPrezentacia = kodZa(CEL_PREZENTACIA);
+  const kodSreshta = linkove.find((l) => l.cel === CEL_SRESHTA && l.etiket === ETIKET_SRESHTA)?.kod ?? kodZa(CEL_SRESHTA);
   const kod = kodPrezentacia ?? kodZa("/") ?? linkove[0]?.kod ?? null;
   const moyat = kod ? linkUrl(kod) : null;
+  const zaSreshta = kodSreshta ? linkUrl(kodSreshta) : null;
 
   const gotovi = (spisak: Gotov[]) => (
     <div className="grid gap-4 md:grid-cols-2">
       {spisak.map((g) => {
-        const tekst = moyat || !g.tekst.includes("{LINK}") ? sLink(g.tekst, moyat ?? "") : null;
+        const link = linkZa(g, { prezentacia: moyat, sreshta: zaSreshta });
+        const tekst = link || !g.tekst.includes("{LINK}") ? sLink(g.tekst, link ?? "") : null;
         return (
           <Karta key={g.id}>
             <p className="mb-2 text-[16px] font-bold">{g.ime}</p>
@@ -74,11 +80,34 @@ export default async function MaterialiPage() {
 
   return (
     <>
-      <Glava title="📦 Материали" sub="Първо питаш. Има ли интерес, пращаш линка си с презентацията. Който си остави телефона там, се води твой." />
+      <Glava title="📦 Материали" sub="Първо питаш. Има ли интерес, пращаш презентацията. Готов ли е за разговор, пращаш линка за среща. Който си избере час или остави телефона си, се води твой." />
       <OtvoriPomoshtnika kam="saobshtenia">Не знаеш кое съобщение да пратиш? Питай помощника</OtvoriPomoshtnika>
+
+      <div className="my-4 grid gap-4 md:grid-cols-2">
+        <Karta>
+          <p className="text-[16.5px] font-bold leading-snug">💬 Скрипт за чат</p>
+          <p className="mb-3 mt-1 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">Въпросите към собственика един по един. Вписваш какво ти отговаря и накрая му записваш час на същата страница.</p>
+          <Link href="/afiliat/skript" className="v2-btn" style={{ padding: "13px 18px", fontSize: 14.5 }}>
+            Отвори скрипта
+          </Link>
+        </Karta>
+        <Karta>
+          <p className="text-[16.5px] font-bold leading-snug">🎯 Кои бизнеси да търсиш</p>
+          <p className="mb-3 mt-1 max-w-[70ch] text-[15px] leading-relaxed text-[var(--v2-muted)]">По какво познаваш подходяща фирма и готово първо съобщение за всеки бранш. Там е и AI на камерите.</p>
+          <div className="flex flex-wrap gap-2">
+            <Link href={PATYAT_BIZNESI} className="v2-btn" style={{ padding: "13px 18px", fontSize: 14.5 }}>
+              Виж браншовете
+            </Link>
+            <Link href={`${PATYAT_BIZNESI}#kameri`} className="v2-btn" style={{ padding: "13px 18px", fontSize: 14.5 }}>
+              📷 AI на камерите
+            </Link>
+          </div>
+        </Karta>
+      </div>
 
       <nav aria-label="Към раздела" className="flex flex-wrap gap-2">
         {[
+          ["#sreshta", "📅 Линк за среща"],
           ["#prezentacia", "📊 Линк с презентацията"],
           ["#saobshtenia", "💜 Съобщения"],
           ["#obuchenie", "🎓 AI обучение"],
@@ -97,12 +126,26 @@ export default async function MaterialiPage() {
         ))}
       </nav>
 
+      <Podzaglavie id="sreshta">📅 Линк за среща и съобщения към него</Podzaglavie>
+      <p className="mb-4 max-w-[70ch] text-[15px] leading-relaxed">
+        За човек, който вече е казал „да“. Линкът води право към календара и той сам си избира ден и час за безплатната консултация, онлайн, 60 минути. Не намери ли удобен час, оставя само телефона си и екипът му звъни.
+      </p>
+      {kodSreshta ? (
+        <div className="mb-4">
+          <Karta>
+            <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(kodSreshta)}</p>
+            <SpodeliLink kod={kodSreshta} />
+          </Karta>
+        </div>
+      ) : null}
+      {gotovi(SAOBSHTENIA_SRESHTA)}
+
       {kodPrezentacia ? (
         <>
           <Podzaglavie id="prezentacia">📊 Твоят линк с презентацията</Podzaglavie>
           <Karta>
             <p className="mb-3 max-w-[70ch] text-[15px] leading-relaxed">
-              Човекът вижда какво правим и си оставя телефона. Екипът му звъни и уговаря безплатната консултация. Остави ли си телефона през този линк и още не е говорил с нас, излиза в „Моите клиенти“ като твой. Текстовете долу, които са с линк, вече го носят.
+              За човек, който първо иска да види какво правим. В презентацията има и календар, там сам си избира ден и час за безплатната консултация, онлайн, 60 минути. Не намери ли удобен час, оставя само телефона си и екипът му звъни. Ако още не е говорил с нас, излиза в „Моите клиенти“ като твой. Линковете вече са вътре в готовите текстове долу.
             </p>
             <p className="v2-mono mb-3 break-all text-[15px] text-[var(--v2-cyan-2)]">{linkUrl(kodPrezentacia)}</p>
             <SpodeliLink kod={kodPrezentacia} />
@@ -205,7 +248,7 @@ export default async function MaterialiPage() {
       </div>
 
       <Podzaglavie id="uslugi">🧩 Страници с услуги</Podzaglavie>
-      <p className="mb-3 text-[15.5px] leading-relaxed text-[var(--v2-muted)]">Пита ли те човек за определена услуга, прати му страницата ѝ с твоя личен линк. Остави ли телефона си там, води се твой клиент.</p>
+      <p className="mb-3 text-[15.5px] leading-relaxed text-[var(--v2-muted)]">Пита ли те човек за определена услуга, прати му страницата ѝ с твоя личен линк. Запише ли си час или остави ли телефона си там, води се твой клиент.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {USLUGI.map((u) => (
           <Karta key={u.path}>

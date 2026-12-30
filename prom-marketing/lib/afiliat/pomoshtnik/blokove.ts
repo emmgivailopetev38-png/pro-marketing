@@ -2,7 +2,7 @@
    Готовите текстове идват направо от lib/afiliat/tekstove.ts (един източник: същото, което
    стои в „Материали“), тук само им се слага линкът на човека. */
 
-import { IMEIL, IMEIL_SLED_DA, imeilSledDa, imeilTekst, sLink, type Gotov } from "@/lib/afiliat/tekstove";
+import { IMEIL, IMEIL_SLED_DA, imeilSledDa, imeilTekst, linkZa, sLink, type Gotov } from "@/lib/afiliat/tekstove";
 import { BEZ_LINK, type Blok, type Buton, type Kontekst, type Otgovor } from "./tipove";
 
 export const t = (tekst: string): Blok => ({ vid: "tekst", tekst });
@@ -16,7 +16,7 @@ export const moyatLink = (k: Kontekst): string | null => k.linkPrezentacia ?? k.
 
 /** Готово съобщение или пост от „Материали“, с линка на човека. */
 export function gotov(g: Gotov, k: Kontekst, kanal: "chat" | "post" = "chat"): Blok {
-  const link = moyatLink(k);
+  const link = linkZa(g, { prezentacia: moyatLink(k), sreshta: k.linkSreshta });
   return { vid: "gotov", ime: g.ime, tekst: sLink(g.tekst, link ?? BEZ_LINK), kanal, gotovZaPrashtane: !!link || !g.tekst.includes("{LINK}") };
 }
 

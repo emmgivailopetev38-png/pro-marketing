@@ -59,7 +59,7 @@ export function nakratko(otg: Otgovor | null): Blok[] | null {
 /** Името на темата в изречение; кавичките вътре в него отпадат. */
 export const vKavichki = (etiket: string): string => `„${etiket.replace(/[„“]/g, "")}“`;
 
-export const SA_REDE = ["sa-poznat", "sa-poznat-sreshta", "sa-pokana-sreshta", "sa-sled-razgovor", "sa-sled-video", "sa-napomnyane"];
+export const SA_REDE = ["sa-poznat", "sa-poznat-sreshta", "sa-sled-da-prezentacia", "sa-pokana-sreshta", "sa-sled-razgovor", "sa-sled-video", "sa-napomnyane"];
 export const POST_REDE = ["post-obazhdania", "post-oferti", "post-marketing"];
 export const eSaob = (x: string | null): boolean => !!x && (x === "saobshtenia" || x.startsWith("sa-"));
 export const ePost = (x: string | null): boolean => !!x && (x === "postove" || x.startsWith("post-"));

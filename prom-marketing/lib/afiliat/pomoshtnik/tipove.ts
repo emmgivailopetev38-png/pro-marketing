@@ -63,6 +63,8 @@ export interface Kontekst {
   grad: string | null;
   /** Личният линк с презентацията: https://promarketing.pw/r/<код>, води към /prezentacia. */
   linkPrezentacia: string | null;
+  /** Личният линк за среща, право към календара (/chas). Няма ли го още, текстовете ползват презентацията. */
+  linkSreshta?: string | null;
   /** Личният линк към началната страница. */
   linkNachalo: string | null;
   /** null за невлязъл и докато числата още се зареждат. */

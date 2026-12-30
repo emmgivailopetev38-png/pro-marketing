@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bookedByZaZapis,
+  bukerEtiket,
   bukerNaSreshta,
   chipove,
   filtrirai,
@@ -29,6 +30,16 @@ describe("bukerNaSreshta — кой е букнал срещата", () => {
 
   it("booked_by „owner“ = Ивайло", () => {
     expect(bukerNaSreshta({ source: "ekip", booked_by: { id: "owner", name: "Ивайло" } }, null, MEMBERS)).toMatchObject({ vid: "ivailo", param: "ivailo" });
+  });
+
+  it("запазена от партньор → „Афилиейт <Име>“, не „Сам“; чипът филтрира точно неговите", () => {
+    const raw = { source: "booking", notes: "Записа го афилиейт Мария Иванова (Русе) · води Теодор", booked_by: { id: "afiliat:0A1b-22", name: "Афилиейт Мария Иванова" } };
+    const b = bukerNaSreshta(raw, "afiliat:2027-01-05T12:00:c1", MEMBERS);
+    expect(b).toEqual({ vid: "afiliat", param: "afiliat-0a1b-22", ime: "Афилиейт Мария Иванова", memberId: null });
+    expect(bukerEtiket(b)).toBe("🤝 Афилиейт Мария Иванова");
+    expect(bukerNaSreshta({ source: "booking", booked_by: { id: "afiliat:x1" } }, null, MEMBERS).ime).toBe("Афилиейт");
+    // Стойността минава през адреса на филтъра.
+    expect(parseSreshtiFiltar({ bk: b.param }).bk).toBe(b.param);
   });
 
   it("подписът „Записа: <име>“ в бележката → човекът от екипа (и след 🌙 бележката)", () => {

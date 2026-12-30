@@ -100,10 +100,12 @@ export interface Smetka {
   zaIzplashtane: number;
   /** затворени сделки без сума още */
   utochnyavat: number;
+  /** частта от сделките на екипа му; вече е вътре в „начислено“ */
+  otEkipa: number;
 }
 
-export function smetkaNa(kom: Iterable<Komisiona>, dv: readonly Dvizhenie[]): Smetka {
-  let nachisleno = 0;
+export function smetkaNa(kom: Iterable<Komisiona>, dv: readonly Dvizhenie[], otEkipa = 0): Smetka {
+  let nachisleno = otEkipa;
   let utochnyavat = 0;
   for (const k of kom) {
     if (k.suma == null) utochnyavat++;
@@ -116,7 +118,7 @@ export function smetkaNa(kom: Iterable<Komisiona>, dv: readonly Dvizhenie[]): Sm
   }
   nachisleno = cent(nachisleno);
   izplateno = cent(izplateno);
-  return { nachisleno, izplateno, zaIzplashtane: Math.max(0, cent(nachisleno - izplateno)), utochnyavat };
+  return { nachisleno, izplateno, zaIzplashtane: Math.max(0, cent(nachisleno - izplateno)), utochnyavat, otEkipa: cent(otEkipa) };
 }
 
 export type StatusVid = "dublikat" | "zatvoren" | "otkaz" | "oferta" | "sreshta" | "mina_sreshta" | "govorihme" | "chaka";

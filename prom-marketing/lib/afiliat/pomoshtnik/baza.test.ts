@@ -71,13 +71,13 @@ const nyama = (losho: string[]) => expect([...new Set(losho)].slice(0, 12)).toEq
 const REGISTAR = `
   kak-raboti parvi-stapki registracia vhod-parola smyana-danni spryan-profil taksi otkazvane sled-zapisa koga-zvanite kade-rabotite izvestia obikolka greshki-ekran obuchenie dogovor-partnyor
   kolko-poluchavam varhu-kakvo koga-plashtate kak-plashtate mesechno na-chasti-vrashtane kolko-moga smetachka moite-pari danaci bankova-smetka
-  moyat-link link-sreshta kak-raboti-linkat link-ne-raboti nov-link klikove devetdeset-dni reklama-s-linka
-  zapishi-klient kakvo-vpisvam kogo-ne dublikat statusi moite-klienti belezhki chiy-e-klientat klient-otkaza sebe-si na-sreshtata
+  moyat-link link-sreshta link-za-chas kak-raboti-linkat link-ne-raboti nov-link klikove devetdeset-dni reklama-s-linka
+  zapishi-klient kakvo-vpisvam kogo-ne dublikat statusi moite-klienti belezhki chiy-e-klientat klient-otkaza sebe-si na-sreshtata zapishi-sreshta
   saobshtenia postove imeil imeil-pravila videa-otzivi snimki-otzivi materiali promyana-tekst demota
   kade-tarsya kanali grupi-spam samo-pisane zvanene kolko-na-den plan-za-denya
   kak-se-predstavyam kak-zapochvam kakvo-da-pitam kakvo-ne-obeshtavam vazrazhenia klient-pita-cena klient-iska-oferta klient-iska-demo
   kakvo-prodavame ceni paket-start paket-marketing poddrazhka ai-plan test-period garancia srok-vnedryavane plashtane-klient sait-prilozhenie akademia rechnik podhodyashti-firmi
-  zdravei kak-si blagodarya dovizhdane ai-li-si kakvo-mozhesh chovek reshava-ivailo podpartnyori ekskluzivnost logo-materiali konkurenti poveritelnost oplakvane tehnicheski-problem da ne drugo
+  zdravei kak-si blagodarya dovizhdane ai-li-si kakvo-mozhesh chovek reshava-ivailo moyat-ekip ekskluzivnost logo-materiali konkurenti poveritelnost oplakvane tehnicheski-problem da ne drugo
   nyamam-opit darzhaven-sluzhitel pensioner-maichinstvo pod-18 dvama-edin-profil dokument-partnyor zaplata stara-obyava povtorna-pokupka kolko-stavat-klienti faktura-firma drugo-ustroistvo
   kaza-che-e-ot-men dvama-edin-klient klient-ne-vdiga preporachah-predi vapros-ili-link kontakti-na-firmi skript-obazhdane pritesnyavam-se nyamam-prodazhba kak-se-ucha
   kolko-obyasnyavam napregnato klient-se-strahuva mozhete-li-tova otstapka az-kazvam-cena kazvam-li-procenta s-kakvo-po-dobri ai-act koi-prodava

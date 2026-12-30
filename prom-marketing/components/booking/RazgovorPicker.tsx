@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics/track";
 import { DEMO_FIRMA_KLUCH, type DemoBransh } from "@/lib/site/priziv";
 import type { PickerCloser } from "./CloserSlotPicker";
 import { belezhkaZa, denIChas, naiBlizakChas } from "./booking-pomosht";
-import { FormaBooking, PRAZNI_POLETA, type Poleta } from "./FormaBooking";
+import { FormaBooking, PRAZNI_POLETA, type DumiBooking, type Poleta } from "./FormaBooking";
 import { GotovoBooking } from "./GotovoBooking";
 import { TEXT, VID } from "./razgovor-vid";
 import st from "./booking.module.css";
@@ -37,6 +37,8 @@ export function RazgovorPicker({
   nov = false,
   za = null,
   greshka = false,
+  dumi,
+  onZapisan,
 }: {
   closers: PickerCloser[];
   /** Официалното име на консултацията. Без него — „с <консултанта> от екипа“. */
@@ -53,6 +55,10 @@ export function RazgovorPicker({
   za?: DemoBransh | null;
   /** часовете не са се заредили (грешка), вместо да са изчерпани */
   greshka?: boolean;
+  /** само при `nov`: думите за страница, на която идват и хора без фирма (/prezentacia) */
+  dumi?: DumiBooking;
+  /** вика се след успешен запис */
+  onZapisan?: () => void;
 }) {
   const t = ti ? TEXT.ti : TEXT.vie;
   const v = svetla ? VID.svetal : VID.tamen;
@@ -128,7 +134,7 @@ export function RazgovorPicker({
     setPoleta((p) => ({ ...p, [ime]: stoinost }));
   }
 
-  if (done && nov) return <GotovoBooking slot={done.slot} meetUrl={done.meetUrl} zaglavieRef={gotovoRef} />;
+  if (done && nov) return <GotovoBooking slot={done.slot} meetUrl={done.meetUrl} zaglavieRef={gotovoRef} podgotovka={dumi?.podgotovka} />;
 
   if (done) {
     return (
@@ -204,6 +210,7 @@ export function RazgovorPicker({
           // Кой води решава сървърът (балансът по седмицата) — името идва от отговора.
           setDone({ when: j.when, who: j.closer || closers.find((c) => c.id === closerId)?.name || "консултант", meetUrl: j.meetUrl, slot });
           if (nov) setKam({ kade: "gotovo" });
+          onZapisan?.();
           return;
         }
         if (j && !j.ok && j.code === "taken") {
@@ -309,6 +316,7 @@ export function RazgovorPicker({
           error={error}
           formaRef={formaRef}
           imeRef={imeRef}
+          dumi={dumi}
         />
       ) : slot ? (
         <form

@@ -73,7 +73,7 @@ vi.mock("@/lib/supabase/service", () => ({
 }));
 vi.mock("../limiti", () => ({ nadLimit: h.nad }));
 vi.mock("../moyat", () => ({ moyatPregled: h.pregled }));
-vi.mock("../baza", () => ({ CEL_PREZENTACIA: "/booking", ETIKET_PREZENTACIA: "Линк за среща", linkoveSPrezentacia: h.linkove }));
+vi.mock("../baza", () => ({ CEL_PREZENTACIA: "/booking", ETIKET_PREZENTACIA: "Линк за среща", CEL_SRESHTA: "/chas", ETIKET_SRESHTA: "Линк за среща", linkoveSPrezentacia: h.linkove }));
 vi.mock("@/lib/notifications/telegram", () => ({ sendTelegram: h.tg }));
 vi.mock("@/lib/notifications/sobstvenik-imeil", () => ({ imeilDoSobstvenika: vi.fn() }));
 
@@ -231,6 +231,7 @@ describe("зареждането", () => {
     h.redove = [red(1, { prateno: true, otgovor: "Може." }), red(2, { prateno: true, otgovor: "Видян.", vidyan_at: predi(0) }), red(3, { prateno: true, otgovor: "Чужд.", afiliat_id: uid(901) })];
     const r = await z.zaredi(A);
     expect(r.kontekst).toMatchObject({ vlyazal: true, ime: "Мария", imeCyalo: "Мария Примерова", grad: "Пловдив", linkPrezentacia: "https://promarketing.pw/r/sreshta", linkNachalo: "https://promarketing.pw/r/nachalo" });
+    expect(r.kontekst.linkSreshta).toBeNull();
     expect(r.kontekst.chisla).toMatchObject({ klienti: 10, vPregovori: 1, zatvoreni: 1, procent: 10, nachisleno: 250, izplateno: 100, zaIzplashtane: 150, linkove: 3, klikove: 6 });
     expect(r.kontekst.chisla?.posledni).toHaveLength(8);
     expect(r.kontekst.chisla?.posledni[0]).toEqual({ ime: "Иван П.", status: "(zatvoren)", vid: "zatvoren", komisiona: 250 });
@@ -256,6 +257,11 @@ describe("зареждането", () => {
   it("след 4 затворени следващата е на 12 %", async () => {
     h.pregled.mockResolvedValue({ klienti: Array.from({ length: 4 }, () => ({ status: "zatvoren" })), vPregovori: 0, smetka: {}, linkove: [] });
     expect((await z.zaredi(A)).kontekst.chisla?.procent).toBe(12);
+  });
+
+  it("линкът за среща: готовият печели пред друг към календара", async () => {
+    h.pregled.mockResolvedValue({ klienti: [], vPregovori: 0, smetka: {}, linkove: [link("/chas", "grupa", 0, "Група"), link("/chas", "gotoviya", 0, "Линк за среща")] });
+    expect((await z.zaredi(A)).kontekst.linkSreshta).toBe("https://promarketing.pw/r/gotoviya");
   });
 
   it("падне ли прегледът, линковете остават, а числата са null", async () => {
