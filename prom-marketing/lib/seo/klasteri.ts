@@ -56,6 +56,7 @@ export type Klaster = {
 export const KLASTER: Record<string, Klaster> = {
   // ── Основи ──────────────────────────────────────────────────────────
   "ai-avtomatizacia-rakovodstvo": { stalb: "/ai-avtomatizacia", tema: "osnovi" },
+  "kakvo-e-ai-agent": { stalb: "/ai-agenti", oshte: ["/ai-avtomatizacia"], tema: "osnovi" },
   "kak-da-avtomatiziram-biznesa-si": { stalb: "/ai-avtomatizacia", tema: "osnovi" },
   "eu-ai-act-za-malak-biznes": { stalb: "/ai-avtomatizacia", oshte: ["/glasov-ai-agent", "/ai-chatbot"], tema: "osnovi" },
   "optimizacia-za-ai-tarsachki": { stalb: "/ai-marketing", tema: "osnovi" },

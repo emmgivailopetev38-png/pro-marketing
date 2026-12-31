@@ -174,6 +174,13 @@ export const PO_RAZDEL: Record<string, Record<string, Vizia | null>> = {
     "kade-ne-raboti": "filtar",
     "sled-parviya": "protses",
   },
+  "kakvo-e-ai-agent": {
+    "kakvo-e": "agent",
+    "ot-kakvo-se-sastoi": "integracii",
+    "kak-raboti": "protses",
+    "kade-ne-raboti": "vapros",
+    granici: "spisak",
+  },
   "kolko-struva-ai-avtomatizacia": {
     "ot-kakvo-zavisi": "integracii",
     diapazoni: "softuer",
