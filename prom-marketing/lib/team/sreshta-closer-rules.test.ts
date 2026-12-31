@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   PAZENI_KLYUCHOVE,
   closerNaSreshta,
+  meetSmenen,
+  pazenMeetLink,
   readZamrazenCloser,
   slejRawPayload,
   sreshtataENa,
@@ -120,6 +122,7 @@ describe("slejRawPayload — повторен запис на същата ср�
     msgs: { den_predi: { at: "2026-12-10T08:00:00.000Z", by: "Сезер Дурмуш", for: "2026-12-11T10:00:00.000Z" } },
     outcome: { kind: "offered" },
     za_ekipa: true,
+    meet_smenen: { url: "https://meet.google.com/vjg-knvv-oeq", closer_id: TEO.id, at: "2026-12-31T10:00:00.000Z", by: "Ивайло" },
     moved_to: { booking_id: "x" },
   };
 
@@ -177,5 +180,31 @@ describe("„моите срещи“ в Продажби следват вод�
   it("без замразен (стара среща) → по картона", () => {
     expect(sreshtataENa({ notes: "x" }, "m-teo", true)).toBe(true);
     expect(sreshtataENa({ notes: "x" }, "m-teo", false)).toBe(false);
+  });
+});
+
+describe("pazenMeetLink — сменен Meet линк не се връща при повторен запис", () => {
+  const TEO_LINK = "https://meet.google.com/vjg-knvv-oeq";
+  const sled = meetSmenen(TEO_LINK, TEO.id, "Ивайло", new Date("2026-12-31T10:00:00Z"));
+  it("следата носи линка, клоузъра, кога и кой", () => {
+    expect(sled).toEqual({ url: TEO_LINK, closer_id: TEO.id, at: "2026-12-31T10:00:00.000Z", by: "Ивайло" });
+  });
+  it("срещата още е при клоузъра, за когото е сменен линкът → линкът се пази", () => {
+    expect(pazenMeetLink({ ...zamrazen(TEO), meet_smenen: sled })).toBe(TEO_LINK);
+  });
+  it("повторен запис без клоузър: слетият raw_payload пази и клоузъра, и следата", () => {
+    const slyat = slejRawPayload({ ...zamrazen(TEO), meet_smenen: sled }, { source: "hermes", notes: null });
+    expect(pazenMeetLink(slyat)).toBe(TEO_LINK);
+  });
+  it("срещата вече е при друг (или при Ивайло) → старият сменен линк не важи", () => {
+    expect(pazenMeetLink({ ...zamrazen(DZHORDZH), meet_smenen: sled })).toBeNull();
+    expect(pazenMeetLink({ ...zamrazen(null), meet_smenen: sled })).toBeNull();
+    expect(pazenMeetLink({ meet_smenen: sled })).toBeNull();
+  });
+  it("без следа или със счупена следа → нищо", () => {
+    expect(pazenMeetLink(zamrazen(TEO))).toBeNull();
+    expect(pazenMeetLink({ ...zamrazen(TEO), meet_smenen: { url: "meet.google.com/x", closer_id: TEO.id } })).toBeNull();
+    expect(pazenMeetLink({ ...zamrazen(TEO), meet_smenen: "да" })).toBeNull();
+    expect(pazenMeetLink(null)).toBeNull();
   });
 });

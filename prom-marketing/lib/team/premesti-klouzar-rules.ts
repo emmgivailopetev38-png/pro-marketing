@@ -12,7 +12,9 @@
 
 export type KoyMesti = { kind: "owner" } | { kind: "member"; role: string; konsultant?: boolean };
 
-const ZHIVI = new Set(["accepted", "pending"]);
+/** Статусите, в които срещата още може да мине при друг клоузър. */
+export const ZHIVI_ZA_MESTENE = ["accepted", "pending"] as const;
+const ZHIVI = new Set<string>(ZHIVI_ZA_MESTENE);
 const ROLI = new Set(["sales", "setter", "manager"]);
 
 /** null = може; иначе — грешката за екрана. */
@@ -75,6 +77,8 @@ export function porachkaSledPremestvane(a: {
   imaImeil: boolean;
   izvanGrafika: boolean;
   kartonPriNego: boolean;
+  /** срещата е записана през Cal.com — старото му събитие остава в календарите */
+  prezCal?: boolean;
 }): string {
   const nov = parvoIme(a.nov);
   const parts = [`Срещата с ${a.ime} (${a.koga}) вече е при ${nov}.`];
@@ -86,6 +90,13 @@ export function porachkaSledPremestvane(a: {
         : a.imaImeil
           ? "Срещата е с неговия Meet линк, но писмото до човека не тръгна — прати му новия линк по телефона или Viber („💜 Съобщения за срещите“)."
           : "Срещата е с неговия Meet линк. Човекът няма имейл — прати му новия линк по телефона или Viber („💜 Съобщения за срещите“)."
+    );
+  }
+  if (a.prezCal) {
+    parts.push(
+      a.novLink
+        ? "Срещата беше записана през Cal.com — старото събитие остава в календарите със стария линк. Важи новият: кажи го на човека и по телефона или Viber."
+        : "Срещата беше записана през Cal.com — старото събитие остава и в календара на предишния клоузър."
     );
   }
   if (a.kartonPriNego) parts.push("Картонът също е при него.");

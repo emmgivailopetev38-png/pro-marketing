@@ -4,6 +4,7 @@ import { cancelCloserInvite, forgetCloserInvite, sendCloserInvite, sendLeadInvit
 import { pokanaPriSmyana, realEmail } from "./closer-calendar-rules";
 import { izvestiKlouzara } from "./izvestie-closer";
 import { novMeetLink } from "./premesti-klouzar-rules";
+import { meetSmenen } from "./sreshta-closer-rules";
 import { fmtSofia } from "./time";
 
 export interface PrehvarlenaSreshta {
@@ -13,9 +14,11 @@ export interface PrehvarlenaSreshta {
   pokanaKlouzar: boolean;
   /** при нов линк: човекът го получи по имейл (false = няма имейл или писмото падна) */
   pokanaChovek: boolean;
+  /** срещата е записана през Cal.com — старото събитие остава в календарите (ние не го махаме) */
+  prezCal: boolean;
 }
 
-const NISHTO: PrehvarlenaSreshta = { novLink: false, pokanaKlouzar: false, pokanaChovek: false };
+const NISHTO: PrehvarlenaSreshta = { novLink: false, pokanaKlouzar: false, pokanaChovek: false, prezCal: false };
 
 /**
  * Срещата минава при друг клоузър (Ивайло смени водещия на картона, 15.12.2026; „🔁 При друг
@@ -44,16 +47,26 @@ export async function prehvarliSreshta(args: {
       .maybeSingle();
     if (!b) return NISHTO;
 
+    const raw = ((b.raw_payload ?? {}) as Record<string, unknown>) ?? {};
+    const prezCal = typeof raw.cal_uid === "string" && !!raw.cal_uid.trim();
+
     // Първо линкът — поканите по-долу четат срещата наново и тръгват вече с него.
-    const link = args.closer ? novMeetLink((b.meeting_url as string | null) ?? null, args.closer.meet_url ?? null) : null;
-    if (link) {
-      const { error } = await sb.from("bookings").update({ meeting_url: link, updated_at: new Date().toISOString() }).eq("id", args.bookingId);
+    // Следата meet_smenen пази новия линк при повторен запис на срещата (синхронът на календара).
+    const zelan = args.closer ? novMeetLink((b.meeting_url as string | null) ?? null, args.closer.meet_url ?? null) : null;
+    let link: string | null = null;
+    if (zelan && args.closer) {
+      const { error } = await sb
+        .from("bookings")
+        .update({ meeting_url: zelan, raw_payload: { ...raw, meet_smenen: meetSmenen(zelan, args.closer.id, args.by) }, updated_at: new Date().toISOString() })
+        .eq("id", args.bookingId);
+      // Не се ли записа — срещата остава със стария линк и никой не получава писмо за „нов“.
       if (error) console.error("[prehvarli-sreshta] новият Meet линк не се записа:", error.message);
+      else link = zelan;
     }
     const novLink = !!link;
 
     const email = (args.closer?.email ?? "").trim() || null;
-    const plan = pokanaPriSmyana(b.raw_payload, email);
+    const plan = pokanaPriSmyana(raw, email);
     if (plan.cancelOld) {
       const c = await cancelCloserInvite({ bookingId: args.bookingId });
       if (!c.ok) console.error("[prehvarli-sreshta] отмяната към стария клоузър не тръгна:", c.error);
@@ -96,7 +109,7 @@ export async function prehvarliSreshta(args: {
         pokana,
       });
     }
-    return { novLink, pokanaKlouzar: pokana, pokanaChovek };
+    return { novLink, pokanaKlouzar: pokana, pokanaChovek, prezCal };
   } catch (e) {
     console.error("[prehvarli-sreshta]", e instanceof Error ? e.message : e);
     return NISHTO;

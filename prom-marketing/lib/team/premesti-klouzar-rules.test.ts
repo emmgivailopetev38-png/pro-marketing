@@ -77,6 +77,14 @@ describe("porachkaSledPremestvane", () => {
     expect(t).not.toContain("Meet линк");
     expect(t).toContain("⚠️ Часът е извън графика на Джордж");
   });
+  it("среща през Cal.com: казва, че старото събитие остава и че важи новият линк", () => {
+    const t = porachkaSledPremestvane({ ...base, prezCal: true });
+    expect(t).toContain("старото събитие остава в календарите със стария линк");
+    expect(t).toContain("Важи новият");
+    const bezLink = porachkaSledPremestvane({ ...base, novLink: false, prezCal: true });
+    expect(bezLink).toContain("старото събитие остава и в календара на предишния клоузър");
+    expect(porachkaSledPremestvane(base)).not.toContain("Cal.com");
+  });
   it("parvoIme", () => {
     expect(parvoIme("Джордж Мандаджиев")).toBe("Джордж");
     expect(parvoIme("Теодор")).toBe("Теодор");

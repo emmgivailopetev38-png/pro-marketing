@@ -7,7 +7,7 @@ import { fitsGrafik } from "./grafik-rules";
 import { realEmail } from "./closer-calendar-rules";
 import { findContactByEmailOrPhone } from "./cancelled";
 import { prehvarliSreshta } from "./prehvarli-sreshta";
-import { celiZaKlouzar, otkazPremestiKlouzar, parvoIme, porachkaSledPremestvane, zastapvane } from "./premesti-klouzar-rules";
+import { ZHIVI_ZA_MESTENE, celiZaKlouzar, otkazPremestiKlouzar, parvoIme, porachkaSledPremestvane, zastapvane } from "./premesti-klouzar-rules";
 import { ASSIGN_TYPE } from "./queue-rules";
 import { zamraziCloser } from "./sreshta-closer-rules";
 import { fmtSofia } from "./time";
@@ -60,16 +60,21 @@ export async function premestiPriKlouzar(
   }
 
   const sb = createServiceClient();
-  const { data: red } = await sb.from("bookings").select("raw_payload").eq("id", m.id).maybeSingle();
-  const raw = ((red?.raw_payload ?? {}) as Record<string, unknown>) ?? {};
+  const { data: red } = await sb.from("bookings").select("raw_payload, scheduled_at").eq("id", m.id).maybeSingle();
+  if (!red) return { ok: false, error: "Срещата не е намерена — опресни страницата." };
+  const raw = ((red.raw_payload ?? {}) as Record<string, unknown>) ?? {};
   const { data: pipnati, error } = await sb
     .from("bookings")
     .update({ raw_payload: { ...raw, closer: zamraziCloser({ id: nov.id, full_name: nov.full_name }, actor.name, now) }, updated_at: now.toISOString() })
     .eq("id", m.id)
-    // Само докато е бъдеща: ако междувременно е минала, водещият ѝ не се пренаписва.
+    // Само докато е бъдеща и жива, в същия час: ако междувременно е минала, отменена или
+    // преместена, водещият ѝ не се пренаписва и покани не тръгват.
     .gt("scheduled_at", now.toISOString())
+    .eq("scheduled_at", red.scheduled_at as string)
+    .in("status", [...ZHIVI_ZA_MESTENE])
     .select("id");
-  if (error || !pipnati?.length) return { ok: false, error: `Не се премести${error?.message ? `: ${error.message}` : ""} — опитай пак.` };
+  if (error) return { ok: false, error: `Не се премести: ${error.message} — опитай пак.` };
+  if (!pipnati?.length) return { ok: false, error: "Срещата току-що е променена (отменена, преместена или минала) — опресни страницата." };
 
   // Поканите, Meet стаята и известието в CRM-а. Който сам поема среща, не си пише сам.
   const samSiYaVzima = actor.kind === "member" && actor.member.id === nov.id;
@@ -150,6 +155,7 @@ export async function premestiPriKlouzar(
       imaImeil: !!leadEmail,
       izvanGrafika: !fitsGrafik(cel.grafik, m.at, m.minutes),
       kartonPriNego,
+      prezCal: pr.prezCal,
     }),
   };
 }

@@ -5,7 +5,7 @@ import { alignStage, alignStatus, dayKey, nextWorkingDayAt } from "@/lib/contact
 import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
 import { ePovtorenZapis, sameInstant, stampMsgsForMove } from "./booking-status";
-import { readZamrazenCloser, slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
+import { pazenMeetLink, readZamrazenCloser, slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
 import {
@@ -1710,6 +1710,10 @@ export async function upsertBooking(input: {
     // календар, бележките и изхода — lib/team/sreshta-closer-rules.ts → slejRawPayload.
     const prevRaw = (existing as { raw_payload?: Record<string, unknown> | null }).raw_payload ?? null;
     payload.raw_payload = slejRawPayload(prevRaw, payload.raw_payload as Record<string, unknown>);
+    // Срещата е минала при друг клоузър и е в неговата Meet стая („🔁 При друг клоузър“) —
+    // повторният запис не връща стария линк, докато я води той.
+    const pazen = pazenMeetLink(payload.raw_payload);
+    if (pazen) payload.meeting_url = pazen;
     const { error } = await sb.from("bookings").update(payload).eq("id", existing.id);
     if (error) return { id: existing.id, created: false, error: error.message ?? "update failed" };
     // „Повторен“ = същият жив час за същия човек (същият телефон). Съживен отменен ред или
@@ -1780,6 +1784,8 @@ export async function upsertBooking(input: {
       contactId: contact.id,
       reason: `Среща на ${when.toISOString().slice(0, 16).replace("T", " ")} UTC (${input.source ?? "hermes"})`,
       createdBy: "система",
+      // Без изричен клоузър срещата е влязла отвън (календарът, Cal.com) → „всичко при един клоузър“ не я мести.
+      bezSamoPri: closer === undefined,
     }).catch(() => null);
   }
 

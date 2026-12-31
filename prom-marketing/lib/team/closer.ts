@@ -23,11 +23,11 @@ export async function listClosers(): Promise<TeamMember[]> {
  * Cal.com (събитието и Meet линкът в Cal.com са негови) — затова автоматичните
  * записвания не се редуват. Срещите, записани от човек, се редуват честно
  * (closerForBookingBy). Един клоузър = той, както досега.
- * Докато важи „всичко при един клоузър“ (samo-pri-rules.ts) — той.
+ * „Всичко при един клоузър“ (samo-pri-rules.ts) НЕ важи тук: това е клоузърът на
+ * Cal.com събитието (гостът в поканата, резервният получател на поканата), а то е негово.
  */
-export async function activeCloser(now: Date = new Date()): Promise<TeamMember | null> {
-  const closers = await listClosers();
-  return samoPriOt(closers, now) ?? closers[0] ?? null;
+export async function activeCloser(): Promise<TeamMember | null> {
+  return (await listClosers())[0] ?? null;
 }
 
 /** Постоянният Meet линк на този клоузър: неговият от профила; за клоузъра по подразбиране — и този от Vercel. */
@@ -201,10 +201,15 @@ export async function closerNaBadeshtiSreshti(args: {
  * Записването го пита, за да покани клоузъра в Cal.com още в момента —
  * календарната задача минава чак в 07:30/13:30/18:30.
  */
-export async function closerForMeeting(contactId: string | null, now: Date = new Date()): Promise<TeamMember | null> {
+export async function closerForMeeting(
+  contactId: string | null,
+  now: Date = new Date(),
+  opts?: { /** среща, влязла отвън (календарът, Cal.com) — правилото „всичко при един“ не я мести */ bezSamoPri?: boolean }
+): Promise<TeamMember | null> {
   const closers = await listClosers();
-  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts): новите срещи са при него, не при първия по ред.
-  const samo = samoPriOt(closers, now);
+  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts): срещите, които системата раздава
+  // (Ели; сайтът и /ekip имат свой избор), са при него, не при първия по ред.
+  const samo = opts?.bezSamoPri ? null : samoPriOt(closers, now);
   const closer = samo ?? closers[0] ?? null;
   if (!closer) return null;
   if (!contactId) return closer;
@@ -251,8 +256,14 @@ export async function assignMeetingToCloser(args: {
   /** кой записа срещата — ако е самият клоузър, картонът е негов и без избор */
   byMemberId?: string | null;
   createdBy?: string | null;
+  /**
+   * Срещата е влязла отвън (синхронът на календара, директен Cal.com линк, продиктувана от
+   * Ивайло): събитието и Meet линкът са на клоузъра по подразбиране, затова „всичко при един
+   * клоузър“ не я мести сама — мести се с „🔁 При друг клоузър“, което оправя и линка.
+   */
+  bezSamoPri?: boolean;
 }): Promise<TeamMember | null> {
-  const closer = await closerForMeeting(args.contactId);
+  const closer = await closerForMeeting(args.contactId, new Date(), { bezSamoPri: args.bezSamoPri });
   if (!closer) return null;
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("owner_id").eq("id", args.contactId).maybeSingle();
