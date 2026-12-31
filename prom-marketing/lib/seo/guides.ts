@@ -51,6 +51,7 @@ import aiChatbotFacebookInstagram from "./rakovodstva/ai-chatbot-facebook-instag
 import aiZaSalonIFitnes from "./rakovodstva/ai-za-salon-i-fitnes";
 import aiZaStroitelnaFirma from "./rakovodstva/ai-za-stroitelna-firma";
 import aiZaAdvokatskaKantora from "./rakovodstva/ai-za-advokatska-kantora";
+import kakvoEAiAgent from "./rakovodstva/kakvo-e-ai-agent";
 
 /* ---------------------------------------------------------------------
    ТЕКСТ С ВРЪЗКИ. В `p`, `quote`, в точките на `ul`/`ol` и в клетките на
@@ -145,6 +146,7 @@ export const GUIDES: Guide[] = [
   aiZaSalonIFitnes,
   aiZaStroitelnaFirma,
   aiZaAdvokatskaKantora,
+  kakvoEAiAgent,
 ];
 
 export function getGuide(slug: string): Guide | undefined {

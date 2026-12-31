@@ -71,6 +71,7 @@ const PO_SLUG: Record<string, Kadar> = {
   "ai-avtomatizacia-rakovodstvo": "proizvodstvo",
   "kak-da-avtomatiziram-biznesa-si": "pechat",
   "eu-ai-act-za-malak-biznes": "protokol",
+  "kakvo-e-ai-agent": "barber",
   "optimizacia-za-ai-tarsachki": "tabeli",
   // Цени и избор
   "kolko-struva-ai-avtomatizacia": "konsult",
