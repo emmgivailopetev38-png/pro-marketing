@@ -87,6 +87,10 @@ export function pickCloser<T extends CloserLite>(
  * 2) записва я самият клоузър → негова е;
  * 3) сетърът изрично е избрал клоузър → той;
  * 4) иначе — честното редуване (pickCloser).
+ *
+ * Докато важи „всичко при един клоузър“ (samoPriId, samo-pri-rules.ts — Ивайло, 31.12.2026):
+ * срещата е при него, и когато картонът е на другия или сетърът е посочил другия. Само
+ * другият клоузър, който САМ записва своя среща, остава по старите правила (картонът, после той).
  */
 export function closerForBooking<T extends CloserLite>(args: {
   closers: T[];
@@ -95,7 +99,15 @@ export function closerForBooking<T extends CloserLite>(args: {
   wantedId?: string | null;
   counts: ReadonlyMap<string, number>;
   lastId?: string | null;
+  /** клоузърът, при когото временно отива всичко; празно = няма такова правило */
+  samoPriId?: string | null;
 }): T | null {
   const byId = (id?: string | null) => (id ? args.closers.find((c) => c.id === id) ?? null : null);
+  const samo = byId(args.samoPriId);
+  if (samo) {
+    const actor = byId(args.actorId);
+    if (actor && actor.id !== samo.id) return byId(args.ownerId) ?? actor;
+    return samo;
+  }
   return byId(args.ownerId) ?? byId(args.actorId) ?? byId(args.wantedId) ?? pickCloser(args.closers, args.counts, args.lastId);
 }

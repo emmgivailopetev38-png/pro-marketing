@@ -67,4 +67,26 @@ describe("двама клоузъри · честното редуване", () 
   it("без клоузъри — никой", () => {
     expect(pickCloser([], new Map())).toBeNull();
   });
+
+  it("„всичко при един клоузър“ (31.12.2026): при него, и когато картонът е на другия или сетърът е посочил другия", () => {
+    const counts = new Map([["g", 0], ["t", 5]]);
+    // сетърът записва: редът, изборът му и картонът на другия не важат
+    expect(closerForBooking({ closers, ownerId: null, actorId: "setter", wantedId: null, counts, samoPriId: "t" })?.id).toBe("t");
+    expect(closerForBooking({ closers, ownerId: null, actorId: "setter", wantedId: "g", counts, samoPriId: "t" })?.id).toBe("t");
+    expect(closerForBooking({ closers, ownerId: "g", actorId: "setter", wantedId: null, counts, samoPriId: "t" })?.id).toBe("t");
+    // Ивайло записва (без actorId) и самият Тео — пак при Тео
+    expect(closerForBooking({ closers, ownerId: "g", actorId: null, wantedId: null, counts, samoPriId: "t" })?.id).toBe("t");
+    expect(closerForBooking({ closers, ownerId: "g", actorId: "t", wantedId: null, counts, samoPriId: "t" })?.id).toBe("t");
+  });
+
+  it("„всичко при един клоузър“: другият клоузър, който сам записва своя среща, остава по старите правила", () => {
+    const counts = new Map<string, number>();
+    expect(closerForBooking({ closers, ownerId: null, actorId: "g", wantedId: null, counts, samoPriId: "t" })?.id).toBe("g");
+    expect(closerForBooking({ closers, ownerId: "t", actorId: "g", wantedId: null, counts, samoPriId: "t" })?.id).toBe("t");
+  });
+
+  it("„всичко при един клоузър“ за човек, който не е клоузър → правилото не важи", () => {
+    const counts = new Map([["g", 0], ["t", 5]]);
+    expect(closerForBooking({ closers, ownerId: null, actorId: "setter", wantedId: null, counts, samoPriId: "няма-такъв" })?.id).toBe("g");
+  });
 });

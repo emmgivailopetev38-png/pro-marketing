@@ -16,6 +16,7 @@ import { loadBukval, PRAZEN_BUKVAL } from "./bukval";
 import { drugBukval } from "./bukval-rules";
 import { loadZatvoreni, PRAZNI_ZATVORENI } from "./zatvoreni";
 import type { TeamMember } from "./types";
+import { samoPriOt } from "./samo-pri-rules";
 
 /** Четенето за „📅 Календар“: срещите от −7 до +45 дни, всяка с водещия си и линка за Meet; историята назад — loadMeetingsBetween. */
 
@@ -243,8 +244,11 @@ export interface CloserSlots {
 /** Свободните часове на клоузърите по графиците им — за „Записах среща“ и за отказа при зает час. */
 export async function freeSlotsByCloser(now: Date = new Date(), onlyId?: string | null, limit = 10): Promise<CloserSlots[]> {
   const data = await loadCalendar(now, 0.1, 9);
+  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts): под „Записах среща“ излизат само неговите часове.
+  const closerIds = new Set(data.closers.map((c) => c.id));
+  const samoId = onlyId ? null : samoPriOt(data.members.filter((m) => closerIds.has(m.id)), now)?.id ?? null;
   return data.closers
-    .filter((c) => !onlyId || c.id === onlyId)
+    .filter((c) => (onlyId ? c.id === onlyId : !samoId || c.id === samoId))
     .map((c) => {
       const busy = data.meetings.filter((m) => m.closerId === c.id && isLive(m.status)).map((m) => ({ at: m.at, minutes: m.minutes }));
       return {

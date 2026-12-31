@@ -348,7 +348,7 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
           contactId,
           actorMemberId: actor.member?.id ?? null,
           wantedId,
-        }).catch(() => ({ closer: null, closers: [] as Awaited<ReturnType<typeof closerForBookingBy>>["closers"] }));
+        }).catch(() => ({ closer: null, closers: [] as Awaited<ReturnType<typeof closerForBookingBy>>["closers"], samoPri: false }));
         const closers = picked.closers;
         let closer = picked.closer;
 
@@ -374,8 +374,9 @@ export async function ekipAction(_prev: EkipActionResult | null, formData: FormD
         let off = !!closer && forCloser && !onLine(closer);
         // Клоузърът е избран по ред (не е на картона, не записва самият той, сетърът не го е посочил)
         // и е зает или не е на линия точно тогава → срещата отива при свободния клоузър, вместо да се отказва.
+        // И когато важи „всичко при един клоузър“ (samo-pri-rules.ts): зает ли е той, срещата не отива тихо при другия.
         const fixedCloser =
-          !!str(formData, "closer_id") || (!!c.owner_id && closerIdSet.has(c.owner_id)) || (!!actor.member && closerIdSet.has(actor.member.id));
+          picked.samoPri || !!str(formData, "closer_id") || (!!c.owner_id && closerIdSet.has(c.owner_id)) || (!!actor.member && closerIdSet.has(actor.member.id));
         if ((hit || off) && closer && forCloser && !fixedCloser) {
           const free = closers.find(
             (m) => m.id !== closer!.id && onLine(m) && !findOverlap(meetingIso, busyFor(busyAll, m.id, closerIdSet), who)

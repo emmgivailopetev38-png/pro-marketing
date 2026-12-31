@@ -13,6 +13,9 @@ import { CopyLink, MeetUrlForm } from "@/components/ekip/KalendarTools";
 import { GrafikGrid } from "@/components/ekip/GrafikGrid";
 import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingCloserMove } from "@/components/ekip/MeetingCloserMove";
+import { celiZaKlouzar, otkazPremestiKlouzar } from "@/lib/team/premesti-klouzar-rules";
+import { samoPriNadpis } from "@/lib/team/samo-pri-rules";
 import { MeetingCancel } from "@/components/ekip/MeetingCancel";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { MeetingNotes } from "@/components/ekip/MeetingNotes";
@@ -47,6 +50,7 @@ function Meeting({
   past,
   canOpen,
   canMove = false,
+  drugi = [],
   outcome = false,
   canNote = false,
   noteViewer = null,
@@ -55,6 +59,8 @@ function Meeting({
   past: boolean;
   canOpen: boolean;
   canMove?: boolean;
+  /** „🔁 При <клоузър>“ — при кого може да мине срещата (31.12.2026); празно = без бутона */
+  drugi?: Array<{ id: string; name: string }>;
   /** 📝 може да добавя бележки към срещата (07.12.2026) — четат ги всички */
   canNote?: boolean;
   /** кой гледа — за ✏️ / 🗑 на бележките */
@@ -130,6 +136,7 @@ function Meeting({
           </span>
         )}
         {canMove && <MeetingMove bookingId={m.id} past={past} />}
+        {!past && drugi.length > 0 && <MeetingCloserMove bookingId={m.id} name={m.name} drugi={drugi} />}
         {/* 04.12.2026 (Тео): срещата отпадна преди часа ѝ — отменя се веднага и часът се освобождава за друг. */}
         {canMove && !past && <MeetingCancel bookingId={m.id} name={m.name} when={`${shortDay(new Date(m.at).toLocaleDateString("sv-SE", { timeZone: TZ }))} ${hhmm(m.at)}`} />}
         {/* 15.12.2026: към картона на лийда — цялата история от началото (/ekip/liid/[id]). */}
@@ -262,6 +269,18 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
       // Консултантът (Стефчо) само гледа — без „🕐 Премести“ (сървърът също му отказва).
       (!isKonsultant(me) &&
         (me?.role === "sales" ? m.closerId === me.id : (me?.role === "setter" || me?.role === "manager") && !!m.closerId && closerIds.has(m.closerId))));
+  // „🔁 При <клоузър>“ (31.12.2026): предстояща среща минава при другия клоузър — правилото е в premesti-klouzar-rules.ts.
+  const drugiZa = (m: CalMeeting) =>
+    otkazPremestiKlouzar(
+      actor.kind === "owner" ? { kind: "owner" } : { kind: "member", role: me?.role ?? "", konsultant: isKonsultant(me) },
+      { closerId: m.closerId, status: m.status, at: m.at },
+      closerIds,
+      now
+    ) === null
+      ? celiZaKlouzar(data.closers, m.closerId).map((c) => ({ id: c.id, name: c.name }))
+      : [];
+  // Докато всяка нова среща е при един клоузър (samo-pri-rules.ts) — ред най-горе, за да го знае екипът.
+  const samoPri = samoPriNadpis(data.members.filter((x) => closerIds.has(x.id)), now);
   const ownGrid = !!me && (me.role === "sales" || me.role === "setter");
   const seesTeam = actor.kind === "owner" || me?.role === "manager";
   const grafikOf = ownGrid ? people.find((x) => x.id === me!.id) ?? null : seesTeam ? people.find((x) => x.id === sp.g) ?? people[0] ?? null : null;
@@ -320,6 +339,12 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
             ))}
           </nav>
         </div>
+
+        {samoPri && (
+          <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-100">
+            📌 {samoPri} Среща се мести на ръка с „🔁 При …“ на самата среща.
+          </p>
+        )}
 
         {/* 📅 Час при Рей или Дани (RevStream): разбор, ролева игра, обсъждане. Консултантът само гледа, без линковете. */}
         {!isKonsultant(me) && <SesiiRevStream />}
@@ -484,7 +509,7 @@ export default async function KalendarPage({ searchParams }: { searchParams: Pro
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">{dayLabel(d.day)}</p>
                   <ul className="space-y-2">
                     {d.meetings.map((m) => (
-                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} canNote={canNote} noteViewer={noteViewer} canMove={mayMove(m)} />
+                      <Meeting key={m.id} m={m} past={false} canOpen={canOpen} canNote={canNote} noteViewer={noteViewer} canMove={mayMove(m)} drugi={drugiZa(m)} />
                     ))}
                   </ul>
                 </div>
