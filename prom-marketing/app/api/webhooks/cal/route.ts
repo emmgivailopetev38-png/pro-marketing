@@ -146,6 +146,17 @@ export async function POST(request: Request) {
     });
   }
 
+  // Среща с наши покани (преместена с „🕐“ или минала при друг клоузър с „🔁“): и те научават
+  // новия час — иначе календарите на клоузъра и на човека остават на стария. Без наши покани — нищо.
+  if (triggerEvent === "BOOKING_RESCHEDULED" && change?.matched && change.id && change.fromIso && !change.error) {
+    try {
+      const { syncCloserInvite } = await import("@/lib/team/closer-calendar");
+      await syncCloserInvite(change.id);
+    } catch (e) {
+      console.error("[cal/webhook] поканите след новия час:", e instanceof Error ? e.message : e);
+    }
+  }
+
   let dbError: string | null = change?.matched ? change.error : null;
   if (!change?.matched) {
     const { error } = await supabase.from("bookings").upsert(row, { onConflict: "cal_booking_id" });

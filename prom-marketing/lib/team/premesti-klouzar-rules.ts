@@ -77,8 +77,8 @@ export function porachkaSledPremestvane(a: {
   imaImeil: boolean;
   izvanGrafika: boolean;
   kartonPriNego: boolean;
-  /** срещата е записана през Cal.com — старото му събитие остава в календарите */
-  prezCal?: boolean;
+  /** срещата е през Cal.com ("da") или е влязла от календара и най-често е оттам ("mozhe") — старото събитие остава в календарите */
+  prezCal?: false | "da" | "mozhe";
 }): string {
   const nov = parvoIme(a.nov);
   const parts = [`Срещата с ${a.ime} (${a.koga}) вече е при ${nov}.`];
@@ -93,10 +93,11 @@ export function porachkaSledPremestvane(a: {
     );
   }
   if (a.prezCal) {
+    const otkade = a.prezCal === "da" ? "Срещата беше записана през Cal.com —" : "Срещата е влязла от календара. Ако е записана през Cal.com,";
     parts.push(
       a.novLink
-        ? "Срещата беше записана през Cal.com — старото събитие остава в календарите със стария линк. Важи новият: кажи го на човека и по телефона или Viber."
-        : "Срещата беше записана през Cal.com — старото събитие остава и в календара на предишния клоузър."
+        ? `${otkade} старото събитие остава в календарите със стария линк. Важи новият: кажи го на човека и по телефона или Viber.`
+        : `${otkade} старото събитие остава и в календара на предишния клоузър.`
     );
   }
   if (a.kartonPriNego) parts.push("Картонът също е при него.");

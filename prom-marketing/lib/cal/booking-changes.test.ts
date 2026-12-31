@@ -139,6 +139,32 @@ describe("преместване през Cal.com", () => {
     expect((raw.msgs as Record<string, { for: string }>).confirm.for).toBe(oldIso);
   });
 
+  it("среща, минала при друг клоузър („🔁“): новият час от Cal.com не я връща в стаята на стария", async () => {
+    const teoLink = "https://meet.google.com/vjg-knvv-oeq";
+    const closer = { id: "teo", name: "Теодор", at: "2026-12-31T10:00:00.000Z", by: "Ивайло" };
+    const rows = [
+      booking("premestena", {
+        cal_booking_id: "oldUid",
+        meeting_url: teoLink,
+        raw_payload: { source: "ekip", cal_uid: "oldUid", closer, meet_smenen: { url: teoLink, closer_id: "teo", at: "2026-12-31T10:00:00.000Z", by: "Ивайло" } },
+      }),
+      // същата среща, но вече върната при първия клоузър: следата за Теодор не важи → линкът е този от Cal.com
+      booking("varnata", {
+        cal_booking_id: "oldUid2",
+        meeting_url: teoLink,
+        raw_payload: { source: "ekip", cal_uid: "oldUid2", closer: { ...closer, id: "dzhordzh", name: "Джордж" }, meet_smenen: { url: teoLink, closer_id: "teo" } },
+      }),
+    ];
+    const { sb } = fakeDb(rows);
+    const args = { oldStartIso: iso("2026-10-02T13:30:00+03:00"), startIso: iso("2026-10-05T11:00:00+03:00"), durationMinutes: 60, meetingUrl: "https://meet.google.com/cal-link", who: maria, calData };
+    await applyCalReschedule(sb, { ...args, uid: "newUid", oldUid: "oldUid" });
+    await applyCalReschedule(sb, { ...args, uid: "newUid2", oldUid: "oldUid2" });
+    expect(rows[0].meeting_url).toBe(teoLink);
+    expect((rows[0].raw_payload as Record<string, unknown>).meet_smenen).toMatchObject({ url: teoLink, closer_id: "teo" });
+    expect((rows[0].raw_payload as Record<string, unknown>).closer).toMatchObject({ id: "teo" });
+    expect(rows[1].meeting_url).toBe("https://meet.google.com/cal-link");
+  });
+
   it("без uid — по човек и стария час (срещата е от синхрона на календара)", async () => {
     const rows = [booking("sync")];
     const { sb } = fakeDb(rows);

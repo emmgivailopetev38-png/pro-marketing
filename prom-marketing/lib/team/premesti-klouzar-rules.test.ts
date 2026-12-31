@@ -78,12 +78,15 @@ describe("porachkaSledPremestvane", () => {
     expect(t).toContain("⚠️ Часът е извън графика на Джордж");
   });
   it("среща през Cal.com: казва, че старото събитие остава и че важи новият линк", () => {
-    const t = porachkaSledPremestvane({ ...base, prezCal: true });
-    expect(t).toContain("старото събитие остава в календарите със стария линк");
+    const t = porachkaSledPremestvane({ ...base, prezCal: "da" });
+    expect(t).toContain("Срещата беше записана през Cal.com — старото събитие остава в календарите със стария линк");
     expect(t).toContain("Важи новият");
-    const bezLink = porachkaSledPremestvane({ ...base, novLink: false, prezCal: true });
+    const bezLink = porachkaSledPremestvane({ ...base, novLink: false, prezCal: "da" });
     expect(bezLink).toContain("старото събитие остава и в календара на предишния клоузър");
+    // Влязла от синхрона на календара (без uid от Cal.com): казва го условно.
+    expect(porachkaSledPremestvane({ ...base, prezCal: "mozhe" })).toContain("Срещата е влязла от календара. Ако е записана през Cal.com, старото събитие остава");
     expect(porachkaSledPremestvane(base)).not.toContain("Cal.com");
+    expect(porachkaSledPremestvane({ ...base, prezCal: false })).not.toContain("Cal.com");
   });
   it("parvoIme", () => {
     expect(parvoIme("Джордж Мандаджиев")).toBe("Джордж");

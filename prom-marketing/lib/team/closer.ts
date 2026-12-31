@@ -23,8 +23,6 @@ export async function listClosers(): Promise<TeamMember[]> {
  * Cal.com (събитието и Meet линкът в Cal.com са негови) — затова автоматичните
  * записвания не се редуват. Срещите, записани от човек, се редуват честно
  * (closerForBookingBy). Един клоузър = той, както досега.
- * „Всичко при един клоузър“ (samo-pri-rules.ts) НЕ важи тук: това е клоузърът на
- * Cal.com събитието (гостът в поканата, резервният получател на поканата), а то е негово.
  */
 export async function activeCloser(): Promise<TeamMember | null> {
   return (await listClosers())[0] ?? null;
@@ -201,27 +199,18 @@ export async function closerNaBadeshtiSreshti(args: {
  * Записването го пита, за да покани клоузъра в Cal.com още в момента —
  * календарната задача минава чак в 07:30/13:30/18:30.
  */
-export async function closerForMeeting(
-  contactId: string | null,
-  now: Date = new Date(),
-  opts?: { /** среща, влязла отвън (календарът, Cal.com) — правилото „всичко при един“ не я мести */ bezSamoPri?: boolean }
-): Promise<TeamMember | null> {
+export async function closerForMeeting(contactId: string | null): Promise<TeamMember | null> {
+  // „Всичко при един клоузър“ (samo-pri-rules.ts) НЕ важи тук: този избор е за срещите през
+  // Cal.com (Ели, синхронът на календара), а събитието и Meet линкът там са на първия по ред.
   const closers = await listClosers();
-  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts): срещите, които системата раздава
-  // (Ели; сайтът и /ekip имат свой избор), са при него, не при първия по ред.
-  const samo = opts?.bezSamoPri ? null : samoPriOt(closers, now);
-  const closer = samo ?? closers[0] ?? null;
+  const closer = closers[0] ?? null;
   if (!closer) return null;
   if (!contactId) return closer;
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("owner_id, stage").eq("id", contactId).maybeSingle();
   if (!c) return closer;
   // Картон с водещ клоузър остава при него (който и от двамата да е); друг водещ → не е за клоузър.
-  // Докато важи „всичко при един“ — и човекът на другия клоузър отива при него.
-  if (c.owner_id) {
-    const own = closers.find((m) => m.id === c.owner_id) ?? null;
-    return own && samo ? samo : own;
-  }
+  if (c.owner_id) return closers.find((m) => m.id === c.owner_id) ?? null;
   // 50/50 (split-rules.ts): лийдът е на Ивайло → срещата е при него, клоузърът не се кани.
   if (await isIvailoSplitLead(contactId)) return null;
   // Само първата среща е за клоузъра (Ивайло, 01.11.2026): фолоуъп → остава при Ивайло.
@@ -256,14 +245,8 @@ export async function assignMeetingToCloser(args: {
   /** кой записа срещата — ако е самият клоузър, картонът е негов и без избор */
   byMemberId?: string | null;
   createdBy?: string | null;
-  /**
-   * Срещата е влязла отвън (синхронът на календара, директен Cal.com линк, продиктувана от
-   * Ивайло): събитието и Meet линкът са на клоузъра по подразбиране, затова „всичко при един
-   * клоузър“ не я мести сама — мести се с „🔁 При друг клоузър“, което оправя и линка.
-   */
-  bezSamoPri?: boolean;
 }): Promise<TeamMember | null> {
-  const closer = await closerForMeeting(args.contactId, new Date(), { bezSamoPri: args.bezSamoPri });
+  const closer = await closerForMeeting(args.contactId);
   if (!closer) return null;
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("owner_id").eq("id", args.contactId).maybeSingle();

@@ -1784,8 +1784,6 @@ export async function upsertBooking(input: {
       contactId: contact.id,
       reason: `Среща на ${when.toISOString().slice(0, 16).replace("T", " ")} UTC (${input.source ?? "hermes"})`,
       createdBy: "система",
-      // Без изричен клоузър срещата е влязла отвън (календарът, Cal.com) → „всичко при един клоузър“ не я мести.
-      bezSamoPri: closer === undefined,
     }).catch(() => null);
   }
 

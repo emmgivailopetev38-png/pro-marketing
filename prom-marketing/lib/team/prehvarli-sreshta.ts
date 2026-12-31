@@ -2,6 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { cancelCloserInvite, forgetCloserInvite, sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-calendar";
 import { pokanaPriSmyana, realEmail } from "./closer-calendar-rules";
+import { listClosers, meetUrlFor } from "./closer";
 import { izvestiKlouzara } from "./izvestie-closer";
 import { novMeetLink } from "./premesti-klouzar-rules";
 import { meetSmenen } from "./sreshta-closer-rules";
@@ -14,8 +15,11 @@ export interface PrehvarlenaSreshta {
   pokanaKlouzar: boolean;
   /** при нов линк: човекът го получи по имейл (false = няма имейл или писмото падна) */
   pokanaChovek: boolean;
-  /** срещата е записана през Cal.com — старото събитие остава в календарите (ние не го махаме) */
-  prezCal: boolean;
+  /**
+   * Срещата е през Cal.com — старото събитие остава в календарите (ние не го махаме):
+   * "da" = има uid от Cal.com; "mozhe" = влязла е от синхрона на календара (без uid, най-често е от Cal.com).
+   */
+  prezCal: false | "da" | "mozhe";
 }
 
 const NISHTO: PrehvarlenaSreshta = { novLink: false, pokanaKlouzar: false, pokanaChovek: false, prezCal: false };
@@ -48,11 +52,17 @@ export async function prehvarliSreshta(args: {
     if (!b) return NISHTO;
 
     const raw = ((b.raw_payload ?? {}) as Record<string, unknown>) ?? {};
-    const prezCal = typeof raw.cal_uid === "string" && !!raw.cal_uid.trim();
+    const prezCal: PrehvarlenaSreshta["prezCal"] =
+      typeof raw.cal_uid === "string" && !!raw.cal_uid.trim() ? "da" : raw.source === "hermes" ? "mozhe" : false;
 
     // Първо линкът — поканите по-долу четат срещата наново и тръгват вече с него.
     // Следата meet_smenen пази новия линк при повторен запис на срещата (синхронът на календара).
-    const zelan = args.closer ? novMeetLink((b.meeting_url as string | null) ?? null, args.closer.meet_url ?? null) : null;
+    // Линкът на клоузъра: неговият от профила; за клоузъра по подразбиране — и този от настройките на сървъра.
+    let negov = (args.closer?.meet_url ?? "").trim() || null;
+    if (args.closer && !negov) {
+      negov = meetUrlFor({ id: args.closer.id, meet_url: null }, (await listClosers().catch(() => []))[0]?.id ?? null);
+    }
+    const zelan = args.closer ? novMeetLink((b.meeting_url as string | null) ?? null, negov) : null;
     let link: string | null = null;
     if (zelan && args.closer) {
       const { error } = await sb
