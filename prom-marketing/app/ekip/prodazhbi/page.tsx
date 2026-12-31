@@ -12,6 +12,8 @@ import { CopyPhone } from "@/components/ekip/CopyPhone";
 import { SalesCard } from "@/components/ekip/SalesCard";
 import { MeetingOutcome } from "@/components/ekip/MeetingOutcome";
 import { MeetingMove } from "@/components/ekip/MeetingMove";
+import { MeetingCloserMove } from "@/components/ekip/MeetingCloserMove";
+import { listClosers } from "@/lib/team/closer";
 import { MeetingCancel } from "@/components/ekip/MeetingCancel";
 import { MeetingRecording } from "@/components/ekip/MeetingRecording";
 import { NapredakStrip, preloadNapredakStrip } from "@/components/ekip/NapredakStrip";
@@ -34,11 +36,17 @@ export default async function ProdazhbiPage() {
 
   preloadNapredakStrip(actor);
   preloadUebinarFunia();
-  const [board, nav, sw] = await Promise.all([
+  const [board, nav, sw, closers] = await Promise.all([
     loadSalesBoard(actor),
     ekipNav(actor),
     readSwitch().catch(() => ({ on: true })),
+    listClosers().catch(() => []),
   ]);
+  // „🔁 При <клоузър>“ (31.12.2026): клоузърът дава своя предстояща среща на другия. Останалите местят от „📅 Календар“.
+  const drugiKlozari =
+    actor.kind === "member" && actor.member.role === "sales"
+      ? closers.filter((c) => c.id !== actor.member.id).map((c) => ({ id: c.id, name: c.full_name }))
+      : [];
   // Ели изключена → неявилите се излизат в опашката за звънене на екипа (lib/team/noshow.ts).
   const eli = sw.on;
   const isOwner = actor.kind === "owner";
@@ -204,6 +212,7 @@ export default async function ProdazhbiPage() {
                       <MeetingMove bookingId={m.id} past={new Date(m.at).getTime() <= nowMs} />
                       {/* 04.12.2026 (Тео): отпадна ли преди часа — „❌ Отказа“ я отменя и освобождава часа. */}
                       {new Date(m.at).getTime() > nowMs && <MeetingCancel bookingId={m.id} name={m.name} when={fmtSofia(m.at)} />}
+                      {new Date(m.at).getTime() > nowMs && <MeetingCloserMove bookingId={m.id} name={m.name} drugi={drugiKlozari} />}
                     </div>
                   )}
                 </li>

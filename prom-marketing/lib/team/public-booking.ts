@@ -9,6 +9,7 @@ import { sendCloserInvite, sendLeadInvite, sendOwnerInvite } from "./closer-cale
 import { CLOSER_MEETING_MINUTES } from "./closer-calendar-rules";
 import { createServiceClient } from "@/lib/supabase/service";
 import { chooseCloser } from "./closer-balans";
+import { samoPriFiltar } from "./samo-pri-rules";
 import { freeSlots, readGrafik } from "./grafik-rules";
 import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive } from "./kalendar-rules";
@@ -48,16 +49,26 @@ function firstName(m: Pick<TeamMember, "full_name">): string {
   return (m.full_name ?? "").trim().split(/\s+/)[0] || "Консултант";
 }
 
-/** Всички клоузъри с график и имейл в CRM-а — за /razgovor (вкл. Георги). */
-async function allBookableClosers(): Promise<TeamMember[]> {
+/**
+ * Всички клоузъри с график и имейл в CRM-а — за /razgovor (вкл. Георги).
+ * Докато важи „всичко при един клоузър“ (samo-pri-rules.ts) — само той: сайтът показва
+ * само неговите свободни часове и записва само при него.
+ */
+async function allBookableClosers(now: Date = new Date()): Promise<TeamMember[]> {
   const closers = await listClosers();
-  return closers.filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim());
+  return samoPriFiltar(
+    closers.filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim()),
+    now
+  );
 }
 
 /** Клоузърите извън Cal.com, които имат график. Първият (Cal.com) не е тук — за /booking. */
-async function bookableClosers(): Promise<TeamMember[]> {
+async function bookableClosers(now: Date = new Date()): Promise<TeamMember[]> {
   const closers = await listClosers();
-  return closers.slice(1).filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim());
+  return samoPriFiltar(
+    closers.slice(1).filter((m) => !!readGrafik(m.availability ?? null) && !!(m.email ?? "").trim()),
+    now
+  );
 }
 
 /**
@@ -66,7 +77,7 @@ async function bookableClosers(): Promise<TeamMember[]> {
  * „да могат да запазват само за 72 ч напред максимум“).
  */
 export async function publicCloserSlots(now: Date = new Date(), opts?: { all?: boolean; maxHours?: number }): Promise<PublicCloser[]> {
-  const closers = opts?.all ? await allBookableClosers() : await bookableClosers();
+  const closers = opts?.all ? await allBookableClosers(now) : await bookableClosers(now);
   if (!closers.length) return [];
   const data = await loadCalendar(now, 0, DAYS_AHEAD + 1);
   return slotsOf(closers, data, now, opts?.maxHours);
@@ -133,7 +144,7 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   const startIso = sofiaLocalToIso(input.slot);
   if (!startIso) return { ok: false, error: "Невалиден час.", code: "invalid" };
 
-  const closers = await allBookableClosers();
+  const closers = await allBookableClosers(now);
   if (!closers.length) return { ok: false, error: "Този календар вече не приема записвания.", code: "invalid" };
 
   // Часът трябва да е свободен точно сега (някой може да го е взел, докато човекът попълва).

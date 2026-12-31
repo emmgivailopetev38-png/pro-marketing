@@ -6,6 +6,7 @@ import { readZamrazenCloser, zamraziCloser } from "./sreshta-closer-rules";
 import { CLOSER_ROTATION_FROM, FOLLOWUP_ACTIVITY_TYPES, closerForBooking, isFirstMeeting, sortClosers } from "./closer-rules";
 import { listMembers } from "./repository";
 import { isManualGive, isSplitToIvailo } from "./ivailo-rules";
+import { samoPriOt } from "./samo-pri-rules";
 import type { TeamMember } from "./types";
 
 /**
@@ -67,18 +68,18 @@ export async function closerForBookingBy(args: {
   contactId: string;
   actorMemberId?: string | null;
   wantedId?: string | null;
-}): Promise<{ closer: TeamMember | null; closers: TeamMember[] }> {
+  now?: Date;
+}): Promise<{ closer: TeamMember | null; closers: TeamMember[]; /** изборът е наложен от „всичко при един клоузър“ — не се прехвърля на свободния друг */ samoPri: boolean }> {
   const closers = await listClosers();
-  if (closers.length === 0) return { closer: null, closers };
+  if (closers.length === 0) return { closer: null, closers, samoPri: false };
   const sb = createServiceClient();
   const { data: c } = await sb.from("contacts").select("owner_id").eq("id", args.contactId).maybeSingle();
   const ownerId = (c as { owner_id: string | null } | null)?.owner_id ?? null;
-  if (closers.length === 1) return { closer: closers[0], closers };
+  if (closers.length === 1) return { closer: closers[0], closers, samoPri: false };
+  const samo = samoPriOt(closers, args.now ?? new Date());
   const { counts, lastId } = await closerCounts().catch(() => ({ counts: new Map<string, number>(), lastId: null }));
-  return {
-    closer: closerForBooking({ closers, ownerId, actorId: args.actorMemberId, wantedId: args.wantedId, counts, lastId }),
-    closers,
-  };
+  const closer = closerForBooking({ closers, ownerId, actorId: args.actorMemberId, wantedId: args.wantedId, counts, lastId, samoPriId: samo?.id ?? null });
+  return { closer, closers, samoPri: !!samo && closer?.id === samo.id };
 }
 
 /**
@@ -199,6 +200,8 @@ export async function closerNaBadeshtiSreshti(args: {
  * календарната задача минава чак в 07:30/13:30/18:30.
  */
 export async function closerForMeeting(contactId: string | null): Promise<TeamMember | null> {
+  // „Всичко при един клоузър“ (samo-pri-rules.ts) НЕ важи тук: този избор е за срещите през
+  // Cal.com (Ели, синхронът на календара), а събитието и Meet линкът там са на първия по ред.
   const closers = await listClosers();
   const closer = closers[0] ?? null;
   if (!closer) return null;

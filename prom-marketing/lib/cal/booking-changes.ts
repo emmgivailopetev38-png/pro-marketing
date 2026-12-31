@@ -8,7 +8,7 @@ import {
   type BookingLite,
 } from "@/lib/crm/booking-status";
 import type { Person } from "@/lib/team/sreshti-zastapvane";
-import { readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
+import { pazenMeetLink, readZamrazenCloser } from "@/lib/team/sreshta-closer-rules";
 
 /**
  * Отмяна и преместване, дошли от Cal.com, върху ИСТИНСКИЯ ред в CRM-а.
@@ -139,7 +139,9 @@ export async function applyCalReschedule(
       scheduled_at: new Date(a.startIso).toISOString(),
       duration_minutes: a.durationMinutes,
       status: isLiveBooking(target.status) ? target.status : "accepted",
-      meeting_url: a.meetingUrl ?? target.meeting_url,
+      // Срещата е минала при друг клоузър и е в неговата Meet стая („🔁 При друг клоузър“) —
+      // новият час от Cal.com не я връща в стаята на стария.
+      meeting_url: pazenMeetLink(raw) ?? a.meetingUrl ?? target.meeting_url,
       raw_payload: raw,
       updated_at: nowIso,
     })

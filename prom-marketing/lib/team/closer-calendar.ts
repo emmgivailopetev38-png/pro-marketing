@@ -529,7 +529,10 @@ function ownerCalendarEmail(): string {
   );
 }
 
-async function deliverParty(b: BookingRow, kind: PartyKind, method: IcsMethod, state: PartyInviteState, mode: "new" | "moved" | "cancelled", vslSlug?: string | null) {
+/** link = същият час, нов Meet линк: срещата е минала при друг клоузър (31.12.2026). */
+type PartyMode = "new" | "moved" | "cancelled" | "link";
+
+async function deliverParty(b: BookingRow, kind: PartyKind, method: IcsMethod, state: PartyInviteState, mode: PartyMode, vslSlug?: string | null) {
   const name = (b.attendee_name ?? "").trim() || "";
   const meet = (b.meeting_url ?? "").trim() || closerMeetUrl();
   const when = fmtSofia(state.start);
@@ -568,7 +571,13 @@ async function deliverParty(b: BookingRow, kind: PartyKind, method: IcsMethod, s
       attendee: { name: "Ивайло", email: state.to },
       transparent: true,
     });
-    const head = cancelled ? "❌ Отпадна среща на екипа" : mode === "moved" ? "🔁 Преместена среща на екипа" : "📅 Нова среща на екипа";
+    const head = cancelled
+      ? "❌ Отпадна среща на екипа"
+      : mode === "link"
+        ? "🔁 Срещата мина при друг клоузър"
+        : mode === "moved"
+          ? "🔁 Преместена среща на екипа"
+          : "📅 Нова среща на екипа";
     const row = (k: string, v: string) => `<tr><td style="padding:4px 12px 4px 0;color:#777;vertical-align:top;">${k}</td><td>${v}</td></tr>`;
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">
 <p><strong>${head} · ${escapeHtml(d.name)} · ${escapeHtml(when)}</strong></p>
@@ -621,13 +630,23 @@ ${cancelled ? "" : `<p style="color:#777;font-size:13px;">Срещата вли�
   const hello = name ? `Здравейте, ${escapeHtml(name.split(/\s+/)[0])}!` : "Здравейте!";
   const body = cancelled
     ? `<p>${hello}</p><p>Срещата ни за <strong>${escapeHtml(when)}</strong> отпада — махнахме я и от календара Ви. Ако искате нов час, отговорете на това писмо.</p>`
-    : `<p>${hello}</p><p>${mode === "moved" ? "Срещата ни е с нов час" : "Срещата ни е записана"}: <strong>${escapeHtml(when)}</strong> (българско време), ${CLOSER_MEETING_MINUTES} минути.</p>${
+    : mode === "link"
+      ? `<p>${hello}</p><p>Срещата ни остава в същия час: <strong>${escapeHtml(when)}</strong> (българско време).</p>${
+          meet ? `<p>Линкът за нея вече е друг: <a href="${escapeHtml(meet)}">${escapeHtml(meet)}</a></p>` : ""
+        }<p>Прикачената покана е с новия линк. Ако в календара Ви има по-ранен запис за същата среща, важи този линк. Ще се радваме да се чуем.</p>`
+      : `<p>${hello}</p><p>${mode === "moved" ? "Срещата ни е с нов час" : "Срещата ни е записана"}: <strong>${escapeHtml(when)}</strong> (българско време), ${CLOSER_MEETING_MINUTES} минути.</p>${
         meet ? `<p>Линк за срещата: <a href="${escapeHtml(meet)}">${escapeHtml(meet)}</a></p>` : ""
       }${
         vslUrl ? `<p>🎥 Преди срещата изгледайте краткото видео (10 минути): <a href="${escapeHtml(vslUrl)}">${escapeHtml(vslUrl)}</a> — така разговорът започва направо от важното.</p>` : ""
       }<p>Поканата е прикачена — добавете я в календара си. Помислете какво искате да обсъдим, за да е срещата максимално полезна за Вас.</p>`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0d1221;">${body}<p>Поздрави,<br/>Ивайло Петев · ProMarketing<br/><span style="color:#777">petevai.com · promarketing.pw</span></p></div>`;
-  const subject = cancelled ? `Срещата отпада · ${when}` : mode === "moved" ? `Нов час за срещата · ${when}` : `Срещата ни · ${when}`;
+  const subject = cancelled
+    ? `Срещата отпада · ${when}`
+    : mode === "link"
+      ? `Нов линк за срещата · ${when}`
+      : mode === "moved"
+        ? `Нов час за срещата · ${when}`
+        : `Срещата ни · ${when}`;
   return sendEmail({
     to: state.to,
     subject,
@@ -640,7 +659,7 @@ ${cancelled ? "" : `<p style="color:#777;font-size:13px;">Срещата вли�
 async function sendParty(
   bookingId: string,
   kind: PartyKind,
-  extra?: { closerName?: string | null; bookedBy?: string | null; vsl?: string | null }
+  extra?: { closerName?: string | null; bookedBy?: string | null; vsl?: string | null; /** срещата е в нова Meet стая (мина при друг клоузър) → поканата тръгва пак, със същия час */ novLink?: boolean }
 ): Promise<{ ok: boolean; error: string | null }> {
   try {
     const b = await loadBooking(bookingId);
@@ -650,7 +669,7 @@ async function sendParty(
     const prev = readParty(b.raw_payload, kind);
     const start = new Date(b.scheduled_at).toISOString();
     const moved = !!prev && !prev.cancelled_at && prev.start !== start;
-    if (prev && !prev.cancelled_at && !moved) return { ok: true, error: null };
+    if (prev && !prev.cancelled_at && !moved && !extra?.novLink) return { ok: true, error: null };
     const state: PartyInviteState = {
       uid: prev?.uid ?? `${kind === "owner" ? "ekip" : "klient"}-${b.id}@promarketing.pw`,
       seq: prev ? prev.seq + 1 : 0,
@@ -660,7 +679,7 @@ async function sendParty(
       cancelled_at: null,
       ...(kind === "owner" ? { closer: extra?.closerName ?? prev?.closer ?? null, booked_by: extra?.bookedBy ?? prev?.booked_by ?? null } : {}),
     };
-    const r = await deliverParty(b, kind, "REQUEST", state, moved ? "moved" : "new", extra?.vsl ?? null);
+    const r = await deliverParty(b, kind, "REQUEST", state, moved ? "moved" : extra?.novLink ? "link" : "new", extra?.vsl ?? null);
     if (r.error) return { ok: false, error: r.error };
     await saveParty(b.id, kind, state);
     return { ok: true, error: null };
@@ -684,7 +703,7 @@ async function cancelParty(bookingId: string, kind: PartyKind): Promise<void> {
 }
 
 /** Покана към човека (клиента) за среща извън Cal.com. Без истински имейл — нищо. Никога не хвърля. */
-export async function sendLeadInvite(bookingId: string, extra?: { vsl?: string | null }): Promise<{ ok: boolean; error: string | null }> {
+export async function sendLeadInvite(bookingId: string, extra?: { vsl?: string | null; novLink?: boolean }): Promise<{ ok: boolean; error: string | null }> {
   return sendParty(bookingId, "lead", extra);
 }
 
@@ -699,7 +718,7 @@ export async function cancelLeadInvite(bookingId: string): Promise<void> {
  */
 export async function sendOwnerInvite(
   bookingId: string,
-  extra?: { closerName?: string | null; bookedBy?: string | null }
+  extra?: { closerName?: string | null; bookedBy?: string | null; novLink?: boolean }
 ): Promise<{ ok: boolean; error: string | null }> {
   return sendParty(bookingId, "owner", extra);
 }

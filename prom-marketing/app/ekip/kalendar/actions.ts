@@ -7,6 +7,7 @@ import { freeSlotsByCloser, type CloserSlots } from "@/lib/team/kalendar";
 import { canBookLate, readGrafik } from "@/lib/team/grafik-rules";
 import type { EkipActionResult } from "@/lib/team/types";
 import { moveMeeting, moveSlotsFor, type MoveSlots } from "@/lib/team/premesti";
+import { premestiPriKlouzar } from "@/lib/team/premesti-klouzar";
 
 /**
  * „Моят постоянен Meet линк“ — клоузърът си го слага сам. С него тръгват
@@ -95,6 +96,29 @@ export async function moveMeetingAction(bookingId: string, local: string): Promi
   const zabrana = pravoNa(actor, "premesti");
   if (zabrana) return { ok: false, error: zabrana };
   const r = await moveMeeting(actor, String(bookingId ?? "").trim(), String(local ?? "").trim());
+  if (!r.ok) return { ok: false, error: r.error ?? "Не се премести." };
+  revalidatePath("/ekip/kalendar");
+  revalidatePath("/ekip/prodazhbi");
+  revalidatePath("/ekip");
+  revalidatePath("/admin/bookings");
+  return { ok: true, message: r.message ?? "Срещата е преместена." };
+}
+
+/**
+ * „🔁 При друг клоузър“ (31.12.2026, Ивайло: „да могат да се местят срещи от единия клоузър
+ * на другия“): същата среща, същият час — друг я води, в неговата Meet стая. Поканите се
+ * оправят сами (lib/team/premesti-klouzar.ts).
+ */
+export async function premestiKlouzarAction(bookingId: string, closerId: string): Promise<EkipActionResult> {
+  let actor;
+  try {
+    actor = await requireTeamActor();
+  } catch {
+    return { ok: false, error: "Сесията е изтекла — влез отново." };
+  }
+  const zabrana = pravoNa(actor, "premesti");
+  if (zabrana) return { ok: false, error: zabrana };
+  const r = await premestiPriKlouzar(actor, String(bookingId ?? "").trim(), String(closerId ?? "").trim()).catch(() => ({ ok: false, error: "Не се премести — опитай пак." }) as { ok: boolean; error?: string; message?: string });
   if (!r.ok) return { ok: false, error: r.error ?? "Не се премести." };
   revalidatePath("/ekip/kalendar");
   revalidatePath("/ekip/prodazhbi");

@@ -147,7 +147,33 @@ export const PAZENI_KLYUCHOVE = [
   "msgs",
   "outcome",
   "za_ekipa",
+  "meet_smenen",
 ] as const;
+
+export const MEET_SMENEN_KEY = "meet_smenen";
+
+/**
+ * Следата в raw_payload, че Meet линкът на срещата е сменен, когато е минала при друг
+ * клоузър („🔁 При друг клоузър“, 31.12.2026): кой линк, за кой клоузър, кога и кой.
+ */
+export function meetSmenen(url: string, closerId: string, by: string, now: Date = new Date()): { url: string; closer_id: string; at: string; by: string } {
+  return { url: url.trim(), closer_id: closerId, at: now.toISOString(), by: by.trim() || "система" };
+}
+
+/**
+ * Линкът, който повторният запис на същата среща (синхронът на календара, Хермес) НЕ бива
+ * да върне към стария: сменен е при минаването ѝ при друг клоузър и срещата още е при него.
+ * null — няма такъв (или срещата вече е при друг и линкът му не важи).
+ */
+export function pazenMeetLink(raw: unknown): string | null {
+  const r = obj(raw);
+  const m = obj(r?.[MEET_SMENEN_KEY]);
+  if (!r || !m) return null;
+  const url = str(m.url);
+  if (!/^https:\/\/\S+$/.test(url)) return null;
+  const z = readZamrazenCloser(r);
+  return z?.id && z.id === str(m.closer_id) ? url : null;
+}
 
 /**
  * Новият raw_payload при повторен запис: новият печели за всичко, което носи изрично

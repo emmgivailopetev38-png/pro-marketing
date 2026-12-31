@@ -21,6 +21,7 @@ import { NovLiid } from "@/components/ekip/NovLiid";
 import { pravoNa } from "@/lib/team/prava";
 import { zarediKandidati } from "@/lib/team/ruchen-liid";
 import { mozheDaIzbira, type Kandidat } from "@/lib/team/ruchen-liid-rules";
+import { samoPriOt } from "@/lib/team/samo-pri-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -67,8 +68,9 @@ export default async function LiidovePage({ searchParams }: { searchParams: Prom
     izbiraChiy ? zarediKandidati().catch(() => [] as Kandidat[]) : Promise.resolve([] as Kandidat[]),
   ]);
   // Изборът „кой води“ — както в опашката: при двама и повече и когато не записва самият клоузър.
+  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts) избор няма — решава сървърът.
   const closerOptions =
-    allClosers.length > 1 && !allClosers.some((c) => c.id === actor.member?.id) ? allClosers.map((c) => ({ id: c.id, name: c.full_name })) : [];
+    allClosers.length > 1 && !samoPriOt(allClosers) && !allClosers.some((c) => c.id === actor.member?.id) ? allClosers.map((c) => ({ id: c.id, name: c.full_name })) : [];
   const limit = Math.min(Math.max(Number(sp.n) || PAGE, PAGE), 2000);
   const shown = view.rows.slice(0, limit);
   const active = (LEAD_STATUSES as readonly string[]).includes(sp.s ?? "") ? (sp.s as LeadStatus) : null;

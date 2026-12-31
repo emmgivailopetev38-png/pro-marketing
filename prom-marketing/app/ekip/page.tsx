@@ -36,6 +36,7 @@ import { NovLiid } from "@/components/ekip/NovLiid";
 import { pravoNa } from "@/lib/team/prava";
 import { zarediKandidati } from "@/lib/team/ruchen-liid";
 import { mozheDaIzbira, type Kandidat } from "@/lib/team/ruchen-liid-rules";
+import { samoPriOt } from "@/lib/team/samo-pri-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -148,8 +149,9 @@ export default async function EkipPage({
   ]);
   // Изборът „кой води срещата“ излиза само при двама и повече клоузъри и когато записва
   // не самият клоузър (неговите срещи са си негови).
+  // Докато важи „всичко при един клоузър“ (samo-pri-rules.ts) избор няма — решава сървърът.
   const closerOptions =
-    allClosers.length > 1 && !allClosers.some((c) => c.id === actor.member?.id)
+    allClosers.length > 1 && !samoPriOt(allClosers) && !allClosers.some((c) => c.id === actor.member?.id)
       ? allClosers.map((c) => ({ id: c.id, name: c.full_name }))
       : [];
   // „Стари и топли“ се чете само когато изгледът е отворен — другите остават бързи.
