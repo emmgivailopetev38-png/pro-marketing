@@ -176,6 +176,14 @@ describe("/kampania: календарът на кампанията носи о�
     expect(notes).not.toContain("/razgovor");
   });
 
+  it("некодирана „/razgovor“ в параметър: срещата остава от /kampania, поканата е без видеото от уебинара", async () => {
+    await bookWithCloser({ ...SAIT, note: null, v: null, sourceUrl: "https://promarketing.pw/kampania?ot=/razgovor&utm_content=video/razgovor-1" });
+    const notes = (h.zapis.mock.calls[0][0] as { notes: string }).notes;
+    expect(notes).toBe("Записа се сам от /kampania · води Теодор Иванов · Кампания: razgovor");
+    expect(h.izvesti.mock.calls[0][0]).toMatchObject({ zapisa: { kind: "sait", otKade: "/kampania" } });
+    expect(h.pokanaChovek.mock.calls).toEqual([["b1", { vsl: null }]]);
+  });
+
   it("другите страници не получават следа: /booking вика записа както досега", async () => {
     await bookWithCloser({ ...SAIT, sourceUrl: "https://promarketing.pw/booking?ot=vsl-1&utm_source=facebook" });
     expect(h.zapis.mock.calls[0][0]).not.toHaveProperty("kampania");

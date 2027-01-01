@@ -10,7 +10,9 @@ import {
   kampaniaPodrobno,
   kampaniaPoEtiket,
   kampaniaSastoyanie,
+  kraenRed,
   otKampania,
+  premestenaKam,
   type KampaniaSleda,
 } from "./kampania-rules";
 import { PAZENI_KLYUCHOVE, slejRawPayload } from "./sreshta-closer-rules";
@@ -33,6 +35,12 @@ describe("kampaniaOtAdres: следата идва от адреса на стр
   it.each([`${SAIT}/booking?ot=vsl-1`, `${SAIT}/chas?ot=vsl-1`, `${SAIT}/kampania-2?ot=x`, `${SAIT}/x/kampania?ot=x`, "не е адрес", "", null, undefined])("%s → не е от кампанията", (u) => {
     expect(kampaniaOtAdres(u)).toBeNull();
     expect(otKampania(u)).toBe(false);
+  });
+  it("рязането до 80 знака не оставя половин емоджи; самотна половинка от адреса се маха", () => {
+    const s = kampaniaOtAdres(`${SAIT}/kampania?ot=${"a".repeat(79)}${encodeURIComponent("🔥🔥")}`)!;
+    expect(s.ot).toBe(`${"a".repeat(79)}🔥`);
+    expect(s.ot!.isWellFormed()).toBe(true);
+    expect(kampaniaOtRaw({ kampania: { ot: "vsl\ud83d", utm: { utm_source: "\udd25fb" }, fbclid: false } })).toEqual({ ot: "vsl", utm: { utm_source: "fb" }, fbclid: false });
   });
   it("чужд текст в адреса: без управляващи знаци и ъглови скоби, до 80 знака", () => {
     const s = kampaniaOtAdres(`${SAIT}/kampania?ot=${encodeURIComponent("<script>alert(1)</script>\n\tvsl")}&utm_source=${"я".repeat(300)}`)!;
@@ -92,6 +100,14 @@ describe("състоянието на срещата и бройките по и
     expect(sast("accepted", "2027-01-04T10:00:00Z", "offered")).toBe("oferta");
     expect(sast("accepted", "2027-01-04T10:00:00Z", "dq")).toBe("dq");
   });
+  it("оферта или проведена среща на човек, който после е платил (картонът е won), е затворена", () => {
+    const platil = (rawOutcome: unknown, status = "accepted") => kampaniaSastoyanie({ status, rawOutcome, stage: "won", at: "2027-01-04T10:00:00Z", now: SEGA });
+    expect(platil("offered")).toBe("zatvorena");
+    expect(platil("negotiating")).toBe("zatvorena");
+    expect(platil(undefined, "completed")).toBe("zatvorena");
+    expect(platil("no_show")).toBe("no_show");
+    expect(kampaniaSastoyanie({ status: "accepted", stage: "won", at: "2027-01-06T10:00:00Z", now: SEGA })).toBe("predstoi");
+  });
   const REDOVE = [
     { etiket: "vsl-1", sastoyanie: "zatvorena" as const },
     { etiket: "vsl-1", sastoyanie: "oferta" as const },
@@ -115,5 +131,30 @@ describe("състоянието на срещата и бройките по и
   it("общо: сборът на всички източници", () => {
     expect(kampaniaObshto(REDOVE)).toEqual({ zapisani: 11, provedeni: 2, zatvoreni: 1, neDoshli: 1, predstoyat: 6, otmeneni: 1, bezIzhod: 1, showRate: (2 / 3) * 100 });
     expect(kampaniaObshto([])).toMatchObject({ zapisani: 0, showRate: null });
+  });
+});
+
+describe("преместена среща: нов час от картона прави нов ред, следата е в стария", () => {
+  const red = (id: string, kam?: string | null) => ({ id, raw_payload: kam === undefined ? {} : { moved_to: { booking_id: kam, at: "2027-01-07T12:00:00Z" } } });
+  it("premestenaKam чете препратката; без нея, без нов ред или с друг вид стойност → null", () => {
+    expect(premestenaKam({ moved_to: { booking_id: "b2" } })).toBe("b2");
+    for (const raw of [null, {}, { moved_to: null }, { moved_to: { booking_id: null } }, { moved_to: "b2" }, { moved_to: { booking_id: 5 } }]) expect(premestenaKam(raw)).toBeNull();
+  });
+  it("kraenRed върви до последния известен ред", () => {
+    const a = red("a", "b");
+    const b = red("b", "c");
+    const c = red("c");
+    const poId = new Map([a, b, c].map((r) => [r.id, r]));
+    expect(kraenRed(a, poId).id).toBe("c");
+    expect(kraenRed(c, poId).id).toBe("c");
+    // новият ред не е намерен: остава старият
+    expect(kraenRed(a, new Map([[a.id, a]])).id).toBe("a");
+  });
+  it("препратки в кръг и много дълга верига не зациклят", () => {
+    const a = red("a", "b");
+    const b = red("b", "a");
+    expect(kraenRed(a, new Map([a, b].map((r) => [r.id, r]))).id).toBe("b");
+    const veriga = Array.from({ length: 20 }, (_, i) => red(`r${i}`, i < 19 ? `r${i + 1}` : undefined));
+    expect(kraenRed(veriga[0], new Map(veriga.map((r) => [r.id, r]))).id).toBe("r5");
   });
 });

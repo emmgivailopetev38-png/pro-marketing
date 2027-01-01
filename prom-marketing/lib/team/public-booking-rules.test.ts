@@ -25,6 +25,10 @@ describe("otKadeZapisa: страницата на записа", () => {
     ["https://promarketing.pw/chas/?ot=x", "/chas"],
     ["https://promarketing.pw/kampania?ot=vsl-1&utm_source=fb", "/kampania"],
     ["https://promarketing.pw/kampania/", "/kampania"],
+    // чужд текст в параметрите не сменя страницата: записът не става „от уебинара“
+    ["https://promarketing.pw/kampania?ot=/razgovor", "/kampania"],
+    ["https://promarketing.pw/kampania?utm_content=video/razgovor-1", "/kampania"],
+    ["https://promarketing.pw/na-zhivo/razgovor?ot=/kampania", "/razgovor"],
     ["https://promarketing.pw/programa", "/booking"],
     ["не е адрес", "/booking"],
     [null, "/booking"],

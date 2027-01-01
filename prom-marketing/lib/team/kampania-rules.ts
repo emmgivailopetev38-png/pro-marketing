@@ -30,15 +30,20 @@ export interface KampaniaSleda {
 
 const MAX_DALZHINA = 80;
 
-/** Стойност от адреса: без управляващи знаци и ъглови скоби, едно разстояние, до 80 знака. */
+/** Половинка от знак извън основната равнина (емоджи): базата отказва такъв текст в jsonb. */
+const SAMOTEN_SUROGAT = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/**
+ * Стойност от адреса: без управляващи знаци и ъглови скоби, едно разстояние, до 80 знака.
+ * Реже се по цели знаци, за да не остане половин емоджи накрая.
+ */
 function chista(v: string | null | undefined): string | null {
   const s = (v ?? "")
+    .replace(SAMOTEN_SUROGAT, "")
     .replace(/[\u0000-\u001f\u007f<>]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_DALZHINA)
     .trim();
-  return s || null;
+  return [...s].slice(0, MAX_DALZHINA).join("").trim() || null;
 }
 
 function adres(sourceUrl: string | null | undefined): URL | null {
@@ -81,6 +86,32 @@ export function kampaniaOtRaw(raw: unknown): KampaniaSleda | null {
     if (v) utm[p] = v;
   }
   return { ot: chista(typeof o.ot === "string" ? o.ot : null), utm, fbclid: o.fbclid === true };
+}
+
+/**
+ * Новият ред на преместена среща (raw_payload.moved_to.booking_id): нов час, записан от картона,
+ * прави нов ред, а старият става отменен с тази препратка. null = не е преместена или новият не е известен.
+ */
+export function premestenaKam(raw: unknown): string | null {
+  const m = raw && typeof raw === "object" ? (raw as Record<string, unknown>).moved_to : null;
+  const id = m && typeof m === "object" ? (m as Record<string, unknown>).booking_id : null;
+  return typeof id === "string" && id ? id : null;
+}
+
+const MAX_SKOKA = 5;
+
+/** Редът, с който срещата живее сега: по преместванията до последния известен ред (без въртене в кръг). */
+export function kraenRed<T extends { id: string; raw_payload: unknown }>(nachalo: T, poId: ReadonlyMap<string, T>): T {
+  let sega = nachalo;
+  const minati = new Set([nachalo.id]);
+  for (let i = 0; i < MAX_SKOKA; i++) {
+    const nov = premestenaKam(sega.raw_payload);
+    const red = nov ? poId.get(nov) : undefined;
+    if (!red || minati.has(red.id)) break;
+    minati.add(red.id);
+    sega = red;
+  }
+  return sega;
 }
 
 export const BEZ_ETIKET = "без етикет";
@@ -136,9 +167,12 @@ export const KAMPANIA_SASTOYANIE_TON: Record<KampaniaSastoyanie, ChipTon> = {
 /** Човекът е дошъл: затворена, оферта, в преговори, DQ на срещата или проведена без разбивка. */
 const PROVEDENI: ReadonlySet<KampaniaSastoyanie> = new Set<KampaniaSastoyanie>(["zatvorena", "oferta", "pregovori", "dq", "provedena"]);
 
-/** Състоянието на срещата: записаният изход (raw_payload.outcome) или статусът; иначе по часа ѝ. */
-export function kampaniaSastoyanie(v: { status: string | null | undefined; rawOutcome?: unknown; at: string; now: Date }): KampaniaSastoyanie {
-  const izhod = izhodNaSreshta({ status: v.status, rawOutcome: v.rawOutcome });
+/**
+ * Състоянието на срещата: записаният изход (raw_payload.outcome) или статусът; иначе по часа ѝ.
+ * `stage` е етапът на картона: оферта или проведена среща на човек, който после е платил, е затворена.
+ */
+export function kampaniaSastoyanie(v: { status: string | null | undefined; rawOutcome?: unknown; stage?: string | null; at: string; now: Date }): KampaniaSastoyanie {
+  const izhod = izhodNaSreshta({ status: v.status, rawOutcome: v.rawOutcome, stage: v.stage });
   if (izhod) return izhod;
   return new Date(v.at).getTime() > v.now.getTime() ? "predstoi" : "bez_izhod";
 }
