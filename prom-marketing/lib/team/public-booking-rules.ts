@@ -5,6 +5,8 @@
  * се види кое писмо доведе часа. Стойността стига до `bookings.raw_payload.v`.
  */
 
+import { otKampania } from "./kampania-rules";
+
 /** `?v=<ключа на писмото>` (11.12.2026): от полето или от адреса на страницата. Само безопасни знаци, до 64. */
 export function vOtZapisa(v: string | null | undefined, sourceUrl: string | null | undefined): string | null {
   let raw = (v ?? "").trim();
@@ -19,13 +21,16 @@ export function vOtZapisa(v: string | null | undefined, sourceUrl: string | null
 }
 
 /** Страницата, от която човекът се е записал. Непозната страница (/programa) се брои за /booking. */
-export type OtKade = "/razgovor" | "/prezentacia" | "/chas" | "/booking";
+export type OtKade = "/razgovor" | "/prezentacia" | "/chas" | "/kampania" | "/booking";
 export function otKadeZapisa(sourceUrl: string | null | undefined): OtKade {
   const url = sourceUrl ?? "";
+  // Адресът на /kampania носи чужд текст в параметрите (?ot=, utm_*): за него се гледа само пътят,
+  // иначе „?ot=/razgovor“ би записало срещата като дошла от уебинара.
+  if (otKampania(url)) return "/kampania";
   if (url.includes("/razgovor")) return "/razgovor";
   try {
     const pat = new URL(url).pathname.replace(/\/+$/, "");
-    return pat === "/prezentacia" || pat === "/chas" ? pat : "/booking";
+    return pat === "/prezentacia" || pat === "/chas" || pat === "/kampania" ? pat : "/booking";
   } catch {
     return "/booking";
   }

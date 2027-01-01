@@ -38,7 +38,9 @@ const schema = z.object({
   note: z.string().trim().max(1000).optional().nullable(),
   /** капан за ботове — човек не го вижда и не го попълва */
   website: z.string().max(0).optional().nullable(),
-  source_url: z.string().max(500).optional().nullable(),
+  // Рекламният адрес е дълъг: utm на кирилица (6 знака на буква) + fbclid лесно минават 500 знака,
+  // а отказ тук значи, че човекът не може да се запише (/kampania, 01.01.2027).
+  source_url: z.string().max(4000).optional().nullable(),
   /** ключът на писмото (`?v=`); ако липсва, се взима от source_url */
   v: z.string().max(200).optional().nullable(),
 });

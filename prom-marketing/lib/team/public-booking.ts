@@ -15,6 +15,7 @@ import { loadCalendar, type CalendarData } from "./kalendar";
 import { isLive } from "./kalendar-rules";
 import { notifyOwnerBooking } from "./notify";
 import { bezSledaOtUebinara, otKadeZapisa, zapisalDumi } from "./public-booking-rules";
+import { kampaniaBelezhka, kampaniaOtAdres } from "./kampania-rules";
 import { izvestiKlouzara } from "./izvestie-closer";
 import { fmtSofia, isoToSofiaLocal, sofiaLocalToIso } from "./time";
 import type { TeamMember } from "./types";
@@ -196,7 +197,8 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
   if (!closer) return { ok: false, error: "Този час току-що беше зает. Избери друг.", code: "taken" };
   const meetUrl = meetUrlFor(closer, null);
 
-  // Откъде дойде записът: /razgovor (уебинара), /prezentacia и /chas (линковете на партньорите) или /booking.
+  // Откъде дойде записът: /razgovor (уебинара), /prezentacia и /chas (линковете на партньорите),
+  // /kampania (календарът на кампанията) или /booking.
   // Влиза в бележките и в поканите. Записал ли го е афилиейт, навсякъде пише той.
   const otKade = otKadeZapisa(input.sourceUrl);
   const otRazgovor = otKade === "/razgovor";
@@ -210,7 +212,10 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     createdBy: dumi.koi,
   }).catch(() => false);
 
-  const notes = [note, dumi.belezhka].filter(Boolean).join(" · ");
+  // Календарът на кампанията (/kampania, 01.01.2027): откъде е дошъл човекът — `?ot=` и utm_* от адреса.
+  // Остава в срещата (raw_payload.kampania) и в бележката ѝ; вижда се в „Маркетинг“ на /ekip.
+  const kampania = input.zapisal ? null : kampaniaOtAdres(input.sourceUrl);
+  const notes = [note, dumi.belezhka, kampania ? kampaniaBelezhka(kampania) : null].filter(Boolean).join(" · ");
   const booking = await upsertBooking({
     // Без имейл общият ключ „manual:<час>:bez-imeil@…“ е един за всички: вторият човек в същия час
     // при другия консултант би презаписал срещата на първия. Затова ключът носи картона.
@@ -226,6 +231,8 @@ export async function bookWithCloser(input: PublicBookingInput, now: Date = new 
     notes: input.zapisal ? bezSledaOtUebinara(notes) : notes,
     source: "booking",
     v: input.v ?? null,
+    // само за записите от /kampania: останалите страници викат записа точно както досега
+    ...(kampania ? { kampania } : {}),
     // При кой е — замразено в срещата (11.12.2026): и когато картонът е на друг (сетър), води я той.
     closer,
     closer_by: dumi.koi,

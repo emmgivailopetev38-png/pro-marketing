@@ -94,7 +94,7 @@ export const KOTVI = new Set([
 ]);
 /** Страници, към които чатът не води. */
 export const ZABRANENI = [
-  "/admin", "/api", "/ekip", "/t/", "/partnyor", "/oferta", "/puls", "/klient", "/v2", "/pregled", "/razgovorat", "/prezentacia", "/chas", "/pitch", "/model", "/strategii",
+  "/admin", "/api", "/ekip", "/t/", "/partnyor", "/oferta", "/puls", "/klient", "/v2", "/pregled", "/razgovorat", "/prezentacia", "/chas", "/kampania", "/pitch", "/model", "/strategii",
   "/trading", "/ai-trading", "/sreshta", "/konsultacia", "/na-zhivo", "/programa", "/pari-s-ai", "/biznes", "/materiali", "/velko", "/afiliat", "/webinar",
   // курсът чака „пускай“ от Ивайло (app/bezplaten-kurs/layout.tsx)
   "/bezplaten-kurs",

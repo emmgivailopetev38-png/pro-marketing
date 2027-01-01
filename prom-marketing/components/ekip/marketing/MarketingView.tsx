@@ -8,6 +8,8 @@ import { ShowMeter } from "@/components/ekip/dashboard/ShowTablici";
 import { SecHead } from "@/components/ekip/dashboard/Tip";
 import { ChisloLink } from "@/components/ekip/ChisloLink";
 import { periodParams, spisakHref, type SpisakFiltri, type SpisakMetrika } from "@/lib/team/spisak-metriki";
+import type { KampaniaData } from "@/lib/team/kampania";
+import { KampaniaKalendar } from "./KampaniaKalendar";
 
 // Същите хапчета за период като в „Табло“ (components/ekip/dashboard/PeriodBar.tsx).
 const PILL = "inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap";
@@ -108,8 +110,20 @@ function Kampanii({ title, sub, rows, uebinar }: { title: string; sub: string; r
  * `vrati` — кои числа водят към /ekip/spisak (spisak-prava): без достъп до списъка → нито едно;
  * срещите от реклама се смятат със собственически изглед (lib/team/marketing.ts), затова водят
  * натам само за собственика, иначе списъкът (с изгледа на члена) би показал друго число.
+ * `kampania` — записаните през календара на кампанията (lib/team/kampania.ts); без него разделът
+ * го няма. `vrati.liidove` решава и дали в него се виждат имената на хората.
  */
-export function MarketingView({ data, basePath, vrati = { liidove: true, sreshti: true } }: { data: MarketingData; basePath: string; vrati?: { liidove: boolean; sreshti: boolean } }) {
+export function MarketingView({
+  data,
+  basePath,
+  vrati = { liidove: true, sreshti: true },
+  kampania,
+}: {
+  data: MarketingData;
+  basePath: string;
+  vrati?: { liidove: boolean; sreshti: boolean };
+  kampania?: KampaniaData | null;
+}) {
   const r = data.reklami;
   const s = data.sreshti;
   const izvoriObshto = data.izvori?.reduce((a, i) => a + i.broi, 0) ?? 0;
@@ -202,6 +216,8 @@ export function MarketingView({ data, basePath, vrati = { liidove: true, sreshti
           }
         />
       </section>
+
+      {kampania !== undefined ? <KampaniaKalendar data={kampania} imena={vrati.liidove} /> : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={EK_CARD}>
