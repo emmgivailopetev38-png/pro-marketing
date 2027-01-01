@@ -148,6 +148,8 @@ export const PAZENI_KLYUCHOVE = [
   "outcome",
   "za_ekipa",
   "meet_smenen",
+  // следата от календара на кампанията (/kampania, 01.01.2027): откъде е дошъл човекът
+  "kampania",
 ] as const;
 
 export const MEET_SMENEN_KEY = "meet_smenen";

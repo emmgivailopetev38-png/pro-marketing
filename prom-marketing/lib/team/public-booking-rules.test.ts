@@ -23,6 +23,8 @@ describe("otKadeZapisa: страницата на записа", () => {
     ["https://promarketing.pw/booking?v=prezentacia", "/booking"],
     ["https://promarketing.pw/chas", "/chas"],
     ["https://promarketing.pw/chas/?ot=x", "/chas"],
+    ["https://promarketing.pw/kampania?ot=vsl-1&utm_source=fb", "/kampania"],
+    ["https://promarketing.pw/kampania/", "/kampania"],
     ["https://promarketing.pw/programa", "/booking"],
     ["не е адрес", "/booking"],
     [null, "/booking"],

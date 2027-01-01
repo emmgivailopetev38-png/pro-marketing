@@ -343,6 +343,8 @@ export const PRIVATE_PREFIXES = [
   "/prezentacia",
   // Личният „Линк за среща“ на партньорите (30.12.2026).
   "/chas",
+  // Календарът на кампанията: само за хората от рекламите (01.01.2027).
+  "/kampania",
   "/pitch",
   "/webinar",
   "/trading",

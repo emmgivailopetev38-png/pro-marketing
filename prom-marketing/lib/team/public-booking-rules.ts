@@ -19,13 +19,13 @@ export function vOtZapisa(v: string | null | undefined, sourceUrl: string | null
 }
 
 /** Страницата, от която човекът се е записал. Непозната страница (/programa) се брои за /booking. */
-export type OtKade = "/razgovor" | "/prezentacia" | "/chas" | "/booking";
+export type OtKade = "/razgovor" | "/prezentacia" | "/chas" | "/kampania" | "/booking";
 export function otKadeZapisa(sourceUrl: string | null | undefined): OtKade {
   const url = sourceUrl ?? "";
   if (url.includes("/razgovor")) return "/razgovor";
   try {
     const pat = new URL(url).pathname.replace(/\/+$/, "");
-    return pat === "/prezentacia" || pat === "/chas" ? pat : "/booking";
+    return pat === "/prezentacia" || pat === "/chas" || pat === "/kampania" ? pat : "/booking";
   } catch {
     return "/booking";
   }

@@ -56,7 +56,8 @@ export interface MarketingIzvor {
 }
 
 export interface MarketingData {
-  period: { key: MarketingPeriod; label: string; opisanie: string; otDen: string; doDen: string };
+  /** `from`/`to` — границите на периода като ISO, за четене по час (календарът на кампанията). */
+  period: { key: MarketingPeriod; label: string; opisanie: string; otDen: string; doDen: string; from: string; to: string };
   /** null = заявката към рекламите не мина */
   reklami: {
     obshto: number;
@@ -238,7 +239,7 @@ export async function loadMarketing(p: MarketingPeriod, now: Date = new Date(), 
   const registracii = reklami ? reklami.uebinarni.reduce((s, k) => s + (k.registracii ?? 0), 0) : 0;
 
   return {
-    period: { key: period.key, label: period.label, opisanie: period.opisanie, otDen: period.sega.otDen, doDen: period.sega.doDen },
+    period: { key: period.key, label: period.label, opisanie: period.opisanie, otDen: period.sega.otDen, doDen: period.sega.doDen, from: period.sega.from, to: period.sega.to },
     reklami,
     sreshti,
     izvori,

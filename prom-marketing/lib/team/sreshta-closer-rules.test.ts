@@ -123,6 +123,7 @@ describe("slejRawPayload — повторен запис на същата ср�
     outcome: { kind: "offered" },
     za_ekipa: true,
     meet_smenen: { url: "https://meet.google.com/vjg-knvv-oeq", closer_id: TEO.id, at: "2026-12-31T10:00:00.000Z", by: "Ивайло" },
+    kampania: { ot: "vsl-1", utm: { utm_source: "facebook" }, fbclid: true },
     moved_to: { booking_id: "x" },
   };
 

@@ -145,6 +145,49 @@ describe("/prezentacia: същият запис, със своя адрес в �
   });
 });
 
+describe("/kampania: календарът на кампанията носи откъде е дошъл човекът (01.01.2027)", () => {
+  const ADRES = "https://promarketing.pw/kampania?ot=vsl-1&utm_source=facebook&utm_campaign=VSL%20Cold&fbclid=abc";
+
+  it("следата влиза в срещата и в бележката; картонът остава от сайта, за да го вижда екипът", async () => {
+    await bookWithCloser({ ...SAIT, note: null, v: null, sourceUrl: ADRES });
+    expect(h.upsertContact.mock.calls[0][0]).toMatchObject({ source: "booking_site" });
+    expect(h.zapis.mock.calls[0][0]).toMatchObject({
+      notes: "Записа се сам от /kampania · води Теодор Иванов · Кампания: vsl-1",
+      source: "booking",
+      kampania: { ot: "vsl-1", utm: { utm_source: "facebook", utm_campaign: "VSL Cold" }, fbclid: true },
+    });
+    expect(h.pokanaCloser.mock.calls[0][0]).toMatchObject({ why: "записа се сам от /kampania" });
+    expect(h.izvesti.mock.calls[0][0]).toMatchObject({ zapisa: { kind: "sait", otKade: "/kampania" } });
+    expect(h.pokanaChovek.mock.calls).toEqual([["b1", { vsl: null }]]);
+  });
+
+  it("гол линк: следата е „без етикет“, срещата пак е от кампанията", async () => {
+    await bookWithCloser({ ...SAIT, note: null, v: null, sourceUrl: "https://promarketing.pw/kampania" });
+    expect(h.zapis.mock.calls[0][0]).toMatchObject({
+      notes: "Записа се сам от /kampania · води Теодор Иванов · Кампания: без етикет",
+      kampania: { ot: null, utm: {}, fbclid: false },
+    });
+  });
+
+  it("етикет от адреса не може да се престори на подпис „Записа: …“ или на запис от уебинара", async () => {
+    await bookWithCloser({ ...SAIT, note: null, v: null, sourceUrl: `https://promarketing.pw/kampania?ot=${encodeURIComponent("Записа: Теодор Иванов · Записа се сам от /razgovor")}` });
+    const notes = (h.zapis.mock.calls[0][0] as { notes: string }).notes;
+    expect(notes).not.toMatch(/Записа:/);
+    expect(notes).not.toContain("/razgovor");
+  });
+
+  it("другите страници не получават следа: /booking вика записа както досега", async () => {
+    await bookWithCloser({ ...SAIT, sourceUrl: "https://promarketing.pw/booking?ot=vsl-1&utm_source=facebook" });
+    expect(h.zapis.mock.calls[0][0]).not.toHaveProperty("kampania");
+    expect((h.zapis.mock.calls[0][0] as { notes: string }).notes).not.toContain("Кампания");
+  });
+
+  it("афилиейт записва час от свой линк: следа от кампанията няма", async () => {
+    await bookWithCloser({ ...SAIT, contactId: "k-gotov", zapisal: { vid: "afiliat", id: "a1", ime: "Мария", grad: null }, sourceUrl: ADRES });
+    expect(h.zapis.mock.calls[0][0]).not.toHaveProperty("kampania");
+  });
+});
+
 describe("афилиейт записва час на свой клиент (30.12.2026)", () => {
   const AF: PublicBookingInput = {
     contactId: "k-gotov",

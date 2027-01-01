@@ -6,6 +6,7 @@ import type { ContactStage, FollowupStatus } from "@/lib/contacts/types";
 import { evaluatePaymentMatch, invoiceStatusAfterPayment, type MatchConfidence } from "./match";
 import { ePovtorenZapis, sameInstant, stampMsgsForMove } from "./booking-status";
 import { pazenMeetLink, readZamrazenCloser, slejRawPayload, zamraziCloser } from "@/lib/team/sreshta-closer-rules";
+import { KAMPANIA_KEY, type KampaniaSleda } from "@/lib/team/kampania-rules";
 import { toEur, convertWith, fxColumns } from "./fx";
 import { INVOICE_STATUSES, type InvoiceStatus } from "./types";
 import {
@@ -1660,6 +1661,11 @@ export async function upsertBooking(input: {
   closer?: { id: string; full_name: string } | null;
   /** Кой замразява клоузъра (raw_payload.closer.by) — човекът от екипа, „сайта“, „Ели“. */
   closer_by?: string;
+  /**
+   * Следата от календара на кампанията (/kampania, 01.01.2027): откъде е дошъл човекът —
+   * `?ot=` и utm_* от адреса (lib/team/kampania-rules.ts). Пази се при повторен запис.
+   */
+  kampania?: KampaniaSleda | null;
 }): Promise<{ id: string | null; created: boolean; error: string | null; povtoren?: boolean }> {
   const sb = createServiceClient();
 
@@ -1698,6 +1704,7 @@ export async function upsertBooking(input: {
       cal_uid: input.cal_uid ?? null,
       ...(input.booked_by ? { booked_by: input.booked_by } : {}),
       ...(input.v ? { v: input.v } : {}),
+      ...(input.kampania ? { [KAMPANIA_KEY]: input.kampania } : {}),
       ...(closer !== undefined ? { closer: zamraziCloser(closer, input.closer_by ?? input.source ?? "система") } : {}),
     },
     updated_at: new Date().toISOString(),
