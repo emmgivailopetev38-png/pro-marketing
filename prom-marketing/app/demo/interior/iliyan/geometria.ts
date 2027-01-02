@@ -205,7 +205,7 @@ export function slei(chasti: Chast[]): Map<MatId, THREE.BufferGeometry> {
   for (const c of chasti) {
     const g = c.g.index ? c.g : c.g.setIndex([...Array(c.g.getAttribute("position").count).keys()]);
     for (const ime of Object.keys(g.attributes)) {
-      if (ime !== "position" && ime !== "normal" && ime !== "uv" && !(ime === "color" && c.mat === "lista")) g.deleteAttribute(ime);
+      if (ime !== "position" && ime !== "normal" && ime !== "uv" && !(ime === "color" && (c.mat === "lista" || c.mat === "treva"))) g.deleteAttribute(ime);
     }
     g.morphAttributes = {};
     g.clearGroups();

@@ -31,17 +31,18 @@ type Kadar =
 export function EkranBroker({ d }: { d: Demo }) {
   const v = nameriVariant(d.vhod.variant);
   const { vhod, api, status } = d;
-  const kluch = [vhod.variant, vhod.klas, vhod.mivka, vhod.gotvene, vhod.gosti, vhod.kuche, vhod.bezMarki.join(",")].join("|");
+  // стилът на кадрите е вариантът (не „Топла класика“ от разходката) и е част от ключа
+  const kluch = ["stil:" + vhod.variant, vhod.variant, vhod.klas, vhod.mivka, vhod.gotvene, vhod.gosti, vhod.kuche, vhod.bezMarki.join(",")].join("|");
   const [ot3d, setOt3d] = useState<{ kluch: string; src: (string | null)[] } | null>(null);
 
   // Кадрите от сцената се взимат малко след като тя е сменила материалите.
   useEffect(() => {
     if (!api || status !== "gotovo") return;
     const t = window.setTimeout(() => {
-      setOt3d({ kluch, src: UGLI.map((u) => api.snimkaOt(u.id)) });
+      setOt3d({ kluch, src: api.snimkiOt(UGLI.map((u) => u.id), vhod.variant) });
     }, 220);
     return () => window.clearTimeout(t);
-  }, [api, status, kluch]);
+  }, [api, status, kluch, vhod.variant]);
 
   const izbor = useMemo(() => izberi(vhod).izbor, [vhod]);
   // Бюджетът за двата класа на този вариант (единият е текущата сметка).

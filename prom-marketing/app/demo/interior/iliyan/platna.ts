@@ -9,6 +9,8 @@ export type Komplekt = {
   bump: THREE.CanvasTexture;
   razmer: [number, number]; // колко метра покрива текстурата по u и по v
   cvetna: boolean; // true: картата носи цвета (дърво, плочки); false: неутрална, цветът е в материала
+  norm?: THREE.CanvasTexture; // нормалната карта от релефа (прави я Teksturi)
+  grub?: THREE.CanvasTexture; // картата на грапавостта
 };
 
 // ───────── дребни помощници ─────────

@@ -21,11 +21,13 @@ export type VhodCel = {
   pusniVsichko: () => void;
   poiskai: () => void;
   zagubi: () => void;
+  dokosni?: (x: number, y: number) => void; // кратко докосване без влачене
 };
 
 export class Vhod {
   private tochki = new Map<number, { x: number; y: number }>();
   private shtipka = 0;
+  private nachalo: { x: number; y: number; t: number; pat: number } | null = null;
   private otkachi: (() => void)[] = [];
 
   constructor(c: HTMLCanvasElement, cel: VhodCel) {
@@ -46,12 +48,14 @@ export class Vhod {
         /* показалецът вече е пуснат */
       }
       this.tochki.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.nachalo = this.tochki.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp, pat: 0 } : null;
       if (this.tochki.size === 2) this.shtipka = razst();
       cel.poiskai();
     });
     sluzhi("pointermove", (e) => {
       const p = this.tochki.get(e.pointerId);
       if (!p) return;
+      if (this.nachalo) this.nachalo.pat += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
       if (this.tochki.size === 1) cel.vlachi(e.clientX - p.x, e.clientY - p.y);
       p.x = e.clientX;
       p.y = e.clientY;
@@ -63,6 +67,9 @@ export class Vhod {
       cel.poiskai();
     });
     const pusni = (e: PointerEvent) => {
+      const n = this.nachalo;
+      if (e.type === "pointerup" && n && this.tochki.has(e.pointerId) && n.pat < 8 && e.timeStamp - n.t < 450) cel.dokosni?.(e.clientX, e.clientY);
+      if (this.tochki.has(e.pointerId)) this.nachalo = null;
       this.tochki.delete(e.pointerId);
       if (this.tochki.size < 2) this.shtipka = 0;
       cel.poiskai();
