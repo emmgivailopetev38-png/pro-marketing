@@ -28,6 +28,8 @@ export default async function VgradenKalendarPage() {
   const { closers, greshka } = await chasove();
   return (
     <div data-v2 className={`${PM_KLAS} ${v.obvivka}`}>
+      {/* Бял фон и под календара: в браузър без :has() тялото остава тъмно и в рамката се вижда черна ивица. */}
+      <style>{"html,body{background:#fff}"}</style>
       <main data-v2>
         <VgradenKalendar
           closers={closers}

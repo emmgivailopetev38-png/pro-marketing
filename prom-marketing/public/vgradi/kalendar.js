@@ -19,9 +19,12 @@
   var d = document;
   if (w.PMKalendar && w.PMKalendar.zareden) return;
 
+  /* Рамката винаги е от promarketing.pw, и когато скриптът е зареден през www или е копиран другаде.
+     Само при разработка на localhost сочи към локалния сайт. */
   var SAIT = "https://promarketing.pw";
   try {
-    if (d.currentScript && d.currentScript.src) SAIT = new URL(d.currentScript.src).origin;
+    var otkade = d.currentScript && d.currentScript.src ? new URL(d.currentScript.src) : null;
+    if (otkade && (otkade.hostname === "localhost" || otkade.hostname === "127.0.0.1")) SAIT = otkade.origin;
   } catch {
     /* остава promarketing.pw */
   }

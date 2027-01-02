@@ -53,7 +53,11 @@ export function VgradenKalendar({ closers, greshka, prazno }: { closers: PickerC
   const priKadar = useCallback((kadar: HTMLElement) => {
     const koren = korenRef.current;
     if (!koren) return;
-    kamStranicata({ tip: VGRADI.pokazhi, otgore: Math.max(0, Math.round(kadar.getBoundingClientRect().top - koren.getBoundingClientRect().top)) });
+    const ramka = koren.getBoundingClientRect();
+    // Първо новата височина, после „покажи“: иначе страницата скролира, докато рамката е още ниска,
+    // браузърът спира на старото дъно и формата остава под екрана (календар в края на страницата, телефон).
+    kamStranicata({ tip: VGRADI.visochina, visochina: Math.ceil(ramka.height) });
+    kamStranicata({ tip: VGRADI.pokazhi, otgore: Math.max(0, Math.round(kadar.getBoundingClientRect().top - ramka.top)) });
   }, []);
 
   // Линк, който би сменил страницата вътре в рамката, се отваря в нов раздел: останалият сайт не се вгражда.

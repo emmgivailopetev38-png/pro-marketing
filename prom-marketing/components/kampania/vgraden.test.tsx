@@ -105,6 +105,14 @@ describe("/kampania/vgradi: календарът в рамка на чужда �
     fireEvent.click(screen.getByRole("button", { name: "14:00" }));
     expect(kazano(VGRADI.pokazhi).at(-1)).toEqual({ tip: VGRADI.pokazhi, otgore: expect.any(Number) });
   });
+  it("новата височина тръгва преди „покажи“: иначе страницата скролира до старото дъно на рамката", async () => {
+    render(await Vgraden());
+    stranica.postMessage.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "14:00" }));
+    const red = stranica.postMessage.mock.calls.map((c) => (c[0] as { tip: string }).tip);
+    expect(red.indexOf(VGRADI.pokazhi)).toBeGreaterThan(-1);
+    expect(red[red.indexOf(VGRADI.pokazhi) - 1]).toBe(VGRADI.visochina);
+  });
   it("линк към друга страница се отваря в нов раздел, не вътре в рамката", async () => {
     h.chasove = [];
     const otvori = vi.fn();

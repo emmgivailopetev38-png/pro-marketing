@@ -3,7 +3,7 @@
  * Страницата с видеото и рамката с календара са от различни сайтове и си говорят само със
  * съобщения (postMessage). Тук са имената им и четенето на онова, което идва отвън.
  * Същите имена стоят и в public/vgradi/kalendar.js (обикновен скрипт, не може да ги внесе);
- * тестът vgradi-skript.test.ts пази двете места еднакви.
+ * тестовете vgradi-rules.test.ts и vgradi-skript.test.ts пазят двете места еднакви.
  */
 import type { Poleta } from "@/components/booking/FormaBooking";
 
