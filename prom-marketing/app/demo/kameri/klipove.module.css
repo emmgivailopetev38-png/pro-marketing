@@ -1,0 +1,15 @@
+.klipove {display:grid; gap:22px}
+.ekran {position:relative; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:16 / 9}
+.ekran video {display:block; width:100%; height:100%; object-fit:cover}
+.pusni {position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border:0; background:none}
+.pusni span {padding:13px 20px; border-radius:12px; background:var(--lampa); color:var(--m); font-weight:700; font-size:17px}
+.klip figcaption {margin-top:8px; line-height:1.35}
+.samoKomp {display:none}
+.samoTel {width:100%; max-width:300px; justify-self:center}
+.samoTel .ekran {aspect-ratio:9 / 16}
+.proizhod {margin-top:16px !important; font-size:16px; color:var(--m2)}
+@media (min-width:640px) {
+  .klipove {grid-template-columns:1fr 1fr}
+  .samoKomp {display:block}
+  .samoTel {display:none}
+}

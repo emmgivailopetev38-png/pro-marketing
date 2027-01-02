@@ -1,0 +1,23 @@
+.otchet {max-width:760px; margin:0 auto}
+.glava {display:flex; align-items:baseline; gap:12px; margin-bottom:8px}
+.glava b {font-family:var(--k-display), sans-serif; font-weight:800; font-size:46px; line-height:.9}
+.glava span {font-weight:600}
+.veriga {display:grid; grid-template-columns:1fr .75fr 1.35fr; background:var(--mast); color:#fff; border-radius:12px; margin-bottom:8px !important}
+.veriga li {padding:12px 10px 10px 14px; position:relative; min-width:0}
+.veriga b {display:block; font-family:var(--k-display), sans-serif; font-weight:800; font-size:clamp(26px, 7.8vw, 50px); line-height:1; white-space:nowrap}
+.veriga li:last-child b {color:var(--lampa)}
+.veriga span {font-size:14px; color:#d5dcf6}
+.obekti {width:100%; border-collapse:collapse}
+.obekti th, .obekti td {padding:9px 4px; text-align:right; border-bottom:1px solid var(--l1); white-space:nowrap}
+.obekti th:first-child {text-align:left; padding-left:0}
+.obekti thead th {font-size:14px; font-weight:400; color:var(--m2)}
+.redove {display:grid; gap:10px; margin:16px 0 !important}
+.redove b {display:block}
+.link {min-height:44px; margin:-10px 0; padding:0 4px; border:0; background:none; font-weight:700; text-decoration:underline; text-underline-offset:4px}
+.zatvori {width:100%; min-height:56px; border:0; border-radius:12px; background:var(--lampa); font-weight:700; font-size:18px}
+.gotovo {display:grid; justify-items:center; padding:14px !important; border:3px solid var(--ok); border-radius:12px; color:var(--ok); animation:pechat .32s cubic-bezier(.2,1.4,.5,1)}
+.gotovo b {font-family:var(--k-display), sans-serif; font-weight:800; font-size:36px; line-height:1}
+@keyframes pechat {from {transform:scale(1.25); opacity:0}}
+@media (max-width:420px) {.obekti {font-size:16px} .obekti th, .obekti td {padding-inline:3px}}
+@media (prefers-reduced-motion:reduce) {.gotovo {animation:none}}
+@media (min-width:900px) {.veriga li {padding:18px 22px} .veriga span {font-size:16px}}
