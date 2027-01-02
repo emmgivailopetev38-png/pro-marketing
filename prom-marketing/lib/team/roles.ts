@@ -86,7 +86,9 @@ export function homeFor(member: Who | null | undefined): string {
   // Сетърът и клоузърът остават на работата си (опашката, продажбите); таблото им е първо в менюто.
   if (member.role === "manager" && canSee(member, "dashboard")) return TEAM_MODULE_HREF.dashboard;
   const order: TeamModule[] = ["ekipat", "zvanene", "prodazhbi", "liidove", "proekti", "zadachi", "saobshtenia", "materiali", NAPOMNYANE_MODULE];
-  const first = order.find((m) => canSee(member, m));
+  // Човек без нито един от тези модули (02.01.2027: маркетинг партньор само с „Маркетинг“ и „Календар“)
+  // отива на първия, който вижда. Иначе /ekip/zadachi го връщаше пак тук и входът се въртеше в кръг.
+  const first = order.find((m) => canSee(member, m)) ?? (canSee(member, "marketing") ? "marketing" : visibleModules(member)[0]);
   return first ? TEAM_MODULE_HREF[first] : "/ekip/zadachi";
 }
 

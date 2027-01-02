@@ -32,6 +32,14 @@ describe("roles: кой какво вижда", () => {
   it("изпълнението и маркетингът влизат на проектите", () => {
     expect(homeFor({ role: "delivery", permissions: null })).toBe("/ekip/proekti");
     expect(homeFor({ role: "marketing", permissions: null })).toBe("/ekip/proekti");
+    // Маркетинг партньор само с „Маркетинг“ и „Календар“: влиза на „Маркетинг“, не на „Задачи“, които не вижда.
+    const samoMarketing = { proekti: false, asistent: false, zadachi: false, saobshtenia: false, materiali: false, avtomatizacii: false, napredak: false, belezhki: false, kalendar: true };
+    const partnyor = { role: "marketing" as const, permissions: { modules: samoMarketing } };
+    expect(visibleModules(partnyor).sort()).toEqual(["kalendar", "marketing"]);
+    expect(homeFor(partnyor)).toBe("/ekip/marketing");
+    expect(canSee(partnyor, "zadachi")).toBe(false);
+    // Само един модул извън обичайния ред: отива на него.
+    expect(homeFor({ role: "marketing", permissions: { modules: { ...samoMarketing, marketing: false } } })).toBe("/ekip/kalendar");
   });
 
   it("правата по човек надделяват над ролята и в двете посоки", () => {

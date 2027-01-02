@@ -9,7 +9,11 @@ export const CHAT_LIID = "Чат на сайта";
 /** /prezentacia (линкът на партньорите, 27.12.2026): „Звъним ти в работен ден между 12 и 18 ч.“ */
 export const PREZENTACIA_LIID = "Презентация";
 
-const NACHALA = [IZHOD_LIID, BOOKING_BEZ_CHASOVE, BOOKING_BEZ_KALENDAR, CHAT_LIID, PREZENTACIA_LIID];
+/** Въпросникът на страницата на кампанията (02.01.2027, lib/leads/kampania-liid.ts): „На кой телефон да ти се
+ *  обадим?“, без дума за AI обаждане. Звъни екипът. */
+export const KAMPANIA_LIID = "Въпросникът на кампанията";
+
+const NACHALA = [IZHOD_LIID, BOOKING_BEZ_CHASOVE, BOOKING_BEZ_KALENDAR, CHAT_LIID, PREZENTACIA_LIID, KAMPANIA_LIID];
 
 export function zvaniSamoChovek(saobshtenie: unknown): boolean {
   return typeof saobshtenie === "string" && NACHALA.some((n) => saobshtenie.startsWith(n));

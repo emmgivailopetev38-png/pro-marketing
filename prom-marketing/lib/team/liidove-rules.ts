@@ -229,6 +229,7 @@ export function sourceLabel(
   if (s === "cal_booking") return "записал се сам (календар)";
   if (s === "akademia") return "Академията";
   if (s === "sait-obuchenie-az") return "сайт · обучение АЗ";
+  if (s === "kampania") return "въпросникът на кампанията";
   // konsultacia / programa / razgovor — програмата; чипът „🎓 Програма“ стои до реда.
   return izvorOpisanie(s) ?? (s || "—");
 }

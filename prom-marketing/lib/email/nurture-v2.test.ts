@@ -157,6 +157,13 @@ describe("студената по аудитория и флаг", () => {
     expect(audienceFor(null, "hermes")).toBeNull();
   });
 
+  it("лийдовете от въпросника на кампанията не получават автоматични писма, и с продукт „фирми“", () => {
+    expect(audienceFor("ai_avtomatizacii", "kampania")).toBeNull();
+    expect(audienceFor(null, "kampania")).toBeNull();
+    expect(coldPlan({ source: "kampania", produkt: "ai_avtomatizacii", v2: true })).toEqual({ skip: "no_audience" });
+    expect(coldPlan({ source: "kampania", produkt: "ai_avtomatizacii", v2: false })).toEqual({ skip: "no_audience" });
+  });
+
   it("вписаните на ръка от екипа („➕ Нов лийд“) не получават нито студената, нито топлата поредица", () => {
     expect(audienceFor("ai_avtomatizacii", "ekip_ruchno")).toBeNull();
     expect(audienceFor("programa", "ekip_ruchno")).toBeNull();

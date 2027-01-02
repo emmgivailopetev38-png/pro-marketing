@@ -72,6 +72,7 @@ export function potok(f: FunnelCounts, days: number): Grafika & { etapi: PotokEt
 const IZTOCHNIK: Record<string, { ime: string; cvyat: string }> = {
   meta_lead: { ime: "Meta реклама", cvyat: "var(--iz-meta)" },
   website_form: { ime: "Формата на сайта", cvyat: "var(--iz-sait)" },
+  kampania: { ime: "Кампанията · въпросник", cvyat: "var(--iz-sait)" },
   akademia: { ime: "Академията", cvyat: "var(--iz-akademia)" },
   cal_booking: { ime: "Cal.com", cvyat: "var(--iz-cal)" },
   manual: { ime: "Ръчно", cvyat: "var(--iz-rachno)" },

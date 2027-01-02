@@ -20,6 +20,13 @@ export const KAMPANIA_PAT = "/kampania";
  */
 export const KAMPANIA_VGRADEN_PAT = "/kampania/vgradi";
 
+/**
+ * contacts.source на картон, дошъл от въпросника на страницата на кампанията (/api/kampania/liid).
+ * Влиза в източниците на екипа (karton-rules.ts). Автоматични писма към него не тръгват
+ * (lib/email/nurture-rules.ts) и не се брои в 50/50 (lib/team/routing.ts).
+ */
+export const KAMPANIA_IZVOR = "kampania";
+
 /** Ключът в bookings.raw_payload. Пази се при повторен запис на срещата (PAZENI_KLYUCHOVE). */
 export const KAMPANIA_KEY = "kampania";
 
@@ -46,15 +53,16 @@ const SAMOTEN_SUROGAT = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])
 
 /**
  * Стойност от адреса: без управляващи знаци и ъглови скоби, едно разстояние, до 80 знака.
- * Реже се по цели знаци, за да не остане половин емоджи накрая.
+ * Реже се по цели знаци, за да не остане половин емоджи накрая. Ползва я и лийдът от
+ * въпросника (lib/leads/kampania-liid.ts), където някои полета са по-дълги: затова `max`.
  */
-function chista(v: string | null | undefined): string | null {
+export function chista(v: string | null | undefined, max: number = MAX_DALZHINA): string | null {
   const s = (v ?? "")
     .replace(SAMOTEN_SUROGAT, "")
     .replace(/[\u0000-\u001f\u007f<>]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return [...s].slice(0, MAX_DALZHINA).join("").trim() || null;
+  return [...s].slice(0, max).join("").trim() || null;
 }
 
 function adres(sourceUrl: string | null | undefined): URL | null {

@@ -47,7 +47,8 @@ const IZTOCHNICI: Record<string, Iztochnik> = {
 export function iztochnik(source: string | null | undefined): Iztochnik {
   const s = (source ?? "").trim();
   if (s === "meta_lead") return IZTOCHNICI.meta;
-  if (s === "website_form") return IZTOCHNICI.sait;
+  // „kampania“ = въпросникът на страницата на кампанията (02.01.2027): форма, както тази на сайта.
+  if (s === "website_form" || s === "kampania") return IZTOCHNICI.sait;
   if (s === "akademia" || s.startsWith("uebinar") || s.startsWith("webinar")) return IZTOCHNICI.akademia;
   if (s === "cal_booking") return IZTOCHNICI.cal;
   if (s === "manual" || s === "ekip_ruchno" || s === "email") return IZTOCHNICI.rachno;

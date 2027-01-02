@@ -11,6 +11,9 @@
    - държи рамката висока колкото календара и води страницата до формата и до потвърждението;
    - PMKalendar.popalni({ ime, telefon, imeil, firma }) попълва формата с вече написаното;
    - след записан час пуска на document събитието "pm-kalendar:zapisan" (detail: chas, sabitia);
+   - PMKalendar.liid(danni) праща заявката от въпросника в CRM-а на ProMarketing, за да звъни екипът
+     веднага, и когато човекът не избере час. danni е обектът на въпросника, както си е:
+     { name, phone, email, company, task, team, ... } или с нашите имена { ime, telefon, imeil, firma };
    - data-sled="/blagodarya" праща човека на тази страница след записа.
    В адреса на рамката не влизат име, телефон или имейл: те минават само със съобщение до promarketing.pw. */
 (function () {
@@ -30,6 +33,11 @@
   }
   var PRENASYA = ["ot", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
   var POLETA = { ime: 120, telefon: 40, imeil: 200, firma: 200 };
+  /* liid(): чуждите имена на същите четири полета и какво не е отговор на въпрос. */
+  var DRUGI_IMENA = { ime: "name", telefon: "phone", imeil: "email", firma: "company" };
+  var NE_SA_OTGOVORI = ["ime", "telefon", "imeil", "firma", "name", "phone", "email", "company", "website", "ot", "stranica", "fbclid", "test", "is_test", "session_id", "otgovori"];
+  var MAX_OTGOVORI = 12;
+  var PAUZI = [1500, 4000];
   var ramki = [];
   var chakashti = null;
 
@@ -136,6 +144,90 @@
     }
   });
 
+  /* Низ, число или списък от тях → къс текст. Въпросник може да прати team: 5 или избор от няколко. */
+  function kasTekst(v, max) {
+    if (typeof v === "number" && isFinite(v)) v = String(v);
+    else if (Object.prototype.toString.call(v) === "[object Array]") {
+      var chasti = [];
+      for (var i = 0; i < v.length && i < 20; i++) {
+        var c = typeof v[i] === "number" && isFinite(v[i]) ? String(v[i]) : typeof v[i] === "string" ? v[i].trim() : "";
+        if (c) chasti.push(c);
+      }
+      v = chasti.join(", ");
+    }
+    return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : "";
+  }
+
+  /* Заявката за /api/kampania/liid от обекта на въпросника. null = няма име или телефон. */
+  function zayavka(danni) {
+    var z = {};
+    for (var pole in POLETA) {
+      var v = kasTekst(danni[pole], POLETA[pole]) || kasTekst(danni[DRUGI_IMENA[pole]], POLETA[pole]);
+      if (v) z[pole] = v;
+    }
+    if (!z.ime || !z.telefon) return null;
+    var otStranicata = new URLSearchParams(w.location.search);
+    for (var i = 0; i < PRENASYA.length; i++) {
+      var kluch = PRENASYA[i];
+      var st = kasTekst(danni[kluch], 500) || kasTekst(otStranicata.get(kluch), 500);
+      if (st) z[kluch] = st;
+    }
+    if (!z.ot) {
+      var kutiya = d.querySelector("#pm-kalendar, [data-pm-kalendar]");
+      var otKutiyata = kutiya ? kasTekst(kutiya.getAttribute("data-ot"), 80) : "";
+      if (otKutiyata) z.ot = otKutiyata;
+    }
+    z.stranica = (w.location.hostname + w.location.pathname).slice(0, 80);
+    /* Всичко останало късо и текстово е отговор на въпрос: task, team... */
+    var otgovori = {};
+    var broi = 0;
+    var iztochnik = danni.otgovori && typeof danni.otgovori === "object" ? danni.otgovori : danni;
+    for (var k in iztochnik) {
+      if (broi >= MAX_OTGOVORI) break;
+      if (!Object.prototype.hasOwnProperty.call(iztochnik, k)) continue;
+      if (iztochnik === danni && (NE_SA_OTGOVORI.indexOf(k) !== -1 || k.indexOf("utm_") === 0)) continue;
+      var o = kasTekst(iztochnik[k], 500);
+      if (o) {
+        otgovori[k] = o;
+        broi++;
+      }
+    }
+    z.otgovori = otgovori;
+    if (danni.test === true || danni.is_test === true) z.test = true;
+    var skrito = kasTekst(danni.website, 200);
+    if (skrito) z.website = skrito;
+    return z;
+  }
+
+  /* Вече пратените заявки (по съдържание): втората със същите данни не тръгва пак. */
+  var izprateni = {};
+
+  /* Праща заявката; при грешка в мрежата или на сървъра опитва още два пъти. Не хвърля. */
+  function prati(telo, opit, gotovo) {
+    var pak = function () {
+      if (opit < PAUZI.length) w.setTimeout(function () { prati(telo, opit + 1, gotovo); }, PAUZI[opit]);
+      else gotovo(false);
+    };
+    try {
+      w.fetch(SAIT + "/api/kampania/liid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: telo,
+        keepalive: true,
+        credentials: "omit"
+      }).then(
+        function (r) {
+          if (r.ok) gotovo(true);
+          else if (r.status >= 500) pak();
+          else gotovo(false);
+        },
+        pak
+      );
+    } catch {
+      gotovo(false);
+    }
+  }
+
   w.PMKalendar = {
     zareden: true,
     /* Търси кутиите наново: за страници, които ги слагат след зареждането. */
@@ -160,6 +252,28 @@
       chakashti = chisti;
       w.PMKalendar.pokazhi();
       for (var i = 0; i < ramki.length; i++) pratiPoleta(ramki[i]);
+    },
+    /* Заявката от въпросника влиза в CRM-а на ProMarketing (картон в „Звънене“), за да звъни екипът
+       веднага. Вика се веднъж, когато човекът изпрати въпросника. Обещанието връща true при запис. */
+    liid: function (danni) {
+      if (typeof w.fetch !== "function" || typeof w.Promise !== "function") return null;
+      var z = danni && typeof danni === "object" ? zayavka(danni) : null;
+      if (!z) return w.Promise.resolve(false);
+      var telo = JSON.stringify(z);
+      /* Двоен клик или второ извикване със същите данни: една заявка, същото обещание. */
+      if (izprateni[telo]) return izprateni[telo];
+      var propadna = false;
+      var obeshtanie = new w.Promise(function (gotovo) {
+        prati(telo, 0, function (stana) {
+          if (!stana) {
+            propadna = true;
+            delete izprateni[telo];
+          }
+          gotovo(stana);
+        });
+      });
+      if (!propadna) izprateni[telo] = obeshtanie;
+      return obeshtanie;
     }
   };
 

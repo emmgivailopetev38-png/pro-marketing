@@ -149,7 +149,8 @@ export function splitZaProdukt(produkt: Produkt | null | undefined): boolean {
 // ── Източникът на картона (contacts.source) ─────────────────────────────────
 const PROGRAMA_IZVORI = new Set(["konsultacia", "programa", "razgovor", "akademia"]);
 /** Същите „бизнес канали“, които досега правеха „🏢 Фирми“ в „Всички лийдове“. */
-const FIRMI_IZVORI = new Set(["meta_lead", "website_form", "site_chatbot", "voice_web", "voice_phone", "sait-obuchenie-az"]);
+/** „kampania“ — въпросникът на страницата на кампанията (lib/leads/kampania-liid.ts): какво от работата на екипа може да поеме AI. */
+const FIRMI_IZVORI = new Set(["meta_lead", "website_form", "site_chatbot", "voice_web", "voice_phone", "sait-obuchenie-az", "kampania"]);
 const NITO_IZVORI = new Set(["trading_funnel"]);
 /** Не са лийдове — личните контакти на Ивайло; попълнената фирма не ги прави „🏢“. */
 const NE_SA_LIIDOVE = new Set(["hermes", "manual"]);

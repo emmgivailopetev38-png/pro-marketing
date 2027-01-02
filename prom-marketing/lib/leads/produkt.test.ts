@@ -185,7 +185,7 @@ describe("продуктът на лийда", () => {
     for (const s of ["konsultacia", "programa", "razgovor", "akademia", "uebinar-pokazhi-ne-prodavai", "uebinar"]) {
       expect(za({ source: s }), s).toBe("programa");
     }
-    for (const s of ["meta_lead", "website_form", "site_chatbot", "voice_web", "voice_phone", "sait-obuchenie-az"]) {
+    for (const s of ["meta_lead", "website_form", "site_chatbot", "voice_web", "voice_phone", "sait-obuchenie-az", "kampania"]) {
       expect(za({ source: s }), s).toBe("ai_avtomatizacii");
     }
     expect(za({ source: "trading_funnel" })).toBeNull();

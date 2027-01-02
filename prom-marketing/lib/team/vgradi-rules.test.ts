@@ -126,7 +126,11 @@ describe("public/vgradi/kalendar.js: скриптът, който маркети
   });
   it("чист е като обикновен скрипт: без import, без бисквитки, без чужди адреси", () => {
     expect(() => new Function(skript)).not.toThrow();
-    expect(skript).not.toMatch(/\bimport\b|document\.cookie|localStorage|fetch\(|XMLHttpRequest|eval\(/);
+    expect(skript).not.toMatch(/\bimport\b|document\.cookie|localStorage|XMLHttpRequest|eval\(/);
+    // Една-единствена заявка, и тя към promarketing.pw: въпросникът към CRM-а (PMKalendar.liid, 02.01.2027).
+    expect(skript.match(/fetch\(/g)).toHaveLength(1);
+    expect(skript).toContain('w.fetch(SAIT + "/api/kampania/liid"');
+    expect(skript).toContain('credentials: "omit"');
     const adresi = skript.match(/https?:\/\/[a-z0-9.-]+/gi) ?? [];
     expect([...new Set(adresi)]).toEqual(["https://promarketing.pw"]);
   });

@@ -2,6 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { AFILIAT_IZVOR, AFILIAT_TEST_IZVOR } from "@/lib/leads/afiliat";
 import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
+import { KAMPANIA_IZVOR } from "./kampania-rules";
 import { listActiveMembers } from "./repository";
 import { intakePool, leadOwner, nextInRotation, rotationPool } from "./routing-rules";
 import type { TeamMember } from "./types";
@@ -82,7 +83,8 @@ async function splitToIvailo(contactId: string): Promise<boolean> {
     const sb = createServiceClient();
     const [{ count: routed }, { count: mine }] = await Promise.all([
       // Вписаните на ръка от екипа („➕ Нов лийд“) и от афилиейтите не са от рекламата — не броят в 50/50.
-      sb.from("contacts").select("id", { count: "exact", head: true }).gte("routed_at", SPLIT_FROM).not("source", "in", `(${RUCHEN_IZVOR},${AFILIAT_IZVOR},${AFILIAT_TEST_IZVOR})`),
+      // И лийдовете от страницата на кампанията (02.01.2027): те са изцяло за екипа и не бива да местят дела на Ивайло.
+      sb.from("contacts").select("id", { count: "exact", head: true }).gte("routed_at", SPLIT_FROM).not("source", "in", `(${RUCHEN_IZVOR},${AFILIAT_IZVOR},${AFILIAT_TEST_IZVOR},${KAMPANIA_IZVOR})`),
       sb
         .from("contact_activities")
         .select("id", { count: "exact", head: true })
