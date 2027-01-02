@@ -31,7 +31,7 @@ export function Krai({ danni, otnachalo, kartina }: { danni: Pick<DemoDanni, "kr
               </a>
             ) : null}
             <a className={`${o.btn} ${o.btnKrai}`} href={viberPreprati(preprati.tekst, preprati.url)}>
-              {n.preprati}
+              {preprati.nadpis ?? n.preprati}
             </a>
             <button type="button" className={`${o.btn} ${o.btnKrai}`} onClick={otnachalo}>
               {n.otnachalo}

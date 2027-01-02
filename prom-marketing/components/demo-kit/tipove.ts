@@ -86,7 +86,7 @@ export type DemoDanni = {
   vaprosi: { v: string; o: string }[];
   krai: { zaglavie: string; sledvashta: string };
   /** Готовият текст за „Препрати на съдружника“; линкът се добавя сам. */
-  preprati: { tekst: string; url: string };
+  preprati: { tekst: string; url: string; /** Друг надпис на бутона, когато „съдружника“ не пасва. */ nadpis?: string };
   /** „Клиентите, имената и числата са примерни. В системата влизат твоите.“ */
   primerno: string;
   /** Свои заглавия на секциите, ако вградените не пасват. */

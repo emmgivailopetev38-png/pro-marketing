@@ -390,6 +390,15 @@ export const DEMO_REGISTAR: readonly DemoZapis[] = [
     data: "2026-12-18",
     lichno: true,
   },
+  {
+    path: "/demo/magazin/prestizh",
+    contactId: "a8d6ccd9-ae7b-4eaf-86d8-0fea02b30e5b",
+    ime: "Емо Симеонов · Престиж",
+    tema: "Сайт + приложение + система за целия магазин (камери, промоции)",
+    targovec: "Ивайло",
+    data: "2027-01-02",
+    lichno: true,
+  },
 ];
 
 /** „/demo/a/b/?k=1“ → „/demo/a/b“. */

@@ -1,0 +1,106 @@
+/* Само собственото. Двата свои цвята са табелката от рафта (жълто) и разликата (червено), всичко друго е от темата. */
+
+.promo, .menyu {--zhalto:#ffd62e; --mastilo:#1c1a0d}
+.promo {display:grid; gap:10px}
+.menyu {margin-top:16px}
+.forma {display:grid; gap:10px; align-content:start}
+.poleta {display:grid; grid-template-columns:1.5fr 1fr; gap:8px}
+.poleta label {display:grid; gap:4px; min-width:0; font-size:15px}
+.poleta :is(select, input) {width:100%; min-height:50px; padding:6px 10px; font:inherit; font-size:17px; font-weight:700; color:var(--t); border:1.5px solid var(--lin2); border-radius:var(--rm); background:var(--kart)}
+.pomosht, .zle {font-size:15px; color:var(--t2)}
+.zle {color:#b3261e; font-weight:700}
+.pusnata button {white-space:nowrap}
+.pusnata {display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px}
+
+.mesta {display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start}
+.sait {min-width:0; border:1.5px solid var(--lin2); border-radius:10px; overflow:hidden; background:var(--kart)}
+.saitLenta {display:flex; align-items:center; gap:6px; min-height:32px; padding:4px 8px; background:var(--fon2); font-size:13px; line-height:1.2; color:var(--t2)}
+.saitLenta i {flex:none; width:8px; height:8px; border-radius:50%; background:var(--lin2)}
+.prilozhenie {min-width:0}
+.vatre {display:grid; gap:7px; padding:8px}
+.redove {display:grid; font-size:14px}
+.redove li {display:flex; justify-content:space-between; gap:6px; padding:4px 0; border-top:1px solid var(--lin); color:var(--t2)}
+.redove li b {white-space:nowrap}
+.zagl {display:block; font-size:15px; margin-bottom:4px}
+
+.tabelka {display:grid; padding:7px 9px; border-radius:5px; background:var(--zhalto); color:var(--mastilo); line-height:1.2; transform:rotate(-1.2deg); animation:zakachi .5s cubic-bezier(.2,1.5,.4,1)}
+.tabelka strong {font-family:var(--kit-display), sans-serif; font-size:27px; line-height:1.1}
+.tabIme {font-size:14px; font-weight:700}
+.tabDrebno {font-size:13px}
+@keyframes zakachi {from {opacity:0; transform:translateY(-24px) rotate(6deg)} to {opacity:1; transform:rotate(-1.2deg)}}
+.izvestie {padding:6px 8px; border-radius:10px; background:var(--akS); font-size:13px; line-height:1.3; animation:padni .4s ease-out}
+.izliza {animation:padni .4s ease-out}
+@keyframes padni {from {opacity:0; transform:translateY(-12px)} to {opacity:1; transform:none}}
+
+.sistema {display:grid; gap:7px; padding:10px 12px; border:1px solid var(--akM); border-radius:var(--rm); background:var(--kart); font-size:15px; line-height:1.4; animation:padni .4s ease-out}
+.red {color:var(--t2)}
+.odobreno {min-height:48px; display:grid; place-items:center; border-radius:var(--rm); background:var(--okS); color:var(--ok); font-size:16px; font-weight:800}
+.yastiya {display:grid}
+.yastiya li {display:flex; justify-content:space-between; padding:9px 2px; border-bottom:1px solid var(--lin)}
+
+.kolona {display:grid; gap:14px; min-width:0}
+.sega {min-height:96px; display:grid; align-items:center; padding:12px 14px; border-radius:var(--r); background:var(--rl); color:var(--rlt); font-size:16px; line-height:1.4}
+.sega > div {display:flex; align-items:center; gap:12px; animation:padni .35s ease-out}
+.segaIkona {flex:none; font-size:34px; line-height:1}
+.sega b {display:block; font-size:15px}
+.priemane {width:100%; margin-bottom:10px; border-collapse:collapse; font-size:15px; line-height:1.3}
+.priemane th {padding:4px 6px; text-align:left; font-size:14px; color:var(--t3)}
+.priemane td {padding:9px 6px; border-top:1px solid var(--lin); transition:background-color .4s}
+.priemane [data-cherveno] td {background:#fbdcd8; color:#8f1d16; font-weight:700}
+.izvod {padding:9px 11px; border-left:4px solid #b3261e; background:#fbdcd8; color:#8f1d16; font-size:15px}
+
+.kameri {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.plochka {min-width:0; padding:10px; border:1px solid var(--lin); border-radius:var(--rm); background:var(--kart)}
+.plochka h4 {font-size:16px}
+.plochka svg {display:block; width:100%; margin:6px 0; border-radius:6px; background:var(--fon)}
+.plochka p {font-size:14px; line-height:1.3; color:var(--t2)}
+.plochka strong {display:block; font-family:var(--kit-display), sans-serif; font-size:20px; line-height:1.2; color:var(--t)}
+.plochka[data-vnimanie] {border-color:var(--vn); background:var(--vnS)}
+.raft {fill:var(--lin)}
+.kasa {fill:var(--lin2)}
+.zatvoreno {fill:none; stroke:var(--lin2); stroke-width:1.5; stroke-dasharray:4 3}
+.hora {fill:var(--ak)}
+.zona {fill:var(--zhalto, #ffe98a)}
+.yasno {margin:12px 0; font-size:16px; font-weight:700}
+
+.pat {display:grid; margin-bottom:16px}
+.pat li {display:grid}
+.pat li > div {padding:12px 14px; border:1.5px solid var(--lin2); border-radius:var(--rm); background:var(--kart); font-size:15px; line-height:1.4}
+.pat li:nth-child(2) > div {border-color:var(--akM); background:var(--akS)}
+.pat li b {font-size:17px}
+.pat em {justify-self:center; padding:5px 0; font-style:normal; font-size:15px; font-weight:700; color:var(--akM)}
+.pat em::after {content:" ↓"}
+.prava {display:grid; margin-top:10px; padding:4px 14px; border:1px solid var(--lin); border-radius:var(--r); background:var(--kart)}
+.prava li {display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:16px; color:var(--t3)}
+.prava li + li {border-top:1px solid var(--lin)}
+.prava li:not([data-da]) span {text-decoration:line-through}
+.prava [data-da] {color:var(--t); font-weight:700}
+.prava [data-da] b {color:var(--ok)}
+
+@media (max-width:899px) {
+  .prilozhenie > div {border-width:4px; border-radius:18px}
+  .prilozhenie > div > div:first-child {padding:2px 8px}
+  .vatre {padding:6px}
+  .saitLenta {padding:4px 6px; font-size:12px}
+  .saitLenta i, .tabelka ~ .redove, .prilozhenie s {display:none}
+  .tabelka {padding:5px 7px}
+  .tabIme {font-size:13px; letter-spacing:-.02em}
+  .prilozhenie .tabelka strong {font-size:21px}
+  .prilozhenie > div > div:first-child > [aria-hidden] {display:none}
+}
+@media (min-width:900px) {
+  .promo {grid-template-columns:360px minmax(0, 1fr); gap:16px 24px; align-items:start}
+  .mesta {grid-column:2; grid-row:1 / span 3; grid-template-columns:1.25fr 1fr; gap:18px}
+  .sistema {padding:16px 18px; gap:12px; font-size:16px}
+  .vatre {padding:16px; gap:12px}
+  .redove, .izvestie, .tabDrebno {font-size:15px}
+  .tabelka {padding:12px 16px}
+  .tabelka strong {font-size:46px}
+  .tabIme {font-size:18px}
+  .kameri {grid-template-columns:repeat(4, 1fr); gap:12px}
+  .pat {grid-template-columns:1.3fr 1.3fr .95fr; margin-bottom:22px}
+  .pat li {grid-template-columns:minmax(0, 1fr) auto; align-items:center}
+  .pat li > div {align-self:stretch}
+  .pat em {max-width:112px; padding:0 10px; text-align:center}
+  .pat em::after {content:" →"}
+}
