@@ -23,7 +23,7 @@ const I = {
   drugo: { kluch: "drugo", ime: "Друго", cvyat: "--iz-drugo" },
 } satisfies Record<string, Izvor>;
 
-const SAIT = new Set(["website_form", "booking_site", "site_chatbot", "konsultacia"]);
+const SAIT = new Set(["website_form", "booking_site", "site_chatbot", "konsultacia", "kampania"]);
 const AKADEMIA = new Set(["akademia", "programa", "tombola_uebinar"]);
 
 /**
@@ -59,6 +59,7 @@ const PODROBNO: Record<string, string> = {
   afiliat_test: "Афилиейт (проба)",
   oferta: "Линк към оферта",
   presentation: "Презентация",
+  kampania: "Въпросникът на кампанията",
 };
 export const podrobnoIme = (source: string): string => PODROBNO[source] ?? source;
 

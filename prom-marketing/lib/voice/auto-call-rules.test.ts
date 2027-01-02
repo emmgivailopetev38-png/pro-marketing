@@ -18,7 +18,7 @@ import { BEZ_AI_SAGLASIE, SPRYANA_PROGRAMA, SREShTA_IMA, TARSI_BEZPLATNO,
   type AcContact,
   type AcOptions,
 } from "./auto-call-rules";
-import { BOOKING_BEZ_CHASOVE, CHAT_LIID, IZHOD_LIID, PREZENTACIA_LIID } from "@/lib/leads/zvani-chovek";
+import { BOOKING_BEZ_CHASOVE, CHAT_LIID, IZHOD_LIID, KAMPANIA_LIID, PREZENTACIA_LIID } from "@/lib/leads/zvani-chovek";
 import { RUCHEN_IZVOR } from "@/lib/leads/ruchen";
 
 const ELI = "agent_eli";
@@ -459,6 +459,11 @@ describe("форми без съгласие за AI обаждане (24.12.202
     for (const m of [PREZENTACIA_LIID + " · има фирма", PREZENTACIA_LIID + " · без фирма, иска AI обучение"]) {
       expect(decide(contact(), [forma(m)], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
     }
+  });
+  it("въпросникът на страницата на кампанията: звъни екипът, Ели не звъни", () => {
+    expect(decide(contact({ source: "kampania" }), [forma(KAMPANIA_LIID + " · vsl · automation.ivailopetev.com/")], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
+    // и когато картонът е от по-стара реклама, а въпросникът е последната му заявка
+    expect(decide(contact(), [lead("2026-10-27T07:30:00Z"), forma(KAMPANIA_LIID + " · без етикет")], false, NOW, opts)).toEqual({ skip: BEZ_AI_SAGLASIE });
   });
   it("и когато после не се е явил на среща", () => {
     const noshow = act("note", "2026-10-28T08:00:00Z", { metadata: { kind: "noshow" } });

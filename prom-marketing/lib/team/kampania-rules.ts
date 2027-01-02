@@ -46,15 +46,16 @@ const SAMOTEN_SUROGAT = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])
 
 /**
  * Стойност от адреса: без управляващи знаци и ъглови скоби, едно разстояние, до 80 знака.
- * Реже се по цели знаци, за да не остане половин емоджи накрая.
+ * Реже се по цели знаци, за да не остане половин емоджи накрая. Ползва я и лийдът от
+ * въпросника (lib/leads/kampania-liid.ts), където някои полета са по-дълги: затова `max`.
  */
-function chista(v: string | null | undefined): string | null {
+export function chista(v: string | null | undefined, max: number = MAX_DALZHINA): string | null {
   const s = (v ?? "")
     .replace(SAMOTEN_SUROGAT, "")
     .replace(/[\u0000-\u001f\u007f<>]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return [...s].slice(0, MAX_DALZHINA).join("").trim() || null;
+  return [...s].slice(0, max).join("").trim() || null;
 }
 
 function adres(sourceUrl: string | null | undefined): URL | null {

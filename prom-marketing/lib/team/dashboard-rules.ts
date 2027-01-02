@@ -312,7 +312,7 @@ export function parseGrupirane(v: Param, dni: number): DashGrupirane {
 
 // ── Произходът ──────────────────────────────────────────────────────────────
 
-const SAIT_IZVORI = new Set(["website_form", "booking_site", "cal_booking", "konsultacia", "programa", "akademia", "site_chatbot"]);
+const SAIT_IZVORI = new Set(["website_form", "booking_site", "cal_booking", "konsultacia", "programa", "akademia", "site_chatbot", "kampania"]);
 
 /** contacts.source → откъде е дошъл човекът (за „Идват ли на срещите“ по произход). */
 export function proizhodOtIzvor(source: string | null | undefined): DashProizhod {

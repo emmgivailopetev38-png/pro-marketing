@@ -85,7 +85,7 @@ describe("лийдовете на екипа — Meta, записаните от
     }
   });
   it("Meta формите, Meta → нашата страница, записаните за среща от сайта, вписаните от екипа и уебинарът са за екипа", () => {
-    for (const s of ["meta_lead", "konsultacia", "programa", "booking_site", "cal_booking", "ekip_ruchno", "cold_call", "webinar", " meta_lead ", "uebinar-dopalnitelen-dohod-dekemvri"]) {
+    for (const s of ["meta_lead", "konsultacia", "programa", "booking_site", "cal_booking", "ekip_ruchno", "cold_call", "webinar", " meta_lead ", "uebinar-dopalnitelen-dohod-dekemvri", "kampania"]) {
       expect(iztochnikZaEkipa(s)).toBe(true);
     }
   });

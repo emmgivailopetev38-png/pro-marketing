@@ -43,7 +43,9 @@ export type KartonViewer = { kind: "owner" } | { kind: "member"; pari: boolean }
  *  · booking_site/cal_booking — записал се сам за среща от сайта;
  *  · ekip_ruchno/cold_call — вписан от екипа или от студеното му звънене;
  *  · afiliat — препоръчан от афилиейт в профила му /afiliat (22.12.2026); afiliat_test не е;
- *  · uebinar…/webinar — записванията от рекламите за уебинара.
+ *  · uebinar…/webinar — записванията от рекламите за уебинара;
+ *  · kampania — попълнил е въпросника на страницата на кампанията (02.01.2027, lib/leads/kampania-liid.ts):
+ *    Meta реклама → страницата на маркетинга → въпросникът; звъни се веднага.
  * Картон с друг източник все пак е на екипа само по изключенията в za-ekipa-rules.ts.
  */
 export const IZTOCHNICI_ZA_EKIPA: readonly string[] = [
@@ -56,6 +58,7 @@ export const IZTOCHNICI_ZA_EKIPA: readonly string[] = [
   "cold_call",
   "afiliat",
   "webinar",
+  "kampania",
 ];
 const ZA_EKIPA_SET: ReadonlySet<string> = new Set(IZTOCHNICI_ZA_EKIPA);
 

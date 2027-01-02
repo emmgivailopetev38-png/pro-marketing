@@ -190,3 +190,101 @@ describe("kalendar.js, изпълнен на чужда страница", () =>
     expect(new URL(ramka()!.src).origin).toBe("http://localhost:3461");
   });
 });
+
+describe("kalendar.js · PMKalendar.liid: заявката от въпросника към CRM-а", () => {
+  type SLiid = PM & { liid: (d: unknown) => Promise<boolean> | null };
+  const liid = (d: unknown) => (pm() as SLiid).liid(d);
+  const fetchMock = vi.fn();
+  const telo = (n = 0) => JSON.parse(String((fetchMock.mock.calls[n][1] as RequestInit).body)) as Record<string, unknown>;
+  /** Обектът на въпросника, както го праща страницата на маркетинга. */
+  const VAPROSNIK = { name: " Иван Петров ", phone: "+359 88 123 4567", email: "ivan@firma.bg", company: "firma.bg", task: "Оферти", team: "4–10 души", website: "", session_id: "s-123", utm_content: "Видео 1" };
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  it("праща веднъж към promarketing.pw с нашите имена; отговорите са останалите къси полета", async () => {
+    pusni();
+    await expect(liid(VAPROSNIK)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [adres, opcii] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(adres).toBe(`${SAIT}/api/kampania/liid`);
+    expect(opcii).toMatchObject({ method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, credentials: "omit" });
+    expect(telo()).toEqual({
+      ime: "Иван Петров",
+      telefon: "+359 88 123 4567",
+      imeil: "ivan@firma.bg",
+      firma: "firma.bg",
+      ot: "vsl",
+      utm_source: "facebook",
+      utm_campaign: "VSL Cold",
+      utm_content: "Видео 1",
+      fbclid: "IwAR1abcDEF23",
+      stranica: "localhost/stranica",
+      otgovori: { task: "Оферти", team: "4–10 души" },
+    });
+  });
+  it("нашите имена и готов обект с отговори; ot от заявката печели пред кутията; пробата и скритото поле минават", async () => {
+    pusni();
+    await liid({ ime: "Мария", telefon: "0888123456", ot: "banner-2", otgovori: { budget: "до 500" }, task: "не влиза", is_test: true, website: "spam" });
+    expect(telo()).toMatchObject({ ime: "Мария", telefon: "0888123456", ot: "banner-2", otgovori: { budget: "до 500" }, test: true, website: "spam" });
+    expect(telo()).not.toHaveProperty("imeil");
+    await liid({ name: "Петър", phone: "0888123456", test: true });
+    expect(telo(1)).toMatchObject({ ime: "Петър", test: true, otgovori: {} });
+  });
+  it("без име или телефон, или с глупост вместо обект, не праща нищо", async () => {
+    pusni();
+    for (const d of [null, "текст", {}, { name: "Иван" }, { phone: "0888123456" }, { name: "  ", phone: "0888123456" }]) {
+      await expect(liid(d)).resolves.toBe(false);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("дългите полета се режат, числата и обектите не са отговори, отговорите са до 12", async () => {
+    pusni();
+    const mnogo = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`v${i}`, `о${i}`]));
+    await liid({ ...mnogo, name: "И".repeat(300), phone: "0888123456", broi: 5, vlozhen: { a: 1 }, dalgo: "д".repeat(900) });
+    const t = telo();
+    expect(String(t.ime)).toHaveLength(120);
+    expect(Object.keys(t.otgovori as object)).toHaveLength(12);
+    expect(t.otgovori).not.toHaveProperty("broi");
+    expect(t.otgovori).not.toHaveProperty("vlozhen");
+  });
+  it("грешка на сървъра или в мрежата: още два опита с пауза; отказана заявка не се повтаря", async () => {
+    vi.useFakeTimers();
+    pusni();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 503 }).mockRejectedValueOnce(new Error("мрежа")).mockResolvedValueOnce({ ok: true, status: 200 });
+    const uspeh = liid(VAPROSNIK);
+    await vi.advanceTimersByTimeAsync(6000);
+    await expect(uspeh).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(telo(2)).toEqual(telo(0));
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    const neuspeh = liid(VAPROSNIK);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(neuspeh).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: false, status: 400 });
+    const otkazana = liid(VAPROSNIK);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(otkazana).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it("без fetch в браузъра не хвърля", () => {
+    vi.stubGlobal("fetch", undefined);
+    pusni();
+    expect(liid(VAPROSNIK)).toBeNull();
+  });
+  it("не пипа календара: рамка не се прави заради заявката", async () => {
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    pusni();
+    await liid(VAPROSNIK);
+    expect(ramka()).toBeNull();
+  });
+});
