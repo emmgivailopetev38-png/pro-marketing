@@ -117,7 +117,10 @@ export function RazgovorPicker({
     const fokus = { forma: imeRef, chasove: chasoveRef, gotovo: gotovoRef }[kam.kade].current;
     const kadar = { forma: formaRef.current, chasove: chasoveRef.current, gotovo: gotovoRef.current?.parentElement }[kam.kade];
     fokus?.focus({ preventScroll: true });
-    kadar?.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
+    // В рамка на чужда страница скролът е работа на страницата отвън (onKadar): scrollIntoView тук
+    // излиза от рамката и я мести втори път, срещу скрипта за вграждане.
+    const vRamka = !!onKadar && window.parent !== window;
+    if (!vRamka) kadar?.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
     if (kadar) onKadar?.(kadar);
   }, [kam, onKadar]);
 

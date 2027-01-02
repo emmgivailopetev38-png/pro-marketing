@@ -140,6 +140,19 @@ describe("/kampania/vgradi: календарът в рамка на чужда �
     expect(screen.getByRole("form", { name: "Остави телефон" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "0877 399 963" })).toHaveAttribute("href", "tel:+359877399963");
   });
+  it("в рамка не скролира сам: това прави страницата отвън; отворен направо, скролира както /kampania", async () => {
+    const skrol = vi.mocked(Element.prototype.scrollIntoView);
+    skrol.mockClear();
+    const { unmount } = render(await Vgraden());
+    fireEvent.click(screen.getByRole("button", { name: "14:00" }));
+    expect(skrol).not.toHaveBeenCalled();
+    expect(kazano(VGRADI.pokazhi)).not.toHaveLength(0);
+    unmount();
+    vi.stubGlobal("parent", window);
+    render(await Vgraden());
+    fireEvent.click(screen.getByRole("button", { name: "14:00" }));
+    expect(skrol).toHaveBeenCalled();
+  });
   it("отворен направо (не в рамка) не праща нищо навън", async () => {
     vi.stubGlobal("parent", window);
     render(await Vgraden());
