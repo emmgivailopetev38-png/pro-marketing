@@ -13,6 +13,13 @@ import { IZHOD_LABEL, IZHOD_TON, izhodNaSreshta, type ChipTon, type Izhod } from
 
 export const KAMPANIA_PAT = "/kampania";
 
+/**
+ * Същият календар за вграждане в чужда страница (02.01.2027, Неджми: „календара не можем да го
+ * вградим директно на страницата, можеш ли да ми изпратиш embed код“). Зарежда го скриптът
+ * public/vgradi/kalendar.js, който пренася в адреса му ot, utm_* и fbclid от страницата с видеото.
+ */
+export const KAMPANIA_VGRADEN_PAT = "/kampania/vgradi";
+
 /** Ключът в bookings.raw_payload. Пази се при повторен запис на срещата (PAZENI_KLYUCHOVE). */
 export const KAMPANIA_KEY = "kampania";
 
@@ -26,6 +33,10 @@ export interface KampaniaSleda {
   utm: Partial<Record<UtmPole, string>>;
   /** адресът носи fbclid: човекът е кликнал реклама или пост във Facebook/Instagram */
   fbclid: boolean;
+  /** записът е от календара, вграден в чужда страница (/kampania/vgradi) */
+  vgraden?: true;
+  /** страницата, в която е вграден: „ivaylo-vsl.vercel.app/“; подава я скриптът за вграждане */
+  stranica?: string;
 }
 
 const MAX_DALZHINA = 80;
@@ -54,24 +65,52 @@ function adres(sourceUrl: string | null | undefined): URL | null {
   }
 }
 
-/** Записът идва ли от календара на кампанията (по пътя на страницата). */
+/** Коя от двете страници на календара е адресът: самата /kampania или вградената. null = друга страница. */
+function vidStranica(u: URL | null): "stranica" | "vgraden" | null {
+  const pat = u?.pathname.replace(/\/+$/, "");
+  return pat === KAMPANIA_PAT ? "stranica" : pat === KAMPANIA_VGRADEN_PAT ? "vgraden" : null;
+}
+
+/** Записът идва ли от календара на кампанията (по пътя на страницата), вграден или не. */
 export function otKampania(sourceUrl: string | null | undefined): boolean {
-  return adres(sourceUrl)?.pathname.replace(/\/+$/, "") === KAMPANIA_PAT;
+  return vidStranica(adres(sourceUrl)) !== null;
 }
 
 /**
- * Следата от адреса на страницата. null = записът не е от /kampania.
- * От /kampania следа има винаги, и когато линкът е гол: тогава е „без етикет“.
+ * Следата от адреса на страницата. null = записът не е от календара на кампанията.
+ * От него следа има винаги, и когато линкът е гол: тогава е „без етикет“.
  */
 export function kampaniaOtAdres(sourceUrl: string | null | undefined): KampaniaSleda | null {
   const u = adres(sourceUrl);
-  if (!u || u.pathname.replace(/\/+$/, "") !== KAMPANIA_PAT) return null;
+  const vid = vidStranica(u);
+  if (!u || !vid) return null;
   const utm: KampaniaSleda["utm"] = {};
   for (const k of UTM_POLETA) {
     const v = chista(u.searchParams.get(k));
     if (v) utm[k] = v;
   }
-  return { ot: chista(u.searchParams.get("ot")), utm, fbclid: !!u.searchParams.get("fbclid")?.trim() };
+  const sleda: KampaniaSleda = { ot: chista(u.searchParams.get("ot")), utm, fbclid: !!u.searchParams.get("fbclid")?.trim() };
+  if (vid === "vgraden") {
+    sleda.vgraden = true;
+    const stranica = chista(u.searchParams.get("str"));
+    if (stranica) sleda.stranica = stranica;
+  }
+  return sleda;
+}
+
+/** Знаците, от които се състои fbclid; всичко друго в параметъра не е от Meta. */
+const FBCLID = /^[A-Za-z0-9_-]{8,500}$/;
+
+/**
+ * `_fbc` за Meta, когато бисквитката липсва. Вграденият календар е в чужда страница и браузърът
+ * не му дава бисквитките на Meta; кликът от рекламата идва само като fbclid в адреса. Форматът е
+ * на Meta: fb.1.<кога, в милисекунди>.<fbclid>. Важи само за вградения календар.
+ */
+export function fbcOtAdres(sourceUrl: string | null | undefined, sega: number): string | null {
+  const u = adres(sourceUrl);
+  if (!u || vidStranica(u) !== "vgraden") return null;
+  const fbclid = u.searchParams.get("fbclid")?.trim() ?? "";
+  return FBCLID.test(fbclid) ? `fb.1.${Math.trunc(sega)}.${fbclid}` : null;
 }
 
 /** Следата, прочетена обратно от raw_payload (писана от нас, но пак се чете внимателно). */
@@ -85,7 +124,11 @@ export function kampaniaOtRaw(raw: unknown): KampaniaSleda | null {
     const v = chista(typeof utmRaw[p] === "string" ? (utmRaw[p] as string) : null);
     if (v) utm[p] = v;
   }
-  return { ot: chista(typeof o.ot === "string" ? o.ot : null), utm, fbclid: o.fbclid === true };
+  const sleda: KampaniaSleda = { ot: chista(typeof o.ot === "string" ? o.ot : null), utm, fbclid: o.fbclid === true };
+  if (o.vgraden === true) sleda.vgraden = true;
+  const stranica = chista(typeof o.stranica === "string" ? o.stranica : null);
+  if (stranica) sleda.stranica = stranica;
+  return sleda;
 }
 
 /**
@@ -130,6 +173,7 @@ export function kampaniaEtiket(s: KampaniaSleda): string {
 export function kampaniaPodrobno(s: KampaniaSleda): string {
   const chasti = UTM_POLETA.filter((k) => s.utm[k]).map((k) => `${k.slice(4)}: ${s.utm[k]}`);
   if (s.fbclid) chasti.push("клик от Facebook/Instagram");
+  if (s.vgraden) chasti.push(s.stranica ? `вграден в ${s.stranica}` : "вграден календар");
   return chasti.join(" · ");
 }
 

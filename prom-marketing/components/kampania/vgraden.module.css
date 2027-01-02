@@ -1,0 +1,4 @@
+/* Календарът в рамка на чужда страница (/kampania/vgradi). Обвивката на вътрешните страници
+   държи цял екран височина; тук височината е тази на календара, защото рамката се мери по нея. */
+:global(.pm-zeleno.pm-vatreshna).obvivka { min-height: 0; background: #fff; }
+.koren { display: flow-root; }

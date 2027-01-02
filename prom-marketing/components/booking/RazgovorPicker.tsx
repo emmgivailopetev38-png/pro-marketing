@@ -38,7 +38,9 @@ export function RazgovorPicker({
   za = null,
   greshka = false,
   dumi,
+  popalni,
   onZapisan,
+  onKadar,
 }: {
   closers: PickerCloser[];
   /** Официалното име на консултацията. Без него — „с <консултанта> от екипа“. */
@@ -57,8 +59,15 @@ export function RazgovorPicker({
   greshka?: boolean;
   /** само при `nov`: думите за страница, на която идват и хора без фирма (/prezentacia) */
   dumi?: DumiBooking;
+  /**
+   * само при `nov`: вече известното за човека (вграденият календар го получава от формата на
+   * страницата с видеото). Стои в полето, докато човекът не го пипне; написаното от него печели.
+   */
+  popalni?: Partial<Poleta> | null;
   /** вика се след успешен запис */
-  onZapisan?: () => void;
+  onZapisan?: (zapis: { bookingId: string; slot: string }) => void;
+  /** само при `nov`: кое идва в кадър (формата, часовете, потвърждението). Подавай постоянна функция. */
+  onKadar?: (kadar: HTMLElement) => void;
 }) {
   const t = ti ? TEXT.ti : TEXT.vie;
   const v = svetla ? VID.svetal : VID.tamen;
@@ -87,6 +96,12 @@ export function RazgovorPicker({
 
   // Само при `nov`: написаното живее тук, за да не се губи при смяна на деня или при зает час.
   const [poleta, setPoleta] = useState<Poleta>(PRAZNI_POLETA);
+  const [pipnati, setPipnati] = useState<ReadonlySet<keyof Poleta>>(new Set());
+  // Каквото се вижда във формата: написаното от човека, иначе подаденото отвън.
+  const pokazani = useMemo<Poleta>(() => {
+    const ot = (ime: keyof Poleta) => (pipnati.has(ime) ? poleta[ime] : popalni?.[ime] || poleta[ime]);
+    return { name: ot("name"), phone: ot("phone"), email: ot("email"), business: ot("business") };
+  }, [poleta, pipnati, popalni]);
   const [kam, setKam] = useState<{ kade: "forma" | "chasove" | "gotovo" } | null>(null);
   const zapochnata = useRef(false);
   const formaRef = useRef<HTMLFormElement>(null);
@@ -102,8 +117,12 @@ export function RazgovorPicker({
     const fokus = { forma: imeRef, chasove: chasoveRef, gotovo: gotovoRef }[kam.kade].current;
     const kadar = { forma: formaRef.current, chasove: chasoveRef.current, gotovo: gotovoRef.current?.parentElement }[kam.kade];
     fokus?.focus({ preventScroll: true });
-    kadar?.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
-  }, [kam]);
+    // В рамка на чужда страница скролът е работа на страницата отвън (onKadar): scrollIntoView тук
+    // излиза от рамката и я мести втори път, срещу скрипта за вграждане.
+    const vRamka = !!onKadar && window.parent !== window;
+    if (!vRamka) kadar?.scrollIntoView({ behavior: tiho ? "instant" : "smooth", block: "start" });
+    if (kadar) onKadar?.(kadar);
+  }, [kam, onKadar]);
 
   function izberiChas(izbran: string, otkade: "reshetka" | "nai_blizak") {
     setSlot(izbran);
@@ -115,7 +134,7 @@ export function RazgovorPicker({
       chas: izbran.slice(11, 16),
     });
     // Името на фирмата, написано в демото на началната (само в тази сесия на браузъра).
-    if (!poleta.business && !zapochnata.current) {
+    if (!pokazani.business && !zapochnata.current) {
       try {
         const firma = (sessionStorage.getItem(DEMO_FIRMA_KLUCH) ?? "").trim().slice(0, 200);
         if (firma) setPoleta((p) => ({ ...p, business: firma }));
@@ -132,6 +151,7 @@ export function RazgovorPicker({
       track("booking_forma_zapochnata", { parvo_pole: ime });
     }
     setPoleta((p) => ({ ...p, [ime]: stoinost }));
+    setPipnati((p) => (p.has(ime) ? p : new Set(p).add(ime)));
   }
 
   if (done && nov) return <GotovoBooking slot={done.slot} meetUrl={done.meetUrl} zaglavieRef={gotovoRef} podgotovka={dumi?.podgotovka} />;
@@ -193,7 +213,7 @@ export function RazgovorPicker({
             email: String(f.get("email") ?? ""),
             phone: String(f.get("phone") ?? ""),
             website: String(f.get("website") ?? ""),
-            ...(nov ? { business: poleta.business.trim() || null, note: za ? belezhkaZa(za) : null } : {}),
+            ...(nov ? { business: pokazani.business.trim() || null, note: za ? belezhkaZa(za) : null } : {}),
             source_url: window.location.href,
           }),
         });
@@ -210,7 +230,7 @@ export function RazgovorPicker({
           // Кой води решава сървърът (балансът по седмицата) — името идва от отговора.
           setDone({ when: j.when, who: j.closer || closers.find((c) => c.id === closerId)?.name || "консултант", meetUrl: j.meetUrl, slot });
           if (nov) setKam({ kade: "gotovo" });
-          onZapisan?.();
+          onZapisan?.({ bookingId: j.bookingId, slot });
           return;
         }
         if (j && !j.ok && j.code === "taken") {
@@ -309,7 +329,7 @@ export function RazgovorPicker({
         <FormaBooking
           slot={slot}
           za={za}
-          poleta={poleta}
+          poleta={pokazani}
           onPole={smeniPole}
           onSubmit={submit}
           busy={busy}
