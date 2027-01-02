@@ -144,7 +144,17 @@
     }
   });
 
+  /* Низ, число или списък от тях → къс текст. Въпросник може да прати team: 5 или избор от няколко. */
   function kasTekst(v, max) {
+    if (typeof v === "number" && isFinite(v)) v = String(v);
+    else if (Object.prototype.toString.call(v) === "[object Array]") {
+      var chasti = [];
+      for (var i = 0; i < v.length && i < 20; i++) {
+        var c = typeof v[i] === "number" && isFinite(v[i]) ? String(v[i]) : typeof v[i] === "string" ? v[i].trim() : "";
+        if (c) chasti.push(c);
+      }
+      v = chasti.join(", ");
+    }
     return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : "";
   }
 
@@ -188,6 +198,9 @@
     if (skrito) z.website = skrito;
     return z;
   }
+
+  /* Вече пратените заявки (по съдържание): втората със същите данни не тръгва пак. */
+  var izprateni = {};
 
   /* Праща заявката; при грешка в мрежата или на сървъра опитва още два пъти. Не хвърля. */
   function prati(telo, opit, gotovo) {
@@ -244,11 +257,23 @@
        веднага. Вика се веднъж, когато човекът изпрати въпросника. Обещанието връща true при запис. */
     liid: function (danni) {
       if (typeof w.fetch !== "function" || typeof w.Promise !== "function") return null;
-      return new w.Promise(function (gotovo) {
-        var z = danni && typeof danni === "object" ? zayavka(danni) : null;
-        if (!z) return gotovo(false);
-        prati(JSON.stringify(z), 0, gotovo);
+      var z = danni && typeof danni === "object" ? zayavka(danni) : null;
+      if (!z) return w.Promise.resolve(false);
+      var telo = JSON.stringify(z);
+      /* Двоен клик или второ извикване със същите данни: една заявка, същото обещание. */
+      if (izprateni[telo]) return izprateni[telo];
+      var propadna = false;
+      var obeshtanie = new w.Promise(function (gotovo) {
+        prati(telo, 0, function (stana) {
+          if (!stana) {
+            propadna = true;
+            delete izprateni[telo];
+          }
+          gotovo(stana);
+        });
       });
+      if (!propadna) izprateni[telo] = obeshtanie;
+      return obeshtanie;
     }
   };
 

@@ -241,7 +241,30 @@ describe("kalendar.js · PMKalendar.liid: заявката от въпросни
     }
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("дългите полета се режат, числата и обектите не са отговори, отговорите са до 12", async () => {
+  it("двоен клик: второто извикване със същите данни връща същото обещание, без втора заявка", async () => {
+    pusni();
+    const parvo = liid(VAPROSNIK);
+    const vtoro = liid({ ...VAPROSNIK });
+    expect(vtoro).toBe(parvo);
+    await expect(parvo).resolves.toBe(true);
+    expect(liid(VAPROSNIK)).toBe(parvo);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it("неуспешната заявка не се помни: следващото извикване опитва пак", async () => {
+    pusni();
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 400 });
+    await expect(liid(VAPROSNIK)).resolves.toBe(false);
+    await expect(liid(VAPROSNIK)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it("числата и изборът от няколко стават текст; обектите, празните списъци и да/не не са отговори", async () => {
+    pusni();
+    await liid({ name: "Иван", phone: 359888123456, team: 5, task: ["Оферти", " Имейли ", 3, null, { a: 1 }], prazno: [], vlozhen: { a: 1 }, da: true });
+    const t = telo();
+    expect(t).toMatchObject({ ime: "Иван", telefon: "359888123456" });
+    expect(t.otgovori).toEqual({ team: "5", task: "Оферти, Имейли, 3" });
+  });
+  it("дългите полета се режат, обектите не са отговори, отговорите са до 12", async () => {
     pusni();
     const mnogo = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`v${i}`, `о${i}`]));
     await liid({ ...mnogo, name: "И".repeat(300), phone: "0888123456", broi: 5, vlozhen: { a: 1 }, dalgo: "д".repeat(900) });
@@ -262,16 +285,17 @@ describe("kalendar.js · PMKalendar.liid: заявката от въпросни
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(telo(2)).toEqual(telo(0));
 
+    // Успешната заявка се помни, затова следващите проби са с други отговори.
     fetchMock.mockReset();
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
-    const neuspeh = liid(VAPROSNIK);
+    const neuspeh = liid({ ...VAPROSNIK, task: "Имейли" });
     await vi.advanceTimersByTimeAsync(10_000);
     await expect(neuspeh).resolves.toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
     fetchMock.mockReset();
     fetchMock.mockResolvedValue({ ok: false, status: 400 });
-    const otkazana = liid(VAPROSNIK);
+    const otkazana = liid({ ...VAPROSNIK, task: "Отчети" });
     await vi.advanceTimersByTimeAsync(10_000);
     await expect(otkazana).resolves.toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);

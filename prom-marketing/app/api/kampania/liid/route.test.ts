@@ -144,9 +144,9 @@ describe("/api/kampania/liid: какво не стига до базата", () 
     expect(h.zayavki).toEqual([]);
     expect(h.sled).toEqual([]);
   });
-  it("шестата заявка от един адрес за 10 минути се отказва", async () => {
+  it("тридесет и първата заявка от един адрес за 10 минути се отказва", async () => {
     const glavi = { "x-forwarded-for": "203.0.113.77" };
-    for (let i = 0; i < 5; i++) expect((await POST(zayavka({ ...PALNA, test: true }, glavi))).status).toBe(200);
+    for (let i = 0; i < 30; i++) expect((await POST(zayavka({ ...PALNA, test: true }, glavi))).status).toBe(200);
     const r = await POST(zayavka({ ...PALNA, test: true }, glavi));
     expect(r.status).toBe(429);
     expect(r.headers.get("access-control-allow-origin")).toBe("*");
@@ -156,6 +156,15 @@ describe("/api/kampania/liid: какво не стига до базата", () 
     const r = await POST(zayavka(PALNA));
     expect(r.status).toBe(500);
     expect(samo("contacts", "insert")).toEqual([]);
+    expect(h.sled).toEqual([]);
+  });
+  it("търсенето по имейл пада → грешка, без втори картон", async () => {
+    const osnova = praznaBaza();
+    h.baza = (z) => (z.tablica === "contacts" && z.vid === "select" && z.filtri.some(([f, k]) => f === "eq" && k === "email") ? { data: null, error: { message: "timeout" } } : osnova(z));
+    const r = await POST(zayavka(PALNA));
+    expect(r.status).toBe(500);
+    expect(samo("contacts", "insert")).toEqual([]);
+    expect(samo("contact_activities", "insert")).toEqual([]);
     expect(h.sled).toEqual([]);
   });
 });
@@ -215,6 +224,35 @@ describe("/api/kampania/liid: нов човек", () => {
     expect(kartoni).toHaveLength(2);
     expect(kartoni[1].red).not.toHaveProperty("email");
     expect(samo("contact_activities", "insert")[0].red).toMatchObject({ contact_id: "nov-2" });
+  });
+  it("двоен клик: другата заявка е направила картона току-що → намира се при второто търсене, втори не се прави", async () => {
+    const drugiyat = { id: "nov-0", full_name: "Иван Петров", email: "ivan@firma.bg", phone: "+359888123456", company: "firma.bg", stage: "lead", owner_id: null, created_at: "2027-01-02T13:00:00Z" };
+    let vmaknato = false;
+    const osnova = praznaBaza();
+    h.baza = (z) => {
+      if (z.tablica === "contacts" && z.vid === "insert") return (vmaknato = true), { data: null, error: { message: "duplicate key value violates unique constraint" } };
+      if (z.tablica === "contacts" && z.vid === "select" && vmaknato) return { data: z.filtri.some(([f, k]) => f === "in" && k === "phone") ? [drugiyat] : [], error: null };
+      return osnova(z);
+    };
+    const r = await POST(zayavka(PALNA));
+    expect(await r.json()).toEqual({ ok: true });
+    expect(samo("contacts", "insert")).toHaveLength(1);
+    expect(samo("contact_activities", "insert")[0].red).toMatchObject({ contact_id: "nov-0" });
+    await sledOtgovora();
+    expect(h.route).toHaveBeenCalledWith("nov-0", { split: false });
+  });
+  it("вмъкването пада и второто търсене също → грешка, без картон без имейл", async () => {
+    let vmaknato = false;
+    const osnova = praznaBaza();
+    h.baza = (z) => {
+      if (z.tablica === "contacts" && z.vid === "insert") return (vmaknato = true), { data: null, error: { message: "duplicate key" } };
+      if (z.tablica === "contacts" && z.vid === "select" && vmaknato) return { data: null, error: { message: "timeout" } };
+      return osnova(z);
+    };
+    const r = await POST(zayavka(PALNA));
+    expect(r.status).toBe(500);
+    expect(samo("contacts", "insert")).toHaveLength(1);
+    expect(samo("contact_activities", "insert")).toEqual([]);
   });
   it("картонът не се записва → грешка и никакви известия", async () => {
     const osnova = praznaBaza();

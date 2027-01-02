@@ -13,10 +13,10 @@
 import { IMEIL_RE } from "@/lib/leads/direktna-funia";
 import { normalizeBgPhone } from "@/lib/leads/obuchenie-az";
 import { KAMPANIA_LIID } from "@/lib/leads/zvani-chovek";
-import { UTM_POLETA, chista, kampaniaEtiket, kampaniaPodrobno, type KampaniaSleda } from "@/lib/team/kampania-rules";
+import { KAMPANIA_IZVOR, UTM_POLETA, chista, kampaniaEtiket, kampaniaPodrobno, type KampaniaSleda } from "@/lib/team/kampania-rules";
 
-/** contacts.source на новия картон. Влиза в източниците на екипа (lib/team/karton-rules.ts). */
-export const KAMPANIA_IZVOR = "kampania";
+/** contacts.source на новия картон (дефиниран при правилата на кампанията). */
+export { KAMPANIA_IZVOR };
 
 /** metadata.form_id на активността website_form: различава въпросника от другите форми. */
 export const KAMPANIA_FORM_ID = "kampania-vaprosnik";
@@ -53,7 +53,17 @@ export interface KampaniaLiid {
 
 export type KampaniaLiidRezultat = { ok: true; liid: KampaniaLiid } | { ok: false; greshka: string };
 
-const tekst = (v: unknown): string => (typeof v === "string" ? v : "");
+const edno = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" && Number.isFinite(v) ? String(v) : "");
+
+/** Низ, число или списък от тях → текст. Чуждата страница може да прати „team: 5“ или избор от няколко. */
+const tekst = (v: unknown): string =>
+  Array.isArray(v)
+    ? v
+        .slice(0, 20)
+        .map((x) => edno(x).trim())
+        .filter(Boolean)
+        .join(", ")
+    : edno(v);
 
 /** Текст до `max` знака, без управляващи знаци и ъглови скоби. null = празно. */
 function kas(v: unknown, max: number): string | null {

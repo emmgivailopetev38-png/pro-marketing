@@ -8,6 +8,7 @@ import type { createServiceClient } from "@/lib/supabase/service";
 import { AUTOMATION_EXCLUDED_STAGES } from "./sequence-guard";
 import { produktZaKontakti } from "@/lib/leads/produkt-db";
 import { bezAvtomatiki } from "@/lib/leads/afiliat";
+import { KAMPANIA_IZVOR } from "@/lib/team/kampania-rules";
 import { bookingsFor, talkSignals } from "./razgovor-rules";
 import { isOptedOut, loadOptOuts } from "./opt-out";
 import {
@@ -271,6 +272,11 @@ export async function runWarmSequence(supabase: Sb, opts: { deadline?: number } 
     // И препоръчаните от афилиейт (22.12.2026): човекът не е попълвал наша форма.
     if (bezAvtomatiki(c.source)) {
       skip("ruchen_liid");
+      continue;
+    }
+    // От въпросника на кампанията (02.01.2027): писмата към тези хора са на маркетинг екипа, от нас автоматично нищо.
+    if (c.source === KAMPANIA_IZVOR) {
+      skip("kampania_liid");
       continue;
     }
     const audience = audienceFor(produkti.get(c.id) ?? null, c.source);

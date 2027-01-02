@@ -62,7 +62,9 @@ describe("заявката от чуждата страница → лийд", (
     expect(kampaniaLiidOt({ telefon: "0888123456" })).toEqual({ ok: false, greshka: "Липсва името." });
     expect(kampaniaLiidOt({ ime: "И", telefon: "0888123456" })).toEqual({ ok: false, greshka: "Липсва името." });
     expect(kampaniaLiidOt({ ime: "Иван", telefon: "abc" })).toEqual({ ok: false, greshka: "Телефонът не изглежда верен." });
-    expect(kampaniaLiidOt({ ime: "Иван", telefon: 888123456 })).toEqual({ ok: false, greshka: "Телефонът не изглежда верен." });
+    // Телефон като число (без водещата нула) се приема: въпросникът може да го прати така.
+    expect(kampaniaLiidOt({ ime: "Иван", telefon: 888123456 })).toMatchObject({ ok: true, liid: { telefon: "+359888123456" } });
+    expect(kampaniaLiidOt({ ime: "Иван", telefon: { a: 1 } })).toEqual({ ok: false, greshka: "Телефонът не изглежда верен." });
   });
   it("грешен или прекалено дълъг имейл не спира заявката, просто не се записва", () => {
     expect(liid({ ...PALNA, imeil: "не-е-имейл" }).imeil).toBeNull();
@@ -80,9 +82,14 @@ describe("заявката от чуждата страница → лийд", (
     expect(l.otgovori).not.toHaveProperty("лош ключ");
     expect(l.otgovori).not.toHaveProperty("__proto__x");
     expect(l.otgovori).not.toHaveProperty("prazno");
-    expect(l.otgovori).not.toHaveProperty("chislo");
+    // Числото е отговор („Колко души има в екипа“: 5), идва като текст.
+    expect(l.otgovori.chislo).toBe("5");
     expect(l.otgovori.dalgo).toHaveLength(500);
     expect(liid({ ...PALNA, otgovori: ["a", "b"] }).otgovori).toEqual({});
+    // Избор от няколко и число вместо текст: стават текст. Обект, празен списък и да/не отпадат.
+    const razni = liid({ ...PALNA, telefon: 359888123456, otgovori: { task: ["Оферти", " Имейли ", 3, null, { a: 1 }], team: 5, vlozhen: { a: 1 }, prazno: [], da: true } });
+    expect(razni.telefon).toBe("+359888123456");
+    expect(razni.otgovori).toEqual({ task: "Оферти, Имейли, 3", team: "5" });
     expect(liid({ ...PALNA, otgovori: "task" }).otgovori).toEqual({});
   });
   it("дългите полета се режат; етикетът и utm са до 80 знака", () => {

@@ -59,9 +59,11 @@ const ATTEMPT_TYPES = ["call", "meeting", "viber_sent"];
 /** Най-много толкова знака от тялото на заявката: въпросникът е шест къси полета. */
 const MAX_TYALO = 20_000;
 
-/* Лек таван в паметта на инстанцията: до 5 заявки за 10 минути от един IP. */
+/* Лек таван в паметта на инстанцията: до 30 заявки за 10 минути от един IP. По-висок от /api/lead:
+   хората идват от реклама през мобилна мрежа, където много телефони излизат с един адрес, а
+   отказана заявка тук е изгубен лийд (скриптът не повтаря при 4xx). */
 const WINDOW_MS = 10 * 60_000;
-const MAX_PER_WINDOW = 5;
+const MAX_PER_WINDOW = 30;
 const hits = new Map<string, number[]>();
 function limited(ip: string, now = Date.now()): boolean {
   const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
@@ -112,26 +114,65 @@ export async function POST(request: Request) {
     created_at: string | null;
   };
   const COLS = "id, full_name, email, phone, company, stage, owner_id, created_at";
-  const { data: found, error: findErr } = await sb
-    .from("contacts")
-    .select(COLS)
-    .in("phone", phoneVariants(l.telefon))
-    .order("created_at", { ascending: true })
-    .limit(1);
-  if (findErr) {
-    // Без това четене не знаем дали човекът го има: по-добре грешка, отколкото втори картон.
-    console.error("[api/kampania/liid] contact find", findErr.message);
-    return otgovor({ ok: false, error: "Не успяхме да запишем заявката. Опитай пак след малко." }, 500);
-  }
-  let existing = ((found ?? []) as Existing[])[0] ?? null;
-  if (!existing && l.imeil) {
-    const { data: poImeil } = await sb.from("contacts").select(COLS).eq("email", l.imeil).order("created_at", { ascending: true }).limit(1);
-    existing = ((poImeil ?? []) as Existing[])[0] ?? null;
+  const NE_STANA = { ok: false, error: "Не успяхме да запишем заявката. Опитай пак след малко." };
+  /** Картонът на човека: по телефона, после по имейла. greshka = някое четене падна и не знаем дали го има. */
+  const nameri = async (): Promise<{ kontakt: Existing | null; greshka: boolean }> => {
+    const { data: found, error: findErr } = await sb
+      .from("contacts")
+      .select(COLS)
+      .in("phone", phoneVariants(l.telefon))
+      .order("created_at", { ascending: true })
+      .limit(1);
+    if (findErr) {
+      console.error("[api/kampania/liid] contact find", findErr.message);
+      return { kontakt: null, greshka: true };
+    }
+    const poTelefon = ((found ?? []) as Existing[])[0] ?? null;
+    if (poTelefon || !l.imeil) return { kontakt: poTelefon, greshka: false };
+    const { data: poImeil, error: imeilErr } = await sb.from("contacts").select(COLS).eq("email", l.imeil).order("created_at", { ascending: true }).limit(1);
+    if (imeilErr) {
+      console.error("[api/kampania/liid] contact find by email", imeilErr.message);
+      return { kontakt: null, greshka: true };
+    }
+    return { kontakt: ((poImeil ?? []) as Existing[])[0] ?? null, greshka: false };
+  };
+
+  // Без тези четения не знаем дали човекът го има: по-добре грешка, отколкото втори картон.
+  const parvo = await nameri();
+  if (parvo.greshka) return otgovor(NE_STANA, 500);
+  let existing = parvo.kontakt;
+
+  let contactId: string = existing?.id ?? "";
+  if (!existing) {
+    const osnova = { full_name: l.ime, phone: l.telefon, company: l.firma, stage: "lead", source: KAMPANIA_IZVOR, notes: KAMPANIA_IME };
+    const { data: created, error } = await sb
+      .from("contacts")
+      .insert({ ...osnova, email: l.imeil })
+      .select("id")
+      .single();
+    contactId = (created as { id: string } | null)?.id ?? "";
+    if (!contactId) {
+      // Вмъкването падна. Най-честата причина: друга заявка за същия човек е минала току-що
+      // (двоен клик) и имейлът вече е зает. Търсим пак, преди да правим картон без имейл.
+      const pak = await nameri();
+      if (pak.greshka) return otgovor(NE_STANA, 500);
+      if (pak.kontakt) {
+        existing = pak.kontakt;
+        contactId = existing.id;
+      } else if (l.imeil) {
+        // Имейлът е на картон, който не намираме с точното изписване: новият се прави без него (остава в активността).
+        const retry = await sb.from("contacts").insert(osnova).select("id").single();
+        contactId = (retry.data as { id: string } | null)?.id ?? "";
+        if (!contactId) console.error("[api/kampania/liid] contact insert", error?.message, retry.error?.message);
+      }
+    }
+    if (!contactId) {
+      console.error("[api/kampania/liid] contact insert", error?.message);
+      return otgovor(NE_STANA, 500);
+    }
   }
 
-  let contactId: string;
   if (existing) {
-    contactId = existing.id;
     // Само празните полета се допълват; имейлът е уникален — сблъсък не спира заявката.
     const patch: { full_name?: string; email?: string; phone?: string; company?: string } = {};
     if (!existing.full_name?.trim()) patch.full_name = l.ime;
@@ -157,25 +198,6 @@ export async function POST(request: Request) {
       .gte("occurred_at", new Date(Date.now() - WINDOW_MS).toISOString())
       .limit(1);
     if (recent?.length) return otgovor({ ok: true, already: true });
-  } else {
-    const osnova = { full_name: l.ime, phone: l.telefon, company: l.firma, stage: "lead", source: KAMPANIA_IZVOR, notes: KAMPANIA_IME };
-    const { data: created, error } = await sb
-      .from("contacts")
-      .insert({ ...osnova, email: l.imeil })
-      .select("id")
-      .single();
-    let nov = created as { id: string } | null;
-    // Имейлът е уникален: ако вече е на друг картон, новият се прави без него (имейлът остава в активността).
-    if (error && !nov && l.imeil) {
-      const retry = await sb.from("contacts").insert(osnova).select("id").single();
-      nov = retry.data as { id: string } | null;
-      if (!nov) console.error("[api/kampania/liid] contact insert", error.message, retry.error?.message);
-    }
-    if (!nov) {
-      console.error("[api/kampania/liid] contact insert", error?.message);
-      return otgovor({ ok: false, error: "Не успяхме да запишем заявката. Опитай пак след малко." }, 500);
-    }
-    contactId = nov.id;
   }
 
   const metadata: Record<string, unknown> = {

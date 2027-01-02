@@ -20,6 +20,13 @@ export const KAMPANIA_PAT = "/kampania";
  */
 export const KAMPANIA_VGRADEN_PAT = "/kampania/vgradi";
 
+/**
+ * contacts.source на картон, дошъл от въпросника на страницата на кампанията (/api/kampania/liid).
+ * Влиза в източниците на екипа (karton-rules.ts). Автоматични писма към него не тръгват
+ * (lib/email/nurture-rules.ts) и не се брои в 50/50 (lib/team/routing.ts).
+ */
+export const KAMPANIA_IZVOR = "kampania";
+
 /** Ключът в bookings.raw_payload. Пази се при повторен запис на срещата (PAZENI_KLYUCHOVE). */
 export const KAMPANIA_KEY = "kampania";
 
