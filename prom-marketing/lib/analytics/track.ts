@@ -17,6 +17,8 @@ export function track(event: string, props?: Record<string, unknown>) {
     if (typeof window === "undefined") return;
     const ph = window.posthog ?? posthog;
     if (!ph || typeof ph.capture !== "function") return;
+    // Нетръгнал PostHog (частна страница, вграденият календар): capture не праща нищо, а пише грешка в конзолата.
+    if ((ph as { __loaded?: boolean }).__loaded === false) return;
     ph.capture(event, props);
   } catch {
     /* swallow — analytics must never break the UI */

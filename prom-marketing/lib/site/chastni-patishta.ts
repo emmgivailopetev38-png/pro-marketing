@@ -4,9 +4,11 @@
    екрана отиват в чужди табла, които вижда и екипът. От 22.12.2026 и „Пулс“
    (/puls, заедно с демото) — приложението на собственика. От 24.12.2026 и
    /dogovor/<token> — договорът на клиента (таен линк, данни на страните). От 26.12.2026 и порталът
-   на клиента /klient/<token> и страницата за одобрение /pregled/<ключ>. */
+   на клиента /klient/<token> и страницата за одобрение /pregled/<ключ>. От 02.01.2027 и
+   /kampania/vgradi — календарът, вграден в чужда страница: там тракерите и банерът за бисквитки
+   са работа на страницата, в която стои; записът стига до Meta от сървъра. */
 
-export const CHASTNI_PREFIKSI = ["/partnyor", "/t", "/afiliat", "/puls", "/dogovor", "/klient", "/pregled"] as const;
+export const CHASTNI_PREFIKSI = ["/partnyor", "/t", "/afiliat", "/puls", "/dogovor", "/klient", "/pregled", "/kampania/vgradi"] as const;
 
 export function eChastenPat(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

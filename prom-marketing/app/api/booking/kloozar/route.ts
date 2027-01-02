@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { fbcOtAdres } from "@/lib/team/kampania-rules";
 import { bookWithCloser, publicCloserSlots } from "@/lib/team/public-booking";
 import { vOtZapisa } from "@/lib/team/public-booking-rules";
 import { notifyOfferApplication } from "@/lib/uebinar/notifier-offer";
@@ -86,7 +87,8 @@ export async function POST(request: Request) {
       sourceUrl: d.source_url ?? null,
       v: vOtZapisa(d.v, d.source_url),
       fbp: cookie(ck, "_fbp"),
-      fbc: cookie(ck, "_fbc"),
+      // Вграденият календар е в чужда страница: бисквитката липсва, кликът идва като fbclid в адреса.
+      fbc: cookie(ck, "_fbc") ?? fbcOtAdres(d.source_url, Date.now()),
       ip: (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || null,
       userAgent: request.headers.get("user-agent"),
     });
