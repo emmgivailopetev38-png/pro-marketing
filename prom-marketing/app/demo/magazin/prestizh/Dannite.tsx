@@ -51,7 +51,7 @@ export function Dannite() {
         </div>
         <div className={s.kolona}>
           <Lenta redove={DNEVNIK} zaglavie="Всяко действие се записва с име и час" prazno="Още няма действия." />
-          <PredadenoNaChovek koi={`${VSICHKO.zayavki} заявки чакат твоето „Одобри“.`} na="на теб" zashto="Агентът ги подготви." kontekst="Без теб нищо не се записва в програмата." />
+          <PredadenoNaChovek koi={`${VSICHKO.zayavki} заявки, в 07:00.`} na="на теб" zashto="Агентът ги подготви през нощта." kontekst="В програмата влязоха чак след твоето „Одобри“ в 07:12." />
         </div>
       </DveKoloni>
     </>
